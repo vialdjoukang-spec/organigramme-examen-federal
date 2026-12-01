@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "titre": "Pipeline déterministe 0-token, protocole d'audit adversarial indépendant et publication scalable 20k",
+    "encodage_requis": "PYTHONIOENCODING=utf-8"
+  },
+  "etapes_pipeline_par_lot": [
+    {
+      "etape": 1,
+      "nom": "Extraction des slots cibles",
+      "description": "Lire plan_20k_qcm_dd.json['slots'] pour obtenir exactement id, tranche (G/S/F/O), format (A/Kprime/LongMenu/Sequence), ssp, dd et angle clinique."
+    },
+    {
+      "etape": 2,
+      "nom": "Rédaction V2 + Section 4 Difficile IML/FMH",
+      "description": "Produire les JSON dans _cahier/_staging_abo/<lot>/ en respectant DIRECTIVE_MAITRE_QCM_V2.md (Sections 1-4) et les 75 caractéristiques."
+    },
+    {
+      "etape": 3,
+      "nom": "Validation Python 0-token bloquante (4 scripts)",
+      "commandes": [
+        "python _harnais/controle_cahier.py <dossier_lot>",
+        "python .agents/skills/qcm-pre-validateur-zero-token/scripts/prevalidate_0token.py --strict-warnings <dossier_lot>",
+        "python .agents/skills/qcm-etancheite-candidat-zero-fuite/scripts/check_etancheite.py <dossier_lot>",
+        "python .agents/skills/qcm-audit-coherence-constantes-age-pediatrique/scripts/check_constantes_ped.py --qcm-json <fichier>"
+      ],
+      "critere_passage": "10/10 conformes controle_cahier.py, 0 erreur / 0 alerte prevalidate_0token.py --strict-warnings, 0 fuite check_etancheite.py, 0 anomalie pédiatrique."
+    },
+    {
+      "etape": 4,
+      "nom": "Audit médical adversarial indépendant + Patch chirurgical",
+      "protocole": [
+        "Un auditeur distinct du rédacteur re-vérifie les 4 scripts 0-token.",
+        "Vérification médicale suisse (Compendium CH, OFSP/CFV, FMH, Smarter Medicine CH, LAMal/LAI/APEA/CPP), cohérence calculs SI <-> Int. avec biologie, sélectivité near-misses Section 4, unicité loyale, alignement 3/3 infobulles_survol dans synthese_concise.",
+        "Toute correction s'applique chirurgicalement via patch_substring.py (unicité garantie) suivie d'une re-validation complète des 4 scripts 0-token.",
+        "Écriture des verdicts JSONL (1 ligne par item, verdict VERT/ROUGE) dans un fichier dédié _staging_abo/audits_<lot>.jsonl puis fusion sans doublon (utf-8-sig) dans audits_abo.jsonl.",
+        "Copie des items VERT uniquement vers _cahier/<categorie>/Question_XXX.json."
+      ]
+    },
+    {
+      "etape": 5,
+      "nom": "Publication scalable shards & Captures jalons Edge Headless",
+      "commandes": [
+        "python _cahier/publication_v2/build_shards_qcm_20k.py",
+        "python _cahier/publication_v2/generer_catalogue_captures.py --jalon <palier_50>",
+        "python .agents/catalogue_skills/audit_consommation_roi.py"
+      ],
+      "criteres_jalon": "Tous les 50 QCMs publiés : 5 PNGs > 50 Ko chacun (Type A, K', Menu Long, Séquence/Image, Correction V2 interactive) et 0 erreur JS dans Edge headless."
+    }
+  ],
+  "format_verdict_audit_jsonl": {
+    "exemple": {
+      "id": "Question_1003",
+      "verdict": "VERT",
+      "probleme": "Audit médical adversarial V2 + Section 4 validé.",
+      "horodatage": "2026-12-01T20:04:54Z",
+      "passe": 1,
+      "auditeur": "qcm-audit-1",
+      "verifie": [
+        "controle_cahier_v2",
+        "prevalidate_0token_strict",
+        "etancheite_zero_fuite",
+        "constantes_ped"
+      ],
+      "note_enonce": 5,
+      "note_propositions": 5,
+      "sha256_item": "<sha256>"
+    }
+  },
+  "scripts_cles_0token": {
+    "schema_cles.py": "03_Atelier_IA_Production/2. Gemini_Antigravity/B.__Antigravity_QCMs_A_K'_Menu_Longs/QCM_EFMH_75C/_harnais/schema_cles.py",
+    "controle_cahier.py": "03_Atelier_IA_Production/2. Gemini_Antigravity/B.__Antigravity_QCMs_A_K'_Menu_Longs/QCM_EFMH_75C/_harnais/controle_cahier.py",
+    "prevalidate_0token.py": "03_Atelier_IA_Production/.agents/skills/qcm-pre-validateur-zero-token/scripts/prevalidate_0token.py",
+    "check_etancheite.py": "03_Atelier_IA_Production/.agents/skills/qcm-etancheite-candidat-zero-fuite/scripts/check_etancheite.py",
+    "check_constantes_ped.py": "03_Atelier_IA_Production/.agents/skills/qcm-audit-coherence-constantes-age-pediatrique/scripts/check_constantes_ped.py",
+    "patch_substring.py": "03_Atelier_IA_Production/.agents/skills/qcm-patch-chirurgical-substring/scripts/patch_substring.py",
+    "build_shards_qcm_20k.py": "03_Atelier_IA_Production/2. Gemini_Antigravity/B.__Antigravity_QCMs_A_K'_Menu_Longs/QCM_EFMH_75C/_cahier/publication_v2/build_shards_qcm_20k.py",
+    "generer_catalogue_captures.py": "03_Atelier_IA_Production/2. Gemini_Antigravity/B.__Antigravity_QCMs_A_K'_Menu_Longs/QCM_EFMH_75C/_cahier/publication_v2/generer_catalogue_captures.py",
+    "audit_consommation_roi.py": "03_Atelier_IA_Production/.agents/catalogue_skills/audit_consommation_roi.py"
+  }
+}

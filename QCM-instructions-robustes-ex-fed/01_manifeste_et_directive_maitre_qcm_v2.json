@@ -1,0 +1,159 @@
+{
+  "meta": {
+    "titre": "Pack d'instructions QCM robustes — Examen Fédéral de Médecine Humaine Suisse (EFMH CK/CS)",
+    "version": "2.4.0",
+    "genere_le": "2026-12-01T20:51:09Z",
+    "langue": "fr-CH",
+    "objectif": "Permettre à tout modèle/cerveau IA de produire et d'auditer des QCMs EFMH V2 difficiles, loyaux et conformes au cahier des charges suisse avec la même rigueur."
+  },
+  "verrous_absolus_utilisateur": [
+    {
+      "id": "VERROU_01_ZERO_API_PAYANTE",
+      "regle": "100 % Abonnement — ZÉRO appel API payant.",
+      "scripts_interdits": [
+        "moteur_cahier_api.py",
+        "auditeur_cahier_api.py",
+        "file_production_budget.py"
+      ]
+    },
+    {
+      "id": "VERROU_02_HERMETISME_SOURCES",
+      "regle": "Protection hermétique en lecture seule des cours sources (SSP_001..248), des .agents source, AGENTS.md, CODEX-QCM-json, Travail_Light, et de l'ancien banque.html."
+    },
+    {
+      "id": "VERROU_03_ZERO_TOKEN_DETERMINISTE",
+      "regle": "Tout contrôle déterministe (schéma, étanchéité, constantes pédiatriques, patchs, indexation, shards, ROI, captures Playwright/Edge) passe obligatoirement par les scripts Python 0-token avec PYTHONIOENCODING=utf-8."
+    },
+    {
+      "id": "VERROU_04_DIFFICULTE_EXAMEN_FEDERAL",
+      "regle": "Calibration Difficile Type Examen Fédéral (IML/FMH) — Section 4 : raisonnement multi-étapes (2–3 étapes), vignettes réalistes sans buzzwords, distracteurs near-misses haute plausibilité, zéro érudition hors-programme, réponse unique incontestable."
+    },
+    {
+      "id": "VERROU_05_AUDIT_ADVERSARIAL_INDEPENDANT",
+      "regle": "Tout lot rédigé doit être audité de manière indépendante par un agent distinct du rédacteur avant publication dans _cahier/<Tranche>/."
+    }
+  ],
+  "directive_maitre_qcm_v2": {
+    "source": "03_Atelier_IA_Production/.agents/catalogue_skills/DIRECTIVE_MAITRE_QCM_V2.md",
+    "sections_resume": [
+      "1. Démarche diagnostique logico-adaptative algorithmique & couverture exhaustive des variantes (imagerie, PSG/EEG/EMG/ENG/ENMG/EFR, toutes variantes ECG & biologie).",
+      "2. Sciences fondamentales, Physiopathologie ++++++++ & Prise en charge intégrative Suisse (niveau médecin diplômé / 1er assistant, pluridisciplinarité, spécialistes, double classification pharmacologique fonctionnelle + biochimique, Compendium CH).",
+      "3. Structure de Correction Anti-Saturation (façade verbale concise synthese_concise + facteur_discriminant + pourquoi_juste + pourquoi_pas + infobulles_survol + modale 6 onglets).",
+      "4. Calibration Difficulté — Niveau Difficile Type Examen Fédéral (IML/FMH) applicable à partir de Vague 10 (Question_983+)."
+    ],
+    "texte_integral_markdown": "# DIRECTIVE MAÎTRE QCM V2 — Raisonnement Algorithmique, Sciences Fondamentales & UX Anti-Saturation\n\n> **Portée stricte** : Applicable à tous les QCMs à partir de **Vague 2 (`Question_743+`)** et au Frontend **`publication_v2/banque_efmh_20k.html`**.\n> **Rétro-compatibilité** : Conserver 100 % des champs obligatoires exigés par `controle_cahier.py` ; les nouveaux champs V2 enrichissent `correction` sans jamais casser les 98 items V1 existants ni `1_Claude AI/SSP_001..248`.\n\n---\n\n## 1. Démarche diagnostique logico-adaptative algorithmique & couverture exhaustive des variantes\n\nTout QCM doit refléter un raisonnement clinique complet à étapes logico-adaptatives :\n\n1. **Outils diagnostiques & explorations fonctionnelles** : couvrir systématiquement sur l'ensemble des lots :\n   - **Imagerie** (RX, US/Doppler, CT natif/injecté, IRM T1/T2/FLAIR/DWI, TEP/scintigraphie).\n   - **Explorations fonctionnelles complètes** :\n     - **Sommeil** (polysomnographie PSG, polygraphie respiratoire, test itératif de latence d'endormissement TILE).\n     - **Cerveau** (EEG standard, vidéo-EEG, potentiels évoqués).\n     - **Muscle** (électromyographie EMG, fatigabilité, myotonie, dénervation).\n     - **Nerfs** (électroneurographie ENG : vitesses de conduction motrice/sensitive, latences distales, ondes F, bloc de conduction).\n     - **Couplé nerf + muscle** (**ENMG** complet, stimulation répétitive décrémentielle/incrémentielle).\n     - **Respiratoire / Cardiaque** (EFR/spirométrie + DLCO + pléthysmographie, ergométrie, Holter ECG, MAPA).\n2. **Toutes les variantes possibles ECG & Biologie** :\n   - Pour chaque diagnostic détectable à l'ECG ou en biologie, explorer **toutes ses variantes de présentation** (formes typiques, équivalents STEMI/De Winter/Wellens/Sgarbossa, BAV/blocs atypiques, formes frustes/précoces/tardives/compensées ou mixtes acide-base, artefacts pré-analytiques).\n\n---\n\n## 2. Sciences fondamentales, Physiopathologie ++++++++ & Prise en charge intégrative Suisse\n\n1. **Ancrage fondamental obligatoire** : relier la clinique aux sciences de base :\n   - **Anatomie**, **Physiologie**, **Biochimie**, **Physiopathologie ++++++++** (chaîne causale mécanistique explicite), **Pathologie**.\n2. **Prise en charge globale selon le niveau académique suisse (Médecin diplômé / 1er assistant)** :\n   - Ce qu'on réalise soi-même en 1re ligne (cabinet MF, garde, urgences) vs **travail en équipe pluridisciplinaire** (soins infirmiers, physio, diététique, pharmacie, assistant social, psychologue).\n   - **Quand et pourquoi appeler quel spécialiste** (cardiologue interventionnel, neurologue Stroke Unit, chirurgien viscéral/ortho, psychiatre/PAFA, néphrologue/dialyse, infectiologue, médecin cantonal).\n   - **Médecine intégrative & organisation complète du suivi du patient** (court, moyen et long terme : cibles, surveillance efficacité/toxicité, éducation thérapeutique, réadaptation, assurances LAMal/LAA/LAI).\n3. **Pharmacologie — Double classification obligatoire** :\n   - Pour **tout principe actif médicamenteux** évoqué, rappeler obligatoirement :\n     1. sa **classification fonctionnelle / thérapeutique** (ex. antihypertenseur vasodilatateur néphroprotecteur, antiarythmique Vaughan-Williams classe III, antalgique palier OMS), ET\n     2. sa **classification biochimique / pharmacologique moléculaire** (ex. inhibiteur de l'enzyme de conversion de l'angiotensine, inhibiteur sélectif du cotransporteur SGLT2, antagoniste non compétitif NMDA, bêta-lactamine aminopénicilline).\n\n---\n\n## 3. Structure de Correction Anti-Saturation (Façade Concise + Survol + Modale à Onglets)\n\nPour éviter toute saturation visuelle de la zone de correction :\n- **Façade verbale concise** (affichée immédiatement après validation) :\n  - Synthèse brève directe (`synthese_concise`).\n  - Valeur de vérité de **chaque proposition** (`A..E` ou `1..4` en K′) expliquée avec précision.\n  - **Facteur discriminant explicite (`facteur_discriminant`)** : dans les cas difficiles où un ou plusieurs distracteurs paraissent possibles, nommer exactement **ce qui a tranché** dans la vignette/biologie/ECG.\n- **Détails riches accessibles sans encombrer la façade** (par **survol de mots** = tooltips instantanés `infobulles_survol`, et par **clic vers fenêtre modale interactive à onglets**) :\n\n### Champs JSON V2 sous `correction` (rétro-compatible `controle_cahier.py`)\n\nConserver tous les champs V1 requis (`justification_cle`, `explication_distracteurs`, `lecture_examen`, `perles`, `sources`, etc.), et ajouter sous `correction` :\n\n```json\n{\n  \"synthese_concise\": \"2–4 phrases verbales nettes : réponse clé + mécanisme central + conduite.\",\n  \"facteur_discriminant\": \"Élément clinique/biologique/ECG exact qui élimine les distracteurs très proches.\",\n  \"calculs_unites_ch_int\": \"Calculs pas-à-pas + équivalences explicites Unités Suisses SI (mmol/L, µmol/L, g/L, kPa) ↔ Unités Internationales/US (mg/dL, g/dL, mmHg).\",\n  \"terminologie_ch_int\": \"Équivalences terminologiques Suisse romande/FMH ↔ Internationale/anglosaxonne.\",\n  \"physiopathologie_fondamentaux\": \"Anatomie, physiologie, biochimie et physiopathologie détaillée (chaîne causale).\",\n  \"pharmacologie_classifications\": [\n    {\n      \"dci\": \"Nom DCI\",\n      \"classe_fonctionnelle\": \"Rôle clinique / thérapeutique\",\n      \"classe_biochimique\": \"Famille chimique / cible moléculaire exacte\",\n      \"posologie_et_suivi_ch\": \"Schéma Compendium CH + surveillance\"\n    }\n  ],\n  \"prise_en_charge_integrative\": {\n    \"niveau_academique_action\": \"Mesures immédiates du médecin premier recours / assistant\",\n    \"equipe_et_specialistes\": \"Quand appeler quel spécialiste + coordination pluridisciplinaire\",\n    \"suivi_patient_complet\": \"Organisation suivi court/moyen/long terme en Suisse\"\n  },\n  \"variantes_diagnostiques\": \"Autres présentations possibles du même diagnostic à l'ECG, en biologie ou aux explorations fonctionnelles.\",\n  \"infobulles_survol\": [\n    {\n      \"terme\": \"mot ou expression présente dans la correction concise\",\n      \"definition\": \"Explication concise claire affichée au survol\"\n    }\n  ]\n}\n```\n\n---\n\n## 4. Calibration Difficulté — Niveau Difficile Type Examen Fédéral (IML/FMH)\n\n> **Règle d'application** : Obligatoire à partir de **Vague 10 (`Question_983+`)** et lors de tout audit de sélectivité des vagues en cours.\n\n1. **Raisonnement multi-étapes (2–3 étapes)** : combiner vignette + biologie/ECG/exploration fonctionnelle pour franchir une 2e ou 3e étape décisionnelle (diagnostic implicite → examen discriminant, conduite de 1re ligne, contre-indication prioritaire ou étape suivante), jamais une simple reconnaissance « buzzword → étiquette ».\n2. **Distracteurs haute plausibilité (« near-misses » IML)** : zéro distracteur absurde ; chaque distracteur est un différentiel crédible, une mesure correcte mais non prioritaire/prématurée (Smarter Medicine CH), ou un traitement classique contre-indiqué par une comorbidité/interaction précise de la vignette. Parallélisme strict de longueur et technicité.\n3. **Vignettes réalistes sans buzzwords caricaturaux** : décrire les signes objectifs et valeurs brutes (SI suisses), inclure 1–2 données cliniques/biologiques réalistes non décisives obligeant à hiérarchiser, privilégier formes frustes/atypiques fréquentes, troubles mixtes, équivalents ECG subtils et seuils décisionnels précis (Compendium CH, ESC, GOLD, KDIGO, LAMal/LAI/APEA/CPP).\n4. **Périmètre strict Examen Fédéral (PROFILES / IML)** : niveau médecin diplômé / 1er assistant suisse — difficile mais loyal, zéro érudition de fellowship hors-programme, zéro piège sémantique déloyal, réponse unique incontestable avec `facteur_discriminant` chirurgical.\n\n"
+  },
+  "plan_maitre_20k_qcm": {
+    "meta": {
+      "genere_le": "2026-12-01 15:54:10",
+      "genere_par": "generer_plan_20k_dd.py (0-token, Directive Maître QCM V2)",
+      "directive_v2_path": "C:\\Users\\viald\\OneDrive\\Documents\\01_Révision_Examen_Fédéral_CK_CS\\03_Atelier_IA_Production\\.agents\\catalogue_skills\\DIRECTIVE_MAITRE_QCM_V2.md",
+      "total_slots": 20000,
+      "total_vagues": 1000,
+      "items_par_vague": 20,
+      "dd_normalises_couverts": 2816,
+      "ssp_couverts": 248,
+      "premier_question_id": "Question_723",
+      "dernier_question_id": "Question_20722",
+      "vague1_range": "Question_723..Question_742 (V1)",
+      "vague2_range": "Question_743..Question_762 (V2 : vague2_go 743..752, vague2_sf 753..762)",
+      "vague3_range": "Question_763..Question_782 (V2 : vague3_go 763..772, vague3_sf 773..782)",
+      "vague4_range": "Question_783..Question_822 (V2 : vague4_g 783..792, vague4_s 793..802, vague4_f 803..812, vague4_o 813..822)",
+      "vague5_range": "Question_823..Question_842 (V2 : vague5_go 823..832, vague5_sf 833..842)",
+      "max_question_id_existant_cahier": "Question_822",
+      "schema_cles_violations": 0,
+      "anti_pattern_regles": "Zéro AA, AABB, ABBA, ABAB, ABCDE, EDCBA, 3-gramme <= 18, 4-gramme <= 60 (schema_cles.py)"
+    },
+    "statistiques": {
+      "par_tranche": {
+        "F": 3928,
+        "G": 1501,
+        "O": 5315,
+        "S": 9256
+      },
+      "par_format": {
+        "A": 12998,
+        "Kprime": 3000,
+        "LongMenu": 2000,
+        "Sequence": 2002
+      },
+      "items_5_options": 14000,
+      "pct_5_options": 70.0,
+      "items_avec_media_image": 5999,
+      "pct_media_image": 30.0,
+      "par_angle_clinique": {
+        "abstention_smarter_medicine": 75,
+        "complication": 2816,
+        "diagnostic": 2682,
+        "examen": 2816,
+        "physiopathologie_mecanisme": 347,
+        "piege_differentiel": 2816,
+        "prevention_droit_ch": 2816,
+        "traitement": 2816,
+        "urgence": 2816
+      },
+      "par_modalite_v2": {
+        "biologie_variantes": 2246,
+        "ecg_variantes": 2222,
+        "ef_cerveau_eeg": 2214,
+        "ef_enmg": 2213,
+        "ef_muscle_emg": 2212,
+        "ef_nerfs_eng": 2212,
+        "ef_respiratoire_efr": 2213,
+        "ef_sommeil_psg": 2213,
+        "imagerie": 2222,
+        "prise_en_charge_integrative": 13
+      },
+      "repartition_cles_type_A": {
+        "A": 3001,
+        "B": 3001,
+        "C": 2999,
+        "D": 3000,
+        "E": 2999
+      }
+    },
+    "note": "Couvre 20'000 slots planifiés sur les 2'816 diagnostics différentiels (DD) normalisés."
+  },
+  "references_pdf_workspace": [
+    {
+      "nom": "etat-lieux-lots-flash-v4-v3.pdf",
+      "chemin_relatif": "03_Atelier_IA_Production/0_Drive_LOTS_Finaux/etat-lieux-lots-flash-v4-v3.pdf",
+      "taille_octets": 1840530
+    },
+    {
+      "nom": "etat_cumul.pdf",
+      "chemin_relatif": "03_Atelier_IA_Production/0_Drive_LOTS_Finaux/BASE_LOTS_CUMUL_2026-10-25/etat_cumul.pdf",
+      "taille_octets": 122703
+    },
+    {
+      "nom": "etat_cumul.pdf",
+      "chemin_relatif": "03_Atelier_IA_Production/0_Drive_LOTS_Finaux/LOTS_Finaux avec statut/BASE_LOTS_CUMUL_2026-10-25/etat_cumul.pdf",
+      "taille_octets": 122703
+    },
+    {
+      "nom": "PROMPT_ULTIME_PRODUCTION_LOTS_V8.pdf",
+      "chemin_relatif": "03_Atelier_IA_Production/0_Drive_LOTS_Finaux/LOTS_Finaux avec statut/PROMPT_Casern/PROMPT_ULTIME_PRODUCTION_LOTS_V8.pdf",
+      "taille_octets": 72451
+    },
+    {
+      "nom": "PLAN_HARNESS_ENGINEERING_V8.pdf",
+      "chemin_relatif": "03_Atelier_IA_Production/0_Drive_LOTS_Finaux/PROMPT_Casern/PLAN_HARNESS_ENGINEERING_V8.pdf",
+      "taille_octets": 178070
+    },
+    {
+      "nom": "PROMPT_HARNAIS_V8.pdf",
+      "chemin_relatif": "03_Atelier_IA_Production/0_Drive_LOTS_Finaux/PROMPT_Casern/PROMPT_HARNAIS_V8.pdf",
+      "taille_octets": 31637
+    },
+    {
+      "nom": "PROMPT_ULTIME_PRODUCTION_LOTS_V8.pdf",
+      "chemin_relatif": "03_Atelier_IA_Production/0_Drive_LOTS_Finaux/PROMPT_Casern/PROMPT_ULTIME_PRODUCTION_LOTS_V8.pdf",
+      "taille_octets": 72451
+    },
+    {
+      "nom": "REFERENTIEL_DD_compact.pdf",
+      "chemin_relatif": "03_Atelier_IA_Production/2. Gemini_Antigravity/B.__Antigravity_QCMs_A_K'_Menu_Longs/QCM_EFMH_75C/_harnais/_referentiels/REFERENTIEL_DD_compact.pdf",
+      "taille_octets": 959476
+    }
+  ]
+}
