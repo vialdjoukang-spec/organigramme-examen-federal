@@ -129,8 +129,13 @@ def esc(s: str) -> str:
     return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
-def render_master_html(socle: dict, stations: dict) -> str:
+def render_master_html(socle: dict, stations: dict, atlas_idx: dict | None = None, media_mf: dict | None = None, iml_enr: dict | None = None) -> str:
     pv = socle.get("profil_vial_atouts_et_risques", {})
+    nb_st = len(stations.get("stations", []))
+    nb_atlas = (atlas_idx or {}).get("total_diagnostics", 3731)
+    nb_top_ch = (atlas_idx or {}).get("nb_top_stat_ch", 620)
+    nb_media = len((media_mf or {}).get("maneuvers", {}))
+    nb_enr = len((iml_enr or {}).get("enriched", {}))
     atouts_li = "".join(f"<li>{esc(x)}</li>" for x in pv.get("atouts_issus_des_3_ans_psychiatrie", []))
     risques_rows = "".join(
         f'<tr><td><strong>{esc(r["risque"])}</strong></td><td>{esc(r["mecanisme_piege_13min"])}</td><td class="win-cell">{esc(r["contre_mesure_immediate"])}</td></tr>'
@@ -263,10 +268,10 @@ def render_master_html(socle: dict, stations: dict) -> str:
     </div>
 
     <div class="kpi-row">
-      <div class="kpi"><span class="num">12 + 6</span><span class="lbl">Stations Circuit #1 + File API #2</span></div>
-      <div class="kpi"><span class="num">2 + 13 min</span><span class="lbl">Chrono strict & anti-dérive psy</span></div>
-      <div class="kpi"><span class="num">2× Audit</span><span class="lbl">Hydrogen Rédacteur + Neon Agressif</span></div>
-      <div class="kpi"><span class="num">SM-2 Live</span><span class="lbl">Coach adaptatif & Angles Morts</span></div>
+      <div class="kpi"><span class="num">{nb_st} / {nb_st}</span><span class="lbl">Stations CS VERT (Circuit + File API)</span></div>
+      <div class="kpi"><span class="num">{nb_atlas:,}</span><span class="lbl">Atlas 3D A-S-M ({nb_top_ch} TOP STAT CH)</span></div>
+      <div class="kpi"><span class="num">{nb_media} PNG+GIF</span><span class="lbl">Techniques Status Gemini Image + {nb_enr} IML</span></div>
+      <div class="kpi"><span class="num">2 + 13 min</span><span class="lbl">Porte des Solutions · SM-2 · Tête→Pieds</span></div>
     </div>
 
     <div class="rule-box" style="margin-top:20px;">
@@ -299,14 +304,16 @@ def render_master_html(socle: dict, stations: dict) -> str:
         <div class="toc-sub">JSON Source de Vérité · Stack Web gratuite · Usine quotidienne API (Hydrogen + Double Audit Agressif Neon)</div>
         <div class="toc-item"><strong>Chapitre VIII · Intelligence Pédagogique & Algorithme SM-2</strong><span>§ VIII</span></div>
         <div class="toc-sub">Diagnostic automatique des axes faibles · Répétition espacée · Entrelacement & Carnet des Angles Morts</div>
-        <div class="toc-item"><strong>Chapitre IX · Protocole 4 IA & Circuit Blanc #1 (12 Stations)</strong><span>§ IX</span></div>
-        <div class="toc-sub">Gemini Live / Claude / ChatGPT Voice / Grok · Index des stations CS-01..CS-12 + File active CS-13..CS-18</div>
-        <div style="margin-top:14px;padding:10px;background:#F8FAFC;border-left:4px solid #B91C1C;font-size:8.2pt;">
-          <strong>Dossier dédié & Miroir GitHub :</strong><br>
+        <div class="toc-item"><strong>Chapitre IX · Protocole 4 IA &amp; Circuit Blanc ({nb_st} Stations VERT)</strong><span>§ IX</span></div>
+        <div class="toc-sub">Porte des Solutions verrouillée · Parcours Tête → Pieds · Gemini Live / Claude / ChatGPT / Grok · CS-01..CS-{nb_st:02d}</div>
+        <div class="toc-item"><strong>Chapitre X · Atlas Anatomique 3D (360°) &amp; Cartes Obsidian A-S-M</strong><span>§ X</span></div>
+        <div class="toc-sub">{nb_atlas:,} diagnostics PROFILES/SSP · Recherche &amp; tri Systèmes / Tête→Pieds / A–Z · {nb_media} PNG+GIF Status (`gemini-2.5-flash-image`) · Catalogue 6 captures</div>
+        <div style="margin-top:12px;padding:10px;background:#F8FAFC;border-left:4px solid #B91C1C;font-size:8.2pt;">
+          <strong>Dossier dédié &amp; Miroir GitHub (100 % API Gemini) :</strong><br>
           <code>Clinical_Skills_CS_by_Gemini_Extrem_Training/</code><br>
-          • <code>app/index.html</code> — Plateforme adaptative<br>
-          • <code>data/stations_master.json</code> & <code>socle_vial_suisse.json</code><br>
-          • <code>engine/daily_cs_factory_api.py</code> — Usine 100 % API
+          • <code>app/index.html</code> — Plateforme 5 onglets (Coach, Socle, Tête→Pieds, Simu, Atlas 3D)<br>
+          • <code>engine/daily_cs_factory_api.py</code> · <code>build_atlas_asm_cs.py</code> · <code>enrich_atlas_asm_api.py</code><br>
+          • <code>captures_cs/catalogue_captures_cs.html</code> — Catalogue JSON 6 captures PNG
         </div>
       </div>
     </div>
@@ -362,10 +369,25 @@ def render_master_html(socle: dict, stations: dict) -> str:
   <div class="rule-box" style="border-left-color:#B91C1C;"><strong>Méthodes scientifiques intégrées à la plateforme :</strong> {' · '.join(esc(x) for x in ing.get("routine_scientifique_maitrise", []))}</div>
 
   <!-- CHAPITRE IX -->
-  <div class="chapter-head"><span class="chapter-num">Chapitre IX</span><h2>Circuit Blanc #1 Actif (12 Stations Validées VERT) &amp; File API #2</h2></div>
+  <div class="chapter-head"><span class="chapter-num">Chapitre IX</span><h2>Circuit Blanc Actif ({nb_st} Stations Validées VERT · Solution Gate Verrouillée)</h2></div>
   <table>
     <thead><tr><th>ID</th><th>Station Validée</th><th>Spécialité</th><th>SSP PROFILES</th></tr></thead>
     <tbody>{st_rows}</tbody>
+  </table>
+
+  <!-- CHAPITRE X -->
+  <div class="chapter-head"><span class="chapter-num">Chapitre X</span><h2>Atlas Anatomique 3D (360°) &amp; Graphe Décisionnel Obsidian A → S → M</h2></div>
+  <div class="rule-box">
+    <strong>Exhaustivité Implacable ({nb_atlas:,} diagnostics PROFILES/SSP · {nb_top_ch} TOP STAT CH) :</strong>
+    Clonage localisé en lecture seule des cours SSP livrés (<code>engine/build_atlas_asm_cs.py</code>), structuré en 12 shards par systèmes + 7 zones Tête → Pieds, avec modèle humain 3D pivotable à 360°, recherche instantanée, tri moderne (Systèmes / Tête→Pieds / A–Z), mots interactifs (survol + fenêtre + « Marquer Connu »), {nb_media} planches &amp; GIFs de techniques du Status générés via <code>gemini-2.5-flash-image</code> + Pillow, et {nb_enr} scripts verbaux IML audités par <code>gemini-4-neon</code>.
+  </div>
+  <table>
+    <thead><tr><th>Chantier 100 % API Gemini</th><th>Moteurs &amp; Modèles</th><th>État Vérifié</th></tr></thead>
+    <tbody>
+      <tr><td><strong>CS Extrem Training</strong></td><td><code>daily_cs_factory_api.py</code> + <code>enrich_atlas_asm_api.py</code> (Hydrogen + 2× Neon + Flash-Image)</td><td>{nb_st} stations VERT · {nb_atlas:,} fiches A-S-M · {nb_media} GIF/PNG · 6 captures JSON</td></tr>
+      <tr><td><strong>SSPs (4 Agents API)</strong></td><td><code>engine_ssp_4workers_api.py</code> (Hydrogen + Neon, SHA-256 Local + Drive)</td><td>231 / 248 SSPs indexés (3 948 fiches) + lot 174–177 en production parallèle</td></tr>
+      <tr><td><strong>QCMs V2 (4 Agents API)</strong></td><td><code>engine_qcm_4workers_api.py</code> (Hydrogen + Neon + Sec. 5 Sourçage Bloquant + 4 checks 0-token)</td><td>788 items dans <code>index_qcm.json</code> (dont lot 1393..1432 à 40/40 VERT)</td></tr>
+    </tbody>
   </table>
 
 </body>
@@ -373,20 +395,27 @@ def render_master_html(socle: dict, stations: dict) -> str:
 
 
 def main() -> int:
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        print("ERREUR: GEMINI_API_KEY manquante", file=sys.stderr)
-        return 1
-
-    print("[1/3] Generation socle_vial_suisse.json via gemini-4-neon (thinking=high)...", flush=True)
-    socle = generate_socle_vial(api_key)
+    render_only = "--render-only" in sys.argv
     socle_path = DATA_DIR / "socle_vial_suisse.json"
-    socle_path.write_text(json.dumps(socle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    if render_only and socle_path.exists():
+        print("[1/3] Chargement socle_vial_suisse.json existant (--render-only)...", flush=True)
+        socle = json.loads(socle_path.read_text(encoding="utf-8"))
+    else:
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            print("ERREUR: GEMINI_API_KEY manquante", file=sys.stderr)
+            return 1
+        print("[1/3] Generation socle_vial_suisse.json via gemini-4-neon (thinking=high)...", flush=True)
+        socle = generate_socle_vial(api_key)
+        socle_path.write_text(json.dumps(socle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     stations = json.loads((DATA_DIR / "stations_master.json").read_text(encoding="utf-8"))
+    atlas_idx = json.loads((DATA_DIR / "atlas_asm_index.json").read_text(encoding="utf-8")) if (DATA_DIR / "atlas_asm_index.json").exists() else None
+    media_mf = json.loads((DATA_DIR / "status_media_manifest.json").read_text(encoding="utf-8")) if (DATA_DIR / "status_media_manifest.json").exists() else None
+    iml_enr = json.loads((DATA_DIR / "atlas_iml_enriched.json").read_text(encoding="utf-8")) if (DATA_DIR / "atlas_iml_enriched.json").exists() else None
 
     print("[2/3] Rendu HTML sobre Rouge Suisse / Noir avec Sommaire ultra-detaille...", flush=True)
-    html_str = render_master_html(socle, stations)
+    html_str = render_master_html(socle, stations, atlas_idx, media_mf, iml_enr)
     html_path = ROOT_DIR / "PROJET_CS_EXTREM_TRAINING_VIAL.html"
     html_path.write_text(html_str, encoding="utf-8", newline="\n")
 

@@ -20,12 +20,16 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install Pillow for GIF maneuver generation
+        run: python -m pip install --quiet pillow
+
       - name: Run 100% API Multi-Audit CS Factory
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PYTHONIOENCODING: utf-8
         run: |
           python Clinical_Skills_CS_by_Gemini_Extrem_Training/engine/daily_cs_factory_api.py
+          python Clinical_Skills_CS_by_Gemini_Extrem_Training/engine/enrich_atlas_asm_api.py
 
       - name: Commit and push validated VERT stations
         run: |
