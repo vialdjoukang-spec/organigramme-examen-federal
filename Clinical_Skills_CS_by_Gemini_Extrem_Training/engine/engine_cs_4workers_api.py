@@ -10,6 +10,7 @@ Cible : CS-19..CS-30 (12 stations Head-to-Toe à très haut rendement statistiqu
 
 from __future__ import annotations
 
+import argparse
 import concurrent.futures
 import json
 import os
@@ -252,7 +253,51 @@ STATION:\n{json.dumps(st, ensure_ascii=False)}""",
         return "ERR"
 
 
+def build_auto_targets(existing_stations: list[dict], batch_size: int) -> list[tuple[str, int, str, str, str]]:
+    atlas_path = DATA_DIR / "atlas_asm_index.json"
+    atlas = json.loads(atlas_path.read_text(encoding="utf-8"))
+    used_titles = {s.get("titre", "").strip().lower() for s in existing_stations}
+    max_num = max([int(s.get("numero", 0)) for s in existing_stations] + [0])
+
+    # Interleave across all 12 systems, prioritizing uncovered diagnostics & TOP STAT CH
+    by_sys: dict[str, list[dict]] = {}
+    for it in atlas.get("items", []):
+        by_sys.setdefault(it.get("systeme", "autre"), []).append(it)
+    for k, lst in by_sys.items():
+        lst.sort(key=lambda x: (1 if x["titre"].strip().lower() in used_titles else 0, 0 if x.get("top_stat_ch") else 1))
+
+    sys_keys = sorted(by_sys.keys())
+    sys_labels = atlas.get("system_labels", {})
+    chosen = []
+    idx_ptr = {k: 0 for k in sys_keys}
+    while len(chosen) < batch_size:
+        progressed = False
+        for k in sys_keys:
+            if idx_ptr[k] < len(by_sys[k]):
+                chosen.append(by_sys[k][idx_ptr[k]])
+                idx_ptr[k] += 1
+                progressed = True
+                if len(chosen) >= batch_size:
+                    break
+        if not progressed:
+            break
+
+    out = []
+    for offset, it in enumerate(chosen, 1):
+        num = max_num + offset
+        sid = f"CS-{num:02d}"
+        spec = sys_labels.get(it["systeme"], it["systeme"]).split("·")[-1].strip()
+        variant_note = " (nouvelle présentation / variante d'âge ou contexte clinique)" if it["titre"].strip().lower() in used_titles else ""
+        brief = f"{it['titre']} ({it['ssp']} — {it['ssp_nom']}, CIM={it.get('cim','')}, urgence={it.get('urgence','variable')}){variant_note} — station ECOS IML aveugle"
+        out.append((sid, num, spec, it["ssp"].split("·")[0].strip(), brief))
+    return out
+
+
 def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--auto-batch", type=int, default=0, help="Nombre de nouvelles stations a generer depuis atlas_asm_index.json")
+    args = ap.parse_args()
+
     LOG_FILE.write_text("", encoding="utf-8")
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -262,11 +307,14 @@ def main() -> int:
     data = json.loads(STATIONS_PATH.read_text(encoding="utf-8"))
     existing = {s["id"] for s in data.get("stations", [])}
     template = json.dumps(data["stations"][0], ensure_ascii=False, indent=2)
-    pending = [t for t in BATCH_TARGETS if t[0] not in existing]
-    log(f"=== LANCEMENT CS 4 AGENTS (100% API GEMINI_API_KEY | {len(pending)} stations en file : CS-19..CS-30) ===")
+    if args.auto_batch > 0:
+        pending = build_auto_targets(data.get("stations", []), args.auto_batch)
+    else:
+        pending = [t for t in BATCH_TARGETS if t[0] not in existing]
+    log(f"=== LANCEMENT CS 4 AGENTS (100% API GEMINI_API_KEY | {len(pending)} stations en file) ===")
 
     if not pending:
-        log("[DONE] Toutes les stations CS-19..CS-30 sont deja publiees.")
+        log("[DONE] Aucune nouvelle station en file.")
         return 0
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
