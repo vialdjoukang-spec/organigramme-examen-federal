@@ -267,8 +267,20 @@ function renderCoach() {
 
   const rec = st.weak.length ? `Refaire en priorité ${st.weak[0].id} (${st.weak[0].titre}, dernier score ${st.weak[0].pct} %)` : `Prochaine station recommandée : ${(STATIONS.stations.find(x=>!store.attempts[x.id])||STATIONS.stations[0]).id}`;
 
+  const cibleCS = SKILLS_CS?.cible_stations_cs || 120;
+  const pctCible = Math.min(100, Math.round((st.total * 100) / cibleCS));
+  const skillsHtml = (SKILLS_CS?.skills_attestes_cs || []).map(sk => `<span class="badge-sys" style="margin:2px 4px 2px 0;" title="${esc(sk.role)}">${esc(sk.slug)}</span>`).join("");
+
   document.getElementById("v-coach").innerHTML = `
     <div class="spotlight"><h2>Tableau de Bord Intelligent — Coaching Adaptatif Dr Vial</h2></div>
+    <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+      <div style="flex:1;min-width:260px;">
+        <strong>Objectif Stratégique CS : ${st.total} / ${cibleCS} stations ECOS (${pctCible} %) + Atlas 3D 3 823+ A-S-M</strong>
+        <div class="bar-bg"><div class="bar-fg" style="width:${pctCible}%"></div></div>
+        <div style="margin-top:6px;">${skillsHtml}</div>
+      </div>
+      <div><a href="../captures_cs/catalogue_captures_cs.html" target="_blank" style="text-decoration:none;"><button class="btn-sec" type="button">Catalogue Captures PNG</button></a></div>
+    </div>
     <div class="grid-4">
       <div class="kpi"><strong>${st.done} / ${st.total}</strong><span>Stations maîtrisées (Banque JSON live)</span></div>
       <div class="kpi"><strong>${st.avg} %</strong><span>Score moyen pondéré IML (Cible ≥ 80 %)</span></div>
@@ -780,12 +792,19 @@ function initHuman3D() {
   frame();
 }
 
+let SKILLS_CS = null;
 async function init() {
   try {
-    const [rSt, rSoc] = await Promise.all([fetch("../data/stations_master.json"), fetch("../data/socle_vial_suisse.json")]);
+    const [rSt, rSoc, rSk] = await Promise.all([
+      fetch("../data/stations_master.json"),
+      fetch("../data/socle_vial_suisse.json"),
+      fetch("../data/skills_cs_manifest.json").catch(() => null),
+    ]);
     STATIONS = await rSt.json();
     SOCLE = await rSoc.json();
-    document.getElementById("metaInfo").textContent = `${STATIONS.stations.length} stations CS validées VERT + Socle Vial JSON`;
+    if (rSk && rSk.ok) SKILLS_CS = await rSk.json();
+    const cibleCS = SKILLS_CS?.cible_stations_cs || 120;
+    document.getElementById("metaInfo").textContent = `${STATIONS.stations.length} / ${cibleCS} stations CS VERT + ${SKILLS_CS?.skills_attestes_cs?.length || 7} skills + Atlas 3D A-S-M`;
     renderCoach(); renderTheorie(); renderSimShell();
 
     const params = new URLSearchParams(location.search);
