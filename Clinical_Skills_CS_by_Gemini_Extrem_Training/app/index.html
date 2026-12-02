@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinical Skills CS by Gemini — Extrem Training (Dr Vial)</title>
+  <style>
+    :root {
+      --bg: #ffffff; --surface: #f8fafc; --ink: #0b1220; --muted: #475569;
+      --line: #cbd5e1; --crimson: #b91c1c; --crimson-soft: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.48; }
+    header {
+      background: var(--ink); color: #fff; border-bottom: 4px solid var(--crimson);
+      padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+    }
+    .brand h1 { margin: 0; font-size: 1.2rem; letter-spacing: -.01em; }
+    .brand small { color: #cbd5e1; }
+    .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav button {
+      background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+      padding: 8px 13px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: .85rem;
+    }
+    .nav button.active { background: var(--crimson); border-color: #fca5a5; color: #fff; }
+    .chrono {
+      display: flex; align-items: center; gap: 8px; background: #162033; padding: 6px 12px; border-radius: 8px; border: 1px solid #334155;
+    }
+    .clock { font-family: Consolas, monospace; font-size: 1.4rem; font-weight: 900; min-width: 68px; text-align: center; }
+    .p-tag { font-size: .72rem; font-weight: 800; padding: 3px 8px; border-radius: 4px; background: #334155; text-transform: uppercase; }
+    .p-tag.crit { background: var(--crimson); }
+    button.btn { background: var(--ink); color: #fff; border: none; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-weight: 700; font-size: .84rem; }
+    button.btn-red { background: var(--crimson); color: #fff; border: none; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-weight: 700; font-size: .84rem; }
+    button.btn-sec { background: #e2e8f0; color: var(--ink); border: none; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-weight: 700; font-size: .84rem; }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 20px 24px; }
+    .hidden { display: none !important; }
+    .spotlight { border-left: 6px solid var(--crimson); padding-left: 12px; margin: 14px 0 10px; }
+    .spotlight h2 { margin: 0; font-size: 1.35rem; font-weight: 900; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+    .card-red { background: var(--crimson-soft); border: 1px solid #fecaca; border-left: 5px solid var(--crimson); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { border: 1.5px solid var(--ink); border-radius: 8px; padding: 12px; background: #fff; }
+    .kpi strong { font-size: 1.5rem; color: var(--crimson); display: block; }
+    .bar-bg { background: #e2e8f0; height: 9px; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fg { background: var(--crimson); height: 100%; }
+    .sim-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+    aside { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--surface); max-height: 78vh; overflow-y: auto; }
+    .st-btn { width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 9px; margin-bottom: 6px; cursor: pointer; }
+    .st-btn.active { border: 2px solid var(--crimson); }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tabs button { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 7px 11px; cursor: pointer; font-weight: 700; }
+    .tabs button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .chk-row { display: flex; gap: 10px; align-items: flex-start; padding: 7px 9px; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 5px; }
+    .chk-row input { transform: scale(1.2); margin-top: 3px; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; margin: 8px 0; }
+    th { background: var(--ink); color: #fff; text-align: left; padding: 7px 9px; }
+    td { border: 1px solid var(--line); padding: 7px 9px; vertical-align: top; }
+    pre { background: #0b1220; color: #f8fafc; padding: 10px; border-radius: 6px; white-space: pre-wrap; font-size: .82rem; }
+    @media (max-width: 900px) { .sim-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Clinical Skills CS — Extrem Training (Dr Vial)</h1>
+    <small id="metaInfo">Initialisation JSON...</small>
+  </div>
+  <div class="nav">
+    <button class="active" data-view="coach">1. Coach Adaptatif & Stats</button>
+    <button data-view="theorie">2. Socle Théorique Vial & Stats CH</button>
+    <button data-view="circuit">3. Circuit Blanc Graduel & SM-2</button>
+    <button data-view="sim">4. Simulateur (2+13 min) & 4 IA</button>
+  </div>
+  <div class="chrono">
+    <span id="phaseTag" class="p-tag">PRÊT</span>
+    <span id="clock" class="clock">02:00</span>
+    <button class="btn-sec" onclick="startChrono('read',120)">2:00</button>
+    <button class="btn-red" onclick="startChrono('station',780)">13:00</button>
+    <button class="btn-sec" onclick="pauseChrono()">Pause</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section id="v-coach"></section>
+  <section id="v-theorie" class="hidden"></section>
+  <section id="v-circuit" class="hidden"></section>
+  <section id="v-sim" class="hidden"></section>
+</div>
+
+<script>
+let STATIONS = null, SOCLE = null, ACTIVE = null;
+let checked = new Set();
+let store = JSON.parse(localStorage.getItem("vial_cs_extrem_v3") || '{"attempts":{}}');
+let tId = null, mode = "idle", rem = 120, stationElapsed = 0;
+
+const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const fmt = s => `${String(Math.floor(Math.max(0,s)/60)).padStart(2,"0")}:${String(Math.max(0,s)%60).padStart(2,"0")}`;
+
+function beep() { try { const c=new AudioContext(), o=c.createOscillator(); o.frequency.value=880; o.connect(c.destination); o.start(); setTimeout(()=>{o.stop();c.close();},220); } catch(_){} }
+
+window.startChrono = (m, s) => {
+  clearInterval(tId); mode = m; rem = s; if (m === "station") stationElapsed = 0;
+  renderClock();
+  tId = setInterval(() => {
+    rem--; if (mode === "station") stationElapsed++;
+    if (mode === "station" && (rem === 510 || rem === 270 || rem === 120)) beep(); // alerts 04:30, 08:30, 11:00
+    if (rem <= 0) {
+      beep();
+      if (mode === "read") { startChrono("station", 780); return; }
+      clearInterval(tId); rem = 0;
+    }
+    renderClock();
+  }, 1000);
+};
+window.pauseChrono = () => { clearInterval(tId); tId = null; };
+
+function renderClock() {
+  document.getElementById("clock").textContent = fmt(rem);
+  const tag = document.getElementById("phaseTag");
+  tag.className = "p-tag";
+  if (mode === "read") tag.textContent = "LECTURE 2:00";
+  else if (mode === "station") {
+    const e = 780 - rem;
+    if (rem <= 0) { tag.textContent = "COUPÉ 13:00"; tag.classList.add("crit"); }
+    else if (e < 270) tag.textContent = "00-04:30 ANAMNÈSE";
+    else if (e < 510) tag.textContent = "04:30-08:30 STATUS";
+    else { tag.textContent = "08:30-13:00 SYNTHÈSE"; tag.classList.add("crit"); }
+  } else tag.textContent = "PRÊT";
+}
+
+document.querySelectorAll(".nav button").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll(".nav button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    ["coach","theorie","circuit","sim"].forEach(v => document.getElementById("v-" + v).classList.toggle("hidden", v !== b.dataset.view));
+    if (b.dataset.view === "coach") renderCoach();
+    if (b.dataset.view === "circuit") renderCircuit();
+  };
+});
+
+// Calcul SM-2 & Diagnostic Adaptatif Vial
+function sm2Next(prevInterval, quality) {
+  if (quality < 3) return 1;
+  if (!prevInterval || prevInterval < 1) return 1;
+  if (prevInterval === 1) return 4;
+  return Math.round(prevInterval * 2.2);
+}
+
+function computeStats() {
+  const sts = STATIONS?.stations || [];
+  const axes = { anamnese:[0,0], examen_clinique:[0,0], communication_calgary_cambridge:[0,0], management_securite_suisse:[0,0] };
+  let done = 0, sumPct = 0, psyDrift = 0;
+  const weak = [];
+  sts.forEach(s => {
+    const a = store.attempts[s.id];
+    if (a) {
+      done++; sumPct += a.pct;
+      if (a.elapsedSec && a.elapsedSec > 780) psyDrift++;
+      Object.entries(a.axis || {}).forEach(([k, [g, t]]) => {
+        if (axes[k]) { axes[k][0] += g; axes[k][1] += t; }
+      });
+      if (a.pct < 75) weak.push({ id: s.id, titre: s.titre, pct: a.pct });
+    }
+  });
+  return { total: sts.length, done, avg: done ? Math.round(sumPct/done) : 0, axes, weak, psyDrift };
+}
+
+function renderCoach() {
+  const st = computeStats();
+  const pv = SOCLE?.profil_vial_atouts_et_risques || {};
+  const axisLabels = [
+    ["anamnese", "Anamnèse ciblée (≤ 04:30)"],
+    ["examen_clinique", "Status somatique verbalisé (≤ 08:30)"],
+    ["communication_calgary_cambridge", "Communication Calgary-Cambridge"],
+    ["management_securite_suisse", "Management, Red Flags & Droit CH"]
+  ];
+  let weakest = axisLabels[0][1], lowestPct = 101;
+  const bars = axisLabels.map(([k, lbl]) => {
+    const [g, t] = st.axes[k];
+    const p = t ? Math.round(g*100/t) : 0;
+    if (t && p < lowestPct) { lowestPct = p; weakest = lbl; }
+    return `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;"><strong>${lbl}</strong><span>${p} % (${g}/${t})</span></div><div class="bar-bg"><div class="bar-fg" style="width:${p}%"></div></div></div>`;
+  }).join("");
+
+  const rec = st.weak.length ? `Refaire en priorité ${st.weak[0].id} (${st.weak[0].titre}, dernier score ${st.weak[0].pct} %)` : `Prochaine station recommandée : ${(STATIONS.stations.find(x=>!store.attempts[x.id])||STATIONS.stations[0]).id}`;
+
+  document.getElementById("v-coach").innerHTML = `
+    <div class="spotlight"><h2>Tableau de Bord Intelligent — Coaching Adaptatif Dr Vial</h2></div>
+    <div class="grid-4">
+      <div class="kpi"><strong>${st.done} / ${st.total}</strong><span>Stations maîtrisées (Banque JSON live)</span></div>
+      <div class="kpi"><strong>${st.avg} %</strong><span>Score moyen pondéré IML (Cible ≥ 80 %)</span></div>
+      <div class="kpi"><strong>${lowestPct <= 100 ? lowestPct + ' %' : '—'}</strong><span>Axe le plus faible : ${esc(weakest)}</span></div>
+      <div class="kpi"><strong>${st.psyDrift}</strong><span>Alertes dépassement chrono 13:00</span></div>
+    </div>
+    <div class="card card-red">
+      <strong>Conseil prescriptif immédiat :</strong> ${esc(rec)} · <em>${esc(pv.regle_chronometre_vial)}</em>
+      <div style="margin-top:8px;"><button class="btn-red" onclick="launchNext()">Démarrer la station prescrite maintenant</button> <button class="btn-sec" onclick="exportMissed()">Exporter Carnet des Angles Morts (JSON)</button></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><h3 style="margin-top:0;">Performance Analytique par Compétence IML</h3>${bars}</div>
+      <div class="card"><h3 style="margin-top:0;">Checkpoints Professeur Émérite</h3>${(SOCLE?.checkpoints_qualite_professeur||[]).map(c=>`<p><strong>${esc(c.question_checkpoint)}</strong><br><small style="color:var(--muted)">${esc(c.critere_validation)}</small></p>`).join("")}</div>
+    </div>`;
+}
+
+function renderTheorie() {
+  if (!SOCLE) return;
+  const pv = SOCLE.profil_vial_atouts_et_risques || {};
+  document.getElementById("v-theorie").innerHTML = `
+    <div class="spotlight"><h2>Espace Théorique Suisse Exhaustif — Spécial Candidat Étranger (3 ans Psy CH)</h2></div>
+    <div class="card card-red"><strong>Règle d'or chronomètre Dr Vial :</strong> ${esc(pv.regle_chronometre_vial)}</div>
+    <h3>1. Risques de transition Psychiatrie → Somatique & Contre-Mesures</h3>
+    <table><thead><tr><th>Risque</th><th>Piège en 13 min</th><th>Contre-mesure immédiate</th></tr></thead><tbody>
+      ${(pv.risques_critiques_a_neutraliser||[]).map(r=>`<tr><td><strong>${esc(r.risque)}</strong></td><td>${esc(r.mecanisme_piege_13min)}</td><td>${esc(r.contre_mesure_immediate)}</td></tr>`).join("")}
+    </tbody></table>
+    <h3>2. Mnémoniques Fulgurantes</h3>
+    <table><thead><tr><th>Acronyme</th><th>Domaine</th><th>Décomposition</th><th>Déploiement 13 min</th></tr></thead><tbody>
+      ${(SOCLE.mnemotechniques_haute_velocite||[]).map(m=>`<tr><td><strong>${esc(m.acronyme)}</strong></td><td>${esc(m.domaine)}</td><td>${esc(m.decomposition)}</td><td>${esc(m.usage_en_13_min)}</td></tr>`).join("")}
+    </tbody></table>
+    <h3>3. Top Pathologies Statistiques Suisses & Toutes Présentations (Typiques + Atypiques)</h3>
+    <div class="grid-2">${(SOCLE.statistiques_suisses_et_toutes_presentations||[]).map(s=>`
+      <div class="card">
+        <h4 style="margin:0 0 5px;color:var(--crimson);">${esc(s.theme_statistique_suisse)}</h4>
+        <small><strong>Épidémio CH :</strong> ${esc(s.poids_epidemio_ch)}</small>
+        <p><strong>Typique :</strong> ${esc(s.presentation_typique)}</p>
+        <p><strong>Atypiques/Pièges :</strong> ${(s.presentations_atypiques_ou_pieges||[]).map(esc).join(" · ")}</p>
+        <p><strong>Réflexes :</strong> ${(s.reflexes_suisses_non_negociables||[]).map(esc).join(" · ")} <br><small>[${esc(s.source_datee)}]</small></p>
+      </div>`).join("")}</div>
+    <h3>4. Codes Cachés du Jury Suisse & Droit Helvétique</h3>
+    <table><thead><tr><th>Code</th><th>Piège hors-Suisse</th><th>Attente Jury Suisse</th><th>Phrase gagnante</th></tr></thead><tbody>
+      ${(SOCLE.codes_jury_non_suisse||[]).map(c=>`<tr><td><strong>${esc(c.code)}</strong></td><td>${esc(c.piege_hors_suisse)}</td><td>${esc(c.attente_suisse)}</td><td><em>« ${esc(c.phrase_cle)} »</em></td></tr>`).join("")}
+    </tbody></table>
+    <table><thead><tr><th>Droit / Organisme</th><th>Article</th><th>Application station</th><th>Source</th></tr></thead><tbody>
+      ${(SOCLE.droit_et_systeme_suisse||[]).map(d=>`<tr><td><strong>${esc(d.theme)}</strong></td><td><code>${esc(d.article_exact)}</code></td><td>${esc(d.application_cs)}</td><td>${esc(d.source_datee)}</td></tr>`).join("")}
+    </tbody></table>`;
+}
+
+function renderCircuit() {
+  const sts = STATIONS?.stations || [];
+  document.getElementById("v-circuit").innerHTML = `
+    <div class="spotlight"><h2>Circuit Blanc Graduel & Répétition Espacée SM-2 (${sts.length} Stations)</h2></div>
+    <p>Progression recommandée : <strong>Niveau 1</strong> (Fondations culturelles & status verbalisé) → <strong>Niveau 2</strong> (Pression 2+13 min & Red Flags) → <strong>Niveau 3</strong> (Circuit Blanc intégral 12 stations).</p>
+    <table><thead><tr><th>ID</th><th>Station & Spécialité</th><th>Dernier Score</th><th>Prochaine Révision SM-2</th><th>Action</th></tr></thead><tbody>
+      ${sts.map(s => {
+        const a = store.attempts[s.id];
+        return `<tr>
+          <td><strong>${esc(s.id)}</strong></td>
+          <td><strong>${esc(s.titre)}</strong><br><small>${esc(s.specialite)} · ${esc(s.ssp_code)}</small></td>
+          <td>${a ? `<strong>${a.pct} %</strong>` : 'Non passée'}</td>
+          <td>${a ? `${a.nextDate} (J+${a.interval})` : 'Immédiate'}</td>
+          <td><button class="btn" onclick="openSim('${esc(s.id)}')">Simuler</button></td>
+        </tr>`;
+      }).join("")}
+    </tbody></table>`;
+}
+
+function renderSimShell() {
+  const sts = STATIONS?.stations || [];
+  document.getElementById("v-sim").innerHTML = `
+    <div class="sim-grid">
+      <aside>${sts.map(s=>`<button class="st-btn" id="btn-${esc(s.id)}" onclick="selectSt('${esc(s.id)}')"><strong>${esc(s.id)}</strong> · ${esc(s.titre)}<br><small>${esc(s.specialite)}</small></button>`).join("")}</aside>
+      <div id="simDetail"></div>
+    </div>`;
+  if (sts.length) selectSt(ACTIVE ? ACTIVE.id : sts[0].id);
+}
+
+window.openSim = id => { document.querySelector('[data-view="sim"]').click(); selectSt(id); };
+window.launchNext = () => {
+  const next = STATIONS.stations.find(s => !store.attempts[s.id] || store.attempts[s.id].pct < 75) || STATIONS.stations[0];
+  openSim(next.id);
+};
+window.exportMissed = () => {
+  const b = new Blob([JSON.stringify(store, null, 2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href=URL.createObjectURL(b); a.download="carnet_angles_morts_vial.json"; a.click();
+};
+
+window.selectSt = id => {
+  ACTIVE = STATIONS.stations.find(s => s.id === id);
+  checked.clear();
+  document.querySelectorAll(".st-btn").forEach(b => b.classList.toggle("active", b.id === "btn-" + id));
+  renderActiveStation("porte");
+};
+
+window.renderActiveStation = tab => {
+  const st = ACTIVE;
+  const g = st.grille_evaluation_officielle || {};
+  const c = st.consigne_candidat || {};
+  const sp = st.script_patient_standardise || {};
+  const ex = st.constantes_et_status_examinateur || {};
+  const sy = st.synthese_et_perles_suisses || {};
+
+  let body = "";
+  if (tab === "porte") {
+    body = `<div class="card"><h3>Consigne Porte (2 min)</h3><p><strong>Contexte :</strong> ${esc(c.contexte)}</p><p><strong>Données initiales :</strong> ${esc(c.donnees_initiales)}</p><ul>${(c.taches_exactes||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`;
+  } else if (tab === "sp") {
+    body = `<div class="card"><h3>Patient Standardisé</h3><p><strong>Identité :</strong> ${esc(sp.identite)}</p><p><strong>Ouverture :</strong> <em>« ${esc(sp.phrase_ouverture)} »</em></p><p><strong>Comportement :</strong> ${esc(sp.comportement_et_emotion)}</p><h4>Si questions posées :</h4><ul>${(sp.donnees_a_ne_donner_que_si_demandees||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p><strong>ICE/FIFE :</strong> Idées=${esc(sp.ice_fife?.idees)} | Craintes=${esc(sp.ice_fife?.craintes)} | Attentes=${esc(sp.ice_fife?.attentes)}</p><h4>Questions pièges :</h4><ul>${(sp.questions_pieges_du_patient||[]).map(q=>`<li>${esc(q)}</li>`).join("")}</ul></div>`;
+  } else if (tab === "status") {
+    body = `<div class="card"><h3>Status & Paraclinique</h3><p>${esc(ex.signes_generaux)}</p><ul>${(ex.status_cible||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p><strong>Paraclinique :</strong> ${esc(ex.paraclinique_disponible_si_demande)}</p></div>`;
+  } else if (tab === "grille") {
+    const cats = [["anamnese","Anamnèse"],["examen_clinique","Status somatique"],["communication_calgary_cambridge","Calgary-Cambridge"],["management_securite_suisse","Management & Droit CH"]];
+    let tot = 0, got = 0, axisOut = {}, h = "";
+    cats.forEach(([k, lbl]) => {
+      let ag = 0, at = 0; h += `<h4>${lbl}</h4>`;
+      (g[k]||[]).forEach((it, i) => {
+        const kid = `${k}-${i}`, pts = Number(it.points||1); tot += pts; at += pts;
+        if (checked.has(kid)) { got += pts; ag += pts; }
+        h += `<label class="chk-row"><input type="checkbox" ${checked.has(kid)?"checked":""} onchange="togChk('${kid}',this.checked)"><span>${esc(it.item)} <strong>(${pts} pts)</strong></span></label>`;
+      });
+      axisOut[k] = [ag, at];
+    });
+    const pct = tot ? Math.round(got*100/tot) : 0;
+    body = `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong>Score live : ${got} / ${tot} (${pct} %)</strong>
+          <button class="btn-red" onclick='saveStat(${pct}, ${JSON.stringify(axisOut)})'>Enregistrer + Calculer SM-2</button>
+        </div>${h}
+        <div class="card card-red"><strong>Red Flags éliminatoires :</strong><ul>${(g.red_flags_eliminatoires||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>
+        <div class="card"><strong>Esprit IML & Sources suisses :</strong><p>${esc(sy.esprit_station_iml)}</p><p><strong>Chrono :</strong> ${esc(sy.strategie_chronometree)}</p><small>${(sy.sources_suisses||[]).map(esc).join(" | ")}</small></div>
+      </div>`;
+  } else {
+    const core = `Station CS EFMH Suisse ${st.id} — ${st.titre} (${st.specialite}, ${st.ssp_code}). Candidat étranger, 3 ans de psychiatrie CH. Consigne: ${c.contexte} | ${c.donnees_initiales}. SP: ${JSON.stringify(sp)}. Status: ${JSON.stringify(ex)}. Grille: ${JSON.stringify(g)}.`;
+    body = `
+      <div class="card"><strong>1. Gemini Live / Neon (Patient Standardisé vocal strict 13 min)</strong><pre id="p1">RÔLE : Patient Standardisé suisse + examinateur silencieux. Surveille le dépassement de 04:30 en anamnèse. À "STOP DÉBRIEF", note sur la grille IML.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p1')">Copier</button></div>
+      <div class="card"><strong>2. Claude (Auditeur Calgary-Cambridge & Culture Suisse)</strong><pre id="p2">RÔLE : Examinateur IML Berne. Score ma prestation (checklist 75% + Calgary-Cambridge 25%) et corrige mes formulations.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p2')">Copier</button></div>
+      <div class="card"><strong>3. ChatGPT Voice & 4. Grok (Crash-test Red Flags)</strong><pre id="p3">Challenge ma conduite en tant qu'examinateur suisse le plus sévère (pièges Compendium CH, PAFA, LAA, Smarter Medicine).\n\n${esc(core)}</pre><button class="btn" onclick="cp('p3')">Copier</button></div>`;
+  }
+
+  document.getElementById("simDetail").innerHTML = `
+    <div class="spotlight"><h2>${esc(st.id)} · ${esc(st.titre)}</h2><small>${esc(st.specialite)} · ${esc(st.ssp_code)}</small></div>
+    <div class="tabs">
+      ${[["porte","Consigne Porte"],["sp","Patient Standardisé"],["status","Status & Labo"],["grille","Grille IML & SM-2"],["ia","Prompts 4 IA"]].map(([k,l])=>`<button class="${tab===k?'active':''}" onclick="renderActiveStation('${k}')">${l}</button>`).join("")}
+    </div>${body}`;
+};
+
+window.togChk = (id, v) => { if (v) checked.add(id); else checked.delete(id); renderActiveStation("grille"); };
+window.cp = id => navigator.clipboard.writeText(document.getElementById(id).textContent);
+window.saveStat = (pct, axis) => {
+  const prev = store.attempts[ACTIVE.id];
+  const q = pct >= 85 ? 5 : (pct >= 75 ? 4 : (pct >= 60 ? 3 : 1));
+  const interval = sm2Next(prev?.interval || 0, q);
+  const dt = new Date(Date.now() + interval * 86400000).toISOString().slice(0, 10);
+  store.attempts[ACTIVE.id] = { pct, axis, interval, nextDate: dt, elapsedSec: stationElapsed };
+  localStorage.setItem("vial_cs_extrem_v3", JSON.stringify(store));
+  alert(`Enregistré : ${pct} % · Prochaine révision SM-2 : ${dt} (J+${interval}).`);
+};
+
+async function init() {
+  try {
+    const [rSt, rSoc] = await Promise.all([fetch("../data/stations_master.json"), fetch("../data/socle_vial_suisse.json")]);
+    STATIONS = await rSt.json();
+    SOCLE = await rSoc.json();
+    document.getElementById("metaInfo").textContent = `${STATIONS.stations.length} stations CS validées VERT + Socle Vial JSON`;
+    renderCoach(); renderTheorie(); renderSimShell();
+  } catch (e) {
+    document.getElementById("metaInfo").textContent = "Ouvrez via serveur HTTP local (python -m http.server) : " + e;
+  }
+}
+init();
+</script>
+</body>
+</html>
