@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catalogue Captures CS — Alimenté JSON</title>
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #fff; color: #0b1220; }
+    header { background: #0b1220; color: #fff; border-bottom: 4px solid #b91c1c; padding: 16px 24px; }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 20px 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 18px; }
+    .shot { border: 1px solid #cbd5e1; border-top: 4px solid #b91c1c; border-radius: 8px; overflow: hidden; background: #f8fafc; }
+    .shot-h { padding: 10px 14px; font-weight: 800; border-bottom: 1px solid #cbd5e1; display: flex; justify-content: space-between; }
+    .shot img { width: 100%; display: block; border-bottom: 1px solid #e2e8f0; }
+    .shot p { margin: 0; padding: 10px 14px; font-size: .88rem; color: #334155; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Catalogue de Production CS — Captures d'Écran (Alimenté par JSON)</h1>
+  <small id="meta">Chargement de manifest_captures_cs.json...</small>
+</header>
+<div class="wrap">
+  <div id="gallery" class="grid"></div>
+</div>
+<script>
+const esc = s => String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+fetch("./manifest_captures_cs.json").then(r=>r.json()).then(d=>{
+  document.getElementById("meta").textContent = `Généré le ${d.genere_le} · ${d.nb_stations_actives} stations actives · ${d.captures.length} captures vérifiées`;
+  document.getElementById("gallery").innerHTML = d.captures.map(c=>`
+    <div class="shot">
+      <div class="shot-h"><span>${esc(c.titre)}</span><span style="color:#b91c1c">${Math.round(c.size_bytes/1024)} Ko</span></div>
+      <a href="./${esc(c.filename)}" target="_blank"><img src="./${esc(c.filename)}" alt="${esc(c.titre)}"></a>
+      <p>${esc(c.description)}</p>
+    </div>`).join("");
+}).catch(e=>{
+  document.getElementById("meta").textContent = "Ouvrez via serveur HTTP local (python -m http.server) : " + e;
+});
+</script>
+</body>
+</html>

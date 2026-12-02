@@ -38,13 +38,18 @@
     .spotlight h2 { margin: 0; font-size: 1.35rem; font-weight: 900; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
     .card-red { background: var(--crimson-soft); border: 1px solid #fecaca; border-left: 5px solid var(--crimson); }
+    .badge-stat { display: inline-block; background: var(--crimson); color: #fff; font-size: .72rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; letter-spacing: .04em; text-transform: uppercase; }
+    .badge-sys { display: inline-block; background: var(--ink); color: #fff; font-size: .72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+    .sys-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+    .sys-pills button { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; cursor: pointer; font-weight: 700; font-size: .8rem; }
+    .sys-pills button.active { background: var(--crimson); color: #fff; border-color: var(--crimson); }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .kpi { border: 1.5px solid var(--ink); border-radius: 8px; padding: 12px; background: #fff; }
     .kpi strong { font-size: 1.5rem; color: var(--crimson); display: block; }
     .bar-bg { background: #e2e8f0; height: 9px; border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .bar-fg { background: var(--crimson); height: 100%; }
-    .sim-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+    .sim-grid { display: grid; grid-template-columns: 310px 1fr; gap: 16px; }
     aside { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--surface); max-height: 78vh; overflow-y: auto; }
     .st-btn { width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 9px; margin-bottom: 6px; cursor: pointer; }
     .st-btn.active { border: 2px solid var(--crimson); }
@@ -53,6 +58,7 @@
     .tabs button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
     .chk-row { display: flex; gap: 10px; align-items: flex-start; padding: 7px 9px; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 5px; }
     .chk-row input { transform: scale(1.2); margin-top: 3px; }
+    .lock-box { border: 2px dashed var(--crimson); background: var(--crimson-soft); padding: 24px; border-radius: 10px; text-align: center; }
     table { width: 100%; border-collapse: collapse; font-size: .88rem; margin: 8px 0; }
     th { background: var(--ink); color: #fff; text-align: left; padding: 7px 9px; }
     td { border: 1px solid var(--line); padding: 7px 9px; vertical-align: top; }
@@ -67,10 +73,10 @@
     <small id="metaInfo">Initialisation JSON...</small>
   </div>
   <div class="nav">
-    <button class="active" data-view="coach">1. Coach Adaptatif & Stats</button>
-    <button data-view="theorie">2. Socle Théorique Vial & Stats CH</button>
-    <button data-view="circuit">3. Circuit Blanc Graduel & SM-2</button>
-    <button data-view="sim">4. Simulateur (2+13 min) & 4 IA</button>
+    <button class="active" data-view="coach">1. Coach Adaptatif &amp; Stats</button>
+    <button data-view="theorie">2. Socle Théorique Vial &amp; Stats CH</button>
+    <button data-view="circuit">3. Tête → Pieds &amp; Circuit SM-2</button>
+    <button data-view="sim">4. Simulateur (2+13 min) &amp; 4 IA</button>
   </div>
   <div class="chrono">
     <span id="phaseTag" class="p-tag">PRÊT</span>
@@ -91,8 +97,37 @@
 <script>
 let STATIONS = null, SOCLE = null, ACTIVE = null;
 let checked = new Set();
+let unlockedStations = new Set(); // Solution Gate : verrouillé tant que l'exercice n'est pas terminé
+let sysFilter = "all";
 let store = JSON.parse(localStorage.getItem("vial_cs_extrem_v3") || '{"attempts":{}}');
 let tId = null, mode = "idle", rem = 120, stationElapsed = 0;
+
+const SYSTEMS = [
+  ["all", "Tous les systèmes"],
+  ["tete", "1. Tête · Neuro · ORL · Ophtalmo"],
+  ["thorax", "2. Thorax · Cardio · Pneumo"],
+  ["abdo", "3. Abdomen · Dig · Uro · Endo"],
+  ["pelvis", "4. Pelvis · Gynéco-Obs"],
+  ["loco", "5. Locomoteur · Rachis · Ortho"],
+  ["ped", "6. Pédiatrie"],
+  ["psy", "7. Psychiatrie · Gériatrie · Comm."]
+];
+
+function classifyStation(st) {
+  const txt = `${st.specialite} ${st.titre} ${st.ssp_code}`.toLowerCase();
+  if (/neuro|orl|ophtalmo|avc|horton|laryngite|croup/.test(txt) && !/pédiat/.test(txt)) return "tete";
+  if (/pédiat|nourrisson|enfant|faux croup/.test(txt)) return "ped";
+  if (/cardio|pneumo|thorac|bpco|asthme|embolie|aort/.test(txt)) return "thorax";
+  if (/abdom|chirurg|uro|endocrin|diab|mésentér|pyélonéph/.test(txt)) return "abdo";
+  if (/gyn|obst|pelv|éclampsie|extra-utér/.test(txt)) return "pelvis";
+  if (/ortho|traum|genou|lomb|queue de cheval/.test(txt)) return "loco";
+  return "psy";
+}
+
+function isTopStatCH(st) {
+  const txt = `${st.titre} ${st.specialite}`.toLowerCase();
+  return /thorac|aort|mésentér|avc|bpco|diab|embolie|pyélonéph|queue de cheval|éclampsie|suicidaire|chutes|genou/.test(txt);
+}
 
 const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const fmt = s => `${String(Math.floor(Math.max(0,s)/60)).padStart(2,"0")}:${String(Math.max(0,s)%60).padStart(2,"0")}`;
@@ -104,11 +139,12 @@ window.startChrono = (m, s) => {
   renderClock();
   tId = setInterval(() => {
     rem--; if (mode === "station") stationElapsed++;
-    if (mode === "station" && (rem === 510 || rem === 270 || rem === 120)) beep(); // alerts 04:30, 08:30, 11:00
+    if (mode === "station" && (rem === 510 || rem === 270 || rem === 120)) beep();
     if (rem <= 0) {
       beep();
       if (mode === "read") { startChrono("station", 780); return; }
       clearInterval(tId); rem = 0;
+      if (ACTIVE) { unlockedStations.add(ACTIVE.id); renderActiveStation("grille"); }
     }
     renderClock();
   }, 1000);
@@ -129,17 +165,15 @@ function renderClock() {
   } else tag.textContent = "PRÊT";
 }
 
-document.querySelectorAll(".nav button").forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll(".nav button").forEach(x => x.classList.remove("active"));
-    b.classList.add("active");
-    ["coach","theorie","circuit","sim"].forEach(v => document.getElementById("v-" + v).classList.toggle("hidden", v !== b.dataset.view));
-    if (b.dataset.view === "coach") renderCoach();
-    if (b.dataset.view === "circuit") renderCircuit();
-  };
-});
+function switchView(view) {
+  document.querySelectorAll(".nav button").forEach(x => x.classList.toggle("active", x.dataset.view === view));
+  ["coach","theorie","circuit","sim"].forEach(v => document.getElementById("v-" + v).classList.toggle("hidden", v !== view));
+  if (view === "coach") renderCoach();
+  if (view === "circuit") renderCircuit();
+}
 
-// Calcul SM-2 & Diagnostic Adaptatif Vial
+document.querySelectorAll(".nav button").forEach(b => { b.onclick = () => switchView(b.dataset.view); });
+
 function sm2Next(prevInterval, quality) {
   if (quality < 3) return 1;
   if (!prevInterval || prevInterval < 1) return 1;
@@ -209,7 +243,7 @@ function renderTheorie() {
   document.getElementById("v-theorie").innerHTML = `
     <div class="spotlight"><h2>Espace Théorique Suisse Exhaustif — Spécial Candidat Étranger (3 ans Psy CH)</h2></div>
     <div class="card card-red"><strong>Règle d'or chronomètre Dr Vial :</strong> ${esc(pv.regle_chronometre_vial)}</div>
-    <h3>1. Risques de transition Psychiatrie → Somatique & Contre-Mesures</h3>
+    <h3>1. Risques de transition Psychiatrie → Somatique &amp; Contre-Mesures</h3>
     <table><thead><tr><th>Risque</th><th>Piège en 13 min</th><th>Contre-mesure immédiate</th></tr></thead><tbody>
       ${(pv.risques_critiques_a_neutraliser||[]).map(r=>`<tr><td><strong>${esc(r.risque)}</strong></td><td>${esc(r.mecanisme_piege_13min)}</td><td>${esc(r.contre_mesure_immediate)}</td></tr>`).join("")}
     </tbody></table>
@@ -217,7 +251,7 @@ function renderTheorie() {
     <table><thead><tr><th>Acronyme</th><th>Domaine</th><th>Décomposition</th><th>Déploiement 13 min</th></tr></thead><tbody>
       ${(SOCLE.mnemotechniques_haute_velocite||[]).map(m=>`<tr><td><strong>${esc(m.acronyme)}</strong></td><td>${esc(m.domaine)}</td><td>${esc(m.decomposition)}</td><td>${esc(m.usage_en_13_min)}</td></tr>`).join("")}
     </tbody></table>
-    <h3>3. Top Pathologies Statistiques Suisses & Toutes Présentations (Typiques + Atypiques)</h3>
+    <h3>3. Top Pathologies Statistiques Suisses &amp; Toutes Présentations (Typiques + Atypiques)</h3>
     <div class="grid-2">${(SOCLE.statistiques_suisses_et_toutes_presentations||[]).map(s=>`
       <div class="card">
         <h4 style="margin:0 0 5px;color:var(--crimson);">${esc(s.theme_statistique_suisse)}</h4>
@@ -226,7 +260,7 @@ function renderTheorie() {
         <p><strong>Atypiques/Pièges :</strong> ${(s.presentations_atypiques_ou_pieges||[]).map(esc).join(" · ")}</p>
         <p><strong>Réflexes :</strong> ${(s.reflexes_suisses_non_negociables||[]).map(esc).join(" · ")} <br><small>[${esc(s.source_datee)}]</small></p>
       </div>`).join("")}</div>
-    <h3>4. Codes Cachés du Jury Suisse & Droit Helvétique</h3>
+    <h3>4. Codes Cachés du Jury Suisse &amp; Droit Helvétique</h3>
     <table><thead><tr><th>Code</th><th>Piège hors-Suisse</th><th>Attente Jury Suisse</th><th>Phrase gagnante</th></tr></thead><tbody>
       ${(SOCLE.codes_jury_non_suisse||[]).map(c=>`<tr><td><strong>${esc(c.code)}</strong></td><td>${esc(c.piege_hors_suisse)}</td><td>${esc(c.attente_suisse)}</td><td><em>« ${esc(c.phrase_cle)} »</em></td></tr>`).join("")}
     </tbody></table>
@@ -235,20 +269,25 @@ function renderTheorie() {
     </tbody></table>`;
 }
 
+window.setSysFilter = sys => { sysFilter = sys; renderCircuit(); };
+
 function renderCircuit() {
-  const sts = STATIONS?.stations || [];
+  const sts = (STATIONS?.stations || []).filter(s => sysFilter === "all" || classifyStation(s) === sysFilter);
+  const pills = SYSTEMS.map(([k, lbl]) => `<button class="${sysFilter===k?'active':''}" onclick="setSysFilter('${k}')">${lbl}</button>`).join("");
   document.getElementById("v-circuit").innerHTML = `
-    <div class="spotlight"><h2>Circuit Blanc Graduel & Répétition Espacée SM-2 (${sts.length} Stations)</h2></div>
-    <p>Progression recommandée : <strong>Niveau 1</strong> (Fondations culturelles & status verbalisé) → <strong>Niveau 2</strong> (Pression 2+13 min & Red Flags) → <strong>Niveau 3</strong> (Circuit Blanc intégral 12 stations).</p>
-    <table><thead><tr><th>ID</th><th>Station & Spécialité</th><th>Dernier Score</th><th>Prochaine Révision SM-2</th><th>Action</th></tr></thead><tbody>
+    <div class="spotlight"><h2>Parcours Tête → Pieds (Par Systèmes), Top Stats Suisses &amp; Circuit SM-2 (${sts.length} Stations)</h2></div>
+    <p>Priorisation orientée <strong>Esprit EFMH (de la tête aux pieds par systèmes)</strong> avec badge <span class="badge-stat">TOP STAT CH</span> sur les situations statistiquement dominantes en Suisse. Les solutions restent strictement verrouillées jusqu'à la fin de chaque exercice.</p>
+    <div class="sys-pills">${pills}</div>
+    <table><thead><tr><th>ID &amp; Priorité</th><th>Système &amp; Station</th><th>Dernier Score</th><th>Révision SM-2</th><th>Action</th></tr></thead><tbody>
       ${sts.map(s => {
         const a = store.attempts[s.id];
+        const sysLbl = (SYSTEMS.find(x=>x[0]===classifyStation(s))||["",""])[1];
         return `<tr>
-          <td><strong>${esc(s.id)}</strong></td>
-          <td><strong>${esc(s.titre)}</strong><br><small>${esc(s.specialite)} · ${esc(s.ssp_code)}</small></td>
+          <td><strong>${esc(s.id)}</strong><br>${isTopStatCH(s) ? '<span class="badge-stat">TOP STAT CH</span>' : ''}</td>
+          <td><span class="badge-sys">${esc(sysLbl)}</span><br><strong>${esc(s.titre)}</strong><br><small>${esc(s.specialite)} · ${esc(s.ssp_code)}</small></td>
           <td>${a ? `<strong>${a.pct} %</strong>` : 'Non passée'}</td>
           <td>${a ? `${a.nextDate} (J+${a.interval})` : 'Immédiate'}</td>
-          <td><button class="btn" onclick="openSim('${esc(s.id)}')">Simuler</button></td>
+          <td><button class="btn" onclick="openSim('${esc(s.id)}')">Lancer</button></td>
         </tr>`;
       }).join("")}
     </tbody></table>`;
@@ -258,13 +297,13 @@ function renderSimShell() {
   const sts = STATIONS?.stations || [];
   document.getElementById("v-sim").innerHTML = `
     <div class="sim-grid">
-      <aside>${sts.map(s=>`<button class="st-btn" id="btn-${esc(s.id)}" onclick="selectSt('${esc(s.id)}')"><strong>${esc(s.id)}</strong> · ${esc(s.titre)}<br><small>${esc(s.specialite)}</small></button>`).join("")}</aside>
+      <aside>${sts.map(s=>`<button class="st-btn" id="btn-${esc(s.id)}" onclick="selectSt('${esc(s.id)}')"><strong>${esc(s.id)}</strong> ${isTopStatCH(s)?'<span class="badge-stat">STAT CH</span>':''}<br>${esc(s.titre)}<br><small>${esc(s.specialite)}</small></button>`).join("")}</aside>
       <div id="simDetail"></div>
     </div>`;
   if (sts.length) selectSt(ACTIVE ? ACTIVE.id : sts[0].id);
 }
 
-window.openSim = id => { document.querySelector('[data-view="sim"]').click(); selectSt(id); };
+window.openSim = id => { switchView("sim"); selectSt(id); };
 window.launchNext = () => {
   const next = STATIONS.stations.find(s => !store.attempts[s.id] || store.attempts[s.id].pct < 75) || STATIONS.stations[0];
   openSim(next.id);
@@ -281,6 +320,12 @@ window.selectSt = id => {
   renderActiveStation("porte");
 };
 
+window.unlockSolution = () => {
+  if (!ACTIVE) return;
+  unlockedStations.add(ACTIVE.id);
+  renderActiveStation("grille");
+};
+
 window.renderActiveStation = tab => {
   const st = ACTIVE;
   const g = st.grille_evaluation_officielle || {};
@@ -288,48 +333,68 @@ window.renderActiveStation = tab => {
   const sp = st.script_patient_standardise || {};
   const ex = st.constantes_et_status_examinateur || {};
   const sy = st.synthese_et_perles_suisses || {};
+  const isUnlocked = unlockedStations.has(st.id);
 
   let body = "";
   if (tab === "porte") {
-    body = `<div class="card"><h3>Consigne Porte (2 min)</h3><p><strong>Contexte :</strong> ${esc(c.contexte)}</p><p><strong>Données initiales :</strong> ${esc(c.donnees_initiales)}</p><ul>${(c.taches_exactes||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`;
-  } else if (tab === "sp") {
-    body = `<div class="card"><h3>Patient Standardisé</h3><p><strong>Identité :</strong> ${esc(sp.identite)}</p><p><strong>Ouverture :</strong> <em>« ${esc(sp.phrase_ouverture)} »</em></p><p><strong>Comportement :</strong> ${esc(sp.comportement_et_emotion)}</p><h4>Si questions posées :</h4><ul>${(sp.donnees_a_ne_donner_que_si_demandees||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p><strong>ICE/FIFE :</strong> Idées=${esc(sp.ice_fife?.idees)} | Craintes=${esc(sp.ice_fife?.craintes)} | Attentes=${esc(sp.ice_fife?.attentes)}</p><h4>Questions pièges :</h4><ul>${(sp.questions_pieges_du_patient||[]).map(q=>`<li>${esc(q)}</li>`).join("")}</ul></div>`;
-  } else if (tab === "status") {
-    body = `<div class="card"><h3>Status & Paraclinique</h3><p>${esc(ex.signes_generaux)}</p><ul>${(ex.status_cible||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p><strong>Paraclinique :</strong> ${esc(ex.paraclinique_disponible_si_demande)}</p></div>`;
-  } else if (tab === "grille") {
-    const cats = [["anamnese","Anamnèse"],["examen_clinique","Status somatique"],["communication_calgary_cambridge","Calgary-Cambridge"],["management_securite_suisse","Management & Droit CH"]];
-    let tot = 0, got = 0, axisOut = {}, h = "";
-    cats.forEach(([k, lbl]) => {
-      let ag = 0, at = 0; h += `<h4>${lbl}</h4>`;
-      (g[k]||[]).forEach((it, i) => {
-        const kid = `${k}-${i}`, pts = Number(it.points||1); tot += pts; at += pts;
-        if (checked.has(kid)) { got += pts; ag += pts; }
-        h += `<label class="chk-row"><input type="checkbox" ${checked.has(kid)?"checked":""} onchange="togChk('${kid}',this.checked)"><span>${esc(it.item)} <strong>(${pts} pts)</strong></span></label>`;
-      });
-      axisOut[k] = [ag, at];
-    });
-    const pct = tot ? Math.round(got*100/tot) : 0;
     body = `
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong>Score live : ${got} / ${tot} (${pct} %)</strong>
-          <button class="btn-red" onclick='saveStat(${pct}, ${JSON.stringify(axisOut)})'>Enregistrer + Calculer SM-2</button>
-        </div>${h}
-        <div class="card card-red"><strong>Red Flags éliminatoires :</strong><ul>${(g.red_flags_eliminatoires||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>
-        <div class="card"><strong>Esprit IML & Sources suisses :</strong><p>${esc(sy.esprit_station_iml)}</p><p><strong>Chrono :</strong> ${esc(sy.strategie_chronometree)}</p><small>${(sy.sources_suisses||[]).map(esc).join(" | ")}</small></div>
+        <h3>Consigne Porte (2 min — Seul élément visible avant d'entrer)</h3>
+        <p><strong>Contexte :</strong> ${esc(c.contexte)}</p>
+        <p><strong>Données initiales :</strong> ${esc(c.donnees_initiales)}</p>
+        <ul>${(c.taches_exactes||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+        <div style="margin-top:12px;">
+          <button class="btn-red" onclick="startChrono('station',780)">Démarrer l'exercice (13:00)</button>
+          <button class="btn-sec" onclick="unlockSolution()">Terminer l'exercice &amp; Débloquer Solutions</button>
+        </div>
       </div>`;
+  } else if (tab === "sp") {
+    body = `<div class="card"><h3>Script Patient Standardisé (Pour partenaire ou IA vocale)</h3><p><strong>Identité :</strong> ${esc(sp.identite)}</p><p><strong>Ouverture :</strong> <em>« ${esc(sp.phrase_ouverture)} »</em></p><p><strong>Comportement :</strong> ${esc(sp.comportement_et_emotion)}</p><h4>Si questions posées :</h4><ul>${(sp.donnees_a_ne_donner_que_si_demandees||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p><strong>ICE/FIFE :</strong> Idées=${esc(sp.ice_fife?.idees)} | Craintes=${esc(sp.ice_fife?.craintes)} | Attentes=${esc(sp.ice_fife?.attentes)}</p><h4>Questions pièges :</h4><ul>${(sp.questions_pieges_du_patient||[]).map(q=>`<li>${esc(q)}</li>`).join("")}</ul></div>`;
+  } else if (tab === "status") {
+    body = `<div class="card"><h3>Status &amp; Paraclinique (Délivrés uniquement sur manœuvre/demande pertinente)</h3><p>${esc(ex.signes_generaux)}</p><ul>${(ex.status_cible||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p><strong>Paraclinique :</strong> ${esc(ex.paraclinique_disponible_si_demande)}</p></div>`;
+  } else if (tab === "grille") {
+    if (!isUnlocked) {
+      body = `
+        <div class="lock-box">
+          <h3 style="margin-top:0;color:var(--crimson);">Solution &amp; Grille d'Évaluation Verrouillées</h3>
+          <p>Conformément aux principes d'apprentissage actif et à la méthode IML, la solution complète, la grille de score, les <em>Red Flags</em> et les sources suisses ne sont accessibles qu'une fois l'exercice terminé (ou automatiquement à la fin des 13:00).</p>
+          <button class="btn-red" onclick="unlockSolution()">J'ai terminé l'exercice — Débloquer la solution &amp; m'évaluer</button>
+        </div>`;
+    } else {
+      const cats = [["anamnese","Anamnèse"],["examen_clinique","Status somatique"],["communication_calgary_cambridge","Calgary-Cambridge"],["management_securite_suisse","Management & Droit CH"]];
+      let tot = 0, got = 0, axisOut = {}, h = "";
+      cats.forEach(([k, lbl]) => {
+        let ag = 0, at = 0; h += `<h4>${lbl}</h4>`;
+        (g[k]||[]).forEach((it, i) => {
+          const kid = `${k}-${i}`, pts = Number(it.points||1); tot += pts; at += pts;
+          if (checked.has(kid)) { got += pts; ag += pts; }
+          h += `<label class="chk-row"><input type="checkbox" ${checked.has(kid)?"checked":""} onchange="togChk('${kid}',this.checked)"><span>${esc(it.item)} <strong>(${pts} pts)</strong></span></label>`;
+        });
+        axisOut[k] = [ag, at];
+      });
+      const pct = tot ? Math.round(got*100/tot) : 0;
+      body = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong>Score live : ${got} / ${tot} (${pct} %)</strong>
+            <button class="btn-red" onclick='saveStat(${pct}, ${JSON.stringify(axisOut)})'>Enregistrer + Calculer SM-2</button>
+          </div>${h}
+          <div class="card card-red"><strong>Red Flags éliminatoires :</strong><ul>${(g.red_flags_eliminatoires||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>
+          <div class="card"><strong>Esprit IML &amp; Solution Détaillée :</strong><p>${esc(sy.esprit_station_iml)}</p><p><strong>Chrono :</strong> ${esc(sy.strategie_chronometree)}</p><p><strong>Pièges classiques :</strong> ${(sy.pieges_classiques||[]).map(esc).join(" · ")}</p><small>${(sy.sources_suisses||[]).map(esc).join(" | ")}</small></div>
+        </div>`;
+    }
   } else {
     const core = `Station CS EFMH Suisse ${st.id} — ${st.titre} (${st.specialite}, ${st.ssp_code}). Candidat étranger, 3 ans de psychiatrie CH. Consigne: ${c.contexte} | ${c.donnees_initiales}. SP: ${JSON.stringify(sp)}. Status: ${JSON.stringify(ex)}. Grille: ${JSON.stringify(g)}.`;
     body = `
       <div class="card"><strong>1. Gemini Live / Neon (Patient Standardisé vocal strict 13 min)</strong><pre id="p1">RÔLE : Patient Standardisé suisse + examinateur silencieux. Surveille le dépassement de 04:30 en anamnèse. À "STOP DÉBRIEF", note sur la grille IML.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p1')">Copier</button></div>
-      <div class="card"><strong>2. Claude (Auditeur Calgary-Cambridge & Culture Suisse)</strong><pre id="p2">RÔLE : Examinateur IML Berne. Score ma prestation (checklist 75% + Calgary-Cambridge 25%) et corrige mes formulations.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p2')">Copier</button></div>
-      <div class="card"><strong>3. ChatGPT Voice & 4. Grok (Crash-test Red Flags)</strong><pre id="p3">Challenge ma conduite en tant qu'examinateur suisse le plus sévère (pièges Compendium CH, PAFA, LAA, Smarter Medicine).\n\n${esc(core)}</pre><button class="btn" onclick="cp('p3')">Copier</button></div>`;
+      <div class="card"><strong>2. Claude (Auditeur Calgary-Cambridge &amp; Culture Suisse)</strong><pre id="p2">RÔLE : Examinateur IML Berne. Score ma prestation (checklist 75% + Calgary-Cambridge 25%) et corrige mes formulations.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p2')">Copier</button></div>
+      <div class="card"><strong>3. ChatGPT Voice &amp; 4. Grok (Crash-test Red Flags)</strong><pre id="p3">Challenge ma conduite en tant qu'examinateur suisse le plus sévère (pièges Compendium CH, PAFA, LAA, Smarter Medicine).\n\n${esc(core)}</pre><button class="btn" onclick="cp('p3')">Copier</button></div>`;
   }
 
   document.getElementById("simDetail").innerHTML = `
-    <div class="spotlight"><h2>${esc(st.id)} · ${esc(st.titre)}</h2><small>${esc(st.specialite)} · ${esc(st.ssp_code)}</small></div>
+    <div class="spotlight"><h2>${esc(st.id)} · ${esc(st.titre)}</h2><small>${esc(st.specialite)} · ${esc(st.ssp_code)} · ${isUnlocked ? 'Solution débloquée' : 'Mode Exercice (Solutions verrouillées)'}</small></div>
     <div class="tabs">
-      ${[["porte","Consigne Porte"],["sp","Patient Standardisé"],["status","Status & Labo"],["grille","Grille IML & SM-2"],["ia","Prompts 4 IA"]].map(([k,l])=>`<button class="${tab===k?'active':''}" onclick="renderActiveStation('${k}')">${l}</button>`).join("")}
+      ${[["porte","Consigne Porte"],["sp","Patient Standardisé"],["status","Status & Labo"],["grille", isUnlocked ? "Solution & Grille IML" : "Solution & Grille (Verrouillée)"],["ia","Prompts 4 IA"]].map(([k,l])=>`<button class="${tab===k?'active':''}" onclick="renderActiveStation('${k}')">${l}</button>`).join("")}
     </div>${body}`;
 };
 
@@ -352,6 +417,11 @@ async function init() {
     SOCLE = await rSoc.json();
     document.getElementById("metaInfo").textContent = `${STATIONS.stations.length} stations CS validées VERT + Socle Vial JSON`;
     renderCoach(); renderTheorie(); renderSimShell();
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("sys")) sysFilter = params.get("sys");
+    if (params.get("view")) switchView(params.get("view"));
+    if (params.get("stab") && ACTIVE) renderActiveStation(params.get("stab"));
   } catch (e) {
     document.getElementById("metaInfo").textContent = "Ouvrez via serveur HTTP local (python -m http.server) : " + e;
   }
