@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Clinical Skills CS by Gemini — Extrem Training (Dr Vial)</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
     :root {
       --bg: #ffffff; --surface: #f8fafc; --ink: #0b1220; --muted: #475569;
@@ -115,10 +116,10 @@
     <small id="metaInfo">Initialisation JSON...</small>
   </div>
   <div class="nav">
-    <button class="active" data-view="coach">1. Coach Adaptatif &amp; Stats</button>
-    <button data-view="theorie">2. Socle Théorique Vial &amp; Stats CH</button>
-    <button data-view="circuit">3. Tête → Pieds &amp; Circuit SM-2</button>
-    <button data-view="sim">4. Simulateur (2+13 min) &amp; 4 IA</button>
+    <button class="active" data-view="coach">1. Coach (Par Épreuve)</button>
+    <button data-view="theorie">2. Socle Théorique CH</button>
+    <button data-view="epreuves">3. Épreuves Blanches (12 Stations)</button>
+    <button data-view="sim">4. Simulateur (Mode Aveugle)</button>
     <button data-view="atlas">5. Atlas 3D · A-S-M</button>
   </div>
   <div class="chrono">
@@ -133,7 +134,7 @@
 <div class="wrap">
   <section id="v-coach"></section>
   <section id="v-theorie" class="hidden"></section>
-  <section id="v-circuit" class="hidden"></section>
+  <section id="v-epreuves" class="hidden"></section>
   <section id="v-sim" class="hidden"></section>
   <section id="v-atlas" class="hidden"></section>
 </div>
@@ -144,10 +145,37 @@
 <script>
 let STATIONS = null, SOCLE = null, ACTIVE = null;
 let checked = new Set();
-let unlockedStations = new Set(); // Solution Gate : verrouillé tant que l'exercice n'est pas terminé
+let unlockedStations = new Set(); // Solution Gate : diagnostic + solution verrouillés jusqu'à fin d'exercice
 let sysFilter = "all";
+let activeEpreuveNum = null; // Suivi d'une Épreuve Blanche de 12 postes
 let store = JSON.parse(localStorage.getItem("vial_cs_extrem_v3") || '{"attempts":{}}');
 let tId = null, mode = "idle", rem = 120, stationElapsed = 0;
+
+function getBlindMotif(st) {
+  const ctx = String(st.consigne_candidat?.contexte || "").trim();
+  const clean = ctx.split(/[.—]/)[0].trim();
+  return clean.length > 88 ? clean.slice(0, 88) + "…" : (clean || "Situation clinique à explorer (diagnostic à identifier)");
+}
+function getBlindTitle(st) {
+  return unlockedStations.has(st.id) ? `${st.id} · ${st.titre}` : `Poste #${st.numero} · ${st.specialite}`;
+}
+function getEpreuves() {
+  const sts = STATIONS?.stations || [];
+  const size = SKILLS_CS?.stations_par_epreuve || 12;
+  const eps = [];
+  for (let i = 0; i < sts.length; i += size) {
+    const chunk = sts.slice(i, i + size);
+    const num = Math.floor(i / size) + 1;
+    let done = 0, sumPct = 0;
+    chunk.forEach(s => { const a = store.attempts[s.id]; if (a) { done++; sumPct += a.pct; } });
+    eps.push({
+      num, stations: chunk, isCompleteBlock: chunk.length === size,
+      done, total: chunk.length, avgPct: done ? Math.round(sumPct / done) : null,
+      passed: chunk.length === size && done === size
+    });
+  }
+  return eps;
+}
 
 const SYSTEMS = [
   ["all", "Tous les systèmes"],
@@ -213,11 +241,12 @@ function renderClock() {
 }
 
 function switchView(view) {
-  document.querySelectorAll(".nav button").forEach(x => x.classList.toggle("active", x.dataset.view === view));
-  ["coach","theorie","circuit","sim","atlas"].forEach(v => document.getElementById("v-" + v).classList.toggle("hidden", v !== view));
-  if (view === "coach") renderCoach();
-  if (view === "circuit") renderCircuit();
-  if (view === "atlas") ensureAtlasLoaded();
+  const v = view === "circuit" ? "epreuves" : view;
+  document.querySelectorAll(".nav button").forEach(x => x.classList.toggle("active", x.dataset.view === v));
+  ["coach","theorie","epreuves","sim","atlas"].forEach(k => document.getElementById("v-" + k).classList.toggle("hidden", k !== v));
+  if (v === "coach") renderCoach();
+  if (v === "epreuves") renderEpreuves();
+  if (v === "atlas") return ensureAtlasLoaded();
 }
 
 document.querySelectorAll(".nav button").forEach(b => { b.onclick = () => switchView(b.dataset.view); });
@@ -265,26 +294,29 @@ function renderCoach() {
     return `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;"><strong>${lbl}</strong><span>${p} % (${g}/${t})</span></div><div class="bar-bg"><div class="bar-fg" style="width:${p}%"></div></div></div>`;
   }).join("");
 
-  const rec = st.weak.length ? `Refaire en priorité ${st.weak[0].id} (${st.weak[0].titre}, dernier score ${st.weak[0].pct} %)` : `Prochaine station recommandée : ${(STATIONS.stations.find(x=>!store.attempts[x.id])||STATIONS.stations[0]).id}`;
-
-  const cibleCS = SKILLS_CS?.cible_stations_cs || 120;
-  const pctCible = Math.min(100, Math.round((st.total * 100) / cibleCS));
+  const eps = getEpreuves();
+  const fullEps = eps.filter(e => e.isCompleteBlock).length;
+  const passedEps = eps.filter(e => e.passed).length;
+  const cibleEp = SKILLS_CS?.cible_epreuves_cs || 3000;
+  const pctEp = Math.min(100, ((fullEps * 100) / cibleEp)).toFixed(2);
+  const recEp = eps.find(e => !e.passed) || eps[0];
+  const rec = st.weak.length ? `Refaire en priorité Poste #${STATIONS.stations.find(x=>x.id===st.weak[0].id)?.numero || st.weak[0].id} (dernier score ${st.weak[0].pct} % — diagnostic à retrouver)` : `Prochaine Épreuve recommandée : Épreuve Blanche #${recEp?.num || 1} (12 postes en conditions d'examen aveugles)`;
   const skillsHtml = (SKILLS_CS?.skills_attestes_cs || []).map(sk => `<span class="badge-sys" style="margin:2px 4px 2px 0;" title="${esc(sk.role)}">${esc(sk.slug)}</span>`).join("");
 
   document.getElementById("v-coach").innerHTML = `
-    <div class="spotlight"><h2>Tableau de Bord Intelligent — Coaching Adaptatif Dr Vial</h2></div>
+    <div class="spotlight"><h2>Tableau de Bord Intelligent — Progression par Épreuve Officielle (Dr Vial)</h2></div>
     <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
       <div style="flex:1;min-width:260px;">
-        <strong>Objectif Stratégique CS : ${st.total} / ${cibleCS} stations ECOS (${pctCible} %) + Atlas 3D 3 823+ A-S-M</strong>
-        <div class="bar-bg"><div class="bar-fg" style="width:${pctCible}%"></div></div>
+        <strong>Cible Stratégique : ${fullEps} / ${cibleEp.toLocaleString("fr-CH")} Épreuves Blanches de 12 Stations (${st.total} postes prêts · Atlas 3 823+ pathologies)</strong>
+        <div class="bar-bg"><div class="bar-fg" style="width:${Math.max(1, Number(pctEp))}%"></div></div>
         <div style="margin-top:6px;">${skillsHtml}</div>
       </div>
-      <div><a href="../captures_cs/catalogue_captures_cs.html" target="_blank" style="text-decoration:none;"><button class="btn-sec" type="button">Catalogue Captures PNG</button></a></div>
+      <div style="display:flex;gap:6px;"><button class="btn-red" onclick="switchView('epreuves')">Voir les Épreuves (#1..#${eps.length})</button><a href="../captures_cs/catalogue_captures_cs.html" target="_blank" style="text-decoration:none;"><button class="btn-sec" type="button">Captures PNG</button></a></div>
     </div>
     <div class="grid-4">
-      <div class="kpi"><strong>${st.done} / ${st.total}</strong><span>Stations maîtrisées (Banque JSON live)</span></div>
-      <div class="kpi"><strong>${st.avg} %</strong><span>Score moyen pondéré IML (Cible ≥ 80 %)</span></div>
-      <div class="kpi"><strong>${lowestPct <= 100 ? lowestPct + ' %' : '—'}</strong><span>Axe le plus faible : ${esc(weakest)}</span></div>
+      <div class="kpi"><strong>${passedEps} / ${fullEps}</strong><span>Épreuves Blanches (12 postes) complétées</span></div>
+      <div class="kpi"><strong>${fullEps} / ${cibleEp.toLocaleString("fr-CH")}</strong><span>Épreuves produites (${st.total} stations)</span></div>
+      <div class="kpi"><strong>${st.avg} %</strong><span>Score moyen pondéré IML (Cible ≥ 75 %)</span></div>
       <div class="kpi"><strong>${st.psyDrift}</strong><span>Alertes dépassement chrono 13:00</span></div>
     </div>
     <div class="card card-red">
@@ -329,35 +361,71 @@ function renderTheorie() {
     </tbody></table>`;
 }
 
-window.setSysFilter = sys => { sysFilter = sys; renderCircuit(); };
+window.setSysFilter = sys => { sysFilter = sys; renderEpreuves(); };
+window.startEpreuve = epNum => {
+  const ep = getEpreuves().find(e => e.num === epNum);
+  if (!ep || !ep.stations.length) return;
+  activeEpreuveNum = epNum;
+  switchView("sim");
+  selectSt(ep.stations[0].id);
+};
+window.nextInEpreuve = () => {
+  const ep = getEpreuves().find(e => e.num === activeEpreuveNum);
+  if (!ep || !ACTIVE) return;
+  const idx = ep.stations.findIndex(s => s.id === ACTIVE.id);
+  if (idx >= 0 && idx + 1 < ep.stations.length) selectSt(ep.stations[idx + 1].id);
+};
 
-function renderCircuit() {
-  const sts = (STATIONS?.stations || []).filter(s => sysFilter === "all" || classifyStation(s) === sysFilter);
-  const pills = SYSTEMS.map(([k, lbl]) => `<button class="${sysFilter===k?'active':''}" onclick="setSysFilter('${k}')">${lbl}</button>`).join("");
-  document.getElementById("v-circuit").innerHTML = `
-    <div class="spotlight"><h2>Parcours Tête → Pieds (Par Systèmes), Top Stats Suisses &amp; Circuit SM-2 (${sts.length} Stations)</h2></div>
-    <p>Priorisation orientée <strong>Esprit EFMH (de la tête aux pieds par systèmes)</strong> avec badge <span class="badge-stat">TOP STAT CH</span> sur les situations statistiquement dominantes en Suisse. Les solutions restent strictement verrouillées jusqu'à la fin de chaque exercice.</p>
-    <div class="sys-pills">${pills}</div>
-    <table><thead><tr><th>ID &amp; Priorité</th><th>Système &amp; Station</th><th>Dernier Score</th><th>Révision SM-2</th><th>Action</th></tr></thead><tbody>
-      ${sts.map(s => {
-        const a = store.attempts[s.id];
-        const sysLbl = (SYSTEMS.find(x=>x[0]===classifyStation(s))||["",""])[1];
-        return `<tr>
-          <td><strong>${esc(s.id)}</strong><br>${isTopStatCH(s) ? '<span class="badge-stat">TOP STAT CH</span>' : ''}</td>
-          <td><span class="badge-sys">${esc(sysLbl)}</span><br><strong>${esc(s.titre)}</strong><br><small>${esc(s.specialite)} · ${esc(s.ssp_code)}</small></td>
-          <td>${a ? `<strong>${a.pct} %</strong>` : 'Non passée'}</td>
-          <td>${a ? `${a.nextDate} (J+${a.interval})` : 'Immédiate'}</td>
-          <td><button class="btn" onclick="openSim('${esc(s.id)}')">Lancer</button></td>
-        </tr>`;
-      }).join("")}
-    </tbody></table>`;
+function renderEpreuves() {
+  const eps = getEpreuves();
+  const fullCnt = eps.filter(e => e.isCompleteBlock).length;
+  const passedCnt = eps.filter(e => e.passed).length;
+  const cibleEp = SKILLS_CS?.cible_epreuves_cs || 3000;
+
+  const cards = eps.map(ep => {
+    const statusBadge = ep.passed ? `<span class="badge-sys" style="background:#15803d;">COMPLÈTE (${ep.avgPct} %)</span>`
+      : ep.isCompleteBlock ? `<span class="badge-stat">ÉPREUVE OFFICIELLE · 12 POSTES</span>`
+      : `<span class="badge-sys" style="background:#475569;">EN PRODUCTION (${ep.total}/12 postes)</span>`;
+    const rows = ep.stations.map((s, idx) => {
+      const a = store.attempts[s.id];
+      const unl = unlockedStations.has(s.id);
+      return `<tr>
+        <td><strong>Poste ${idx + 1}/12</strong><br><small>${esc(s.id)}</small></td>
+        <td><span class="badge-sys">${esc(s.specialite)}</span><br><strong>${unl ? esc(s.titre) : esc(getBlindMotif(s))}</strong>${unl ? '' : '<br><small style="color:var(--crimson);">Diagnostic masqué jusqu’à fin d’exercice</small>'}</td>
+        <td>${a ? `<strong>${a.pct} %</strong>` : 'Non passé'}</td>
+        <td><button class="btn" onclick="activeEpreuveNum=${ep.num};openSim('${esc(s.id)}')">Passer Poste ${idx+1}</button></td>
+      </tr>`;
+    }).join("");
+    return `
+      <div class="card" style="border-left:5px solid ${ep.passed ? '#15803d' : 'var(--crimson)'};">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+          <div>
+            ${statusBadge}
+            <h3 style="margin:4px 0 2px;">Épreuve Blanche #${ep.num} — Circuit Officiel IML (${ep.stations[0].id} → ${ep.stations[ep.stations.length-1].id})</h3>
+            <small style="color:var(--muted);">Progression : <strong>${ep.done} / ${ep.total}</strong> postes passés ${ep.avgPct !== null ? `· Score moyen : <strong>${ep.avgPct} %</strong>` : ''}</small>
+          </div>
+          <button class="btn-red" onclick="startEpreuve(${ep.num})">▶ Démarrer Épreuve #${ep.num} (Mode Aveugle)</button>
+        </div>
+        <details ${ep.num === 1 ? 'open' : ''}>
+          <summary style="cursor:pointer;font-weight:700;font-size:.85rem;margin-bottom:6px;">Afficher la feuille de route aveugle des ${ep.total} postes de l'Épreuve #${ep.num}</summary>
+          <table><thead><tr><th>Poste</th><th>Spécialité &amp; Consigne Porte (Zéro Spoiler)</th><th>Score</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table>
+        </details>
+      </div>`;
+  }).join("");
+
+  document.getElementById("v-epreuves").innerHTML = `
+    <div class="spotlight"><h2>Épreuves Blanches Officielles (12 Stations / Épreuve · ${fullCnt} / ${cibleEp.toLocaleString("fr-CH")} Épreuves)</h2></div>
+    <div class="card card-red">
+      <strong>Mode Examen Aveugle Strict :</strong> Chaque Épreuve Blanche comporte <strong>12 postes chronométrés (2 min porte + 13 min station)</strong>. <strong>Aucun diagnostic n'est affiché avant la fin de l'exercice</strong> : vous devez poser les questions cibles, verbaliser votre status et découvrir la pathologie vous-même. Épreuves complétées : <strong>${passedCnt} / ${fullCnt}</strong>.
+    </div>
+    ${cards}`;
 }
 
 function renderSimShell() {
   const sts = STATIONS?.stations || [];
   document.getElementById("v-sim").innerHTML = `
     <div class="sim-grid">
-      <aside>${sts.map(s=>`<button class="st-btn" id="btn-${esc(s.id)}" onclick="selectSt('${esc(s.id)}')"><strong>${esc(s.id)}</strong> ${isTopStatCH(s)?'<span class="badge-stat">STAT CH</span>':''}<br>${esc(s.titre)}<br><small>${esc(s.specialite)}</small></button>`).join("")}</aside>
+      <aside>${sts.map(s=>`<button class="st-btn" id="btn-${esc(s.id)}" onclick="selectSt('${esc(s.id)}')"><strong>Poste #${s.numero} · ${esc(s.specialite)}</strong><br><small style="color:var(--ink);">${unlockedStations.has(s.id) ? esc(s.titre) : esc(getBlindMotif(s))}</small></button>`).join("")}</aside>
       <div id="simDetail"></div>
     </div>`;
   if (sts.length) selectSt(ACTIVE ? ACTIVE.id : sts[0].id);
@@ -383,6 +451,8 @@ window.selectSt = id => {
 window.unlockSolution = () => {
   if (!ACTIVE) return;
   unlockedStations.add(ACTIVE.id);
+  const btn = document.getElementById("btn-" + ACTIVE.id);
+  if (btn) btn.innerHTML = `<strong>Poste #${ACTIVE.numero} · ${esc(ACTIVE.specialite)}</strong><br><small style="color:#15803d;font-weight:700;">✅ ${esc(ACTIVE.titre)}</small>`;
   renderActiveStation("grille");
 };
 
@@ -394,6 +464,18 @@ window.renderActiveStation = tab => {
   const ex = st.constantes_et_status_examinateur || {};
   const sy = st.synthese_et_perles_suisses || {};
   const isUnlocked = unlockedStations.has(st.id);
+
+  let epBanner = "";
+  if (activeEpreuveNum) {
+    const ep = getEpreuves().find(e => e.num === activeEpreuveNum);
+    const k = ep ? ep.stations.findIndex(x => x.id === st.id) : -1;
+    if (ep && k >= 0) {
+      epBanner = `<div class="card card-red" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong>ÉPREUVE BLANCHE #${ep.num} · Poste ${k + 1} / ${ep.total}</strong>
+        <div>${k + 1 < ep.total ? `<button class="btn-red" onclick="nextInEpreuve()">Passer au Poste ${k + 2} / ${ep.total} →</button>` : `<button class="btn" onclick="switchView('epreuves')">Terminer Épreuve #${ep.num} &amp; Voir Bilan</button>`}</div>
+      </div>`;
+    }
+  }
 
   let body = "";
   if (tab === "porte") {
@@ -416,9 +498,9 @@ window.renderActiveStation = tab => {
     if (!isUnlocked) {
       body = `
         <div class="lock-box">
-          <h3 style="margin-top:0;color:var(--crimson);">Solution &amp; Grille d'Évaluation Verrouillées</h3>
-          <p>Conformément aux principes d'apprentissage actif et à la méthode IML, la solution complète, la grille de score, les <em>Red Flags</em> et les sources suisses ne sont accessibles qu'une fois l'exercice terminé (ou automatiquement à la fin des 13:00).</p>
-          <button class="btn-red" onclick="unlockSolution()">J'ai terminé l'exercice — Débloquer la solution &amp; m'évaluer</button>
+          <h3 style="margin-top:0;color:var(--crimson);">Diagnostic, Solution &amp; Grille d'Évaluation Verrouillés</h3>
+          <p>En phase CS, vous devez découvrir le diagnostic à partir de la porte, de l'anamnèse et du status. La solution et la grille IML se débloquent uniquement à la fin de l'exercice.</p>
+          <button class="btn-red" onclick="unlockSolution()">J'ai terminé l'exercice — Révéler le Diagnostic &amp; la Grille IML</button>
         </div>`;
     } else {
       const cats = [["anamnese","Anamnèse"],["examen_clinique","Status somatique"],["communication_calgary_cambridge","Calgary-Cambridge"],["management_securite_suisse","Management & Droit CH"]];
@@ -440,21 +522,22 @@ window.renderActiveStation = tab => {
             <button class="btn-red" onclick='saveStat(${pct}, ${JSON.stringify(axisOut)})'>Enregistrer + Calculer SM-2</button>
           </div>${h}
           <div class="card card-red"><strong>Red Flags éliminatoires :</strong><ul>${(g.red_flags_eliminatoires||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>
-          <div class="card"><strong>Esprit IML &amp; Solution Détaillée :</strong><p>${esc(sy.esprit_station_iml)}</p><p><strong>Chrono :</strong> ${esc(sy.strategie_chronometree)}</p><p><strong>Pièges classiques :</strong> ${(sy.pieges_classiques||[]).map(esc).join(" · ")}</p><small>${(sy.sources_suisses||[]).map(esc).join(" | ")}</small></div>
+          <div class="card"><strong>Esprit IML &amp; Solution Détaillée (${esc(st.titre)}) :</strong><p>${esc(sy.esprit_station_iml)}</p><p><strong>Chrono :</strong> ${esc(sy.strategie_chronometree)}</p><p><strong>Pièges classiques :</strong> ${(sy.pieges_classiques||[]).map(esc).join(" · ")}</p><small>${(sy.sources_suisses||[]).map(esc).join(" | ")}</small></div>
         </div>`;
     }
   } else {
-    const core = `Station CS EFMH Suisse ${st.id} — ${st.titre} (${st.specialite}, ${st.ssp_code}). Candidat étranger, 3 ans de psychiatrie CH. Consigne: ${c.contexte} | ${c.donnees_initiales}. SP: ${JSON.stringify(sp)}. Status: ${JSON.stringify(ex)}. Grille: ${JSON.stringify(g)}.`;
+    const core = `Station CS EFMH Suisse Poste #${st.numero} (${st.specialite}). Candidat étranger, 3 ans de psychiatrie CH. Consigne: ${c.contexte} | ${c.donnees_initiales}. SP: ${JSON.stringify(sp)}. Status: ${JSON.stringify(ex)}. Grille: ${JSON.stringify(g)}.`;
     body = `
-      <div class="card"><strong>1. Gemini Live / Neon (Patient Standardisé vocal strict 13 min)</strong><pre id="p1">RÔLE : Patient Standardisé suisse + examinateur silencieux. Surveille le dépassement de 04:30 en anamnèse. À "STOP DÉBRIEF", note sur la grille IML.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p1')">Copier</button></div>
-      <div class="card"><strong>2. Claude (Auditeur Calgary-Cambridge &amp; Culture Suisse)</strong><pre id="p2">RÔLE : Examinateur IML Berne. Score ma prestation (checklist 75% + Calgary-Cambridge 25%) et corrige mes formulations.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p2')">Copier</button></div>
+      <div class="card"><strong>1. Gemini Live / Neon (Patient Standardisé vocal strict 13 min — Mode Aveugle)</strong><pre id="p1">RÔLE : Patient Standardisé suisse + examinateur silencieux. NE RÉVÈLE PAS le diagnostic avant "STOP DÉBRIEF". Surveille 04:30 anamnèse / 08:30 status.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p1')">Copier</button></div>
+      <div class="card"><strong>2. Claude (Auditeur Calgary-Cambridge &amp; Culture Suisse)</strong><pre id="p2">RÔLE : Examinateur IML Berne. Score ma prestation (checklist 75% + Calgary-Cambridge 25%) après l'exercice.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p2')">Copier</button></div>
       <div class="card"><strong>3. ChatGPT Voice &amp; 4. Grok (Crash-test Red Flags)</strong><pre id="p3">Challenge ma conduite en tant qu'examinateur suisse le plus sévère (pièges Compendium CH, PAFA, LAA, Smarter Medicine).\n\n${esc(core)}</pre><button class="btn" onclick="cp('p3')">Copier</button></div>`;
   }
 
   document.getElementById("simDetail").innerHTML = `
-    <div class="spotlight"><h2>${esc(st.id)} · ${esc(st.titre)}</h2><small>${esc(st.specialite)} · ${esc(st.ssp_code)} · ${isUnlocked ? 'Solution débloquée' : 'Mode Exercice (Solutions verrouillées)'}</small></div>
+    ${epBanner}
+    <div class="spotlight"><h2>${isUnlocked ? `${esc(st.id)} · ${esc(st.titre)}` : `Poste #${st.numero} · ${esc(st.specialite)} — Diagnostic à découvrir`}</h2><small>${isUnlocked ? `${esc(st.specialite)} · ${esc(st.ssp_code)} · Solution débloquée` : `Mode Exercice Aveugle (Diagnostic &amp; Solutions verrouillés jusqu'à fin d'exercice)`}</small></div>
     <div class="tabs">
-      ${[["porte","Consigne Porte"],["sp","Patient Standardisé"],["status","Status & Labo"],["grille", isUnlocked ? "Solution & Grille IML" : "Solution & Grille (Verrouillée)"],["ia","Prompts 4 IA"]].map(([k,l])=>`<button class="${tab===k?'active':''}" onclick="renderActiveStation('${k}')">${l}</button>`).join("")}
+      ${[["porte","Consigne Porte"],["sp","Patient Standardisé"],["status","Status & Labo"],["grille", isUnlocked ? "Solution & Grille IML" : "Diagnostic & Grille (Verrouillés)"],["ia","Prompts 4 IA (Mode Aveugle)"]].map(([k,l])=>`<button class="${tab===k?'active':''}" onclick="renderActiveStation('${k}')">${l}</button>`).join("")}
     </div>${body}`;
 };
 
@@ -556,13 +639,13 @@ async function renderAtlasShell() {
         <div class="atlas-top-grid">
           <div class="human3d-card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong style="font-size:.86rem;">Modèle 3D 360° Cliquable</strong>
+              <strong style="font-size:.86rem;">Corps Humain 3D Réel (360°)</strong>
               <div>
                 <button class="btn-sec" style="padding:3px 7px;font-size:.72rem;" onclick="toggleAutoRot()">↻ Auto</button>
                 <button class="btn-sec" style="padding:3px 7px;font-size:.72rem;" onclick="reset3DCam()">Reset</button>
               </div>
             </div>
-            <canvas id="human3dBox" width="286" height="360"></canvas>
+            <model-viewer id="human3dViewer" src="../data/human_3d.glb" alt="Modèle anatomique humain 3D 360°" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="20deg" shadow-intensity="1" exposure="1.2" camera-orbit="15deg 78deg 2.5m" style="width:100%;height:360px;background:radial-gradient(circle at 50% 35%, #1e293b 0%, #0b1220 80%);border-radius:8px;display:block;"></model-viewer>
             <div class="zone-pills" id="zonePills"></div>
           </div>
           <div id="atlasSummaryCard" class="card" style="margin:0;"></div>
@@ -580,9 +663,18 @@ async function renderAtlasShell() {
 window.setAtlasQuery = v => { atlasQuery = v; renderAtlasList(); };
 window.setAtlasMode = m => { atlasMode = m; renderAtlasShell(); };
 window.toggleAtlasTop = v => { atlasTopOnly = v; renderAtlasList(); };
-window.setAtlasTopo = t => { atlasTopo = t; renderZonePills(); renderAtlasList(); };
-window.toggleAutoRot = () => { aAutoRot = !aAutoRot; };
-window.reset3DCam = () => { aRotY = 0.35; aRotX = 0.12; aAutoRot = false; };
+window.setAtlasTopo = t => {
+  atlasTopo = t; renderZonePills(); renderAtlasList();
+  const mv = document.getElementById("human3dViewer");
+  const orbits = {
+    all: "15deg 78deg 2.5m", tete: "0deg 70deg 1.15m", cou: "0deg 75deg 1.25m",
+    thorax: "0deg 78deg 1.45m", abdomen: "0deg 85deg 1.45m", pelvis: "0deg 92deg 1.45m",
+    membres: "25deg 82deg 2.3m", systemique: "-25deg 78deg 2.4m"
+  };
+  if (mv && orbits[t]) { mv.cameraOrbit = orbits[t]; mv.autoRotate = (t === "all"); }
+};
+window.toggleAutoRot = () => { const mv = document.getElementById("human3dViewer"); if (mv) mv.autoRotate = !mv.autoRotate; };
+window.reset3DCam = () => { setAtlasTopo("all"); };
 
 function renderZonePills() {
   const el = document.getElementById("zonePills");
@@ -714,82 +806,8 @@ async function selectAtlasDiag(uid) {
     </div>`;
 }
 
-// Rendu 3D interactif 360° natif Canvas (zero dependance CORS, 100% fonctionnel hors-ligne & headless)
 function initHuman3D() {
-  const cv = document.getElementById("human3dBox");
-  if (!cv) return;
-  const ctx = cv.getContext("2d");
-  if (aRaf) cancelAnimationFrame(aRaf);
-
-  const PARTS = [
-    { zone: "tete", label: "Tête / Neuro / ORL", pts: [[0,1.65,0,0.22],[0,1.52,0.16,0.06]] },
-    { zone: "cou", label: "Cou / Thyroïde", pts: [[0,1.35,0,0.12]] },
-    { zone: "thorax", label: "Thorax / Cardio-Pneumo", pts: [[0,1.02,0,0.34],[-0.16,1.05,0.08,0.18],[0.16,1.05,0.08,0.18]] },
-    { zone: "abdomen", label: "Abdomen / Dig / Réno", pts: [[0,0.58,0,0.30],[0,0.42,0.04,0.28]] },
-    { zone: "pelvis", label: "Pelvis / Gynéco / Uro", pts: [[0,0.12,0,0.31]] },
-    { zone: "membres", label: "Membres / Rachis", pts: [[-0.46,1.05,0,0.11],[-0.54,0.65,0.04,0.10],[-0.58,0.25,0.06,0.09],[0.46,1.05,0,0.11],[0.54,0.65,0.04,0.10],[0.58,0.25,0.06,0.09],[-0.20,-0.32,0,0.14],[-0.21,-0.82,0,0.11],[-0.22,-1.28,0,0.09],[0.20,-0.32,0,0.14],[0.21,-0.82,0,0.11],[0.22,-1.28,0,0.09]] }
-  ];
-  let screenSpots = [];
-
-  cv.onmousedown = e => { aDrag = true; aAutoRot = false; aLastX = e.clientX; aLastY = e.clientY; };
-  window.addEventListener("mouseup", () => { aDrag = false; });
-  cv.onmousemove = e => {
-    if (!aDrag) return;
-    aRotY += (e.clientX - aLastX) * 0.012;
-    aRotX = Math.max(-0.6, Math.min(0.6, aRotX + (e.clientY - aLastY) * 0.008));
-    aLastX = e.clientX; aLastY = e.clientY;
-  };
-  cv.onclick = e => {
-    const r = cv.getBoundingClientRect();
-    const mx = e.clientX - r.left, my = e.clientY - r.top;
-    for (const sp of screenSpots) {
-      if (Math.hypot(mx - sp.x, my - sp.y) <= sp.r + 8) { setAtlasTopo(sp.zone); return; }
-    }
-  };
-
-  function proj(x, y, z) {
-    const cy = Math.cos(aRotY), sy = Math.sin(aRotY);
-    const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
-    const cx = Math.cos(aRotX), sx = Math.sin(aRotX);
-    const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
-    const scale = 105 / (3.4 - z2);
-    return { x: cv.width / 2 + x1 * scale, y: cv.height / 2 - (y2 - 0.12) * scale, z: z2, s: scale };
-  }
-
-  function frame() {
-    if (aAutoRot) aRotY += 0.008;
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    // Grille 3D sol
-    ctx.strokeStyle = "rgba(148,163,184,0.22)"; ctx.lineWidth = 1;
-    for (let g = -1; g <= 1; g += 0.5) {
-      const p1 = proj(g, -1.42, -1), p2 = proj(g, -1.42, 1);
-      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-    }
-    const drawList = [];
-    PARTS.forEach(part => {
-      part.pts.forEach(([x,y,z,rad]) => {
-        const p = proj(x, y, z);
-        drawList.push({ ...p, rad: rad * p.s, zone: part.zone, label: part.label });
-      });
-    });
-    drawList.sort((a,b) => a.z - b.z);
-    screenSpots = drawList.map(d => ({ x: d.x, y: d.y, r: d.rad, zone: d.zone }));
-    drawList.forEach(d => {
-      const active = atlasTopo === d.zone || atlasTopo === "all";
-      const selected = atlasTopo === d.zone;
-      const grad = ctx.createRadialGradient(d.x - d.rad*0.3, d.y - d.rad*0.3, d.rad*0.1, d.x, d.y, d.rad);
-      if (selected) { grad.addColorStop(0, "#fca5a5"); grad.addColorStop(1, "#b91c1c"); }
-      else if (active) { grad.addColorStop(0, "#f1f5f9"); grad.addColorStop(1, "#475569"); }
-      else { grad.addColorStop(0, "#64748b"); grad.addColorStop(1, "#1e293b"); }
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.arc(d.x, d.y, d.rad, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = selected ? "#fecaca" : "#0b1220"; ctx.lineWidth = 1.2; ctx.stroke();
-    });
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "11px Segoe UI";
-    ctx.fillText("Glisser pour pivoter 360° · Cliquer une région", 14, cv.height - 10);
-    aRaf = requestAnimationFrame(frame);
-  }
-  frame();
+  // Géré nativement par <model-viewer src="../data/human_3d.glb">
 }
 
 let SKILLS_CS = null;
@@ -803,9 +821,11 @@ async function init() {
     STATIONS = await rSt.json();
     SOCLE = await rSoc.json();
     if (rSk && rSk.ok) SKILLS_CS = await rSk.json();
-    const cibleCS = SKILLS_CS?.cible_stations_cs || 120;
-    document.getElementById("metaInfo").textContent = `${STATIONS.stations.length} / ${cibleCS} stations CS VERT + ${SKILLS_CS?.skills_attestes_cs?.length || 7} skills + Atlas 3D A-S-M`;
-    renderCoach(); renderTheorie(); renderSimShell();
+    const eps = getEpreuves();
+    const fullEps = eps.filter(e => e.isCompleteBlock).length;
+    const cibleEp = SKILLS_CS?.cible_epreuves_cs || 3000;
+    document.getElementById("metaInfo").textContent = `${fullEps} / ${cibleEp.toLocaleString("fr-CH")} Épreuves Blanches (${STATIONS.stations.length} stations) + Atlas 3D GLB`;
+    renderCoach(); renderTheorie(); renderEpreuves(); renderSimShell();
 
     const params = new URLSearchParams(location.search);
     if (params.get("sys")) sysFilter = params.get("sys");

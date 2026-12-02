@@ -19,12 +19,12 @@ CAP_DIR.mkdir(parents=True, exist_ok=True)
 EDGE_EXE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 
 VIEWS = [
-    ("01_coach_adaptatif_vial.png", "1. Coach Adaptatif Dr Vial & Stats", "view=coach", "Tableau de bord analytique, alertes chrono 13:00 et prescription adaptative."),
+    ("01_coach_adaptatif_vial.png", "1. Coach Adaptatif (Suivi par Épreuve)", "view=coach", "Tableau de bord analytique, cible 3 000 Épreuves de 12 postes et alertes chrono."),
     ("02_socle_theorique_suisse.png", "2. Socle Théorique Suisse & Top Stats CH", "view=theorie", "Risques Psy→Somatique, 9 mnémotechniques, Top 10 stats suisses et droit CH."),
-    ("03_circuit_blanc_tete_aux_pieds.png", "3. Parcours Tête → Pieds & SM-2", "view=circuit", "Filtrage par systèmes anatomiques, badges TOP STAT CH et répétition espacée."),
-    ("04_simulateur_porte_verrouillee.png", "4. Simulateur Porte (Solutions Verrouillées)", "view=sim", "Consigne porte candidate étanche — solution verrouillée avant fin d'exercice."),
-    ("05_solution_verrou_grille_iml.png", "5. Garde-Fou Solution Verrouillée", "view=sim&stab=grille", "Écran bloquant l'accès anticipé à la solution et à la grille IML officielle."),
-    ("06_atlas_3d_obsidian_asm.png", "6. Atlas 3D 360° & Graphe Obsidian A-S-M", "view=atlas", "Corps humain 3D pivotable 360°, 3 731+ diagnostics PROFILES/SSP et cartes A→S→M interactives."),
+    ("03_epreuves_blanches_12_stations.png", "3. Épreuves Blanches (12 Postes · Zéro Spoiler)", "view=epreuves", "Épreuves officielles individualisées par 12 postes sans aucun diagnostic révélé à l'avance."),
+    ("04_simulateur_porte_verrouillee.png", "4. Simulateur Porte (Mode Aveugle)", "view=sim", "Consigne porte candidate étanche — diagnostic et solution verrouillés avant fin d'exercice."),
+    ("05_solution_verrou_grille_iml.png", "5. Garde-Fou Solution Verrouillée", "view=sim&stab=grille", "Écran bloquant l'accès anticipé au diagnostic, à la solution et à la grille IML."),
+    ("06_atlas_3d_obsidian_asm.png", "6. Atlas 3D Humain Réel (GLB) & Obsidian A-S-M", "view=atlas", "Corps humain 3D anatomique réel 360°, 3 823+ diagnostics PROFILES/SSP et cartes A→S→M."),
 ]
 
 
@@ -54,7 +54,7 @@ def main() -> int:
                 "--disable-gpu",
                 "--hide-scrollbars",
                 "--window-size=1440,2200",
-                "--virtual-time-budget=4500",
+                "--virtual-time-budget=9000",
                 f"--screenshot={out_png}",
                 url,
             ]
