@@ -63,6 +63,48 @@
     th { background: var(--ink); color: #fff; text-align: left; padding: 7px 9px; }
     td { border: 1px solid var(--line); padding: 7px 9px; vertical-align: top; }
     pre { background: #0b1220; color: #f8fafc; padding: 10px; border-radius: 6px; white-space: pre-wrap; font-size: .82rem; }
+    /* Atlas 3D & Obsidian A-S-M */
+    .atlas-shell { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+    .atlas-side { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 84vh; }
+    .atlas-search { width: 100%; padding: 9px 11px; border: 1.5px solid var(--ink); border-radius: 6px; font-size: .9rem; font-weight: 600; }
+    .sort-icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .sort-icons button { display: flex; align-items: center; justify-content: center; gap: 5px; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 7px 6px; cursor: pointer; font-weight: 700; font-size: .78rem; color: var(--ink); }
+    .sort-icons button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .atlas-list { overflow-y: auto; flex: 1; min-height: 320px; padding-right: 3px; }
+    .atlas-item { width: 100%; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; transition: .12s; }
+    .atlas-item:hover { border-color: var(--ink); }
+    .atlas-item.active { border-color: var(--crimson); border-left-color: var(--crimson); background: var(--crimson-soft); }
+    .atlas-item.known { border-left-color: #15803d; }
+    .atlas-top-grid { display: grid; grid-template-columns: 310px 1fr; gap: 14px; margin-bottom: 14px; }
+    .human3d-card { background: #0b1220; color: #fff; border-radius: 10px; padding: 12px; border: 2px solid var(--ink); position: relative; }
+    #human3dBox { width: 100%; height: 360px; border-radius: 8px; background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0b1220 75%); cursor: grab; display: block; }
+    .zone-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .zone-pills button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 4px; padding: 4px 7px; font-size: .72rem; font-weight: 700; cursor: pointer; }
+    .zone-pills button.active { background: var(--crimson); border-color: #fca5a5; color: #fff; }
+    .obsidian-board {
+      position: relative; background-color: #ffffff;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 18px 18px;
+      border: 1.5px solid var(--ink); border-radius: 10px; padding: 16px; overflow: auto;
+    }
+    .obs-flow { display: flex; flex-wrap: nowrap; gap: 14px; align-items: stretch; min-width: 780px; }
+    .obs-arrow { display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 900; color: var(--crimson); min-width: 24px; }
+    .obs-node {
+      flex: 1; background: #fff; border: 1.5px solid var(--ink); border-radius: 9px; padding: 12px;
+      box-shadow: 0 3px 0 #0b1220; display: flex; flex-direction: column; gap: 8px;
+    }
+    .obs-node.node-a { border-top: 5px solid #0b1220; }
+    .obs-node.node-s { border-top: 5px solid var(--crimson); }
+    .obs-node.node-m { border-top: 5px solid #15803d; }
+    .obs-node h4 { margin: 0; font-size: .95rem; text-transform: uppercase; letter-spacing: .03em; display: flex; justify-content: space-between; align-items: center; }
+    .iw-word { border-bottom: 2px dotted var(--crimson); cursor: pointer; font-weight: 700; color: var(--crimson); position: relative; }
+    .iw-word:hover::after {
+      content: attr(data-tip); position: absolute; left: 0; bottom: 125%; width: 260px; z-index: 40;
+      background: #0b1220; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: .76rem; font-weight: 500;
+      box-shadow: 0 6px 18px rgba(0,0,0,.25); pointer-events: none; line-height: 1.35;
+    }
+    .modal-bg { position: fixed; inset: 0; background: rgba(11,18,32,.65); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal-box { background: #fff; border: 2px solid var(--ink); border-top: 6px solid var(--crimson); border-radius: 10px; max-width: 620px; width: 100%; padding: 20px; max-height: 82vh; overflow-y: auto; }
+    @media (max-width: 1020px) { .atlas-shell, .atlas-top-grid { grid-template-columns: 1fr; } .obs-flow { flex-direction: column; min-width: 0; } .obs-arrow { transform: rotate(90deg); } }
     @media (max-width: 900px) { .sim-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -77,6 +119,7 @@
     <button data-view="theorie">2. Socle Théorique Vial &amp; Stats CH</button>
     <button data-view="circuit">3. Tête → Pieds &amp; Circuit SM-2</button>
     <button data-view="sim">4. Simulateur (2+13 min) &amp; 4 IA</button>
+    <button data-view="atlas">5. Atlas 3D · A-S-M</button>
   </div>
   <div class="chrono">
     <span id="phaseTag" class="p-tag">PRÊT</span>
@@ -92,6 +135,10 @@
   <section id="v-theorie" class="hidden"></section>
   <section id="v-circuit" class="hidden"></section>
   <section id="v-sim" class="hidden"></section>
+  <section id="v-atlas" class="hidden"></section>
+</div>
+<div id="atlasModal" class="modal-bg hidden" onclick="if(event.target.id==='atlasModal')closeAtlasModal()">
+  <div class="modal-box" id="atlasModalBox"></div>
 </div>
 
 <script>
@@ -167,9 +214,10 @@ function renderClock() {
 
 function switchView(view) {
   document.querySelectorAll(".nav button").forEach(x => x.classList.toggle("active", x.dataset.view === view));
-  ["coach","theorie","circuit","sim"].forEach(v => document.getElementById("v-" + v).classList.toggle("hidden", v !== view));
+  ["coach","theorie","circuit","sim","atlas"].forEach(v => document.getElementById("v-" + v).classList.toggle("hidden", v !== view));
   if (view === "coach") renderCoach();
   if (view === "circuit") renderCircuit();
+  if (view === "atlas") ensureAtlasLoaded();
 }
 
 document.querySelectorAll(".nav button").forEach(b => { b.onclick = () => switchView(b.dataset.view); });
@@ -410,6 +458,328 @@ window.saveStat = (pct, axis) => {
   alert(`Enregistré : ${pct} % · Prochaine révision SM-2 : ${dt} (J+${interval}).`);
 };
 
+// ==================== ATLAS 3D 360° & OBSIDIAN-CANVAS A-S-M ====================
+let ATLAS_INDEX = null, ATLAS_MEDIA = {}, ATLAS_ENRICHED = {}, ATLAS_SHARDS = {};
+let atlasMode = "systeme", atlasTopo = "all", atlasQuery = "", atlasTopOnly = false, atlasActiveId = null;
+let atlasKnown = new Set(JSON.parse(localStorage.getItem("vial_cs_atlas_known_v1") || "[]"));
+let aRotY = 0.35, aRotX = 0.12, aDrag = false, aLastX = 0, aLastY = 0, aAutoRot = true, aRaf = null;
+
+const TOPO_ZONES = [
+  ["all", "Corps entier"], ["tete", "Tête"], ["cou", "Cou"],
+  ["thorax", "Thorax"], ["abdomen", "Abdomen"], ["pelvis", "Pelvis"],
+  ["membres", "Membres"], ["systemique", "Systémique"]
+];
+
+function saveAtlasKnown() {
+  localStorage.setItem("vial_cs_atlas_known_v1", JSON.stringify([...atlasKnown]));
+}
+window.toggleAtlasKnown = id => {
+  if (atlasKnown.has(id)) atlasKnown.delete(id); else atlasKnown.add(id);
+  saveAtlasKnown();
+  renderAtlasList();
+  if (atlasActiveId === id) selectAtlasDiag(id);
+};
+window.openAtlasModal = (title, ctx, body) => {
+  document.getElementById("atlasModalBox").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span class="badge-stat">${esc(ctx || "Notion Interactive IML")}</span>
+      <button class="btn-sec" onclick="closeAtlasModal()">Fermer</button>
+    </div>
+    <h3 style="margin:4px 0 10px;">${esc(title)}</h3>
+    <p style="line-height:1.55;">${esc(body)}</p>`;
+  document.getElementById("atlasModal").classList.remove("hidden");
+};
+window.closeAtlasModal = () => document.getElementById("atlasModal").classList.add("hidden");
+
+function highlightInteractive(text, infobulles) {
+  let out = esc(text || "");
+  (infobulles || []).forEach(inf => {
+    const t = String(inf.terme || "").trim();
+    if (!t || t.length < 4) return;
+    const tip = esc((inf.explication || "").slice(0, 150));
+    const re = new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "i");
+    out = out.replace(re, `<span class="iw-word" data-tip="${tip}" onclick='openAtlasModal(${JSON.stringify(t)}, ${JSON.stringify(inf.contexte||"")}, ${JSON.stringify(inf.explication||"")})'>$1</span>`);
+  });
+  return out;
+}
+
+async function ensureAtlasLoaded() {
+  const sec = document.getElementById("v-atlas");
+  if (!ATLAS_INDEX) {
+    sec.innerHTML = `<div class="card">Chargement de la matrice complète (3 731+ diagnostics PROFILES/SSP)...</div>`;
+    const [rIdx, rMed, rEnr] = await Promise.all([
+      fetch("../data/atlas_asm_index.json"),
+      fetch("../data/status_media_manifest.json").catch(() => null),
+      fetch("../data/atlas_iml_enriched.json").catch(() => null),
+    ]);
+    ATLAS_INDEX = await rIdx.json();
+    if (rMed && rMed.ok) ATLAS_MEDIA = (await rMed.json()).maneuvers || {};
+    if (rEnr && rEnr.ok) ATLAS_ENRICHED = (await rEnr.json()).enriched || {};
+    await renderAtlasShell();
+  }
+}
+
+async function renderAtlasShell() {
+  const sec = document.getElementById("v-atlas");
+  sec.innerHTML = `
+    <div class="spotlight">
+      <h2>Atlas Anatomique 3D (360°) &amp; Cartes Mentales A-S-M (${ATLAS_INDEX.total_diagnostics.toLocaleString("fr-CH")} Pathologies PROFILES/SSP)</h2>
+      <small>Clonage structuré A (Anamnèse) → S (Status &amp; Verbalisation) → M (Management &amp; Annonce IML) · <strong id="atlasKnownStat">${atlasKnown.size}</strong> connus</small>
+    </div>
+    <div class="atlas-shell">
+      <div class="atlas-side">
+        <input id="atlasSearchInp" class="atlas-search" placeholder="🔍 Rechercher pathologie, signe, CIM-10, SSP..." value="${esc(atlasQuery)}" oninput="setAtlasQuery(this.value)">
+        <div class="sort-icons">
+          <button class="${atlasMode==='systeme'?'active':''}" onclick="setAtlasMode('systeme')" title="Classer par Systèmes">🫀 Systèmes</button>
+          <button class="${atlasMode==='topo'?'active':''}" onclick="setAtlasMode('topo')" title="Classer Tête → Pieds">🧍 Tête→Pieds</button>
+          <button class="${atlasMode==='alpha'?'active':''}" onclick="setAtlasMode('alpha')" title="Ordre Alphabétique">🔤 A–Z</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:.8rem;">
+          <label style="cursor:pointer;font-weight:700;"><input type="checkbox" ${atlasTopOnly?'checked':''} onchange="toggleAtlasTop(this.checked)"> Uniquement <span class="badge-stat">TOP STAT CH</span></label>
+          <span id="atlasCountLbl" style="color:var(--muted);font-weight:700;"></span>
+        </div>
+        <div class="atlas-list" id="atlasList"></div>
+      </div>
+      <div>
+        <div class="atlas-top-grid">
+          <div class="human3d-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:.86rem;">Modèle 3D 360° Cliquable</strong>
+              <div>
+                <button class="btn-sec" style="padding:3px 7px;font-size:.72rem;" onclick="toggleAutoRot()">↻ Auto</button>
+                <button class="btn-sec" style="padding:3px 7px;font-size:.72rem;" onclick="reset3DCam()">Reset</button>
+              </div>
+            </div>
+            <canvas id="human3dBox" width="286" height="360"></canvas>
+            <div class="zone-pills" id="zonePills"></div>
+          </div>
+          <div id="atlasSummaryCard" class="card" style="margin:0;"></div>
+        </div>
+        <div id="obsidianCanvas" class="obsidian-board"></div>
+      </div>
+    </div>`;
+  initHuman3D();
+  renderZonePills();
+  renderAtlasList();
+  const first = getFilteredAtlas()[0];
+  if (first) await selectAtlasDiag(atlasActiveId || first.id);
+}
+
+window.setAtlasQuery = v => { atlasQuery = v; renderAtlasList(); };
+window.setAtlasMode = m => { atlasMode = m; renderAtlasShell(); };
+window.toggleAtlasTop = v => { atlasTopOnly = v; renderAtlasList(); };
+window.setAtlasTopo = t => { atlasTopo = t; renderZonePills(); renderAtlasList(); };
+window.toggleAutoRot = () => { aAutoRot = !aAutoRot; };
+window.reset3DCam = () => { aRotY = 0.35; aRotX = 0.12; aAutoRot = false; };
+
+function renderZonePills() {
+  const el = document.getElementById("zonePills");
+  if (!el) return;
+  el.innerHTML = TOPO_ZONES.map(([k, lbl]) => `<button class="${atlasTopo===k?'active':''}" onclick="setAtlasTopo('${k}')">${lbl}</button>`).join("");
+}
+
+function getFilteredAtlas() {
+  if (!ATLAS_INDEX) return [];
+  const q = atlasQuery.trim().toLowerCase();
+  let arr = ATLAS_INDEX.items.filter(it => {
+    if (atlasTopOnly && !it.top_stat_ch) return false;
+    if (atlasTopo !== "all" && it.topographie !== atlasTopo) return false;
+    if (q && !`${it.titre} ${it.ssp_nom} ${it.ssp} ${it.cim}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (atlasMode === "alpha") arr = [...arr].sort((a,b) => a.titre.localeCompare(b.titre, "fr"));
+  else if (atlasMode === "systeme") arr = [...arr].sort((a,b) => a.systeme.localeCompare(b.systeme) || (b.top_stat_ch - a.top_stat_ch) || a.titre.localeCompare(b.titre, "fr"));
+  else arr = [...arr].sort((a,b) => (ATLAS_INDEX.topo_order[a.topographie]?.rang||9) - (ATLAS_INDEX.topo_order[b.topographie]?.rang||9) || (b.top_stat_ch - a.top_stat_ch));
+  return arr;
+}
+
+function renderAtlasList() {
+  const listEl = document.getElementById("atlasList");
+  const cntEl = document.getElementById("atlasCountLbl");
+  const kEl = document.getElementById("atlasKnownStat");
+  if (!listEl) return;
+  const filtered = getFilteredAtlas();
+  if (cntEl) cntEl.textContent = `${filtered.length} résultats`;
+  if (kEl) kEl.textContent = atlasKnown.size;
+  const shown = filtered.slice(0, 140);
+  let lastGrp = "";
+  listEl.innerHTML = shown.map(it => {
+    let hdr = "";
+    const grp = atlasMode === "systeme" ? (ATLAS_INDEX.system_labels[it.systeme] || it.systeme)
+              : atlasMode === "topo" ? (ATLAS_INDEX.topo_order[it.topographie]?.label || it.topographie)
+              : it.titre[0]?.toUpperCase() || "#";
+    if (grp !== lastGrp) { lastGrp = grp; hdr = `<div style="font-size:.72rem;font-weight:900;color:var(--crimson);text-transform:uppercase;margin:8px 0 4px;">${esc(grp)}</div>`; }
+    const isK = atlasKnown.has(it.id);
+    return `${hdr}<button class="atlas-item ${atlasActiveId===it.id?'active':''} ${isK?'known':''}" onclick="selectAtlasDiag('${esc(it.id)}')">
+      <div style="display:flex;justify-content:space-between;gap:4px;align-items:center;">
+        <strong style="font-size:.82rem;">${esc(it.titre)}</strong>
+        ${it.top_stat_ch ? '<span class="badge-stat" style="font-size:.62rem;">CH</span>' : ''}
+      </div>
+      <small style="color:var(--muted);">${esc(it.ssp)} · ${esc(it.cim||'—')} ${isK?'· ✅ Connu':''}</small>
+    </button>`;
+  }).join("") + (filtered.length > 140 ? `<p style="text-align:center;font-size:.75rem;color:var(--muted);">Affichage des 140 premiers sur ${filtered.length} — affinez via la recherche ou le modèle 3D.</p>` : "");
+}
+
+async function selectAtlasDiag(uid) {
+  atlasActiveId = uid;
+  const meta = ATLAS_INDEX.items.find(x => x.id === uid);
+  if (!meta) return;
+  renderAtlasList();
+  if (!ATLAS_SHARDS[meta.systeme]) {
+    const r = await fetch(`../data/atlas_shards/shard_${meta.systeme}.json`);
+    const d = await r.json();
+    const map = {};
+    (d.items || []).forEach(x => { map[x.id] = x; });
+    ATLAS_SHARDS[meta.systeme] = map;
+  }
+  const it = ATLAS_SHARDS[meta.systeme][uid];
+  if (!it) return;
+  const enr = ATLAS_ENRICHED[uid];
+  const med = ATLAS_MEDIA[it.S?.media_key] || null;
+  const isK = atlasKnown.has(uid);
+
+  document.getElementById("atlasSummaryCard").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+      <div>
+        <span class="badge-sys">${esc(it.systeme_label)}</span>
+        <span class="badge-sys" style="background:#475569;">${esc(it.topo_label)}</span>
+        ${it.top_stat_ch ? '<span class="badge-stat">TOP STAT CH</span>' : ''}
+        <h3 style="margin:6px 0 4px;">${esc(it.titre)}</h3>
+        <small style="color:var(--muted);">SSP ${it.ssp_num} (${esc(it.ssp_code)} — ${esc(it.ssp_nom)}) · CIM-10 : <strong>${esc(it.cim||'—')}</strong> · Urgence : <strong>${esc(it.urgence)}</strong></small>
+      </div>
+      <button class="${isK?'btn-sec':'btn-red'}" onclick="toggleAtlasKnown('${esc(uid)}')">${isK ? '✅ Marqué Connu (cliquer pour réviser)' : '☆ Marquer comme Connu'}</button>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:10px 0;">
+    <p style="margin:4px 0;font-size:.86rem;"><strong>Mots &amp; concepts interactifs (survol = infobulle · clic = fenêtre détaillée) :</strong></p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      ${(it.infobulles||[]).map(inf=>`<button class="btn-sec" style="font-size:.76rem;padding:4px 8px;border:1px solid var(--crimson);color:var(--crimson);background:#fff;" onclick='openAtlasModal(${JSON.stringify(inf.terme)}, ${JSON.stringify(inf.contexte||"")}, ${JSON.stringify(inf.explication||"")})'>💡 ${esc(inf.terme)}</button>`).join("")}
+    </div>
+    <p style="margin:10px 0 0;font-size:.76rem;color:var(--muted);"><strong>Sources Suisses :</strong> ${(it.sources_suisses||[]).map(esc).join(" | ") || "Référentiel PROFILES / Compendium CH"}</p>`;
+
+  const qHtml = enr?.questions_cibles_exactes?.length
+    ? `<ul>${enr.questions_cibles_exactes.map(q=>`<li>${highlightInteractive(q, it.infobulles)}</li>`).join("")}</ul>`
+    : `<p>${highlightInteractive(it.A.questions_cibles, it.infobulles)}</p>`;
+
+  const sGestes = enr?.gestes_status_et_verbalisation?.length
+    ? `<ul>${enr.gestes_status_et_verbalisation.map(g=>`<li>${esc(g)}</li>`).join("")}</ul>`
+    : `<p>${highlightInteractive(it.S.status_cible, it.infobulles)}</p>`;
+
+  const mediaHtml = med
+    ? `<div style="margin-top:6px;border:1px solid var(--line);border-radius:6px;padding:6px;background:#f8fafc;text-align:center;">
+         <img src="${esc(med.gif || med.png)}" alt="${esc(med.title)}" style="max-width:100%;max-height:175px;border-radius:4px;object-fit:contain;">
+         <div style="font-size:.72rem;color:var(--muted);margin-top:3px;"><strong>Technique IML :</strong> ${esc(med.title)}</div>
+       </div>`
+    : `<div class="card" style="margin:0;padding:8px;font-size:.78rem;"><strong>Technique clé :</strong> ${esc(it.S.technique_cle)}</div>`;
+
+  const annonceTxt = enr?.annonce_iml_verbatim || it.M.annonce_iml;
+
+  document.getElementById("obsidianCanvas").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong style="font-size:.9rem;">🕸️ Graphe Décisionnel Obsidian A → S → M (Ciblé Examen Fédéral IML)</strong>
+      <small style="color:var(--muted);">Niveau requis : 1er jour d'assistanat CH</small>
+    </div>
+    <div class="obs-flow">
+      <div class="obs-node node-a">
+        <h4><span>A · Anamnèse Ciblée</span><span class="badge-sys">00:00–04:30</span></h4>
+        <div style="font-size:.84rem;">${qHtml}</div>
+        <div class="card card-red" style="padding:8px;margin:0;font-size:.8rem;"><strong>Red Flags :</strong> ${esc(it.A.drapeaux_rouges)}</div>
+      </div>
+      <div class="obs-arrow">➜</div>
+      <div class="obs-node node-s">
+        <h4><span>S · Status &amp; Geste Verbalisé</span><span class="badge-stat">04:30–08:30</span></h4>
+        <div style="font-size:.84rem;">${sGestes}</div>
+        <div style="background:#fef2f2;border-left:4px solid var(--crimson);padding:7px;font-size:.8rem;"><strong>Dire au patient :</strong> <em>${esc(it.S.verbalisation_iml)}</em></div>
+        ${mediaHtml}
+      </div>
+      <div class="obs-arrow">➜</div>
+      <div class="obs-node node-m">
+        <h4><span>M · Management &amp; Annonce IML</span><span class="badge-sys" style="background:#15803d;">08:30–13:00</span></h4>
+        <div style="font-size:.83rem;"><strong>Hypothèse &amp; DD :</strong> ${highlightInteractive(it.M.hypothese_dd, it.infobulles)}</div>
+        <div style="font-size:.83rem;"><strong>Bilan confirmation :</strong> ${highlightInteractive(it.M.bilan_confirmation, it.infobulles)}</div>
+        <div style="font-size:.83rem;"><strong>Suite / PEC Suisse :</strong> ${esc(it.M.conduite_suite)}</div>
+        <div style="background:#f0fdf4;border-left:4px solid #15803d;padding:7px;font-size:.8rem;"><strong>Annonce exacte attendue (IML) :</strong> <em>${esc(annonceTxt)}</em></div>
+      </div>
+    </div>`;
+}
+
+// Rendu 3D interactif 360° natif Canvas (zero dependance CORS, 100% fonctionnel hors-ligne & headless)
+function initHuman3D() {
+  const cv = document.getElementById("human3dBox");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  if (aRaf) cancelAnimationFrame(aRaf);
+
+  const PARTS = [
+    { zone: "tete", label: "Tête / Neuro / ORL", pts: [[0,1.65,0,0.22],[0,1.52,0.16,0.06]] },
+    { zone: "cou", label: "Cou / Thyroïde", pts: [[0,1.35,0,0.12]] },
+    { zone: "thorax", label: "Thorax / Cardio-Pneumo", pts: [[0,1.02,0,0.34],[-0.16,1.05,0.08,0.18],[0.16,1.05,0.08,0.18]] },
+    { zone: "abdomen", label: "Abdomen / Dig / Réno", pts: [[0,0.58,0,0.30],[0,0.42,0.04,0.28]] },
+    { zone: "pelvis", label: "Pelvis / Gynéco / Uro", pts: [[0,0.12,0,0.31]] },
+    { zone: "membres", label: "Membres / Rachis", pts: [[-0.46,1.05,0,0.11],[-0.54,0.65,0.04,0.10],[-0.58,0.25,0.06,0.09],[0.46,1.05,0,0.11],[0.54,0.65,0.04,0.10],[0.58,0.25,0.06,0.09],[-0.20,-0.32,0,0.14],[-0.21,-0.82,0,0.11],[-0.22,-1.28,0,0.09],[0.20,-0.32,0,0.14],[0.21,-0.82,0,0.11],[0.22,-1.28,0,0.09]] }
+  ];
+  let screenSpots = [];
+
+  cv.onmousedown = e => { aDrag = true; aAutoRot = false; aLastX = e.clientX; aLastY = e.clientY; };
+  window.addEventListener("mouseup", () => { aDrag = false; });
+  cv.onmousemove = e => {
+    if (!aDrag) return;
+    aRotY += (e.clientX - aLastX) * 0.012;
+    aRotX = Math.max(-0.6, Math.min(0.6, aRotX + (e.clientY - aLastY) * 0.008));
+    aLastX = e.clientX; aLastY = e.clientY;
+  };
+  cv.onclick = e => {
+    const r = cv.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    for (const sp of screenSpots) {
+      if (Math.hypot(mx - sp.x, my - sp.y) <= sp.r + 8) { setAtlasTopo(sp.zone); return; }
+    }
+  };
+
+  function proj(x, y, z) {
+    const cy = Math.cos(aRotY), sy = Math.sin(aRotY);
+    const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+    const cx = Math.cos(aRotX), sx = Math.sin(aRotX);
+    const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+    const scale = 105 / (3.4 - z2);
+    return { x: cv.width / 2 + x1 * scale, y: cv.height / 2 - (y2 - 0.12) * scale, z: z2, s: scale };
+  }
+
+  function frame() {
+    if (aAutoRot) aRotY += 0.008;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    // Grille 3D sol
+    ctx.strokeStyle = "rgba(148,163,184,0.22)"; ctx.lineWidth = 1;
+    for (let g = -1; g <= 1; g += 0.5) {
+      const p1 = proj(g, -1.42, -1), p2 = proj(g, -1.42, 1);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    }
+    const drawList = [];
+    PARTS.forEach(part => {
+      part.pts.forEach(([x,y,z,rad]) => {
+        const p = proj(x, y, z);
+        drawList.push({ ...p, rad: rad * p.s, zone: part.zone, label: part.label });
+      });
+    });
+    drawList.sort((a,b) => a.z - b.z);
+    screenSpots = drawList.map(d => ({ x: d.x, y: d.y, r: d.rad, zone: d.zone }));
+    drawList.forEach(d => {
+      const active = atlasTopo === d.zone || atlasTopo === "all";
+      const selected = atlasTopo === d.zone;
+      const grad = ctx.createRadialGradient(d.x - d.rad*0.3, d.y - d.rad*0.3, d.rad*0.1, d.x, d.y, d.rad);
+      if (selected) { grad.addColorStop(0, "#fca5a5"); grad.addColorStop(1, "#b91c1c"); }
+      else if (active) { grad.addColorStop(0, "#f1f5f9"); grad.addColorStop(1, "#475569"); }
+      else { grad.addColorStop(0, "#64748b"); grad.addColorStop(1, "#1e293b"); }
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.rad, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = selected ? "#fecaca" : "#0b1220"; ctx.lineWidth = 1.2; ctx.stroke();
+    });
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "11px Segoe UI";
+    ctx.fillText("Glisser pour pivoter 360° · Cliquer une région", 14, cv.height - 10);
+    aRaf = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
 async function init() {
   try {
     const [rSt, rSoc] = await Promise.all([fetch("../data/stations_master.json"), fetch("../data/socle_vial_suisse.json")]);
@@ -420,7 +790,7 @@ async function init() {
 
     const params = new URLSearchParams(location.search);
     if (params.get("sys")) sysFilter = params.get("sys");
-    if (params.get("view")) switchView(params.get("view"));
+    if (params.get("view")) await switchView(params.get("view"));
     if (params.get("stab") && ACTIVE) renderActiveStation(params.get("stab"));
   } catch (e) {
     document.getElementById("metaInfo").textContent = "Ouvrez via serveur HTTP local (python -m http.server) : " + e;

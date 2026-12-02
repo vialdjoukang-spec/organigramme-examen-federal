@@ -24,6 +24,7 @@ VIEWS = [
     ("03_circuit_blanc_tete_aux_pieds.png", "3. Parcours Tête → Pieds & SM-2", "view=circuit", "Filtrage par systèmes anatomiques, badges TOP STAT CH et répétition espacée."),
     ("04_simulateur_porte_verrouillee.png", "4. Simulateur Porte (Solutions Verrouillées)", "view=sim", "Consigne porte candidate étanche — solution verrouillée avant fin d'exercice."),
     ("05_solution_verrou_grille_iml.png", "5. Garde-Fou Solution Verrouillée", "view=sim&stab=grille", "Écran bloquant l'accès anticipé à la solution et à la grille IML officielle."),
+    ("06_atlas_3d_obsidian_asm.png", "6. Atlas 3D 360° & Graphe Obsidian A-S-M", "view=atlas", "Corps humain 3D pivotable 360°, 3 731+ diagnostics PROFILES/SSP et cartes A→S→M interactives."),
 ]
 
 
