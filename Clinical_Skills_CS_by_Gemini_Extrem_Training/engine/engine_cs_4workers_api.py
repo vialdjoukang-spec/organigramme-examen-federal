@@ -47,6 +47,18 @@ BATCH_TARGETS = [
     ("CS-28", 28, "ORL / Neurologie", "SSP S1.6 / S7.3", "Vertige aigu continu (névrite vestibulaire vs AVC cérébelleux) — exécution et verbalisation exacte du test HINTS+ au lit du patient"),
     ("CS-29", 29, "Infectiologie / Dermatologie", "SSP G4 / S1.9", "Fasciite nécrosante précoce sur plaie minime (douleur disproportionnée, LRINEC, instabilité) — débridement chirurgical < 6 h + pipéracilline-tazobactam + clindamycine"),
     ("CS-30", 30, "Gériatrie / Droit Médical CH", "SSP O3.2 / O7.10", "Chutes répétées du sujet âgé avec polymédication & aptitude à la conduite (LCR 15d) + évaluation capacité de discernement / directives anticipées"),
+    ("CS-31", 31, "Hématologie / Oncologie Urgences", "SSP G4 / F2.16", "Neutropénie fébrile post-chimiothérapie (T° 38,6 °C, PNN < 0,5 G/L) — hémocultures puis antibiothérapie IV large spectre < 60 min (céfépime/pipéracilline-tazo), jamais de toucher rectal"),
+    ("CS-32", 32, "Ophtalmologie d'urgence", "SSP S1.3", "Glaucome aigu par fermeture de l'angle vs décollement de rétine — œil rouge douloureux, semi-mydriase aréactive, nausées, tonus oculaire en bille de bois, acétazolamide IV + avis ophtalmo"),
+    ("CS-33", 33, "Dermatologie / Allergologie", "SSP O7.22 / S1.9", "Syndrome DRESS / Stevens-Johnson sous antiépileptique ou allopurinol vs anaphylaxie — signe de Nikolsky, atteinte muqueuse, arrêt immédiat imputable + corticothérapie / transfert brûlés"),
+    ("CS-34", 34, "Cardiologie d'urgence", "SSP S2.1 / S2.4", "Décompensation cardiaque aiguë (OAP cardiogénique) sur fibrillation auriculaire rapide — VNI/CPAP, dérivés nitrés IV, furosémide IV, contrôle fréquence sans bêtabloquant IV brutal"),
+    ("CS-35", 35, "Pneumologie / Soins continus", "SSP S2.2 / S2.1", "Exacerbation sévère de BPCO avec acidose respiratoire hypercapnique (pH 7,26, PaCO2 8,8 kPa) — O2 titré cible SpO2 88–92 %, VNI précoce, bronchodilatateurs, prednisone"),
+    ("CS-36", 36, "Gastroentérologie / Hépatologie", "SSP S3.7", "Hémorragie digestive haute sur rupture de varices œsophagiennes chez cirrhotique — 2 VVP, terlipressine/octréotide + ceftriaxone IV prophylactique, gastroscopie < 12 h, cible Hb 70–80 g/L"),
+    ("CS-37", 37, "Neurologie / Infectiologie", "SSP G4 / S7.1", "Méningite bactérienne aiguë de l'adulte (raideur de nuque, purpura/confusion) — hémocultures + dexaméthasone IV + ceftriaxone IV AVANT PL ou CT si signe d'engagement"),
+    ("CS-38", 38, "Pédiatrie d'urgence", "SSP O2.4 / S2.2", "Bronchiolite aiguë du nourrisson (< 3 mois) vs déshydratation aiguë sévère — signes de lutte, apnées, hydratation/aspiration nasopharyngée, Smarter Medicine (pas de corticoïdes/ATB inutiles)"),
+    ("CS-39", 39, "Gynécologie-Obstétrique", "SSP O1.5 / S4.1", "Hémorragie du post-partum précoce (atonie utérine) ou torsion d'annexe aiguë — massage utérin, ocytocine IV, acide tranexamique < 3 h, révision utérine / écho Doppler urgence"),
+    ("CS-40", 40, "Orthopédie / Traumatologie", "SSP S8.4", "Syndrome des loges aigu après fracture tibiale plâtrée — douleur disproportionnée aux opiacés malgré antalgie, tension loge, paresthésies, ouverture plâtre + fasciotomie < 6 h"),
+    ("CS-41", 41, "Psychiatrie d'urgence / Droit CH", "SSP S9.5 / O7.24", "Épisode maniaque aigu avec agitation, achats inconsidérés et mise en danger — alliance désamorçage, exclusion toxique/thyroïdienne, PAFA médical art. 426 CC et droits de recours"),
+    ("CS-42", 42, "Médecine Tropicale / Cabinet", "SSP O7.1 / G4", "Fièvre au retour de zone d'endémie palustre (< 3 mois) — frottis sanguin + goutte épaisse EN URGENCE (< 2 h) + artésunate IV si paludisme grave à P. falciparum"),
 ]
 
 
