@@ -35,7 +35,7 @@
       },
       "description": "Sélectionne automatiquement à 0-token l'ensemble exact des skills nécessaires par rôle et tâche (orchestrator, worker SSP, conception QCM, audit, livraison) avec empreinte SHA-256 et cache JSON.",
       "scripts": [],
-      "apercu_instructions": "# All-Necessary-Skills-Selector — Sélection Déterministe 0-Token\n\n## Mission\nGarantir la sélection exhaustive et déterministe (0-token) de tous les skills nécessaires pour chaque rôle (`orchestrator`, `worker`, `qcm`, `audit`, `delivery`), en imposant le socle bloquant `#0..#16` de `perfect-skill-user-organizer-collector` complété par les skills spécialisés de la tâche.\n\n## Déclenchement / Autorun\n- À l'ouverture de chaque nouvelle tâche ou session.\n- Avant toute délégation `/swarm` ou création de lot `SSP_<NNN>`.\n- Après toute création ou modification dans `.agents/skills/`.\n\n## Commandes Exa"
+      "apercu_instructions": "# All-Necessary-Skills-Selector — Sélection Déterministe 0-Token\n\n## Mission\nGarantir la sélection exhaustive et déterministe (0-token) de tous les skills nécessaires pour chaque rôle (`orchestrator`, `worker`, `qcm`, `audit`, `delivery`), en imposant le socle bloquant `#0..#16` de `perfect-skill-user-organizer-collector` complété par les skills spécialisés de la tâche.\n\n## Déclenchement / Autorun\n- À l'ouverture de chaque nouvelle tâche ou session.\n- Avant toute délégation `orchestration_multi_agents` ou création de lot `SSP_<NNN>`.\n- Après toute création ou modification dans `.agents/skills/`.\n\n## Commandes Exa"
     },
     {
       "nom": "autonomous-skill-creator",
@@ -528,7 +528,7 @@
       },
       "description": "Source unique et systématisée de télémétrie du projet EFMH à 0 token : interface HTML futuriste à 5 onglets et jauges couleur dynamiques + rendu chat synthétique.",
       "scripts": [],
-      "apercu_instructions": "# Télémétrie Unique Futuriste à Onglets & Jauges Couleur\n\n## Mission\nMaintenir **une et une seule télémétrie** accessible, visible et systématisée pour l'ensemble du projet (`Image_et_Clichés` : Catalogues A & B, banque `0_Normal`, audit Gemini 3 volets & trait fin, budget API, et banque QCM `S → G → F → O`) via `1_Claude AI/_outils/telemetrie_futuriste_unique.py` à **0 token**.\n\n## Déclenchement / Autorun\n- Après chaque vague de téléchargement ou d'audit Gemini Vision.\n- Sur toute demande de suivi d'avancement du projet.\n\n## Commandes exactes\n```powershell\npython \"c:\\Users\\viald\\OneDrive\\Docu"
+      "apercu_instructions": "# Télémétrie Unique Futuriste à Onglets & Jauges Couleur\n\n## Mission\nMaintenir **une et une seule télémétrie** accessible, visible et systématisée pour l'ensemble du projet (`Image_et_Clichés` : Catalogues A & B, banque `0_Normal`, audit Gemini 3 volets & trait fin, budget API, et banque QCM `S → G → F → O`) via `1_Claude AI/_outils/telemetrie_futuriste_unique.py` à **0 token**.\n\n## Déclenchement / Autorun\n- Après chaque vague de téléchargement ou d'audit Gemini Vision.\n- Sur toute demande de suivi d'avancement du projet.\n\n## Commandes exactes\n```powershell\npython \"c:\\Users\\viald\\synchronisation_cloud\\Docu"
     },
     {
       "nom": "ultra-competent-fast-doctor",
@@ -668,7 +668,7 @@
         "code": "A11",
         "catalogue": "A",
         "titre": "Publication HTML, Rendu Visuel, Captures & Sécurité Windows",
-        "description": "Génération fidèle de banque.html (bleu pâle exclusif sur .nav-liste), captures jalons 50/100 automatiques, migration legacy et robustesse UTF-8/OneDrive.",
+        "description": "Génération fidèle de banque.html (bleu pâle exclusif sur .nav-liste), captures jalons 50/100 automatiques, migration legacy et robustesse UTF-8/synchronisation_cloud.",
         "couleur": "#ea580c",
         "symbole": "html_publish",
         "cible": 35
@@ -676,7 +676,7 @@
       {
         "code": "A12",
         "catalogue": "A",
-        "titre": "Orchestration Swarm, Parallélisme & Pilotage Qualité Temps Réel",
+        "titre": "Orchestration multi-agents, Parallélisme & Pilotage Qualité Temps Réel",
         "description": "Coordination multi-agents sur abonnement, gestion des reprises après 429, psychométrie en temps réel, HUD temps réel et gouvernance de production.",
         "couleur": "#9333ea",
         "symbole": "swarm_command",
@@ -2869,10 +2869,10 @@
         "groupe": "A01",
         "slug": "skill-parallel-worker-partitioner",
         "titre": "Répartiteur de Skills pour Workers Parallèles",
-        "utilite": "Distribue des sous-catalogues disjoints entre workers d'un Swarm afin qu'aucun agent ne s'écrase ni ne duplique les vérifications.",
+        "utilite": "Distribue des sous-catalogues disjoints entre workers d'un multi-agents afin qu'aucun agent ne s'écrase ni ne duplique les vérifications.",
         "tags": [
           "méta",
-          "swarm",
+          "multi-agents",
           "parallélisme"
         ],
         "priorite_50": false,
@@ -2880,7 +2880,7 @@
         "statut": "CATALOGUE",
         "nature": "Programmatique",
         "justification_nature": "Le découpage en tranches disjointes de fichiers ou d'IDs entre workers est une partition mathématique déterministe.",
-        "declencheur": "QUAND au moins deux workers Swarm doivent traiter un même catalogue ou lot en parallèle ; SAUF en exécution mono-agent.",
+        "declencheur": "QUAND au moins deux workers multi-agents doivent traiter un même catalogue ou lot en parallèle ; SAUF en exécution mono-agent.",
         "D": 0.92,
         "J": 0.08,
         "freq_100": 20.0,
@@ -3060,7 +3060,7 @@
         "statut": "CATALOGUE",
         "nature": "Programmatique",
         "justification_nature": "L'insertion systématique d'une liste figée d'invariants utilisateur dans chaque gabarit de pack est déterministe.",
-        "declencheur": "QUAND un nouveau pack ou brief Swarm est généré ; SAUF si le préfixe statique scellé les contient déjà intégralement.",
+        "declencheur": "QUAND un nouveau pack ou brief multi-agents est généré ; SAUF si le préfixe statique scellé les contient déjà intégralement.",
         "D": 0.85,
         "J": 0.15,
         "freq_100": 50.0,
