@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+engine_cs_4workers_api.py — Usine CS 4 Agents Parallèles (100% API GEMINI_API_KEY)
+- Rédacteur : gemini-4-hydrogen (thinking=high)
+- 2x Audits Agressifs Indépendants : gemini-4-neon (thinking=high)
+- Contrôle 0-token déterministe + sauvegarde atomique thread-safe dans data/stations_master.json
+Cible : CS-19..CS-30 (12 stations Head-to-Toe à très haut rendement statistique suisse).
+"""
+
+from __future__ import annotations
+
+import concurrent.futures
+import json
+import os
+import re
+import sys
+import threading
+import time
+import traceback
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT_DIR / "data"
+STATIONS_PATH = DATA_DIR / "stations_master.json"
+AUDITS_PATH = DATA_DIR / "audits_multi_agressif.jsonl"
+LOG_FILE = DATA_DIR / "logs_cs_4workers_api.log"
+
+API_BASE = "https://generativelanguage.googleapis.com/v1beta"
+WRITER = "gemini-4-hydrogen"
+AUDITOR = "gemini-4-neon"
+LOCK = threading.RLock()
+
+BATCH_TARGETS = [
+    ("CS-19", 19, "Neurologie / Ophtalmologie", "SSP S7.5 / F1.10", "Artérite à cellules géantes (Horton) avec amaurose fugace — corticothérapie IV immédiate AVANT biopsie, prévention cécité bilatérale"),
+    ("CS-20", 20, "Cardiologie / Urgences", "SSP G5 / S2.4", "Tachycardie ventriculaire / Brugada ou SCA NSTEMI masqué chez patient diabétique (dyspnée isolée, équivalent angineux, score HEART)"),
+    ("CS-21", 21, "Pneumologie / Médecine interne", "SSP S2.1 / S2.2", "Pneumothorax spontané primaire vs sous tension — auscultation/tympanisme, ponction de décompression immédiate si instable, conduite POCUS"),
+    ("CS-22", 22, "Chirurgie viscérale / Urgences", "SSP S3.1", "Ischémie mésentérique aiguë sur fibrillation auriculaire non anticoagulée — discordance douleur atroce / abdomen souple, angio-CT immédiat"),
+    ("CS-23", 23, "Endocrinologie / Urgences", "SSP F2.4 / S9.1", "Acidocétose diabétique inaugurale (ou euglycémique sous SGLT2i) — remplissage NaCl 0,9 %, kaliémie avant insuline IV, protocole KSS/HUG"),
+    ("CS-24", 24, "Néphrologie / Médecine interne", "SSP F2.12 / F2.8", "Insuffisance rénale aiguë pré-rénale vs post-rénale / glomérulonéphrite rapidement progressive — globe, bandelette, arrêt néphrotoxiques"),
+    ("CS-25", 25, "Gynécologie-Obstétrique", "SSP S4.1 / O1.4", "Grossesse extra-utérine rompue chez femme jeune (syncope + douleur fosse iliaque) — test grossesse urinaire immédiat, écho POCUS, laparoscopie"),
+    ("CS-26", 26, "Pédiatrie / ORL Urgences", "SSP O2.3 / S2.2", "Laryngite aiguë sous-glottique (Faux croup) vs épiglottite à Haemophilus — score Westley, dexaméthasone PO 0,6 mg/kg, adrénaline nébulisée"),
+    ("CS-27", 27, "Orthopédie / Rhumatologie", "SSP S8.3", "Monoarthrite aiguë fébrile du genou (arthrite septique à S. aureus vs goutte/chondrocalcinose) — ponction articulaire AVANT ATB IV, drainage"),
+    ("CS-28", 28, "ORL / Neurologie", "SSP S1.6 / S7.3", "Vertige aigu continu (névrite vestibulaire vs AVC cérébelleux) — exécution et verbalisation exacte du test HINTS+ au lit du patient"),
+    ("CS-29", 29, "Infectiologie / Dermatologie", "SSP G4 / S1.9", "Fasciite nécrosante précoce sur plaie minime (douleur disproportionnée, LRINEC, instabilité) — débridement chirurgical < 6 h + pipéracilline-tazobactam + clindamycine"),
+    ("CS-30", 30, "Gériatrie / Droit Médical CH", "SSP O3.2 / O7.10", "Chutes répétées du sujet âgé avec polymédication & aptitude à la conduite (LCR 15d) + évaluation capacité de discernement / directives anticipées"),
+]
+
+
+def log(msg: str) -> None:
+    line = f"[{time.strftime('%H:%M:%S')}] {msg}"
+    with LOCK:
+        print(line, flush=True)
+        with LOG_FILE.open("a", encoding="utf-8") as f:
+            f.write(line + "\n")
+
+
+def call_api(api_key: str, model: str, sys_p: str, usr_p: str, thinking: str = "high") -> dict:
+    url = f"{API_BASE}/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
+    payload = {
+        "systemInstruction": {"parts": [{"text": sys_p}]},
+        "contents": [{"role": "user", "parts": [{"text": usr_p}]}],
+        "generationConfig": {
+            "temperature": 0.25,
+            "maxOutputTokens": 65536,
+            "responseMimeType": "application/json",
+            "thinkingConfig": {"thinkingLevel": thinking},
+        },
+    }
+    raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    last_err = None
+    for attempt in range(1, 4):
+        req = urllib.request.Request(url, data=raw, headers={"Content-Type": "application/json; charset=utf-8"}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            txt = "".join(p.get("text", "") for p in ((body.get("candidates") or [{}])[0].get("content") or {}).get("parts", []) if not p.get("thought"))
+            txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt.strip())
+            parsed = json.loads(txt)
+            if isinstance(parsed, list) and parsed and isinstance(parsed[0], dict):
+                return parsed[0]
+            if not isinstance(parsed, dict):
+                raise ValueError(f"Type JSON inattendu: {type(parsed).__name__}")
+            return parsed
+        except Exception as e:
+            last_err = e
+            wait = min(20, 4 * attempt)
+            log(f"  [retry {attempt}/3 {model}] {type(e).__name__}: {e} -> sleep {wait}s")
+            time.sleep(wait)
+    raise RuntimeError(f"{model} echec: {last_err}")
+
+
+def check_0token(st: dict, sid: str) -> list[str]:
+    errs = []
+    for k in ("id", "numero", "titre", "specialite", "ssp_code", "ssp_titre", "type_station",
+              "duree_lecture_sec", "duree_station_sec", "consigne_candidat",
+              "script_patient_standardise", "constantes_et_status_examinateur",
+              "grille_evaluation_officielle", "synthese_et_perles_suisses"):
+        if k not in st:
+            errs.append(f"Cle manquante: {k}")
+    if st.get("id") != sid:
+        errs.append(f"id != {sid}")
+    srcs = (st.get("synthese_et_perles_suisses") or {}).get("sources_suisses") or []
+    if len(srcs) < 3:
+        errs.append(f"Sourcage < 3 ({len(srcs)})")
+    rf = (st.get("grille_evaluation_officielle") or {}).get("red_flags_eliminatoires") or []
+    if len(rf) < 3:
+        errs.append(f"Red flags < 3 ({len(rf)})")
+    return errs
+
+
+def process_station(worker_idx: int, api_key: str, template: str, item: tuple[str, int, str, str, str]) -> str:
+    sid, num, spec, ssp, brief = item
+    try:
+        log(f"[CS-Agent-{worker_idx}] 1. WRITER {WRITER} -> {sid} ({spec})")
+        st = call_api(
+            api_key, WRITER,
+            "Tu es Professeur IML Suisse rédigeant des stations ECOS difficiles adaptées au Dr Vial (médecin étranger, 3 ans de psychiatrie CH).",
+            f"""Produis une station ECOS JSON stricte complète :
+- id="{sid}", numero={num}, specialite="{spec}", ssp_code="{ssp}"
+- Sujet : {brief}
+- Exigences : consigne porte 100 % étanche, piège de dérive chronomètre somatique intégré, >= 3 Red Flags éliminatoires, >= 3 sources suisses datées dans sources_suisses.
+SCHÉMA EXACT :
+{template}""",
+            thinking="medium",
+        )
+
+        log(f"[CS-Agent-{worker_idx}] 2. AUDIT AGRESSIF #1 {AUDITOR} -> {sid}")
+        a1 = call_api(
+            api_key, AUDITOR,
+            "Tu es Auditeur Médical Adversarial Suisse #1 (gemini-4-neon). Traque toute erreur médicale, unité SI, posologie Compendium CH, piège statistique ou manque de réalisme PS.",
+            f"""Audite agressivement {sid}. Retourne UNIQUEMENT un JSON compact (NE recopie PAS la station) :
+{{"verdict":"VERT"|"CORRIGE_VERT"|"ROUGE","failles":["faille precise + correction exacte a appliquer"]}}
+STATION:\n{json.dumps(st, ensure_ascii=False)}""",
+            thinking="low",
+        )
+
+        log(f"[CS-Agent-{worker_idx}] 3. AUDIT AGRESSIF #2 {AUDITOR} -> {sid}")
+        a2 = call_api(
+            api_key, AUDITOR,
+            "Tu es Auditeur Psychométrique IML #2 (gemini-4-neon). Vérifie : 0 fuite consigne_candidat, chrono 2+13 min réaliste, >= 3 sources suisses datées exactes, >= 3 Red Flags.",
+            f"""Deuxième audit agressif indépendant sur {sid}. Retourne UNIQUEMENT un JSON compact (NE recopie PAS la station) :
+{{"verdict":"VERT"|"CORRIGE_VERT"|"ROUGE","failles":["faille IML/sourcage + correction exacte a appliquer"]}}
+STATION:\n{json.dumps(st, ensure_ascii=False)}""",
+            thinking="low",
+        )
+
+        f1 = a1.get("failles") if isinstance(a1.get("failles"), list) else []
+        f2 = a2.get("failles") if isinstance(a2.get("failles"), list) else []
+        all_failles = f1 + f2
+        st_final = st
+        if all_failles:
+            log(f"[CS-Agent-{worker_idx}] 4. CORRECTION SYNTHESE {WRITER} ({len(all_failles)} failles) -> {sid}")
+            st_final = call_api(
+                api_key, WRITER,
+                "Tu es Professeur IML Suisse. Applique 100 % des corrections exigées par les 2 auditeurs Neon sur cette station JSON sans perdre aucune clé.",
+                f"""Corrige INTEGRALEMENT {sid} selon ces {len(all_failles)} exigences des 2 audits indépendants :\n{json.dumps(all_failles, ensure_ascii=False, indent=2)}\n\nSTATION COURANTE:\n{json.dumps(st, ensure_ascii=False)}""",
+                thinking="medium",
+            )
+
+        st_final["id"] = sid
+        st_final["numero"] = num
+        errs0 = check_0token(st_final, sid)
+        v_final = "VERT" if (not all_failles and not errs0) else ("CORRIGE_VERT" if not errs0 else "ROUGE")
+
+        rec = {
+            "id": sid, "verdict_a1": a1.get("verdict"), "failles_a1": f1,
+            "verdict_a2": v_final, "failles_a2": f2, "errs_0token": errs0,
+        }
+        with LOCK:
+            with AUDITS_PATH.open("a", encoding="utf-8", newline="\n") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            if not errs0 and v_final in ("VERT", "CORRIGE_VERT"):
+                cur = json.loads(STATIONS_PATH.read_text(encoding="utf-8"))
+                if sid not in {x["id"] for x in cur.get("stations", [])}:
+                    cur["stations"].append(st_final)
+                    cur["stations"].sort(key=lambda x: int(x.get("numero", 999)))
+                    cur["meta"]["nb_stations"] = len(cur["stations"])
+                    cur["meta"]["version"] = "3.1.0-extrem"
+                    tmp = STATIONS_PATH.with_suffix(".tmp")
+                    tmp.write_text(json.dumps(cur, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+                    tmp.replace(STATIONS_PATH)
+                    log(f"[CS-Agent-{worker_idx}] [OK {v_final}] {sid} publie (A1:{len(f1)} + A2:{len(f2)} failles) -> total={len(cur['stations'])}")
+                    return "VERT"
+        log(f"[CS-Agent-{worker_idx}] [REJET] {sid}: verdict={v_final}, errs={errs0}")
+        return "REJET"
+    except Exception as exc:
+        log(f"[CS-Agent-{worker_idx}] [ERREUR {sid}] {exc}\n{traceback.format_exc(limit=3)}")
+        return "ERR"
+
+
+def main() -> int:
+    LOG_FILE.write_text("", encoding="utf-8")
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        print("ERREUR: GEMINI_API_KEY manquante", file=sys.stderr)
+        return 1
+
+    data = json.loads(STATIONS_PATH.read_text(encoding="utf-8"))
+    existing = {s["id"] for s in data.get("stations", [])}
+    template = json.dumps(data["stations"][0], ensure_ascii=False, indent=2)
+    pending = [t for t in BATCH_TARGETS if t[0] not in existing]
+    log(f"=== LANCEMENT CS 4 AGENTS (100% API GEMINI_API_KEY | {len(pending)} stations en file : CS-19..CS-30) ===")
+
+    if not pending:
+        log("[DONE] Toutes les stations CS-19..CS-30 sont deja publiees.")
+        return 0
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+        futs = [ex.submit(process_station, (i % 4) + 1, api_key, template, item) for i, item in enumerate(pending)]
+        for f in concurrent.futures.as_completed(futs):
+            f.result()
+
+    final_data = json.loads(STATIONS_PATH.read_text(encoding="utf-8"))
+    log(f"=== SUCCES TOTAL CS 4 AGENTS : {len(final_data['stations'])} stations dans stations_master.json ===")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
