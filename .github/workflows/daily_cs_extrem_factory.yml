@@ -1,0 +1,40 @@
+name: Daily CS Extrem Factory (100% Gemini API)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  produce-cs-stations:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run 100% API Multi-Audit CS Factory
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          python Clinical_Skills_CS_by_Gemini_Extrem_Training/engine/daily_cs_factory_api.py
+
+      - name: Commit and push validated VERT stations
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Clinical_Skills_CS_by_Gemini_Extrem_Training/data/
+          if ! git diff --cached --quiet; then
+            git commit -m "feat(CS): add validated VERT stations from GitHub API factory"
+            git push
+          else
+            echo "No new stations to commit."
+          fi
