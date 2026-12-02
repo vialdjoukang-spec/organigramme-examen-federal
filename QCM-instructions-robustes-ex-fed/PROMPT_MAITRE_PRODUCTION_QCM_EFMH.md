@@ -46,7 +46,7 @@ Avant de rédiger ou d'auditer le moindre QCM, tu **dois** lire et exploiter l'i
    - Tu produis exclusivement des fichiers **`.json` unitaires** (`Question_<ID>.json`, UTF-8 sans BOM).
    - **Objectif architectural obligatoire** : ne jamais alourdir le HTML avec des données embarquées monolithiques. L'interface HTML reste **légère, statique et aisément transportable**, car elle consomme dynamiquement les index et shards générés depuis ces `.json` (`index_qcm.json`, `menus.json`, `shards/G.json`, `shards/S.json`, `shards/F.json`, `shards/O.json`).
 2. **Protection hermétique des sources** : ne modifie jamais les référentiels sources, les cours SSP existants ni les anciennes banques HTML. Travaille uniquement sur des lots de staging dédiés avant promotion des items `VERT`.
-3. **Mode 0 appel API payant** : exécute toute génération/audit via l'abonnement actif et appuie-toi systématiquement sur les scripts déterministes (0 token) pour la validation structurelle, l'étanchéité, les constantes pédiatriques, les patchs et le sharding.
+3. **Choix exclusif de l'utilisateur entre API et abonnement** : le choix d'utiliser l'API payante ou l'abonnement est libre et appartient **exclusivement à l'utilisateur** ; l'IA n'est **jamais autorisée à décider, basculer ou déclencher un appel API de façon autonome** sans instruction explicite de l'utilisateur. Dans tous les cas, appuie-toi systématiquement sur les scripts déterministes (0 token) pour la validation structurelle, l'étanchéité, les constantes pédiatriques, les patchs et le sharding.
 4. **Indépendance Rédacteur / Auditeur** : **aucune auto-validation**. Tout QCM produit doit passer un audit adversarial réalisé par une instance ou passe distincte de celle qui l'a rédigé.
 
 ---
