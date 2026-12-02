@@ -24,6 +24,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+ENGINE_DIR = Path(__file__).resolve().parent
+if str(ENGINE_DIR) not in sys.path:
+    sys.path.insert(0, str(ENGINE_DIR))
+from audit_cs_conformity import check_station_conformity  # noqa: E402
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 STATIONS_PATH = DATA_DIR / "stations_master.json"
@@ -170,6 +175,7 @@ def check_0token(st: dict, sid: str) -> list[str]:
     rf = (st.get("grille_evaluation_officielle") or {}).get("red_flags_eliminatoires") or []
     if len(rf) < 3:
         errs.append(f"Red flags < 3 ({len(rf)})")
+    errs.extend(check_station_conformity(st, sid))
     return errs
 
 
@@ -183,7 +189,7 @@ def process_station(worker_idx: int, api_key: str, template: str, item: tuple[st
             f"""Produis une station ECOS JSON stricte complète :
 - id="{sid}", numero={num}, specialite="{spec}", ssp_code="{ssp}"
 - Sujet : {brief}
-- Exigences : consigne porte 100 % étanche, piège de dérive chronomètre somatique intégré, >= 3 Red Flags éliminatoires, >= 3 sources suisses datées dans sources_suisses.
+- Exigences : consigne_candidat 100 % ÉTANCHE (skill BLOQUANT official-and-cs-conformity-checker) -> consigne_candidat.contexte DOIT être un lieu de soins NEUTRE ('Service des urgences d''un hôpital cantonal', 'Cabinet médical de premier recours', 'Permanence médicale', 'Policlinique hospitalière générale') et ne doit JAMAIS mentionner la discipline/spécialité (ni cardiologie, chirurgie, gynécologie, psychiatrie, pédiatrie, neurologie, ORL, etc.) ni aucun mot du diagnostic ; piège de dérive chronomètre somatique intégré, >= 3 Red Flags éliminatoires, >= 3 sources suisses datées dans sources_suisses.
 SCHÉMA EXACT :
 {template}""",
             thinking="medium",
@@ -202,7 +208,7 @@ STATION:\n{json.dumps(st, ensure_ascii=False)}""",
         log(f"[CS-Agent-{worker_idx}] 3. AUDIT AGRESSIF #2 {AUDITOR} -> {sid}")
         a2 = call_api(
             api_key, AUDITOR,
-            "Tu es Auditeur Psychométrique IML #2 (gemini-4-neon). Vérifie : 0 fuite consigne_candidat, chrono 2+13 min réaliste, >= 3 sources suisses datées exactes, >= 3 Red Flags.",
+            "Tu es Auditeur Psychométrique IML #2 (gemini-4-neon). Applique le skill BLOQUANT official-and-cs-conformity-checker : vérifie 0 fuite de diagnostic ET 0 fuite de discipline/spécialité dans consigne_candidat (contexte neutre obligatoire sans cardiologie/chirurgie/gynéco/psy/pédiatrie/neuro/ORL/etc.), chrono 2+13 min réaliste, >= 3 sources suisses datées exactes, >= 3 Red Flags.",
             f"""Deuxième audit agressif indépendant sur {sid}. Retourne UNIQUEMENT un JSON compact (NE recopie PAS la station) :
 {{"verdict":"VERT"|"CORRIGE_VERT"|"ROUGE","failles":["faille IML/sourcage + correction exacte a appliquer"]}}
 STATION:\n{json.dumps(st, ensure_ascii=False)}""",
@@ -224,6 +230,17 @@ STATION:\n{json.dumps(st, ensure_ascii=False)}""",
 
         st_final["id"] = sid
         st_final["numero"] = num
+        conf_errs = check_station_conformity(st_final, sid)
+        if conf_errs:
+            log(f"[CS-Agent-{worker_idx}] 4b. ANTI-LEAK REPAIR {WRITER} ({len(conf_errs)} fuites) -> {sid}")
+            st_final = call_api(
+                api_key, WRITER,
+                "Tu es Auditeur Zéro-Spoiler IML Suisse (skill BLOQUANT official-and-cs-conformity-checker). Réécris uniquement consigne_candidat pour supprimer toute discipline/spécialité et tout mot-clé diagnostique tout en gardant le motif clinique initial.",
+                f"""Corrige UNIQUEMENT consigne_candidat de {sid} pour éliminer ces violations bloquantes :\n{json.dumps(conf_errs, ensure_ascii=False, indent=2)}\n\nSTATION COURANTE:\n{json.dumps(st_final, ensure_ascii=False)}""",
+                thinking="low",
+            )
+            st_final["id"] = sid
+            st_final["numero"] = num
         errs0 = check_0token(st_final, sid)
         v_final = "VERT" if (not all_failles and not errs0) else ("CORRIGE_VERT" if not errs0 else "ROUGE")
 

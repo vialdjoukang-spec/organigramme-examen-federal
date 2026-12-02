@@ -151,13 +151,10 @@ let activeEpreuveNum = null; // Suivi d'une Épreuve Blanche de 12 postes
 let store = JSON.parse(localStorage.getItem("vial_cs_extrem_v3") || '{"attempts":{}}');
 let tId = null, mode = "idle", rem = 120, stationElapsed = 0;
 
-function getBlindMotif(st) {
-  const ctx = String(st.consigne_candidat?.contexte || "").trim();
-  const clean = ctx.split(/[.—]/)[0].trim();
-  return clean.length > 88 ? clean.slice(0, 88) + "…" : (clean || "Situation clinique à explorer (diagnostic à identifier)");
-}
+const padStationNum = n => String(n ?? "").padStart(3, "0");
+const blindStationLabel = st => `Station numéro_${padStationNum(st?.numero)}`;
 function getBlindTitle(st) {
-  return unlockedStations.has(st.id) ? `${st.id} · ${st.titre}` : `Poste #${st.numero} · ${st.specialite}`;
+  return unlockedStations.has(st.id) ? `${blindStationLabel(st)} · ${st.titre}` : blindStationLabel(st);
 }
 function getEpreuves() {
   const sts = STATIONS?.stations || [];
@@ -300,7 +297,8 @@ function renderCoach() {
   const cibleEp = SKILLS_CS?.cible_epreuves_cs || 3000;
   const pctEp = Math.min(100, ((fullEps * 100) / cibleEp)).toFixed(2);
   const recEp = eps.find(e => !e.passed) || eps[0];
-  const rec = st.weak.length ? `Refaire en priorité Poste #${STATIONS.stations.find(x=>x.id===st.weak[0].id)?.numero || st.weak[0].id} (dernier score ${st.weak[0].pct} % — diagnostic à retrouver)` : `Prochaine Épreuve recommandée : Épreuve Blanche #${recEp?.num || 1} (12 postes en conditions d'examen aveugles)`;
+  const weakSt = st.weak.length ? STATIONS.stations.find(x=>x.id===st.weak[0].id) : null;
+  const rec = st.weak.length ? `Refaire en priorité ${weakSt ? blindStationLabel(weakSt) : st.weak[0].id} (dernier score ${st.weak[0].pct} % — diagnostic à retrouver)` : `Prochaine Épreuve recommandée : Épreuve Blanche #${recEp?.num || 1} (12 stations en mode aveugle strict)`;
   const skillsHtml = (SKILLS_CS?.skills_attestes_cs || []).map(sk => `<span class="badge-sys" style="margin:2px 4px 2px 0;" title="${esc(sk.role)}">${esc(sk.slug)}</span>`).join("");
 
   document.getElementById("v-coach").innerHTML = `
@@ -389,11 +387,15 @@ function renderEpreuves() {
     const rows = ep.stations.map((s, idx) => {
       const a = store.attempts[s.id];
       const unl = unlockedStations.has(s.id);
+      const stLbl = blindStationLabel(s);
       return `<tr>
-        <td><strong>Poste ${idx + 1}/12</strong><br><small>${esc(s.id)}</small></td>
-        <td><span class="badge-sys">${esc(s.specialite)}</span><br><strong>${unl ? esc(s.titre) : esc(getBlindMotif(s))}</strong>${unl ? '' : '<br><small style="color:var(--crimson);">Diagnostic masqué jusqu’à fin d’exercice</small>'}</td>
+        <td><strong>${esc(stLbl)}</strong><br><small>Poste ${idx + 1}/12</small></td>
+        <td>${unl
+          ? `<span class="badge-sys">${esc(s.specialite)}</span><br><strong>${esc(s.titre)}</strong>`
+          : `<span class="badge-sys" style="background:#334155;">Mode Aveugle</span> <small style="color:var(--crimson);">Discipline &amp; diagnostic masqués jusqu'à la fin de l'exercice</small>`
+        }</td>
         <td>${a ? `<strong>${a.pct} %</strong>` : 'Non passé'}</td>
-        <td><button class="btn" onclick="activeEpreuveNum=${ep.num};openSim('${esc(s.id)}')">Passer Poste ${idx+1}</button></td>
+        <td><button class="btn" onclick="activeEpreuveNum=${ep.num};openSim('${esc(s.id)}')">Passer ${esc(stLbl)}</button></td>
       </tr>`;
     }).join("");
     return `
@@ -401,14 +403,14 @@ function renderEpreuves() {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
           <div>
             ${statusBadge}
-            <h3 style="margin:4px 0 2px;">Épreuve Blanche #${ep.num} — Circuit Officiel IML (${ep.stations[0].id} → ${ep.stations[ep.stations.length-1].id})</h3>
-            <small style="color:var(--muted);">Progression : <strong>${ep.done} / ${ep.total}</strong> postes passés ${ep.avgPct !== null ? `· Score moyen : <strong>${ep.avgPct} %</strong>` : ''}</small>
+            <h3 style="margin:4px 0 2px;">Épreuve Blanche #${ep.num} — Circuit Officiel IML (${esc(blindStationLabel(ep.stations[0]))} → ${esc(blindStationLabel(ep.stations[ep.stations.length-1]))})</h3>
+            <small style="color:var(--muted);">Progression : <strong>${ep.done} / ${ep.total}</strong> stations passées ${ep.avgPct !== null ? `· Score moyen : <strong>${ep.avgPct} %</strong>` : ''}</small>
           </div>
           <button class="btn-red" onclick="startEpreuve(${ep.num})">▶ Démarrer Épreuve #${ep.num} (Mode Aveugle)</button>
         </div>
         <details ${ep.num === 1 ? 'open' : ''}>
-          <summary style="cursor:pointer;font-weight:700;font-size:.85rem;margin-bottom:6px;">Afficher la feuille de route aveugle des ${ep.total} postes de l'Épreuve #${ep.num}</summary>
-          <table><thead><tr><th>Poste</th><th>Spécialité &amp; Consigne Porte (Zéro Spoiler)</th><th>Score</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table>
+          <summary style="cursor:pointer;font-weight:700;font-size:.85rem;margin-bottom:6px;">Afficher la feuille de route aveugle des ${ep.total} stations de l'Épreuve #${ep.num}</summary>
+          <table><thead><tr><th>Station</th><th>État (Mode Aveugle Strict — Zéro Spoiler)</th><th>Score</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table>
         </details>
       </div>`;
   }).join("");
@@ -425,7 +427,10 @@ function renderSimShell() {
   const sts = STATIONS?.stations || [];
   document.getElementById("v-sim").innerHTML = `
     <div class="sim-grid">
-      <aside>${sts.map(s=>`<button class="st-btn" id="btn-${esc(s.id)}" onclick="selectSt('${esc(s.id)}')"><strong>Poste #${s.numero} · ${esc(s.specialite)}</strong><br><small style="color:var(--ink);">${unlockedStations.has(s.id) ? esc(s.titre) : esc(getBlindMotif(s))}</small></button>`).join("")}</aside>
+      <aside>${sts.map(s=>`<button class="st-btn" id="btn-${esc(s.id)}" onclick="selectSt('${esc(s.id)}')">${unlockedStations.has(s.id)
+        ? `<strong>${esc(blindStationLabel(s))}</strong><br><small style="color:#15803d;font-weight:700;">✅ ${esc(s.titre)} (${esc(s.specialite)})</small>`
+        : `<strong>${esc(blindStationLabel(s))}</strong><br><small style="color:var(--muted);">🔒 Mode Aveugle (Discipline &amp; diagnostic masqués)</small>`
+      }</button>`).join("")}</aside>
       <div id="simDetail"></div>
     </div>`;
   if (sts.length) selectSt(ACTIVE ? ACTIVE.id : sts[0].id);
@@ -452,7 +457,7 @@ window.unlockSolution = () => {
   if (!ACTIVE) return;
   unlockedStations.add(ACTIVE.id);
   const btn = document.getElementById("btn-" + ACTIVE.id);
-  if (btn) btn.innerHTML = `<strong>Poste #${ACTIVE.numero} · ${esc(ACTIVE.specialite)}</strong><br><small style="color:#15803d;font-weight:700;">✅ ${esc(ACTIVE.titre)}</small>`;
+  if (btn) btn.innerHTML = `<strong>${esc(blindStationLabel(ACTIVE))}</strong><br><small style="color:#15803d;font-weight:700;">✅ ${esc(ACTIVE.titre)} (${esc(ACTIVE.specialite)})</small>`;
   renderActiveStation("grille");
 };
 
@@ -526,16 +531,29 @@ window.renderActiveStation = tab => {
         </div>`;
     }
   } else {
-    const core = `Station CS EFMH Suisse Poste #${st.numero} (${st.specialite}). Candidat étranger, 3 ans de psychiatrie CH. Consigne: ${c.contexte} | ${c.donnees_initiales}. SP: ${JSON.stringify(sp)}. Status: ${JSON.stringify(ex)}. Grille: ${JSON.stringify(g)}.`;
-    body = `
-      <div class="card"><strong>1. Gemini Live / Neon (Patient Standardisé vocal strict 13 min — Mode Aveugle)</strong><pre id="p1">RÔLE : Patient Standardisé suisse + examinateur silencieux. NE RÉVÈLE PAS le diagnostic avant "STOP DÉBRIEF". Surveille 04:30 anamnèse / 08:30 status.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p1')">Copier</button></div>
-      <div class="card"><strong>2. Claude (Auditeur Calgary-Cambridge &amp; Culture Suisse)</strong><pre id="p2">RÔLE : Examinateur IML Berne. Score ma prestation (checklist 75% + Calgary-Cambridge 25%) après l'exercice.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p2')">Copier</button></div>
-      <div class="card"><strong>3. ChatGPT Voice &amp; 4. Grok (Crash-test Red Flags)</strong><pre id="p3">Challenge ma conduite en tant qu'examinateur suisse le plus sévère (pièges Compendium CH, PAFA, LAA, Smarter Medicine).\n\n${esc(core)}</pre><button class="btn" onclick="cp('p3')">Copier</button></div>`;
+    if (!isUnlocked) {
+      body = `
+        <div class="lock-box">
+          <h3 style="margin-top:0;color:var(--crimson);">Prompts IA Mode Aveugle Strict — Contenu masqué à l'écran</h3>
+          <p>Pour préserver 100 % l'aveuglement (aucune fuite de discipline, du script PS ni de la grille), les prompts complets ne sont pas affichés tant que l'exercice est en cours. Copiez directement le prompt souhaité dans votre presse-papiers ou terminez l'exercice pour tout inspecter.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px;">
+            <button class="btn-red" onclick="cpBlindPrompt(1)">1. Copier Prompt Gemini Live (PS Vocal Aveugle)</button>
+            <button class="btn" onclick="cpBlindPrompt(2)">2. Copier Prompt Auditeur Calgary-Cambridge</button>
+            <button class="btn-sec" onclick="cpBlindPrompt(3)">3. Copier Prompt Crash-test Red Flags</button>
+          </div>
+        </div>`;
+    } else {
+      const core = `Station CS EFMH Suisse ${blindStationLabel(st)} (${st.specialite} — ${st.titre}). Candidat étranger, 3 ans de psychiatrie CH. Consigne: ${c.contexte} | ${c.donnees_initiales}. SP: ${JSON.stringify(sp)}. Status: ${JSON.stringify(ex)}. Grille: ${JSON.stringify(g)}.`;
+      body = `
+        <div class="card"><strong>1. Gemini Live / Neon (Patient Standardisé vocal strict 13 min)</strong><pre id="p1">RÔLE : Patient Standardisé suisse + examinateur silencieux. NE RÉVÈLE PAS le diagnostic avant "STOP DÉBRIEF". Surveille 04:30 anamnèse / 08:30 status.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p1')">Copier</button></div>
+        <div class="card"><strong>2. Claude (Auditeur Calgary-Cambridge &amp; Culture Suisse)</strong><pre id="p2">RÔLE : Examinateur IML Berne. Score ma prestation (checklist 75% + Calgary-Cambridge 25%) après l'exercice.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p2')">Copier</button></div>
+        <div class="card"><strong>3. ChatGPT Voice &amp; 4. Grok (Crash-test Red Flags)</strong><pre id="p3">Challenge ma conduite en tant qu'examinateur suisse le plus sévère (pièges Compendium CH, PAFA, LAA, Smarter Medicine).\n\n${esc(core)}</pre><button class="btn" onclick="cp('p3')">Copier</button></div>`;
+    }
   }
 
   document.getElementById("simDetail").innerHTML = `
     ${epBanner}
-    <div class="spotlight"><h2>${isUnlocked ? `${esc(st.id)} · ${esc(st.titre)}` : `Poste #${st.numero} · ${esc(st.specialite)} — Diagnostic à découvrir`}</h2><small>${isUnlocked ? `${esc(st.specialite)} · ${esc(st.ssp_code)} · Solution débloquée` : `Mode Exercice Aveugle (Diagnostic &amp; Solutions verrouillés jusqu'à fin d'exercice)`}</small></div>
+    <div class="spotlight"><h2>${isUnlocked ? `${esc(blindStationLabel(st))} · ${esc(st.titre)}` : esc(blindStationLabel(st))}</h2><small>${isUnlocked ? `${esc(st.specialite)} · ${esc(st.ssp_code)} · Correction débloquée` : `Mode Exercice Aveugle Strict — Discipline, Diagnostic &amp; Correction révélés uniquement à la fin de l'exercice`}</small></div>
     <div class="tabs">
       ${[["porte","Consigne Porte"],["sp","Patient Standardisé"],["status","Status & Labo"],["grille", isUnlocked ? "Solution & Grille IML" : "Diagnostic & Grille (Verrouillés)"],["ia","Prompts 4 IA (Mode Aveugle)"]].map(([k,l])=>`<button class="${tab===k?'active':''}" onclick="renderActiveStation('${k}')">${l}</button>`).join("")}
     </div>${body}`;
@@ -543,6 +561,18 @@ window.renderActiveStation = tab => {
 
 window.togChk = (id, v) => { if (v) checked.add(id); else checked.delete(id); renderActiveStation("grille"); };
 window.cp = id => navigator.clipboard.writeText(document.getElementById(id).textContent);
+window.cpBlindPrompt = idx => {
+  if (!ACTIVE) return;
+  const st = ACTIVE, c = st.consigne_candidat || {}, sp = st.script_patient_standardise || {}, ex = st.constantes_et_status_examinateur || {}, g = st.grille_evaluation_officielle || {};
+  const core = `Station CS EFMH Suisse ${blindStationLabel(st)} (${st.specialite} — ${st.titre}). Candidat étranger, 3 ans de psychiatrie CH. Consigne: ${c.contexte} | ${c.donnees_initiales}. SP: ${JSON.stringify(sp)}. Status: ${JSON.stringify(ex)}. Grille: ${JSON.stringify(g)}.`;
+  const prefixes = {
+    1: `RÔLE : Patient Standardisé suisse + examinateur silencieux. NE RÉVÈLE PAS le diagnostic ni la discipline avant "STOP DÉBRIEF". Surveille 04:30 anamnèse / 08:30 status.\n\n`,
+    2: `RÔLE : Examinateur IML Berne. Score ma prestation (checklist 75% + Calgary-Cambridge 25%) après l'exercice.\n\n`,
+    3: `Challenge ma conduite en tant qu'examinateur suisse le plus sévère (pièges Compendium CH, PAFA, LAA, Smarter Medicine).\n\n`
+  };
+  navigator.clipboard.writeText((prefixes[idx] || "") + core);
+  alert(`Prompt aveugle #${idx} copié dans le presse-papiers (aucun spoiler affiché à l'écran).`);
+};
 window.saveStat = (pct, axis) => {
   const prev = store.attempts[ACTIVE.id];
   const q = pct >= 85 ? 5 : (pct >= 75 ? 4 : (pct >= 60 ? 3 : 1));
