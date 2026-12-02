@@ -179,7 +179,7 @@ def check_0token(st: dict, sid: str) -> list[str]:
     return errs
 
 
-def process_station(worker_idx: int, api_key: str, template: str, item: tuple[str, int, str, str, str]) -> str:
+def process_station(worker_idx: int, api_key: str, template: str, item: tuple[str, int, str, str, str], staging_dir: Path | None = None) -> str:
     sid, num, spec, ssp, brief = item
     try:
         log(f"[CS-Agent-{worker_idx}] 1. WRITER {WRITER} -> {sid} ({spec})")
@@ -233,12 +233,15 @@ STATION:\n{json.dumps(st, ensure_ascii=False)}""",
         conf_errs = check_station_conformity(st_final, sid)
         if conf_errs:
             log(f"[CS-Agent-{worker_idx}] 4b. ANTI-LEAK REPAIR {WRITER} ({len(conf_errs)} fuites) -> {sid}")
-            st_final = call_api(
+            repaired = call_api(
                 api_key, WRITER,
-                "Tu es Auditeur Zéro-Spoiler IML Suisse (skill BLOQUANT official-and-cs-conformity-checker). Réécris uniquement consigne_candidat pour supprimer toute discipline/spécialité et tout mot-clé diagnostique tout en gardant le motif clinique initial.",
-                f"""Corrige UNIQUEMENT consigne_candidat de {sid} pour éliminer ces violations bloquantes :\n{json.dumps(conf_errs, ensure_ascii=False, indent=2)}\n\nSTATION COURANTE:\n{json.dumps(st_final, ensure_ascii=False)}""",
+                "Tu es Auditeur Zéro-Spoiler IML Suisse (skill BLOQUANT official-and-cs-conformity-checker). Retourne UNIQUEMENT l'objet JSON consigne_candidat {\"contexte\":...,\"donnees_initiales\":...,\"taches_exactes\":[...]} sans aucune discipline/spécialité ni mot-clé diagnostique tout en gardant le motif clinique initial.",
+                f"""Réécris UNIQUEMENT consigne_candidat de {sid} (titre caché='{st_final.get('titre','')}', spécialité cachée='{st_final.get('specialite','')}') pour éliminer ces violations bloquantes :\n{json.dumps(conf_errs, ensure_ascii=False, indent=2)}\n\nCONSIGNE ACTUELLE:\n{json.dumps(st_final.get('consigne_candidat', {}), ensure_ascii=False)}""",
                 thinking="low",
             )
+            cc_new = repaired.get("consigne_candidat") if isinstance(repaired.get("consigne_candidat"), dict) else repaired
+            if isinstance(cc_new, dict) and cc_new.get("contexte"):
+                st_final["consigne_candidat"] = cc_new
             st_final["id"] = sid
             st_final["numero"] = num
         errs0 = check_0token(st_final, sid)
@@ -249,9 +252,19 @@ STATION:\n{json.dumps(st, ensure_ascii=False)}""",
             "verdict_a2": v_final, "failles_a2": f2, "errs_0token": errs0,
         }
         with LOCK:
-            with AUDITS_PATH.open("a", encoding="utf-8", newline="\n") as f:
+            audit_target = (staging_dir / "audits_staging.jsonl") if staging_dir else AUDITS_PATH
+            with audit_target.open("a", encoding="utf-8", newline="\n") as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             if not errs0 and v_final in ("VERT", "CORRIGE_VERT"):
+                if staging_dir:
+                    staging_dir.mkdir(parents=True, exist_ok=True)
+                    out_p = staging_dir / f"{sid}.json"
+                    tmp = out_p.with_suffix(".tmp")
+                    tmp.write_text(json.dumps(st_final, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+                    tmp.replace(out_p)
+                    cnt = len([p for p in staging_dir.glob("CS-*.json")])
+                    log(f"[CS-Agent-{worker_idx}] [OK {v_final}] {sid} stage (A1:{len(f1)} + A2:{len(f2)} failles) -> staging={cnt}")
+                    return "VERT"
                 cur = json.loads(STATIONS_PATH.read_text(encoding="utf-8"))
                 if sid not in {x["id"] for x in cur.get("stations", [])}:
                     cur["stations"].append(st_final)
@@ -270,11 +283,13 @@ STATION:\n{json.dumps(st, ensure_ascii=False)}""",
         return "ERR"
 
 
-def build_auto_targets(existing_stations: list[dict], batch_size: int) -> list[tuple[str, int, str, str, str]]:
+def build_auto_targets(existing_stations: list[dict], batch_size: int, start_num: int = 0) -> list[tuple[str, int, str, str, str]]:
     atlas_path = DATA_DIR / "atlas_asm_index.json"
     atlas = json.loads(atlas_path.read_text(encoding="utf-8"))
     used_titles = {s.get("titre", "").strip().lower() for s in existing_stations}
-    max_num = max([int(s.get("numero", 0)) for s in existing_stations] + [0])
+    cur_max = max([int(s.get("numero", 0)) for s in existing_stations] + [0])
+    skip_offset = max(0, start_num - 1 - cur_max) if start_num > 0 else 0
+    max_num = max(cur_max, start_num - 1) if start_num > 0 else cur_max
 
     # Interleave across all 12 systems, prioritizing uncovered diagnostics & TOP STAT CH
     by_sys: dict[str, list[dict]] = {}
@@ -287,20 +302,22 @@ def build_auto_targets(existing_stations: list[dict], batch_size: int) -> list[t
     sys_labels = atlas.get("system_labels", {})
     chosen = []
     idx_ptr = {k: 0 for k in sys_keys}
-    while len(chosen) < batch_size:
+    need_total = skip_offset + batch_size
+    while len(chosen) < need_total:
         progressed = False
         for k in sys_keys:
             if idx_ptr[k] < len(by_sys[k]):
                 chosen.append(by_sys[k][idx_ptr[k]])
                 idx_ptr[k] += 1
                 progressed = True
-                if len(chosen) >= batch_size:
+                if len(chosen) >= need_total:
                     break
         if not progressed:
             break
 
+    sliced = chosen[skip_offset:skip_offset + batch_size]
     out = []
-    for offset, it in enumerate(chosen, 1):
+    for offset, it in enumerate(sliced, 1):
         num = max_num + offset
         sid = f"CS-{num:02d}"
         spec = sys_labels.get(it["systeme"], it["systeme"]).split("·")[-1].strip()
@@ -311,9 +328,18 @@ def build_auto_targets(existing_stations: list[dict], batch_size: int) -> list[t
 
 
 def main() -> int:
+    global LOG_FILE
     ap = argparse.ArgumentParser()
     ap.add_argument("--auto-batch", type=int, default=0, help="Nombre de nouvelles stations a generer depuis atlas_asm_index.json")
+    ap.add_argument("--workers", type=int, default=10, help="Nombre d'agents paralleles CS (defaut: 10)")
+    ap.add_argument("--start-num", type=int, default=0, help="Numero de depart force (evite collision avec un batch deja en cours)")
+    ap.add_argument("--staging-dir", type=str, default="", help="Dossier staging optionnel (ecrit CS-xxx.json sans toucher stations_master.json)")
     args = ap.parse_args()
+
+    staging_dir = (ROOT_DIR / args.staging_dir) if args.staging_dir.strip() and not Path(args.staging_dir).is_absolute() else (Path(args.staging_dir) if args.staging_dir.strip() else None)
+    if staging_dir:
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        LOG_FILE = staging_dir / "logs_staging.log"
 
     LOG_FILE.write_text("", encoding="utf-8")
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -325,22 +351,28 @@ def main() -> int:
     existing = {s["id"] for s in data.get("stations", [])}
     template = json.dumps(data["stations"][0], ensure_ascii=False, indent=2)
     if args.auto_batch > 0:
-        pending = build_auto_targets(data.get("stations", []), args.auto_batch)
+        pending = build_auto_targets(data.get("stations", []), args.auto_batch, start_num=args.start_num)
     else:
         pending = [t for t in BATCH_TARGETS if t[0] not in existing]
-    log(f"=== LANCEMENT CS 4 AGENTS (100% API GEMINI_API_KEY | {len(pending)} stations en file) ===")
+    if staging_dir:
+        pending = [t for t in pending if not (staging_dir / f"{t[0]}.json").exists()]
+    log(f"=== LANCEMENT CS {args.workers} AGENTS (100% API GEMINI_API_KEY | {len(pending)} stations en file) ===")
 
     if not pending:
         log("[DONE] Aucune nouvelle station en file.")
         return 0
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
-        futs = [ex.submit(process_station, (i % 4) + 1, api_key, template, item) for i, item in enumerate(pending)]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
+        futs = [ex.submit(process_station, (i % args.workers) + 1, api_key, template, item, staging_dir) for i, item in enumerate(pending)]
         for f in concurrent.futures.as_completed(futs):
             f.result()
 
-    final_data = json.loads(STATIONS_PATH.read_text(encoding="utf-8"))
-    log(f"=== SUCCES TOTAL CS 4 AGENTS : {len(final_data['stations'])} stations dans stations_master.json ===")
+    if staging_dir:
+        cnt = len(list(staging_dir.glob("CS-*.json")))
+        log(f"=== SUCCES TOTAL CS {args.workers} AGENTS STAGING : {cnt} stations pretes dans {staging_dir} ===")
+    else:
+        final_data = json.loads(STATIONS_PATH.read_text(encoding="utf-8"))
+        log(f"=== SUCCES TOTAL CS {args.workers} AGENTS : {len(final_data['stations'])} stations dans stations_master.json ===")
     return 0
 
 
