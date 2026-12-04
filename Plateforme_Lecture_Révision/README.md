@@ -4,6 +4,18 @@
 
 **Porte d'entrée :** https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/index.html — le fichier `index.html` de ce dossier y conduit directement.
 
+## 0. Le dossier unifié : tous les JSON, plateforme par plateforme
+Chaque sous-dossier de ce dossier correspond à un onglet, dans l'ordre de la barre ; son `INDEX.md` ouvre chaque dossier de données sur GitHub et son `INDEX.json` liste chaque fichier (chemin, taille, empreinte, lien direct). Les fichiers restent dans leur dépôt d'origine ; `plateforme_index.py` régénère les index et saute les plateformes inchangées.
+
+| Sous-dossier | JSON indexés |
+|---|---|
+| [01_Sciences_fondamentales_Pentade](01_Sciences_fondamentales_Pentade/INDEX.md) | 607 |
+| [02_Pharmacologie_systemique](02_Pharmacologie_systemique/INDEX.md) | 49 |
+| [03_Cours_SSP_Examen](03_Cours_SSP_Examen/INDEX.md) | 1 959 |
+| [04_Paraclinique](04_Paraclinique/INDEX.md) | 1 843 |
+| [05_Sciences_transversales](05_Sciences_transversales/INDEX.md) | 704 |
+| [06_Jeu_45_Spec](06_Jeu_45_Spec/INDEX.md) | 4 973 |
+
 ## 1. Le but
 La plateforme réunit en un seul réseau tout ce que Vial lit et révise : les cours SSP et leurs cascades décisionnelles, les sciences fondamentales, la paraclinique, la pharmacologie, les sciences transversales et le jeu des 45 spécialités. Chaque page porte la même barre de navigation, si bien qu'on passe d'une plateforme à l'autre sans chercher.
 
