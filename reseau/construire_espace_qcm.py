@@ -80,8 +80,10 @@ def lire(dossiers):
         for f in sorted(glob.glob(os.path.join(d, "**", "*.json"), recursive=True)):
             try: data = json.load(open(f, encoding="utf-8"))
             except Exception: continue
-            if not isinstance(data, dict) or not isinstance(data.get("items"), list): continue
-            for it in data["items"]:
+            if isinstance(data, list): lot = data
+            elif isinstance(data, dict) and isinstance(data.get("items"), list): lot = data["items"]
+            else: continue
+            for it in lot:
                 if isinstance(it, dict):
                     q = norm(it, os.path.relpath(f, d))
                     if q: items.append(q)
