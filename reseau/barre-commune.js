@@ -19,7 +19,7 @@
 #barre-vial a .ico{font-size:24px;line-height:1;flex:none}#barre-vial a small{display:block;font-size:11px;font-weight:600;opacity:.8}
 #barre-vial a:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(29,58,85,.12);border-color:var(--c,#1f5fa8)}
 #barre-vial a.ici{background:var(--c,#1f5fa8);border-color:var(--c,#1f5fa8);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
-#barre-vial a.accueil{background:#fdf6e3;border-color:#ecd9a8;color:#7a5210}
+#barre-vial a.accueil{background:#e3f0fb;border-color:#b9d4ec;color:#163e6b}
 @media (max-width:760px){#barre-vial .rang{grid-template-columns:repeat(7,112px)}}
 @media print{#barre-vial{display:none}}`;
   function actif(p) {

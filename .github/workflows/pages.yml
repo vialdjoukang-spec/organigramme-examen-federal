@@ -56,6 +56,7 @@ jobs:
           if [ -d assets ]; then cp -r assets _site/assets; fi
           # Réseau des plateformes (barre commune + lanceur) et cascades SSP (décision de Vial, 2026-12-04)
           cp -r reseau _site/reseau
+          python3 reseau/veille_officielle.py --sortie _site/reseau/veilles.json || true
           mkdir -p _site/cascades && cp -r Cascade-SSP-Trees/. _site/cascades/ && rm -rf _site/cascades/_outils _site/cascades/_pilotes
           # Jeu INTERNAT, catalogue joueur et veille (données fraîches depuis veille-etat).
           if [ -d jeu-revision ]; then cp -a jeu-revision _site/jeu-revision; fi

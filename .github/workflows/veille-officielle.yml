@@ -1,0 +1,27 @@
+# Veille officielle de Vial : examen fédéral (OFSP) et procédure MEBEKO.
+# Chaque jour, relit les pages officielles ; si leur contenu change, ouvre une issue (courriel de GitHub à Vial)
+# et republie le site pour que le lanceur affiche les nouvelles informations.
+name: Veille officielle
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  actions: write
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: python3 reseau/veille_officielle.py --sortie /tmp/veilles.json --avant https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/veilles.json
+      - if: steps.v.outputs.change == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create attente-vial --color D93F0B --description "Décision ou information pour Vial" 2>/dev/null || true
+          gh issue create --label attente-vial --title "Veille officielle : changement sur une page OFSP/MEBEKO ($(date +%d.%m.%Y))" \
+            --body "@vialdjoukang-spec — une page officielle suivie a changé : ${{ steps.v.outputs.pages }}. Le lanceur affiche la nouvelle version : https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/index.html"
+          gh workflow run pages.yml
