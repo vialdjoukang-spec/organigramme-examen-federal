@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S3.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 57,
+  "code": "S3.6",
+  "titre": "Hématémèse",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S3_Abdomen_Digestif/57_SSP_S3.6/json_S3.6_à_Auditer",
+  "regle_or": "Le médecin réanime avant d'explorer : il mesure l'index de choc, protège les voies aériennes, traite toute suspicion de cirrhose comme une rupture variqueuse et n'accepte une cause bénigne qu'après l'endoscopie."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient rejette du sang par la bouche.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S3.6 · Hématémèse",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Le sang rouge vif ou en marc de café rejeté par vomissement signe un saignement situé au-dessus de l'angle de Treitz.",
+     "si": "Le patient vomit du sang rouge, des caillots ou un liquide noir en marc de café.",
+     "geste": "Le médecin confirme l'origine digestive, puis entre par le tri hémodynamique avant toute exploration.",
+     "src": "Phase_A §1, §3",
+     "mecanisme": {
+      "declencheur": "Une lésion saigne entre la bouche œsophagienne et l'angle de Treitz.",
+      "cascade": "Le sang reflue dans l'estomac, où l'acide le transforme en hématine noire s'il y stagne.",
+      "consequence_cible": "Le sang rouge traduit un débit actif, le marc de café un saignement plus lent ; la pression systolique ne chute qu'après une perte d'environ 30 % de la volémie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il en choc, encéphalopathe ou cirrhotique ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Index de choc · vigilance · Glasgow-Blatchford",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un index de choc supérieur à 1 impose la réanimation immédiate ; un score de Glasgow-Blatchford de 0 ou 1 autorise seul l'ambulatoire.",
+     "si": "Le pouls dépasse la pression systolique, la vigilance baisse ou le patient présente des stigmates de cirrhose.",
+     "geste": "Le médecin pose deux voies veineuses de gros calibre, transfuse selon le seuil restrictif de 70 g/L (80 g/L si coronaropathie), intube si la vigilance s'effondre et calcule le score de Glasgow-Blatchford.",
+     "src": "Phase_A §4, §7, §10",
+     "mecanisme": {
+      "declencheur": "L'hémorragie réduit le volume circulant.",
+      "cascade": "La tachycardie compense d'abord la perte, puis la pression chute ; dans la cirrhose, un remplissage excessif élève la pression portale.",
+      "consequence_cible": "L'index de choc détecte l'hypovolémie avant l'hypotension ; la transfusion restrictive évite de relancer le saignement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Origine du sang",
+   "question": "Le sang vient-il vraiment du tube digestif ?",
+   "noeuds": [
+    {
+     "id": "fausse",
+     "type": "profil",
+     "label": "Fausse hématémèse : épistaxis ou hémoptysie",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un sang spumeux à la toux ou un écoulement nasal postérieur oriente vers une source ORL ou pulmonaire.",
+     "si": "Le sang apparaît à la toux, mousseux et alcalin, ou coule dans le pharynx depuis le nez.",
+     "geste": "Le médecin examine les fosses nasales et le pharynx, tamponne une épistaxis et place le patient en décubitus latéral du côté qui saigne en cas d'hémoptysie abondante.",
+     "src": "Phase_A Tableau 4 ; DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Du sang nasal ou bronchique est dégluti.",
+      "cascade": "Le sang dégluti irrite l'estomac, provoque le vomissement et noircit sous l'acide.",
+      "consequence_cible": "Le vomissement mime une hématémèse ; dans l'hémoptysie, l'asphyxie menace avant l'anémie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet des fausses hématémèses ORL et de l'hémoptysie (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Situation clinique et ligne",
+       "Intervention et posologies suisses exactes (Compendium.ch)",
+       "Critères d'escalade spécialisée",
+       "Durée et surveillance paramétrique"
+      ],
+      "lignes": [
+       [
+        "1re ligne : Épistaxis antérieure ou modérée déglutie",
+        "L'équipe installe le patient assis penché en avant (ou en PLS si vomissements abondants avec somnolence), fait moucher les caillots, assure une compression bidigitale continue de 10–15 min et applique une mèche d'oxymétazoline 0,05 % (+ lidocaïne 2 %) ou d'acide tranexamique topique (500 mg/5 mL sur mèche) suivie de cautérisation septale au nitrate d'argent ou bipolaire",
+        "Si échec de la cautérisation antérieure : méchage antérieur lubrifié (Rapid Rhino / Merocel) pendant 24–48 h ; aucun IPP IV n'est indiqué si l'origine ORL pure est prouvée",
+        "Surveillance pharyngée à l'abaisse-langue éclairé pendant 1 h avant sortie + pommade nasale au dexpanthénol 2 fois/j durant 10 jours"
+       ],
+       [
+        "2e et 3e lignes : Épistaxis postérieure grave sous anticoagulants",
+        "Pose d'une sonde nasale à double ballonnet (tamponnement antéro-postérieur), suspension temporaire de l'anticoagulant (réversion par PCC 25–50 UI/kg + vitamine K1 5–10 mg IV si AVK, idarucizumab 5 g IV si dabigatran, andexanet ou PCC 50 UI/kg si anti-Xa uniquement en cas de choc ou saignement incontrôlable), transfusion si Hb < 70 g/L (< 80 g/L si coronarien) et amoxicilline-acide clavulanique 1 g 2–3 fois/j PO (ou 1,2 g 3 fois/j IV) si méchage postérieur maintenu > 24–48 h",
+        "En cas de saignement persistant ou d'emblée selon disponibilité ORL : chirurgie endoscopique endonasale de ligature/coagulation de l'artère sphénopalatine (> 95 % succès) ou embolisation carotidienne externe (jamais les ethmoïdales)",
+        "Hospitalisation obligatoire sous oxymétrie pulsée continue, contrôle du mur pharyngé toutes les 2–4 h, Hb à H12–H24 et nasofibroscopie à 2–4 sem"
+       ],
+       [
+        "Filière respiratoire urgente : Hémoptysie abondante confondue avec hématémèse",
+        "Oxygénothérapie haut débit, décubitus latéral strict du côté du poumon qui saigne, acide tranexamique en nébulisation (500 mg en aérosol toutes les 8 h), réalisation immédiate d'un angio-scanner thoracique multiphasique puis artériographie bronchique avec embolisation supersélective",
+        "Si détresse asphyxique : intubation orotrachéale avec sonde de gros calibre (>= 8,0 mm) ou exclusion bronchique sélective sous bronchoscopie rigide/souple ; chirurgie thoracique en ultime recours",
+        "Surveillance aux soins continus/intensifs (SpO2, gazométrie, examen neurologique des membres inférieurs post-embolisation bronchique)"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 1 · Hémorragies cataclysmiques",
+   "question": "Une rupture variqueuse, artérielle ou transmurale impose-t-elle un geste dans l'heure ?",
+   "noeuds": [
+    {
+     "id": "varices",
+     "type": "rouge",
+     "label": "Rupture de varices œsophagiennes",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Toute hématémèse chez un cirrhotique reçoit d'emblée un vasoactif, la ceftriaxone et une endoscopie dans les 12 heures.",
+     "si": "L'hématémèse survient chez un patient porteur d'une cirrhose, d'une ascite ou d'un mésusage d'alcool.",
+     "geste": "Le médecin débute la terlipressine ou l'octréotide et la ceftriaxone dès la suspicion, remplit prudemment et organise la ligature élastique dans les 12 heures, puis discute un TIPS préemptif.",
+     "src": "Phase_A §10 ; DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La fibrose hépatique élève les résistances intrahépatiques et le flux splanchnique augmente.",
+      "cascade": "Le gradient veineux hépatique dépasse 12 mmHg et les collatérales œsophagiennes se dilatent.",
+      "consequence_cible": "La varice se rompt ; le vasoactif réduit le débit portal et la ligature obture le vaisseau."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet de la rupture de varices œsophagiennes ou cardio-tubérositaires (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Phase et ligne thérapeutique",
+       "Intervention et posologies suisses validées (Compendium / Baveno VII / SSG)",
+       "Critères d'escalade ou d'adaptation clinique",
+       "Durée et surveillance obligatoire"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate dès suspicion (H0) : Réanimation restrictive, vasoactif IV et ceftriaxone",
+        "Deux VVP gros calibre, remplissage prudent (PAM ~65 mmHg), transfusion CGR restrictive si Hb < 70 g/L (cible 70–90 g/L ; < 80 g/L si coronarien), JAMAIS de PFC pour corriger un INR cirrhotique ; vasoactif IV immédiat AVANT l'OGD : octréotide (Sandostatin) 50 µg IV bolus puis 50 µg/h IVSE, OU terlipressine (Glypressin) 2 mg IV/4 h (ajusté au poids : 1 mg < 50 kg, 1,5 mg 50–70 kg, 2 mg > 70 kg) ou 2–4 mg/24 h IVSE (max 12 mg/24 h, contre-indiquée si coronaropathie/AOMI/hypoxémie) ; antibioprophylaxie : ceftriaxone (Rocephin) 1 g/24 h IV ; thiamine 200–300 mg IV avant tout glucose + lactulose 15–30 mL 3 fois/j",
+        "Intubation orotrachéale si Glasgow <= 8, encéphalopathie West Haven III–IV ou hématémèse incoercible ; érythromycine 250 mg IV sur 30 min (après vérification ECG QTc) 30–90 min avant l'endoscopie",
+        "Maintien du vasoactif IV pendant 2 à 5 jours complets et de la ceftriaxone IV pendant 5 à 7 jours ; surveillance soins intensifs (Hb/6–12 h, natrémie, créatinine, vigilance)"
+       ],
+       [
+        "1re ligne endoscopique (< 12 h) et TIPS préemptif (< 72 h)",
+        "OGD dans les < 12 h : ligature élastique multibande (5–7 élastiques) pour varices œsophagiennes et petites GOV1 ; injection intravariceuse de N-butyl-2-cyanoacrylate (Histoacryl, 0,5–1 mL par injection) pour varices fundiques GOV2 et IGV1. Si haut risque (Child-Pugh C 10–13 points OU Child-Pugh B 8–9 points avec saignement actif à l'OGD) : pose d'un TIPS préemptif couvert PTFE dans les < 72 h (idéalement < 24 h)",
+        "Une fois le TIPS préemptif perméable posé : arrêt définitif des vasoactifs IV et pas de bêtabloquant ; prévention de l'encéphalopathie post-TIPS par rifaximine 550 mg 2 fois/j PO + lactulose titré (2–3 selles molles/j)",
+        "Contrôle écho-Doppler de perméabilité du TIPS avant la sortie, à 1 mois puis tous les 6 mois"
+       ],
+       [
+        "2e et 3e lignes : Prophylaxie secondaire standard (hors TIPS) ou sauvetage réfractaire",
+        "Si non éligible au TIPS préemptif : bithérapie obligatoire dès J3–J5 (arrêt vasoactif, PAS >= 90 mmHg, pas d'IRA) combinant carvédilol 6,25 mg/j puis 12,5 mg/j PO (ou propranolol 20–40 mg 2 fois/j titré sur FC 55–60/min) + séances programmées de ligature élastique toutes les 2–4 semaines jusqu'à éradication. Si saignement cataclysmique réfractaire : stent œsophagien couvert de Danis (max 7 j) ou sonde de Linton/Blakemore (max 24 h sous IOT) en pont vers un TIPS de sauvetage immédiat (ou BRTO si varice gastrique avec gros shunt gastro-rénal)",
+        "Évaluation en centre suisse de transplantation hépatique (HUG, USZ, Inselspital) dès MELD >= 15 ou décompensations récurrentes",
+        "OGD de contrôle à 3–6 mois post-éradication puis tous les 6–12 mois + écho hépatique semestrielle de dépistage du CHC"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "dieulafoy",
+     "type": "rouge",
+     "label": "Ulcère de Dieulafoy",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une hématémèse massive sans aucune douleur préalable fait chercher une artère sous-muqueuse sous le cardia.",
+     "si": "Une hématémèse rouge massive avec méléna et choc survient sans douleur abdominale.",
+     "geste": "Le médecin réanime, puis l'endoscopiste examine en rétroflexion la région sous-cardiale et pose des clips ; l'embolisation prend le relais en cas d'échec.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une artère de 1 à 3 mm garde un calibre anormal jusqu'à la sous-muqueuse.",
+      "cascade": "Sa pulsatilité érode la muqueuse sus-jacente par une micro-ulcération.",
+      "consequence_cible": "L'artère saigne à haut débit à travers un défect minuscule ; le clip mécanique l'arrête dans plus de 90 % des cas."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet de l'ulcère simplex de Dieulafoy hémorragique (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Phase et ligne thérapeutique",
+       "Intervention et posologies suisses validées (Compendium / ESGE / SSG)",
+       "Critères d'escalade endoscopique ou radiologique",
+       "Durée et surveillance obligatoire"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate pré-endoscopique : Réanimation restrictive, réversion et IPP IV",
+        "Deux VVP 14–16 G, Ringer-Lactate titré, transfusion CGR restrictive si Hb < 70 g/L (cible 70–90 g/L) ou < 80 g/L chez le coronarien (cible 80–100 g/L) ; antagonisation si choc sous anticoagulant (PCC Beriplex/Octaplex 25–50 UI/kg + Konakion 10 mg IV si AVK ; idarucizumab Praxbind 5 g IV si dabigatran ; andexanet alfa Ondexxya ou PCC 50 UI/kg si anti-Xa) ; ésoméprazole (Nexium) 80 mg IV bolus puis 8 mg/h IVSE ; érythromycine 250 mg IV sur 30 min (après contrôle ECG QTc) 30–90 min avant OGD",
+        "OGD précoce < 24 h, avancée à < 12 h dès stabilisation si instabilité hémodynamique initiale ou saignement artériel actif persistant",
+        "Monitorage scopique continu, Hb et lactates toutes les 6–12 h, diurèse horaire > 0,5 mL/kg/h"
+       ],
+       [
+        "1re ligne endoscopique de référence : Hémostase mécanique + tatouage obligatoire",
+        "Hémostase mécanique de première intention (> 90 % de succès) : pose de 1 à 3 clips métalliques TTS (ou clip sur-endoscope OTSC) OU ligature élastique au capuchon (idéale en rétroflexion sous-cardiale < 6 cm du cardia), précédée si jet aveuglant par une injection quadrangulaire d'adrénaline diluée 1:10 000 (4–8 mL, JAMAIS en monothérapie seule) ; tatouage sous-muqueux OBLIGATOIRE à l'encre stérile en fin de geste + clip radio-opaque repère",
+        "Si 1re OGD blanche mais récidive clinique : 2e OGD immédiate en période active avec capuchon transparent OU angio-CT triphasique urgent (sans contraste oral, seuil > 0,3–0,5 mL/min)",
+        "Maintien IPP IV 48–72 h puis relais IPP PO 40 mg/j pendant 4 semaines ; surveillance hospitalière obligatoire 48–72 h"
+       ],
+       [
+        "2e et 3e lignes : Radio-embolisation artérielle cœliaque ou chirurgie cunéiforme",
+        "En cas d'échec endoscopique ou de récidive réfractaire à une 2e OGD (clip OTSC) : artériographie cœlio-mésentérique sélective (guidée sous scopie par le clip métallique repère) avec embolisation trans-cathéter suprasélective par micro-coils de la branche de l'artère gastrique gauche (> 90 % succès). 3e ligne exceptionnelle : résection cunéiforme laparoscopique (wedge resection guidée par le tatouage séreux)",
+        "Reprise précoce de l'aspirine cardioprotectrice dès J1–J3 post-hémostase et de l'anticoagulation curative à J3–J7 ; recharge martiale par carboxymaltose ferrique 500–1 000 mg IV",
+        "Contrôle ambulatoire Hb à J7–J10 chez le médecin traitant (pas d'OGD de contrôle systématique à 8 semaines si guérison sans récidive)"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "fistule",
+     "type": "rouge",
+     "label": "Fistule aorto-entérique",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un saignement sentinelle chez un porteur de prothèse aortique impose l'angio-scanner immédiat.",
+     "si": "Un patient porteur d'une prothèse aortique présente un saignement digestif, même modéré et spontanément résolutif.",
+     "geste": "Le médecin maintient une hypotension permissive, demande l'angio-scanner sans contraste oral et alerte la chirurgie vasculaire pour une endoprothèse de sauvetage.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La prothèse aortique s'infecte et appuie sur le troisième duodénum.",
+      "cascade": "L'usure pulsatile et l'infection ouvrent une communication entre l'aorte et le duodénum.",
+      "consequence_cible": "Un saignement sentinelle précède souvent l'exsanguination ; seule la réparation vasculaire l'empêche."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet de la fistule aorto-entérique secondaire (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Phase et ligne thérapeutique",
+       "Intervention et posologies suisses validées (Compendium / ESVS / SSI)",
+       "Critères d'escalade endovasculaire ou chirurgicale",
+       "Durée et surveillance obligatoire"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate dès suspicion (saignement sentinelle ou choc) : Réanimation permissive et anti-infectieux",
+        "Deux VVP 14–16 G + ligne artérielle, hypotension permissive contrôlée (cible PAS 80–90 mmHg avant clampage/EVAR pour ne pas chasser le caillot sentinelle) ; si choc exsanguinant : pack de transfusion massive (CGR:PFC:plaquettes ~1:1:1, fibrinogène > 2 g/L, calcium ionisé > 1,1 mmol/L, acide tranexamique Cyklokapron 1 g IV lent sur 10 min) + réversion anticoagulants ; après 3 paires d'hémocultures : pipéracilline-tazobactam (Tazobac) 4,5 g IV/6–8 h (ou méropénème 1 g IV/8 h) + vancomycine 25–30 mg/kg charge IV puis 15–20 mg/kg/12 h (ou daptomycine 8–10 mg/kg/24 h) + caspofungine (Cancidas) 70 mg J1 puis 50 mg/24 h IV",
+        "Angio-CT abdomino-pelvien immédiat SANS contraste oral -> alerte directe salle hybride et binôme chirurgien vasculaire + viscéral",
+        "Monitorage invasif continu en salle de déchocage / salle hybride (PAS, PAM, lactates, Hb, température > 36 °C)"
+       ],
+       [
+        "1re ligne hémostatique rapide (si instable / hémorragie active) : Endoprothèse couverte EVAR en pont (« bridge »)",
+        "Déploiement endovasculaire percutané immédiat d'une endoprothèse aortique couverte (EVAR, ou ballon d'occlusion aortique REBOA temporaire si arrêt circulatoire imminent) pour exclure instantanément la brèche anastomotique et arrêter l'exsanguination",
+        "L'EVAR seule en foyer duodénal septique N'EST PAS curative chez le sujet opérable (> 50 % de réinfection mortelle) : planifier le 2e temps chirurgical ouvert après quelques jours de stabilisation en soins intensifs",
+        "Réanimation post-EVAR en soins intensifs, optimisation nutritionnelle et adaptation microbiologique"
+       ],
+       [
+        "Traitement curatif définitif de référence : Explantation chirurgicale ouverte + réparation D3 + revascularisation",
+        "Chirurgie combinée vasculaire et viscérale : 1) explantation totale de la prothèse infectée (envoyée en sonication) et débridement ; 2) suture transversale en 2 plans ou résection segmentaire du 3e duodénum + omentoplastie d'interposition ; 3) revascularisation in situ (veines fémorales autologues NAIS, homogreffe cryoconservée ou péricarde/Dacron argent-rifampicine) OU pontage extra-anatomique axillo-bifémoral avec fermeture du moignon aortique",
+        "Chez le patient formellement inopérable gardant uniquement une EVAR palliative : antibiothérapie orale (+/- fluconazole) suppressive chronique à vie",
+        "Antibiothérapie ciblée minimale de 6 semaines post-explantation (3–6 mois si greffon in situ) + angio-CT à 1, 3, 6 et 12 mois"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "boerhaave",
+     "type": "rouge",
+     "label": "Syndrome de Boerhaave",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une douleur thoracique transfixiante après des vomissements violents impose le scanner avec contraste hydrosoluble.",
+     "si": "Des vomissements violents précèdent une douleur thoracique basse, une dyspnée ou un emphysème sous-cutané cervical.",
+     "geste": "Le médecin impose le jeûne strict sans sonde gastrique aveugle, débute une antibiothérapie large et adresse au chirurgien thoracique dans les 24 heures.",
+     "src": "Phase_A §4 ; DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le sphincter cricopharyngien ne se relâche pas pendant un vomissement violent.",
+      "cascade": "La surpression rompt la paroi œsophagienne, qui ne possède pas de séreuse pour colmater la brèche.",
+      "consequence_cible": "Le contenu gastrique envahit le médiastin et provoque une médiastinite ; la réparation précoce conditionne la survie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet du syndrome de Boerhaave (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Phase et ligne thérapeutique",
+       "Intervention et posologies suisses validées (Compendium / WSES / ESGE)",
+       "Critères d'orientation chirurgicale vs endoscopique",
+       "Durée et surveillance obligatoire"
+      ],
+      "lignes": [
+       [
+        "1re ligne médicale immédiate (< 1 h dès suspicion) : Sepsis bundle médiastinal et drainage",
+        "Jeûne strict absolu (NPO, INTERDICTION de sonde nasogastrique aveugle), 2 VVP + cristalloïdes +/- noradrénaline (cible PAM >= 65 mmHg), O2 titré, antalgie IV (paracétamol 1 g IV + fentanyl/morphine titrée), thiamine (Benerva) 200–300 mg IV avant glucose ; ésoméprazole (Nexium) 80 mg IV bolus puis 40 mg IV/12 h (ou 8 mg/h IVSE) ; après 3 paires d'hémocultures : pipéracilline-tazobactam (Tazobac) 4,5 g IV/6 h (ou méropénème 1 g IV/8 h) PLUS caspofungine (Cancidas) 70 mg J1 puis 50 mg/24 h IV (ou fluconazole 800 mg J1 puis 400 mg/24 h IV) ; drainage thoracique pleural gauche immédiat (24–28 Fr) si hydropneumothorax",
+        "CT thoraco-abdominal injecté + contraste oral HYDROSOLUBLE (JAMAIS de baryte) -> transfert immédiat en centre référent de chirurgie thoraco-œsophagienne",
+        "Soins intensifs médico-chirurgicaux, anti-infectieux >= 10–14 j (3–6 sem si empyème), surveillance horaire des drains, CRP/PCT et gazométrie"
+       ],
+       [
+        "Réparation primaire de référence (si diagnostic précoce < 24 h et fuite pleurale libre)",
+        "Chirurgie urgente (< 24 h, thoracotomie postéro-latérale gauche ou thoracoscopie VATS / voie transhiatale) : débridement médiastino-pleural complet, ouverture musculaire exposant toute la brèche muqueuse, suture primaire étanche en 2 plans séparés renforcée par un lambeau vascularisé (intercostal, pleural ou fundique de Thal), grand lavage, drainage médiastinal + pleural et confection d'une jéjunostomie chirurgicale d'alimentation",
+        "Contrôle peropératoire éventuel sous OGD prudente insufflée exclusivement au CO2 médical (jamais à l'air)",
+        "Nutrition entérale par jéjunostomie jusqu'au CT / transit hydrosoluble de contrôle à J7–J14 prouvant l'absence totale de fuite"
+       ],
+       [
+        "Options endoscopiques avancées (> 24 h, fuite contenue ou fistule secondaire) et sauvetage",
+        "Au bloc opératoire sous intubation et CO2 : 1) Thérapie endoluminale par pression négative Endo-VAC / Eso-SPONGE (-100 à -125 mmHg, changement d'éponge tous les 3–5 j, > 85 % de succès même > 24 h) ; OU 2) Prothèse métallique œsophagienne entièrement couverte SEMS (4–6 semaines) OBLIGATOIREMENT couplée au drainage chirurgical VATS/radiologique complet du médiastin et de la plèvre. 3e ligne ultime (nécrose œsophagienne pan-pariétale irréversible) : œsophagectomie d'exclusion de sauvetage en 2 temps",
+        "Si sténose cicatricielle bénigne tardive : dilatation endoscopique prudente ; relais IPP PO 40 mg 2 fois/j pendant 8–12 semaines après reprise orale",
+        "Suivi chirurgical, endoscopique et nutritionnel à 1, 3 et 6 mois"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 2 · Lésions acido-peptiques et mécaniques",
+   "question": "Une ulcération muqueuse explique-t-elle le saignement ?",
+   "noeuds": [
+    {
+     "id": "ulcere",
+     "type": "rouge",
+     "label": "Ulcère gastro-duodénal hémorragique",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un ulcère sous AINS ou Helicobacter pylori reçoit l'IPP IV et l'endoscopie dans les 24 heures.",
+     "si": "L'hématémèse survient chez un patient sous AINS, aspirine ou porteur d'Helicobacter pylori, avec ou sans épigastralgies.",
+     "geste": "Le médecin débute le pantoprazole 80 mg IV, administre l'érythromycine avant l'endoscopie, fait traiter les stigmates de Forrest Ia à IIa et éradique Helicobacter pylori.",
+     "src": "Phase_A §10 ; DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les AINS suppriment les prostaglandines protectrices ou Helicobacter pylori augmente la sécrétion acide.",
+      "cascade": "L'acide creuse la paroi au-delà de la musculaire muqueuse jusqu'à une artère.",
+      "consequence_cible": "L'artère érodée saigne ; un pH gastrique supérieur à 6 sous IPP stabilise le caillot."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet de l'ulcère hémorragique (1re, 2e et 3e ligne, posologies suisses, escalade, durée et suivi)",
+      "colonnes": [
+       "Ligne / étape",
+       "Intervention et posologie (Compendium/AIPS)",
+       "Critère d'escalade ou de relais",
+       "Durée et surveillance"
+      ],
+      "lignes": [
+       [
+        "Réanimation initiale (heure 0)",
+        "Deux voies veineuses de gros calibre ; Ringer lactate par bolus de 250 à 500 ml ; oxygène si saturation inférieure à 92 % ; transfusion restrictive avec seuil de 70 g/L et cible de 70 à 90 g/L, seuil de 80 g/L et cible de 80 à 100 g/L si coronaropathie",
+        "Index de choc supérieur à 1 persistant après 1 000 ml de cristalloïdes : protocole de transfusion massive (rapport proche de 1:1:1), fibrinogène supérieur à 1,5 g/L, appel du réanimateur",
+        "Monitoring continu ; hémoglobine toutes les 6 heures ; diurèse horaire par sonde vésicale si instabilité"
+       ],
+       [
+        "1re ligne médicamenteuse avant endoscopie",
+        "Pantoprazole ou ésoméprazole 80 mg IV en bolus puis 40 mg IV toutes les 12 heures, ou perfusion continue de 8 mg/h ; érythromycine 250 mg IV 30 à 60 minutes avant l'OGD",
+        "Contre-indication à l'érythromycine si QT long ou interaction majeure par le CYP3A4 ; l'acide tranexamique n'est pas indiqué",
+        "Débute dès la suspicion clinique, sans attendre l'endoscopie"
+       ],
+       [
+        "1re ligne endoscopique (dans les 24 h, 12 h si instabilité)",
+        "Forrest Ia, Ib et IIa : adrénaline diluée à 1:10 000 (injections de 0,5 à 2 ml par quadrant) associée à un clip mécanique ou à une thermocoagulation bipolaire ; Forrest IIb : retrait du caillot puis traitement du vaisseau",
+        "Forrest IIc et III : aucune hémostase, IPP oral et réalimentation précoce",
+        "IPP IV forte dose pendant 72 heures après hémostase d'un stigmate à haut risque"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "erosive",
+     "type": "profil",
+     "label": "Gastrite ou duodénite érosive",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des érosions multiples sans cratère après AINS ou alcool guérissent à l'arrêt du facteur et sous IPP.",
+     "si": "Un saignement modéré suit une prise récente d'AINS ou d'alcool.",
+     "geste": "Le médecin arrête l'AINS et l'alcool, prescrit un IPP 2 à 4 semaines et recherche une autre lésion si l'hémoglobine chute de plus de 20 g/L.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les AINS inhibent la COX-1 par voie systémique.",
+      "cascade": "La barrière formée par le mucus, le bicarbonate et la microcirculation s'effondre.",
+      "consequence_cible": "Des érosions superficielles diffuses saignent en nappe sans atteindre une artère."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet de la gastropathie et duodénite érosive aiguë (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Intervention et posologies suisses exactes (Compendium.ch)",
+       "Critères d'escalade ou d'adaptation",
+       "Durée et modalités de suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate : Éviction causale et protection antisécrétoire",
+        "Le médecin interrompt immédiatement tout AINS, aspirine non vitale ou prise d'alcool, instaure le pantoprazole ou l'ésoméprazole 40 mg 1 à 2 fois/j PO (ou 40–80 mg IV si vomissements actifs) et remplace l'antalgie par du paracétamol 500 mg à 1 g par prise (max 3–4 g/24 h, plafonné à 2 g/24 h si éthylisme chronique ou cirrhose)",
+        "Si le score de Glasgow-Blatchford dépasse 1 ou si une déglobulisation survient, le patient est hospitalisé pour OGD dans les 24 heures ; chez l'alcoolodépendant, la thiamine 200–300 mg IV précède tout soluté glucosé",
+        "Le contrôle de la NFS à 24 h vérifie la stabilité de l'hémoglobine ; la cure d'IPP oral est limitée à 2 à 4 semaines avant déprescription (Smarter Medicine Suisse)"
+       ],
+       [
+        "2e ligne : Formes hémorragiques diffuses sous anticoagulants ou coagulopathie",
+        "L'équipe suspend temporairement l'anticoagulant, applique le seuil transfusionnel restrictif (Hb < 70 g/L, ou < 80 g/L si coronaropathie) et corrige un surdosage sévère en AVK par vitamine K1 2–5 mg IV lente (ajout d'un PCC 25–50 UI/kg IV uniquement si choc ou saignement vital)",
+        "En cas de suintement muqueux diffus persistant en OGD malgré l'IPP IV, l'endoscopiste pulvérise une poudre minérale hémostatique (TC-325 / Hemospray) ou applique du plasma argon superficiel",
+        "L'anticoagulation orale est réintroduite après stabilisation (avec révision de la dose sur le DFG) sous couverture prolongée de pantoprazole 20 à 40 mg/j"
+       ],
+       [
+        "3e ligne étiologique : Éradication de Helicobacter pylori ou prophylaxie de réanimation",
+        "Si Helicobacter pylori est documenté, le clinicien prescrit Pylera 3 gélules 4 fois/j + oméprazole 20 mg 2 fois/j durant 10 jours (ou quadrithérapie concomitante durant 14 jours) ; en gastropathie de stress aux soins intensifs, il associe nutrition entérale précoce et pantoprazole 40 mg/24 h IV",
+        "En cas d'échec d'éradication au test respiratoire C13, une seconde ligne guidée par PCR de résistance à la clarithromycine ou lévofloxacine est instaurée",
+        "Contrôle respiratoire C13 à >= 4 semaines post-antibiotiques et >= 2 semaines post-IPP ; arrêt impératif de l'IPP de stress dès la sortie des soins intensifs"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "oesophagite",
+     "type": "profil",
+     "label": "Œsophagite peptique sévère",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des ulcérations confluentes de grade Los Angeles C ou D cicatrisent sous IPP à double dose.",
+     "si": "Un reflux ancien, une hernie hiatale ou un décubitus prolongé précèdent un saignement en marc de café.",
+     "geste": "Le médecin place le patient en proclive, arrête les AINS et les bisphosphonates, prescrit un IPP à double dose et contrôle la cicatrisation à 8–12 semaines.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1
+     ],
+     "mecanisme": {
+      "declencheur": "Un sphincter inférieur hypotonique s'associe à une hernie hiatale.",
+      "cascade": "L'acide reflue et stagne, car le décubitus abolit la clairance péristaltique et salivaire.",
+      "consequence_cible": "Les ulcérations confluentes saignent lentement ; la dysphagie aux solides fait rechercher une sténose ou un cancer."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet de l'œsophagite peptique hémorragique Los Angeles C/D (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Ligne et phase de soins",
+       "Intervention et posologies suisses exactes (Compendium.ch)",
+       "Critères d'escalade ou geste endoscopique",
+       "Durée et surveillance programmée"
+      ],
+      "lignes": [
+       [
+        "1re ligne aiguë : Stabilisation posturale et IPP double dose",
+        "L'équipe installe le patient en proclive à 30–45°, arrête les AINS et bisphosphonates oraux, applique le seuil transfusionnel restrictif (Hb < 70 g/L, ou < 80 g/L si coronaropathie) et administre l'ésoméprazole ou le pantoprazole 80 mg IV bolus puis 40 mg IV/12 h avant relais rapide à 40 mg 2 fois/j PO (30 min avant petit-déjeuner et souper) + alginate-antiacide (Gaviscon 10–20 mL après les repas et au coucher)",
+        "En cas de saignement focal actif sur ulcère profond ou lésion de Cameron au collet hiatal, l'endoscopiste pose des clips mécaniques ; en cas de suintement diffus réfractaire sous anticoagulant, il pulvérise une poudre hémostatique TC-325 sans électrocoagulation profonde",
+        "Cure initiale à double dose maintenue 8 à 12 semaines en continu jusqu'à la réalisation de l'OGD de contrôle obligatoire"
+       ],
+       [
+        "2e ligne chronique : Traitement d'entretien au long cours et anémie",
+        "Après confirmation endoscopique de cicatrisation à 8–12 semaines, le médecin poursuit un IPP au long cours à la dose minimale efficace maintenant la rémission (pantoprazole ou ésoméprazole 20 à 40 mg 1 fois/j le matin à jeun) et corrige la carence martiale par carboxymaltose ferrique 500–1 000 mg IV (ou fer oral un jour sur deux)",
+        "Si récidive symptomatique ou érosive à simple dose (notamment en cas de sclérodermie ou de Barrett), l'IPP est maintenu à 40 mg 2 fois/j au long cours",
+        "Contrôle de l'hémoglobine et de la ferritine à 4–6 semaines ; si Barrett non dysplasique démasqué, OGD de surveillance tous les 3 à 5 ans selon la longueur de Prague"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "mallory",
+     "type": "profil",
+     "label": "Syndrome de Mallory-Weiss",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des vomissements répétés avant le sang orientent vers une fissure longitudinale du cardia.",
+     "si": "Le sang apparaît après plusieurs vomissements initialement non sanglants.",
+     "geste": "Le médecin réhydrate, bloque les vomissements par un antiémétique et l'IPP, et ne fait traiter à l'endoscopie que les fissures qui saignent activement.",
+     "src": "Phase_A Tableau 4 ; DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un vomissement crée un gradient de pression brutal au cardia.",
+      "cascade": "La muqueuse se déchire longitudinalement, d'autant plus qu'une hernie hiatale concentre la contrainte.",
+      "consequence_cible": "La fissure saigne puis cicatrise spontanément dans 80 à 90 % des cas."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet du syndrome de Mallory-Weiss (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Intervention et posologies suisses exactes (Compendium.ch)",
+       "Critères d'escalade endoscopique ou radiologique",
+       "Durée et surveillance paramétrique"
+      ],
+      "lignes": [
+       [
+        "1re ligne médicale conservatrice (80–90 % des cas sans saignement actif)",
+        "L'équipe assure une réhydratation IV (NaCl 0,9 % ou Ringer-Lactate + KCl selon kaliémie), bloque immédiatement les vomissements par ondansétron 4 mg IV lente/8 h (après contrôle QTc normal) ou métoclopramide 10 mg IV lente jusqu'à 3 fois/j, et instaure le pantoprazole ou l'ésoméprazole 40–80 mg IV puis 40 mg 1 fois/j PO (seuil transfusionnel Hb < 70 g/L, ou < 80 g/L si coronarien)",
+        "Chez l'alcoolodépendant ou dans l'hyperémèse gravidique sévère, la thiamine 200–300 mg IV lente précède obligatoirement toute perfusion glucosée ; tout score GBS >= 2 impose l'hospitalisation et l'OGD dans les 24 h",
+        "Surveillance clinique et contrôle de l'hémoglobine à 24 h ; l'IPP oral est poursuivi exactement 2 semaines puis arrêté"
+       ],
+       [
+        "1re ligne endoscopique (10–15 % avec jet actif ou vaisseau visible en OGD)",
+        "Lors de l'OGD (< 24 h, ou < 12 h si instabilité), l'endoscopiste réalise une hémostase mécanique par rapprochement des berges avec des clips métalliques hémostatiques (hemoclips) ou par ligature élastique endoscopique (avec ou sans injection préalable d'adrénaline 1:10 000)",
+        "Interdiction absolue de poser une sonde à ballonnets de Sengstaken-Blakemore (risque de rupture œsophagienne transmurale) ; prudence extrême vis-à-vis de la thermocoagulation profonde",
+        "Maintien de l'IPP pendant 72 h puis relais oral jusqu'à J14, réalimentation liquide fraîche à H12–H24 et surveillance hospitalière 24–48 h"
+       ],
+       [
+        "2e et 3e lignes (récidive hémorragique < 5–10 % ou saignement réfractaire)",
+        "En cas de resaignement précoce, seconde OGD avec pose d'un clip monté sur l'endoscope (OTSC), ligature élastique ou poudre hémostatique TC-325 ; en cas d'échec rarissime, artériographie cœliaque avec embolisation sélective de l'artère gastrique gauche",
+        "La chirurgie (gastrotomie haute avec suture hémostatique sous-cardiale) ne constitue plus qu'un ultime recours exceptionnel en cas d'échec de la radio-embolisation",
+        "Surveillance scopée en soins continus avec contrôle d'hémoglobine toutes les 6 à 12 heures"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "anastomose",
+     "type": "profil",
+     "label": "Ulcère anastomotique post-bariatrique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un saignement après bypass gastrique fait chercher un ulcère marginal sur l'anse jéjunale.",
+     "si": "Le patient a subi un bypass gastrique ou une gastrectomie, surtout s'il fume ou prend des AINS.",
+     "geste": "Le médecin administre la thiamine avant tout glucose, réanime, fait réaliser l'OGD et prescrit un IPP en forme dispersible ou en gélules ouvertes.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'anse jéjunale montée en Roux-en-Y ne reçoit plus le tampon alcalin bilio-pancréatique.",
+      "cascade": "L'acide de la poche gastrique attaque directement la muqueuse jéjunale.",
+      "consequence_cible": "Un ulcère marginal saigne ; une forme dispersible d'IPP reste nécessaire car les gélules entières se dissolvent mal."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet de l'ulcère anastomotique marginal hémorragique (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Phase et ligne thérapeutique",
+       "Intervention et posologies suisses adaptées au bypass (Compendium / SMOB)",
+       "Critères d'escalade endoscopique ou chirurgicale",
+       "Durée et surveillance obligatoire"
+      ],
+      "lignes": [
+       [
+        "1re ligne aiguë : Réanimation bariatrique, IPP IV et hémostase prudente",
+        "Deux VVP, cristalloïdes, thiamine 200–300 mg IV lente AVANT tout glucose, seuil transfusionnel restrictif (Hb < 70 g/L, ou < 80 g/L si coronarien), ésoméprazole ou pantoprazole 80 mg IV bolus puis 8 mg/h IVSE (72 h si haut risque) ; en OGD sous CO2 (< 24 h, < 12 h si instable) : adrénaline 1:10 000 + clips mécaniques ou poudre TC-325 (éviter thermocoagulation profonde sur jéjunum fin) ; INTERDICTION de sonde nasogastrique aveugle",
+        "Si douleur aiguë en coup de poignard ou défense : CT abdominal injecté AVANT toute OGD (suture laparoscopique urgente si perforation anastomotique) ; ablation à la pince des fils/agrafes exposés",
+        "Surveillance hospitalière 48–72 h (Hb toutes les 6–12 h, pouls, abdomen) et perfusion de carboxymaltose ferrique 500–1 000 mg IV"
+       ],
+       [
+        "1re ligne consolidatrice chronique : Galénique ouverte/dispersible et cytoprotection",
+        "Relais oral OBLIGATOIRE en forme dispersible ou gélules ouvertes : ésoméprazole MUPS/granulés 40 mg 2 fois/j (ou lansoprazole orodispersible 30 mg 2 fois/j) pendant 3 mois + sucralfate en suspension 1 g 4 fois/j (espacé de 2 h des autres prises) durant 4–8 semaines + arrêt strict du tabac/snus et des AINS à vie",
+        "Si sténose anastomotique cicatricielle symptomatique (< 10 mm) après stabilisation de l'ulcère : dilatation endoscopique prudente au ballonnet hydrostatique TTS jusqu'à 12–15 mm",
+        "OGD de contrôle obligatoire à 8–12 semaines pour vérifier la cicatrisation complète avant réduction/arrêt de l'IPP"
+       ],
+       [
+        "2e et 3e lignes : Saignement de l'estomac exclu ou ulcère réfractaire",
+        "Si méléna avec OGD normale (saignement duodénal/estomac exclu) : angio-CT multiphasique puis radio-embolisation artérielle sélective (ou accès endoscopique double ballon / EDGE). Si ulcère marginal réfractaire à 6 mois (non-fumeur) ou fistule gastro-gastrique : fermeture endoscopique ou révision chirurgicale laparoscopique de l'anastomose en centre SMOB",
+        "Si besoin d'anticoagulation orale au long cours post-bypass : préférer apixaban ou AVK (éviter rivaroxaban 20 mg mal absorbé sans estomac) sous IPP dispersible permanent",
+        "Suivi carentiel bariatrique annuel à vie (Hb, ferritine, B12, B1, D, Ca, PTH, zinc, cuivre)"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 3 · Lésions vasculaires, tumorales et infectieuses",
+   "question": "Une lésion vasculaire, une tumeur ou une infection explique-t-elle un saignement plus lent ?",
+   "noeuds": [
+    {
+     "id": "portale",
+     "type": "profil",
+     "label": "Gastropathie d'hypertension portale",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une muqueuse fundique en mosaïque sans stigmate focal relève d'un bêtabloquant non cardiosélectif.",
+     "si": "Un cirrhotique présente un saignement chronique ou suintant sans varice rompue à l'endoscopie.",
+     "geste": "Le médecin transfuse selon le seuil restrictif, introduit un bêtabloquant non cardiosélectif dès la stabilisation et corrige la carence martiale.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1
+     ],
+     "mecanisme": {
+      "declencheur": "Le gradient portal dépasse 10 à 12 mmHg.",
+      "cascade": "Les shunts sous-muqueux engorgent les veinules et privent l'épithélium d'oxygène.",
+      "consequence_cible": "La muqueuse congestive suinte ; le bêtabloquant baisse la pression portale."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet de la gastropathie d'hypertension portale (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Phase et ligne thérapeutique",
+       "Intervention et posologies suisses exactes (Compendium / Baveno VII)",
+       "Critères d'escalade, pauses de sécurité ou relais",
+       "Durée et surveillance clinico-biologique"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë hémorragique (hématémèse ou méléna actif sur cirrhose)",
+        "L'équipe applique la transfusion restrictive (seuil Hb < 70 g/L, cible 70–80 g/L ; seuil 80 g/L si coronaropathie), instaure immédiatement l'octréotide (50 µg IV bolus puis 25–50 µg/h IVSE) ou la terlipressine (1 à 2 mg IV/4 h selon poids ou 4–12 mg/24 h IVSE) associée à la ceftriaxone 1 g/24 h IV et au lactulose 15–30 mL 2–3 fois/j",
+        "Si suintement muqueux abondant persistant en OGD (< 12 h), application transitoire de poudre hémostatique TC-325 ; pause temporaire du bêtabloquant oral tant que PAS < 90 mmHg",
+        "Vasoactif maintenu 2 à 5 jours et ceftriaxone 5 à 7 jours ; contrôle quotidien de Hb, Na+, créatinine et vigilance (astérixis)"
+       ],
+       [
+        "1re ligne chronique : Prophylaxie secondaire hypotensive portale et martiale",
+        "Dès stabilisation hémodynamique (PAS >= 90 mmHg), le médecin introduit un bêtabloquant non cardiosélectif au long cours : carvédilol 6,25 mg/j titré à 12,5 mg/j (cirrhose compensée/Child B stable) ou propranolol 20 mg 2 fois/j titré jusqu'à FC 55–60/min, associé au carboxymaltose ferrique 500–1 000 mg IV et à l'arrêt de tout IPP inutile",
+        "Fenêtre de sécurité obligatoire : suspendre ou réduire le bêtabloquant si survient une PAS < 90 mmHg, une hyponatrémie < 130 mmol/L, une PBS ou une insuffisance rénale aiguë",
+        "Traitement maintenu au long cours ; contrôle à S2, S4 puis trimestriel de PA, FC, Hb, ferritine, créatinine et natrémie"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "gave",
+     "type": "profil",
+     "label": "Angiodysplasies ou estomac pastèque",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une anémie ferriprive récidivante chez une personne âgée fait rechercher des angiodysplasies traitées par argon.",
+     "si": "Une personne âgée, porteuse d'une sténose aortique ou d'une insuffisance rénale, présente une anémie ferriprive avec saignement occulte ou modéré.",
+     "geste": "Le médecin transfuse lentement unité par unité et fait traiter les lésions par coagulation au plasma argon.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le cisaillement valvulaire d'une sténose aortique déroule le facteur von Willebrand.",
+      "cascade": "Le facteur clivé perd ses multimères de haut poids moléculaire.",
+      "consequence_cible": "Les ectasies vasculaires saignent faute d'hémostase primaire ; c'est le syndrome de Heyde."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet des angiodysplasies gastro-duodénales et du GAVE (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Ligne et indication clinique",
+       "Intervention et posologies suisses exactes (Compendium / ESGE)",
+       "Critères d'escalade ou traitement étiologique",
+       "Durée et surveillance programmée"
+      ],
+      "lignes": [
+       [
+        "1re ligne aiguë et locale : Thermo-coagulation endoscopique et fer IV",
+        "L'équipe stabilise le patient, transfuse prudemment unité par unité (seuil Hb < 70 g/L, ou < 80 g/L si sténose aortique ou coronaropathie), réalise en OGD une coagulation au plasma argon sans contact (APC 25–40 W, 0,8–1,2 L/min), administre du carboxymaltose ferrique 500–1 000 mg IV et prescrit un IPP oral 40 mg/j durant 2 à 4 semaines pour cicatriser les escarres post-APC",
+        "Dans un GAVE étendu, 1 à 3 séances d'APC espacées de 4 à 6 semaines sont planifiées ; l'anticoagulation est reprise dès hémostase acquise après réévaluation cardiologique de sa dose",
+        "Contrôle de l'hémoglobine, de la ferritine et de la phosphatémie à 4 semaines puis tous les 3 mois au cabinet"
+       ],
+       [
+        "2e ligne spécifique : GAVE réfractaire et Syndrome de Heyde",
+        "GAVE réfractaire à l'APC : ligature élastique endoscopique multibande antrale (ou radiofréquence). Syndrome de Heyde (sténose aortique serrée + vWF acquis 2A) : remplacement valvulaire aortique percutané (TAVI) ou chirurgical après validation en Heart Team",
+        "En phase hémorragique aiguë urémique ou de Heyde non contrôlée en attente de geste, la desmopressine 0,3 µg/kg IV sur 30 min peut corriger transitoirement l'hémostase primaire",
+        "Normalisation des multimères de vWF dès J1 post-TAVI avec arrêt des saignements dans > 80 % des cas ; écho-Doppler valvulaire de suivi"
+       ],
+       [
+        "3e ligne médicale : Angiodysplasies multiples diffuses réfractaires",
+        "Chez le patient restant transfusions-dépendant par angiodysplasies multiples gastro-entériques malgré APC/entéroscopie et fer IV : octréotide à libération prolongée (Sandostatine LAR 10 à 20 mg IM profonde toutes les 4 semaines selon l'essai OCEAN)",
+        "Dans la maladie de Rendu-Osler-Weber sévère ou échec de l'octréotide en centre expert : discussion de bévacizumab IV (5 mg/kg/2 sem en induction) ou fermeture percutanée de l'auricule gauche si FA anticoagulée",
+        "Surveillance mensuelle de l'hémoglobine, de la glycémie et échographie vésiculaire sous octréotide LP"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "cancer",
+     "type": "rouge",
+     "label": "Adénocarcinome ou lymphome gastrique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un amaigrissement, une satiété précoce ou une anémie ferriprive imposent des biopsies multiples de l'ulcération.",
+     "si": "Le saignement s'accompagne d'amaigrissement, d'anorexie, de satiété précoce, de dysphagie ou de vomissements alimentaires tardifs.",
+     "geste": "Le médecin fait prélever 6 à 8 biopsies sur les berges de l'ulcération, puis adresse au colloque d'oncologie pour bilan d'extension.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Helicobacter pylori entretient une gastrite chronique.",
+      "cascade": "La séquence de Correa conduit de l'atrophie à la métaplasie intestinale, à la dysplasie, puis au carcinome.",
+      "consequence_cible": "La tumeur ulcérée saigne ; le lymphome du MALT localisé régresse souvent après éradication."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet des tumeurs gastriques ulcérées hémorragiques (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Situation clinique et ligne",
+       "Intervention et posologies suisses exactes (Compendium / ESMO / SSG)",
+       "Critères d'escalade ou d'orientation",
+       "Durée et surveillance spécifique"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë : Hémostase d'une tumeur gastrique hémorragique",
+        "L'équipe stabilise la volémie, transfuse selon le seuil restrictif (Hb < 70 g/L, ou < 80 g/L si coronaropathie), administre l'ésoméprazole ou le pantoprazole 80 mg IV bolus puis 8 mg/h (ou 40 mg/12 h) et réalise en OGD une hémostase sans contact par poudre minérale TC-325 (Hemospray, jusqu'à 20 g) ou coagulation au plasma argon (APC) après >= 6–8 biopsies des berges",
+        "En cas d'échec endoscopique : artériographie avec embolisation sélective si jet artériel actif, ou radiothérapie externe hémostatique courte (8 Gy en 1 fraction ou 20 Gy en 5 fractions de 4 Gy) si suintement en nappe récidivant",
+        "Surveillance scopée, Hb toutes les 6–12 h et relais rapide vers le colloque multidisciplinaire (tumor board) dès réception de l'histologie"
+       ],
+       [
+        "Traitement curatif : Adénocarcinome gastrique localisé (>= cT2 ou N+, M0)",
+        "Après dépistage obligatoire du déficit en DPD (uracilémie/DPYD) et laparoscopie excluant une carcinose occulte, le patient reçoit 4 cycles pré-opératoires de FLOT (docétaxel 50 mg/m², oxaliplatine 85 mg/m², leucovorine 200 mg/m², 5-FU 2 600 mg/m² IV sur 24 h tous les 14 j), suivis d'une gastrectomie totale ou subtotale avec curage D2 puis de 4 cycles post-opératoires de FLOT",
+        "Pour une tumeur purement muqueuse cT1a N0 non ulcérée bien différenciée, une dissection sous-muqueuse endoscopique (ESD) curative préserve l'estomac",
+        "Immunonutrition péri-opératoire ; après gastrectomie totale, vitamine B12 1 000 µg IM tous les 1 à 3 mois à vie + suivi martial et calcique"
+       ],
+       [
+        "Traitement médical : Lymphome du MALT, DLBCL et adénocarcinome métastatique",
+        "Lymphome du MALT localisé : éradication de Helicobacter pylori par Pylera 3 gélules 4 fois/j + oméprazole 20 mg 2 fois/j durant 10 j (ou quadrithérapie 14 j). Lymphome DLBCL : 6 cycles de R-CHOP (rituximab 375 mg/m² + CHOP tous les 21 j après sérologie VHB). Adénocarcinome métastatique : FOLFOX/CAPOX + trastuzumab (6 mg/kg/3 sem après charge 8 mg/kg si HER2+) ou nivolumab 240 mg/2 sem (ou pembrolizumab 200 mg/3 sem) selon PD-L1 CPS / MSI",
+        "Si échec d'éradication du MALT à 12 mois ou translocation t(11;18) évolutive : radiothérapie gastrique faible dose (24 Gy) ou rituximab, sans chirurgie",
+        "OGD biopsiques tous les 3–6 mois pendant 2 ans pour le MALT ; échocardiographie régulière sous trastuzumab ou doxorubicine"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "hemobilie",
+     "type": "rouge",
+     "label": "Hémobilie ou wirsungorragie",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur de l'hypochondre droit, un ictère et un saignement digestif après un geste hépatique imposent l'angio-scanner.",
+     "si": "Le saignement suit une biopsie hépatique, un drainage biliaire, un traumatisme ou une pancréatite, avec douleur et ictère.",
+     "geste": "Le médecin réanime et demande l'angio-scanner triphasique, puis le radiologue embolise le pseudo-anévrisme.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une artère hépatique ou pancréatique communique avec les voies biliaires ou le canal de Wirsung.",
+      "cascade": "Le gradient de pression pousse le sang dans la bile, où il forme des caillots tubulaires.",
+      "consequence_cible": "Les caillots obstruent la voie biliaire et miment une lithiase ; l'embolisation tarit la source."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet de l'hémobilie et de la wirsungorragie (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Phase et ligne thérapeutique",
+       "Intervention et posologies suisses validées (Compendium / SSVIR / ESGE)",
+       "Critères d'escalade et règles de sécurité",
+       "Durée et surveillance obligatoire"
+      ],
+      "lignes": [
+       [
+        "1re ligne médicale immédiate (< 1 h aux urgences) : stabilisation, antagonisation et antibioprophylaxie biliaire",
+        "L'équipe pose deux voies veineuses périphériques de gros calibre, administre du Ringer-Lactate balancé (bolus 500 mL IV si PAS < 90 mmHg) et réalise une transfusion érythrocytaire restrictive (seuil Hb < 70 g/L, ou < 80 g/L chez le coronarien). Elle corrige toute coagulopathie (phytoménadione Konakion MM 10 mg IV + concentré prothrombinique Beriplex/Octaplex 25–50 UI/kg IV sous AVK ; praxbind/andexanet si AOD vital) et titre l'antalgie IV (paracétamol 1 g IV adapté au bilan hépatique + fentanyl Sintetica 25–50 µg IV toutes les 3–5 min, zéro AINS). Dès qu'existent ictère, fièvre ou drain biliaire en place, elle prélève 2 paires d'hémocultures et débute pipéracilline-tazobactam (Tazobac) 4,5 g IV/6–8 h ou ceftriaxone (Rocephin) 2 g/24 h IV + métronidazole 500 mg/8 h IV.",
+        "La réalisation immédiate d'un angio-scanner abdomino-pelvien multiphasique (sans injection + temps artériel + temps portal, sans contraste oral) précède tout geste endoscopique biliaire ou chirurgical afin de localiser le pseudo-anévrisme et de vérifier la perméabilité du tronc porte.",
+        "Monitorage continu (PA, FC, SpO2, diurèse > 0,5 mL/kg/h), contrôle Hb toutes les 6–12 h, bilan hépatique et hémostase avant ponction artérielle"
+       ],
+       [
+        "1re ligne hémostatique de référence : artériographie cœlio-mésentérique et radio-embolisation suprasélective",
+        "Le radiologue interventionnel cathétérise systématiquement le tronc cœliaque et l'artère mésentérique supérieure (pour dépister une artère hépatique droite aberrante présente chez 15 % des patients et les arcades collatérales), puis réalise une embolisation suprasélective de la branche hépatique ou du pseudo-anévrisme splénique/gastro-duodénal selon la technique « sandwich » (largage de micro-coils en platine d'abord en aval puis en amont du collet, complété si besoin par de la colle acrylique ou des particules). Sur le tronc de l'artère hépatique propre ou en cas de thrombose de la veine porte, il privilégie un stent artériel couvert préservant le flux hépatique distal.",
+        "Cette stratégie obtient un succès hémostatique primaire supérieur à 90–95 % ; si une récidive hémorragique survient dans les 5–10 % de cas par revascularisation collatérale, une seconde séance d'artériographie-embolisation reste indiquée en première intention.",
+        "Surveillance hospitalière 48–72 h en soins continus/intensifs : Hb, fièvre, CRP, ASAT/ALAT/bilirubine/INR, lipasémie et point de ponction artériel fémoral ou radial"
+       ],
+       [
+        "2e ligne endoscopique séquentielle (CPRE après hémostase) et 3e ligne chirurgicale HBP de sauvetage",
+        "Uniquement APRÈS l'exclusion radiologique du pseudo-anévrisme artériel, le gastro-entérologue réalise une CPRE avec sphinctérotomie, extraction au ballonnet des caillots cholédociens obstructifs et pose d'une prothèse biliaire plastique ou métallique couverte en cas d'ictère progressif ou d'angiocholite aiguë persistante (sur hémobilie veineuse sur drain percutané, repositionnement et échange sur guide vers un drain de plus gros calibre). En dernier recours (< 5–10 % : échec technique d'embolisation, choc réfractaire, cholécystite hémorragique gangréneuse ou tumeur résécable), l'équipe procède à la chirurgie hépatobiliaire ou pancréatique (ligature artérielle, hépatectomie, cholécystectomie ou spléno-pancréatectomie) après discussion au Tumorboard.",
+        "Une sphinctérotomie endoscopique pratiquée d'emblée avant l'embolisation d'un pseudo-anévrisme artériel risque de lever l'effet tampon du caillot et de déclencher une hémorragie cataclysmique incontrôlable ; le contrôle par angio-CT est programmé à 4–6 semaines et le retrait de prothèse biliaire à 4–12 semaines.",
+        "Dans la pancréatite chronique : pancréatine (Créon 25 000–40 000 U/repas) et drainage endoscopique différé des pseudokystes ; vaccination OFSP anti-germes encapsulés si infarctus splénique > 50–70 %"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "infectieuse",
+     "type": "profil",
+     "label": "Œsophagite infectieuse ou médicamenteuse",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une odynophagie chez un immunodéprimé ou après un comprimé avalé à sec fait biopsier les ulcères œsophagiens.",
+     "si": "Une odynophagie ou une aphagie précède le saignement, chez un immunodéprimé ou après la prise de doxycycline, de fer ou de chlorure de potassium.",
+     "geste": "Le médecin fait biopsier les berges et le fond des ulcères, puis traite selon l'agent : fluconazole, aciclovir, ganciclovir ou arrêt du comprimé causal avec IPP.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un comprimé s'arrête au tiers moyen de l'œsophage ou un virus infecte une muqueuse immunodéprimée.",
+      "cascade": "La brûlure chimique ou la réplication virale ulcère la paroi.",
+      "consequence_cible": "L'ulcère saigne et rend la déglutition douloureuse ; le traitement dépend de l'agent identifié en biopsie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet des œsophagites infectieuses et médicamenteuses (1re, 2e et 3e ligne, posologies Compendium/AIPS, escalade et suivi)",
+      "colonnes": [
+       "Étiologie précise et ligne",
+       "Intervention et posologies suisses exactes (Compendium / EACS)",
+       "Critères d'escalade ou de relais",
+       "Durée et surveillance obligatoire"
+      ],
+      "lignes": [
+       [
+        "Œsophagite candidosique (Candida albicans)",
+        "Traitement antifongique SYSTÉMIQUE obligatoire : fluconazole 400 mg à J1 puis 200 à 400 mg 1 fois/j PO (ou IV si aphagie totale) ; jamais de nystatine topique seule",
+        "Absence de réponse clinique à 72 h : OGD biopsique + culture ; si Candida glabrata ou krusei résistant aux azolés : caspofungine 70 mg IV J1 puis 50 mg/j IV (ou anidulafungine / voriconazole)",
+        "Durée totale 14 à 21 jours ; vérifier les interactions CYP3A4/CYP2C9 (tacrolimus, ciclosporine, AVK, AOD) et le bilan hépatique"
+       ],
+       [
+        "Œsophagite herpétique (HSV-1 / HSV-2)",
+        "Immunodéprimé ou aphagie/hématémèse : aciclovir 5 mg/kg IV lente (sur 1 h avec hydratation IV) toutes les 8 h (adapté au DFG), puis relais oral dès déglutition reprise par valaciclovir 1 000 mg 3 fois/j PO",
+        "En cas d'aciclovir-résistance prouvée (mutation thymidine kinase chez le grand immunodéprimé) : foscarnet 40 mg/kg IV toutes les 8–12 h en milieu spécialisé",
+        "Durée 14 à 21 jours chez l'immunodéprimé (7–10 j si immunocompétent) ; surveillance quotidienne de la créatininémie et de la diurèse sous aciclovir IV"
+       ],
+       [
+        "Œsophagite à cytomégalovirus (CMV)",
+        "Phase d'induction initiale IV si odynophagie sévère : ganciclovir 5 mg/kg IV toutes les 12 h (adapté strictement au DFG), puis relais oral bioéquivalent par valganciclovir 900 mg 2 fois/j PO au cours des repas (+ clips/TC-325 si hématémèse active)",
+        "Si neutropénie sévère (< 0,5 G/L non corrigée par G-CSF) ou résistance UL97 au ganciclovir : relais par foscarnet IV ; fond d'œil dilaté systématique en urgence",
+        "Induction poursuivie 3 à 6 semaines jusqu'à guérison complète ; contrôle NFS + créatinine 2 fois/semaine ; introduction ART à J7–J14 si VIH"
+       ],
+       [
+        "Œsophagite caustique médicamenteuse (doxycycline, alendronate, AINS, KCl)",
+        "Arrêt immédiat ou substitution parentérale/liquide du comprimé causal + pantoprazole ou ésoméprazole 40 mg 2 fois/j IV puis PO + sucralfate suspension 1 g 4 fois/j + paracétamol et lidocaïne visqueuse 2 % ponctuelle avant repas",
+        "Si alendronate en cause : relais définitif à froid vers acide zolédronique 5 mg IV/an ou dénosumab SC ; si sténose tardive : dilatation endoscopique prudente",
+        "Guérison clinique en 7 à 14 jours ; arrêt de l'IPP à 2–4 semaines (aucune OGD de contrôle si résolution complète sans dysphagie)"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "origine digestive confirmée"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "aucune urgence cataclysmique"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucune ulcération muqueuse"
+  },
+  {
+   "de": "varices",
+   "vers": "portale",
+   "type": "transverse",
+   "label": "cirrhose : même hypertension portale"
+  },
+  {
+   "de": "dieulafoy",
+   "vers": "fistule",
+   "type": "transverse",
+   "label": "saignement artériel : embolisation"
+  },
+  {
+   "de": "mallory",
+   "vers": "boerhaave",
+   "type": "retour",
+   "label": "douleur thoracique après vomissements"
+  },
+  {
+   "de": "ulcere",
+   "vers": "erosive",
+   "type": "transverse",
+   "label": "AINS : arrêt et IPP"
+  },
+  {
+   "de": "ulcere",
+   "vers": "cancer",
+   "type": "transverse",
+   "label": "ulcère gastrique : biopsier"
+  },
+  {
+   "de": "oesophagite",
+   "vers": "infectieuse",
+   "type": "transverse",
+   "label": "ulcère œsophagien : biopsier"
+  },
+  {
+   "de": "anastomose",
+   "vers": "ulcere",
+   "type": "transverse",
+   "label": "même agression acide"
+  },
+  {
+   "de": "gave",
+   "vers": "portale",
+   "type": "transverse",
+   "label": "mosaïque ou bandes antrales"
+  },
+  {
+   "de": "tri",
+   "vers": "varices",
+   "type": "retour",
+   "label": "cirrhose : vasoactif d'emblée"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

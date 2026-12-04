@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S4.12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 73,
+  "code": "S4.12",
+  "titre": "Symptômes liés à la ménopause",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S4_Pelvis_Urogenital_Reproduction/73_SSP_S4.12/json_S4.12_à_Auditer",
+  "regle_or": "Le médecin n'attribue des symptômes à la ménopause qu'après avoir écarté une dysthyroïdie, une hémorragie, une thrombose, un infarctus et un cancer de l'endomètre, et il arrête définitivement le traitement hormonal devant toute thrombose ou tout syndrome coronarien."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "La patiente présente des symptômes qu'elle attribue à la ménopause.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S4.12 · Ménopause",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "La ménopause résulte de l'épuisement folliculaire et de la chute de l'estradiol.",
+     "si": "La patiente de la quarantaine ou de la cinquantaine présente bouffées de chaleur, sueurs, troubles du cycle, sécheresse vaginale ou troubles de l'humeur.",
+     "geste": "Le médecin précise la date des dernières règles, la nature des sueurs, les saignements et les facteurs de risque vasculaires, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les follicules s'épuisent.",
+      "cascade": "L'estradiol chute, le rétrocontrôle disparaît et la FSH monte.",
+      "consequence_cible": "Les neurones hypothalamiques KNDy dérèglent la thermorégulation et les tissus œstrogénodépendants s'atrophient."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Un symptôme évoque-t-il une urgence ou une cause organique ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · saignement · TSH · traitement hormonal",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des sueurs avec fièvre ou perte de poids, un saignement après 12 mois d'aménorrhée ou une douleur thoracique sous THM imposent une démarche urgente.",
+     "si": "La patiente présente une hémorragie, une douleur thoracique, une dyspnée, une jambe gonflée, une tachycardie permanente ou des sueurs nocturnes avec amaigrissement.",
+     "geste": "Le médecin applique la séquence ABCDE, dose la TSH, arrête le THM en cas de thrombose ou de syndrome coronarien et active le 144 en cas d'urgence vitale.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une cause organique mime le climatère ou le THM provoque une complication.",
+      "cascade": "Les œstrogènes oraux augmentent la coagulation et la carence œstrogénique favorise l'athérosclérose.",
+      "consequence_cible": "Le tri évite d'attribuer à la ménopause une thrombose, un infarctus ou une thyrotoxicose."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une hémorragie, une thrombose, un infarctus, une thyrotoxicose ou une compression médullaire imposent-ils un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "hemorragie",
+     "type": "rouge",
+     "label": "Hémorragie utérine avec choc",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un saignement abondant avec lipothymie impose acide tranexamique, remplissage et hémostase.",
+     "si": "La patiente en périménopause saigne abondamment avec caillots, malaise, dyspnée et palpitations.",
+     "geste": "Le médecin administre l'acide tranexamique IV, remplit, transfuse et obtient l'hémostase par tamponnement, curetage ou embolisation.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un fibrome ou une fibrinolyse locale empêchent l'hémostase utérine.",
+      "cascade": "Au-delà de 30 % de perte volémique, la compensation cède.",
+      "consequence_cible": "Le choc hémorragique s'installe."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Étape et ligne de soins",
+       "Spécialité suisse et référence AIPS",
+       "Posologie et protocole d'urgence",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate antifibrinolytique + volémie",
+        "Acide tranexamique IV Cyklokapron (AIPS 52660 / 33741) + Cristalloïdes équilibrés",
+        "Cyklokapron 1 g IV lent sur 10 minutes d'emblée (répétable 1 g sur 8 h si persistance) + 2 VVP gros calibre et bolus 500 mL cristalloïdes",
+        "Surveiller PA, FC, diurèse et lactates ; éviter excès de cristalloïdes favorisant la coagulopathie de dilution"
+       ],
+       [
+        "1re ligne transfusionnelle et réversion",
+        "Concentrés de globules rouges (CGR) ± PFC / fibrinogène / PCC",
+        "Transfusion CGR dès Hb < 70 g/L (ou < 80 g/L si cardiopathie) ou d'emblée en urgence vitale ; réversion anticoagulants si prise",
+        "Contrôle Hb post-transfusionnel, calcémie ionisée (chélation citrate) et prévention stricte de l'hypothermie"
+       ],
+       [
+        "1re ligne hémostase mécanique puis bloc",
+        "Tamponnement par sonde de Foley (ou Bakri) -> Curetage hémostatique ou embolisation",
+        "Gonflage intra-utérin 30–80 mL sérum physiologique (maintien 12–24 h) ; si échec : curetage hémostatique urgent ou embolisation artères utérines",
+        "Vérifier absence de MAV au Doppler avant curetage ; examen histologique obligatoire du matériel ; hystérectomie d'hémostase en dernier recours"
+       ],
+       [
+        "Relais hormonal court après stabilisation",
+        "Dydrogestérone Duphaston (AIPS 28079) ou Progestérone Utrogestan (AIPS 54444)",
+        "Duphaston 10 mg 2–3×/j ou Utrogestan 200 mg le soir durant 10–14 jours après exclusion de grossesse et cancer",
+        "Prépare la transition vers le traitement secondaire (myomectomie, embolisation, SIU Mirena AIPS 52996 ou hystérectomie)"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "tvp",
+     "type": "rouge",
+     "label": "Thrombose ou embolie sous THM oral",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une thrombose ou une embolie sous THM oral imposent son arrêt définitif et l'anticoagulation.",
+     "si": "Une femme sous THM oral présente une jambe gonflée, une dyspnée ou une douleur thoracique.",
+     "geste": "Le médecin arrête définitivement le THM oral, confirme le diagnostic et débute rivaroxaban, apixaban ou énoxaparine.",
+     "src": "Phase_A §10 ; DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les œstrogènes oraux passent d'abord par le foie.",
+      "cascade": "Ils augmentent les facteurs II, VII, VIII et X et abaissent antithrombine et protéine S.",
+      "consequence_cible": "Le caillot se forme ; la voie transdermique évite cet effet hépatique."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Ligne thérapeutique et situation",
+       "Spécialité suisse et référence AIPS",
+       "Posologie précise validée Compendium",
+       "Contre-indications, surveillance et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne causale obligatoire",
+        "Arrêt définitif du THM oral (estradiol/progestatif per os)",
+        "Interruption immédiate le jour même sans décroissance progressive ; inscription alerte dossier médical",
+        "Proscrire à vie tout œstrogène oral ou contraceptif combiné ; privilégier options non hormonales ultérieures"
+       ],
+       [
+        "1re ligne AOD d'attaque (DFG >= 30 mL/min, EP stable)",
+        "Rivaroxaban — Xarelto (AIPS 58728) OU Apixaban — Eliquis (AIPS 61549)",
+        "Xarelto 15 mg 2x/j PO pendant 21 j (avec repas) puis 20 mg 1x/j ; Eliquis 10 mg 2x/j PO pendant 7 j puis 5 mg 2x/j",
+        "Contrôler DFG, hémoglobine et saignements avant puis M1 et M3 ; CI si DFG < 15–30 mL/min, grossesse, hémorragie active ou SAPL triple positif"
+       ],
+       [
+        "1re ligne parentérale HBPM (risque intermédiaire / cancer)",
+        "Énoxaparine — Clexane (AIPS 49456 / 54297) ou Daltéparine — Fragmin (AIPS 47249)",
+        "Clexane 1 mg/kg SC toutes les 12 h (ou 1,5 mg/kg/j) ou Fragmin 200 UI/kg/j SC en 1–2 injections",
+        "Surveiller plaquettes si risque TIH et DFG ; éviter si DFG < 30 mL/min ; relais possible par AOD après 48–72 h stables"
+       ],
+       [
+        "Escalade critique DFG < 30 mL/min ou EP haut risque",
+        "Héparine non fractionnée — Liquemin IV (AIPS 15159 / 38847)",
+        "Bolus 80 UI/kg IV suivi d'une perfusion continue à 18 UI/kg/h ajustée selon aPTT (1,5–2,5x témoin) ou anti-Xa",
+        "Surveillance aPTT toutes les 4–6 h et plaquettes 2x/semaine ; neutralisable en urgence par sulfate de protamine"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "idm",
+     "type": "rouge",
+     "label": "Infarctus ou crise hypertensive",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une dyspnée, une fatigue ou une douleur épigastrique chez une femme ménopausée peuvent révéler un infarctus.",
+     "si": "Une femme ménopausée présente une douleur thoracique, une dyspnée inhabituelle, des nausées ou une pression artérielle très élevée.",
+     "geste": "Le médecin réalise l'ECG, administre la double antiagrégation et l'héparine en cas de SCA, ou le labétalol IV en cas de crise hypertensive.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les œstrogènes cessent de stimuler le monoxyde d'azote endothélial.",
+      "cascade": "Le LDL monte et les artères se rigidifient.",
+      "consequence_cible": "L'athérosclérose accélère et les présentations atypiques retardent le diagnostic."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Phase de soins",
+       "Spécialité suisse et référence AIPS",
+       "Posologie précise validée Compendium",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne aiguë antiagrégante DAPT (charge)",
+        "Aspirin Cardio (AIPS 51795) + Ticagrélor Brilique (AIPS 61389) ou Prasugrel Efient (AIPS 59136)",
+        "Aspirine 250–300 mg PO à croquer (ou 150–250 mg IV) + Brilique 180 mg PO (ou Efient 60 mg si angioplastie prévue < 75 ans et >= 60 kg sans ATCD AVC)",
+        "Surveiller saignements ; prasugrel contre-indiqué si ATCD AVC/AIT ; associer IPP si risque hémorragique digestif"
+       ],
+       [
+        "1re ligne aiguë anticoagulation + antalgie",
+        "Héparine non fractionnée Liquemin (AIPS 15159 / 38847) + Morphine MST (AIPS 44246)",
+        "HNF bolus 70–100 UI/kg IV (max 5000 UI) avant angioplastie ; morphine titrée 2–3 mg IV/5 min si douleur sévère ; O2 uniquement si SpO2 < 90 %",
+        "Arrêter HNF après angioplastie non compliquée ; éviter morphine systématique inutile car retarde l'absorption des P2Y12"
+       ],
+       [
+        "1re ligne crise hypertensive IV",
+        "Labétalol Trandate (AIPS 41530) ou Urapidil Ebrantil (AIPS 44486)",
+        "Trandate 10–20 mg IV lent puis perfusion 0,5–2 mg/min, ou Ebrantil 12,5–25 mg IV puis 5–40 mg/h titré sous scope",
+        "Ne pas baisser la PA moyenne > 25 % la 1re heure (hors dissection aortique) ; labétalol CI si asthme, BAV II-III ou choc"
+       ],
+       [
+        "1re ligne chronique prévention secondaire (USIC / sortie)",
+        "Aspirin Cardio (51795) + Brilique (61389) + Sortis (54085) + Concor (47311) + Zestril (49297)",
+        "Aspirine 100 mg/j à vie + ticagrélor 90 mg 2x/j 12 mois + atorvastatine 80 mg/j (cible LDL < 1,4 mmol/L) + bisoprolol 2,5–10 mg/j + lisinopril 5–20 mg/j",
+        "Arrêt définitif du THM ; escalade par ézétimibe puis anti-PCSK9 si LDL >= 1,4 mmol/L à 4–6 semaines ; ajout amlodipine (Norvasc 16909) si HTA résiduelle"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "orage",
+     "type": "rouge",
+     "label": "Orage thyroïdien",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une fièvre avec tachycardie extrême et agitation chez une hyperthyroïdienne impose propranolol, PTU puis Lugol.",
+     "si": "Une patiente présente fièvre, sueurs profuses, palpitations extrêmes, diarrhée et agitation.",
+     "geste": "Le médecin administre propranolol, propylthiouracile au moins une heure avant le Lugol, et hydrocortisone.",
+     "src": "Phase_A §10 ; DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les hormones thyroïdiennes libres augmentent brutalement.",
+      "cascade": "La surcharge adrénergique et l'hypermétabolisme s'additionnent.",
+      "consequence_cible": "L'hyperthermie, l'arythmie et l'insuffisance cardiaque menacent la vie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Verrou physiopathologique et ordre chronologique",
+       "Spécialité suisse et référence AIPS",
+       "Posologie précise en réanimation",
+       "Précautions vitales, contre-indications et relais"
+      ],
+      "lignes": [
+       [
+        "1. Blocage bêta-adrénergique immédiat",
+        "Propranolol — Inderal (AIPS 65263)",
+        "1–2 mg IV lent toutes les 10–15 min sous scope (ou esmolol IV continu) puis 40–80 mg PO/SNG toutes les 6 h",
+        "Prudence extrême si choc cardiogénique ou insuffisance cardiaque décompensée (esmolol titré) et contre-indication si asthme sévère"
+       ],
+       [
+        "2. Blocage synthèse + conversion périphérique (H0)",
+        "Propylthiouracile — Propycil 50 (AIPS 56300)",
+        "Dose de charge 500–1000 mg puis 200 mg toutes les 4 heures PO ou par sonde nasogastrique",
+        "Bloque TPO et T4->T3 ; après sortie de phase aiguë (24–72 h), relais fréquent vers carbimazole Néo-Mercazole (AIPS 21037) car risque hépatique du PTU"
+       ],
+       [
+        "3. Blocage libération colloïdale (OBLIGATOIRE >= 1 h APRÈS PTU)",
+        "Solution de Lugol (iode inorganique préparé)",
+        "8 à 10 gouttes PO/SNG toutes les 6–8 heures IMPÉRATIVEMENT 1 heure après la première dose de PTU",
+        "Jamais avant PTU (sinon effet Jod-Basedow catastrophique) ; arrêter après 7–10 jours dès contrôle obtenu"
+       ],
+       [
+        "4. Blocage conversion T4->T3 + couverture surrénalienne",
+        "Hydrocortisone — Solu-Cortef (AIPS 23533)",
+        "Charge 100–300 mg IV puis 100 mg IV toutes les 8 heures pendant la phase aiguë",
+        "Surveiller glycémie et ionogramme (hypokaliémie) ; décroissance progressive puis arrêt en 5–7 jours"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "vertebre",
+     "type": "rouge",
+     "label": "Fracture vertébrale avec compression médullaire",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une rachialgie brutale suivie de faiblesse des jambes impose l'IRM et la décompression.",
+     "si": "Une rachialgie survient après un effort minime, puis les jambes s'affaiblissent ou les sphincters se dérèglent.",
+     "geste": "Le médecin immobilise, soulage, demande l'IRM et adresse pour décompression ; il exclut un myélome ou des métastases.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La trabéculation vertébrale se raréfie.",
+      "cascade": "Le corps vertébral s'effondre et le mur postérieur recule dans le canal.",
+      "consequence_cible": "La moelle se comprime."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Étape et objectif",
+       "Spécialité suisse et référence AIPS",
+       "Posologie précise validée Compendium",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne immobilisation + antalgie de base IV",
+        "Paracétamol IV/PO — Dafalgan (AIPS 46206)",
+        "1 g IV ou PO toutes les 6 heures (max 4 g/j ; max 3 g/j si < 50 kg) + décubitus strict à plat",
+        "Surveiller EVA à H1 et J7 ; éviter si hépatopathie décompensée ; retournements en bloc uniquement"
+       ],
+       [
+        "Escalade antalgique douleur sévère",
+        "Morphine — MST Continus / solution injectable (AIPS 44246)",
+        "Titration IV 2 à 3 mg toutes les 5 minutes jusqu'à EVA <= 3, puis relais oral si besoin avec laxatif osmotique",
+        "Surveiller fréquence respiratoire, vigilance, transit (risque fécalome aggravant compression pelvienne) et sevrage post-stabilisation"
+       ],
+       [
+        "Traitement curatif mécanique d'urgence",
+        "Décompression neurochirurgicale / orthopédique + stabilisation pédiculaire",
+        "Laminectomie décompressive et ostéosynthèse (vis cimentées si ostéoporose sévère) idéalement < 24–48 heures",
+        "Suivi neurologique rapproché postopératoire pour dépister un hématome épidural compressif ; contre-indication à cimentoplastie isolée si compression médullaire"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Causes organiques à exclure",
+   "question": "Une maladie thyroïdienne, un saignement suspect, une insuffisance ovarienne précoce ou une apnée expliquent-ils les symptômes ?",
+   "noeuds": [
+    {
+     "id": "endometre",
+     "type": "rouge",
+     "label": "Cancer de l'endomètre",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Toute métrorragie après 12 mois d'aménorrhée impose l'échographie endovaginale et la biopsie.",
+     "si": "Une femme ménopausée saigne, surtout si elle est obèse, diabétique ou sous tamoxifène.",
+     "geste": "Le médecin mesure l'endomètre et fait réaliser la biopsie, puis adresse pour chirurgie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les œstrogènes stimulent l'endomètre sans progestatif.",
+      "cascade": "L'aromatisation dans le tissu adipeux amplifie cette exposition.",
+      "consequence_cible": "L'hyperplasie évolue en adénocarcinome."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Phase et ligne de soins",
+       "Protocole ou spécialité suisse (AIPS)",
+       "Posologie et durée Compendium",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne curative localisée",
+        "Chirurgie cœlioscopique ou robotique + thromboprophylaxie Clexane (AIPS 49456) ou Fragmin (AIPS 47249)",
+        "Hystérectomie totale + annexectomie bilatérale + ganglion sentinelle ; Clexane 40 mg (4000 UI) SC/j pendant 28 jours postopératoires",
+        "Arrêter tout THM ; adapter HBPM si DFG < 30 mL/min ; vérifier plaquettes ; curiethérapie/radiothérapie selon anatomopathologie définitive"
+       ],
+       [
+        "1re ligne adjuvante / systémique chimiothérapie",
+        "Carboplatine (AIPS 54829) + Paclitaxel (AIPS 56990)",
+        "Carboplatine AUC 5–6 IV + Paclitaxel 175 mg/m² IV toutes les 3 semaines durant 4 à 6 cycles",
+        "NFS avant chaque cure (neutropénie/thrombopénie), prémédication anti-allergique paclitaxel, surveiller neuropathie périphérique et créatinine"
+       ],
+       [
+        "1re/2e ligne immunothérapie (stade avancé/récidive)",
+        "Pembrolizumab Keytruda (AIPS 66231) ± carboplatine-paclitaxel ou lenvatinib",
+        "Keytruda 200 mg IV toutes les 3 semaines (ou 400 mg toutes les 6 semaines) jusqu'à progression ou 24 mois",
+        "Efficacité majeure si tumeur dMMR/MSI-H ; surveiller toxicités auto-immunes (TSH, transaminases, colite, pneumonite, hypophysite)"
+       ],
+       [
+        "Soutien aigu hémorragique / anémique préopératoire",
+        "Acide tranexamique Cyklokapron (AIPS 33741) et Ferinject (AIPS 57851) si anémie sévère",
+        "Cyklokapron 1 g 3×/j PO bref si saignement abondant hors CI thrombotique ; Ferinject 500–1000 mg IV si Hb basse",
+        "CI formelle de Cyklokapron si antécédent TVP/EP ; ne jamais retarder le geste chirurgical"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "hyperthyro",
+     "type": "profil",
+     "label": "Hyperthyroïdie",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une thermophobie permanente avec amaigrissement et tachycardie oriente vers l'hyperthyroïdie plutôt que la ménopause.",
+     "si": "La patiente a chaud en permanence, maigrit malgré l'appétit et présente une tachycardie.",
+     "geste": "Le médecin dose TSH, T4 libre et anticorps anti-récepteur de la TSH, puis prescrit propranolol et carbimazole.",
+     "src": "Phase_A §4 ; DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les anticorps anti-TRAK ou des nodules autonomes stimulent la thyroïde.",
+      "cascade": "Les hormones thyroïdiennes freinent la TSH sous 0,1 mU/L.",
+      "consequence_cible": "L'hypermétabolisme permanent se distingue des bouffées intermittentes."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Phase et ligne de soins",
+       "Spécialité suisse et référence AIPS",
+       "Posologie et durée Compendium",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne symptomatique adrénergique",
+        "Propranolol Inderal (AIPS 65263)",
+        "40 à 80 mg PO toutes les 6 h (ou 20–40 mg 3×/j en ambulatoire ; 1–2 mg IV lent si crise aiguë) jusqu'à euthyroïdie",
+        "Contre-indiqué si asthme sévère, BPCO spastique ou BAV 2e/3e degré (alternative : diltiazem) ; diminuer dès normalisation T4L"
+       ],
+       [
+        "1re ligne antithyroïdienne ambulatoire",
+        "Carbimazole Néo-Mercazole (AIPS 21037)",
+        "Attaque 40 à 60 mg/j PO (ou 20–30 mg/j si modérée), puis dégressif 10 à 30 mg/j sur 12 à 18 mois dans Basedow",
+        "Contrôle T4L/T3L à 3–4 semaines puis TSH/T4L à 4–6 semaines ; NFS urgente si fièvre/angine (agranulocytose 0,2–0,5 %) ; bilan hépatique"
+       ],
+       [
+        "2e ligne ou crise aiguë / 1er trimestre grossesse",
+        "Propylthiouracile Propycil 50 (AIPS 56300)",
+        "200 mg toutes les 4 h dans la crise thyrotoxique ; 100 à 150 mg 3×/j au 1er trimestre de grossesse",
+        "Surveiller transaminases (risque rare d'hépatite fulminante) ; relayer par carbimazole au 2e trimestre de grossesse"
+       ],
+       [
+        "Protocole crise aiguë thyrotoxique (réanimation)",
+        "Solu-Cortef (AIPS 23533) + solution de Lugol + PTU + Propranolol",
+        "Hydrocortisone 100 mg IV toutes les 8 h + Lugol (iodure de potassium) administré impérativement 1 h après le PTU",
+        "Ne jamais donner l'iode avant l'antithyroïdien ; traiter simultanément l'infection ou le facteur déclenchant"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "hypothyro",
+     "type": "profil",
+     "label": "Hypothyroïdie",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une frilosité avec constipation et peau sèche oriente vers l'hypothyroïdie.",
+     "si": "La patiente est fatiguée, frileuse, constipée et prend du poids.",
+     "geste": "Le médecin dose TSH et T4 libre et prescrit la lévothyroxine à titration progressive.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'auto-immunité détruit la thyroïde.",
+      "cascade": "La T4 libre baisse et la TSH monte.",
+      "consequence_cible": "La thermogenèse diminue et la frilosité s'installe."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Spécialité suisse et référence AIPS",
+       "Posologie et durée",
+       "Contre-indications, interactions et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne adulte saine (comprimés classiques)",
+        "Lévothyroxine sodique Euthyrox (AIPS 54949)",
+        "1,6 µg/kg/jour le matin à jeun 30 à 60 minutes avant le petit-déjeuner (traitement chronique au long cours)",
+        "Espacer de 2–4 h du calcium, fer, IPP et soja ; contrôler TSH à 6–8 semaines ; si TSH élevée, augmenter de 12,5 à 25 µg/jour"
+       ],
+       [
+        "1re ligne sans lactose ou malabsorption",
+        "Lévothyroxine Eltroxin-LF sans lactose (AIPS 29812) ou capsules molles Tirosint (AIPS 57455)",
+        "Dose équivalente 25 à 150 µg/jour en une prise matinale à jeun ; Tirosint préférable si gastrite ou IPP chronique",
+        "Tout changement de marque impose un contrôle de la TSH après 6 à 8 semaines pour réajuster la posologie"
+       ],
+       [
+        "1re ligne patiente coronarienne ou âgée",
+        "Lévothyroxine Euthyrox (AIPS 54949) à titration lente",
+        "Début à 25 à 50 µg/jour (12,5 µg/j si angor sévère) puis majoration de 25 µg toutes les 4 à 6 semaines",
+        "Contre-indication absolue à l'infarctus myocardique aigu non stabilisé ; surveiller angor, palpitations et tachycardie"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "iop",
+     "type": "profil",
+     "label": "Insuffisance ovarienne prématurée",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une aménorrhée avec FSH élevée avant 40 ans impose un traitement hormonal jusqu'à l'âge de la ménopause.",
+     "si": "Une femme de moins de 40 ans présente une aménorrhée et des bouffées de chaleur.",
+     "geste": "Le médecin exclut une grossesse, dose FSH et estradiol à deux reprises et prescrit estradiol et progestérone jusqu'à 50 ans environ.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les follicules s'épuisent trop tôt.",
+      "cascade": "L'estradiol et l'inhibine B chutent et la FSH monte.",
+      "consequence_cible": "Le risque osseux et cardiovasculaire augmente sans substitution."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Stratégie et situation clinique",
+       "Spécialité suisse et référence AIPS",
+       "Posologie et durée Compendium",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne transdermique physiologique (utérus intact)",
+        "Estradot (AIPS 55976) ou Oestrogel (AIPS 44932) + Utrogestan (AIPS 54444)",
+        "Estradot 50 à 100 µg/24 h 2×/semaine (ou Oestrogel 2 pressions = 1,5 mg/j) + Utrogestan 200 mg/j le soir 12–14 j/cycle (ou 100 mg/j continu) jusqu'à ~51 ans",
+        "Privilégier la dose physiologique jeune (50–100 µg) pour protéger l'os ; ne protège pas contre une grossesse spontanée ; CI cancer sein/MTEV"
+       ],
+       [
+        "1re ligne orale séquentielle (préférence comprimés)",
+        "Estradiol + Dydrogestérone Femoston 2/10 (AIPS 53128)",
+        "1 comprimé par jour en continu selon plaquette séquentielle de 28 jours jusqu'à l'âge de la ménopause (~51 ans)",
+        "Reproduit un cycle mensuel régulier apprécié des patientes jeunes ; éviter en cas de risque veineux ou migraine avec aura (passer au patch)"
+       ],
+       [
+        "Option avec contraception fiable intégrée",
+        "SIU au lévonorgestrel 52 mg Mirena (AIPS 52996) + Estradot (AIPS 55976)",
+        "Mirena intra-utérin (renouvelé tous les 5 ans) + Estradot 50 à 100 µg/24 h 2×/semaine",
+        "Indispensable si grossesse non désirée (couvre les 5–10 % d'ovulations spontanées) tout en garantissant la protection endométriale"
+       ],
+       [
+        "Prévention osseuse de fond systématique",
+        "Calcimagon-D3 (AIPS 53929) ou Vi-De 3 (AIPS 14807)",
+        "Calcium total 1000–1200 mg/j + Cholécalciférol 800 UI/j en continu",
+        "Éviter les bisphosphonates chez les femmes en âge de procréer ; DEXA de contrôle tous les 2–3 ans"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "saos",
+     "type": "profil",
+     "label": "Apnées du sommeil",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Des sueurs nocturnes avec ronflements, nycturie et somnolence diurne orientent vers un SAOS.",
+     "si": "La patiente ronfle, se réveille en sueur, urine la nuit et somnole le jour.",
+     "geste": "Le médecin demande la polygraphie et prescrit la CPAP ou l'orthèse d'avancée mandibulaire.",
+     "src": "Phase_A §4 ; DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La progestérone cessait de stimuler les muscles dilatateurs du pharynx.",
+      "cascade": "La graisse se redistribue autour du pharynx.",
+      "consequence_cible": "Les voies aériennes se collabent pendant le sommeil."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Ligne et modalité thérapeutique",
+       "Dispositif ou spécialité suisse (AIPS)",
+       "Posologie, réglages et durée",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne SAOS modéré à sévère",
+        "Ventilation nocturne en pression positive continue (CPAP / auto-CPAP) via ligue pulmonaire",
+        "Pression calibrée (4 à 20 cm H2O, usuellement 6–14 cm H2O) chaque nuit ≥ 4 h/nuit au long cours",
+        "Contrôle observance et IAH résiduel (< 5/h) à 1–3 mois puis annuel ; si intolérance au masque : changer masque, ajouter humidificateur ou passer à l'orthèse"
+       ],
+       [
+        "1re/2e ligne SAOS léger ou intolérance CPAP",
+        "Orthèse d'avancée mandibulaire sur mesure (médecin-dentiste spécialisé)",
+        "Propulsion mandibulaire nocturne progressive (50 à 75 % de l'avancée maximale) chaque nuit",
+        "Contre-indiquée si édentement majeur ou parodontopathie sévère ; contrôler efficacité par polygraphie sous orthèse à 3 mois"
+       ],
+       [
+        "Adjuvant ORL perméabilité nasale",
+        "Mométasone furoate spray nasal Nasonex (AIPS 54189)",
+        "2 pulvérisations (100 µg) par narine 1 fois par jour le matin durant 4 à 12 semaines",
+        "Améliore la tolérance du masque nasal CPAP ; éviter les vasoconstricteurs nasaux au long cours (rhinite médicamenteuse)"
+       ],
+       [
+        "Contrôle HTA associée au SAOS",
+        "Lisinopril Zestril (AIPS 49297) ou Amlodipine Norvasc (AIPS 16909)",
+        "Zestril 10 à 20 mg/j PO le matin ; si besoin ajouter Norvasc 5 à 10 mg/j PO",
+        "Réévaluer la TA après 3 mois de CPAP efficace ; CI Zestril si grossesse, sténose bilatérale artères rénales ou angiœdème"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Symptômes climatériques",
+   "question": "Les symptômes relèvent-ils de la ménopause elle-même ?",
+   "noeuds": [
+    {
+     "id": "climat",
+     "type": "profil",
+     "label": "Syndrome climatérique",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des bouffées ascendantes après 12 mois d'aménorrhée relèvent du THM transdermique en l'absence de contre-indication.",
+     "si": "La patiente présente bouffées de chaleur intermittentes, sueurs nocturnes et troubles du sommeil depuis l'arrêt des règles.",
+     "geste": "Le médecin prescrit estradiol transdermique avec progestérone micronisée si l'utérus est en place, ou le fézolinétant en cas de contre-indication.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chute de l'estradiol supprime le rétrocontrôle.",
+      "cascade": "Les neurones KNDy à neurokinine B dérèglent le centre thermorégulateur.",
+      "consequence_cible": "Les bouffées surviennent ; le fézolinétant bloque le récepteur NK3."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécule et référence AIPS suisse",
+       "Posologie et durée",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne hormonale (utérus intact)",
+        "Estradiol transdermique Estradot (AIPS 55976) et Progestérone micronisée Utrogestan (AIPS 54444)",
+        "Estradot 25 à 50 µg par 24 heures deux fois par semaine ; Utrogestan 100 mg par jour continu ou 200 mg par jour 12 à 14 jours par cycle le soir",
+        "Contrôle à 3 mois puis annuel ; si échec à 25 µg, augmenter à 37,5 puis 50 µg ; alternative progestative Mirena (AIPS 52996)"
+       ],
+       [
+        "1re ligne hormonale (utérus absent)",
+        "Estradiol transdermique Estradot (AIPS 55976) ou Oestrogel (AIPS 44932) en monothérapie",
+        "Estradot 25 à 50 µg par 24 heures deux fois par semaine ou Oestrogel 1 à 2 pressions par jour (0,75 à 1,5 mg par jour)",
+        "Pas de progestatif requis sauf endométriose profonde résiduelle ; vérifier absence de cancer du sein ou MTEV"
+       ],
+       [
+        "2e ligne non hormonale (CI ou refus THM)",
+        "Fézolinetant Veoza (AIPS 69341)",
+        "45 mg par jour en prise orale unique quotidienne, durée réévaluée chaque année",
+        "Dosage ALAT, ASAT et bilirubine avant début puis mensuel durant 3 mois ; éviter inhibiteurs CYP1A2 (fluvoxamine, ciprofloxacine)"
+       ],
+       [
+        "2e ligne alternative sérotoninergique ou GABAergique",
+        "Venlafaxine Efexor ER (AIPS 54642) ou Escitalopram (AIPS 56241) ou Gabapentine (AIPS 52124)",
+        "Venlafaxine 37,5 à 75 mg par jour le matin ; ou Escitalopram 10 à 20 mg par jour ; ou Gabapentine 300 mg le soir jusqu'à 900 mg par jour",
+        "Éviter paroxétine et fluoxétine sous tamoxifène ; titration progressive et sevrage dégressif à l'arrêt"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "sgum",
+     "type": "profil",
+     "label": "Syndrome génito-urinaire de la ménopause",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une sécheresse vaginale avec dyspareunie et cystites récidivantes relève des œstrogènes vaginaux.",
+     "si": "La patiente ressent sécheresse, brûlures, douleurs pendant les rapports et infections urinaires répétées.",
+     "geste": "Le médecin prescrit hydratants vaginaux, puis estriol ou estradiol vaginal ; il exclut un lichen scléreux.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'estradiol manque.",
+      "cascade": "L'épithélium s'amincit et le glycogène disparaît.",
+      "consequence_cible": "Les lactobacilles s'effondrent, le pH monte et les infections se multiplient."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécule et référence AIPS suisse",
+       "Posologie et durée",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne légère non hormonale",
+        "Hydratants vaginaux (acide hyaluronique ou polycarbophile) et lubrifiants aqueux",
+        "Hydratant 2 à 3 fois par semaine en continu ; lubrifiant avant chaque rapport",
+        "Contrôle à 4 semaines ; escalade vers œstrogène local si amélioration insuffisante"
+       ],
+       [
+        "1re ligne étiologique modérée à sévère",
+        "Estriol Ovestin (AIPS 32333) ou Estradiol Vagifem 10 µg (AIPS 58165)",
+        "1 ovule de 0,5 mg ou 1 comprimé vaginal de 10 µg par jour le soir pendant 14 à 21 jours puis 2 fois par semaine en entretien",
+        "Aucun progestatif associé requis ; contrôle clinique à 6–12 semaines ; poursuivre au long cours"
+       ],
+       [
+        "Alternative vaginale avec flore lactobacillaire ou anneau",
+        "Estriol 0,03 mg + Lactobacillus Gynoflor (AIPS 52116) ou Anneau estradiol Estring (AIPS 54549)",
+        "Gynoflor 1 comprimé vaginal par jour 6–12 jours puis 1 à 2 fois par semaine ; Estring 1 anneau 7,5 µg/24 h renouvelé tous les 90 jours",
+        "Adapter galénique selon confort ; vérifier maintien de l'anneau sans gêne pelvienne"
+       ],
+       [
+        "2e ligne DHEA locale ou SERM oral",
+        "Prastérone Intrarosa ovule 6,5 mg (AIPS 66939) ou Ospémifène Senshio 60 mg (AIPS 65581)",
+        "Intrarosa 1 ovule vaginal par jour le soir au coucher ; ou Senshio 60 mg par jour par voie orale au repas",
+        "Senshio contre-indiqué si antécédent MTEV, saignement inexpliqué ou cancer du sein ; surveiller tolérance bouffées sous SERM"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "perimeno",
+     "type": "profil",
+     "label": "Ménométrorragies de périménopause",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des cycles irréguliers et abondants avant la ménopause relèvent du DIU au lévonorgestrel après exclusion d'une grossesse.",
+     "si": "Les cycles deviennent irréguliers avec des saignements abondants.",
+     "geste": "Le médecin exclut une grossesse, prescrit l'acide tranexamique et pose un DIU au lévonorgestrel.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'ovulation devient irrégulière.",
+      "cascade": "L'endomètre prolifère sous œstrogènes seuls.",
+      "consequence_cible": "Il desquame de façon asynchrone et abondante."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Phase et ligne de soins",
+       "Spécialité suisse et référence AIPS",
+       "Posologie et durée",
+       "Contre-indications, surveillance et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne aiguë hémostatique non hormonale",
+        "Acide tranexamique Cyklokapron (AIPS 33741 / 52660)",
+        "1 g par voie orale 3 fois par jour durant 3 à 5 jours pendant les saignements abondants",
+        "Contre-indiqué en cas de thrombose veineuse ou artérielle active ou récente ; adapter si DFG réduit ; relais chronique progestatif après bilan"
+       ],
+       [
+        "1re ligne chronique locale de référence",
+        "Système intra-utérin au lévonorgestrel 52 mg Mirena (AIPS 52996)",
+        "Insertion intra-utérine unique assurant une protection et une réduction du flux pendant 5 ans",
+        "Exclure grossesse, infection pelvienne aiguë et néoplasie utérine préalable ; si persistance à 6 mois, réaliser hystéroscopie"
+       ],
+       [
+        "1re ligne chronique orale séquentielle",
+        "Dydrogestérone Duphaston (AIPS 28079) ou Progestérone micronisée Utrogestan (AIPS 54444)",
+        "Duphaston 10 mg 2 fois par jour ou Utrogestan 200 mg le soir du 15e au 26e jour (10 à 14 jours par cycle)",
+        "Option adaptée si refus de SIU ; en cas de récidive hémorragique sous schéma séquentiel, passer à un progestatif continu ou au SIU après biopsie"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "depression",
+     "type": "profil",
+     "label": "Dépression périménopausique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une humeur dépressive apparue en périménopause relève de la venlafaxine après un bilan somatique minimal.",
+     "si": "La patiente présente tristesse, anxiété, irritabilité et insomnie en périménopause.",
+     "geste": "Le médecin exclut hypothyroïdie et anémie, évalue le risque suicidaire et prescrit venlafaxine ou un ISRS.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1
+     ],
+     "mecanisme": {
+      "declencheur": "L'estradiol fluctue et l'alloprégnanolone baisse.",
+      "cascade": "La synthèse de sérotonine et le tonus GABAergique diminuent.",
+      "consequence_cible": "L'humeur et l'anxiété se dérèglent ; la venlafaxine agit aussi sur les bouffées."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Phase et ligne de soins",
+       "Spécialité suisse et référence AIPS",
+       "Posologie et durée Compendium",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne ambulatoire (effet double humeur et bouffées)",
+        "Venlafaxine Efexor ER (AIPS 54642)",
+        "Débuter à 37,5 mg/j PO le matin pendant 7 jours puis 75 à 150 mg/j durant ≥ 6 à 12 mois après rémission",
+        "Réévaluation J7–J14 ; surveiller TA et nausées ; compatible tamoxifène ; sevrage très progressif à l'arrêt"
+       ],
+       [
+        "1re ligne ambulatoire ISRS",
+        "Escitalopram Cipralex (AIPS 56241) ou Sertraline Zoloft (AIPS 52251)",
+        "Escitalopram 10 à 20 mg/j PO le matin (max 10 mg si > 65 ans) ou Sertraline 50 à 150 mg/j PO pendant ≥ 6 à 12 mois",
+        "ECG QTc préalable pour escitalopram ; contrôle natrémie si risque SIADH ; surveillance suicidaire J7–J14 puis à 2–4 semaines"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "osteoporose",
+     "type": "profil",
+     "label": "Ostéoporose post-ménopausique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une fracture de fragilité ou un T-score inférieur à -2,5 imposent un antirésorbeur avec calcium et vitamine D.",
+     "si": "Une femme ménopausée présente une fracture après une chute de sa hauteur, une perte de taille ou un T-score bas.",
+     "geste": "Le médecin prescrit calcium et vitamine D, puis alendronate, acide zolédronique ou dénosumab, et exclut un myélome devant une fracture vertébrale.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La carence œstrogénique augmente RANKL et diminue l'ostéoprotégérine.",
+      "cascade": "Les ostéoclastes résorbent plus que les ostéoblastes ne forment.",
+      "consequence_cible": "L'os trabéculaire se fragilise et casse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Spécialité suisse et référence AIPS",
+       "Posologie et durée Compendium",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "Socle universel obligatoire",
+        "Calcimagon-D3 (AIPS 53929) ou apports alimentaires + Vi-De 3 (AIPS 14807)",
+        "Calcium total 1000 mg/j + Cholécalciférol 800 UI/j en continu au long cours",
+        "Vérifier calcémie normale avant instauration ; indispensable sous tout traitement anti-ostéoporotique"
+       ],
+       [
+        "1re ligne antirésorbeur oral",
+        "Alendronate Fosamax (AIPS 55475)",
+        "70 mg une fois par semaine le matin à jeun avec grand verre d'eau plate, rester debout/assise ≥ 30 min (durée 3–5 ans)",
+        "CI si DFG < 35 mL/min, achalasie/sténose œsophagienne, hypocalcémie ou incapacité à rester droite 30 min ; si intolérance digestive, passer à Aclasta IV"
+       ],
+       [
+        "1re ligne IV (ou relais / post-fracture hanche)",
+        "Acide zolédronique Aclasta (AIPS 57363)",
+        "5 mg en perfusion IV sur ≥ 15 minutes une fois par an (durée 3 ans puis réévaluation)",
+        "CI si DFG < 35 mL/min ou hypocalcémie ; bien hydrater avant perfusion et prévenir syndrome pseudo-grippal par paracétamol 1 g"
+       ],
+       [
+        "1re/2e ligne SC (et option si DFG < 30 mL/min)",
+        "Dénosumab Prolia (AIPS 61448)",
+        "60 mg en injection sous-cutanée strictement tous les 6 mois",
+        "INTERDICTION absolue d'arrêter ou retarder > 4 semaines sans relais bisphosphonate (risque rebond vertébral) ; doser calcémie avant chaque injection si IR"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "TSH normale, pas de saignement suspect"
+  },
+  {
+   "de": "tvp",
+   "vers": "idm",
+   "type": "transverse",
+   "label": "arrêt définitif du THM"
+  },
+  {
+   "de": "orage",
+   "vers": "hyperthyro",
+   "type": "transverse",
+   "label": "même axe, sans crise"
+  },
+  {
+   "de": "hemorragie",
+   "vers": "perimeno",
+   "type": "transverse",
+   "label": "périménopause"
+  },
+  {
+   "de": "vertebre",
+   "vers": "osteoporose",
+   "type": "transverse",
+   "label": "fracture de fragilité"
+  },
+  {
+   "de": "endometre",
+   "vers": "perimeno",
+   "type": "retour",
+   "label": "après 45 ans : biopsier"
+  },
+  {
+   "de": "hyperthyro",
+   "vers": "climat",
+   "type": "transverse",
+   "label": "thermophobie permanente"
+  },
+  {
+   "de": "hypothyro",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "exclure avant l'antidépresseur"
+  },
+  {
+   "de": "iop",
+   "vers": "osteoporose",
+   "type": "transverse",
+   "label": "os à protéger"
+  },
+  {
+   "de": "saos",
+   "vers": "climat",
+   "type": "transverse",
+   "label": "sueurs nocturnes"
+  },
+  {
+   "de": "climat",
+   "vers": "tvp",
+   "type": "retour",
+   "label": "voie transdermique"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

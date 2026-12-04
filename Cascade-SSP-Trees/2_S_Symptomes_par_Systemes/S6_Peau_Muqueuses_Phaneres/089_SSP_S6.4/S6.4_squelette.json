@@ -1,0 +1,537 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 89,
+  "code": "S6.4",
+  "titre": "Plaie infectée, retard de cicatrisation, ulcères cutanés",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S6_Peau_Muqueuses_Phaneres/89_SSP_S6.4/json_S6.4_à_Auditer",
+  "regle_or": "Le médecin distingue d'abord l'infection nécrosante de l'érysipèle, mesure l'IPS avant toute compression, décharge le pied diabétique et l'escarre, exclut un pyoderma gangrenosum avant tout débridement, et biopsie tout ulcère qui résiste."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une plaie infectée, un ulcère ou une plaie qui ne cicatrise pas.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S6.4 · Plaies et ulcères",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "La cicatrisation exige une perfusion suffisante, une absence d'infection, une pression faible et des nutriments.",
+     "si": "Le patient présente une plaie rouge et douloureuse, un ulcère de jambe ou de pied, ou une plaie qui stagne depuis plus de quatre semaines.",
+     "geste": "Le médecin décrit la plaie, palpe les pouls, mesure l'IPS, recherche la fièvre et la douleur disproportionnée, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une ischémie, une stase, une pression, une infection ou une carence bloquent la cicatrisation.",
+      "cascade": "L'inflammation se chronicise et le biofilm s'installe.",
+      "consequence_cible": "L'ulcère persiste tant que la cause n'est pas corrigée."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une infection nécrosante, un sepsis ou une ischémie critique sont-ils présents ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Douleur disproportionnée · bulles · fièvre · IPS",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur atroce, des bulles hémorragiques, une hypoesthésie ou un sepsis imposent la chirurgie urgente ; un IPS bas interdit la compression.",
+     "si": "La plaie s'accompagne de fièvre, de douleur disproportionnée, de bulles, de crépitation, ou le pied est froid avec douleur de décubitus.",
+     "geste": "Le médecin mesure l'IPS et la pression d'orteil, réanime le sepsis, débute l'antibiothérapie et adresse au chirurgien sans attendre en cas de signe de nécrose.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une infection gagne les fascias ou l'artère n'apporte plus le sang nécessaire.",
+      "cascade": "La nécrose ou l'ischémie progressent en heures.",
+      "consequence_cible": "Le tri sauve le membre et la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences infectieuses et ischémiques",
+   "question": "Une infection nécrosante, une infection du pied diabétique, un tétanos ou une ischémie imposent-ils un geste urgent ?",
+   "noeuds": [
+    {
+     "id": "fasciite",
+     "type": "rouge",
+     "label": "Fasciite nécrosante",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur disproportionnée avec induration au-delà de l'érythème et bulles hémorragiques impose le débridement en moins de 6 heures.",
+     "si": "Une plaie devient très douloureuse, avec placard qui s'étend, bulles, hypoesthésie et fièvre.",
+     "geste": "Le médecin réanime, débute pipéracilline-tazobactam et clindamycine et adresse pour débridement chirurgical large immédiat.",
+     "src": "Phase_A §10 ; DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des germes aérobies et anaérobies se combinent ou le streptocoque produit des exotoxines.",
+      "cascade": "Les superantigènes déclenchent un orage cytokinique.",
+      "consequence_cible": "La nécrose fasciale progresse et le choc toxique survient."
+     }
+    },
+    {
+     "id": "piedgrave",
+     "type": "rouge",
+     "label": "Infection sévère du pied diabétique",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un pied diabétique avec phlegmon ou sepsis impose le drainage des loges et l'antibiothérapie IV.",
+     "si": "Un diabétique présente un pied gonflé, rouge, avec pus, crépitation ou fièvre, souvent peu douloureux.",
+     "geste": "Le médecin hospitalise, débute l'antibiothérapie IV, fait drainer les loges plantaires et évalue la revascularisation.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La neuropathie supprime l'alerte douloureuse.",
+      "cascade": "La marche pousse le pus le long des gaines tendineuses plantaires.",
+      "consequence_cible": "L'infection gagne le médiopied et l'os."
+     }
+    },
+    {
+     "id": "tetanos",
+     "type": "rouge",
+     "label": "Tétanos",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un trismus avec contractures après une plaie souillée chez un patient mal vacciné impose les immunoglobulines et la réanimation.",
+     "si": "Un patient mal vacciné présente trismus, raideur du cou et du tronc, puis spasmes, après une plaie.",
+     "geste": "Le médecin administre les immunoglobulines antitétaniques et le vaccin, prescrit le métronidazole, parage la plaie et transfère en réanimation.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les spores de Clostridium tetani germent dans une plaie anaérobie.",
+      "cascade": "La tétanospasmine remonte les axones jusqu'à la moelle.",
+      "consequence_cible": "Elle bloque l'inhibition des motoneurones et provoque les spasmes."
+     }
+    },
+    {
+     "id": "arteriel",
+     "type": "rouge",
+     "label": "Ulcère artériel",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un ulcère distal, douloureux au décubitus, avec IPS bas impose la revascularisation et interdit la compression.",
+     "si": "Le patient présente un ulcère du pied ou des orteils, très douloureux la nuit et soulagé jambe pendante, avec pouls absents.",
+     "geste": "Le médecin mesure l'IPS, adresse en angiologie pour revascularisation, prescrit aspirine ou clopidogrel et une statine.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression systolique à la cheville tombe sous 50 mmHg.",
+      "cascade": "La position couchée supprime l'aide de la gravité.",
+      "consequence_cible": "La peau s'ischémie et la plaie ne cicatrise pas sans revascularisation."
+     }
+    },
+    {
+     "id": "martorell",
+     "type": "rouge",
+     "label": "Angiodermite nécrotique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une nécrose très douloureuse de la face externe de jambe chez un hypertendu diabétique avec pouls présents évoque un ulcère de Martorell.",
+     "si": "Une femme âgée hypertendue et diabétique présente une plaque purpurique douloureuse de la jambe qui se nécrose, avec pouls conservés.",
+     "geste": "Le médecin soulage par morphine, contrôle la pression et adresse pour greffe cutanée précoce.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les artérioles dermiques se hyalinisent et se thrombosent.",
+      "cascade": "L'occlusion provoque un infarctus cutané.",
+      "consequence_cible": "La plaque livédoïde se nécrose en ulcère très douloureux."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Infections et inflammations de plaie",
+   "question": "Une infection simple, une morsure, une mycobactérie ou une inflammation stérile expliquent-elles la plaie ?",
+   "noeuds": [
+    {
+     "id": "erysipele",
+     "type": "rouge",
+     "label": "Érysipèle ou cellulite",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un placard rouge fébrile à bord net sur une porte d'entrée relève de l'amoxicilline, après exclusion d'une fasciite.",
+     "si": "Une fièvre brutale avec frissons précède un placard rouge, chaud et douloureux de la jambe.",
+     "geste": "Le médecin prescrit l'amoxicilline, fait surélever le membre et traite l'intertrigo ou l'ulcère porte d'entrée.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le streptocoque entre par une brèche cutanée.",
+      "cascade": "Il enflamme le derme et les lymphatiques.",
+      "consequence_cible": "Le placard s'étend avec fièvre."
+     }
+    },
+    {
+     "id": "morsure",
+     "type": "rouge",
+     "label": "Morsure infectée",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une morsure de chat à la main impose l'amoxicilline-clavulanate ; une ténosynovite impose le lavage chirurgical.",
+     "si": "Une morsure de chat, de chien ou humaine devient rouge, gonflée et douloureuse en moins de 24 heures.",
+     "geste": "Le médecin prescrit amoxicilline-clavulanate, met à jour le tétanos, évalue la rage et adresse au chirurgien de la main en cas de ténosynovite.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Pasteurella multocida se multiplie dans les tissus mal oxygénés.",
+      "cascade": "La plaie ponctiforme se ferme en surface.",
+      "consequence_cible": "Un abcès ou une ténosynovite se forment rapidement."
+     }
+    },
+    {
+     "id": "postop",
+     "type": "profil",
+     "label": "Infection de plaie superficielle",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une suppuration de plaie sans cellulite relève du drainage sans antibiotique.",
+     "si": "Une plaie opératoire ou traumatique suppure au-delà de 48 heures, avec ou sans rougeur périphérique.",
+     "geste": "Le médecin ouvre et draine la plaie, ajoute l'amoxicilline-clavulanate en cas de cellulite et recherche un corps étranger.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'inoculum bactérien dépasse les défenses locales.",
+      "cascade": "Un corps étranger, un hématome ou des tissus dévitalisés abaissent ce seuil.",
+      "consequence_cible": "La plaie suppure."
+     }
+    },
+    {
+     "id": "pyoderma",
+     "type": "rouge",
+     "label": "Pyoderma gangrenosum",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un ulcère très douloureux à bord violacé qui s'aggrave après débridement impose la biopsie et la corticothérapie, jamais le parage.",
+     "si": "Un ulcère très douloureux à bord violacé et sous-miné s'étend, souvent chez un patient atteint de MICI ou d'arthrite.",
+     "geste": "Le médecin biopsie le bord pour exclure les autres causes, proscrit le débridement et prescrit prednisone ou ciclosporine.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des polynucléaires activés infiltrent le derme de façon stérile.",
+      "cascade": "Tout traumatisme libère des alarmines qui amplifient la réaction.",
+      "consequence_cible": "Le débridement aggrave l'ulcère par pathergie."
+     }
+    },
+    {
+     "id": "buruli",
+     "type": "profil",
+     "label": "Ulcère à mycobactérie atypique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un ulcère indolore à bords sous-minés au retour des tropiques ou après contact avec un aquarium fait rechercher une mycobactérie.",
+     "si": "Un ulcère indolore s'étend après un séjour tropical, ou un nodule apparaît sur la main après contact avec un aquarium.",
+     "geste": "Le médecin prélève pour PCR et culture des mycobactéries, puis prescrit rifampicine et clarithromycine.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Mycobacterium ulcerans sécrète la mycolactone.",
+      "cascade": "La toxine nécrose la graisse et inhibe les fibres sensitives.",
+      "consequence_cible": "L'ulcère s'étend sans douleur."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Ulcères chroniques et retards de cicatrisation",
+   "question": "Une stase, une pression, une neuropathie, une carence ou un cancer expliquent-ils la chronicité ?",
+   "noeuds": [
+    {
+     "id": "veineux",
+     "type": "profil",
+     "label": "Ulcère veineux",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un ulcère de la malléole interne avec dermite ocre et IPS supérieur à 0,8 relève de la compression.",
+     "si": "Le patient présente un ulcère superficiel de la malléole interne, avec œdème, varices et pigmentation ocre.",
+     "geste": "Le médecin mesure l'IPS, prescrit une compression multicouche si l'IPS dépasse 0,8 et traite l'eczéma péri-ulcéreux.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La stase veineuse élève la pression capillaire.",
+      "cascade": "Le fibrinogène fuit et les leucocytes piégés libèrent des métalloprotéinases.",
+      "consequence_cible": "L'inflammation détruit les tissus et l'ulcère persiste."
+     }
+    },
+    {
+     "id": "mpp",
+     "type": "rouge",
+     "label": "Mal perforant plantaire",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un ulcère plantaire entouré d'hyperkératose chez un diabétique impose la décharge totale.",
+     "si": "Un diabétique présente un ulcère indolore sous la tête d'un métatarsien, entouré d'un anneau de corne.",
+     "geste": "Le médecin impose la décharge totale, retire l'hyperkératose, évalue l'artère et traite l'infection.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La neuropathie supprime la douleur protectrice.",
+      "cascade": "Les orteils en griffe concentrent la pression sous les métatarsiens.",
+      "consequence_cible": "La peau s'ulcère sous la pression répétée."
+     }
+    },
+    {
+     "id": "escarre",
+     "type": "profil",
+     "label": "Escarre",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une escarre relève de la décharge, de la nutrition et des soins locaux.",
+     "si": "Un patient immobile présente une plaie au sacrum, au talon ou à l'ischion.",
+     "geste": "Le médecin prescrit le matelas dynamique et les changements de position, corrige la dénutrition et détersé la nécrose.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression externe dépasse la pression capillaire de 32 mmHg.",
+      "cascade": "Le cisaillement déchire les vaisseaux profonds.",
+      "consequence_cible": "La nécrose commence en profondeur avant d'apparaître à la peau."
+     }
+    },
+    {
+     "id": "carence",
+     "type": "profil",
+     "label": "Retard de cicatrisation par carence ou tabac",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une plaie qui stagne chez un fumeur dénutri ou sous corticoïdes relève de la correction de la cause.",
+     "si": "Une plaie stagne chez un patient fumeur, dénutri, anémié ou sous corticoïdes.",
+     "geste": "Le médecin exclut ischémie et infection, prescrit vitamine C, zinc et suppléments protéiques, accompagne le sevrage tabagique et réduit les corticoïdes.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La nicotine contracte les vaisseaux et le monoxyde de carbone réduit l'oxygène.",
+      "cascade": "Les carences privent les fibroblastes de leurs cofacteurs.",
+      "consequence_cible": "Le collagène ne se forme pas et la plaie stagne."
+     }
+    },
+    {
+     "id": "neoplasique",
+     "type": "profil",
+     "label": "Ulcère néoplasique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un ulcère qui résiste au traitement bien conduit impose la biopsie pour exclure un carcinome.",
+     "si": "Un ulcère à bord surélevé ou bourgeonnant persiste malgré un traitement adapté, souvent sur peau photo-exposée ou cicatrice ancienne.",
+     "geste": "Le médecin biopsie le bord et adresse pour exérèse chirurgicale.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les UV mutent PTCH1 dans le basocellulaire ou p53 dans l'épidermoïde.",
+      "cascade": "La voie Hedgehog ou la prolifération épidermique s'activent.",
+      "consequence_cible": "La tumeur s'ulcère et ne cicatrise pas."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "ni nécrose ni ischémie"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "plaie chronique"
+  },
+  {
+   "de": "fasciite",
+   "vers": "erysipele",
+   "type": "transverse",
+   "label": "douleur disproportionnée"
+  },
+  {
+   "de": "piedgrave",
+   "vers": "mpp",
+   "type": "transverse",
+   "label": "pied diabétique"
+  },
+  {
+   "de": "arteriel",
+   "vers": "veineux",
+   "type": "transverse",
+   "label": "IPS avant compression"
+  },
+  {
+   "de": "arteriel",
+   "vers": "martorell",
+   "type": "transverse",
+   "label": "pouls présents"
+  },
+  {
+   "de": "tetanos",
+   "vers": "morsure",
+   "type": "transverse",
+   "label": "plaie souillée : vaccin"
+  },
+  {
+   "de": "pyoderma",
+   "vers": "neoplasique",
+   "type": "transverse",
+   "label": "biopsier le bord"
+  },
+  {
+   "de": "veineux",
+   "vers": "erysipele",
+   "type": "transverse",
+   "label": "porte d'entrée"
+  },
+  {
+   "de": "escarre",
+   "vers": "carence",
+   "type": "transverse",
+   "label": "dénutrition"
+  },
+  {
+   "de": "buruli",
+   "vers": "pyoderma",
+   "type": "transverse",
+   "label": "bords sous-minés"
+  },
+  {
+   "de": "mpp",
+   "vers": "arteriel",
+   "type": "retour",
+   "label": "pied neuro-ischémique"
+  }
+ ]
+}

@@ -1,0 +1,533 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 59,
+  "code": "S3.8",
+  "titre": "Diarrhée",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S3_Abdomen_Digestif/59_SSP_S3.8/json_S3.8_à_Auditer",
+  "regle_or": "Le médecin évalue d'abord la déshydratation et le sepsis, arrête les médicaments en cause, n'administre jamais de lopéramide devant une diarrhée sanglante ou fébrile, puis distingue la diarrhée aiguë de la diarrhée chronique."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une diarrhée.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S3.8 · Diarrhée",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "La diarrhée associe des selles trop fréquentes ou trop liquides ; sa durée sépare les causes aiguës des causes chroniques.",
+     "si": "Le patient émet plus de trois selles liquides par jour.",
+     "geste": "Le médecin précise la durée, le sang, la fièvre, les médicaments et le contexte, puis entre par le tri vital.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'intestin sécrète trop, absorbe mal ou accélère son transit.",
+      "cascade": "L'eau et les électrolytes quittent l'organisme avec les selles.",
+      "consequence_cible": "La perte hydrique menace la volémie, surtout aux âges extrêmes."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il déshydraté, septique ou sous un médicament à risque ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Volémie · fièvre · sang · médicaments",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "La déshydratation et le sepsis passent avant l'enquête étiologique ; la colchicine s'arrête immédiatement.",
+     "si": "Le patient présente une hypotension, des marbrures, une oligurie, une fièvre élevée ou des selles sanglantes.",
+     "geste": "Le médecin réhydrate, suspend les médicaments néphrotoxiques ou en cause et proscrit le lopéramide devant une diarrhée sanglante ou fébrile.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "La perte hydrique et électrolytique réduit le volume circulant.",
+      "cascade": "La perfusion rénale baisse et les médicaments éliminés par le rein s'accumulent.",
+      "consequence_cible": "L'insuffisance rénale aiguë et le choc s'installent ; le lopéramide retient les toxines dans les formes invasives."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une forme toxinique, invasive ou un terrain fragile imposent-ils l'hôpital ?",
+   "noeuds": [
+    {
+     "id": "nourrisson",
+     "type": "rouge",
+     "label": "Déshydratation sévère du nourrisson",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Un nourrisson déshydraté reste normotendu jusqu'à la décompensation brutale.",
+     "si": "Un nourrisson présente une diarrhée profuse avec léthargie, pli cutané, fontanelle déprimée ou temps de recoloration allongé.",
+     "geste": "Le médecin pose une voie veineuse ou intra-osseuse, administre un bolus de cristalloïde, puis relaie par la réhydratation orale dès l'arrêt des vomissements.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une toxine active l'adénylate cyclase des entérocytes.",
+      "cascade": "Le chlore et l'eau sont sécrétés massivement dans la lumière.",
+      "consequence_cible": "Le compartiment extracellulaire du nourrisson, proportionnellement grand, s'épuise vite et le choc survient."
+     }
+    },
+    {
+     "id": "shu",
+     "type": "rouge",
+     "label": "Syndrome hémolytique et urémique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une diarrhée sanglante suivie d'anémie, de thrombopénie et d'insuffisance rénale signe un SHU.",
+     "si": "Quelques jours après une diarrhée sanglante, l'enfant pâlit, urine moins et présente des pétéchies.",
+     "geste": "Le médecin hospitalise, hydrate par cristalloïdes isotoniques et proscrit lopéramide et antibiotiques.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les shigatoxines traversent la muqueuse colique.",
+      "cascade": "Elles se fixent sur l'endothélium rénal, qui meurt et active les plaquettes.",
+      "consequence_cible": "Une microangiopathie thrombotique détruit les globules rouges et le rein ; la coagulation reste normale."
+     }
+    },
+    {
+     "id": "cdiff",
+     "type": "rouge",
+     "label": "Colite à Clostridioides difficile sévère",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Toute diarrhée après antibiotiques ou à l'hôpital fait rechercher Clostridioides difficile.",
+     "si": "Une diarrhée survient pendant ou après une antibiothérapie ou une hospitalisation, avec fièvre, douleur ou hyperleucocytose.",
+     "geste": "Le médecin arrête l'antibiotique en cause, prescrit fidaxomicine ou vancomycine orale et sollicite le chirurgien dans la forme fulminante.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'antibiotique détruit le microbiote protecteur.",
+      "cascade": "Les acides biliaires primaires font germer les spores ; les toxines A et B désorganisent le cytosquelette des entérocytes.",
+      "consequence_cible": "Les pseudo-membranes se forment ; le mégacôlon toxique menace la vie."
+     }
+    },
+    {
+     "id": "invasive",
+     "type": "rouge",
+     "label": "Entérocolite invasive avec sepsis",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une diarrhée fébrile et sanglante avec signes de choc impose hémocultures et antibiothérapie.",
+     "si": "Une diarrhée fébrile, glairo-sanglante s'accompagne d'hypotension, de marbrures ou de confusion.",
+     "geste": "Le médecin perfuse du Ringer lactate, prélève coprocultures et hémocultures, puis prescrit l'azithromycine ou la ceftriaxone selon la gravité.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Salmonella, Shigella ou Campylobacter envahissent les entérocytes.",
+      "cascade": "Les ulcérations muqueuses et la réponse cytokinique se propagent.",
+      "consequence_cible": "Le sang apparaît dans les selles et le sepsis s'installe."
+     }
+    },
+    {
+     "id": "neutro",
+     "type": "rouge",
+     "label": "Entérocolite neutropénique ou immuno-induite",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une diarrhée fébrile sous chimiothérapie ou immunothérapie relève de l'oncologie urgente.",
+     "si": "Un patient sous chimiothérapie avec neutrophiles inférieurs à 0,5 G/L, ou sous inhibiteur de point de contrôle, présente diarrhée et fièvre.",
+     "geste": "Le médecin administre la pipéracilline-tazobactam en cas de neutropénie fébrile ; sous immunothérapie, l'oncologue arrête le traitement et prescrit la méthylprednisolone.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chimiothérapie lèse la muqueuse ou l'immunothérapie lève le frein immunitaire.",
+      "cascade": "Les bactéries traversent une paroi sans défense, ou les lymphocytes attaquent le côlon.",
+      "consequence_cible": "Le cæcum, distensible et mal vascularisé, se nécrose ; la colite immunitaire s'étend."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Diarrhée aiguë bénigne",
+   "question": "Une cause aiguë simple ou médicamenteuse explique-t-elle la diarrhée ?",
+   "noeuds": [
+    {
+     "id": "gea",
+     "type": "profil",
+     "label": "Gastro-entérite aiguë bénigne",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Sans fièvre élevée ni sang, la réhydratation orale suffit.",
+     "si": "Une diarrhée aiguë apparaît avec vomissements, souvent dans l'entourage, sans sang ni fièvre élevée.",
+     "geste": "Le médecin prescrit un soluté de réhydratation orale et réserve le lopéramide à l'adulte sans fièvre ni sang.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un virus ou une bactérie non invasive atteint la bordure en brosse.",
+      "cascade": "La sécrétion augmente et l'absorption des disaccharides diminue transitoirement.",
+      "consequence_cible": "La diarrhée aqueuse cède spontanément en quelques jours."
+     }
+    },
+    {
+     "id": "medic",
+     "type": "profil",
+     "label": "Diarrhée médicamenteuse",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une diarrhée sous colchicine annonce un surdosage ; la metformine et les antibiotiques sont des causes fréquentes.",
+     "si": "La diarrhée suit l'introduction d'un antibiotique, de la metformine, d'un IPP, de la colchicine ou d'un laxatif magnésien.",
+     "geste": "Le médecin arrête la colchicine immédiatement, réduit ou change la metformine et recherche Clostridioides difficile en cas de fièvre.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le médicament stimule la motilité ou perturbe l'absorption.",
+      "cascade": "Les antibiotiques déséquilibrent le microbiote et la metformine bloque la réabsorption des sels biliaires.",
+      "consequence_cible": "Le contenu colique s'enrichit en eau et le transit accélère."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Diarrhée chronique organique",
+   "question": "Une inflammation, une malabsorption ou une cause endocrine expliquent-elles une diarrhée durable ?",
+   "noeuds": [
+    {
+     "id": "mici",
+     "type": "rouge",
+     "label": "Maladie inflammatoire chronique de l'intestin",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une diarrhée nocturne, sanglante ou avec calprotectine élevée impose la coloscopie.",
+     "si": "La diarrhée chronique s'accompagne de sang, de douleurs, de réveils nocturnes ou d'amaigrissement chez un sujet jeune.",
+     "geste": "Le médecin dose la calprotectine, adresse pour coloscopie, puis traite par mésalazine, budésonide ou corticoïdes selon la localisation et la gravité.",
+     "src": "Phase_A §4 ; DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une susceptibilité génétique comme NOD2 altère la réponse au microbiote.",
+      "cascade": "La réponse immunitaire innée et adaptative s'emballe contre la flore commensale.",
+      "consequence_cible": "La muqueuse s'ulcère de façon chronique ; une poussée sévère avec 6 selles sanglantes et fièvre impose l'hôpital."
+     }
+    },
+    {
+     "id": "coeliaque",
+     "type": "profil",
+     "label": "Maladie cœliaque",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Les anticorps anti-transglutaminase puis la biopsie duodénale confirment la maladie avant tout régime.",
+     "si": "La diarrhée s'accompagne d'une anémie ferriprive, d'un amaigrissement ou d'une maladie auto-immune.",
+     "geste": "Le médecin dose les IgA anti-transglutaminase avant l'éviction du gluten, puis instaure un régime sans gluten strict à vie et corrige les carences.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1
+     ],
+     "mecanisme": {
+      "declencheur": "La gliadine résiste à la digestion et atteint la muqueuse.",
+      "cascade": "La transglutaminase la désamide, ce qui la rend très immunogène pour les lymphocytes T.",
+      "consequence_cible": "Les villosités s'atrophient et l'absorption s'effondre."
+     }
+    },
+    {
+     "id": "colmicro",
+     "type": "profil",
+     "label": "Colite microscopique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une diarrhée aqueuse chronique du sujet âgé avec coloscopie normale impose des biopsies étagées.",
+     "si": "Une femme âgée présente une diarrhée aqueuse chronique, souvent sous IPP, AINS ou ISRS.",
+     "geste": "Le médecin arrête le médicament inducteur, fait réaliser des biopsies coliques étagées et prescrit le budésonide 9 mg par jour.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une inflammation infiltre la lamina propria.",
+      "cascade": "Elle réduit l'absorption colique du sodium et du chlore ; une bande collagène épaisse freine l'eau.",
+      "consequence_cible": "Une diarrhée aqueuse survient avec une muqueuse macroscopiquement normale."
+     }
+    },
+    {
+     "id": "pancreas",
+     "type": "profil",
+     "label": "Insuffisance pancréatique exocrine",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une stéatorrhée après pancréatite chronique ou résection se traite par enzymes à chaque repas.",
+     "si": "Des selles grasses, volumineuses et malodorantes suivent une pancréatite chronique, une résection ou une mucoviscidose.",
+     "geste": "Le médecin dose l'élastase fécale, prescrit la pancréatine gastroprotégée à chaque repas et corrige les vitamines liposolubles.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La lipase pancréatique manque.",
+      "cascade": "Les triglycérides ne sont plus hydrolysés et le pH duodénal reste acide.",
+      "consequence_cible": "Les graisses passent dans les selles ; après 50 ans, un ictère indolore fait rechercher un cancer."
+     }
+    },
+    {
+     "id": "endocrine",
+     "type": "profil",
+     "label": "Diarrhée endocrinienne",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une diarrhée nocturne avec flush, palpitations ou ulcères multiples fait doser hormones et marqueurs.",
+     "si": "La diarrhée persiste la nuit avec amaigrissement, palpitations, flush ou ulcères peptiques récidivants.",
+     "geste": "Le médecin dose TSH, chromogranine A, 5-HIAA ou gastrine, puis traite par antithyroïdien, analogue de la somatostatine ou IPP à haute dose.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une hormone thyroïdienne, la sérotonine, le VIP ou la gastrine sont produits en excès.",
+      "cascade": "Ils accélèrent le transit ou activent l'AMP cyclique entérocytaire.",
+      "consequence_cible": "Une diarrhée motrice ou sécrétoire persiste malgré le jeûne."
+     }
+    },
+    {
+     "id": "parasite",
+     "type": "profil",
+     "label": "Giardiase ou amibiase",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une diarrhée prolongée après un voyage fait rechercher Giardia ou une amibe.",
+     "si": "La diarrhée persiste au retour d'un voyage ou après une eau non traitée, avec ballonnements.",
+     "geste": "Le médecin traite la giardiase par métronidazole ; une dysenterie fébrile ou une douleur de l'hypochondre droit fait rechercher une amibiase invasive.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les trophozoïtes de Giardia tapissent la bordure en brosse du duodénum.",
+      "cascade": "Les microvillosités et la lactase se raréfient.",
+      "consequence_cible": "La malabsorption et l'intolérance au lactose prolongent la diarrhée."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Diarrhée chronique fonctionnelle",
+   "question": "Une malabsorption des glucides ou un intestin irritable expliquent-ils la diarrhée une fois l'organique écarté ?",
+   "noeuds": [
+    {
+     "id": "glucides",
+     "type": "profil",
+     "label": "Malabsorption du lactose ou du fructose",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une diarrhée osmotique liée à certains aliments cède à leur réduction.",
+     "si": "Les ballonnements et la diarrhée surviennent après le lait ou les aliments riches en fructose, sans amaigrissement.",
+     "geste": "Le médecin réduit la charge en lactose ou en fructose sous le seuil individuel et propose la lactase exogène.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les sucres non absorbés restent dans la lumière.",
+      "cascade": "Ils attirent l'eau et fermentent dans le côlon.",
+      "consequence_cible": "Une diarrhée osmotique et des gaz surviennent ; l'amaigrissement ou la diarrhée nocturne excluent ce diagnostic."
+     }
+    },
+    {
+     "id": "siid",
+     "type": "profil",
+     "label": "Intestin irritable à diarrhée",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Après exclusion de la maladie cœliaque et des MICI, une diarrhée postprandiale douloureuse oriente vers un SII-D.",
+     "si": "La diarrhée survient après les repas, accompagnée de douleurs soulagées par la selle, sans signe d'alarme.",
+     "geste": "Le médecin prescrit psyllium et ajustement diététique, puis un neuromodulateur comme l'amitriptyline à faible dose.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le réflexe gastro-colique s'accélère et la sensibilité viscérale augmente.",
+      "cascade": "Une micro-inflammation mastocytaire augmente la perméabilité.",
+      "consequence_cible": "Les selles s'accélèrent après le repas et la distension devient douloureuse."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "diarrhée de plus de 4 semaines"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "bilan organique négatif"
+  },
+  {
+   "de": "cdiff",
+   "vers": "medic",
+   "type": "transverse",
+   "label": "après antibiotiques"
+  },
+  {
+   "de": "shu",
+   "vers": "invasive",
+   "type": "transverse",
+   "label": "diarrhée sanglante : pas de lopéramide"
+  },
+  {
+   "de": "nourrisson",
+   "vers": "gea",
+   "type": "transverse",
+   "label": "même réhydratation"
+  },
+  {
+   "de": "mici",
+   "vers": "colmicro",
+   "type": "transverse",
+   "label": "coloscopie : biopsier"
+  },
+  {
+   "de": "coeliaque",
+   "vers": "glucides",
+   "type": "transverse",
+   "label": "lactase secondaire"
+  },
+  {
+   "de": "parasite",
+   "vers": "glucides",
+   "type": "transverse",
+   "label": "intolérance au lactose"
+  },
+  {
+   "de": "siid",
+   "vers": "coeliaque",
+   "type": "retour",
+   "label": "sérologie avant de conclure"
+  },
+  {
+   "de": "pancreas",
+   "vers": "endocrine",
+   "type": "transverse",
+   "label": "diarrhée persistante au jeûne"
+  },
+  {
+   "de": "medic",
+   "vers": "colmicro",
+   "type": "transverse",
+   "label": "IPP, AINS, ISRS"
+  }
+ ]
+}

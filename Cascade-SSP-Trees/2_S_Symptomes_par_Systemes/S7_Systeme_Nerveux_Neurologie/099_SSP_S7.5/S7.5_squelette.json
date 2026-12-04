@@ -1,0 +1,525 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 99,
+  "code": "S7.5",
+  "titre": "Étourdissements, vertiges",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S7_Systeme_Nerveux_Neurologie/99_SSP_S7.5/json_S7.5_à_Auditer",
+  "regle_or": "Le médecin applique le protocole HINTS devant tout syndrome vestibulaire aigu, alerte le 144 devant un HINTS central, une ataxie de grade 3 ou une cervicalgie avec vertige, pense au monoxyde de carbone devant des cas groupés et à la grossesse extra-utérine devant une lipothymie de la femme jeune."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient se plaint d'étourdissements ou de vertiges.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S7.5 · Vertiges",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Le vertige vrai traduit une asymétrie vestibulaire ; l'étourdissement traduit souvent une hypoperfusion, un médicament ou une anxiété.",
+     "si": "Le patient décrit une sensation de rotation, d'instabilité, de tête vide ou de malaise imminent.",
+     "geste": "Le médecin précise le type, la durée, le déclencheur, l'audition, la céphalée et la cervicalgie, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le labyrinthe, le nerf vestibulaire, le tronc, le cervelet ou la perfusion cérébrale sont en cause.",
+      "cascade": "Une asymétrie des entrées vestibulaires crée l'illusion de mouvement.",
+      "consequence_cible": "La durée et le déclencheur orientent vers la cause."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le syndrome vestibulaire est-il central, toxique, hémorragique ou infectieux ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "HINTS · station assise · cervicalgie · cas groupés",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un HINTS central, une incapacité à tenir assis ou une cervicalgie récente avec vertige imposent le 144 et la filière AVC.",
+     "si": "Le vertige s'accompagne d'impossibilité à tenir assis, de cervicalgie, de céphalée, de malaise collectif, d'otite fébrile ou de douleur pelvienne chez une femme.",
+     "geste": "Le médecin réalise le test d'impulsion céphalique, l'analyse du nystagmus et le skew, mesure la carboxyhémoglobine devant des cas groupés et la bêta-hCG chez la femme jeune.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une ischémie, un toxique, une infection ou une hémorragie atteignent le vestibule ou le cerveau.",
+      "cascade": "Le HINTS distingue un nerf vestibulaire lésé d'un tronc cérébral lésé.",
+      "consequence_cible": "Un HINTS central rattrape un AVC que l'IRM précoce peut manquer."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un AVC, une dissection, une intoxication, une labyrinthite ou une hémorragie expliquent-ils le vertige ?",
+   "noeuds": [
+    {
+     "id": "avc",
+     "type": "rouge",
+     "label": "AVC du tronc ou du cervelet",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un HINTS central ou une ataxie de grade 3 imposent la filière AVC et la surveillance de l'œdème cérébelleux.",
+     "si": "Le patient présente un vertige continu avec impossibilité de tenir assis, nystagmus changeant de sens ou skew positif.",
+     "geste": "Le médecin alerte le 144, organise la thrombolyse si elle est possible et la neurochirurgie en cas d'œdème compressif.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une artère de la PICA ou de la SCA s'occlut.",
+      "cascade": "Le tronc ou le cervelet s'ischémie en épargnant souvent le nerf vestibulaire.",
+      "consequence_cible": "Le test d'impulsion reste normal et l'œdème menace le quatrième ventricule."
+     }
+    },
+    {
+     "id": "dissection",
+     "type": "rouge",
+     "label": "Dissection de l'artère vertébrale",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une cervicalgie postérieure récente suivie d'un vertige impose l'angio-IRM.",
+     "si": "Après un mouvement cervical brusque ou une manipulation, le patient ressent une douleur de nuque puis un vertige.",
+     "geste": "Le médecin demande l'angio-IRM ou l'angio-scanner et adresse en stroke unit pour antithrombotique.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "Une déchirure intimale clive la paroi vertébrale.",
+      "cascade": "Le flux se réduit et des emboles se libèrent.",
+      "consequence_cible": "L'AVC du tronc ou du cervelet survient ; l'occlusion basilaire menace la vie."
+     }
+    },
+    {
+     "id": "co",
+     "type": "rouge",
+     "label": "Intoxication au monoxyde de carbone",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Des vertiges et céphalées chez plusieurs personnes d'un même lieu imposent la mesure du CO et l'oxygène à haut débit.",
+     "si": "Plusieurs membres d'un foyer présentent céphalées, vertiges et nausées, surtout en hiver avec chauffage.",
+     "geste": "Le médecin fait évacuer le lieu, administre l'oxygène à haut débit, mesure la carboxyhémoglobine et discute l'oxygénothérapie hyperbare.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "Le CO se fixe 240 fois mieux que l'oxygène sur l'hémoglobine.",
+      "cascade": "Il bloque aussi la cytochrome c oxydase.",
+      "consequence_cible": "Le cœur et le cerveau s'asphyxient ; l'oxymètre reste trompeur."
+     }
+    },
+    {
+     "id": "labyrinthite",
+     "type": "rouge",
+     "label": "Labyrinthite bactérienne",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un vertige avec surdité brutale sur otite fébrile impose l'hospitalisation, la paracentèse et l'antibiothérapie IV.",
+     "si": "Un patient atteint d'otite moyenne ou de mastoïdite présente un vertige intense et une perte d'audition.",
+     "geste": "Le médecin hospitalise en ORL, fait réaliser la paracentèse, débute l'antibiothérapie IV et recherche une méningite.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le pus franchit la fenêtre ronde.",
+      "cascade": "Il envahit la cochlée et le vestibule.",
+      "consequence_cible": "Les cellules ciliées meurent et la cophose s'installe."
+     }
+    },
+    {
+     "id": "geu",
+     "type": "rouge",
+     "label": "Grossesse extra-utérine rompue",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une lipothymie avec douleur pelvienne et bêta-hCG positive impose réanimation et chirurgie.",
+     "si": "Une femme jeune présente un malaise, une pâleur, une douleur abdominale basse et un retard de règles.",
+     "geste": "Le médecin pose deux voies veineuses, remplit, transfuse et adresse pour laparoscopie urgente.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le trophoblaste érode la trompe.",
+      "cascade": "L'hémorragie intrapéritonéale s'installe.",
+      "consequence_cible": "La femme jeune compense longtemps avant un effondrement brutal."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Vertiges vestibulaires périphériques",
+   "question": "Une atteinte du labyrinthe ou du nerf vestibulaire explique-t-elle le vertige ?",
+   "noeuds": [
+    {
+     "id": "nevrite",
+     "type": "profil",
+     "label": "Névrite vestibulaire",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un vertige continu de plusieurs jours avec HINTS périphérique et audition conservée signe une névrite vestibulaire.",
+     "si": "Le patient présente un vertige rotatoire continu depuis quelques jours, avec nausées, sans surdité.",
+     "geste": "Le médecin confirme le HINTS périphérique, prescrit un antiémétique bref, la prednisone 5 jours et la rééducation précoce.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le nerf vestibulaire est sidéré d'un côté.",
+      "cascade": "L'asymétrie tonique crée un nystagmus horizontal unidirectionnel.",
+      "consequence_cible": "Le cerveau compense en quelques semaines si l'on arrête les sédatifs."
+     }
+    },
+    {
+     "id": "vppb",
+     "type": "profil",
+     "label": "VPPB",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un vertige de moins d'une minute aux changements de position relève de la manœuvre libératoire.",
+     "si": "Le patient ressent un vertige bref en se couchant, en se tournant ou en levant la tête.",
+     "geste": "Le médecin réalise la manœuvre de Dix-Hallpike puis la manœuvre d'Epley, ou de Lempert pour le canal horizontal.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des otoconies glissent dans un canal semi-circulaire.",
+      "cascade": "Elles créent un courant endolymphatique aberrant.",
+      "consequence_cible": "Le vertige apparaît après une latence de 2 à 5 secondes."
+     }
+    },
+    {
+     "id": "meniere",
+     "type": "profil",
+     "label": "Maladie de Ménière",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des crises de vertige de 20 minutes à quelques heures avec acouphène et surdité fluctuante signent la maladie de Ménière.",
+     "si": "Le patient présente des crises de vertige avec oreille pleine, acouphène et baisse d'audition d'un côté.",
+     "geste": "Le médecin traite la crise par antiémétique, prescrit régime hyposodé et bêtahistine, puis les corticoïdes intratympaniques.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'endolymphe s'accumule dans le labyrinthe.",
+      "cascade": "Les membranes se rompent et mélangent endolymphe et périlymphe.",
+      "consequence_cible": "Le potassium dépolarise les cellules ciliées pendant la crise."
+     }
+    },
+    {
+     "id": "fistule",
+     "type": "profil",
+     "label": "Fistule périlymphatique ou syndrome de Minor",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un vertige déclenché par les bruits forts ou la poussée fait rechercher une troisième fenêtre.",
+     "si": "Le patient ressent un vertige lorsqu'il entend un bruit fort, tousse ou pousse, parfois après un barotraumatisme.",
+     "geste": "Le médecin demande le scanner des rochers, conseille le repos et l'éviction des efforts, et adresse pour réparation chirurgicale si nécessaire.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une troisième fenêtre ouvre le labyrinthe.",
+      "cascade": "Elle détourne l'énergie sonore et la pression vers le vestibule.",
+      "consequence_cible": "Les sons et la pression déclenchent le vertige."
+     }
+    },
+    {
+     "id": "schwannome",
+     "type": "profil",
+     "label": "Schwannome vestibulaire",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une surdité unilatérale progressive avec acouphène impose l'IRM des conduits auditifs.",
+     "si": "Le patient perd progressivement l'audition d'une oreille avec acouphène, sans grand vertige.",
+     "geste": "Le médecin demande l'IRM et adresse pour surveillance, radiochirurgie ou exérèse selon la taille.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une tumeur bénigne naît de la gaine du nerf VIII.",
+      "cascade": "Elle comprime le nerf dans le conduit auditif interne.",
+      "consequence_cible": "La croissance lente permet au cerveau de compenser le déséquilibre."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Étourdissements non vestibulaires et vertiges chroniques",
+   "question": "Une migraine, une hypotension, un médicament, une anxiété ou un vertige fonctionnel expliquent-ils les symptômes ?",
+   "noeuds": [
+    {
+     "id": "migraine",
+     "type": "profil",
+     "label": "Migraine vestibulaire",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des épisodes vertigineux chez un migraineux avec photophobie relèvent du traitement de la migraine.",
+     "si": "Un patient migraineux présente des épisodes de vertige de durée variable, parfois sans céphalée.",
+     "geste": "Le médecin traite la crise par antiémétique et antalgique et prescrit une prophylaxie par propranolol si les crises sont fréquentes.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le système trigémino-vasculaire libère du CGRP.",
+      "cascade": "Les voies trigéminales sont connectées aux noyaux vestibulaires.",
+      "consequence_cible": "Le vertige accompagne la crise migraineuse."
+     }
+    },
+    {
+     "id": "orthostatique",
+     "type": "profil",
+     "label": "Étourdissements orthostatiques ou anémiques",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un étourdissement au lever avec chute de pression fait rechercher déshydratation, anémie et médicaments.",
+     "si": "Le patient se sent étourdi en se levant, fatigué, pâle ou déshydraté.",
+     "geste": "Le médecin mesure la pression couché puis debout, dose l'hémoglobine, réhydrate et revoit les traitements.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le passage debout séquestre le sang dans les jambes.",
+      "cascade": "La déshydratation ou l'anémie réduisent la perfusion cérébrale.",
+      "consequence_cible": "Le cerveau manque transitoirement d'oxygène."
+     }
+    },
+    {
+     "id": "iatrogene",
+     "type": "profil",
+     "label": "Étourdissements médicamenteux",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une diplopie avec ataxie sous carbamazépine, phénytoïne ou lithium signe une intoxication.",
+     "si": "Le patient sous psychotropes, antiépileptiques ou antihypertenseurs se sent instable et somnolent.",
+     "geste": "Le médecin dose les médicaments et la natrémie, arrête l'agent imputable et arrête immédiatement un aminoside ototoxique.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les psychotropes dépriment le système nerveux.",
+      "cascade": "Les antiépileptiques et le lithium perturbent le cervelet.",
+      "consequence_cible": "Nystagmus, ataxie et somnolence apparaissent."
+     }
+    },
+    {
+     "id": "panique",
+     "type": "profil",
+     "label": "Attaque de panique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des étourdissements avec paresthésies péribuccales et sensation de mort imminente orientent vers une hyperventilation, après exclusion d'une cause organique.",
+     "si": "Le patient présente brutalement palpitations, essoufflement, paresthésies, étourdissement et peur de mourir.",
+     "geste": "Le médecin exclut embolie et syndrome coronarien au premier épisode, explique l'hypocapnie et prescrit la TCC puis un ISRS.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hyperventilation provoque une hypocapnie.",
+      "cascade": "L'alcalose contracte les artérioles cérébrales.",
+      "consequence_cible": "Les étourdissements et paresthésies apparaissent."
+     }
+    },
+    {
+     "id": "pppd",
+     "type": "profil",
+     "label": "Vertige postural perceptif persistant",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une instabilité quotidienne depuis plus de trois mois, aggravée debout et dans les environnements visuels chargés, signe un PPPD.",
+     "si": "Le patient se sent instable presque tous les jours depuis des mois, surtout dans les magasins ou en regardant des écrans, sans chute.",
+     "geste": "Le médecin explique le mécanisme, prescrit la rééducation vestibulaire, la TCC et la sertraline.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Après un vertige aigu, l'hypervigilance posturale persiste.",
+      "cascade": "Le cerveau dépend trop de la vision et contrôle consciemment l'équilibre.",
+      "consequence_cible": "Le contrôle crispé crée lui-même la sensation d'instabilité."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "HINTS périphérique"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas d'atteinte vestibulaire"
+  },
+  {
+   "de": "avc",
+   "vers": "dissection",
+   "type": "transverse",
+   "label": "cervicalgie"
+  },
+  {
+   "de": "co",
+   "vers": "orthostatique",
+   "type": "transverse",
+   "label": "malaise collectif"
+  },
+  {
+   "de": "labyrinthite",
+   "vers": "meniere",
+   "type": "transverse",
+   "label": "surdité"
+  },
+  {
+   "de": "geu",
+   "vers": "orthostatique",
+   "type": "transverse",
+   "label": "lipothymie"
+  },
+  {
+   "de": "nevrite",
+   "vers": "avc",
+   "type": "retour",
+   "label": "HINTS central"
+  },
+  {
+   "de": "vppb",
+   "vers": "nevrite",
+   "type": "transverse",
+   "label": "bref ou continu"
+  },
+  {
+   "de": "meniere",
+   "vers": "migraine",
+   "type": "transverse",
+   "label": "crises récidivantes"
+  },
+  {
+   "de": "schwannome",
+   "vers": "meniere",
+   "type": "transverse",
+   "label": "surdité unilatérale"
+  },
+  {
+   "de": "nevrite",
+   "vers": "pppd",
+   "type": "suite",
+   "label": "compensation incomplète"
+  },
+  {
+   "de": "panique",
+   "vers": "pppd",
+   "type": "transverse",
+   "label": "anxiété"
+  }
+ ]
+}

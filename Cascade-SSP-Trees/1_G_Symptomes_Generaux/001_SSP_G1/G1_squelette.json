@@ -1,0 +1,747 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 1,
+  "code": "G1",
+  "titre": "Transpiration anormale",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/1_G_Symptomes_Generaux/1_SSP_G1_Aud_Neon1/json_G1_audité_1X_neon",
+  "regle_or": "Le médecin descend les étages dans l'ordre du danger : aucune branche inférieure ne s'ouvre tant qu'une branche supérieure reste ouverte, et la disparition transitoire des sueurs ne rassure jamais."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une transpiration anormale.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "G1 · Transpiration anormale",
+     "court": "La sueur s'écarte du besoin thermorégulateur par sa quantité, sa répartition, son horaire, son odeur ou sa couleur.",
+     "si": "Le patient décrit une sudation excessive, nocturne, paroxystique, focale ou au contraire absente.",
+     "geste": "Le médecin entre dans la cascade par le tri vital, quel que soit le motif apparent.",
+     "src": "Phase_A §1, §4",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "mecanisme": {
+      "declencheur": "La glande sudoripare eccrine reçoit une fibre sympathique cholinergique.",
+      "cascade": "L'acétylcholine stimule les récepteurs muscariniques M3 de la glande.",
+      "consequence_cible": "Toute cause qui excite cette voie, élève la thermogenèse ou décharge des catécholamines fait transpirer ; le traitement vise la cause avant la glande."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il instable, confus, dyspnéique ou oppressé ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Paramètres vitaux · glycémie capillaire · ECG ≤ 10 min",
+     "court": "Le médecin mesure les constantes, la glycémie et enregistre un ECG avant toute question secondaire.",
+     "si": "Une instabilité hémodynamique, une confusion, une dyspnée ou une oppression accompagnent les sueurs.",
+     "geste": "Le médecin mesure immédiatement les paramètres vitaux, réalise une glycémie capillaire et enregistre un ECG dans les dix minutes.",
+     "src": "Phase_A §10 branche 1",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "mecanisme": {
+      "declencheur": "Une sueur froide peut traduire une décharge adrénergique de détresse.",
+      "cascade": "Le choc, l'hypoglycémie et l'ischémie activent tous le système sympathique.",
+      "consequence_cible": "Les constantes, la glycémie et l'ECG identifient en dix minutes les trois causes qui tuent le plus vite."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Détresse cardio-respiratoire",
+   "question": "L'ECG ou la dyspnée orientent-ils vers une urgence cardio-respiratoire ?",
+   "noeuds": [
+    {
+     "id": "sca_st",
+     "type": "rouge",
+     "label": "SCA avec sus-décalage ST",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "court": "Un sus-décalage persistant active la reperfusion sans attendre la troponine.",
+     "si": "L'ECG montre un sus-décalage persistant du segment ST ; une diaphorèse froide peut remplacer la douleur chez la personne âgée, diabétique ou la femme.",
+     "geste": "Le médecin active la filière de reperfusion coronarienne immédiate sans attendre la troponine.",
+     "src": "Phase_A §4, §10 ; DX.16",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F2 · Coagulation et thrombose",
+     "mecanisme": {
+      "declencheur": "Une plaque coronaire se rompt.",
+      "cascade": "Le facteur tissulaire exposé déclenche l'agrégation plaquettaire GP IIb/IIIa et une thrombose occlusive.",
+      "consequence_cible": "La décharge sympathique de l'ischémie fait transpirer ; la reperfusion rouvre l'artère."
+     }
+    },
+    {
+     "id": "sca_nst",
+     "type": "rouge",
+     "label": "SCA sans sus-décalage",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "court": "Une troponine positive à 0 et 1 h applique le protocole SCA.",
+     "si": "L'ECG ne montre pas de sus-décalage, mais le patient reste instable ou la cinétique de troponine à 0 et 1 h est positive.",
+     "geste": "Le médecin applique le protocole du syndrome coronarien aigu sans sus-décalage.",
+     "src": "Phase_A §10 ; DX.16",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F2 · Coagulation et thrombose",
+     "mecanisme": {
+      "declencheur": "Une plaque coronaire s'érode sans occlusion complète.",
+      "cascade": "Le thrombus partiel provoque une ischémie sous-endocardique qui libère la troponine.",
+      "consequence_cible": "La cinétique 0/1 h de la troponine confirme ; l'antiagrégation et l'anticoagulation limitent l'extension du thrombus."
+     }
+    },
+    {
+     "id": "ep",
+     "type": "rouge",
+     "label": "Embolie pulmonaire",
+     "dx": [
+      "DX.22"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Une dyspnée hypoxémiante inexpliquée par l'ECG déclenche D-dimères puis angioscanner.",
+     "si": "Une dyspnée hypoxémiante avec tachycardie reste inexpliquée par l'ECG.",
+     "geste": "Le médecin déclenche le bilan d'embolie pulmonaire par D-dimères puis angioscanner thoracique.",
+     "src": "Phase_A §10 ; DX.22",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F8 · Ventilation et perfusion",
+     "mecanisme": {
+      "declencheur": "Un caillot obstrue l'artère pulmonaire.",
+      "cascade": "La postcharge du ventricule droit augmente brutalement et le septum comprime le ventricule gauche.",
+      "consequence_cible": "Le débit chute et la décharge sympathique fait transpirer ; l'anticoagulation, voire la thrombolyse, lève l'obstacle."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Glycémie, sepsis, hyperthermies",
+   "question": "La glycémie, la fièvre ou la chaleur expliquent-elles les sueurs ?",
+   "noeuds": [
+    {
+     "id": "hypo",
+     "type": "rouge",
+     "label": "Hypoglycémie",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "court": "Une glycémie < 4,0 mmol/L chez le diabétique impose le resucrage immédiat.",
+     "si": "La glycémie est inférieure à 4,0 mmol/L chez un patient diabétique, ou inférieure à 3,0 mmol/L avec symptômes.",
+     "geste": "Le médecin resucre immédiatement par voie orale ou intraveineuse selon l'état de conscience, sans attendre la confirmation si la conscience est altérée.",
+     "src": "Phase_A §4, §10 ; DX.5",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "Une sulfonylurée ou l'insuline maintient la sécrétion d'insuline malgré la baisse glycémique.",
+      "cascade": "Les sulfonylurées gardent fermés les canaux K-ATP des cellules bêta.",
+      "consequence_cible": "La neuroglycopénie et la réaction adrénergique font transpirer ; le glucose corrige, et la sulfonylurée impose une surveillance prolongée."
+     }
+    },
+    {
+     "id": "sepsis",
+     "type": "rouge",
+     "label": "Choc septique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "court": "Fièvre, marbrures et hypotension imposent hémocultures puis antibiothérapie urgente.",
+     "si": "Une fièvre ou une hypothermie s'associe à des marbrures, une hypotension et une hyperlactatémie.",
+     "geste": "Le médecin prélève rapidement les hémocultures avant l'antibiothérapie empirique urgente et lance l'expansion volémique.",
+     "src": "Phase_A §4, §10 ; DX.15",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Des motifs bactériens rencontrent les récepteurs de l'immunité innée.",
+      "cascade": "Un orage cytokinique (TNF-alpha, IL-1 bêta, IL-6) provoque vasoplégie et fuite capillaire.",
+      "consequence_cible": "L'hypoperfusion entraîne marbrures et hyperlactatémie ; les antibiotiques, le remplissage et la noradrénaline restaurent la perfusion."
+     }
+    },
+    {
+     "id": "endo",
+     "type": "rouge",
+     "label": "Endocardite",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "court": "Une fièvre sur prothèse cardiaque impose hémocultures puis ETT et ETO.",
+     "si": "La fièvre et les sueurs nocturnes surviennent chez un porteur de matériel prothétique cardiaque, souvent sans souffle initial.",
+     "geste": "Le médecin prélève les hémocultures avant tout antibiotique, puis demande une échocardiographie transthoracique et transœsophagienne.",
+     "src": "Phase_A §4, §10 ; DX.10",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F2 · Coagulation et thrombose",
+     "mecanisme": {
+      "declencheur": "Une lésion endothéliale valvulaire porte un thrombus fibrino-plaquettaire stérile.",
+      "cascade": "Une bactériémie transitoire colonise ce thrombus.",
+      "consequence_cible": "La végétation libère des bactéries et des emboles ; les hémocultures identifient le germe et l'antibiothérapie prolongée le stérilise."
+     }
+    },
+    {
+     "id": "chaleur",
+     "type": "rouge",
+     "label": "Coup de chaleur",
+     "urgence": "immédiat",
+     "court": "Une peau chaude et sèche avec trouble neurologique impose le 144 et le refroidissement.",
+     "si": "La peau est paradoxalement chaude et sèche, la température centrale dépasse 40 °C et un trouble neurologique survient en ambiance chaude.",
+     "geste": "Le médecin appelle le 144 et lance immédiatement le refroidissement actif.",
+     "src": "Phase_A §4, §10",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "L'organisme ne perd plus sa chaleur par évaporation.",
+      "cascade": "La température centrale dépasse 40 °C et lèse les neurones et les protéines.",
+      "consequence_cible": "La peau reste sèche et la conscience s'altère ; le refroidissement actif immédiat réduit la mortalité."
+     }
+    },
+    {
+     "id": "sero",
+     "type": "rouge",
+     "label": "Syndrome sérotoninergique",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "urgent",
+     "court": "Clonus et hyperréflexie sous sérotoninergique imposent l'arrêt immédiat du produit.",
+     "si": "La fièvre et la diaphorèse s'accompagnent de clonus, d'hyperréflexie et d'agitation sous agent sérotoninergique.",
+     "geste": "Le médecin arrête tous les agents sérotoninergiques et admet le patient en surveillance continue.",
+     "src": "Phase_A §4, §10 ; DX.18",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "mecanisme": {
+      "declencheur": "Un ou plusieurs agents sérotoninergiques s'additionnent.",
+      "cascade": "L'excès de sérotonine synaptique stimule les récepteurs 5-HT2A du tronc cérébral et de la moelle.",
+      "consequence_cible": "Clonus, hyperréflexie et hyperthermie apparaissent ; l'arrêt des agents et la cyproheptadine bloquent la cascade."
+     }
+    },
+    {
+     "id": "smn",
+     "type": "rouge",
+     "label": "Syndrome malin des neuroleptiques",
+     "dx": [
+      "DX.19"
+     ],
+     "urgence": "urgent",
+     "court": "Une rigidité en tuyau de plomb sous neuroleptique impose l'arrêt et la surveillance des CK.",
+     "si": "La fièvre et les sueurs s'accompagnent d'une rigidité en tuyau de plomb et d'une élévation des créatine-kinases sous neuroleptique.",
+     "geste": "Le médecin arrête tout neuroleptique, maintient la volémie et admet le patient en surveillance continue.",
+     "src": "Phase_A §4, §10 ; DX.19",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "mecanisme": {
+      "declencheur": "Un neuroleptique bloque les récepteurs D2 hypothalamiques et nigrostriés.",
+      "cascade": "Le blocage D2 dérègle la thermorégulation et rigidifie les muscles.",
+      "consequence_cible": "Hyperthermie, rigidité et élévation des CK apparaissent ; l'arrêt du neuroleptique, le dantrolène et la bromocriptine ciblent la cascade."
+     }
+    },
+    {
+     "id": "dt",
+     "type": "rouge",
+     "label": "Delirium tremens",
+     "dx": [
+      "DX.20"
+     ],
+     "urgence": "urgent",
+     "court": "Une agitation délirante en sevrage alcoolique impose thiamine puis sédation.",
+     "si": "Une agitation délirante avec hyperactivité autonome survient en sevrage alcoolique.",
+     "geste": "Le médecin administre la thiamine avant tout glucose, puis sédate selon le score CIWA-Ar en surveillance continue.",
+     "src": "Phase_A §4, §10 ; DX.20",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "mecanisme": {
+      "declencheur": "L'alcool chronique a régulé à la baisse les récepteurs GABA-A et à la hausse les récepteurs NMDA.",
+      "cascade": "Le sevrage démasque cette hyperexcitabilité glutamatergique.",
+      "consequence_cible": "Tremblements, sueurs et délire apparaissent ; les benzodiazépines restaurent le tonus GABA et la thiamine prévient l'encéphalopathie de Gayet-Wernicke."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Endocrine aiguë, infections subaiguës, tumeurs",
+   "question": "Un orage hormonal, une infection lente ou une tumeur expliquent-ils les sueurs ?",
+   "noeuds": [
+    {
+     "id": "orage",
+     "type": "rouge",
+     "label": "Crise thyréotoxique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "court": "Hyperthermie, tachyarythmie et TSH effondrée imposent les soins intensifs.",
+     "si": "Une hyperthermie, une tachyarythmie sévère et une agitation ou un coma s'associent à une TSH effondrée.",
+     "geste": "Le médecin instaure immédiatement le traitement de la crise thyréotoxique en soins intensifs.",
+     "src": "Phase_A §4, §10 ; DX.17",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "Un facteur déclenchant libère massivement les hormones thyroïdiennes libres.",
+      "cascade": "La T3 accélère la pompe Na+/K+-ATPase, la thermogenèse et la sensibilité adrénergique.",
+      "consequence_cible": "Hyperthermie et tachyarythmie menacent la vie ; le PTU bloque la synthèse et la conversion, l'iode bloque la libération et le propranolol bloque l'effet."
+     }
+    },
+    {
+     "id": "pheo",
+     "type": "rouge",
+     "label": "Phéochromocytome",
+     "dx": [
+      "DX.21",
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "court": "Des accès céphalées-palpitations-sueurs font doser les métanéphrines, alpha-blocage d'abord.",
+     "si": "Des accès paroxystiques de céphalées, palpitations et sueurs s'accompagnent de poussées hypertensives.",
+     "geste": "Le médecin dose les métanéphrines libres et diffère toute imagerie surrénalienne ou tout geste invasif jusqu'au blocage alpha-adrénergique complet.",
+     "src": "Phase_A §4, §10 ; DX.21 ; DX.12",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "mecanisme": {
+      "declencheur": "Une tumeur chromaffine sécrète adrénaline et noradrénaline par accès.",
+      "cascade": "La stimulation alpha-1 massive contracte les artères et les veines.",
+      "consequence_cible": "Céphalées, palpitations, sueurs et poussées hypertensives surviennent ; l'alpha-blocage doit précéder tout bêtabloquant."
+     }
+    },
+    {
+     "id": "tb",
+     "type": "rouge",
+     "label": "Tuberculose",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Sueurs nocturnes et toux prolongée imposent isolement, culture et PCR.",
+     "si": "Les sueurs nocturnes s'associent à une toux prolongée ou à une exposition à risque.",
+     "geste": "Le médecin applique l'isolement respiratoire et fait analyser les expectorations par culture et amplification moléculaire.",
+     "src": "Phase_A §10 ; DX.9",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Mycobacterium tuberculosis survit dans les macrophages grâce à sa paroi d'acides mycoliques.",
+      "cascade": "L'immunité cellulaire forme des granulomes et libère des cytokines pyrogènes la nuit.",
+      "consequence_cible": "Toux et sueurs nocturnes apparaissent ; l'isolement protège l'entourage et la quadrithérapie stérilise les lésions."
+     }
+    },
+    {
+     "id": "vih",
+     "type": "rouge",
+     "label": "Infection à VIH",
+     "urgence": "semi-urgent",
+     "court": "Une exposition à risque indique un test de 4e génération.",
+     "si": "Le patient rapporte une exposition sexuelle ou sanguine à risque.",
+     "geste": "Le médecin prescrit un test de dépistage de quatrième génération, complété par une charge virale s'il suspecte une primo-infection.",
+     "src": "Phase_A §4, §10",
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Le VIH infecte les lymphocytes T CD4+.",
+      "cascade": "La réplication virale active l'immunité et épuise progressivement les CD4.",
+      "consequence_cible": "La primo-infection donne fièvre et sueurs ; le dépistage précoce permet le traitement antirétroviral."
+     }
+    },
+    {
+     "id": "lymph",
+     "type": "rouge",
+     "label": "Lymphome",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Des adénopathies fermes imposent d'emblée une biopsie-exérèse.",
+     "si": "Des sueurs nocturnes trempant les draps s'associent à des adénopathies fermes.",
+     "geste": "Le médecin demande d'emblée une biopsie-exérèse ganglionnaire.",
+     "src": "Phase_A §4, §10 ; DX.8",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "mecanisme": {
+      "declencheur": "La cellule de Reed-Sternberg ou un clone B prolifère dans le ganglion.",
+      "cascade": "La tumeur libère des cytokines (IL-6, TNF) et échappe aux lymphocytes cytotoxiques par PD-L1.",
+      "consequence_cible": "Les cytokines produisent les symptômes B ; seule l'histologie confirme et oriente la chimiothérapie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4a · Causes endocriniennes chroniques",
+   "question": "Une cause hormonale lente explique-t-elle les sueurs ?",
+   "noeuds": [
+    {
+     "id": "hyperthy",
+     "type": "profil",
+     "label": "Hyperthyroïdie",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Une TSH supprimée sans crise fait doser fT4, fT3 et TRAK.",
+     "si": "Le patient présente thermophobie et amaigrissement, et la TSH est supprimée sans signe de crise aiguë.",
+     "geste": "Le médecin complète le bilan par la thyroxine libre, la triiodothyronine libre et les anticorps anti-récepteurs de la TSH.",
+     "src": "Phase_A §4, §10 ; DX.4",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "La glande thyroïde sécrète trop d'hormones, sous l'effet des TRAK ou d'un nodule autonome.",
+      "cascade": "L'excès de T3 augmente la thermogenèse et la vasodilatation cutanée.",
+      "consequence_cible": "Thermophobie et sueurs diffuses apparaissent ; le carbimazole freine la synthèse et le propranolol contrôle les signes adrénergiques."
+     }
+    },
+    {
+     "id": "carci",
+     "type": "profil",
+     "label": "Syndrome carcinoïde",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Des bouffées avec diarrhée motrice font doser le 5-HIAA urinaire.",
+     "si": "Les bouffées vasomotrices s'accompagnent d'une diarrhée motrice.",
+     "geste": "Le médecin dose le 5-HIAA urinaire pour rechercher un syndrome carcinoïde.",
+     "src": "Phase_A §4, §10 ; DX.13",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "mecanisme": {
+      "declencheur": "Une tumeur neuroendocrine sécrète de la sérotonine.",
+      "cascade": "Des métastases hépatiques permettent à ces amines d'échapper au catabolisme hépatique de premier passage.",
+      "consequence_cible": "Bouffées et diarrhée apparaissent ; le 5-HIAA urinaire confirme et les analogues de la somatostatine freinent la sécrétion."
+     }
+    },
+    {
+     "id": "acro",
+     "type": "profil",
+     "label": "Acromégalie",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "chronique",
+     "court": "Une modification morphologique lente fait doser l'IGF-1.",
+     "si": "Les sueurs s'associent à une modification morphologique lente.",
+     "geste": "Le médecin dose l'IGF-1 pour rechercher une acromégalie.",
+     "src": "Phase_A §10 ; DX.14",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "Un adénome hypophysaire somatotrope sécrète la GH de façon autonome.",
+      "cascade": "La GH élève durablement l'IGF-1 hépatique, qui échappe au rétrocontrôle.",
+      "consequence_cible": "Les extrémités et le visage se modifient lentement et la sueur augmente ; la chirurgie transsphénoïdale retire la source."
+     }
+    },
+    {
+     "id": "meno",
+     "type": "profil",
+     "label": "Ménopause",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "court": "Après 45 ans, des bouffées typiques avec troubles du cycle suffisent au diagnostic.",
+     "si": "Une femme de plus de 45 ans présente des bouffées typiques avec troubles du cycle.",
+     "geste": "Le médecin pose le diagnostic clinique de ménopause sans dosage hormonal.",
+     "src": "Phase_A §10 ; DX.2",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "Les ovaires cessent de produire des œstrogènes.",
+      "cascade": "La carence œstrogénique désinhibe les neurones KNDy et augmente la neurokinine B hypothalamique.",
+      "consequence_cible": "La consigne thermique se dérègle et provoque les bouffées ; le THM ou le fézolinétant ciblent ce circuit."
+     }
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titre": "Branche 4b · Causes nocturnes, iatrogènes et psychiques",
+   "question": "Le sommeil, un médicament ou l'anxiété expliquent-ils les sueurs ?",
+   "noeuds": [
+    {
+     "id": "saos",
+     "type": "profil",
+     "label": "SAOS",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "court": "Ronflements et apnées avec sueurs nocturnes font proposer une polygraphie.",
+     "si": "Les sueurs nocturnes s'associent à des ronflements et à des apnées observées.",
+     "geste": "Le médecin propose une polygraphie respiratoire nocturne.",
+     "src": "Phase_A §10 ; DX.7",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F8 · Ventilation et perfusion",
+     "mecanisme": {
+      "declencheur": "Les muscles dilatateurs du pharynx se relâchent pendant le sommeil sur des voies aériennes étroites.",
+      "cascade": "Les apnées répétées entraînent hypoxie et micro-éveils avec décharges sympathiques.",
+      "consequence_cible": "Sueurs nocturnes et somnolence diurne apparaissent ; la CPAP maintient le pharynx ouvert."
+     }
+    },
+    {
+     "id": "rgo",
+     "type": "profil",
+     "label": "RGO nocturne",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "chronique",
+     "court": "Un pyrosis sévère avec sueurs nocturnes fait proposer un traitement d'épreuve.",
+     "si": "Les sueurs nocturnes s'associent à un pyrosis sévère.",
+     "geste": "Le médecin propose un traitement anti-reflux d'épreuve.",
+     "src": "Phase_A §10 ; DX.11",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "mecanisme": {
+      "declencheur": "Le contenu gastrique acide remonte la nuit.",
+      "cascade": "Le décubitus, la baisse de la salive et des déglutitions prolongent le contact acide avec l'œsophage.",
+      "consequence_cible": "Le pyrosis réveille le patient et le fait transpirer ; les IPP réduisent la sécrétion acide."
+     }
+    },
+    {
+     "id": "medic",
+     "type": "profil",
+     "label": "Hyperhidrose médicamenteuse",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "court": "Les sueurs suivent l'introduction ou la hausse d'un traitement ; aucun arrêt brutal.",
+     "si": "La chronologie relie les sueurs à l'introduction ou à l'augmentation d'un ISRS, d'un IRSN, d'un opioïde ou d'un bêtabloquant.",
+     "geste": "Le médecin écarte un toxidrome et une hypoglycémie, puis réduit progressivement la dose sans jamais interrompre brutalement le traitement.",
+     "src": "Phase_A §4 ; DX.6",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "mecanisme": {
+      "declencheur": "Un ISRS, un IRSN ou un opioïde modifie la régulation centrale de la sudation.",
+      "cascade": "L'effet sérotoninergique sur les centres hypothalamiques de la thermorégulation renforce la commande sympathique cholinergique des glandes eccrines.",
+      "consequence_cible": "Les sueurs suivent la dose ; la baisse progressive de la dose ou le changement de molécule les réduit sans syndrome de sevrage."
+     }
+    },
+    {
+     "id": "anx",
+     "type": "profil",
+     "label": "Anxiété et attaques de panique",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "court": "Le diagnostic psychique suit l'exclusion ciblée des causes organiques.",
+     "si": "Les sueurs s'associent à des palpitations, une oppression, des tremblements et une peur intense, souvent après un déclencheur psychosocial.",
+     "geste": "Le médecin retient le diagnostic sur des critères cliniques après un bilan somatique minimal rassurant et évalue le risque suicidaire.",
+     "src": "Phase_A §4 ; DX.3",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "mecanisme": {
+      "declencheur": "Un déclencheur psychosocial active l'amygdale et le locus coeruleus.",
+      "cascade": "L'axe amygdalo-sympathique libère des catécholamines.",
+      "consequence_cible": "Palpitations, tremblements et sueurs accompagnent la peur ; la TCC et l'ISRS réduisent la réactivité de ce circuit."
+     }
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "titre": "Diagnostic d'exclusion",
+   "question": "Toutes les branches sont-elles fermées ?",
+   "noeuds": [
+    {
+     "id": "focale",
+     "type": "conduite",
+     "label": "Hyperhidrose focale primaire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "court": "Une sudation diurne, ancienne, focale et symétrique se retient en dernier.",
+     "si": "La sudation est diurne, ancienne, focale, bilatérale et symétrique, et toutes les branches supérieures sont fermées.",
+     "geste": "Le médecin retient la forme primaire, mesure le score HDSS et applique les paliers locaux ; un signe nouveau relance le bilan secondaire.",
+     "src": "Phase_A §10 ; DX.1",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "mecanisme": {
+      "declencheur": "Les glandes eccrines des paumes, plantes ou aisselles sont normales.",
+      "cascade": "Une hyperstimulation sympathique cholinergique centrale les fait sécréter en excès, sauf pendant le sommeil.",
+      "consequence_cible": "La sueur reste focale et symétrique ; l'aluminium obture le canal, le glycopyrronium et la toxine botulique bloquent la transmission cholinergique."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "branche 1 fermée"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "branche 2 fermée"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "branche 3 fermée"
+  },
+  {
+   "de": "@5",
+   "vers": "@6",
+   "type": "non",
+   "label": "branche 4a fermée"
+  },
+  {
+   "de": "@6",
+   "vers": "@7",
+   "type": "non",
+   "label": "tout est fermé"
+  },
+  {
+   "de": "sepsis",
+   "vers": "endo",
+   "type": "transverse",
+   "label": "hémocultures avant antibiotique"
+  },
+  {
+   "de": "hypo",
+   "vers": "dt",
+   "type": "transverse",
+   "label": "thiamine avant glucose"
+  },
+  {
+   "de": "sero",
+   "vers": "smn",
+   "type": "transverse",
+   "label": "fièvre + rigidité sous psychotrope"
+  },
+  {
+   "de": "tb",
+   "vers": "lymph",
+   "type": "transverse",
+   "label": "sueurs nocturnes + amaigrissement"
+  },
+  {
+   "de": "orage",
+   "vers": "pheo",
+   "type": "transverse",
+   "label": "pas de bêtabloquant seul si phéo"
+  },
+  {
+   "de": "carci",
+   "vers": "meno",
+   "type": "transverse",
+   "label": "bouffées : diarrhée ou cycle"
+  },
+  {
+   "de": "saos",
+   "vers": "rgo",
+   "type": "transverse",
+   "label": "sueurs nocturnes"
+  },
+  {
+   "de": "medic",
+   "vers": "anx",
+   "type": "transverse",
+   "label": "ISRS : sueur ou anxiété"
+  },
+  {
+   "de": "orage",
+   "vers": "hyperthy",
+   "type": "suite",
+   "label": "même axe, sans crise"
+  },
+  {
+   "de": "medic",
+   "vers": "sero",
+   "type": "retour",
+   "label": "clonus : toxidrome"
+  },
+  {
+   "de": "focale",
+   "vers": "tri",
+   "type": "retour",
+   "label": "signe nouveau : tout relancer"
+  }
+ ]
+}

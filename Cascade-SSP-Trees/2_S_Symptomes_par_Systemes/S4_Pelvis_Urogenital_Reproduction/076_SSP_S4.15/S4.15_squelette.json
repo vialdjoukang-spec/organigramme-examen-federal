@@ -1,0 +1,528 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 76,
+  "code": "S4.15",
+  "titre": "Rétention urinaire",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S4_Pelvis_Urogenital_Reproduction/76_SSP_S4.15/json_S4.15_à_Auditer",
+  "regle_or": "Le médecin confirme le globe au BladderScan, ne force jamais une sonde contre une butée, préfère le cathéter sus-pubien en cas de prostatite abcédée, de sténose ou de calcul enclavé, et recherche systématiquement une atteinte neurologique ou un caillotage."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient ne parvient plus à vider sa vessie.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S4.15 · Rétention urinaire",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "La rétention résulte d'un obstacle sous-vésical, d'un détrusor défaillant ou d'un trouble de la commande nerveuse.",
+     "si": "Le patient ne peut plus uriner ou vide mal sa vessie, avec ou sans douleur sus-pubienne.",
+     "geste": "Le médecin confirme le globe au BladderScan, écarte une anurie à vessie vide et recherche fièvre, hématurie, médicaments et signes neurologiques.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "La vidange vésicale exige un détrusor contractile et un col qui s'ouvre.",
+      "cascade": "Un obstacle, un médicament ou une lésion nerveuse rompent cet équilibre.",
+      "consequence_cible": "L'urine s'accumule et la distension menace le détrusor puis le rein."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une contre-indication au sondage urétral ou une urgence associée sont-elles présentes ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "BladderScan · fièvre · hématurie · neurologie",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une butée nette, une prostatite abcédée ou un calcul enclavé interdisent le forçage et imposent le cathéter sus-pubien.",
+     "si": "La rétention s'accompagne de fièvre, de caillots, d'un déficit neurologique, d'un traumatisme ou d'une butée au sondage.",
+     "geste": "Le médecin instille un gel anesthésique, sonde en douceur ou pose un cathéter sus-pubien, puis surveille l'hématurie a vacuo et la polyurie de levée d'obstacle.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Un obstacle infectieux, mécanique ou neurologique s'ajoute à la rétention.",
+      "cascade": "Le forçage d'une sonde crée une fausse route ou propage l'infection.",
+      "consequence_cible": "La dérivation adaptée protège l'urètre et le rein."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un caillotage, un abcès, une myélite ou un obstacle aigu imposent-ils un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "tamponnade",
+     "type": "rouge",
+     "label": "Caillotage vésical",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une rétention douloureuse avec hématurie massive impose une sonde rigide à 3 voies et un décaillotage.",
+     "si": "Le patient émet du sang puis ne peut plus uriner, avec un globe très douloureux.",
+     "geste": "Le médecin réanime, soulage, pose une sonde à 3 voies Ch 20 à 24 et décaillote à la seringue de Guyon, puis adresse au bloc en cas d'échec.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le saignement dépasse la fibrinolyse de l'urokinase.",
+      "cascade": "Les caillots obstruent le col en clapet.",
+      "consequence_cible": "La distension entretient le saignement."
+     }
+    },
+    {
+     "id": "abces",
+     "type": "rouge",
+     "label": "Prostatite abcédée",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rétention fébrile avec prostate fluctuante impose cathéter sus-pubien, antibiothérapie IV et drainage.",
+     "si": "Un homme fébrile ne peut plus uriner, avec prostate très douloureuse au toucher rectal.",
+     "geste": "Le médecin réanime, pose un cathéter sus-pubien, prélève hémocultures et ECBU, débute ceftriaxone ou pipéracilline-tazobactam et fait drainer l'abcès.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'urine infectée reflue dans la prostate.",
+      "cascade": "Des micro-abcès confluent en collection nécrotique.",
+      "consequence_cible": "L'abcès comprime l'urètre et entretient le sepsis."
+     }
+    },
+    {
+     "id": "myelite",
+     "type": "rouge",
+     "label": "Myélite ou radiculite sacrée",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une rétention avec déficit sensitif ou moteur impose d'exclure d'abord une compression, puis de traiter l'inflammation.",
+     "si": "La rétention s'installe avec paresthésies, faiblesse des jambes ou éruption génitale herpétique.",
+     "geste": "Le médecin sonde, demande l'IRM médullaire, administre la méthylprednisolone en cas de myélite ou l'aciclovir en cas de syndrome d'Elsberg.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une inflammation médullaire ou une radiculite virale atteignent les voies spinales.",
+      "cascade": "L'arc réflexe parasympathique sacré est interrompu.",
+      "consequence_cible": "Le détrusor devient aréflexique."
+     }
+    },
+    {
+     "id": "calcul",
+     "type": "rouge",
+     "label": "Calcul ou corps étranger enclavé",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une coupure brutale du jet avec douleur au méat interdit tout sondage forcé.",
+     "si": "Le jet s'arrête brusquement avec douleur pénienne irradiant au méat.",
+     "geste": "Le médecin soulage, pose un cathéter sus-pubien et adresse pour extraction endoscopique.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un calcul ou un objet s'enclave dans l'urètre.",
+      "cascade": "Le spasme réflexe et l'œdème verrouillent l'obstacle.",
+      "consequence_cible": "L'urine ne passe plus et le forçage blesse l'urètre."
+     }
+    },
+    {
+     "id": "paraphimosis",
+     "type": "rouge",
+     "label": "Paraphimosis compliqué",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un gland étranglé avec rétention impose la réduction sous bloc pénien.",
+     "si": "Le prépuce rétracté étrangle le gland, qui gonfle, et le patient n'urine plus.",
+     "geste": "Le médecin évalue la couleur du gland, réalise un bloc pénien et réduit manuellement, puis l'urologue incise en cas d'échec.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'anneau préputial bloque le retour veineux.",
+      "cascade": "Le bourrelet œdémateux aggrave la striction.",
+      "consequence_cible": "Le méat se comprime et le gland menace de nécroser."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Obstacles sous-vésicaux",
+   "question": "Un obstacle prostatique, urétral ou cervical explique-t-il la rétention ?",
+   "noeuds": [
+    {
+     "id": "hbp",
+     "type": "profil",
+     "label": "HBP décompensée",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une rétention chez l'homme âgé avec prostate souple relève du sondage et de l'alpha-bloquant.",
+     "si": "Un homme âgé aux troubles mictionnels anciens ne peut plus uriner.",
+     "geste": "Le médecin sonde sous gel anesthésique, prescrit la tamsulosine dès le sondage et tente le retrait de la sonde à 48 à 72 heures.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La dihydrotestostérone fait grossir l'adénome et le stroma se contracte.",
+      "cascade": "La résistance urétrale augmente jusqu'à la décompensation.",
+      "consequence_cible": "Le détrusor épuisé ne parvient plus à vaincre l'obstacle."
+     }
+    },
+    {
+     "id": "cancerprost",
+     "type": "rouge",
+     "label": "Cancer de la prostate obstructif",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une prostate pierreuse avec rétention impose le PSA et un antagoniste de la GnRH sans phase de flare.",
+     "si": "Un homme présente une rétention avec prostate dure et nodulaire, parfois des douleurs osseuses.",
+     "geste": "Le médecin draine, dose le PSA et prescrit le dégarélix plutôt qu'un agoniste seul.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une tumeur androgéno-dépendante comprime la filière cervico-urétrale.",
+      "cascade": "Un agoniste de la GnRH seul provoque d'abord un pic de testostérone.",
+      "consequence_cible": "Le flare aggrave l'obstacle ; l'antagoniste l'évite."
+     }
+    },
+    {
+     "id": "stenose",
+     "type": "profil",
+     "label": "Sténose de l'urètre",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une butée de sonde avec jet faible ancien oriente vers une sténose urétrale.",
+     "si": "Le patient urine avec un jet faible depuis longtemps, souvent après une urétrite ou un sondage, et la sonde bute.",
+     "geste": "Le médecin pose un cathéter sus-pubien et adresse pour urétrotomie ou urétroplastie.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une cicatrice fibreuse rétrécit le corps spongieux.",
+      "cascade": "Une petite baisse du rayon augmente fortement la résistance.",
+      "consequence_cible": "Le débit chute jusqu'à la rétention."
+     }
+    },
+    {
+     "id": "col",
+     "type": "profil",
+     "label": "Maladie du col vésical",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dysurie chez un homme jeune avec urètre libre oriente vers une dyssynergie du col.",
+     "si": "Un homme jeune présente une dysurie avec jet faible et urètre libre à la cystoscopie.",
+     "geste": "Le médecin prescrit la tamsulosine ou l'alfuzosine, puis adresse pour incision cervico-prostatique.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le tonus alpha-adrénergique du col est excessif.",
+      "cascade": "Le col ne s'ouvre pas en entonnoir.",
+      "consequence_cible": "Le détrusor développe des pressions élevées pour vider."
+     }
+    },
+    {
+     "id": "prolapsus",
+     "type": "profil",
+     "label": "Prolapsus génital ou utérus incarcéré",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une rétention chez une femme avec prolapsus de stade III ou IV relève du sondage et du pessaire.",
+     "si": "Une femme présente une rétention avec boule vaginale extériorisée ou une grossesse débutante sur utérus rétroversé.",
+     "geste": "Le médecin sonde, réduit le prolapsus et pose un pessaire, puis propose la cure chirurgicale.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le prolapsus coude la jonction urétro-vésicale.",
+      "cascade": "La poussée mictionnelle aggrave la plicature.",
+      "consequence_cible": "L'urine ne s'écoule plus."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Rétentions fonctionnelles",
+   "question": "Un médicament, une anesthésie, un fécalome ou un détrusor défaillant expliquent-ils la rétention ?",
+   "noeuds": [
+    {
+     "id": "iatrogene",
+     "type": "profil",
+     "label": "Rétention médicamenteuse",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une rétention après un anticholinergique ou un décongestionnant impose l'arrêt du médicament.",
+     "si": "La rétention suit la prise d'un anticholinergique, d'un antihistaminique, d'un opioïde ou d'un décongestionnant.",
+     "geste": "Le médecin draine, arrête ou remplace le médicament et prescrit un alpha-bloquant chez l'homme.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les anticholinergiques bloquent les récepteurs M3 du détrusor.",
+      "cascade": "Les alpha-agonistes contractent le col vésical.",
+      "consequence_cible": "La vessie se vide mal ; une HBP sous-jacente est souvent révélée."
+     }
+    },
+    {
+     "id": "postop",
+     "type": "profil",
+     "label": "Rétention postopératoire ou du post-partum",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une rétention après rachianesthésie ou accouchement relève du sondage aller-retour.",
+     "si": "La patiente ou le patient ne peut uriner après une chirurgie, une péridurale ou un accouchement.",
+     "geste": "Le médecin sonde en aller-retour pour 500 à 800 mL, laisse une sonde à demeure au-delà, et limite les morphiniques.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La rachianesthésie bloque le réflexe sacré et les morphiniques dépriment le détrusor.",
+      "cascade": "La sensation de besoin disparaît.",
+      "consequence_cible": "La vessie se surdistend sans douleur et risque une atonie durable."
+     }
+    },
+    {
+     "id": "fecalome",
+     "type": "profil",
+     "label": "Fécalome compressif",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une rétention chez une personne âgée constipée fait rechercher un fécalome.",
+     "si": "Une personne âgée constipée présente une rétention et parfois une fausse diarrhée.",
+     "geste": "Le médecin sonde, évacue le fécalome et prescrit le macrogol au long cours.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le fécalome refoule le col et l'urètre contre le pubis.",
+      "cascade": "La distension rectale inhibe le détrusor par réflexe.",
+      "consequence_cible": "La vessie ne se vide plus."
+     }
+    },
+    {
+     "id": "hypoactif",
+     "type": "profil",
+     "label": "Hypoactivité détrusorienne",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un résidu élevé chez un diabétique ancien relève des auto-sondages propres intermittents.",
+     "si": "Un diabétique ancien ou une personne âgée présente un résidu post-mictionnel élevé sans obstacle.",
+     "geste": "Le médecin prescrit les mictions programmées en double temps, puis les auto-sondages propres intermittents.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La neuropathie autonome supprime la sensation de remplissage.",
+      "cascade": "Le collagène remplace progressivement les fibres musculaires du détrusor.",
+      "consequence_cible": "La vessie se contracte faiblement et ne se vide plus."
+     }
+    },
+    {
+     "id": "fowler",
+     "type": "profil",
+     "label": "Syndrome de Fowler",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une rétention chez une femme jeune sans cause neurologique fait évoquer un syndrome de Fowler.",
+     "si": "Une femme jeune présente une rétention indolore, sans obstacle ni maladie neurologique.",
+     "geste": "Le médecin exclut une sclérose en plaques, organise les auto-sondages et adresse pour neuromodulation sacrée.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le sphincter strié urétral émet des décharges répétitives.",
+      "cascade": "Il ne se relâche plus et inhibe le détrusor.",
+      "consequence_cible": "La rétention s'installe ; la neuromodulation rétablit la vidange."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "ni caillot ni fièvre ni déficit"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "aucun obstacle"
+  },
+  {
+   "de": "tamponnade",
+   "vers": "hbp",
+   "type": "transverse",
+   "label": "saignement prostatique"
+  },
+  {
+   "de": "abces",
+   "vers": "hbp",
+   "type": "transverse",
+   "label": "prostate"
+  },
+  {
+   "de": "myelite",
+   "vers": "hypoactif",
+   "type": "transverse",
+   "label": "détrusor aréflexique"
+  },
+  {
+   "de": "calcul",
+   "vers": "stenose",
+   "type": "transverse",
+   "label": "butée : sus-pubien"
+  },
+  {
+   "de": "hbp",
+   "vers": "cancerprost",
+   "type": "transverse",
+   "label": "toucher rectal"
+  },
+  {
+   "de": "stenose",
+   "vers": "col",
+   "type": "transverse",
+   "label": "cystoscopie"
+  },
+  {
+   "de": "iatrogene",
+   "vers": "hbp",
+   "type": "retour",
+   "label": "HBP révélée"
+  },
+  {
+   "de": "postop",
+   "vers": "hypoactif",
+   "type": "transverse",
+   "label": "surdistension"
+  },
+  {
+   "de": "fowler",
+   "vers": "myelite",
+   "type": "retour",
+   "label": "exclure une SEP"
+  },
+  {
+   "de": "fecalome",
+   "vers": "prolapsus",
+   "type": "transverse",
+   "label": "compression pelvienne"
+  }
+ ]
+}

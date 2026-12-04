@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel G1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 1,
+  "code": "G1",
+  "titre": "Transpiration anormale",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/1_G_Symptomes_Generaux/1_SSP_G1_Aud_Neon1/json_G1_audité_1X_neon",
+  "regle_or": "Le médecin descend les étages dans l'ordre du danger : aucune branche inférieure ne s'ouvre tant qu'une branche supérieure reste ouverte, et la disparition transitoire des sueurs ne rassure jamais."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une transpiration anormale.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "G1 · Transpiration anormale",
+     "court": "La sueur s'écarte du besoin thermorégulateur par sa quantité, sa répartition, son horaire, son odeur ou sa couleur.",
+     "si": "Le patient décrit une sudation excessive, nocturne, paroxystique, focale ou au contraire absente.",
+     "geste": "Le médecin entre dans la cascade par le tri vital, quel que soit le motif apparent.",
+     "src": "Phase_A §1, §4",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "mecanisme": {
+      "declencheur": "La glande sudoripare eccrine reçoit une fibre sympathique cholinergique.",
+      "cascade": "L'acétylcholine stimule les récepteurs muscariniques M3 de la glande.",
+      "consequence_cible": "Toute cause qui excite cette voie, élève la thermogenèse ou décharge des catécholamines fait transpirer ; le traitement vise la cause avant la glande."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il instable, confus, dyspnéique ou oppressé ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Paramètres vitaux · glycémie capillaire · ECG ≤ 10 min",
+     "court": "Le médecin mesure les constantes, la glycémie et enregistre un ECG avant toute question secondaire.",
+     "si": "Une instabilité hémodynamique, une confusion, une dyspnée ou une oppression accompagnent les sueurs.",
+     "geste": "Le médecin mesure immédiatement les paramètres vitaux, réalise une glycémie capillaire et enregistre un ECG dans les dix minutes.",
+     "src": "Phase_A §10 branche 1",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "mecanisme": {
+      "declencheur": "Une sueur froide peut traduire une décharge adrénergique de détresse.",
+      "cascade": "Le choc, l'hypoglycémie et l'ischémie activent tous le système sympathique.",
+      "consequence_cible": "Les constantes, la glycémie et l'ECG identifient en dix minutes les trois causes qui tuent le plus vite."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Détresse cardio-respiratoire",
+   "question": "L'ECG ou la dyspnée orientent-ils vers une urgence cardio-respiratoire ?",
+   "noeuds": [
+    {
+     "id": "sca_st",
+     "type": "rouge",
+     "label": "SCA avec sus-décalage ST",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "court": "Un sus-décalage persistant active la reperfusion sans attendre la troponine.",
+     "si": "L'ECG montre un sus-décalage persistant du segment ST ; une diaphorèse froide peut remplacer la douleur chez la personne âgée, diabétique ou la femme.",
+     "geste": "Le médecin active la filière de reperfusion coronarienne immédiate sans attendre la troponine.",
+     "src": "Phase_A §4, §10 ; DX.16",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F2 · Coagulation et thrombose",
+     "mecanisme": {
+      "declencheur": "Une plaque coronaire se rompt.",
+      "cascade": "Le facteur tissulaire exposé déclenche l'agrégation plaquettaire GP IIb/IIIa et une thrombose occlusive.",
+      "consequence_cible": "La décharge sympathique de l'ischémie fait transpirer ; la reperfusion rouvre l'artère."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique et Escalade Pharmacologique du Syndrome Coronarien Aigu",
+      "colonnes": [
+       "Phase / Indication clinique",
+       "1re ligne & posologie exacte (Suisse)",
+       "2e / 3e ligne, escalade & alternatives",
+       "Contre-indications & précautions",
+       "Durée & surveillance"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë immédiate : antiagrégation plaquettaire (STEMI ou PCI NSTE-ACS)",
+        "Acide acétylsalicylique 150–300 mg PO à croquer (ou 250–500 mg IV Aspégic), puis 100 mg/j à vie + Prasugrel 60 mg charge PO puis 10 mg/j (ou Ticagrélor 180 mg charge PO puis 90 mg 2x/j) au moment de la PCI en NSTE-ACS ou d'emblée en STEMI",
+        "En cas de CI au prasugrel/ticagrélor, de fibrinolyse ou d'anticoagulation orale chronique : Clopidogrel 600 mg charge PO (300 mg si fibrinolyse < 75 ans, 75 mg si >= 75 ans) puis 75 mg/j ; Cangrélor IV si voie orale impossible en salle PCI",
+        "Prasugrel : CI absolue si antécédent AVC/AIT ; réduire à 5 mg/j si poids < 60 kg ou âge >= 75 ans (Swissmedic). Ticagrélor : CI si hémorragie intracrânienne, dyspnée/bradycardie fréquentes",
+        "DAPT 12 mois par défaut ; raccourcissement 1–6 mois si haut risque hémorragique (ARC-HBR) ; surveillance saignements et NFS"
+       ],
+       [
+        "Anticoagulation parentérale aiguë (PCI / NSTE-ACS / Fibrinolyse)",
+        "PCI primaire ou NSTE-ACS invasif : Héparine non fractionnée (HNF) 70–100 UI/kg IV en bolus (50–70 UI/kg si anti-GP IIb/IIIa) ; NSTE-ACS médical/différé : Fondaparinux 2,5 mg SC 1x/j",
+        "Énoxaparine 0,5 mg/kg IV en PCI ou 1 mg/kg SC/12 h en NSTE-ACS ; Bivalirudine IV en alternative si thrombopénie induite à l'héparine (TIH)",
+        "Fondaparinux CI si DFGe < 20 mL/min/1,73 m² et nécessite un bolus complémentaire d'HNF au moment de la PCI (risque thrombose de cathéter) ; réduire énoxaparine à 1 mg/kg/24 h si DFGe 15–29 mL/min",
+        "Arrêt dès la fin de la PCI non compliquée (sauf autre indication : thrombus VG, FA, MTEV) ; surveillance aPTT/ACT, plaquettes et fonction rénale"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "sca_nst",
+     "type": "rouge",
+     "label": "SCA sans sus-décalage",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "court": "Une troponine positive à 0 et 1 h applique le protocole SCA.",
+     "si": "L'ECG ne montre pas de sus-décalage, mais le patient reste instable ou la cinétique de troponine à 0 et 1 h est positive.",
+     "geste": "Le médecin applique le protocole du syndrome coronarien aigu sans sus-décalage.",
+     "src": "Phase_A §10 ; DX.16",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F2 · Coagulation et thrombose",
+     "mecanisme": {
+      "declencheur": "Une plaque coronaire s'érode sans occlusion complète.",
+      "cascade": "Le thrombus partiel provoque une ischémie sous-endocardique qui libère la troponine.",
+      "consequence_cible": "La cinétique 0/1 h de la troponine confirme ; l'antiagrégation et l'anticoagulation limitent l'extension du thrombus."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique et Escalade Pharmacologique du Syndrome Coronarien Aigu",
+      "colonnes": [
+       "Phase / Indication clinique",
+       "1re ligne & posologie exacte (Suisse)",
+       "2e / 3e ligne, escalade & alternatives",
+       "Contre-indications & précautions",
+       "Durée & surveillance"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë immédiate : antiagrégation plaquettaire (STEMI ou PCI NSTE-ACS)",
+        "Acide acétylsalicylique 150–300 mg PO à croquer (ou 250–500 mg IV Aspégic), puis 100 mg/j à vie + Prasugrel 60 mg charge PO puis 10 mg/j (ou Ticagrélor 180 mg charge PO puis 90 mg 2x/j) au moment de la PCI en NSTE-ACS ou d'emblée en STEMI",
+        "En cas de CI au prasugrel/ticagrélor, de fibrinolyse ou d'anticoagulation orale chronique : Clopidogrel 600 mg charge PO (300 mg si fibrinolyse < 75 ans, 75 mg si >= 75 ans) puis 75 mg/j ; Cangrélor IV si voie orale impossible en salle PCI",
+        "Prasugrel : CI absolue si antécédent AVC/AIT ; réduire à 5 mg/j si poids < 60 kg ou âge >= 75 ans (Swissmedic). Ticagrélor : CI si hémorragie intracrânienne, dyspnée/bradycardie fréquentes",
+        "DAPT 12 mois par défaut ; raccourcissement 1–6 mois si haut risque hémorragique (ARC-HBR) ; surveillance saignements et NFS"
+       ],
+       [
+        "Anticoagulation parentérale aiguë (PCI / NSTE-ACS / Fibrinolyse)",
+        "PCI primaire ou NSTE-ACS invasif : Héparine non fractionnée (HNF) 70–100 UI/kg IV en bolus (50–70 UI/kg si anti-GP IIb/IIIa) ; NSTE-ACS médical/différé : Fondaparinux 2,5 mg SC 1x/j",
+        "Énoxaparine 0,5 mg/kg IV en PCI ou 1 mg/kg SC/12 h en NSTE-ACS ; Bivalirudine IV en alternative si thrombopénie induite à l'héparine (TIH)",
+        "Fondaparinux CI si DFGe < 20 mL/min/1,73 m² et nécessite un bolus complémentaire d'HNF au moment de la PCI (risque thrombose de cathéter) ; réduire énoxaparine à 1 mg/kg/24 h si DFGe 15–29 mL/min",
+        "Arrêt dès la fin de la PCI non compliquée (sauf autre indication : thrombus VG, FA, MTEV) ; surveillance aPTT/ACT, plaquettes et fonction rénale"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "ep",
+     "type": "rouge",
+     "label": "Embolie pulmonaire",
+     "dx": [
+      "DX.22"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Une dyspnée hypoxémiante inexpliquée par l'ECG déclenche D-dimères puis angioscanner.",
+     "si": "Une dyspnée hypoxémiante avec tachycardie reste inexpliquée par l'ECG.",
+     "geste": "Le médecin déclenche le bilan d'embolie pulmonaire par D-dimères puis angioscanner thoracique.",
+     "src": "Phase_A §10 ; DX.22",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F8 · Ventilation et perfusion",
+     "mecanisme": {
+      "declencheur": "Un caillot obstrue l'artère pulmonaire.",
+      "cascade": "La postcharge du ventricule droit augmente brutalement et le septum comprime le ventricule gauche.",
+      "consequence_cible": "Le débit chute et la décharge sympathique fait transpirer ; l'anticoagulation, voire la thrombolyse, lève l'obstacle."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique de l'Embolie Pulmonaire Aiguë (Cascade Suisse)",
+      "colonnes": [
+       "Situation clinique et strate de risque",
+       "Ligne thérapeutique et molécules (DCI)",
+       "Posologie exacte et modalités d'escalade",
+       "Durée et suivi suisse"
+      ],
+      "lignes": [
+       [
+        "Haut risque vital (choc obstructif, PAS < 90 mmHg ou arrêt cardiaque)",
+        "1re ligne : héparine non fractionnée intraveineuse + thrombolyse systémique (altéplase). 2e/3e ligne si échec ou contre-indication absolue à la fibrinolyse : thrombectomie mécanique par cathéter ou embolectomie chirurgicale sous ECMO via équipe PERT.",
+        "Héparine non fractionnée bolus 80 UI/kg IV puis perfusion continue 18 UI/kg/h (cible TCA 1,5 à 2,5 fois le témoin ou anti-Xa 0,3 à 0,7 UI/mL) + altéplase 100 mg IV sur 2 heures (ou 0,6 mg/kg maximum 50 mg en 15 min si arrêt cardiaque) + noradrénaline si hypotension; remplissage maximal 500 mL.",
+        "Monitorage continu en soins intensifs 48 à 72 h; relais vers HBPM puis anticoagulant oral direct dès stabilisation hémodynamique et régression de la dysfonction ventriculaire droite."
+       ],
+       [
+        "Risque intermédiaire-élevé (sPESI >= 1, dysfonction VD et troponine positive)",
+        "1re ligne : énoxaparine sous-cutanée ou héparine non fractionnée IV (si risque de décompensation imminente), ou rivaroxaban / apixaban après observation. Escalade : thrombolyse de sauvetage par altéplase si apparition d'un choc.",
+        "Énoxaparine 1 mg/kg SC deux fois par jour (ou HNF 80 UI/kg puis 18 UI/kg/h IV) ou rivaroxaban 15 mg deux fois par jour PO pendant 21 jours / apixaban 10 mg deux fois par jour PO pendant 7 jours.",
+        "Hospitalisation en soins continus 24 à 48 h avec surveillance continue SpO2, fréquence cardiaque et pression artérielle; relais oral prolongé selon l'étiologie."
+       ]
+      ],
+      "fichier": "DX.22.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Glycémie, sepsis, hyperthermies",
+   "question": "La glycémie, la fièvre ou la chaleur expliquent-elles les sueurs ?",
+   "noeuds": [
+    {
+     "id": "hypo",
+     "type": "rouge",
+     "label": "Hypoglycémie",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "court": "Une glycémie < 4,0 mmol/L chez le diabétique impose le resucrage immédiat.",
+     "si": "La glycémie est inférieure à 4,0 mmol/L chez un patient diabétique, ou inférieure à 3,0 mmol/L avec symptômes.",
+     "geste": "Le médecin resucre immédiatement par voie orale ou intraveineuse selon l'état de conscience, sans attendre la confirmation si la conscience est altérée.",
+     "src": "Phase_A §4, §10 ; DX.5",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "Une sulfonylurée ou l'insuline maintient la sécrétion d'insuline malgré la baisse glycémique.",
+      "cascade": "Les sulfonylurées gardent fermés les canaux K-ATP des cellules bêta.",
+      "consequence_cible": "La neuroglycopénie et la réaction adrénergique font transpirer ; le glucose corrige, et la sulfonylurée impose une surveillance prolongée."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique de l'Hypoglycémie Iatrogène (Cascade Suisse)",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Intervention et molécule (DCI)",
+       "Posologie exacte et voie",
+       "Escalade et durée",
+       "Suivi et précautions suisses"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Patient conscient (glycémie < 3.9 mmol/L)",
+        "Glucides d'action rapide (Dextrose, saccharose, jus de fruit)",
+        "15 g per os (3-4 comprimés de glucose ou 150 mL de jus) puis 15-20 g de glucides complexes si repas > 1-2 h",
+        "Contrôle capillaire à 15 min ; répéter 15 g PO si glycémie toujours < 3.9 mmol/L",
+        "Ne pas sur-resucrer (éviter > 15-20 g d'emblée) ; revoir dose d'insuline ou horaire de repas."
+       ],
+       [
+        "1re ligne — Patient inconscient avec abord veineux",
+        "Glucose hypertonique 40 % (ou Glucose 10 %)",
+        "20 à 40 mL de Glucose 40 % IV lente sur 2-3 min (soit 8 à 16 g) ou 100 à 200 mL de Glucose 10 % IV rapide",
+        "Répéter 20 mL de G40 % après 5-10 min si absence de réveil ; relayer par perfusion G10 % 80-120 mL/h si cause prolongée",
+        "Risque de nécrose tissulaire sur extravasation du G40 % (privilégier grosse veine) ; associer thiamine 100-300 mg IV si éthylisme/dénutrition."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "sepsis",
+     "type": "rouge",
+     "label": "Choc septique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "court": "Fièvre, marbrures et hypotension imposent hémocultures puis antibiothérapie urgente.",
+     "si": "Une fièvre ou une hypothermie s'associe à des marbrures, une hypotension et une hyperlactatémie.",
+     "geste": "Le médecin prélève rapidement les hémocultures avant l'antibiothérapie empirique urgente et lance l'expansion volémique.",
+     "src": "Phase_A §4, §10 ; DX.15",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Des motifs bactériens rencontrent les récepteurs de l'immunité innée.",
+      "cascade": "Un orage cytokinique (TNF-alpha, IL-1 bêta, IL-6) provoque vasoplégie et fuite capillaire.",
+      "consequence_cible": "L'hypoperfusion entraîne marbrures et hyperlactatémie ; les antibiotiques, le remplissage et la noradrénaline restaurent la perfusion."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique du Choc Septique et de la Bactériémie Fulminante",
+      "colonnes": [
+       "Ligne / Phase",
+       "Indication clinique précise",
+       "Molécule ou intervention & posologie exacte",
+       "Escalade / Durée / Suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Expansion volémique (Heure 1-3)",
+        "Hypoperfusion septique (PAM < 65 mmHg ou lactates > 2 mmol/L)",
+        "Cristalloïdes balancés (Ringer Lactate ou Plasma-Lyte) : 30 mL/kg IV en bolus de 250-500 mL sur 15-30 min (par exemple 2 100 mL pour 70 kg)",
+        "Réévaluation dynamique après chaque bolus (lever de jambe passif, VTI, crépitants). Arrêt si signes de surcharge pulmonaire."
+       ],
+       [
+        "1re ligne — Vasopresseur (Heure 1)",
+        "PAM < 65 mmHg persistante ou PAD < 40 mmHg malgré remplissage",
+        "Noradrénaline IV continue : débuter à 0,05-0,1 µg/kg/min (sur VVP proximale sécurisée puis VVC), titrer jusqu'à 0,5-2 µg/kg/min",
+        "Objectif PAM >= 65 mmHg (65-75 mmHg si HTA chronique). Pose de cathéter artériel invasif pour suivi continu."
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "endo",
+     "type": "rouge",
+     "label": "Endocardite",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "court": "Une fièvre sur prothèse cardiaque impose hémocultures puis ETT et ETO.",
+     "si": "La fièvre et les sueurs nocturnes surviennent chez un porteur de matériel prothétique cardiaque, souvent sans souffle initial.",
+     "geste": "Le médecin prélève les hémocultures avant tout antibiotique, puis demande une échocardiographie transthoracique et transœsophagienne.",
+     "src": "Phase_A §4, §10 ; DX.10",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F2 · Coagulation et thrombose",
+     "mecanisme": {
+      "declencheur": "Une lésion endothéliale valvulaire porte un thrombus fibrino-plaquettaire stérile.",
+      "cascade": "Une bactériémie transitoire colonise ce thrombus.",
+      "consequence_cible": "La végétation libère des bactéries et des emboles ; les hémocultures identifient le germe et l'antibiothérapie prolongée le stérilise."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique — Antibiothérapie Probabiliste, Ciblée, Relais Oral et Indications Chirurgicales (Suisse / ESC 2023)",
+      "colonnes": [
+       "Situation clinique / Phase",
+       "Schéma thérapeutique de référence (1re ligne suisse)",
+       "Alternatives (allergie bêta-lactamines ou DFGe < 30 mL/min/1,73 m²)",
+       "Durée et critères d'escalade ou de relais",
+       "Suivi et points de sécurité"
+      ],
+      "lignes": [
+       [
+        "Stabilisation aiguë (< 24 heures) et soins de support",
+        "Paracétamol 1 g par voie orale ou intraveineuse toutes les 6 heures (maximum 4 g/jour) ; hydratation adaptée 1,5 à 2 litres/jour par voie orale ou NaCl 0,9 % 500 à 1000 mL intraveineux si absence de surcharge",
+        "Réduction de dose de paracétamol à maximum 2 à 3 g/jour en cas d'hépatopathie ou de dénutrition sévère ; restriction hydrosodée si signes d'œdème pulmonaire",
+        "Instauration immédiate après 3 paires d'hémocultures ; évaluation chirurgicale si décompensation hémodynamique",
+        "Surveillance des constantes vitales, diurèse, bilan hépatique et tolérance respiratoire"
+       ],
+       [
+        "Probabiliste subaiguë sur valve native communautaire",
+        "Amoxicilline 2 g intraveineux toutes les 4 heures (12 g/jour) + Gentamicine 3 mg/kg/jour intraveineux en 1 dose (+ Flucloxacilline 2 g/4 h si S. aureus non exclu selon ESC 2023)",
+        "Vancomycine 15–20 mg/kg intraveineux toutes les 8–12 heures (après dose de charge 25–30 mg/kg) + Gentamicine ; si DFGe < 30 mL/min/1,73 m², discuter Amoxicilline à dose adaptée + Ceftriaxone ou Daptomycine",
+        "Réévaluation et désescalade ciblée à 48–72 heures selon l'antibiogramme et la concentration minimale inhibitrice",
+        "Hémocultures de contrôle à 48–72 heures ; dosage résiduel gentamicine (< 1 mg/L) et fonction rénale"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "chaleur",
+     "type": "rouge",
+     "label": "Coup de chaleur",
+     "urgence": "immédiat",
+     "court": "Une peau chaude et sèche avec trouble neurologique impose le 144 et le refroidissement.",
+     "si": "La peau est paradoxalement chaude et sèche, la température centrale dépasse 40 °C et un trouble neurologique survient en ambiance chaude.",
+     "geste": "Le médecin appelle le 144 et lance immédiatement le refroidissement actif.",
+     "src": "Phase_A §4, §10",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "L'organisme ne perd plus sa chaleur par évaporation.",
+      "cascade": "La température centrale dépasse 40 °C et lèse les neurones et les protéines.",
+      "consequence_cible": "La peau reste sèche et la conscience s'altère ; le refroidissement actif immédiat réduit la mortalité."
+     }
+    },
+    {
+     "id": "sero",
+     "type": "rouge",
+     "label": "Syndrome sérotoninergique",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "urgent",
+     "court": "Clonus et hyperréflexie sous sérotoninergique imposent l'arrêt immédiat du produit.",
+     "si": "La fièvre et la diaphorèse s'accompagnent de clonus, d'hyperréflexie et d'agitation sous agent sérotoninergique.",
+     "geste": "Le médecin arrête tous les agents sérotoninergiques et admet le patient en surveillance continue.",
+     "src": "Phase_A §4, §10 ; DX.18",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "mecanisme": {
+      "declencheur": "Un ou plusieurs agents sérotoninergiques s'additionnent.",
+      "cascade": "L'excès de sérotonine synaptique stimule les récepteurs 5-HT2A du tronc cérébral et de la moelle.",
+      "consequence_cible": "Clonus, hyperréflexie et hyperthermie apparaissent ; l'arrêt des agents et la cyproheptadine bloquent la cascade."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique, Antidote & Escalade selon la Gravité du Syndrome Sérotoninergique",
+      "colonnes": [
+       "Palier de gravité / Situation",
+       "1re ligne & posologie exacte (Suisse)",
+       "2e / 3e ligne, antidote & escalade",
+       "Traitements proscrits & précautions",
+       "Durée & surveillance"
+      ],
+      "lignes": [
+       [
+        "Mesure universelle immédiate (Tous paliers)",
+        "Arrêt immédiat et total de TOUS les agents sérotoninergiques (ISRS, IRSN, IMAO, tramadol, linézolide, triptans, millepertuis) + contact Tox Info Suisse (145)",
+        "Charbon activé 50 g PO/SNG (1 g/kg chez l'enfant) uniquement si ingestion massive < 1–2 h et voies aériennes protégées",
+        "Ne jamais attendre les résultats biologiques pour stopper les médicaments ; proscrire toute contention physique rigide (aggrave rhabdomyolyse)",
+        "Observation >= 6–24 h minimum (prolongée >= 48–72 h si fluoxétine ou forme XR)"
+       ],
+       [
+        "Forme légère (T° < 38 °C, sueurs, hyperréflexie, anxiété)",
+        "Réhydratation (1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV) + Lorazépam 1 mg PO/IV (ou Diazépam 5 mg PO/IV) si agitation ou tremblements",
+        "Répéter lorazépam 1 mg toutes les 2–4 h selon besoin jusqu'à sédation calme",
+        "Éviter métoclopramide/ondansétron si nausées (agents sérotoninergiques) et proscrire tout antalgique type tramadol/fentanyl",
+        "Monitorage constantes et examen neurologique (régression du clonus) aux 2–4 h"
+       ]
+      ],
+      "fichier": "DX.18.json"
+     }
+    },
+    {
+     "id": "smn",
+     "type": "rouge",
+     "label": "Syndrome malin des neuroleptiques",
+     "dx": [
+      "DX.19"
+     ],
+     "urgence": "urgent",
+     "court": "Une rigidité en tuyau de plomb sous neuroleptique impose l'arrêt et la surveillance des CK.",
+     "si": "La fièvre et les sueurs s'accompagnent d'une rigidité en tuyau de plomb et d'une élévation des créatine-kinases sous neuroleptique.",
+     "geste": "Le médecin arrête tout neuroleptique, maintient la volémie et admet le patient en surveillance continue.",
+     "src": "Phase_A §4, §10 ; DX.19",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "mecanisme": {
+      "declencheur": "Un neuroleptique bloque les récepteurs D2 hypothalamiques et nigrostriés.",
+      "cascade": "Le blocage D2 dérègle la thermorégulation et rigidifie les muscles.",
+      "consequence_cible": "Hyperthermie, rigidité et élévation des CK apparaissent ; l'arrêt du neuroleptique, le dantrolène et la bromocriptine ciblent la cascade."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique du Syndrome Malin des Neuroleptiques",
+      "colonnes": [
+       "Phase / Ligne",
+       "Indication & Cible",
+       "Molécule & Posologie exacte",
+       "Escalade & Durée",
+       "Surveillance & Contre-indications"
+      ],
+      "lignes": [
+       [
+        "Mesure immédiate (H0)",
+        "Tout patient suspect : suppression du blocage D2 et maintien volémique",
+        "Arrêt immédiat de tout neuroleptique/métoclopramide ; NaCl 0,9 % 500–1 000 mL IV en bolus puis 150–250 mL/h ; paracétamol 1 g PO/IV q6h (max 4 g/j)",
+        "Adaptation débit IV pour diurèse cible 100–200 mL/h ; si ingestion orale possible en forme légère : 1,5–2 L/j PO",
+        "Éviter surcharge pulmonaire si DFGe < 30 mL/min ; adapter paracétamol à 2–3 g/j si cytolyse hépatique sévère"
+       ],
+       [
+        "1re ligne forme légère/modérée (< 24 h)",
+        "Rigidité modérée, T° 38–38,5 °C, CK < 1 000 U/L sans défaillance d'organe",
+        "Lorazépam (Temesta) 1–2 mg IV lent ou PO toutes les 4–6 h",
+        "Relais PO dès amélioration à 48–72 h ; décroissance progressive sur 5–7 jours après normalisation",
+        "Dépression respiratoire, sédation excessive, myasthénie grave, insuffisance respiratoire sévère décompensée"
+       ]
+      ],
+      "fichier": "DX.19.json"
+     }
+    },
+    {
+     "id": "dt",
+     "type": "rouge",
+     "label": "Delirium tremens",
+     "dx": [
+      "DX.20"
+     ],
+     "urgence": "urgent",
+     "court": "Une agitation délirante en sevrage alcoolique impose thiamine puis sédation.",
+     "si": "Une agitation délirante avec hyperactivité autonome survient en sevrage alcoolique.",
+     "geste": "Le médecin administre la thiamine avant tout glucose, puis sédate selon le score CIWA-Ar en surveillance continue.",
+     "src": "Phase_A §4, §10 ; DX.20",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "mecanisme": {
+      "declencheur": "L'alcool chronique a régulé à la baisse les récepteurs GABA-A et à la hausse les récepteurs NMDA.",
+      "cascade": "Le sevrage démasque cette hyperexcitabilité glutamatergique.",
+      "consequence_cible": "Tremblements, sueurs et délire apparaissent ; les benzodiazépines restaurent le tonus GABA et la thiamine prévient l'encéphalopathie de Gayet-Wernicke."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique du Sevrage Alcoolique Sévère et du Delirium Tremens",
+      "colonnes": [
+       "Ligne et contexte clinique",
+       "Molécule (DCI) et voie",
+       "Posologie initiale et titration",
+       "Escalade et durée",
+       "Surveillance et objectifs cibles"
+      ],
+      "lignes": [
+       [
+        "1re ligne prévention carentielle (obligatoire avant tout glucose)",
+        "Thiamine (vitamine B1), IV lente (puis PO)",
+        "300 à 500 mg IV dans 100 mL NaCl 0,9 % sur 30 min, 3 fois/jour si DT ou suspicion Gayet-Wernicke (100 à 300 mg/j si sevrage non compliqué)",
+        "Poursuite IV 3 à 5 jours puis relais 250 à 300 mg/j PO pendant 5 jours puis 100 à 300 mg/j au long cours",
+        "Absence d'apparition de nystagmus, d'ataxie ou d'ophtalmoplégie ; surveillance rares réactions anaphylactiques IV"
+       ],
+       [
+        "1re ligne sédation (fonction hépatique conservée, âge < 65-70 ans)",
+        "Diazépam, IV lente (max 5 mg/min) ou PO",
+        "10 à 20 mg IV/PO toutes les 1 à 2 heures si CIWA-Ar > 8-10 (doses jusqu'à 20 mg toutes les 15-30 min en DT sévère sous monitoring)",
+        "Espacement progressif dès CIWA-Ar < 8 ; décroissance spontanée sur 3 à 5 jours grâce à la demi-vie longue",
+        "Score CIWA-Ar toutes les 1 à 2 heures, objectif calme éveillable (RASS 0 à -1), fréquence respiratoire > 12/min, SpO2 >= 94 %"
+       ]
+      ],
+      "fichier": "DX.20.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Endocrine aiguë, infections subaiguës, tumeurs",
+   "question": "Un orage hormonal, une infection lente ou une tumeur expliquent-ils les sueurs ?",
+   "noeuds": [
+    {
+     "id": "orage",
+     "type": "rouge",
+     "label": "Crise thyréotoxique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "court": "Hyperthermie, tachyarythmie et TSH effondrée imposent les soins intensifs.",
+     "si": "Une hyperthermie, une tachyarythmie sévère et une agitation ou un coma s'associent à une TSH effondrée.",
+     "geste": "Le médecin instaure immédiatement le traitement de la crise thyréotoxique en soins intensifs.",
+     "src": "Phase_A §4, §10 ; DX.17",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "Un facteur déclenchant libère massivement les hormones thyroïdiennes libres.",
+      "cascade": "La T3 accélère la pompe Na+/K+-ATPase, la thermogenèse et la sensibilité adrénergique.",
+      "consequence_cible": "Hyperthermie et tachyarythmie menacent la vie ; le PTU bloque la synthèse et la conversion, l'iode bloque la libération et le propranolol bloque l'effet."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique de la Crise Thyréotoxique en Soins Intensifs",
+      "colonnes": [
+       "Phase / Délai",
+       "Molécule & Classe",
+       "Posologie & Voie Suisse",
+       "Mécanisme & Cible",
+       "Durée & Suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate (H0)",
+        "Propylthiouracile (PTU, Propycil) — Antithyroïdien de synthèse (thionamide)",
+        "Charge 500–1000 mg per os / SNG (ou lavement rectal), puis 200–250 mg toutes les 4 h (1200–1500 mg/j)",
+        "Inhibition de la thyroperoxydase (synthèse T4/T3) ET blocage périphérique de la désiodase type 1 (conversion T4 vers T3)",
+        "Jusqu'à stabilisation (3–7 jours), puis relais carbimazole. Contrôle ASAT/ALAT et leucocytes/neutrophiles"
+       ],
+       [
+        "1re ligne différée (+1 heure après PTU)",
+        "Solution de Lugol 5 % ou Iodure de potassium — Iode inorganique (préparation magistrale hospitalière)",
+        "Lugol 5 % : 8–10 gouttes (ou SSKI 5 gouttes) per os / SNG toutes les 6–8 h, impérativement >= 1 h après PTU",
+        "Effet Wolff-Chaikoff : blocage immédiat de la protéolyse de la thyroglobuline et de la libération hormonale",
+        "Arrêt rapide après 5–10 jours dès contrôle clinique (éviter échappement et goitre fœtal < 48–72 h si grossesse)"
+       ]
+      ],
+      "fichier": "DX.17.json"
+     }
+    },
+    {
+     "id": "pheo",
+     "type": "rouge",
+     "label": "Phéochromocytome",
+     "dx": [
+      "DX.21",
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "court": "Des accès céphalées-palpitations-sueurs font doser les métanéphrines, alpha-blocage d'abord.",
+     "si": "Des accès paroxystiques de céphalées, palpitations et sueurs s'accompagnent de poussées hypertensives.",
+     "geste": "Le médecin dose les métanéphrines libres et diffère toute imagerie surrénalienne ou tout geste invasif jusqu'au blocage alpha-adrénergique complet.",
+     "src": "Phase_A §4, §10 ; DX.21 ; DX.12",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "mecanisme": {
+      "declencheur": "Une tumeur chromaffine sécrète adrénaline et noradrénaline par accès.",
+      "cascade": "La stimulation alpha-1 massive contracte les artères et les veines.",
+      "consequence_cible": "Céphalées, palpitations, sueurs et poussées hypertensives surviennent ; l'alpha-blocage doit précéder tout bêtabloquant."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique et Escalade Vasoactive en Crise Phéochromocytomateuse",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécule et classe",
+       "Posologie et titration suisse",
+       "Objectif, durée et surveillance",
+       "Précautions et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne aiguë (Alpha-blocage IV)",
+        "Phentolamine (alpha-1/alpha-2 bloquant non sélectif IV)",
+        "Bolus test 1 mg puis 2 à 5 mg IV lent toutes les 5 à 15 minutes, ou perfusion continue 0,5 à 5 mg/h",
+        "Réduction PAM de 15 à 20 % en 1re heure, relais oral dès stabilité à 24-72 heures ; monitorage invasif continu",
+        "Risque de tachycardie réflexe et d'hypotension orthostatique sévère ; associer remplissage NaCl 0,9 % prudent"
+       ],
+       [
+        "1re ligne aiguë alternative (Alpha-1 + 5-HT1A IV)",
+        "Urapidil (alpha-1 bloquant sélectif et agoniste central 5-HT1A)",
+        "Bolus 12,5 à 25 mg IV sur 20 secondes, répétable à 5 minutes, puis perfusion continue 5 à 40 mg/h",
+        "Cible 160/100 mmHg en 2 à 6 heures ; transition rapide possible ; demi-vie environ 2,7 heures",
+        "Réduire la dose d'entretien en cas d'insuffisance hépatique ou de DFGe inférieur à 30 mL/min/1,73 m²"
+       ],
+       [
+        "Urgence hypertensive et crise aiguë (1re ligne intraveineuse)",
+        "Phentolamine IV (alpha-bloquant non sélectif, approvisionnement hospitalier spécial) ou Nicardipine IV (inhibiteur calcique) ; Urapidil IV en alternative",
+        "Phentolamine : bolus lent de 2 à 5 mg IV toutes les 5 à 15 min puis perfusion continue de 0,5 à 5 mg/h (soit environ 0,12 à 1,2 µg/kg/min pour 70 kg) ; Nicardipine : 3 à 5 mg/h IV titrée par paliers de 0,5 à 2,5 mg/h toutes les 15 min (max 15 mg/h) ; Urapidil : 12,5 à 25 mg IV puis 5 à 40 mg/h",
+        "Perfusion continue jusqu'à stabilisation tensionnelle (PAS cible 140 à 160 mmHg en phase aiguë), puis relais oral sous 24 à 48 h",
+        "Monitorage artériel invasif en soins intensifs ; proscrire tout bêtabloquant seul ; associer paracétamol 1 g toutes les 6 h (max 4 g/j) si céphalées et NaCl 0,9 % 500 à 1000 mL IV si hypovolémie sans œdème aigu du poumon"
+       ],
+       [
+        "Préparation préopératoire 1re ligne (blocage alpha)",
+        "Doxazosine PO (alpha-1 sélectif, Compendium CH) ou Phénoxybenzamine PO (alpha non sélectif irréversible, approvisionnement hospitalier spécial)",
+        "Doxazosine : débuter à 1 à 2 mg/j le soir, augmenter tous les 2 à 3 jours jusqu'à 8 à 16 mg/j (max 32 mg/j en 2 prises) ; Phénoxybenzamine : 10 mg 2 fois/j, augmenter jusqu'à 40 à 100 mg/j en 2 à 3 prises",
+        "Durée obligatoire de 10 à 14 jours avant chirurgie (jusqu'à 21 jours si cardiomyopathie) ; instaurer régime riche en sodium (5 à 10 g/j) et hydratation 2 à 3 L/j dès J2 à J3",
+        "Objectifs de Roizen : pression artérielle assise inférieure à 130/80 mmHg, PAS debout supérieure à 90 mmHg sans syncope ; surveiller l'hypotension orthostatique à chaque palier et la congestion nasale"
+       ]
+      ],
+      "fichier": "DX.21.json + DX.12.json"
+     }
+    },
+    {
+     "id": "tb",
+     "type": "rouge",
+     "label": "Tuberculose",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Sueurs nocturnes et toux prolongée imposent isolement, culture et PCR.",
+     "si": "Les sueurs nocturnes s'associent à une toux prolongée ou à une exposition à risque.",
+     "geste": "Le médecin applique l'isolement respiratoire et fait analyser les expectorations par culture et amplification moléculaire.",
+     "src": "Phase_A §10 ; DX.9",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Mycobacterium tuberculosis survit dans les macrophages grâce à sa paroi d'acides mycoliques.",
+      "cascade": "L'immunité cellulaire forme des granulomes et libère des cytokines pyrogènes la nuit.",
+      "consequence_cible": "Toux et sueurs nocturnes apparaissent ; l'isolement protège l'entourage et la quadrithérapie stérilise les lésions."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique",
+      "colonnes": [
+       "Ligne et contexte clinique",
+       "Molécules et posologies exactes",
+       "Voie, rythme et durée",
+       "Escalade et critères d'ajustement",
+       "Suivi et seuils de sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne phase intensive : Tuberculose pulmonaire active sensible (RIPE)",
+        "Rifampicine 10 mg/kg/j (450 mg si < 50 kg, 600 mg si >= 50 kg) + Isoniazide 5 mg/kg/j (max 300 mg) + Pyrazinamide 25 mg/kg/j (1500 mg si 50-70 kg, 2000 mg si > 70 kg) + Éthambutol 15 mg/kg/j (800-1200 mg) + Vitamine B6 25-50 mg/j",
+        "Orale, prise unique matinale à jeun 30-60 min avant le repas, pendant 2 mois (comprimés combinés fixes recommandés)",
+        "Arrêt de l'éthambutol dès confirmation de sensibilité complète à R et H sur antibiogramme si culture positive ; espacement Z et E à 3 fois/semaine si DFGe < 30 mL/min",
+        "ASAT/ALAT et bilirubine à J0, S2, S4 puis mensuels ; vision des couleurs Ishihara à J0 puis mensuelle ; contrôle 3 expectorations à 2 mois"
+       ],
+       [
+        "1re ligne phase d'entretien : Tuberculose pulmonaire active sensible (RI)",
+        "Rifampicine 10 mg/kg/j (450-600 mg/j) + Isoniazide 5 mg/kg/j (max 300 mg/j) + Vitamine B6 25-50 mg/j",
+        "Orale, prise unique matinale à jeun, pendant 4 mois (durée totale standard 6 mois)",
+        "Prolongation de la phase d'entretien à 7 mois (total 9 mois) si caverne initiale ET culture d'expectorations toujours positive à la fin du 2e mois",
+        "Réévaluation clinique à 2-6 semaines puis mensuelle : poids, disparition des sueurs nocturnes, coloration orangée des urines (observance), transaminases"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "vih",
+     "type": "rouge",
+     "label": "Infection à VIH",
+     "urgence": "semi-urgent",
+     "court": "Une exposition à risque indique un test de 4e génération.",
+     "si": "Le patient rapporte une exposition sexuelle ou sanguine à risque.",
+     "geste": "Le médecin prescrit un test de dépistage de quatrième génération, complété par une charge virale s'il suspecte une primo-infection.",
+     "src": "Phase_A §4, §10",
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Le VIH infecte les lymphocytes T CD4+.",
+      "cascade": "La réplication virale active l'immunité et épuise progressivement les CD4.",
+      "consequence_cible": "La primo-infection donne fièvre et sueurs ; le dépistage précoce permet le traitement antirétroviral."
+     }
+    },
+    {
+     "id": "lymph",
+     "type": "rouge",
+     "label": "Lymphome",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Des adénopathies fermes imposent d'emblée une biopsie-exérèse.",
+     "si": "Des sueurs nocturnes trempant les draps s'associent à des adénopathies fermes.",
+     "geste": "Le médecin demande d'emblée une biopsie-exérèse ganglionnaire.",
+     "src": "Phase_A §4, §10 ; DX.8",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "mecanisme": {
+      "declencheur": "La cellule de Reed-Sternberg ou un clone B prolifère dans le ganglion.",
+      "cascade": "La tumeur libère des cytokines (IL-6, TNF) et échappe aux lymphocytes cytotoxiques par PD-L1.",
+      "consequence_cible": "Les cytokines produisent les symptômes B ; seule l'histologie confirme et oriente la chimiothérapie."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique et Escalade Oncologique dans les Lymphomes (Suisse / ESMO / SAKK)",
+      "colonnes": [
+       "Phase / Situation clinique",
+       "Schéma et molécules (1re, 2e et 3e ligne)",
+       "Posologies exactes et voie d'administration",
+       "Durée / Escalade thérapeutique",
+       "Surveillance biologique, imagerie et tolérance"
+      ],
+      "lignes": [
+       [
+        "Urgence métabolique : Syndrome de lyse tumorale (risque intermédiaire ou élevé)",
+        "Hyperhydratation IV sans potassium + Allopurinol (risque intermédiaire) ou Rasburicase (haut risque ou hyperuricémie constituée)",
+        "NaCl 0,9 pour cent : 2,5 à 3 L/m2/jour IV ; Allopurinol : 300 mg/jour per os ; Rasburicase : 0,20 mg/kg/jour en perfusion IV de 30 minutes",
+        "Hydratation et rasburicase durant 1 à 5 jours dès l'admission avant J1 de chimiothérapie ; passage à l'allopurinol après normalisation de l'acide urique",
+        "Ionogramme, créatinine, potassium, phosphore, calcium, acide urique et diurèse toutes les 4 à 6 heures ; dosage G6PD obligatoire avant rasburicase"
+       ],
+       [
+        "Urgence infectieuse : Neutropénie fébrile (PNN inférieur à 0,5 G/L et T supérieure ou égale à 38,3 degrés Celsius)",
+        "Antibiothérapie IV probabiliste anti-Pseudomonas à initier dans les 60 minutes (monothérapie ou bithérapie si choc septique)",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6 heures ou Céfépime 2 g IV toutes les 8 heures ; ajout Vancomycine 15 à 20 mg/kg IV ou Amikacine si instabilité ou suspicion SARM",
+        "Jusqu'à récupération PNN supérieure à 0,5 G/L et apyrexie durable depuis 48 à 72 heures ; relais oral ou escalade antifongique si fièvre persistante à J4-J7",
+        "2 paires d'hémocultures (périphérique et cathéter) avant antibiothérapie, lactate, créatinine, CRP, imagerie thoracique si signes respiratoires"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4a · Causes endocriniennes chroniques",
+   "question": "Une cause hormonale lente explique-t-elle les sueurs ?",
+   "noeuds": [
+    {
+     "id": "hyperthy",
+     "type": "profil",
+     "label": "Hyperthyroïdie",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Une TSH supprimée sans crise fait doser fT4, fT3 et TRAK.",
+     "si": "Le patient présente thermophobie et amaigrissement, et la TSH est supprimée sans signe de crise aiguë.",
+     "geste": "Le médecin complète le bilan par la thyroxine libre, la triiodothyronine libre et les anticorps anti-récepteurs de la TSH.",
+     "src": "Phase_A §4, §10 ; DX.4",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "La glande thyroïde sécrète trop d'hormones, sous l'effet des TRAK ou d'un nodule autonome.",
+      "cascade": "L'excès de T3 augmente la thermogenèse et la vasodilatation cutanée.",
+      "consequence_cible": "Thermophobie et sueurs diffuses apparaissent ; le carbimazole freine la synthèse et le propranolol contrôle les signes adrénergiques."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique de l'Hyperthyroïdie et de la Crise Thyréotoxique (Suisse)",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Molécule (DCI / Spécialité CH)",
+       "Posologie exacte et voie",
+       "Escalade / Alternatives",
+       "Durée et suivi spécifique"
+      ],
+      "lignes": [
+       [
+        "1re ligne : Contrôle adrénergique aigu",
+        "Propranolol (Inderal)",
+        "40 à 80 mg par voie orale toutes les 6 heures (soit 160 à 320 mg/j) ; 20 à 40 mg/6 h si forme modérée",
+        "En crise : 1 à 2 mg IV lente sous scope (ou esmolol 50 à 100 µg/kg/min). Si asthme : métoprolol ou diltiazem",
+        "Maintenir jusqu'à obtention de l'euthyroïdie sous antithyroïdien (généralement 4 à 8 semaines), puis décroissance"
+       ],
+       [
+        "1re ligne : Traitement de fond (Basedow)",
+        "Carbimazole (Néo-Mercazole)",
+        "Attaque : 40 à 60 mg/j PO (sévère) ou 20 à 30 mg/j (modérée) ; entretien : 5 à 15 mg/j en 1 prise",
+        "Schéma block-and-replace exceptionnel (carbimazole 30 à 40 mg/j + lévothyroxine) si instabilité majeure",
+        "Durée 12 à 18 mois (rémission 40 à 50 %). Contrôle T4L/T3L à 3–4 semaines puis T4L/TSH toutes les 4–6 semaines ; FSC urgente si fièvre/angine"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "carci",
+     "type": "profil",
+     "label": "Syndrome carcinoïde",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Des bouffées avec diarrhée motrice font doser le 5-HIAA urinaire.",
+     "si": "Les bouffées vasomotrices s'accompagnent d'une diarrhée motrice.",
+     "geste": "Le médecin dose le 5-HIAA urinaire pour rechercher un syndrome carcinoïde.",
+     "src": "Phase_A §4, §10 ; DX.13",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "mecanisme": {
+      "declencheur": "Une tumeur neuroendocrine sécrète de la sérotonine.",
+      "cascade": "Des métastases hépatiques permettent à ces amines d'échapper au catabolisme hépatique de premier passage.",
+      "consequence_cible": "Bouffées et diarrhée apparaissent ; le 5-HIAA urinaire confirme et les analogues de la somatostatine freinent la sécrétion."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique du Syndrome Carcinoïde et de la Crise Carcinoïde",
+      "colonnes": [
+       "Situation clinique et ligne",
+       "Molécule et classe",
+       "Posologie et voie suisse",
+       "Escalade et durée",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "Urgence vitale : Crise carcinoïde aiguë",
+        "Octréotide (analogue de la somatostatine à action rapide)",
+        "Bolus IV de 100 à 500 microgrammes, suivi d'une perfusion continue IV de 50 à 200 microgrammes par heure",
+        "Répéter bolus de 100 à 500 microgrammes IV si hypotension ou bronchospasme persistant ; relais SC puis forme LAR après stabilisation",
+        "Monitorage invasif tensionnel et ECG ; éviction stricte adrénaline et noradrénaline (préférer vasopressine ou angiotensine II si besoin) ; ajout antihistaminiques H1/H2 et hydrocortisone 100 mg IV si forme histaminique"
+       ],
+       [
+        "Prophylaxie périopératoire ou pré-embolisation",
+        "Octréotide",
+        "Perfusion IV 50 à 100 microgrammes par heure débutée 12 heures avant geste, ou 100 à 200 microgrammes SC 3 fois par jour",
+        "Poursuivre 24 à 48 heures après le geste avec sevrage progressif sur 48 heures",
+        "Éviter morphiniques histaminolibérateurs et agents sympathomimétiques en anesthésie ; surveillance hémodynamique postopératoire rapprochée"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "acro",
+     "type": "profil",
+     "label": "Acromégalie",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "chronique",
+     "court": "Une modification morphologique lente fait doser l'IGF-1.",
+     "si": "Les sueurs s'associent à une modification morphologique lente.",
+     "geste": "Le médecin dose l'IGF-1 pour rechercher une acromégalie.",
+     "src": "Phase_A §10 ; DX.14",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "Un adénome hypophysaire somatotrope sécrète la GH de façon autonome.",
+      "cascade": "La GH élève durablement l'IGF-1 hépatique, qui échappe au rétrocontrôle.",
+      "consequence_cible": "Les extrémités et le visage se modifient lentement et la sueur augmente ; la chirurgie transsphénoïdale retire la source."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique Médicamenteux et Interventionnel de l'Acromégalie",
+      "colonnes": [
+       "Ligne et Modalité",
+       "Médicament ou Geste (DCI / Technique)",
+       "Posologie Exacte et Escalade Suisse",
+       "Durée et Critères de Suivi"
+      ],
+      "lignes": [
+       [
+        "Urgence neuro-endocrinienne (Apoplexie avec déficit visuel)",
+        "Hydrocortisone IV + Décompression transsphénoïdale urgente",
+        "Hydrocortisone 100 mg IV en bolus immédiat puis 50 mg IV toutes les 6 h (ou 200 mg/24 h en perfusion continue) avant transfert neurochirurgical immédiat",
+        "Durée aiguë 48–72 h puis relais per os 20–30 mg/j selon axe corticotrope ; périmétrie visuelle quotidienne post-opératoire"
+       ],
+       [
+        "1re intention curative (hors urgence)",
+        "Exérèse chirurgicale par voie transsphénoïdale endonasale",
+        "Résection sélective de l'adénome en centre expert (CHUV, HUG, USZ, Inselspital) après évaluation des axes hypophysaires",
+        "Contrôle ionogramme/diurèse J1–J7 (SIADH/diabète insipide) ; réévaluation clinique à 2–6 semaines ; IGF-1, GH/HGPO et IRM à 3 mois"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "meno",
+     "type": "profil",
+     "label": "Ménopause",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "court": "Après 45 ans, des bouffées typiques avec troubles du cycle suffisent au diagnostic.",
+     "si": "Une femme de plus de 45 ans présente des bouffées typiques avec troubles du cycle.",
+     "geste": "Le médecin pose le diagnostic clinique de ménopause sans dosage hormonal.",
+     "src": "Phase_A §10 ; DX.2",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "Les ovaires cessent de produire des œstrogènes.",
+      "cascade": "La carence œstrogénique désinhibe les neurones KNDy et augmente la neurokinine B hypothalamique.",
+      "consequence_cible": "La consigne thermique se dérègle et provoque les bouffées ; le THM ou le fézolinétant ciblent ce circuit."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique du syndrome climatérique (1re, 2e et 3e lignes suisses)",
+      "colonnes": [
+       "Ligne thérapeutique et indication",
+       "Molécule et spécialité suisse",
+       "Posologie et voie exacte",
+       "Escalade et durée",
+       "Contre-indications et suivi clé"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë et mesures immédiates (symptômes légers ou attente)",
+        "Mesures comportementales associées au paracétamol si céphalée ou inconfort",
+        "Habillement en couches, hydratation fraîche, éviction alcool/caféine/tabac ; paracétamol 1 g par voie orale au besoin (maximum 3 à 4 g par jour)",
+        "Application immédiate au quotidien sur le long cours",
+        "Éviter dosages hormonaux superflus et antibiothérapie (Smarter Medicine Suisse) ; insuffisance hépatique sévère pour le paracétamol"
+       ],
+       [
+        "1re ligne systémique (utérus intact, âge < 60 ans ou < 10 ans post-ménopause)",
+        "Estradiol transdermique (Oestrogel, Estradot) plus progestérone micronisée (Utrogestan) ou dydrogestérone (Duphaston)",
+        "Gel 0,75 à 1,5 mg par jour (1 à 2 pressions d'Oestrogel) ou dispositif transdermique 25 à 50 µg/24 h 2 fois par semaine ; progestérone 100 mg par jour au coucher en continu (ou 200 mg par jour 12 à 14 jours par mois en séquentiel) ou dydrogestérone 10 mg par jour",
+        "Initier à la dose faible à standard (25 à 50 µg ou 1 à 2 pressions) ; ajuster à 4 à 6 semaines selon l'échelle MRS ; durée individualisée avec réévaluation annuelle",
+        "Contre-indications : cancer du sein ou de l'endomètre, maladie thromboembolique veineuse ou artérielle, hépatopathie active, métrorragies non explorées. Suivi annuel et mammographie suisse"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titre": "Branche 4b · Causes nocturnes, iatrogènes et psychiques",
+   "question": "Le sommeil, un médicament ou l'anxiété expliquent-ils les sueurs ?",
+   "noeuds": [
+    {
+     "id": "saos",
+     "type": "profil",
+     "label": "SAOS",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "court": "Ronflements et apnées avec sueurs nocturnes font proposer une polygraphie.",
+     "si": "Les sueurs nocturnes s'associent à des ronflements et à des apnées observées.",
+     "geste": "Le médecin propose une polygraphie respiratoire nocturne.",
+     "src": "Phase_A §10 ; DX.7",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F8 · Ventilation et perfusion",
+     "mecanisme": {
+      "declencheur": "Les muscles dilatateurs du pharynx se relâchent pendant le sommeil sur des voies aériennes étroites.",
+      "cascade": "Les apnées répétées entraînent hypoxie et micro-éveils avec décharges sympathiques.",
+      "consequence_cible": "Sueurs nocturnes et somnolence diurne apparaissent ; la CPAP maintient le pharynx ouvert."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique du SAOS en Suisse (Cascade CPAP, OAM, Poids et Comorbidités)",
+      "colonnes": [
+       "Ligne thérapeutique & Indication",
+       "Intervention / Dispositif / Molécule",
+       "Posologie / Paramètres exacts",
+       "Escalade & Durée",
+       "Suivi & Critères de succès suisses"
+      ],
+      "lignes": [
+       [
+        "Mesures initiales urgentes & symptomatiques (tout SAOS)",
+        "Éviction alcool/sédatifs + sécurité routière + Paracétamol (Dafalgan®)",
+        "Arrêt alcool >= 4 h avant coucher ; Paracétamol 1000 mg PO si céphalées matinales (max 3000–4000 mg/j) ; abstention conduite si somnolence",
+        "Immédiate dès la suspicion ; arrêt des benzodiazépines sous sevrage progressif si chronique",
+        "Réévaluation tolérance et sécurité routière à 2–6 semaines ; zéro antibiotique inutile"
+       ],
+       [
+        "1re ligne instrumentale (IAH >= 15/h ou IAH >= 5/h avec symptômes/CV)",
+        "Pression Positive Continue (CPAP) nocturne + humidificateur chauffant",
+        "Pression fixe ou auto-ajustable 4–20 cmH2O (moyenne efficace souvent 7–12 cmH2O) via masque nasal, narinaire ou facial",
+        "Adaptation du masque et rampe de pression en cas d'intolérance ; passage en BiPAP si hypercapnie (OHS) ou pression > 15 cmH2O mal tolérée",
+        "Contrôle Ligue pulmonaire à 2–6 semaines puis 1–3 mois et annuellement : observance >= 4 h/nuit (>= 70 % nuits) pour LiMA et IAH résiduel < 5/h"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "rgo",
+     "type": "profil",
+     "label": "RGO nocturne",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "chronique",
+     "court": "Un pyrosis sévère avec sueurs nocturnes fait proposer un traitement d'épreuve.",
+     "si": "Les sueurs nocturnes s'associent à un pyrosis sévère.",
+     "geste": "Le médecin propose un traitement anti-reflux d'épreuve.",
+     "src": "Phase_A §10 ; DX.11",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "mecanisme": {
+      "declencheur": "Le contenu gastrique acide remonte la nuit.",
+      "cascade": "Le décubitus, la baisse de la salive et des déglutitions prolongent le contact acide avec l'œsophage.",
+      "consequence_cible": "Le pyrosis réveille le patient et le fait transpirer ; les IPP réduisent la sécrétion acide."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique du Reflux Gastro-Œsophagien Nocturne Sévère",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécule et classe (Compendium suisse)",
+       "Posologie exacte et horaire d'administration",
+       "Critères d'escalade et durée",
+       "Surveillance et points de vigilance"
+      ],
+      "lignes": [
+       [
+        "Soulagement aigu immédiat et traitement d'appoint",
+        "Alginate de sodium 500 mg et hydrogénocarbonate de sodium 267 mg (suspension buvable ou comprimés à mâcher)",
+        "10 à 20 ml par voie orale (ou 2 à 4 comprimés à mâcher) après le dîner et immédiatement au coucher",
+        "En monothérapie dans les formes intermittentes légères ou en association au coucher pour couvrir la percée nocturne ; usage selon le besoin",
+        "Vérifier l'apport sodé (environ 6 mmol de sodium pour 10 ml) en cas d'insuffisance cardiaque ou d'hypertension sévère ; espacer d'au moins 2 heures des autres prises orales"
+       ],
+       [
+        "Première ligne de fond (forme nocturne sans signe d'alarme)",
+        "Oméprazole ou Ésoméprazole ou Pantoprazole (inhibiteur de la pompe à protons)",
+        "20 mg à 40 mg une fois par jour par voie orale, pris 30 à 60 minutes avant le petit-déjeuner (ou avant le dîner si reflux strictement nocturne)",
+        "Durée initiale 4 semaines si reflux non érosif à 8 semaines si œsophagite documentée ; réévaluation clinique programmée entre 4 et 8 semaines",
+        "Proscrire tout anti-inflammatoire non stéroïdien ; si antalgie somatique nécessaire, paracétamol 1 g par voie orale jusqu'à 3 à 4 g par jour ; préférer le pantoprazole si co-prescription de clopidogrel"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "medic",
+     "type": "profil",
+     "label": "Hyperhidrose médicamenteuse",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "court": "Les sueurs suivent l'introduction ou la hausse d'un traitement ; aucun arrêt brutal.",
+     "si": "La chronologie relie les sueurs à l'introduction ou à l'augmentation d'un ISRS, d'un IRSN, d'un opioïde ou d'un bêtabloquant.",
+     "geste": "Le médecin écarte un toxidrome et une hypoglycémie, puis réduit progressivement la dose sans jamais interrompre brutalement le traitement.",
+     "src": "Phase_A §4 ; DX.6",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "mecanisme": {
+      "declencheur": "Un ISRS, un IRSN ou un opioïde modifie la régulation centrale de la sudation.",
+      "cascade": "L'effet sérotoninergique sur les centres hypothalamiques de la thermorégulation renforce la commande sympathique cholinergique des glandes eccrines.",
+      "consequence_cible": "Les sueurs suivent la dose ; la baisse progressive de la dose ou le changement de molécule les réduit sans syndrome de sevrage."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique de l'Hyperhidrose Médicamenteuse (Cascade Suisse)",
+      "colonnes": [
+       "Ligne / Étape",
+       "Intervention / Molécule",
+       "Posologie et Modalités (Suisse)",
+       "Durée et Escalade",
+       "Surveillance et Critères d'Arrêt"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë / Sécurité",
+        "Maintien sécurisé du traitement de fond, exclusion des toxidromes et mesures d'hydratation",
+        "Ne jamais interrompre brutalement un ISRS, IRSN, opioïde ou bêtabloquant. Glycémie capillaire immédiate si bêtabloquant ; hydratation orale compensatrice (1,5 à 2 L par jour d'eau ou de solution hydro-électrolytique) et éviction des antipyrétiques en automédication",
+        "Immédiat jusqu'à évaluation spécialisée ou exclusion d'un toxidrome ; passage en 1re ligne après bilan minimal (TSH, glycémie à jeun)",
+        "Écarter syndrome sérotoninergique et hypoglycémie. Arrêt immédiat des agents sérotoninergiques uniquement si critères de Hunter positifs (clonus, hyperthermie, rigidité)"
+       ],
+       [
+        "1re ligne (Optimisation)",
+        "Réduction posologique progressive à la dose minimale efficace",
+        "Par exemple venlafaxine retard ramenée de 225 mg à 150 mg puis 75 mg par jour par paliers de 2 à 4 semaines ; paroxétine réduite par paliers de 10 mg",
+        "Évaluation sur 4 à 6 semaines ; passer en 2e ligne si sueurs persistantes (HDSS supérieur ou égal à 3) ou rebond anxio-dépressif",
+        "Suivi clinique à 2 et 6 semaines : score HDSS, échelle de dépression ou d'anxiété, dépistage du syndrome de discontinuation"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "anx",
+     "type": "profil",
+     "label": "Anxiété et attaques de panique",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "court": "Le diagnostic psychique suit l'exclusion ciblée des causes organiques.",
+     "si": "Les sueurs s'associent à des palpitations, une oppression, des tremblements et une peur intense, souvent après un déclencheur psychosocial.",
+     "geste": "Le médecin retient le diagnostic sur des critères cliniques après un bilan somatique minimal rassurant et évalue le risque suicidaire.",
+     "src": "Phase_A §4 ; DX.3",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "mecanisme": {
+      "declencheur": "Un déclencheur psychosocial active l'amygdale et le locus coeruleus.",
+      "cascade": "L'axe amygdalo-sympathique libère des catécholamines.",
+      "consequence_cible": "Palpitations, tremblements et sueurs accompagnent la peur ; la TCC et l'ISRS réduisent la réactivité de ce circuit."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique du Trouble Anxieux Généralisé et des Attaques de Panique",
+      "colonnes": [
+       "Ligne / Contexte",
+       "Molécule / Intervention",
+       "Posologie et Escalade Suisse",
+       "Durée",
+       "Surveillance et Vigilance"
+      ],
+      "lignes": [
+       [
+        "Crise aiguë sévère invalidante",
+        "Lorazépam (Temesta)",
+        "1 à 2,5 mg PO ou sublingual en prise ponctuelle unique (sujet âgé : 0,5 à 1 mg)",
+        "Ponctuelle, au maximum 2 à 4 semaines",
+        "Sédation, chutes, risque de dépendance ; contre-indiqué en insuffisance respiratoire sévère"
+       ],
+       [
+        "Agitation sévère aiguë / panique désorganisée",
+        "Lorazépam avec ou sans Halopéridol ou Olanzapine",
+        "Lorazépam 1 à 2,5 mg PO/IM et si besoin Halopéridol 2,5 à 5 mg PO/IM ou Olanzapine 5 à 10 mg PO/IM",
+        "Urgence ponctuelle après évaluation risque suicidaire / PAFA",
+        "Ne pas associer olanzapine IM et benzodiazépine IM à moins de 2 heures d'intervalle (risque de dépression respiratoire et collapsus) ; contrôle QTc sous halopéridol"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "titre": "Diagnostic d'exclusion",
+   "question": "Toutes les branches sont-elles fermées ?",
+   "noeuds": [
+    {
+     "id": "focale",
+     "type": "conduite",
+     "label": "Hyperhidrose focale primaire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "court": "Une sudation diurne, ancienne, focale et symétrique se retient en dernier.",
+     "si": "La sudation est diurne, ancienne, focale, bilatérale et symétrique, et toutes les branches supérieures sont fermées.",
+     "geste": "Le médecin retient la forme primaire, mesure le score HDSS et applique les paliers locaux ; un signe nouveau relance le bilan secondaire.",
+     "src": "Phase_A §10 ; DX.1",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "mecanisme": {
+      "declencheur": "Les glandes eccrines des paumes, plantes ou aisselles sont normales.",
+      "cascade": "Une hyperstimulation sympathique cholinergique centrale les fait sécréter en excès, sauf pendant le sommeil.",
+      "consequence_cible": "La sueur reste focale et symétrique ; l'aluminium obture le canal, le glycopyrronium et la toxine botulique bloquent la transmission cholinergique."
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique Gradué de l'Hyperhidrose Focale Primaire (Suisse)",
+      "colonnes": [
+       "Palier et localisation",
+       "Intervention et molécule (Suisse)",
+       "Posologie exacte et protocole",
+       "Durée et escalade",
+       "Suivi et tolérance"
+      ],
+      "lignes": [
+       [
+        "1re ligne (palmo-plantaire et axillaire)",
+        "Chlorure d'aluminium hexahydraté (préparation magistrale Pharmacopée helvétique 15 à 20 %)",
+        "Application le soir au coucher sur peau parfaitement sèche et saine, lavage le matin ; 1 fois par jour durant 7 à 14 jours puis espacement à 1 ou 2 fois par semaine",
+        "Évaluation à 4 à 6 semaines ; si échec ou irritation sévère, passage au palier 2 ou à Axhidrox®",
+        "Surveiller érythème, prurit et irritation (espacer les applications ou hydrocortisone 1 % courte durée)"
+       ],
+       [
+        "1re ligne alternative axillaire adulte",
+        "Bromure de glycopyrronium crème (Axhidrox® 2,2 mg par pression, AIPS 69243)",
+        "2 pressions de pompe par aisselle (4,4 mg par aisselle) 1 fois par jour le soir durant les 4 premières semaines, puis 2 fois par semaine dès la semaine 5",
+        "Évaluation HDSS à 4 à 8 semaines ; traitement d'entretien continu selon la réponse clinique",
+        "Laver les mains après application (risque de mydriase si contact oculaire) ; surveiller xérostomie et sécheresse locale"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "branche 1 fermée"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "branche 2 fermée"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "branche 3 fermée"
+  },
+  {
+   "de": "@5",
+   "vers": "@6",
+   "type": "non",
+   "label": "branche 4a fermée"
+  },
+  {
+   "de": "@6",
+   "vers": "@7",
+   "type": "non",
+   "label": "tout est fermé"
+  },
+  {
+   "de": "sepsis",
+   "vers": "endo",
+   "type": "transverse",
+   "label": "hémocultures avant antibiotique"
+  },
+  {
+   "de": "hypo",
+   "vers": "dt",
+   "type": "transverse",
+   "label": "thiamine avant glucose"
+  },
+  {
+   "de": "sero",
+   "vers": "smn",
+   "type": "transverse",
+   "label": "fièvre + rigidité sous psychotrope"
+  },
+  {
+   "de": "tb",
+   "vers": "lymph",
+   "type": "transverse",
+   "label": "sueurs nocturnes + amaigrissement"
+  },
+  {
+   "de": "orage",
+   "vers": "pheo",
+   "type": "transverse",
+   "label": "pas de bêtabloquant seul si phéo"
+  },
+  {
+   "de": "carci",
+   "vers": "meno",
+   "type": "transverse",
+   "label": "bouffées : diarrhée ou cycle"
+  },
+  {
+   "de": "saos",
+   "vers": "rgo",
+   "type": "transverse",
+   "label": "sueurs nocturnes"
+  },
+  {
+   "de": "medic",
+   "vers": "anx",
+   "type": "transverse",
+   "label": "ISRS : sueur ou anxiété"
+  },
+  {
+   "de": "orage",
+   "vers": "hyperthy",
+   "type": "suite",
+   "label": "même axe, sans crise"
+  },
+  {
+   "de": "medic",
+   "vers": "sero",
+   "type": "retour",
+   "label": "clonus : toxidrome"
+  },
+  {
+   "de": "focale",
+   "vers": "tri",
+   "type": "retour",
+   "label": "signe nouveau : tout relancer"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

@@ -1,0 +1,527 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 60,
+  "code": "S3.9",
+  "titre": "Rectorragie, méléna ; sang frais, mucus ou pus dans les selles",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S3_Abdomen_Digestif/60_SSP_S3.9/json_S3.9_à_Auditer",
+  "regle_or": "Le médecin stabilise d'abord, élimine une hémorragie haute devant tout saignement massif, n'attribue jamais un saignement aux hémorroïdes après 50 ans sans coloscopie, et sépare l'urgence vasculaire de la colite et de la cause anale."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient émet du sang, du mucus ou du pus par l'anus.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S3.9 · Sang dans les selles",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "La couleur du sang oriente le niveau : le méléna noir vient surtout du haut, le sang rouge du côlon ou de l'anus.",
+     "si": "Le patient voit du sang rouge, des selles noires et goudronneuses, ou du mucus et du pus dans les selles.",
+     "geste": "Le médecin précise la couleur, l'abondance, les médicaments antithrombotiques et l'âge, puis entre par le tri hémodynamique.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une lésion saigne quelque part entre l'œsophage et l'anus.",
+      "cascade": "L'acide et la flore transforment l'hémoglobine en hématine noire lorsque le sang séjourne longtemps.",
+      "consequence_cible": "Le méléna traduit un saignement haut ou lent, le sang rouge un saignement bas ou très abondant."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il instable ou sous antithrombotique ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Index de choc · hémoglobine · antithrombotiques",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une rectorragie massive avec choc provient d'une source haute dans environ 15 % des cas.",
+     "si": "Le patient présente une tachycardie, une hypotension, une syncope ou une chute de l'hémoglobine, souvent sous anticoagulant.",
+     "geste": "Le médecin pose deux voies veineuses, transfuse selon le seuil restrictif de 70 g/L, renverse l'anticoagulant si le saignement menace la vie et écarte une source haute par OGD devant un choc.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "L'hémorragie réduit le volume circulant.",
+      "cascade": "Les anticoagulants empêchent la formation du caillot sur la lésion.",
+      "consequence_cible": "Le choc s'installe ; la réversion et la transfusion restrictive limitent la perte sans relancer le saignement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vasculaires et pédiatriques",
+   "question": "Une ischémie, une hémorragie massive ou une urgence de l'enfant imposent-elles un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "infarctus",
+     "type": "rouge",
+     "label": "Infarctus mésentérique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur abdominale atroce et disproportionnée en fibrillation auriculaire précède le saignement de plusieurs heures.",
+     "si": "Une douleur abdominale intense, peu expliquée par l'examen, survient chez un patient en fibrillation auriculaire non anticoagulée, suivie de méléna ou de rectorragie.",
+     "geste": "Le médecin met à jeun, demande l'angio-scanner, débute l'héparine et adresse en chirurgie vasculaire et viscérale.",
+     "src": "Phase_A §4 ; DX.15",
+     "lignes": [
+      0,
+      1
+     ],
+     "mecanisme": {
+      "declencheur": "Un embole occlut l'artère mésentérique supérieure.",
+      "cascade": "Les villosités souffrent en 30 minutes, puis la muqueuse se desquame en 4 à 8 heures.",
+      "consequence_cible": "Le saignement est tardif et signe la nécrose ; la revascularisation précoce sauve l'intestin."
+     }
+    },
+    {
+     "id": "diverticule",
+     "type": "rouge",
+     "label": "Hémorragie diverticulaire massive",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une rectorragie abondante et indolore chez une personne âgée évoque d'abord un diverticule.",
+     "si": "Une personne âgée émet brutalement une grande quantité de sang rouge sans douleur.",
+     "geste": "Le médecin réanime, demande l'angio-scanner si l'index de choc dépasse 1, puis fait emboliser le vaisseau ou réaliser la coloscopie hémostatique.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une artériole droite passe au collet du diverticule.",
+      "cascade": "Sa paroi s'érode du côté luminal.",
+      "consequence_cible": "L'artériole se rompt dans la lumière et saigne abondamment sans inflammation."
+     }
+    },
+    {
+     "id": "ischemique",
+     "type": "rouge",
+     "label": "Colite ischémique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur abdominale suivie de diarrhée sanglante chez le sujet âgé évoque une colite ischémique.",
+     "si": "Une douleur abdominale brève et une diarrhée sanglante surviennent chez un sujet âgé vasculaire, souvent après une hypotension.",
+     "geste": "Le médecin met au repos digestif, réhydrate, corrige l'hémodynamique et adresse au chirurgien devant une défense, une acidose ou un lactate élevé.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1
+     ],
+     "mecanisme": {
+      "declencheur": "Le débit sanguin colique chute.",
+      "cascade": "La muqueuse, plus sensible à l'hypoxie que la musculeuse, s'ischémie la première.",
+      "consequence_cible": "La forme superficielle régresse ; la forme transmurale se nécrose et impose la chirurgie."
+     }
+    },
+    {
+     "id": "invagination",
+     "type": "rouge",
+     "label": "Invagination intestinale aiguë",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des crises de pleurs et de pâleur chez un nourrisson, puis des selles en gelée de groseille, imposent l'échographie.",
+     "si": "Un nourrisson présente des accès de douleur avec pâleur, une léthargie, puis des selles mêlées de sang et de mucus.",
+     "geste": "Le médecin met à jeun, perfuse et fait réaliser la réduction par lavement sous échographie ; la péritonite impose la chirurgie.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1
+     ],
+     "mecanisme": {
+      "declencheur": "Un segment intestinal pénètre dans le segment d'aval.",
+      "cascade": "Le péristaltisme entraîne le boudin et comprime son mésentère.",
+      "consequence_cible": "La stase veineuse fait transsuder un mucus sanglant, puis l'ischémie menace l'anse."
+     }
+    },
+    {
+     "id": "ecn",
+     "type": "rouge",
+     "label": "Entérocolite nécrosante du prématuré",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un prématuré avec ballonnement et sang dans les selles impose l'arrêt de l'alimentation.",
+     "si": "Un nouveau-né prématuré présente un ballonnement, des résidus gastriques et du sang dans les selles.",
+     "geste": "Le médecin arrête l'alimentation entérale, aspire l'estomac, débute l'antibiothérapie et appelle le chirurgien pédiatre en cas de pneumopéritoine.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1
+     ],
+     "mecanisme": {
+      "declencheur": "La barrière intestinale du prématuré reste immature.",
+      "cascade": "La dysbiose et l'hypoperfusion favorisent l'invasion bactérienne ; l'hydrogène forme une pneumatose.",
+      "consequence_cible": "La paroi se nécrose et peut perforer."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Saignements hauts et iatrogènes",
+   "question": "Un méléna isolé ou un geste endoscopique récent expliquent-ils le saignement ?",
+   "noeuds": [
+    {
+     "id": "ugd",
+     "type": "rouge",
+     "label": "Ulcère gastro-duodénal révélé par un méléna",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un méléna avec urée élevée oriente vers une source haute et impose l'OGD.",
+     "si": "Le patient émet des selles noires et goudronneuses, souvent sous AINS ou aspirine.",
+     "geste": "Le médecin réanime, débute l'IPP IV et fait réaliser l'OGD dans les 12 à 24 heures.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'acide érode une artère au fond d'un ulcère.",
+      "cascade": "Le sang dégradé traverse l'intestin et l'urée monte par digestion des protéines sanguines.",
+      "consequence_cible": "Le méléna apparaît ; l'IPP stabilise le caillot et l'endoscopie arrête le saignement."
+     }
+    },
+    {
+     "id": "polypectomie",
+     "type": "rouge",
+     "label": "Saignement après polypectomie",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une rectorragie dans les 14 jours suivant une polypectomie fait refaire la coloscopie.",
+     "si": "La rectorragie survient quelques jours après une polypectomie ou une mucosectomie, souvent à la reprise d'un antithrombotique.",
+     "geste": "Le médecin suspend l'antithrombotique, réanime et fait réaliser la coloscopie hémostatique avec clips.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'escarre tombe entre le 2e et le 14e jour.",
+      "cascade": "Elle découvre une artériole sous-muqueuse ; l'anticoagulant fragilise le thrombus.",
+      "consequence_cible": "L'artériole saigne ; le clip mécanique ferme le vaisseau."
+     }
+    },
+    {
+     "id": "meckel",
+     "type": "rouge",
+     "label": "Diverticule de Meckel hémorragique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une rectorragie abondante et indolore chez un enfant fait réaliser une scintigraphie au pertechnétate.",
+     "si": "Un enfant ou un adulte jeune émet du sang rouge sombre en grande quantité sans douleur.",
+     "geste": "Le médecin réanime, débute l'IPP IV, fait réaliser la scintigraphie et adresse au chirurgien pour résection.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le diverticule contient une muqueuse gastrique ectopique.",
+      "cascade": "Elle sécrète de l'acide qui ulcère l'iléon voisin.",
+      "consequence_cible": "L'ulcère érode une artériole et saigne ; la résection supprime la muqueuse acide."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Colites et tumeurs",
+   "question": "Une inflammation, une infection ou une tumeur expliquent-elles le sang ou le mucus ?",
+   "noeuds": [
+    {
+     "id": "cancer",
+     "type": "rouge",
+     "label": "Cancer colorectal ou polype",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une rectorragie après 50 ans, une anémie ferriprive ou un changement du transit imposent la coloscopie.",
+     "si": "Le saignement s'accompagne d'une modification du transit, d'une anémie, d'un ténesme ou d'un amaigrissement.",
+     "geste": "Le médecin adresse pour coloscopie avec polypectomie, corrige la carence martiale et oriente vers le colloque d'oncologie si un cancer est confirmé.",
+     "src": "Phase_A §4 ; DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un adénome se transforme en adénocarcinome.",
+      "cascade": "La tumeur développe une néovascularisation fragile et s'ulcère.",
+      "consequence_cible": "Le côlon droit saigne de façon occulte avec anémie ; le côlon gauche donne du sang rouge et des troubles du transit."
+     }
+    },
+    {
+     "id": "rch",
+     "type": "rouge",
+     "label": "Rectocolite hémorragique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des selles glairo-sanglantes avec ténesme font rechercher une rectocolite après exclusion d'une infection.",
+     "si": "Le patient émet du sang et du mucus avec faux besoins et ténesme, de façon récidivante.",
+     "geste": "Le médecin exclut une infection et Clostridioides difficile, fait réaliser la rectoscopie, puis traite par mésalazine locale ou orale.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le mucus protecteur s'altère et les polynucléaires affluent dans les cryptes.",
+      "cascade": "Des abcès cryptiques et des ulcérations se forment du rectum vers l'amont.",
+      "consequence_cible": "Le rectum perd sa compliance, d'où le ténesme ; une colite grave impose l'hôpital."
+     }
+    },
+    {
+     "id": "infect",
+     "type": "profil",
+     "label": "Colite infectieuse ou rectite à IST",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un épisode glairo-sanglant fébrile fait prélever coprocultures et écouvillons PCR.",
+     "si": "Une diarrhée sanglante et fébrile survient brutalement, ou une rectite suit un rapport anal à risque.",
+     "geste": "Le médecin réhydrate, prélève coprocultures et PCR, puis traite une rectite à IST par ceftriaxone et doxycycline.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un germe invasif ou sexuellement transmis pénètre l'épithélium colique ou rectal.",
+      "cascade": "Il ulcère la muqueuse superficielle et attire les polynucléaires.",
+      "consequence_cible": "Le sang et le pus apparaissent ; l'architecture des cryptes reste conservée, contrairement aux MICI."
+     }
+    },
+    {
+     "id": "angiodys",
+     "type": "profil",
+     "label": "Angiodysplasies coliques",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une anémie ferriprive récidivante chez le sujet âgé fait rechercher des angiodysplasies du côlon droit.",
+     "si": "Une personne âgée présente des saignements répétés, parfois sous anticoagulant ou avec une sténose aortique.",
+     "geste": "Le médecin fait traiter les lésions par plasma argon, recherche une sténose aortique et discute l'octréotide dans les formes diffuses.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La tension pariétale du cæcum, maximale selon la loi de Laplace, comprime les veines sous-muqueuses.",
+      "cascade": "L'obstruction veineuse intermittente dilate les veinules et les capillaires.",
+      "consequence_cible": "Les ectasies fragiles saignent de façon récidivante."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Causes anorectales",
+   "question": "Une cause anale ou rectale bénigne explique-t-elle un sang rouge sur la selle ?",
+   "noeuds": [
+    {
+     "id": "hemorroides",
+     "type": "profil",
+     "label": "Hémorroïdes internes",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un sang rouge vif sur le papier, sans douleur, oriente vers les hémorroïdes, sous réserve de l'âge.",
+     "si": "Le sang rouge clair tache le papier ou recouvre la selle sans s'y mélanger, sans douleur.",
+     "geste": "Le médecin régularise le transit, prescrit un veinotonique lors des poussées et adresse pour ligature ; après 50 ans, il demande une coloscopie.",
+     "src": "Phase_A §4 ; DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les coussinets vasculaires glissent par affaiblissement de leur soutien.",
+      "cascade": "La selle érode la muqueuse qui recouvre les lacs vasculaires.",
+      "consequence_cible": "Le sang artériel oxygéné saigne rouge vif."
+     }
+    },
+    {
+     "id": "fissure",
+     "type": "profil",
+     "label": "Fissure anale",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une douleur intense à la défécation avec un peu de sang rouge signe la fissure.",
+     "si": "Une douleur vive pendant et après la selle s'accompagne d'un peu de sang rouge sur le papier.",
+     "geste": "Le médecin traite la constipation et prescrit le diltiazem ou un dérivé nitré local ; une fissure latérale ou indolore fait rechercher une autre cause.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une selle dure déchire l'anoderme, surtout à la commissure postérieure.",
+      "cascade": "Le spasme du sphincter interne comprime les artérioles d'une zone déjà pauvrement vascularisée.",
+      "consequence_cible": "La fissure ne cicatrise pas ; la relaxation sphinctérienne restaure la perfusion."
+     }
+    },
+    {
+     "id": "usr",
+     "type": "profil",
+     "label": "Ulcère solitaire du rectum",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des efforts expulsifs intenses avec sang et mucus font évoquer un ulcère solitaire, à biopsier.",
+     "si": "Le patient pousse fortement, utilise ses doigts pour évacuer et émet du sang et du mucus.",
+     "geste": "Le médecin fait biopsier pour exclure un cancer, arrête les manœuvres digitales et prescrit une rééducation par biofeedback.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le muscle puborectal se contracte au lieu de se relâcher pendant la poussée.",
+      "cascade": "La muqueuse prolabée frotte contre le canal anal fermé et s'ischémie.",
+      "consequence_cible": "Un ulcère se forme et saigne ; la rééducation coordonne la poussée."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence vasculaire"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "source haute écartée"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "coloscopie sans lésion"
+  },
+  {
+   "de": "tri",
+   "vers": "ugd",
+   "type": "retour",
+   "label": "choc : OGD d'abord"
+  },
+  {
+   "de": "infarctus",
+   "vers": "ischemique",
+   "type": "transverse",
+   "label": "même terrain vasculaire"
+  },
+  {
+   "de": "diverticule",
+   "vers": "angiodys",
+   "type": "transverse",
+   "label": "sujet âgé, sang indolore"
+  },
+  {
+   "de": "meckel",
+   "vers": "invagination",
+   "type": "transverse",
+   "label": "enfant : même diverticule possible"
+  },
+  {
+   "de": "rch",
+   "vers": "infect",
+   "type": "transverse",
+   "label": "exclure l'infection"
+  },
+  {
+   "de": "cancer",
+   "vers": "hemorroides",
+   "type": "retour",
+   "label": "après 50 ans : coloscopie"
+  },
+  {
+   "de": "fissure",
+   "vers": "hemorroides",
+   "type": "transverse",
+   "label": "sang rouge sur le papier"
+  },
+  {
+   "de": "usr",
+   "vers": "cancer",
+   "type": "retour",
+   "label": "biopsier l'ulcère"
+  },
+  {
+   "de": "polypectomie",
+   "vers": "cancer",
+   "type": "transverse",
+   "label": "polype réséqué"
+  }
+ ]
+}

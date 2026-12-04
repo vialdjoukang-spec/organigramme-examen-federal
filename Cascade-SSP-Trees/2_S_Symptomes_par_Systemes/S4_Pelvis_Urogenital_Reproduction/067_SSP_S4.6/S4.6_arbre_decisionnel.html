@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S4.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 67,
+  "code": "S4.6",
+  "titre": "Masse pelvienne",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S4_Pelvis_Urogenital_Reproduction/67_SSP_S4.6/json_S4.6_à_Auditer",
+  "regle_or": "Le médecin dose d'abord la bêta-hCG et vide la vessie, traite la torsion, l'hémorragie et l'abcès sans attendre, puis considère toute masse évolutive après la ménopause comme maligne jusqu'à preuve du contraire."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Une masse est palpée ou découverte dans le pelvis.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S4.6 · Masse pelvienne",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une masse pelvienne peut naître de l'utérus, de l'ovaire, de la trompe, de la vessie ou du côlon.",
+     "si": "Le médecin palpe une masse pelvienne ou l'imagerie en découvre une, avec ou sans douleur.",
+     "geste": "Le médecin précise l'âge, le statut ménopausique, la douleur et la fièvre, puis entre par la bêta-hCG et la vidange vésicale.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un organe pelvien augmente de volume.",
+      "cascade": "La croissance peut être physiologique, kystique, inflammatoire ou tumorale.",
+      "consequence_cible": "L'organe d'origine et la vitesse de croissance orientent la décision."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La masse disparaît-elle après vidange vésicale et la bêta-hCG est-elle positive ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Bêta-hCG · sondage · constantes",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "La disparition de la masse après vidange vésicale confirme un globe ; une bêta-hCG positive oriente vers une grossesse.",
+     "si": "La patiente présente une douleur aiguë, une fièvre, une instabilité ou une rétention urinaire.",
+     "geste": "Le médecin dose la bêta-hCG, vide la vessie, stabilise l'hémodynamique et demande l'échographie pelvienne.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une grossesse, un globe ou une complication aiguë modifient la masse.",
+      "cascade": "La torsion, la rupture ou l'infection peuvent compliquer une masse jusque-là silencieuse.",
+      "consequence_cible": "Le tri précoce sauve la trompe, l'ovaire ou la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une torsion, une hémorragie ou un abcès imposent-ils un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "geu",
+     "type": "rouge",
+     "label": "Grossesse extra-utérine rompue",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur pelvienne avec bêta-hCG positive et utérus vide impose la laparoscopie urgente.",
+     "si": "Une femme en âge de procréer présente douleur pelvienne, saignement et malaise avec bêta-hCG positive.",
+     "geste": "Le médecin réanime, transfuse si besoin et adresse pour salpingectomie laparoscopique ; l'anti-D protège la patiente Rh négative.",
+     "src": "Phase_A §4 ; DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le trophoblaste s'implante dans la trompe.",
+      "cascade": "Sans décidue épaisse, il érode les vaisseaux tubaires.",
+      "consequence_cible": "La trompe se rompt et l'hémopéritoine provoque le choc."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole médicamenteux chiffré et réanimation hémorragique suisse",
+      "colonnes": [
+       "Phase clinique",
+       "Protocole posologique chiffré (Compendium.ch / AIPS)",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Réanimation d'urgence et choc hémorragique",
+        "Jeûne strict, oxygène masque > 95 % SpO2, 2 voies veineuses 14–16G, NaCl 0,9 % ou Ringer Lactate 500–1000 mL IV en bolus contrôlés (sans sur-remplir avant clampage), transfusion O négatif ou isogroupe + acide tranexamique 1 g IV sur 10 min si hémorragie massive ; paracétamol 1 g IV/6 h (max 4 g/j) + titration morphine 2 mg IV si EVA >= 7 après prélèvement bêta-hCG, NFS, groupe/RAI et contrôle DFG.",
+        "AINS formellement proscrits (aggravent hémorragie et toxicité rénale). Monitorage continu PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h."
+       ],
+       [
+        "Bloc opératoire et antibioprophylaxie",
+        "Laparoscopie urgente (salpingectomie de référence ou salpingotomie si trompe opposée malade et patiente stable) avec céfazoline 2 g IV dose unique à l'induction anesthésique (Compendium.ch).",
+        "Conversion en laparotomie sans délai si choc incontrôlable. Adresser la pièce pour confirmation histologique des villosités choriales."
+       ],
+       [
+        "Prévention anti-D et correction martiale post-opératoire",
+        "Si Rhésus D négatif (RAI négatives) : immunoglobuline humaine anti-D 300 microg (1500 UI) IM ou IV dans les 72 heures. Si anémie ferriprive stable post-hémorragique : carboxymaltose ferrique 500–1000 mg IV sur 15 min selon poids et Hb (Compendium.ch).",
+        "Si salpingotomie conservatrice : dosage hebdomadaire obligatoire des bêta-hCG jusqu'à négativation (< 5 UI/L) pour dépister trophoblaste persistant."
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "torsion",
+     "type": "rouge",
+     "label": "Torsion d'annexe",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur brutale avec vomissements sur masse ovarienne impose la détorsion cœlioscopique.",
+     "si": "Une douleur pelvienne brutale s'accompagne de nausées et de vomissements, souvent sur un kyste connu.",
+     "geste": "Le médecin met à jeun, soulage et adresse pour cœlioscopie de détorsion, même si le Doppler reste perméable.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'annexe tourne sur son pédicule.",
+      "cascade": "Les veines se bloquent d'abord, l'œdème monte, puis l'artère s'occlut.",
+      "consequence_cible": "L'ovaire s'infarcit ; la détorsion précoce le conserve."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole médicamenteux chiffré et escalade thérapeutique suisse",
+      "colonnes": [
+       "Situation clinique",
+       "Protocole posologique chiffré (Compendium.ch / AIPS)",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Accueil urgence immédiate et antalgie préopératoire",
+        "Jeûne strict, NaCl 0,9 pour cent 500–1000 mL IV, paracétamol 1 g IV en 15 min toutes les 6 h (max 4 g/j) + titration morphine IV par bolus 2–3 mg toutes les 5 min si EVA >= 7 + ondansétron 4 mg IV lente contre vomissements après vérification DFG, fonction hépatique et allergies (Compendium.ch).",
+        "Monitorage continu (PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h) et réévaluation biologique H2–H6 (NFS, bêta-hCG, ionogramme, groupe/RAI)."
+       ],
+       [
+        "Antibioprophylaxie et soutien gravidique peropératoire",
+        "Céfazoline 2 g IV dose unique à l'induction anesthésique si chirurgie propre ; si grossesse < 12 SA avec corps jaune lésé après détorsion : progestérone micronisée 200 mg par voie vaginale 2 à 3 fois par jour jusqu'à 12 SA (Compendium.ch).",
+        "Éviter les AINS avant confirmation diagnostique ou pendant la grossesse. Vérifier allergie céphalosporines/bêta-lactamines."
+       ],
+       [
+        "Post-opératoire ambulatoire / court séjour",
+        "Paracétamol 1 g PO toutes les 6 h + ibuprofène 400 mg PO toutes les 8 h aux repas pendant 48–72 h hors grossesse après contrôle DFG >= 60 mL/min ; énoxaparine 40 mg/j SC si facteurs de risque thromboemboliques associés.",
+        "Lever précoce J0, surveillance plaies cœlioscopiques et contrôle échographique de vitalité et réserve ovarienne à 6–12 semaines."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "corpsjaune",
+     "type": "rouge",
+     "label": "Rupture de kyste du corps jaune",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une douleur pelvienne brutale avec hémopéritoine et bêta-hCG négative signe la rupture lutéale.",
+     "si": "Une douleur brutale survient en seconde partie de cycle, parfois après un rapport, sous anticoagulant.",
+     "geste": "Le médecin surveille et soulage en cas de stabilité, transfuse et renverse l'anticoagulant en cas de choc, puis propose une contraception combinée.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le corps jaune se vascularise abondamment sous le VEGF.",
+      "cascade": "Ses néocapillaires fragiles cèdent à une hyperpression.",
+      "consequence_cible": "Le kyste saigne dans le péritoine."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole médicamenteux chiffré et escalade thérapeutique suisse",
+      "colonnes": [
+       "Situation clinique",
+       "Protocole posologique chiffré (Compendium.ch / AIPS)",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë stable conservatrice",
+        "Hospitalisation, voie veineuse, hydratation NaCl 0,9 % 500–1000 mL IV, paracétamol 1 g IV/PO toutes les 6 h (max 4 g/j) + titration morphine 2 mg IV si EVA >= 7 ; acide tranexamique 1 g IV lente sur 10 min toutes les 8 h pendant 24–48 h après contrôle bêta-hCG négatifs, DFG et absence de thrombose active (Compendium.ch).",
+        "AINS formellement proscrits. Contrôler NFS (hémoglobine) et échographie pelvienne à H12–H24 (plus tôt si tachycardie ou douleur)."
+       ],
+       [
+        "Choc hypovolémique ou saignement sous AVK/anticoagulant",
+        "Oxygène, 2 grosses VVP, transfusion culots O-/isogroupe + réversion urgente AVK par concentré de complexe prothrombinique PPSB 25–50 UI/kg IV + vitamine K1 10 mg IV lente (ou antidote spécifique selon AOD) ; cœlioscopie d'hémostase urgente avec céfazoline 2 g IV à l'induction (Compendium.ch).",
+        "Monitorage continu PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h ; hémostase économe préservant l'ovaire sain."
+       ],
+       [
+        "Prévention chronique des récidives",
+        "Contraception œstroprogestative combinée (éthinylœstradiol 20–30 microg + lévonorgestrel PO 1 cp/j) si absence de contre-indication vasculaire/thrombotique ; si antécédent thromboembolique ou sous anticoagulant : progestatif pur inhibant l'ovulation (désogestrel 75 microg/j ou drospirénone 4 mg/j PO en continu) sur Compendium.ch.",
+        "Contrôler TA et facteurs de risque thrombotique avant œstroprogestatifs. Échographie de contrôle après les règles suivantes."
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "abces",
+     "type": "rouge",
+     "label": "Abcès tubo-ovarien",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une masse annexielle fébrile impose antibiothérapie IV et drainage en cas d'échec.",
+     "si": "Une femme présente fièvre, douleur pelvienne et masse annexielle, souvent après une salpingite.",
+     "geste": "Le médecin hospitalise, prescrit ceftriaxone, doxycycline et métronidazole et fait drainer si la fièvre persiste à 72 heures.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une infection pelvienne ascendante ou digestive se cloisonne.",
+      "cascade": "La flore polymicrobienne forme une collection.",
+      "consequence_cible": "L'abcès peut se rompre et provoquer une péritonite."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole médicamenteux chiffré et escalade thérapeutique suisse",
+      "colonnes": [
+       "Situation clinique",
+       "Protocole posologique chiffré (Compendium.ch / AIPS)",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë immédiate et sepsis",
+        "Hospitalisation, remplissage NaCl 0,9 pour cent ou Ringer Lactate 500–1000 mL IV (30 mL/kg/3 h si choc septique + noradrénaline en soins intensifs), paracétamol 1 g IV/6 h (max 4 g/j) + morphine titrée 2–3 mg IV si EVA >= 7 après contrôle DFG, allergies, hémocultures et PCR IST.",
+        "Éviter les AINS en phase septique aiguë. Surveiller PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h et lactates."
+       ],
+       [
+        "Antibiothérapie IV de 1re ligne (Compendium.ch)",
+        "Schéma gynécologique : ceftriaxone 2 g IV/24 h + doxycycline 100 mg PO ou IV/12 h + métronidazole 500 mg IV ou PO/8–12 h. Schéma alternatif / forme sévère ou digestive : pipéracilline-tazobactam 4,5 g IV/6–8 h (+/- doxycycline si IST).",
+        "Si allergie bêta-lactamines : clindamycine 900 mg IV/8 h + gentamicine 5 mg/kg/j selon DFG. Retirer le stérilet après début des antibiotiques IV."
+       ],
+       [
+        "Relais oral et escalade 48–72 h",
+        "Si amélioration franche (apyrexie + baisse CRP à 48–72 h) : relais PO pour 14 jours au total (doxycycline 100 mg/12 h + métronidazole 500 mg/8–12 h ou selon antibiogramme). Si échec à 48–72 h : drainage radiologique/cœlioscopie et réévaluation infectiologue.",
+        "Contrôler échographie et CRP à 48–72 h ; éduquer sur observance totale 14 jours et traitement simultané du partenaire si IST."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "appendice",
+     "type": "rouge",
+     "label": "Abcès appendiculaire du Douglas",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une masse pelvienne fébrile avec ténesme fait rechercher un abcès appendiculaire.",
+     "si": "Une fièvre s'accompagne de douleur pelvienne, de diarrhée et de ténesme après une douleur de la fosse iliaque droite.",
+     "geste": "Le médecin demande la TDM injectée, fait drainer l'abcès et programme l'appendicectomie à froid.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'appendice perfore et le pus s'accumule dans le Douglas.",
+      "cascade": "La collection irrite la paroi rectale.",
+      "consequence_cible": "La diarrhée et le ténesme apparaissent ; le drainage éteint le sepsis."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole médicamenteux chiffré et escalade thérapeutique suisse",
+      "colonnes": [
+       "Situation clinique",
+       "Protocole posologique chiffré (Compendium.ch / AIPS)",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë hospitalière et sepsis digestif",
+        "Jeûne, sonde nasogastrique si vomissements/iléus, NaCl 0,9 % ou Ringer Lactate 500–1000 mL IV, paracétamol 1 g IV/6 h (max 4 g/j) + titration morphine 2–3 mg IV si EVA >= 7 ; antibiothérapie IV immédiate par ceftriaxone 2 g IV/24 h + métronidazole 500 mg IV/8 h (ou pipéracilline-tazobactam 4,5 g IV/6–8 h ou ertapénème 1 g IV/24 h) après contrôle DFG, allergies, hémocultures et bêta-hCG (Compendium.ch).",
+        "AINS formellement proscrits. Contrôler fièvre et CRP toutes les 48 h ; adapter pipéracilline-tazobactam si DFG < 40 mL/min."
+       ],
+       [
+        "Drainage et relais antibiotique oral",
+        "Drainage TDM/écho-guidé percutané ou transrectal avec prélèvement de pus. Dès apyrexie 24–48 h, reprise transit et chute CRP : relais PO par amoxicilline-acide clavulanique 1 g/8 h ou ciprofloxacine 500 mg/12 h + métronidazole 500 mg/8 h pour un total de 7 à 14 jours selon antibiogramme ; énoxaparine 40 mg/j SC durant l'immobilisation hospitalière.",
+        "Si fièvre ou CRP en plateau à 72 h : contrôle TDM (drain obstrué ou seconde logette) et réévaluation chirurgicale."
+       ],
+       [
+        "Phase chronique : appendicectomie d'intervalle",
+        "Appendicectomie cœlioscopique à froid 6 à 12 semaines après refroidissement avec céfazoline 2 g IV + métronidazole 500 mg IV en antibioprophylaxie d'induction anesthésique ; paracétamol 1 g/6 h PO +/- ibuprofène 400 mg/8 h post-opératoire 48–72 h si DFG normal.",
+        "Examen anatomopathologique systématique de l'appendice pour exclure tumeur mucineuse ou carcinoïde."
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Masses malignes",
+   "question": "Une tumeur maligne explique-t-elle la masse ?",
+   "noeuds": [
+    {
+     "id": "ovaire",
+     "type": "rouge",
+     "label": "Cancer épithélial de l'ovaire",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une masse ovarienne avec ascite après la ménopause impose le CA-125 et l'adressage oncologique.",
+     "si": "Une femme ménopausée présente une masse, un ballonnement, une ascite ou une satiété précoce.",
+     "geste": "Le médecin dose le CA-125, demande le scanner et adresse sans délai en centre d'oncologie gynécologique.",
+     "src": "Phase_A §4, §10 ; DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'épithélium ovarien ou tubaire se transforme.",
+      "cascade": "Les cellules suivent le flux péritonéal et le VEGF augmente la perméabilité vasculaire.",
+      "consequence_cible": "La carcinose et l'ascite apparaissent tôt."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré Compendium AIPS et escalade dans le cancer de l'ovaire",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécules et interventions suisses chiffrées (Compendium AIPS)",
+       "Durée et critères d'escalade",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Urgence symptomatique et traitement curatif standard",
+        "Aigu : paracentèse si ascite dyspnéisante + paracétamol 1 g IV/PO/6 h (max 4 g/j) + hydratation adaptée ; Curatif : cytoréduction R0 + carboplatine AUC 5–6 IV + paclitaxel 175 mg/m2 IV toutes les 3 semaines.",
+        "6 cycles de chimiothérapie (ou 3–4 cycles néoadjuvants puis chirurgie d'intervalle si R0 impossible d'emblée).",
+        "Vérifier DFG, NFS avant chaque cycle, neuropathie périphérique au paclitaxel et thromboprophylaxie par énoxaparine 40 mg/j SC."
+       ],
+       [
+        "2e ligne — Entretien ciblé par inhibiteur de PARP et anti-VEGF",
+        "Olaparib 300 mg PO 2 fois/j si mutation BRCA1/2 (ou avec bévacizumab 15 mg/kg IV/3 sem si HRD+) ; ou niraparib 200–300 mg PO 1 fois/j quel que soit le statut BRCA.",
+        "Entretien olaparib 24 mois (ou jusqu'à progression) ; niraparib jusqu'à 36 mois ; bévacizumab 15 mois.",
+        "Surveiller NFS hebdomadaire puis mensuelle (anémie, thrombopénie), tension artérielle, protéinurie et risque de perforation sous bévacizumab."
+       ],
+       [
+        "3e ligne — Complications aiguës, récidive et soins palliatifs",
+        "Thrombose/EP : HBPM dose curative ou AOD compatible ; occlusion sur carcinose : sonde nasogastrique, dexaméthasone 8–16 mg/j IV et octréotide ; récidive platine-sensible ou résistante selon tumor board.",
+        "Réévaluation clinique et biologique (NFS, créatinine, électrolytes, CA-125 selon symptômes) toutes les 2–4 semaines puis tous les 3 mois.",
+        "Éviter chirurgie morbigène inutile sur carcinose occlusive diffuse sans option R0."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "sarcome",
+     "type": "rouge",
+     "label": "Sarcome utérin",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un fibrome qui grossit après la ménopause fait suspecter un léiomyosarcome.",
+     "si": "Une masse utérine augmente rapidement, surtout après la ménopause.",
+     "geste": "Le médecin demande l'IRM et adresse en centre oncologique ; il évite tout morcellement.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des cellules musculaires prolifèrent de façon maligne.",
+      "cascade": "La croissance rapide dépasse l'apport sanguin.",
+      "consequence_cible": "Une nécrose hémorragique centrale apparaît à l'IRM."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole médicamenteux chiffré et escalade thérapeutique suisse",
+      "colonnes": [
+       "Situation clinique",
+       "Protocole posologique chiffré (Compendium.ch / AIPS)",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë douloureuse ou hémorragique",
+        "Mise en condition, voie veineuse, NaCl 0,9 pour cent 500 à 1000 mL IV si saignement ou hypotension, correction anémie par fer IV ou transfusion, paracétamol 1 g IV/PO toutes les 6 h (max 4 g/j) + titration morphine 2–3 mg IV toutes les 5 min si EVA >= 7 après vérification DFG et allergies.",
+        "Éviter les AINS en cas de métrorragies abondantes ou risque rénal. Contrôler NFS, groupe/RAI, hémostase et créatinine avant chirurgie."
+       ],
+       [
+        "Chimiothérapie 1re ligne (stade avancé/métastatique)",
+        "Doxorubicine 60–75 mg/m2 IV toutes les 3 semaines (dose cumulée max 450–550 mg/m2) seule ou avec ifosfamide + mesna, ou schéma gemcitabine 900 mg/m2 IV J1 et J8 + docétaxel 75–100 mg/m2 IV J8 toutes les 3 semaines avec G-CSF (Compendium.ch).",
+        "Échocardiographie (FEVG >= 50 %) obligatoire avant doxorubicine ; contrôle NFS pré-cure ; surveillance cytopénie et mucite."
+       ],
+       [
+        "Escalade 2e ligne ou sarcome stromal RH+",
+        "Trabectédine 1,5 mg/m2 IV en perfusion continue de 24 h toutes les 3 semaines (prémédication dexaméthasone 20 mg IV) ou pazopanib 800 mg/j PO à jeun ; si sarcome stromal de bas grade RH+ : létrozole 2,5 mg/j PO. En post-opératoire laparotomie : énoxaparine 40 mg/j SC pendant 28 jours.",
+        "Surveiller CPK et transaminases avant trabectédine ; contrôler TA, fonction hépatique et thyroïdienne sous pazopanib."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "sigmoide",
+     "type": "rouge",
+     "label": "Masse sigmoïdienne",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une masse sigmoïdienne inflammatoire ne permet jamais d'exclure un cancer sans coloscopie.",
+     "si": "La masse s'accompagne de troubles du transit, de fièvre ou de sang dans les selles.",
+     "geste": "Le médecin traite la diverticulite par antibiotiques et programme la coloscopie à distance ; un cancer relève de la chirurgie et du CAPOX.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une diverticulite épaissit la paroi ou une tumeur pousse dans la lumière.",
+      "cascade": "Le sigmoïde, étroit, se sténose vite.",
+      "consequence_cible": "La subocclusion apparaît dans les deux cas."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole médicamenteux chiffré et escalade thérapeutique suisse",
+      "colonnes": [
+       "Situation clinique",
+       "Protocole posologique chiffré (Compendium.ch / AIPS)",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë fébrile ou occlusive",
+        "Mise à jeun, sonde nasogastrique si vomissements, NaCl 0,9 pour cent ou Ringer Lactate 500 à 1000 mL IV puis entretien selon pertes, paracétamol 1 g IV toutes les 6 h (max 4 g/j) avec morphine titrée par bolus 2–3 mg IV si EVA >= 7 après contrôle DFG et allergies. Si diverticulite fébrile compliquée : ceftriaxone 2 g IV/24 h + métronidazole 500 mg IV/8 h (ou pipéracilline-tazobactam 4,5 g IV/8 h si sepsis sévère).",
+        "AINS formellement proscrits (risque de perforation et saignement digestif). Vérifier kaliémie, créatinine et diamètre cæcal."
+       ],
+       [
+        "Relais ambulatoire et péri-opératoire",
+        "Relais oral dès apyrexie par amoxicilline-acide clavulanique 1 g toutes les 8 h ou ciprofloxacine 500 mg/12 h + métronidazole 500 mg/8 h pour un total de 7 à 10 jours si abcès non drainé ; thromboprophylaxie par énoxaparine 40 mg/j SC pendant 28 jours après chirurgie oncologique sigmoïdienne.",
+        "Surveiller fonction rénale sous aminosides ou pipéracilline-tazobactam ; contrôle NFS sous héparine si contexte particulier."
+       ],
+       [
+        "Chimiothérapie adjuvante adénocarcinome stade III ou II à haut risque",
+        "Schéma CAPOX (capécitabine 1000 mg/m2 PO 2 fois/j J1–J14 + oxaliplatine 130 mg/m2 IV J1 toutes les 3 semaines) ou FOLFOX pendant 3 à 6 mois après vérification obligatoire de l'activité enzymatique DPD et du DFG >= 50 mL/min.",
+        "Déficit complet en DPD = contre-indication absolue au 5-FU/capécitabine ; surveiller neuropathie sensitive au froid sous oxaliplatine et syndrome main-pied."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Masses bénignes",
+   "question": "Une masse bénigne ou physiologique explique-t-elle la découverte ?",
+   "noeuds": [
+    {
+     "id": "grossesse",
+     "type": "profil",
+     "label": "Grossesse intra-utérine",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une bêta-hCG positive avec sac intra-utérin explique l'augmentation de volume pelvien.",
+     "si": "Une femme en âge de procréer présente une masse médiane avec retard de règles.",
+     "geste": "Le médecin confirme par échographie, prescrit l'acide folique et organise le suivi de grossesse.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'embryon se développe et le myomètre s'hypertrophie.",
+      "cascade": "La bêta-hCG maintient le corps jaune gravidique.",
+      "consequence_cible": "L'utérus grossit de façon physiologique."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré Compendium AIPS et escalade en grossesse intra-utérine physiologique",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécules et posologies suisses exactes (Compendium AIPS)",
+       "Durée et critères d'escalade",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Supplémentations essentielles et antalgie/fièvre sûre",
+        "Acide folique 0,4 mg PO 1 fois/j (4–5 mg/j si antécédent NTD) ; cholécalciférol vitamine D3 600 UI PO/j ; paracétamol 500 mg à 1 g PO toutes les 6 h (max 3–4 g/j) si douleur ou fièvre.",
+        "Acide folique dès préconception jusqu'à 12 SA ; vitamine D3 toute la grossesse ; réévaluation à 48–72 h si douleur ou fièvre.",
+        "Éviction stricte des AINS dès le 6e mois et prudence au 1er trimestre ; vérifier poids inférieur à 50 kg pour le paracétamol."
+       ],
+       [
+        "2e ligne — Nausées gravidiques, carence martiale et bactériurie asymptomatique",
+        "Doxylamine 10 mg + pyridoxine 10 mg 2 comprimés le soir (max 4/j) si nausées ; sulfate ferreux 80–100 mg/j PO si ferritine < 30 µg/L ou carboxymaltose ferrique 500–1000 mg IV dès le 2e trimestre ; amoxicilline 500 mg/8 h 5–7 j ou fosfomycine 3 g dose unique si bactériurie sensible.",
+        "Relais ou adaptation selon bilan à 2–6 semaines ; escalade vers perfusion IV et bilan hospitalier si hyperémèse avec perte de poids > 5 %.",
+        "Interdire carboxymaltose ferrique au 1er trimestre ; éviter nitrofurantoïne près du terme et fluoroquinolones durant toute la grossesse."
+       ],
+       [
+        "3e ligne — Prévention immunologique, vaccinations et recours urgent",
+        "Immunoglobulines anti-D 300 µg (1500 UI) IM/IV à 28–30 SA (et < 72 h si métrorragie) chez Rh négatif ; vaccin dTpa entre 20–24 SA ; transfert obstétrical immédiat si métrorragie ou douleur latéralisée.",
+        "Prophylaxie anti-D systématique au 3e trimestre et après accouchement d'un enfant Rh positif ; contrôle urgent si drapeau rouge.",
+        "Vérifier RAI négatives avant anti-D ; informer sur signes de prééclampsie, rupture des membranes et diminution des mouvements fœtaux."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "globe",
+     "type": "profil",
+     "label": "Globe vésical chronique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une matité médiane convexe qui disparaît après sondage signe le globe.",
+     "si": "Un homme âgé ou un patient neurologique présente une masse médiane indolore et une incontinence par regorgement.",
+     "geste": "Le médecin sonde la vessie, dose la créatinine et prescrit la tamsulosine en cas d'HBP.",
+     "src": "Phase_A §4 ; DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La vessie perd sa sensibilité à la distension.",
+      "cascade": "Des volumes croissants s'accumulent sans douleur.",
+      "consequence_cible": "La pression bloque l'écoulement urétéral et réduit la filtration rénale."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole médicamenteux chiffré et escalade thérapeutique suisse",
+      "colonnes": [
+       "Situation clinique",
+       "Protocole posologique chiffré (Compendium.ch / AIPS)",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë et pose de sonde",
+        "Lubrification urétrale par gel de lidocaïne 2 pour cent (10 à 20 mL intra-urétraux 3 à 5 minutes avant sondage aseptique), paracétamol 1 g PO ou IV toutes les 6 h (max 4 g/j) si gêne modérée, hydratation adaptée NaCl 0,9 pour cent 500 à 1000 mL IV uniquement si syndrome de levée d'obstacle avec polyurie > 200 mL/h après contrôle du DFG et de l'ionogramme, en compensant 50 à 75 pour cent des pertes au-delà de 2 L/j.",
+        "Contrôler DFG, K+, Na+ toutes les 6 à 12 h si créatinine élevée. Ne pas surhydrater systématiquement. Pas d'antibioprophylaxie si apyrétique."
+       ],
+       [
+        "Première intention HBP chronique",
+        "Tamsulosine 0,4 mg/j PO 1 fois par jour après le même repas (ou alfuzosine 10 mg/j PO 1 fois par jour au repas du soir) dès la pose de sonde et poursuivie 3 à 7 jours avant épreuve de sevrage de sonde.",
+        "Surveiller hypotension orthostatique, vertiges et syndrome de l'iris flasque peropératoire si chirurgie cataracte prévue."
+       ],
+       [
+        "Escalade prostate > 30–40 mL ou sepsis obstructif",
+        "Si prostate volumineuse : ajout finastéride 5 mg/j PO ou dutastéride 0,5 mg/j PO au long cours (réduction volume 20–25 % en 3–6 mois) ou résection transurétrale prostatique. Si pyélonéphrite ou prostatite obstructive fébrile : ceftriaxone 2 g IV/24 h après ECBU et hémocultures puis relais selon antibiogramme.",
+        "Informer sur baisse PSA de 50 % sous inhibiteur 5-alpha-réductase. Réévaluer DFG et résidu post-mictionnel avant tout geste."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "fibrome",
+     "type": "profil",
+     "label": "Fibromes utérins",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un utérus augmenté et bosselé chez une femme non ménopausée oriente vers des fibromes.",
+     "si": "La patiente présente un utérus volumineux, des règles abondantes ou une pesanteur pelvienne.",
+     "geste": "Le médecin traite la nécrobiose par antalgiques, propose le DIU au lévonorgestrel ou le relugolix, puis la chirurgie ou l'embolisation.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une cellule musculaire lisse prolifère de façon monoclonale.",
+      "cascade": "Les œstrogènes et la progestérone stimulent sa croissance.",
+      "consequence_cible": "Le fibrome grossit pendant la vie génitale et régresse après la ménopause."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré Compendium AIPS et escalade dans les léiomyomes utérins",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécules et posologies suisses exactes (Compendium AIPS)",
+       "Durée et critères d'escalade",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Antalgie aiguë, hémostase des règles et carence martiale",
+        "Nécrobiose : paracétamol 1 g PO toutes les 6 h (max 4 g/j) + ibuprofène 400–600 mg/8 h (hors grossesse) ; ménorragies : acide tranexamique 1 g PO 3 fois/j du j1 au j4 ; fer oral 80–100 mg/j ou carboxymaltose ferrique 500–1000 mg IV sur 15 min si anémie sévère.",
+        "Durée brève de 3 à 5 jours par cycle pour l'acide tranexamique et 3 mois pour le fer oral ; escalade vers 2e ligne hormonale si contrôle insuffisant.",
+        "Vérifier absence de thrombose active sous acide tranexamique, fonction rénale sous AINS et surveiller 30 min après perfusion de fer IV."
+       ],
+       [
+        "2e ligne — Contrôle hormonal de fond et préopératoire",
+        "DIU au lévonorgestrel 52 mg (libération 20 µg/24 h) si cavité non déformée, ou rélugolix 40 mg + œstradiol 1 mg + acétate de noréthistérone 0,5 mg 1 comprimé PO par jour, ou triptoréline 3,75 mg IM mensuelle préopératoire.",
+        "Réévaluation clinique à 2–6 semaines puis à 3 mois ; analogues GnRH limités à 3–6 mois avant chirurgie ; escalade vers 3e ligne si échec ou compression.",
+        "Exclure grossesse et cancer hormono-dépendant ; surveiller expulsion du DIU, bouffées de chaleur ou densité osseuse si cure prolongée."
+       ],
+       [
+        "3e ligne — Chirurgie conservatrice, embolisation et hystérectomie",
+        "Résection hystéroscopique (types 0–2), myomectomie cœlioscopique ou laparotomique, embolisation des artères utérines ou hystérectomie totale si projet parental achevé.",
+        "Intervention urgente si torsion de pédicule ou hémorragie incoercible ; programmée après correction de l'anémie (Hb cible > 100 g/L).",
+        "Interdiction absolue de morceler un myome suspect de sarcome ; contrôle rénal si compression urétérale et prévention thromboembolique."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "kyste",
+     "type": "profil",
+     "label": "Kyste ovarien fonctionnel",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un kyste simple chez la femme jeune régresse spontanément en quelques cycles.",
+     "si": "Une femme jeune présente un kyste ovarien simple, parfois douloureux.",
+     "geste": "Le médecin propose une abstention vigilante, une échographie de contrôle après 2 à 3 cycles et une contraception en cas de récidive.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le follicule ne se rompt pas ou le corps jaune saigne.",
+      "cascade": "Le liquide s'accumule dans une paroi fine.",
+      "consequence_cible": "Le kyste régresse spontanément ; une persistance au-delà de 8 à 12 semaines oriente vers un kyste organique."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré Compendium AIPS et escalade dans le kyste ovarien fonctionnel",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécules et posologies suisses exactes (Compendium AIPS)",
+       "Durée et critères d'escalade",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Abstention vigilante et antalgie de douleur modérée",
+        "Abstention thérapeutique active sur kyste simple ; paracétamol 500 mg à 1 g PO toutes les 6 h (max 3–4 g/j) si douleur modérée, ou ibuprofène 400 mg PO toutes les 8 h (max 1200 mg/j) hors grossesse et hors rupture hémorragique.",
+        "Antalgie brève de 2 à 5 jours ; contrôle échographique programmé à 8–12 semaines en début de cycle (j3–j8) ; escalade si récidive ou persistance.",
+        "Éviter AINS si suspicion d'hémopéritoine ou grossesse ; vérifier poids inférieur à 50 kg et fonction hépatique pour le paracétamol."
+       ],
+       [
+        "2e ligne — Prévention des récidives douloureuses ou ruptures lutéales",
+        "Contraception œstroprogestative combinée (éthinylœstradiol 20–30 µg + lévonorgestrel 100–150 µg, 1 comprimé PO par jour 21/7 ou continu) uniquement en prévention de nouveaux kystes chez la femme à récidives.",
+        "Réévaluation clinique de tolérance à 2–6 semaines puis à 3 mois ; rappel que la pilule ne résorbe pas le kyste existant.",
+        "Exclure grossesse, tabagisme après 35 ans, migraine avec aura, HTA et antécédent thromboembolique selon Compendium.ch."
+       ],
+       [
+        "3e ligne — Complications aiguës (torsion, rupture hémorragique) ou persistance",
+        "Urgence : voie veineuse, Ringer-Lactate 500 mL IV si PAS < 90 mmHg, paracétamol 1 g IV + morphine 2–3 mg IV/5 min si EVA >= 7 ; acide tranexamique 1 g IV/8 h si saignement lutéal stable ; détorsion ou kystectomie cœlioscopique conservatrice en sac.",
+        "Détorsion immédiate si torsion suspectée ; kystectomie programmée si persistance au-delà de 3 mois et taille > 5–7 cm ou symptomatique.",
+        "Préservation systématique du parenchyme ovarien sain ; interdiction de ponction isolée d'un kyste douteux."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "endometriome",
+     "type": "profil",
+     "label": "Endométriome",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un kyste persistant à contenu homogène en verre dépoli chez une femme dysménorrhéique oriente vers un endométriome.",
+     "si": "Une femme dysménorrhéique présente un kyste ovarien persistant.",
+     "geste": "Le médecin prescrit diénogest ou relugolix, dose l'AMH et discute la préservation ovocytaire avant toute chirurgie.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Du tissu endométrial saigne dans l'ovaire à chaque cycle.",
+      "cascade": "Le sang piégé forme un contenu chocolat et un stress oxydatif.",
+      "consequence_cible": "La réserve folliculaire diminue autour du kyste."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré Compendium AIPS et escalade dans l'endométriome ovarien",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécules et posologies suisses exactes (Compendium AIPS)",
+       "Durée et critères d'escalade",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Antalgie aiguë et hormonothérapie continue de fond",
+        "Aigu : paracétamol 1 g PO/6 h (max 3–4 g/j) + ibuprofène 400 mg PO/8 h ou naproxène 500 mg/12 h hors CI ; Chronique : diénogest 2 mg PO 1 fois/j en continu ou pilule œstroprogestative en schéma continu sans pause.",
+        "Réévaluation de tolérance à 2–6 semaines puis suivi échographique annuel ; escalade vers 2e ligne si douleurs réfractaires à 3–6 mois.",
+        "Exclure grossesse, thrombose veineuse active et migraine avec aura sous œstroprogestatifs ; éviter antibiothérapie sans fièvre."
+       ],
+       [
+        "2e ligne — Suppression hormonale profonde avec add-back thérapie",
+        "Rélugolix 40 mg + œstradiol 1 mg + noréthistérone 0,5 mg 1 comprimé PO/j en continu, ou triptoréline 3,75 mg IM/4 semaines associée à une thérapie add-back œstroprogestative.",
+        "Cure de 3 à 6 mois en cas d'échec du diénogest ou en préparation préopératoire ; réévaluation clinique et échographique à 3 mois.",
+        "Surveiller bouffées de chaleur, tolérance vasculaire et densité minérale osseuse si traitement prolongé."
+       ],
+       [
+        "3e ligne — Chirurgie d'épargne ovarienne ou urgence (rupture / abcès)",
+        "Doser AMH et discuter préservation ovocytaire avant chirurgie ; kystectomie cœlioscopique d'épargne si > 4–5 cm très symptomatique ou douteux ; si surinfection : ceftriaxone 2 g/j IV + doxycycline 100 mg/12 h + métronidazole 500 mg/8 h + drainage.",
+        "Maintenir absolument un traitement hormonal continu post-opératoire hors désir immédiat de grossesse pour éviter 20–40 pour cent de récidive.",
+        "Éviter coagulation bipolaire agressive du cortex sain et proscrire la ponction-aspiration isolée hors FIV."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "dermoide",
+     "type": "profil",
+     "label": "Tératome mature",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un kyste ovarien avec graisse en IRM signe le tératome mature, opéré pour éviter la torsion.",
+     "si": "Une femme jeune présente un kyste ovarien découvert à l'échographie, parfois avec calcifications.",
+     "geste": "Le médecin confirme par IRM et programme une kystectomie cœlioscopique avec préservation ovarienne.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un ovocyte se développe seul par parthénogenèse.",
+      "cascade": "Il produit des tissus des trois feuillets embryonnaires.",
+      "consequence_cible": "Le kyste contient sébum, cheveux et dents ; son poids favorise la torsion."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré Compendium AIPS et escalade dans le tératome mature",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécules et interventions suisses chiffrées (Compendium AIPS)",
+       "Durée et critères d'escalade",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Attente programmée et antalgie de douleur modérée",
+        "Paracétamol 500 mg à 1 g PO toutes les 6 h si douleur modérée (max 3–4 g/j), sans antibiothérapie ni hormonothérapie curative inutile.",
+        "Durée brève en attente de la chirurgie programmée ; escalade immédiate vers urgences si douleur brutale atroce ou vomissements.",
+        "Vérifier poids inférieur à 50 kg et fonction hépatique pour le paracétamol ; éduquer sur signes de torsion."
+       ],
+       [
+        "2e ligne — Chirurgie programmée semi-urgente et analgésie multimodale",
+        "Kystectomie cœlioscopique programmée avec préservation du parenchyme ovarien sain et sac d'extraction étanche ; post-op : paracétamol 1 g/6 h + ibuprofène 400 mg PO/8 h pendant 48–72 h + énoxaparine 40 mg/j SC si risque thrombotique.",
+        "Réévaluation clinique et histologique à 2–6 semaines ; échographie controlatérale à 6–12 mois (bilatéralité 10–15 %).",
+        "Éviter rupture chimique du kyste (lavage abondant si fissure) et proscrire ovariectomie systématique chez la femme jeune."
+       ],
+       [
+        "3e ligne — Urgence chirurgicale (torsion d'annexe / rupture chimique)",
+        "Voie veineuse, Ringer-Lactate 500 mL IV si PAS < 90 mmHg, paracétamol 1 g IV + morphine titrée 2–3 mg IV/5 min si EVA >= 7 + ondansétron 4 mg IV puis cœlioscopie urgente de détorsion et kystectomie en sac.",
+        "Intervention chirurgicale immédiate sans retard pour préserver la vitalité ovarienne ; lavage péritonéal abondant si rupture.",
+        "Surveiller PA, FC, SpO2, diurèse et reprise du transit en post-opératoire immédiat."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "hydrosalpinx",
+     "type": "profil",
+     "label": "Hydrosalpinx ou kyste paratubaire",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une masse liquidienne tubulaire avec ovaire distinct oriente vers un hydrosalpinx.",
+     "si": "Une femme aux antécédents d'infection pelvienne présente une masse liquidienne allongée à côté d'un ovaire normal.",
+     "geste": "Le médecin s'abstient en l'absence de symptômes et propose la salpingectomie avant une FIV.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des adhérences post-infectieuses obstruent la trompe.",
+      "cascade": "Le liquide séreux s'accumule dans la lumière tubaire.",
+      "consequence_cible": "Le reflux de ce liquide dans l'utérus gêne l'implantation embryonnaire."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole médicamenteux chiffré et escalade thérapeutique suisse",
+      "colonnes": [
+       "Situation clinique",
+       "Protocole posologique chiffré (Compendium.ch / AIPS)",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Forme chronique froide et post-opératoire simple",
+        "Abstention médicamenteuse complète hors symptômes (pas d'hormonothérapie ni d'antibiotique selon Smarter Medicine). Si douleur pelvienne ou suite de salpingectomie cœlioscopique : paracétamol 1 g PO toutes les 6 h (max 4 g/j) avec hydratation orale 1,5 à 2 L/j, complété si besoin après contrôle DFG par ibuprofène 400 mg PO toutes les 8 h aux repas pendant 48–72 h.",
+        "Vérifier absence d'allergie AINS, ulcère gastrique actif ou grossesse débutante. Contrôle DFG si AINS."
+       ],
+       [
+        "Antibioprophylaxie ciblée (si hystérosalpingographie indispensable)",
+        "Doxycycline 100 mg PO 2 fois par jour pendant 5 jours débutée la veille ou le jour du geste endo-utérin lorsque l'exploration tubaire sur hydrosalpinx reste nécessaire (Compendium.ch).",
+        "Prise avec grand verre d'eau en position assise/debout pour éviter l'œsophagite ; contre-indiquée si grossesse confirmée."
+       ],
+       [
+        "Escalade rare en pyosalpinx fébrile ou torsion tubaire aiguë",
+        "Si torsion tubaire isolée : NaCl 0,9 pour cent 500 mL IV, paracétamol 1 g IV/6 h + titration morphine 2–3 mg IV si EVA >= 7 et cœlioscopie urgente. Si surinfection en pyosalpinx fébrile : ceftriaxone 2 g IV/24 h + doxycycline 100 mg PO/IV toutes les 12 h + métronidazole 500 mg IV/PO toutes les 8–12 h pendant 14 jours selon évolution (Compendium.ch).",
+        "Prélever bêta-hCG, hémocultures et PCR Chlamydia/Gonocoque avant traitement ; traiter simultanément le partenaire si IST."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "stable, apyrétique"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "aucun signe de malignité"
+  },
+  {
+   "de": "geu",
+   "vers": "corpsjaune",
+   "type": "transverse",
+   "label": "bêta-hCG sépare"
+  },
+  {
+   "de": "torsion",
+   "vers": "dermoide",
+   "type": "transverse",
+   "label": "masse lourde : torsion"
+  },
+  {
+   "de": "abces",
+   "vers": "appendice",
+   "type": "transverse",
+   "label": "TDM injectée"
+  },
+  {
+   "de": "ovaire",
+   "vers": "endometriome",
+   "type": "transverse",
+   "label": "kyste complexe"
+  },
+  {
+   "de": "sarcome",
+   "vers": "fibrome",
+   "type": "transverse",
+   "label": "croissance après ménopause"
+  },
+  {
+   "de": "sigmoide",
+   "vers": "abces",
+   "type": "transverse",
+   "label": "masse fébrile"
+  },
+  {
+   "de": "tri",
+   "vers": "globe",
+   "type": "retour",
+   "label": "disparaît après sondage"
+  },
+  {
+   "de": "tri",
+   "vers": "grossesse",
+   "type": "retour",
+   "label": "bêta-hCG positive"
+  },
+  {
+   "de": "kyste",
+   "vers": "torsion",
+   "type": "retour",
+   "label": "douleur brutale"
+  },
+  {
+   "de": "hydrosalpinx",
+   "vers": "abces",
+   "type": "transverse",
+   "label": "infection pelvienne ancienne"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

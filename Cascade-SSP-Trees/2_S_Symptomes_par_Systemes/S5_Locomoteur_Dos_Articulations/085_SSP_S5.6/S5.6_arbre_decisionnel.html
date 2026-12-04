@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S5.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 85,
+  "code": "S5.6",
+  "titre": "Articulations gonflées ou douloureuses, raideur matinale, diminution de la mobilité articulaire",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S5_Locomoteur_Dos_Articulations/85_SSP_S5.6/json_S5.6_à_Auditer",
+  "regle_or": "Le médecin considère toute monoarthrite aiguë fébrile comme septique jusqu'à la ponction, corrige l'hémostase avant tout geste sur une hémarthrose, puis sépare monoarthrite cristalline, polyarthrite virale et polyarthrite chronique à adresser en moins de six semaines."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une ou plusieurs articulations gonflées, douloureuses ou raides.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S5.6 · Articulations",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une articulation gonfle par épanchement septique, cristallin, inflammatoire, hémorragique ou mécanique.",
+     "si": "Le patient présente une articulation chaude et gonflée, une raideur matinale ou une perte de mobilité.",
+     "geste": "Le médecin compte les articulations, précise le rythme, la fièvre, le traumatisme et les anticoagulants, distingue l'épanchement vrai d'une bursite ou d'une cellulite, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une infection, des cristaux, une auto-immunité, un saignement ou une usure enflamment la synoviale.",
+      "cascade": "Les polynucléaires ou les lymphocytes envahissent l'articulation.",
+      "consequence_cible": "L'analyse du liquide articulaire sépare les causes."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "S'agit-il d'une monoarthrite aiguë fébrile ou d'une hémarthrose ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Ponction · fièvre · hémostase · prothèse",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Toute monoarthrite aiguë fébrile reste septique jusqu'à la ponction ; une hémarthrose impose la correction de l'hémostase.",
+     "si": "Une articulation devient brutalement chaude et gonflée, avec fièvre, sur prothèse, sous anticoagulant ou chez un hémophile.",
+     "geste": "Le médecin ponctionne avant tout antibiotique, envoie le liquide pour cellules, cristaux et culture, prélève hémocultures et corrige l'hémostase avant tout geste sur une hémarthrose.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une bactérie ou du sang envahissent l'articulation.",
+      "cascade": "Les enzymes bactériennes et le fer détruisent le cartilage.",
+      "consequence_cible": "La destruction devient irréversible en 24 à 48 heures sans traitement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une infection articulaire ou un saignement imposent-ils un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "septique",
+     "type": "rouge",
+     "label": "Arthrite septique",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une monoarthrite fébrile avec liquide purulent impose antibiothérapie IV et lavage articulaire.",
+     "si": "Une articulation, souvent le genou, devient chaude, rouge et très douloureuse, avec fièvre.",
+     "geste": "Le médecin ponctionne, débute flucloxacilline ou amoxicilline-clavulanate IV et adresse pour lavage articulaire.",
+     "src": "Phase_A §4 ; DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une bactérie prolifère dans la synoviale.",
+      "cascade": "Les neutrophiles libèrent des enzymes protéolytiques.",
+      "consequence_cible": "Les protéoglycanes se perdent et les chondrocytes meurent en 24 à 48 heures."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Antibiothérapie et Réanimation",
+      "colonnes": [
+       "Phase et situation clinique",
+       "Molécule ou geste (Compendium.ch)",
+       "Posologie chiffrée et durée",
+       "Escalade, contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "Réanimation initiale et antalgie d'urgence",
+        "Ringer-Lactate, oxygène, paracétamol IV et morphine titrée",
+        "Ringer-Lactate 500 mL IV si PAS < 90 mmHg ; O2 cible SpO2 92-96 pour cent ; paracétamol 1 g IV + morphine 2-3 mg IV/5 min si EVA >= 7",
+        "Monitorage continu PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h et bilan biologique SI à H2-H6 ; proscrire AINS."
+       ],
+       [
+        "1re ligne probabiliste communautaire (après ponction)",
+        "Flucloxacilline (Floxapen) ou Amoxicilline-acide clavulanique (Augmentin IV)",
+        "Flucloxacilline 2 g IV toutes les 6 h OU amoxicilline-acide clavulanique 2,2 g IV toutes les 8 h",
+        "Jamais avant ponction et hémocultures ; adapter au DFG et bilan hépatique ; allergie grave : vancomycine + ciprofloxacine ou ceftriaxone selon avis."
+       ],
+       [
+        "Escalade si risque SARM, BGN ou suspicion gonocoque",
+        "Vancomycine (Vancocin) ou Ceftriaxone (Rocephin)",
+        "Vancomycine dose de charge 25-30 mg/kg IV puis 15-20 mg/kg/12 h ; Ceftriaxone 2 g/j IV si gonocoque ou BGN",
+        "Suivre vancomycénémie résiduelle cible 15-20 mg/L et créatinine ; associer lavage chirurgical arthroscopique ou arthrotomie urgent."
+       ],
+       [
+        "Relais ciblé, durée totale et thromboprophylaxie",
+        "Antibiotique oral ciblé et Énoxaparine (Clexane)",
+        "Durée totale 4 semaines (relais oral après 7-14 j IV si bonne évolution) ; Énoxaparine 40 mg/j SC si alitement",
+        "Adapter toutes les doses au DFG ; jamais d'infiltration cortisonée ; contrôler CRP quotidienne puis hebdomadaire."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "prothese",
+     "type": "rouge",
+     "label": "Infection de prothèse articulaire",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une prothèse douloureuse et chaude impose la ponction avant tout antibiotique et le geste chirurgical.",
+     "si": "Une articulation prothétique devient douloureuse, gonflée ou fistulisée, avec ou sans fièvre.",
+     "geste": "Le médecin ponctionne, débute vancomycine et un bêta-lactamine après prélèvement, et adresse pour lavage avec rétention de l'implant ou changement.",
+     "src": "Phase_A §10 ; DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les bactéries forment un biofilm sur l'implant.",
+      "cascade": "La matrice bloque les antibiotiques et les défenses.",
+      "consequence_cible": "Les bactéries dormantes résistent ; la rifampicine pénètre le biofilm."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Anti-Biofilm et Réanimation",
+      "colonnes": [
+       "Situation clinique et phase",
+       "Molécules ou geste (Compendium.ch)",
+       "Posologie chiffrée et durée",
+       "Contre-indications, interactions et surveillance"
+      ],
+      "lignes": [
+       [
+        "Urgence vitale si sepsis sur prothèse",
+        "Ringer-Lactate, oxygène, paracétamol IV, morphine titrée et ATB IV après prélèvements",
+        "Ringer-Lactate 500 mL IV si PAS < 90 mmHg ; O2 SpO2 92-96 pour cent ; paracétamol 1 g IV + morphine 2-3 mg IV/5 min si EVA >= 7",
+        "Monitorage continu PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h et bilan biologique à H2-H6."
+       ],
+       [
+        "Antibiothérapie IV initiale post-ponction (sepsis ou bloc)",
+        "Vancomycine (ou daptomycine) + Amoxicilline-acide clavulanique ou Céfépime",
+        "Vancomycine charge 25-30 mg/kg IV puis 15-20 mg/kg/12 h + amoxicilline-clavulanate 2,2 g IV/8 h ou céfépime 2 g IV/8 h pendant 7-14 jours",
+        "Jamais chez patient stable avant ponction aseptique ; ajuster au DFG et suivre vancomycénémie résiduelle 15-20 mg/L."
+       ],
+       [
+        "Relais anti-biofilm ciblé Staphylococcus aureus sensible",
+        "Rifampicine (Rimactan) + Lévofloxacine (Tavanic) ou Ciprofloxacine",
+        "Rifampicine 600 mg/j PO (ou 450 mg 2x/j) + lévofloxacine 500 mg 1-2x/j ou ciprofloxacine 500-750 mg 2x/j pendant 12 semaines au total",
+        "Jamais rifampicine en monothérapie ni avant retrait des drains et plaie sèche ; vérifier interactions CYP3A4 (AVK, AOD), QTc, transaminases et tendons."
+       ],
+       [
+        "Thromboprophylaxie et adaptation d'organe",
+        "Énoxaparine (Clexane) et adaptation selon Compendium.ch",
+        "Énoxaparine 40 mg/j SC si alitement ou décharge (20 mg/j si DFG 15-30 mL/min)",
+        "Vérifier absence d'interaction rifampicine avec anticoagulants oraux ; contrôle NFS, CRP et bilan hépatique régulier."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "gonocoque",
+     "type": "rouge",
+     "label": "Arthrite gonococcique disséminée",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une polyarthralgie migratrice avec ténosynovite et pustules chez un adulte sexuellement actif impose la ceftriaxone.",
+     "si": "Un adulte jeune présente fièvre, arthralgies migratrices, ténosynovite et pustules cutanées.",
+     "geste": "Le médecin prélève hémocultures, articulations et muqueuses, hospitalise et administre la ceftriaxone avec doxycycline.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des souches invasives de Neisseria résistent au complément.",
+      "cascade": "La bactériémie intermittente sème micro-emboles et inflammation des gaines.",
+      "consequence_cible": "La triade arthrite, ténosynovite et dermatite apparaît."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Synthèse, Tri d'Urgence et Protocole Thérapeutique",
+      "colonnes": [
+       "Niveau de priorité",
+       "Situation clinique identifiée",
+       "Signes d'alerte ou critères discriminants",
+       "Action immédiate et orientation"
+      ],
+      "lignes": [
+       [
+        "Urgence vitale immédiate",
+        "Suspicion d'endocardite ou de méningite gonococcique",
+        "Souffle cardiaque nouveau, dyspnée aiguë, choc, céphalées sévères, raideur de nuque ou purpura étendu.",
+        "Admission en soins continus, hémocultures et PL urgentes, échocardiographie immédiate et ceftriaxone 2 g IV sans délai."
+       ],
+       [
+        "Urgence hospitalière",
+        "Monoarthrite aiguë purulente ou syndrome arthrite-dermatite fébrile",
+        "Ténosynovite fébrile, pustules acrales indolores ou genou/poignet tendu chez un adulte jeune sexuellement actif.",
+        "Hospitalisation initiale recommandée de 48–72 h, ponction articulaire, prélèvements multisites et ceftriaxone 1 g IV/j."
+       ],
+       [
+        "Urgence chirurgicale locale",
+        "Arthrite purulente sous tension ou résistante à 48 heures",
+        "Persistance de la fièvre, douleur incoercible, épanchement récidivant ou atteinte d'une articulation profonde comme la hanche.",
+        "Avis orthopédique urgent pour drainage itératif ou lavage arthroscopique au bloc opératoire sous couverture ceftriaxone."
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "hemarthrose",
+     "type": "rouge",
+     "label": "Hémarthrose chez l'hémophile ou l'anticoagulé",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une hémarthrose sous anticoagulant ou chez un hémophile impose la correction de l'hémostase, sans AINS.",
+     "si": "Une articulation gonfle brutalement chez un hémophile ou un patient anticoagulé.",
+     "geste": "Le médecin administre le facteur manquant ou antagonise l'anticoagulant, soulage par paracétamol ou morphine et proscrit les AINS.",
+     "src": "Phase_A §10 ; DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le sang remplit l'articulation.",
+      "cascade": "La pression bloque l'articulation et le fer de l'hémoglobine tue les chondrocytes.",
+      "consequence_cible": "Les saignements répétés détruisent le cartilage."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Antagonisation et Antalgie Sûre",
+      "colonnes": [
+       "Situation clinique et ligne",
+       "Molécule suisse (Compendium.ch)",
+       "Posologie chiffrée et durée",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne antalgique sûre (douleur légère à modérée)",
+        "Paracétamol (Dafalgan, comprimés ou solution IV)",
+        "Paracétamol 1 g 4 fois par jour PO ou IV (maximum 4 g par jour)",
+        "L'ibuprofène et tous les AINS ainsi que l'aspirine sont formellement contre-indiqués ; adapter si poids < 50 kg ou hépatopathie."
+       ],
+       [
+        "Escalade antalgique (douleur sévère EVA >= 7)",
+        "Morphine chlorhydrate (Morphin Sintetica IV)",
+        "Morphine titrée 2 à 3 mg IV toutes les 5 minutes jusqu'à soulagement",
+        "Jamais d'injection intramusculaire ; surveiller fréquence respiratoire, sédation et saturation en oxygène."
+       ],
+       [
+        "Correction urgente hémophilie A ou B",
+        "Facteur VIII ou facteur IX recombinant (ou FEIBA / rFVIIa si inhibiteur)",
+        "Facteur VIII 25 à 50 UI/kg IV (cible 40 à 100 pour cent) ; Facteur IX 40 à 60 UI/kg IV",
+        "Perfuser immédiatement sans attendre le laboratoire ; vérifier taux résiduel et inhibiteur si réponse insuffisante ; prophylaxie ultérieure."
+       ],
+       [
+        "Antagonisation surdosage AVK ou AOD",
+        "Phytoménadione (Konakion MM), CCP 4 facteurs (Beriplex) ou Idarucizumab (Praxbind)",
+        "Vitamine K1 5 à 10 mg IV lente + CCP 25 à 50 UI/kg IV selon INR ; Idarucizumab 5 g IV si dabigatran",
+        "Contrôler INR à 30 minutes puis 6 heures ; réévaluer balance thrombotique et reprendre anticoagulant dès stabilisation."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "trauma",
+     "type": "rouge",
+     "label": "Hémarthrose post-traumatique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un genou gonflé en moins de deux heures après traumatisme signe une hémarthrose et fait rechercher une fracture.",
+     "si": "Un genou gonfle très vite après une torsion ou un choc.",
+     "geste": "Le médecin demande les radiographies, recherche une luxation et un syndrome des loges, et adresse pour chirurgie si fragment ou fracture déplacée.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le ligament croisé ou une fracture saignent dans l'articulation.",
+      "cascade": "Une fracture libère de la graisse médullaire.",
+      "consequence_cible": "Le niveau graisse-sang signe la fracture intra-articulaire."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Synthèse, Tri d'Urgence et Protocole Thérapeutique",
+      "colonnes": [
+       "Niveau d'urgence",
+       "Présentation clinique critique",
+       "Signes d'alarme à dépister",
+       "Conduite immédiate et orientation"
+      ],
+      "lignes": [
+       [
+        "Urgence vitale du membre",
+        "Luxation du genou réduite spontanément ou syndrome des loges",
+        "Pouls distal diminué ou absent, pied froid, paresthésies, loges tendues ou douleur résistante à la morphine.",
+        "Angio-TDM sans délai, avis vasculaire et orthopédique immédiat, revascularisation ou fasciotomie en urgence absolue."
+       ],
+       [
+        "Urgence chirurgicale hospitalière",
+        "Fracture du plateau tibial, fracture ouverte ou fragment ostéochondral bloquant",
+        "Lipo-hémarthrose, plaie communiquant avec l'articulation, marche d'escalier articulaire ou flessum bloqué irréductible.",
+        "Hospitalisation immédiate, décharge stricte, antibioprophylaxie si plaie ouverte, TDM et prise en charge chirurgicale orthopédique."
+       ],
+       [
+        "Urgence ambulatoire organisée",
+        "Hémarthrose isolée avec radiographies sans fracture déplacée",
+        "Gonflement en moins de 2 heures, examen vasculonerveux normal, choc rotulien tendu sans signes d'infection.",
+        "Attelle de repos, cannes anglaises, protocole GREC, paracétamol 1 g 4×/j (max 4 g/j), ibuprofène 400–600 mg 3×/j <= 5 j + oméprazole 20 mg/j si licite (morphine titrée 2–3 mg IV/5 min si EVA >= 7), IRM semi-urgente et contrôle à J7–J10."
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Monoarthrites cristallines et post-infectieuses",
+   "question": "Des cristaux ou une réaction post-infectieuse expliquent-ils l'arthrite ?",
+   "noeuds": [
+    {
+     "id": "goutte",
+     "type": "profil",
+     "label": "Crise de goutte",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une monoarthrite brutale du gros orteil avec cristaux d'urate relève de la colchicine ou d'un AINS dans les 24 heures.",
+     "si": "Une articulation, souvent le gros orteil, devient brutalement rouge, chaude et très douloureuse, la nuit.",
+     "geste": "Le médecin ponctionne en cas de doute, prescrit colchicine, naproxène ou prednisone, puis l'allopurinol avec prophylaxie.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'urate dépasse son seuil de saturation et précipite.",
+      "cascade": "Les macrophages phagocytent les cristaux et activent l'inflammasome NLRP3.",
+      "consequence_cible": "L'IL-1 bêta déclenche une inflammation brutale."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Phase et ligne de traitement",
+       "Molécule (Compendium.ch)",
+       "Posologie chiffrée, voie et durée",
+       "Contre-indications, cible et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne crise aiguë (< 24–36 h) — Colchicine ou AINS",
+        "Colchicine (Colchicine Streuli) OU naproxène (Apranax)",
+        "Colchicine 1 mg PO puis 0,5 mg 1 h plus tard, puis 0,5 mg 1 à 2 fois par jour pendant 3 à 7 j ; OU naproxène 500 mg 2 fois par jour PO pendant 5 à 7 j.",
+        "Colchicine contre-indiquée si DFG < 30 mL/min ou clarithromycine ; naproxène contre-indiqué si IRC ou ulcère (oméprazole 20 mg/j si risque)."
+       ],
+       [
+        "Alternative 1re ligne crise aiguë — Corticothérapie",
+        "Prednisone (Prednison Streuli) OU triamcinolone intra-articulaire",
+        "Prednisone 30 à 35 mg par jour PO le matin pendant 5 jours consécutifs sans décroissance ; ou ponction puis infiltration si monoarticulaire stérile.",
+        "Privilégiée chez l'insuffisant rénal chronique ou le patient sous anticoagulant ; exclure infection avant infiltration."
+       ],
+       [
+        "Traitement de fond hypo-uricémiant (1re intention)",
+        "Allopurinol (Zyloric) avec prophylaxie colchicine",
+        "Débuter à distance (>= 2 semaines après crise) à 100 mg par jour PO ; paliers de 100 mg toutes les 2 à 4 semaines + colchicine 0,5 mg 1 à 2 fois par jour pendant 3 à 6 mois.",
+        "Cible uricémie < 360 µmol/L (< 300 µmol/L si tophus) ; arrêt immédiat si éruption cutanée ; contrôle uricémie toutes les 2 à 4 semaines."
+       ],
+       [
+        "2e ligne de fond et escalade crise réfractaire",
+        "Fébuxostat (Adenuric) ; anti-IL-1 sur avis spécialisé",
+        "Fébuxostat 40 à 80 mg par jour PO sous prophylaxie colchicine 3 à 6 mois en cas d'intolérance ou échec de l'allopurinol.",
+        "Prudence avec le fébuxostat en cas de maladie cardiovasculaire majeure ; suivi ALAT, créatinine et uricémie."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "cca",
+     "type": "profil",
+     "label": "Chondrocalcinose aiguë",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une monoarthrite du genou ou du poignet chez une personne âgée avec cristaux de pyrophosphate signe une pseudo-goutte.",
+     "si": "Une personne âgée présente une monoarthrite aiguë du genou ou du poignet, parfois après une chirurgie.",
+     "geste": "Le médecin ponctionne, infiltre de la triamcinolone ou prescrit la prednisone courte, et recherche hémochromatose, hyperparathyroïdie et hypomagnésémie.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les fibrocartilages se calcifient.",
+      "cascade": "Le fer, le calcium ou le magnésium dérèglent l'équilibre du pyrophosphate.",
+      "consequence_cible": "Les cristaux libérés déclenchent l'arthrite."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Ligne thérapeutique et phase",
+       "Molécule ou geste (Compendium.ch)",
+       "Posologie chiffrée, voie et durée",
+       "Contre-indications, surveillance et règle CPPD"
+      ],
+      "lignes": [
+       [
+        "1re ligne crise aiguë monoarticulaire stérile",
+        "Ponction évacuatrice + triamcinolone intra-articulaire + glaçage",
+        "Évacuation complète puis triamcinolone 40 mg intra-articulaire au genou (10 à 20 mg au poignet) + glaçage 15 min 3 à 4 fois/j.",
+        "Exclure formellement une arthrite septique avant toute infiltration ; réévaluation à J5–J7."
+       ],
+       [
+        "1re ligne systémique — Patient âgé, fragile ou IRC",
+        "Prednisone (Prednison Streuli) orale courte",
+        "Prednisone 30 à 35 mg par jour PO le matin pendant 5 jours sans sevrage progressif.",
+        "Option la plus sûre si DFG < 60 mL/min ou risque ulcéreux ; surveiller glycémie si diabète."
+       ],
+       [
+        "Alternative 1re ligne crise aiguë (DFG > 60 et sans ulcère)",
+        "Colchicine (Colchicine Streuli) OU naproxène (Apranax)",
+        "Colchicine 1 mg PO puis 0,5 mg 1 h plus tard, puis 0,5 mg 2 à 3 fois/j pendant 3 à 5 j ; OU naproxène 500 mg 2 fois/j PO pendant 5 à 7 j (+ oméprazole 20 mg/j si risque).",
+        "Vérifier créatinine/DFG et ALAT ; colchicine contre-indiquée si DFG < 30 ou macrolides ; naproxène contre-indiqué si IRC ou ulcère."
+       ],
+       [
+        "Prise en charge chronique — Absence de dissolvant et prophylaxie",
+        "Colchicine prophylactique uniquement si crises fréquentes (>= 3/an) ; AUCUN allopurinol",
+        "Colchicine 0,5 mg par jour PO au long cours (0,5 mg 1 j/2 si DFG 30–50) ; traitement étiologique si cause métabolique < 55 ans.",
+        "Aucun médicament ne dissout les cristaux de CPPD ; allopurinol et hypo-uricémiants formellement inutiles et erronés."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "reactionnelle",
+     "type": "profil",
+     "label": "Arthrite réactionnelle",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une oligoarthrite des membres inférieurs quelques semaines après une infection digestive ou urogénitale oriente vers une arthrite réactionnelle.",
+     "si": "Une oligoarthrite des genoux ou des chevilles suit une diarrhée ou une urétrite, parfois avec conjonctivite.",
+     "geste": "Le médecin exclut une arthrite septique, prescrit les AINS, traite une infection à Chlamydia par doxycycline et infiltre en cas d'échec.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des antigènes bactériens persistent dans l'articulation.",
+      "cascade": "Les macrophages les transportent depuis la muqueuse.",
+      "consequence_cible": "Une réaction immunitaire croisée enflamme la synoviale."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Ligne thérapeutique et indication",
+       "Molécule suisse (Compendium.ch)",
+       "Posologie chiffrée et durée",
+       "Contre-indications, escalade et suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne symptomatique aiguë (arthrite et enthésite)",
+        "Naproxène ou ibuprofène avec protection gastrique par oméprazole si risque ; paracétamol en appoint",
+        "Naproxène 500 mg 2 fois par jour PO ou ibuprofène 600 mg 3 fois par jour PO pendant 2 à 4 semaines avec oméprazole 20 mg/j si indiqué ; paracétamol 1 g 3 à 4 fois par jour PO (max 4 g/j).",
+        "Éviter les AINS si DFG inférieur à 30 mL/min, ulcère actif ou grossesse ; surveillance créatinine et tolérance digestive à 2 à 6 semaines."
+       ],
+       [
+        "Traitement ciblé si Chlamydia trachomatis actif documenté",
+        "Doxycycline (ou azithromycine si grossesse ou allergie)",
+        "Doxycycline 100 mg 2 fois par jour PO pendant 7 jours ; alternative par azithromycine 1 g PO en dose unique.",
+        "Pas d'antibiotique dans les formes post-entériques sans diarrhée active ; traiter simultanément les partenaires et contrôler par PCR à 3 mois."
+       ],
+       [
+        "2e ligne — Monoarthrite ou oligoarthrite stérile persistante",
+        "Infiltration intra-articulaire d'acétonide de triamcinolone (Kenacort)",
+        "Triamcinolone 40 mg en intra-articulaire dans le genou ou 20 à 40 mg dans la cheville après ponction stérile confirmée.",
+        "Formellement contre-indiquée si doute infectieux ; limiter à 3 infiltrations par an et par articulation."
+       ],
+       [
+        "3e ligne — Forme chronique supérieure à 6 mois ou spondyloarthrite",
+        "Sulfasalazine puis méthotrexate ou biothérapie anti-TNF alpha",
+        "Sulfasalazine 500 mg/j PO augmentée progressivement à 2 à 3 g/j ; si échec : méthotrexate 15 à 20 mg par semaine avec acide folique 5 mg.",
+        "Surveillance mensuelle FSC et transaminases les 3 premiers mois ; escalade vers anti-TNF sous contrôle du rhumatologue."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "lyme",
+     "type": "profil",
+     "label": "Arthrite de Lyme",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une monoarthrite du genou volumineuse et peu douloureuse en zone d'endémie oriente vers une borréliose.",
+     "si": "Un patient présente un genou très gonflé mais peu douloureux, plusieurs mois après une piqûre de tique.",
+     "geste": "Le médecin dose la sérologie, ponctionne et prescrit la doxycycline 28 jours.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Borrelia burgdorferi persiste dans l'articulation.",
+      "cascade": "Elle entretient une synovite chronique sans toxine lytique.",
+      "consequence_cible": "L'articulation gonfle beaucoup mais reste longtemps préservée."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Ligne thérapeutique et indication",
+       "Molécule suisse (Compendium.ch)",
+       "Posologie chiffrée et durée",
+       "Contre-indications, escalade et suivi"
+      ],
+      "lignes": [
+       [
+        "Geste aigu de confort et antalgie d'attente",
+        "Ponction évacuatrice et paracétamol ou ibuprofène bref",
+        "Ponction évacuatrice aseptique unique ; paracétamol 1 g toutes les 6 h PO (max 4 g/j) ou ibuprofène 400 mg 3 fois/j PO sur quelques jours.",
+        "Aucune infiltration cortisonée avant antibiothérapie ; éviter les AINS si insuffisance rénale ou ulcère."
+       ],
+       [
+        "1re ligne curative orale (adulte et enfant >= 8 ans)",
+        "Doxycycline (Vibramycin)",
+        "Doxycycline 100 mg 2 fois par jour PO pendant 28 jours ; chez la femme enceinte ou enfant < 8 ans : amoxicilline 500 mg 3 fois/j PO (50 mg/kg/j) pendant 28 jours.",
+        "Grand verre d'eau assis et protection solaire ; contrôle clinique à J28 puis à 3 mois sans répéter la sérologie."
+       ],
+       [
+        "2e ligne ou forme avec neuroborréliose ou cardite",
+        "Ceftriaxone (Rocephin)",
+        "Ceftriaxone 2 g une fois par jour IV pendant 14 à 28 jours (28 jours si échec articulaire après doxycycline).",
+        "Hospitalisation avec monitorage télémétrique si BAV symptomatique ; perfusion à domicile CMS possible si forme articulaire isolée."
+       ],
+       [
+        "3e ligne — Synovite chronique post-infectieuse stérile",
+        "AINS puis infiltration triamcinolone ou méthotrexate / hydroxychloroquine",
+        "Triamcinolone 40 mg intra-articulaire après PCR négative prouvée ; si persistance : méthotrexate 15 mg par semaine ou hydroxychloroquine 200 à 400 mg/j.",
+        "Aucune cure antibiotique supplémentaire ; prise en charge conjointe avec le rhumatologue et l'infectiologue."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Polyarthrites",
+   "question": "Une polyarthrite virale, rhumatoïde, psoriasique, lupique ou rhumatismale explique-t-elle les symptômes ?",
+   "noeuds": [
+    {
+     "id": "raa",
+     "type": "rouge",
+     "label": "Rhumatisme articulaire aigu",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une polyarthrite migratrice après une angine avec souffle cardiaque impose la pénicilline et l'échocardiographie.",
+     "si": "Un enfant ou un adulte jeune présente une polyarthrite migratrice quelques semaines après une angine, avec fièvre et parfois souffle.",
+     "geste": "Le médecin prescrit la pénicilline et l'aspirine, ajoute la prednisone en cas de cardite et organise la prophylaxie secondaire.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La protéine M streptococcique ressemble à la myosine et aux valves.",
+      "cascade": "Les anticorps croisés attaquent cœur et articulations.",
+      "consequence_cible": "La cardite peut laisser des valves détruites."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Antalgie et Prophylaxie",
+      "colonnes": [
+       "Objectif thérapeutique et palier",
+       "Molécules de référence (Compendium.ch)",
+       "Posologie chiffrée et durée exacte",
+       "Contre-indications, précautions et relais"
+      ],
+      "lignes": [
+       [
+        "Éradication aiguë SGA et prophylaxie secondaire",
+        "Pénicilline V orale (Ospen) ou benzathine-pénicilline G IM",
+        "Benzathine-pénicilline G 1,2 million UI IM (> 27 kg) ou 600 000 UI (< 27 kg) toutes les 3–4 semaines >= 5–10 ans.",
+        "Vérifier allergie aux pénicillines (macrolide si allergie) ; ne jamais attendre en cas de cardite."
+       ],
+       [
+        "Traitement anti-inflammatoire (arthrite contre cardite)",
+        "Acide acétylsalicylique ou naproxène ; prednisone si cardite",
+        "Aspirine 50–80 mg/kg/j (max 4–6 g/j) ou prednisone 1–2 mg/kg/j (max 60–80 mg/j) 2–3 sem puis décroissance.",
+        "Surveiller salicylisme et protéger l'estomac par oméprazole ; exclure endocardite avant début."
+       ],
+       [
+        "Soins aigus, antalgie et réhydratation (< 24 h)",
+        "Paracétamol (Dafalgan) et hydratation adaptée PO ou NaCl 0,9 % IV",
+        "Paracétamol 1 g PO/IV toutes les 6 h (max 4 g/j) ; hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV.",
+        "Vérifier DFG, grossesse et allergies ; relais oral ou ajustement à 48–72 h selon évolution."
+       ],
+       [
+        "Insuffisance cardiaque et chorée de Sydenham",
+        "Furosémide, énalapril ; acide valproïque ou carbamazépine si chorée sévère",
+        "Traitement cardiologique titré en hospitalisation ; antiépileptique à faible dose si chorée invalidante.",
+        "Repos strict au lit en phase aiguë de cardite et surveillance échocardiographique rapprochée."
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "virale",
+     "type": "profil",
+     "label": "Polyarthrite virale",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une polyarthrite récente après une virose relève de la surveillance si elle cède en moins de 6 semaines.",
+     "si": "Une polyarthrite des petites articulations survient avec une éruption, après un contact avec un enfant malade ou un voyage.",
+     "geste": "Le médecin dose sérologies parvovirus B19, VHB et VHC, prescrit paracétamol ou AINS et réévalue à 6 semaines.",
+     "src": "Phase_A §4 ; DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des complexes immuns circulants se déposent dans la synoviale.",
+      "cascade": "Le complément s'active.",
+      "consequence_cible": "La synovite cède avec la clairance virale."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Ligne thérapeutique et indication",
+       "Molécule suisse (Compendium.ch)",
+       "Posologie chiffrée et durée",
+       "Contre-indications, escalade et suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne antalgique universelle (dont grossesse et doute hépatique léger)",
+        "Paracétamol (Dafalgan)",
+        "Paracétamol 1 g toutes les 6 heures PO selon besoin pendant 5 à 14 jours (max 3 à 4 g par jour).",
+        "Réduire ou éviter si cytolyse hépatique sévère ou alcoolisme ; sûr pendant la grossesse."
+       ],
+       [
+        "1re ligne anti-inflammatoire si transaminases normales et hors grossesse",
+        "Ibuprofène ou naproxène avec oméprazole si risque gastrique",
+        "Ibuprofène 400 à 600 mg 3 fois par jour PO ou naproxène 500 mg 2 fois par jour PO pendant 5 à 10 jours ; oméprazole 20 mg/j si indiqué.",
+        "Contre-indiqué si cytolyse d'hépatite aiguë, DFG inférieur à 30 mL/min par 1,73 m², ulcère ou grossesse."
+       ],
+       [
+        "Abstention et orientation antivirale si VHB, VHC ou VIH",
+        "Pas de DMARD ni corticoïde ; antiviraux spécialisés si VHC chronique ou VIH",
+        "Suivi hépatologique ou infectiologique rapide ; antiviraux à action directe sur VHC ou trithérapie antirétrovirale sur VIH selon bilan.",
+        "Éviter toute antibiothérapie inutile et toute corticothérapie systémique en phase aiguë."
+       ],
+       [
+        "Escalade si persistance au-delà de 6 semaines (réévaluation rhumatologique)",
+        "Bilan de rhumatisme chronique ou prise en charge spécialisée post-Chikungunya",
+        "Réévaluation clinique à 4 à 6 semaines ; avis rhumatologique rapide si synovites persistantes pour discuter méthotrexate ou courte cure ciblée.",
+        "Vérifier tolérance et absence d'automédication prolongée en AINS lors du contrôle."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "pr",
+     "type": "profil",
+     "label": "Polyarthrite rhumatoïde débutante",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une polyarthrite symétrique des mains au-delà de 6 semaines impose l'adressage rhumatologique rapide et le méthotrexate.",
+     "si": "Le patient présente une polyarthrite symétrique des mains et des pieds avec raideur matinale prolongée.",
+     "geste": "Le médecin dose FR, anti-CCP et CRP, adresse au rhumatologue en moins de six semaines et débute le méthotrexate avec acide folique.",
+     "src": "Phase_A §10 ; DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une synovite lymphoplasmocytaire prolifère.",
+      "cascade": "Le TNF et l'IL-6 entretiennent le pannus.",
+      "consequence_cible": "L'os s'érode dès les premiers mois sans traitement."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Ligne thérapeutique et phase",
+       "Molécule (Compendium.ch)",
+       "Posologie chiffrée, voie et durée",
+       "Contre-indications, surveillance et cible"
+      ],
+      "lignes": [
+       [
+        "Antalgie d'attente sobre et pont éventuel",
+        "Paracétamol (Dafalgan) ; prednisone pont courte uniquement sur accord spécialisé",
+        "Paracétamol 1 g PO au besoin (max 3 à 4 g/j) ; si invalidant après bilan : prednisone 10 à 20 mg/j PO sevrée en 3 à 4 mois.",
+        "Éviter corticoïdes avant l'avis rhumatologique ; aucune antibiothérapie ni examen superflu (Smarter Medicine)."
+       ],
+       [
+        "1re ligne traitement de fond (Treat-to-Target)",
+        "Méthotrexate (Methotrexat Sandoz) + acide folique (Acidum folicum)",
+        "Méthotrexate 10 à 15 mg 1 fois/semaine PO ou SC, augmenté à 20–25 mg/semaine ; acide folique 5 mg 24 à 48 h après.",
+        "Contre-indiqué en grossesse, IRC sévère ou hépatopathie ; FSC, transaminases et créatinine mensuelles ; DAS28 < 2,6."
+       ],
+       [
+        "Alternatives csDMARD (si contre-indication au méthotrexate)",
+        "Léflunomide (Arava) OU sulfasalazine (Salazopyrin)",
+        "Léflunomide 20 mg/j PO (sans dose de charge) OU sulfasalazine 2 à 3 g/j PO en paliers.",
+        "Sulfasalazine utilisable en cas de désir de grossesse ; surveiller tension, FSC et transaminases."
+       ],
+       [
+        "Escalade à 3–6 mois si échec ou cible non atteinte",
+        "Biothérapie (anti-TNF, anti-IL-6, abatacept, rituximab) ou inhibiteur de JAK",
+        "Adalimumab 40 mg SC/2 sem, étanercept 50 mg SC/sem, tocilizumab 162 mg SC/sem ou baricitinib 4 mg/j PO.",
+        "Bilan VHB/VHC/VIH et Quantiféron négatifs requis ; prudence inhibiteurs de JAK si > 65 ans ou fumeur."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "psoriasique",
+     "type": "profil",
+     "label": "Arthrite psoriasique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une atteinte des interphalangiennes distales avec atteinte unguéale oriente vers l'arthrite psoriasique.",
+     "si": "Le patient porteur de psoriasis présente une oligoarthrite, une dactylite ou une atteinte des articulations distales et des ongles.",
+     "geste": "Le médecin prescrit les AINS, puis le méthotrexate et une biothérapie anti-TNF ou anti-IL-17.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'axe IL-23 et IL-17 enflamme enthèses et synoviale.",
+      "cascade": "L'enthèse de l'extenseur est continue avec l'articulation distale et l'ongle.",
+      "consequence_cible": "L'ongle et l'articulation distale sont atteints ensemble."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Ligne thérapeutique et indication",
+       "Molécule suisse (Compendium.ch)",
+       "Posologie chiffrée et durée",
+       "Contre-indications, escalade et suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne symptomatique (oligoarthrite débutante et enthésite)",
+        "Naproxène ou ibuprofène avec oméprazole si risque ; paracétamol en appoint",
+        "Naproxène 500 mg 2 fois par jour PO ou ibuprofène 400 à 600 mg 3 fois par jour PO sur 2 à 4 semaines avec oméprazole 20 mg/j ; paracétamol 1 g 3 à 4 fois par jour PO (max 4 g/j).",
+        "Infiltration de triamcinolone 20 à 40 mg si monoarthrite persistante sans plaque psoriasique en regard ; éviter la corticothérapie orale prolongée."
+       ],
+       [
+        "2e ligne — Traitement de fond périphérique et cutané",
+        "Méthotrexate (ou apremilast si forme modérée sans érosion sévère)",
+        "Méthotrexate 15 à 25 mg une fois par semaine PO ou SC avec acide folique 5 mg 24 à 48 h après ; ou apremilast titré à 30 mg 2 fois par jour PO.",
+        "Méthotrexate contre-indiqué en grossesse et hépatopathie ou stéatose sévère ; contrôler FSC, ALAT et créatinine chaque mois puis tous les 3 mois."
+       ],
+       [
+        "3e ligne — Biothérapie anti-TNF ou anti-IL-17",
+        "Adalimumab ou étanercept ; sécukinumab ou ixékizumab",
+        "Adalimumab 40 mg SC toutes les 2 semaines ; étanercept 50 mg SC par semaine ; sécukinumab 150 à 300 mg SC mensuel après charge.",
+        "Dépistage préalable tuberculose latente, VHB, VHC et VIH ; éviter les anti-IL-17 en cas de maladie de Crohn active ; garantie LAMal préalable."
+       ],
+       [
+        "3e ligne alternative — Anti-IL-23 ou inhibiteur JAK",
+        "Guselkumab ou risankizumab ; upadacitinib si forme réfractaire",
+        "Guselkumab 100 mg SC à S0, S4 puis toutes les 8 semaines ; upadacitinib 15 mg par jour PO après échec des biothérapies.",
+        "Évaluer la réponse DAPSA et PASI à 3 et 6 mois ; tenir compte du risque cardiovasculaire et thromboembolique avant inhibiteur JAK."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "lupus",
+     "type": "profil",
+     "label": "Lupus articulaire",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une polyarthrite non érosive avec atteinte cutanée et anticorps antinucléaires oriente vers le lupus.",
+     "si": "Une femme jeune présente une polyarthrite, une éruption photosensible, une fatigue ou des ulcérations buccales.",
+     "geste": "Le médecin dose AAN, anti-ADN et complément, recherche une atteinte rénale et prescrit l'hydroxychloroquine.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les débris apoptotiques sont mal éliminés.",
+      "cascade": "L'interféron de type I active les lymphocytes B.",
+      "consequence_cible": "Les auto-anticorps forment des complexes immuns qui enflamment plusieurs organes."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Ligne thérapeutique et indication",
+       "Molécule suisse (Compendium.ch)",
+       "Posologie chiffrée et durée",
+       "Escalade, contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne universelle — Traitement de fond de tout lupus",
+        "Hydroxychloroquine (Plaquenil, comprimés 200 mg)",
+        "200 à 400 mg par jour PO (maximum 5 mg/kg de poids réel par jour) au long cours",
+        "Contre-indication si rétinopathie préalable ; contrôle ophtalmologique initial puis annuel dès 5 ans (ou d'emblée si risque) ; arrêt du tabac impératif."
+       ],
+       [
+        "1re ligne symptomatique — Poussée articulaire modérée",
+        "Paracétamol (Dafalgan) puis prednisone en pont court",
+        "Paracétamol 1 g 3 à 4 fois/j PO (max 4 g/j) ; prednisone 10 à 20 mg/j PO décroissance vers cible <= 5 mg/j puis sevrage",
+        "Éviter les AINS si protéinurie ou baisse du DFG ; supplémentation vitamine D3 800 UI/j et calcium si corticoïdes prolongés."
+       ],
+       [
+        "2e ligne — Arthrite réfractaire ou cortico-dépendance",
+        "Méthotrexate (Methotrexat Sandoz) ou azathioprine (Imurek)",
+        "Méthotrexate 10 à 20 mg/semaine PO ou SC avec acide folique 5 mg ; ou azathioprine 1 à 2,5 mg/kg/j PO",
+        "Contraception stricte sous méthotrexate (tératogène) ; surveiller NFS et transaminases tous les 1 à 3 mois ; azathioprine compatible grossesse."
+       ],
+       [
+        "3e ligne et atteintes d'organes — Néphrite ou lupus actif sévère",
+        "Méthylprednisolone IV, mycophénolate mofétil (CellCept) ou bélimumab (Benlysta)",
+        "Méthylprednisolone 250 à 1000 mg/j IV pendant 1 à 3 j puis mycophénolate 2 à 3 g/j PO ou bélimumab 10 mg/kg IV ou 200 mg/semaine SC",
+        "Contraception obligatoire sous mycophénolate ; bélimumab ou anifrolumab en cas de cortico-dépendance persistante ; suivi trimestriel C3, C4, anti-dsDNA et urines."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Arthrose",
+   "question": "Une poussée d'arthrose explique-t-elle l'épanchement ?",
+   "noeuds": [
+    {
+     "id": "arthrose",
+     "type": "profil",
+     "label": "Arthrose en poussée congestive",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un épanchement mécanique du genou ou de la hanche chez l'âgé relève de la ponction et de l'infiltration après exclusion d'une infection.",
+     "si": "Une personne âgée présente une douleur mécanique avec épanchement du genou ou de la hanche.",
+     "geste": "Le médecin ponctionne pour exclure une infection, infiltre de la triamcinolone, prescrit paracétamol, AINS courts et physiothérapie.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les métalloprotéinases dégradent le cartilage.",
+      "cascade": "Les débris irritent la synoviale.",
+      "consequence_cible": "Une synovite réactionnelle produit l'épanchement."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Ligne thérapeutique et indication",
+       "Molécule ou geste (Compendium suisse)",
+       "Posologie chiffrée, voie et durée",
+       "Contre-indications, surveillance et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Antalgie de base en poussée congestive",
+        "Paracétamol (Dafalgan) et AINS topique (diclofénac gel)",
+        "Paracétamol 1000 mg (1 g) 4 fois par jour PO ou IV (maximum 4 g par jour) ; gel topique 2 à 3 fois par jour pendant 7 à 14 jours.",
+        "Réduire le paracétamol à 3 g par jour si poids inférieur à 50 kg ou hépatopathie ; réévaluer l'EVA douleur à J7."
+       ],
+       [
+        "2e ligne — Poussée congestive inflammatoire modérée à sévère",
+        "Ibuprofène (Brufen) associé à oméprazole si risque gastrique",
+        "Ibuprofène 400 à 600 mg 3 fois par jour PO pour une courte durée inférieure ou égale à 5 jours avec oméprazole 20 mg par jour PO.",
+        "Contre-indiqué en insuffisance rénale, ulcère actif, insuffisance cardiaque sévère et grossesse ; surveiller créatinine et tolérance digestive."
+       ],
+       [
+        "Geste local ciblé — Poussée congestive stérile avec épanchement",
+        "Ponction évacuatrice puis hexacétonide de triamcinolone (Lederspan)",
+        "Évacuation complète du liquide clair puis infiltration intra-articulaire de 40 mg au genou (maximum 3 injections par an et par articulation).",
+        "Exclure formellement une infection au préalable ; proscrire dans les 3 mois précédant une prothèse ; consulter en urgence si fièvre dans les 72 heures."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "liquide non septique"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de cristaux, plusieurs articulations"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "liquide mécanique"
+  },
+  {
+   "de": "septique",
+   "vers": "goutte",
+   "type": "transverse",
+   "label": "cristaux et germes coexistent"
+  },
+  {
+   "de": "prothese",
+   "vers": "septique",
+   "type": "transverse",
+   "label": "biofilm"
+  },
+  {
+   "de": "gonocoque",
+   "vers": "reactionnelle",
+   "type": "transverse",
+   "label": "IST"
+  },
+  {
+   "de": "hemarthrose",
+   "vers": "trauma",
+   "type": "transverse",
+   "label": "sang articulaire"
+  },
+  {
+   "de": "goutte",
+   "vers": "cca",
+   "type": "transverse",
+   "label": "urate ou pyrophosphate"
+  },
+  {
+   "de": "reactionnelle",
+   "vers": "psoriasique",
+   "type": "transverse",
+   "label": "spondyloarthrite"
+  },
+  {
+   "de": "virale",
+   "vers": "pr",
+   "type": "suite",
+   "label": "au-delà de 6 semaines"
+  },
+  {
+   "de": "pr",
+   "vers": "lupus",
+   "type": "transverse",
+   "label": "anticorps"
+  },
+  {
+   "de": "raa",
+   "vers": "virale",
+   "type": "transverse",
+   "label": "polyarthrite fébrile"
+  },
+  {
+   "de": "arthrose",
+   "vers": "cca",
+   "type": "transverse",
+   "label": "sujet âgé"
+  },
+  {
+   "de": "lyme",
+   "vers": "septique",
+   "type": "retour",
+   "label": "ponctionner d'abord"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

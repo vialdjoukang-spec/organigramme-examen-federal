@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S6.9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 94,
+  "code": "S6.9",
+  "titre": "Rougeur cutanée localisée ou diffuse et-ou rougeur des muqueuses",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S6_Peau_Muqueuses_Phaneres/94_SSP_S6.9/json_S6.9_à_Auditer",
+  "regle_or": "Le médecin traite d'abord l'anaphylaxie par adrénaline IM, le choc toxique et l'érythrodermie, recherche devant tout exanthème fièvre, œdème facial, douleur cutanée et atteinte muqueuse, puis classe la rougeur en urticarienne, exanthématique, infectieuse, inflammatoire ou chronique."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une rougeur de la peau ou des muqueuses.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S6.9 · Rougeur cutanée",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rougeur traduit une vasodilatation dermique, fugace dans l'urticaire, fixe dans les exanthèmes et les inflammations.",
+     "si": "Le patient présente une rougeur localisée ou généralisée, fugace ou fixe, prurigineuse ou douloureuse.",
+     "geste": "Le médecin précise la durée de chaque lésion, la fièvre, les médicaments, l'atteinte muqueuse et les signes respiratoires, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les mastocytes, les lymphocytes, une toxine ou une infection dilatent les capillaires du derme.",
+      "cascade": "La vitropression efface la rougeur sans lésion de paroi.",
+      "consequence_cible": "La fugacité désigne l'urticaire, la fixité un exanthème ou une inflammation."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La rougeur s'accompagne-t-elle de dyspnée, d'hypotension, de fièvre élevée ou d'atteinte muqueuse ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Voies aériennes · pression · fièvre · Nikolsky",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Toute dyspnée, œdème lingual ou hypotension avec urticaire impose l'adrénaline IM immédiate.",
+     "si": "La rougeur s'accompagne de difficulté à respirer, de gonflement de la langue, de malaise, de fièvre élevée, de douleur cutanée ou d'érosions muqueuses.",
+     "geste": "Le médecin administre l'adrénaline 0,5 mg IM en cas d'anaphylaxie, retire tout tampon en cas de choc fébrile et recherche les signes de toxidermie grave.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une dégranulation massive ou un superantigène provoquent une vasodilatation systémique.",
+      "cascade": "La fuite capillaire fait chuter la pression.",
+      "consequence_cible": "Le choc et l'asphyxie menacent en quelques minutes."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une anaphylaxie, un choc toxique, une érythrodermie ou une infection faciale imposent-ils un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "anaphylaxie",
+     "type": "rouge",
+     "label": "Anaphylaxie",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une urticaire avec dyspnée, œdème laryngé ou hypotension impose l'adrénaline IM dans la cuisse.",
+     "si": "Quelques minutes après un aliment, une piqûre ou un médicament, le patient présente urticaire, dyspnée, œdème de la langue ou malaise.",
+     "geste": "Le médecin injecte l'adrénaline IM, répète toutes les 5 minutes, remplit, puis prescrit deux auto-injecteurs à la sortie.",
+     "src": "Phase_A §10 ; DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les mastocytes et basophiles dégranulent massivement.",
+      "cascade": "L'histamine, les leucotriènes et le PAF dilatent les vaisseaux et contractent les bronches.",
+      "consequence_cible": "Le choc distributif et l'asphyxie s'installent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, SwissPedDose, Escalade et Durée",
+      "colonnes": [
+       "Situation clinique et âge",
+       "1re ligne vitale chiffrée Compendium suisse / SwissPedDose",
+       "Escalade et 2e ligne adjuvante",
+       "Surveillance et ordonnance de sortie"
+      ],
+      "lignes": [
+       [
+        "Anaphylaxie aiguë adulte (≥ 50 kg)",
+        "Adrénaline 0,5 mg IM immédiate (face antéro-externe cuisse), à répéter toutes les 5–10 minutes si besoin",
+        "Décubitus jambes surélevées, O2 10–15 L/min, remplissage NaCl 0,9 % 500–1000 mL IV ; puis clémastine 2 mg IV + méthylprednisolone 125 mg IV",
+        "Surveillance hospitalière minimum 6–12 h ; sortie avec 2 auto-injecteurs 0,3 mg."
+       ],
+       [
+        "Anaphylaxie aiguë enfant (SwissPedDose)",
+        "Adrénaline 0,01 mg/kg IM immédiate (0,15 mg si 15–30 kg ; 0,3 mg si ≥ 30 kg) face antéro-externe cuisse, répéter à 5–10 min",
+        "O2 haut débit, remplissage NaCl 0,9 % 20 mL/kg IV ; salbutamol 2,5–5 mg nébulisé si bronchospasme ; cétirizine + prednisone en 2e ligne",
+        "Surveillance minimum 6–12 h ; sortie avec 2 auto-injecteurs pédiatriques + plan écrit école."
+       ],
+       [
+        "Choc anaphylactique réfractaire ou sous bêta-bloquants",
+        "Répéter adrénaline IM toutes les 5 min puis perfusion IV titrée d'adrénaline en soins intensifs",
+        "Si bêta-bloquants : glucagon 1–2 mg IV lent (répétable) + remplissage cristalloïde massif et vasopresseurs",
+        "Admission soins intensifs ≥ 24 h ; recherche tryptase basale et bilan cardiaque."
+       ],
+       [
+        "Sortie et prévention secondaire à long terme",
+        "Prescription de 2 auto-injecteurs d'adrénaline (EpiPen ou Jext) à porter en permanence",
+        "Éviction allergène causal, bracelet ou passeport d'allergie et immunothérapie venins si hyménoptère",
+        "Plan d'action écrit remis + bilan allergologique programmé à 4–6 semaines."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "choctox",
+     "type": "rouge",
+     "label": "Choc toxique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec érythème diffus et hypotension impose le retrait de tout corps étranger et la clindamycine.",
+     "si": "Le patient fébrile présente un érythème diffus, une hypotension, des vomissements et une diarrhée, parfois avec tampon ou plaie.",
+     "geste": "Le médecin retire le tampon, remplit, introduit la noradrénaline et associe une antibiothérapie anti-staphylococcique ou anti-streptococcique avec clindamycine.",
+     "src": "Phase_A §10 ; DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les superantigènes lient le CMH II et le TCR sans présentation.",
+      "cascade": "Un orage cytokinique libère TNF, IL-1 et IL-6.",
+      "consequence_cible": "La vasoplégie et la fuite capillaire provoquent le choc."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Situation clinique",
+       "1re ligne vitale chiffrée Compendium suisse",
+       "Escalade et adjuvants spécifiques",
+       "Sécurité, hémostase et prévention"
+      ],
+      "lignes": [
+       [
+        "Réanimation choc toxique et suppression source",
+        "Retrait immédiat tampon/mèche + Ringer-Lactate 500 mL IV répétés + noradrénaline IV pour PAM ≥ 65 mmHg + O2 (cible SpO2 92–96 %)",
+        "Débridement chirurgical urgent au bloc si fasciite ; intubation si SDRA ; paracétamol 1 g IV/6 h (adapté si cytolyse) + morphine 2–3 mg IV si EVA ≥ 7",
+        "Proscrire formellement AINS ; monitorage continu diurèse > 0,5 mL/kg/h et lactates H2–H6."
+       ],
+       [
+        "Choc toxique staphylococcique (Staphylococcus aureus)",
+        "Vancomycine IV (charge 25–30 mg/kg puis 15–20 mg/kg/8–12 h) + clindamycine IV 600–900 mg toutes les 8 heures",
+        "Relais flucloxacilline IV 2 g/4 h + clindamycine dès confirmation MSSA sur prélèvement tampon ou hémoculture",
+        "Durée totale 10–14 jours ; contre-indication définitive à vie des tampons vaginaux et coupes."
+       ],
+       [
+        "Choc toxique streptococcique (Streptococcus pyogenes)",
+        "Pénicilline G IV 4 MUI/4 h (ou ceftriaxone 2 g/j IV) + clindamycine IV 600–900 mg toutes les 8 heures",
+        "Immunoglobulines intraveineuses (IgIV) 1 g/kg J1 puis 0,5 g/kg J2–J3 pour neutraliser les superantigènes circulants",
+        "Exploration chirurgicale large de toute douleur tissulaire suspecte de fasciite nécrosante."
+       ],
+       [
+        "Prophylaxie thromboembolique en soins intensifs",
+        "Énoxaparine 40 mg/j SC uniquement après vérification d'absence de CIVD, de saignement et de thrombopénie active",
+        "Différer impérativement l'énoxaparine si CIVD ou plaquettes basses ; utiliser bas de compression mécanique en attendant",
+        "Adapter l'énoxaparine si DFG < 30 mL/min après normalisation de l'hémostase."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "erythrodermie",
+     "type": "rouge",
+     "label": "Érythrodermie",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rougeur squameuse de plus de 90 % du corps impose l'hospitalisation et le réchauffement.",
+     "si": "Presque toute la peau devient rouge et squameuse, avec frissons, œdèmes et fatigue.",
+     "geste": "Le médecin hospitalise, réchauffe, réhydrate, recherche un sepsis, un DRESS ou un lymphome et traite la cause.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La vasodilatation cutanée touche plus de 90 % du corps.",
+      "cascade": "Le débit cardiaque se détourne vers la peau et la chaleur se perd.",
+      "consequence_cible": "L'hypothermie, l'insuffisance cardiaque et le sepsis menacent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Phase et situation clinique",
+       "Traitement de 1re ligne et posologie suisse",
+       "Escalade 2e ligne et étiologies spécifiques",
+       "Sécurité et durée"
+      ],
+      "lignes": [
+       [
+        "Réanimation initiale et soins cutanés universels (0–24 h)",
+        "Hospitalisation urgente + réchauffement actif + réhydratation (1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV adaptée) + paracétamol (AIPS 46206) 1 g PO/IV toutes les 6 h (max 4 g/j)",
+        "Émollients massifs 100–200 g/j + dermocorticoïdes forts (bétaméthasone ou mométasone 0,1 %) + arrêt de tout médicament suspect + énoxaparine (AIPS 50546) 40 mg/j SC si alitement",
+        "Vérifier DFG, allergies, grossesse et corriger l'hypernatrémie lentement (< 10 mmol/L/24 h)."
+       ],
+       [
+        "Sepsis ou bactériémie à Staphylococcus aureus documentée",
+        "Hémocultures préalables puis flucloxacilline IV 2 g toutes les 6 h (ou céfazoline 2 g IV/8 h selon antibiogramme)",
+        "Si allergie bêta-lactamines, toxidermie aux pénicillines ou SARM : vancomycine IV adaptée aux taux résiduels ou daptomycine",
+        "Relais oral ou ajustement à 48–72 h selon évolution clinique et microbiologique."
+       ],
+       [
+        "Psoriasis érythrodermique (après stabilisation)",
+        "Méthotrexate 10–20 mg/sem PO/SC (+ acide folique) ou ciclosporine 3–5 mg/kg/j PO si contrôle rapide requis",
+        "Biothérapies anti-IL-17, anti-IL-23 ou anti-TNF selon avis dermatologique spécialisé",
+        "Proscription stricte des corticoïdes systémiques (risque de rebond pustuleux grave)."
+       ],
+       [
+        "Toxidermie (DRESS) ou syndrome de Sézary",
+        "Toxidermie/DRESS grave sans sepsis : prednisone (AIPS 37466) 0,5–1 mg/kg/j ; arrêt définitif molécule causale",
+        "Syndrome de Sézary : photophérèse extracorporelle, bexarotène, interféron alpha ou mogamulizumab en centre universitaire",
+        "Éducation aux drapeaux rouges et prévention des récidives (passeport allergie Swissmedic)."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "visage",
+     "type": "rouge",
+     "label": "Érysipèle de la face",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un placard rouge fébrile du visage proche de l'œil impose d'exclure une cellulite orbitaire.",
+     "si": "Le patient fébrile présente un placard rouge, chaud et douloureux du visage, parfois autour de l'œil.",
+     "geste": "Le médecin prescrit l'amoxicilline-clavulanate, sans AINS, et demande le scanner en cas de baisse visuelle, d'ophtalmoplégie ou de protrusion de l'œil.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les bactéries entrent par une perlèche ou une rhinite.",
+      "cascade": "Une lymphangite dermique s'étend.",
+      "consequence_cible": "L'infection peut gagner l'orbite ou le sinus caverneux."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Présentation clinique",
+       "Traitement de 1re ligne et posologie suisse",
+       "Escalade et durée totale",
+       "Contre-indications et vigilance"
+      ],
+      "lignes": [
+       [
+        "Érysipèle facial limité ambulatoire (adulte stable)",
+        "Amoxicilline-acide clavulanique (Augmentin, AIPS 45674) 875 mg/125 mg PO 2–3×/j pendant 7–10 jours",
+        "Allergie pénicilline : clindamycine 300–600 mg PO 3×/j × 7–10 j.",
+        "Contrôle obligatoire à 24–48 h avec tracé au feutre ; zéro AINS ni dermocorticoïde."
+       ],
+       [
+        "Érysipèle facial fébrile proche œil ou terrain fragile",
+        "Augmentin IV 1000 mg/200 mg toutes les 8 h + paracétamol (AIPS 46206) 1 g/6 h max 4 g/j + hydratation",
+        "Relais PO dès apyrexie et régression nette à 48–72 h (total 7–10 j) ; clindamycine 600 mg IV/8 h si allergie.",
+        "Adapter au DFG si < 30 mL/min ; hospitalisation systématique chez l'enfant (doses SwissPedDose)."
+       ],
+       [
+        "Cellulite orbitaire ou thrombose du sinus caverneux",
+        "Antibiothérapie IV urgente large spectre (Augmentin IV ou ceftriaxone 2 g/12–24 h + métronidazole + vancomycine si SARM/sinus caverneux)",
+        "Drainage chirurgical ORL/ophtalmo immédiat si abcès orbitaire ou sinusite collectée ; durée 2–4 sem selon évolution.",
+        "TDM injecté urgent préalable ; discussion pluridisciplinaire anticoagulation si thrombose sinus caverneux."
+       ],
+       [
+        "Traitement de la porte d'entrée faciale",
+        "Mupirocine nasale (Bactroban nasal) 2–3×/j × 5 j si vestibulite croûteuse ; antifongique imidazolé si perlèche",
+        "Soin dentaire ou ORL programmé après maîtrise de la poussée aiguë.",
+        "Ne jamais manipuler ni inciser un furoncle centro-facial avant contrôle antibiotique."
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "ep",
+     "type": "rouge",
+     "label": "Érythème polymorphe majeur",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des cocardes acrales typiques avec érosions muqueuses après un herpès signent l'érythème polymorphe majeur.",
+     "si": "Après un herpès labial ou une infection à Mycoplasma, le patient présente des cocardes des mains et des érosions buccales.",
+     "geste": "Le médecin hydrate, soulage, traite Mycoplasma par azithromycine, propose la prophylaxie par valaciclovir et demande l'avis ophtalmologique.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des fragments d'ADN d'HSV atteignent la peau.",
+      "cascade": "Les lymphocytes T cytotoxiques attaquent les kératinocytes porteurs.",
+      "consequence_cible": "La cocarde à trois zones se forme ; les muqueuses s'érodent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement de 1re ligne et posologie suisse",
+       "Escalade et prophylaxie des récidives",
+       "Contre-indications et vigilance"
+      ],
+      "lignes": [
+       [
+        "Stomatite sévère et aphagie (soins de support)",
+        "Hospitalisation : NaCl 0,9 % ou Ringer-Lactate IV ; paracétamol (AIPS 46206) 1 g/6 h max 4 g/j + lidocaïne visqueuse avant repas",
+        "Bains de bouche bicarbonate ou chlorhexidine sans alcool ; morphine IV titrée si douleur réfractaire.",
+        "Adapter paracétamol selon SwissPedDose chez l'enfant ; surveiller diurèse et créatinine."
+       ],
+       [
+        "Atteinte à Mycoplasma pneumoniae confirmée ou suspectée",
+        "Azithromycine 500 mg J1 puis 250 mg/j J2–J5 (enfant 10 mg/kg/j) OU Doxycycline 100 mg 2×/j PO × 7–10 jours",
+        "Si forme très inflammatoire sans infection non traitée : prednisone 0,5–1 mg/kg/j × 5–7 j après avis dermatologique.",
+        "Doxycycline contre-indiquée < 8 ans et grossesse ; bêta-lactamines totalement inactives sur Mycoplasma."
+       ],
+       [
+        "Érythème polymorphe récidivant post-herpétique",
+        "Valaciclovir (Valtrex AIPS 52897) 500 mg 1×/j PO en prophylaxie continue pendant 6 à 12 mois",
+        "Escalade à 500 mg 2×/j si percée ; 2e ligne dermatologique (dapsone, azathioprine ou mycophénolate) si résistance.",
+        "Adapter impérativement valaciclovir au DFG (< 50 mL/min) et assurer hydratation orale."
+       ],
+       [
+        "Atteinte oculaire aiguë",
+        "Avis ophtalmologique urgent : lavages sérum physiologique + larmes artificielles sans conservateur toutes les heures",
+        "Collyre antibiotique ou corticoïde ophtalmique uniquement sous contrôle lampe à fente.",
+        "Ne jamais prescrire de collyre corticoïde à l'aveugle sans avoir exclu ulcère ou kératite herpétique."
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Exanthèmes fébriles",
+   "question": "Un exanthème infectieux ou médicamenteux explique-t-il la rougeur ?",
+   "noeuds": [
+    {
+     "id": "rougeole",
+     "type": "rouge",
+     "label": "Rougeole",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre élevée avec catarrhe et exanthème descendant chez un non-vacciné impose l'isolement aérien et la déclaration.",
+     "si": "Un enfant ou un adulte non vacciné présente toux, conjonctivite, rhinite et fièvre, puis une éruption qui descend du visage.",
+     "geste": "Le médecin isole, déclare, administre la vitamine A chez l'enfant et vaccine les contacts dans les 72 heures.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus se multiplie dans les lymphocytes.",
+      "cascade": "Il atteint l'épithélium respiratoire et l'endothélium.",
+      "consequence_cible": "L'exanthème traduit la réponse T contre les capillaires infectés."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Axe de prise en charge",
+       "Protocole et posologie chiffrée suisse",
+       "Escalade en cas de complication",
+       "Règles de sécurité et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Mesures sanitaires et soins de support aigus",
+        "Isolement air immédiat (FFP2 soignants) jusqu'à J4 post-rash ; hydratation abondante ; paracétamol (AIPS 46206) 15 mg/kg/6 h enfant (max 60 mg/kg/j) ou 1 g/6 h adulte",
+        "Hospitalisation avec NaCl 0,9 % IV et O2 titré si hypoxémie, déshydratation ou aphagie.",
+        "Ne jamais administrer d'aspirine chez l'enfant (syndrome de Reye) ; pas de paracétamol 1 g adulte chez le petit enfant."
+       ],
+       [
+        "Supplémentation en vitamine A (OMS / OFSP)",
+        "Enfant hospitalisé ou carencé : 200 000 UI PO J1 et J2 (>= 12 mois) ; 100 000 UI (6–11 mois) ; 50 000 UI (< 6 mois)",
+        "Répéter une 3e dose à 2–4 semaines si signes oculaires de xérophtalmie.",
+        "Réduit fortement mortalité, pneumopathies graves et lésions cornéennes."
+       ],
+       [
+        "Surinfections bactériennes ou complications neurologiques",
+        "Si otite purulente ou pneumopathie bactérienne prouvée : amoxicilline ou Augmentin adaptés SwissPedDose/DFG",
+        "Si encéphalite aiguë : réanimation, contrôle des convulsions, soins neuro-intensifs.",
+        "Aucune antibioprophylaxie systématique dans la rougeole non compliquée."
+       ],
+       [
+        "Prophylaxie contacts et prévention ROR",
+        "Vaccin ROR (Priorix AIPS 54596 / M-M-RVaxPro 57557) < 72 h si >= 6 mois ; Immunoglobulines polyvalentes < 6 jours si vulnérable",
+        "Schéma vaccinal de routine à 2 doses : 9 mois et 12 mois selon l'OFSP.",
+        "Contre-indication absolue du vaccin ROR durant la grossesse et l'immunodépression sévère."
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "scarlatine",
+     "type": "profil",
+     "label": "Scarlatine",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un exanthème rugueux sans intervalle de peau saine avec angine et langue framboisée relève de l'amoxicilline.",
+     "si": "Un enfant présente fièvre, angine, langue framboisée et éruption rugueuse des plis.",
+     "geste": "Le médecin confirme par test rapide et prescrit amoxicilline ou pénicilline 10 jours.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les exotoxines streptococciques agissent comme superantigènes.",
+      "cascade": "La vasodilatation dermique devient diffuse.",
+      "consequence_cible": "L'éruption rugueuse puis la desquamation apparaissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, SwissPedDose, Escalade et Durée",
+      "colonnes": [
+       "Situation clinique pédiatrique",
+       "1re ligne chiffrée SwissPedDose / Compendium suisse",
+       "Alternative allergie ou escalade hospitalière",
+       "Durée, éviction et sécurité"
+      ],
+      "lignes": [
+       [
+        "Scarlatine bénigne enfant 3–10 ans (TDR positif)",
+        "Amoxicilline suspension PO 50 mg/kg/j en 2 prises (max 2 g/j) ou pénicilline V 50 000–100 000 UI/kg/j en 2–3 prises",
+        "Allergie non sévère : céfuroxime axétil 20–30 mg/kg/j en 2 prises ; allergie immédiate : clarithromycine 15 mg/kg/j en 2 prises ou clindamycine",
+        "Durée 6–10 jours ; éviction scolaire 24–48 h après début traitement ; contrôle si fièvre > 48 h."
+       ],
+       [
+        "Fièvre et odynophagie chez l'enfant 3–10 ans",
+        "Paracétamol pédiatrique 15 mg/kg/dose PO toutes les 6 h (max 60 mg/kg/j) en sirop ou comprimés orodispersibles",
+        "Aucun dosage adulte de 1 g ; fractionnement oral de l'hydratation fraîche",
+        "Éviter les AINS (ibuprofène) sur infection streptococcique pour prévenir les complications nécrosantes."
+       ],
+       [
+        "Intolérance orale complète ou phlegmon amygdalien",
+        "Hospitalisation pédiatrique brève, réhydratation IV adaptée au poids et amoxicilline-clavulanate IV ou ceftriaxone",
+        "Avis ORL urgent si trismus ou asymétrie amygdalienne pour drainage ; relais oral dès reprise alimentaire",
+        "Surveillance diurèse et apyrexie avant sortie ; poursuivre 10 jours au total."
+       ],
+       [
+        "Choc toxique streptococcique (drapeau rouge vital)",
+        "Réanimation pédiatrique (appel 144), remplissage Ringer-Lactate 10–20 mL/kg, noradrénaline, pénicilline G ou ceftriaxone IV + clindamycine IV 30–40 mg/kg/j",
+        "Immunoglobulines intraveineuses (IgIV) en adjuvant antitoxinique et débridement chirurgical si porte d'entrée cutanée",
+        "Monitorage continu en soins intensifs pédiatriques ; suivi néphrologique et cardiologique."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "exantheme",
+     "type": "profil",
+     "label": "Exanthème viral ou médicamenteux bénin",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un exanthème maculo-papuleux sans signe de gravité relève de l'arrêt du médicament suspect et des soins de peau.",
+     "si": "Une éruption maculo-papuleuse diffuse apparaît pendant une virose ou quelques jours après un nouveau médicament.",
+     "geste": "Le médecin arrête le médicament non indispensable, prescrit émollients et anti-H1, et oriente vers l'allergologue.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les lymphocytes T réagissent au virus ou au médicament.",
+      "cascade": "Les capillaires se dilatent sans nécrose épidermique.",
+      "consequence_cible": "L'éruption s'efface sans séquelle."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium suisse, Escalade et Durée",
+      "colonnes": [
+       "Situation clinique",
+       "Conduite de 1re ligne et posologie suisse",
+       "Escalade ou alternative si échec ou gravité",
+       "Règles de sécurité et durées"
+      ],
+      "lignes": [
+       [
+        "Exanthème maculo-papuleux bénin peu prurigineux",
+        "Arrêt médicament imputable non indispensable + émollients neutres 2×/j + cétirizine 10 mg/j PO (adulte) ou dose SwissPedDose (enfant)",
+        "Si prurit gênant : cétirizine jusqu'à 20 mg/j PO ou bilastine 20 mg/j à jeun ou desloratadine 5 mg/j",
+        "Durée 7 à 14 jours ; proscrire amoxicilline et AINS ; paracétamol max 4 g/j si fièvre."
+       ],
+       [
+        "Exanthème bénin avec plaques très inflammatoires",
+        "Anti-H1 PO + émollients + dermocorticoïde modéré à fort (mométasone 0,1 % ou bétaméthasone crème 1×/j × 7–10 j puis décroissance)",
+        "Éviter corticoïde puissant sur le visage ou les plis ; ajouter photoprotection SPF 50+ sur zones exposées",
+        "Uniquement après exclusion formelle de DRESS, SJS/Lyell et d'une infection bactérienne ou mycosique."
+       ],
+       [
+        "Suspicion de toxidermie grave (DRESS / SJS / Lyell)",
+        "Hospitalisation immédiate + arrêt de tous médicaments suspects + bilan FSC, transaminases, créatinine, électrolytes",
+        "Prise en charge en dermatologie ou centre des brûlés (hydratation, soins oculaires et muqueux, corticothérapie systémique si DRESS)",
+        "Déclaration obligatoire de pharmacovigilance à Swissmedic (ElViS) ; contre-indication définitive du médicament."
+       ],
+       [
+        "Convalescence après exanthème sur bêtalactamine",
+        "Remise d'une attestation provisoire d'éviction et orientation vers l'allergologue à 4–6 semaines",
+        "Tests cutanés (prick, IDR lecture tardive, patch-tests) et test de provocation orale encadré si bilan négatif",
+        "Délivrance d'un passeport suisse d'allergie uniquement si allergie prouvée pour éviter le faux étiquetage à vie."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "lyme",
+     "type": "profil",
+     "label": "Érythème migrant",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un érythème annulaire de plus de 5 cm qui s'étend après une piqûre de tique relève de la doxycycline sans sérologie.",
+     "si": "Une rougeur s'étend en anneau autour d'une piqûre de tique, plusieurs jours après.",
+     "geste": "Le médecin prescrit la doxycycline, ou l'amoxicilline chez la femme enceinte et l'enfant, sans attendre de sérologie.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Borrelia burgdorferi migre de la tique vers le derme.",
+      "cascade": "Elle progresse de façon centrifuge.",
+      "consequence_cible": "L'anneau s'étend lentement autour du point de piqûre."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement de 1re ligne et posologie suisse",
+       "Alternatives et escalade spécialisée",
+       "Précautions et durée"
+      ],
+      "lignes": [
+       [
+        "Adulte non enceinte et enfant >= 8 ans avec érythème migrant",
+        "Doxycycline (Vibramycine / génériques, Compendium suisse) 100 mg 2×/j PO pendant 10–14 jours",
+        "Si intolérance : amoxicilline 500 mg 3×/j PO 14 j ou céfuroxime axétil 500 mg 2×/j PO 14 j",
+        "Avaler avec grand verre d'eau assis, photoprotection SPF 50+, zéro sérologie préalable."
+       ],
+       [
+        "Grossesse, allaitement ou enfant < 8 ans",
+        "Amoxicilline (Clamoxyl / génériques, Compendium suisse) 500 mg 3×/j PO pendant 14 jours (ou 50 mg/kg/j en 3 prises selon SwissPedDose)",
+        "Si allergie non grave aux pénicillines : céfuroxime axétil 500 mg 2×/j (30 mg/kg/j enfant) 14 j",
+        "Doxycycline formellement contre-indiquée (< 8 ans et 2e–3e trimestres de grossesse)."
+       ],
+       [
+        "Neuroborréliose précoce (paralysie faciale, méningoradiculite)",
+        "Ceftriaxone (Rocephine, AIPS 45201) 2 g 1×/j IV ou doxycycline 200 mg/j PO selon avis infectiologique et neurologique",
+        "Adaptation sur résultat ponction lombaire et bilan clinique neurologique complet",
+        "Durée 14 à 21 jours selon atteinte centrale ou périphérique."
+       ],
+       [
+        "Cardite de Lyme (bloc auriculo-ventriculaire)",
+        "Hospitalisation avec monitorage rythmique + ceftriaxone 2 g IV/j pendant 14–21 jours jusqu'à résolution du BAV de haut degré",
+        "Relais oral par doxycycline 100 mg 2×/j PO après stabilisation rythmique",
+        "Stimulation cardiaque temporaire exceptionnellement requise en cas de BAV complet symptomatique."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Rougeurs inflammatoires et chroniques",
+   "question": "Une urticaire, une maladie de système ou une dermatose chronique expliquent-elles la rougeur ?",
+   "noeuds": [
+    {
+     "id": "urticaire",
+     "type": "profil",
+     "label": "Urticaire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des plaques fugaces et migratrices qui disparaissent en moins de 24 heures signent l'urticaire.",
+     "si": "Le patient présente des plaques rouges en relief, prurigineuses, qui changent de place d'heure en heure.",
+     "geste": "Le médecin prescrit un anti-H1 de 2e génération, l'augmente jusqu'à 4 fois en cas de forme chronique, puis l'omalizumab.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les mastocytes libèrent de l'histamine.",
+      "cascade": "L'œdème dermique superficiel apparaît sans lésion épidermique.",
+      "consequence_cible": "Chaque plaque disparaît en moins de 24 heures."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium suisse, Escalade et Durée",
+      "colonnes": [
+       "Palier clinique",
+       "Molécule suisse 1re intention et posologie",
+       "Escalade si résistance ou urgence",
+       "Durée, sécurité et règles d'éviction"
+      ],
+      "lignes": [
+       [
+        "Palier 1 — Urticaire aiguë ou chronique spontanée",
+        "Anti-H1 2e génération non sédatif PO : cétirizine 10 mg/j (10–20 mg/j si aiguë), bilastine 20 mg/j à jeun, fexofénadine 180 mg/j ou desloratadine 5 mg/j",
+        "Cure courte orale optionnelle de prednisone 0,5 mg/kg/j sur 3–5 j uniquement si poussée aiguë très sévère",
+        "Prise quotidienne continue ; éviter anti-H1 1re génération sédatifs et éviter les dermocorticoïdes topiques."
+       ],
+       [
+        "Palier 2 — Urticaire chronique résistante à 2–4 semaines",
+        "Augmentation du même anti-H1 de 2e génération jusqu'à 4 fois la dose standard (bilastine jusqu'à 80 mg/j ou cétirizine jusqu'à 40 mg/j)",
+        "Évaluer la réponse à 2–4 semaines par le score d'activité UAS7 (0 à 42) et le contrôle UCT",
+        "Ne pas associer plusieurs anti-H1 différents ; adapter la cétirizine si insuffisance rénale."
+       ],
+       [
+        "Palier 3 — Échec de l'anti-H1 quadruple dose",
+        "Omalizumab (Xolair, anti-IgE) 300 mg par voie sous-cutanée toutes les 4 semaines",
+        "En 4e ligne spécialiste si échec après 6 mois : ciclosporine 3–5 mg/kg/j sous surveillance TA et créatinine",
+        "Prescription dermatologue ou allergologue avec demande de prise en charge LAMal ; proscrire corticoïdes au long cours."
+       ],
+       [
+        "Urgence vitale — Anaphylaxie associée",
+        "Adrénaline IM immédiate 0,5 mg (adulte) ou 0,01 mg/kg (enfant SwissPedDose) face antéro-externe de la cuisse",
+        "Répéter toutes les 5–10 minutes si persistance ; remplissage NaCl 0,9 % et oxygène ; anti-H1 et corticoïde en adjuvant secondaire",
+        "Surveillance hospitalière 6–12 h ; ordonnance de 2 auto-injecteurs EpiPen/Jext et plan d'urgence écrit."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "lupus",
+     "type": "profil",
+     "label": "Lupus ou dermatomyosite",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un érythème des pommettes épargnant les sillons ou un érythème périunguéal avec faiblesse oriente vers une maladie de système.",
+     "si": "Le patient présente un érythème des pommettes photosensible, ou des papules des articulations des doigts avec faiblesse musculaire.",
+     "geste": "Le médecin dose AAN et CK, prescrit photoprotection et hydroxychloroquine, et recherche un cancer associé à une dermatomyosite.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les UV exposent les antigènes nucléaires par apoptose.",
+      "cascade": "Les complexes immuns se déposent à la jonction dermo-épidermique.",
+      "consequence_cible": "L'érythème photosensible apparaît."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement de 1re ligne et posologie suisse",
+       "Escalade 2e/3e ligne et sécurité",
+       "Durée et surveillance"
+      ],
+      "lignes": [
+       [
+        "Mesures cutanées universelles et lupus cutané/articulaire modéré",
+        "Photoprotection stricte SPF 50+ quotidienne + hydroxychloroquine (Plaquenil, AIPS 31618) <= 5 mg/kg poids réel/j (200–400 mg/j PO) + arrêt tabac",
+        "Dermatocorticoïde adapté à la zone (mométasone 0,1 % ou bétaméthasone crème 1×/j × 7–14 j puis décroissance) ou tacrolimus 0,1 % visage + émollients quotidiens",
+        "Traitement de fond au long cours ; bilan ophtalmique initial et suivi régulier (SD-OCT, champ visuel)."
+       ],
+       [
+        "Dermatomyosite avec faiblesse musculaire proximale",
+        "Prednisone (AIPS 37466) 0,5–1 mg/kg/j PO le matin + vitamine D/calcium + photoprotection SPF 50+ + hydroxychloroquine si atteinte cutanée",
+        "Épargne cortisonique précoce : méthotrexate 10–25 mg/sem PO/SC + acide folique ou azathioprine 1–2,5 mg/kg/j ; immunoglobulines IV si dysphagie sévère",
+        "Décroissance lente guidée par clinique et CK ; dépistage et traitement curatif si néoplasie."
+       ],
+       [
+        "Poussée viscérale sévère (néphrite lupique, sérite, pneumopathie interstitielle)",
+        "Hospitalisation + méthylprednisolone IV 500–1000 mg/j × 3 j puis relais prednisone PO + mycophénolate mofétil 2–3 g/j (ou cyclophosphamide)",
+        "Ajout bélimumab ou rituximab si réponse insuffisante ; éviction absolue des AINS si atteinte rénale",
+        "Prophylaxie Pneumocystis si trithérapie ou anti-MDA5 ; suivi néphrologique et pneumologique rapproché."
+       ],
+       [
+        "Projet de grossesse ou grossesse avérée",
+        "Poursuite stricte hydroxychloroquine 200–400 mg/j PO + relais préconceptionnel vers azathioprine 1–2 mg/kg/j si immunosuppresseur requis",
+        "Proscription absolue mycophénolate mofétil et méthotrexate (arrêt >= 6 sem à 3 mois avant conception)",
+        "Suivi conjoint rhumato-obstétrical en centre tertiaire suisse (dépistage prééclampsie et anti-SSA)."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "noueux",
+     "type": "profil",
+     "label": "Érythème noueux",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des nouures bilatérales prétibiales douloureuses font rechercher streptocoque, sarcoïdose et MICI.",
+     "si": "Le patient présente des nodules rouges, chauds et douloureux des deux jambes, qui deviennent bleutés.",
+     "geste": "Le médecin recherche streptocoque, sarcoïdose, tuberculose et MICI et prescrit repos et AINS.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une hypersensibilité retardée se produit.",
+      "cascade": "Les complexes immuns se déposent dans les septums de la graisse.",
+      "consequence_cible": "Une panniculite septale guérit sans ulcère."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement de 1re ligne et posologie suisse",
+       "Escalade 2e ligne et cas particuliers",
+       "Durée, surveillance et sécurité"
+      ],
+      "lignes": [
+       [
+        "Forme aiguë simple sans contre-indication",
+        "Repos jambes surélevées + contention veineuse douce + paracétamol (Dafalgan, AIPS 46206) 1 g PO toutes les 6–8 h (max 3–4 g/j)",
+        "Ajout AINS si douleur persistante : ibuprofène (Brufen, AIPS 37690) 400–600 mg 3×/j ou naproxène 500 mg 2×/j PO avec IPP si risque gastrique",
+        "Durée 5–14 jours ; éviter toute antibiothérapie sans infection prouvée (Smarter Medicine Suisse)."
+       ],
+       [
+        "Forme réfractaire aux AINS ou récidivante",
+        "Iodure de potassium 300 mg 3×/j PO (vérifier TSH normale préalable) ou colchicine (AIPS Compendium suisse) 0,5–1 mg/j PO",
+        "En 3e ligne après exclusion formelle de tuberculose et infection : prednisone (AIPS 37466) 20–40 mg/j PO sur 7–14 j avec décroissance",
+        "Iodure contre-indiqué si grossesse ou hyperthyroïdie ; attention aux interactions CYP3A4 sous colchicine."
+       ],
+       [
+        "Grossesse ou maladie inflammatoire intestinale active",
+        "Repos strict jambes surélevées + contention douce + paracétamol 1 g max 3 g/j PO",
+        "Avis obstétrical ou gastroentérologique pour traitement de fond de la MICI ; proscription des AINS",
+        "AINS formellement proscrits après 20 SA (canal artériel) et déconseillés si MICI active."
+       ],
+       [
+        "Traitement étiologique ciblé",
+        "Si streptocoque A confirmé : amoxicilline 1 g 2–3×/j ou pénicilline V 10 jours ; si pilule ou médicament : arrêt immédiat",
+        "Si syndrome de Löfgren simple : traitement symptomatique seul et contrôle radiographique ; si tuberculose : quadrithérapie dédiée",
+        "Réévaluation clinique programmée à 2–6 semaines avec contrôle de la tolérance et de l'observance."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "rosacee",
+     "type": "profil",
+     "label": "Rosacée",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rougeur centrofaciale avec flushes, télangiectasies et papules sans comédons signe la rosacée.",
+     "si": "Le patient présente des bouffées de rougeur du visage, des vaisseaux visibles et des papules sans points noirs.",
+     "geste": "Le médecin conseille l'éviction des déclencheurs et la photoprotection, prescrit l'ivermectine ou le métronidazole topique, puis la doxycycline.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les nerfs et vaisseaux du visage réagissent trop.",
+      "cascade": "Demodex et la cathélicidine activent l'immunité innée.",
+      "consequence_cible": "Les flushes et l'inflammation papulo-pustuleuse s'installent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium suisse, Escalade et Durée",
+      "colonnes": [
+       "Palier clinique",
+       "Traitement de 1re ligne et posologie suisse",
+       "Escalade ou association validée",
+       "Règles de sécurité et durées"
+      ],
+      "lignes": [
+       [
+        "Socle quotidien universel (tous phénotypes)",
+        "Éviction déclencheurs (chaleur, alcool, épices, soleil, stress) + photoprotection SPF 50+ quotidienne + nettoyant et hydratant doux",
+        "Maquillage correcteur médical teinté vert neutre non comédogène",
+        "Poursuite continue toute l'année ; proscription absolue des dermocorticoïdes sur le visage."
+       ],
+       [
+        "Palier 1 — Rosacée papulo-pustuleuse légère à modérée",
+        "Ivermectine crème 10 mg/g 1×/j le soir (Soolantra) ou métronidazole 0,75 % 1–2×/j ou acide azélaïque 15–20 % 1–2×/j",
+        "Évaluation clinique à 8–12 semaines ; relayer ou maintenir en entretien 2–3×/semaine",
+        "Acide azélaïque ou métronidazole préférés si grossesse ; éviter topiques anti-acné irritants."
+       ],
+       [
+        "Palier 2 — Forme modérée à sévère ou rosacée oculaire",
+        "Association ivermectine (ou acide azélaïque) topique + doxycycline 40 mg/j à libération modifiée PO (Oracea) pendant 8–16 semaines",
+        "Si échec documenté ou forme sévère nodulaire : avis dermatologue pour isotrétinoïne faible dose sous contraception stricte",
+        "Prendre la doxycycline le matin avec un grand verre d'eau sans s'allonger ; contre-indiquée si grossesse."
+       ],
+       [
+        "Palier 3 — Télangiectasies et complications oculaires/phymateuses",
+        "Laser vasculaire (2–4 séances espacées de 4–6 semaines en automne/hiver) pour couperose ; chirurgie/laser CO2 pour rhinophyma",
+        "Si kératite rosacée : prise en charge ophtalmologique urgente (collyres adaptés, ciclosporine ophtalmique, doxycycline 40 mg/j)",
+        "Photoprotection stricte SPF 50+ avant et après laser ; surveillance ophtalmologique régulière si atteinte oculaire."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "intertrigo",
+     "type": "profil",
+     "label": "Intertrigo",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rougeur vernissée des plis avec pustules satellites signe un intertrigo candidosique.",
+     "si": "Le patient présente une rougeur suintante des plis, souvent obèse ou diabétique.",
+     "geste": "Le médecin prescrit des soins asséchants et un imidazolé topique, puis un antifongique oral après prélèvement si l'atteinte est étendue.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chaleur et l'humidité altèrent la couche cornée.",
+      "cascade": "Candida forme des filaments et attire les neutrophiles.",
+      "consequence_cible": "Le fond du pli devient rouge vernissé avec pustules satellites."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium suisse, Escalade et Durée",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement de 1re ligne et posologie suisse",
+       "Escalade ou alternative si résistance",
+       "Règles de sécurité et durées"
+      ],
+      "lignes": [
+       [
+        "Soins asséchants de base (indispensables dans tous les cas)",
+        "Toilette douce au syndet pH neutre 2×/j + séchage soigneux + compresses de coton séparant le pli + pâte à l'eau si suintement aigu",
+        "Poursuivre le maintien au sec quotidien et le port de sous-vêtements coton amples après guérison",
+        "Proscrire savons alcalins, antiseptiques alcoolisés et pommades grasses occlusives."
+       ],
+       [
+        "Intertrigo candidosique ou dermatophytique non compliqué",
+        "Imidazolé topique (éconazole 1 % ou clotrimazole 1 % crème légère, lait ou poudre) ou ciclopirox 1 % 2×/j pendant 2 à 3 semaines",
+        "Traiter simultanément un éventuel foyer des orteils ; poursuivre 7 jours après disparition clinique des lésions",
+        "Éviter absolument mométasone, bétaméthasone ou associations corticoïde-antifongique dans les plis."
+       ],
+       [
+        "Forme étendue, résistante ou tinea incognito confirmé",
+        "Prélèvement mycologique préalable puis antifongique oral : terbinafine 250 mg/j PO (2–4 sem) si dermatophyte, ou fluconazole 50–100 mg/j (ou 150 mg/sem) si Candida",
+        "Vérifier bilan hépatique et interactions médicamenteuses (CYP2D6, QT) avant instauration orale",
+        "Évaluer réponse à 2–3 semaines ; contrôler glycémie à jeun et HbA1c si récidive."
+       ],
+       [
+        "Surinfection bactérienne (érythrasma ou cellulite sur fissure)",
+        "Érythrasma (lampe de Wood rouge corail) : érythromycine ou acide fusidique topique 2×/j × 7–14 j",
+        "Cellulite bactérienne fébrile extensive sur fissure : antibiothérapie systémique et prise en charge hospitalisée si gravité",
+        "Ne pas confondre érythrasma bactérien et mycose résistante aux antifongiques."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "rose",
+     "type": "profil",
+     "label": "Pityriasis rosé de Gibert",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un médaillon initial suivi de plaques ovales du tronc en sapin relève de la réassurance, après exclusion d'une syphilis.",
+     "si": "Une grande plaque ovale apparaît sur le tronc, suivie quelques jours plus tard de petites plaques en sapin de Noël.",
+     "geste": "Le médecin rassure, prescrit un émollient et un anti-H1, et réalise une sérologie syphilitique en cas d'atteinte palmo-plantaire.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "HHV-6 et HHV-7 se réactivent.",
+      "cascade": "Une réaction T cutanée provoque spongiose et parakératose.",
+      "consequence_cible": "Les plaques ovales à collerette apparaissent et guérissent en 4 à 8 semaines."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Présentation clinique",
+       "Conduite de 1re ligne conforme Compendium suisse",
+       "Escalade symptomatique si prurit gênant",
+       "Éléments proscrits et sécurité"
+      ],
+      "lignes": [
+       [
+        "Pityriasis rosé typique non prurigineux",
+        "Réassurance claire (bénin, non contagieux, résolution spontanée 4–8 sem) et soins lavants doux sans savon",
+        "Application quotidienne d'émollient neutre non parfumée 1 à 2 fois par jour après douche tiède",
+        "Zéro antibiotique, zéro antifongique et zéro paracétamol superflu (Smarter Medicine Suisse)."
+       ],
+       [
+        "Pityriasis rosé avec prurit léger à modéré",
+        "Émollient hydratant + antihistaminique H1 non sédatif : cétirizine 10 mg/j PO ou bilastine 20 mg/j PO",
+        "Desloratadine 5 mg/j PO ou fexofénadine 180 mg/j PO le temps de la phase active (2–4 semaines)",
+        "Adapter cétirizine à 5 mg/j si DFG < 30 mL/min ; éviter sédatifs diurnes."
+       ],
+       [
+        "Plaques localisées très inflammatoires et prurigineuses",
+        "Dermocorticoïde de classe I ou II (hydrocortisone 1 % ou prédnicarbate crème) 1×/j pendant 5 à 7 jours",
+        "Relais immédiat par émollient simple dès apaisement du prurit",
+        "Éviter corticoïdes oraux systémiques (risque rebond) et éviter application prolongée."
+       ],
+       [
+        "Forme atypique avec doute ou atteinte palmoplantaire",
+        "Sérologie syphilis TPPA et VDRL immédiate (plus VIH si contexte) avant toute thérapeutique empirique",
+        "Si syphilis confirmée : benzathine-pénicilline G 2,4 MUI IM dose unique + prise en charge partenaires",
+        "Ne jamais prescrire d'antibiotique aveugle avant le prélèvement sérologique."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "apyrétique ou chronique"
+  },
+  {
+   "de": "anaphylaxie",
+   "vers": "urticaire",
+   "type": "transverse",
+   "label": "même mastocyte"
+  },
+  {
+   "de": "choctox",
+   "vers": "scarlatine",
+   "type": "transverse",
+   "label": "toxine streptococcique"
+  },
+  {
+   "de": "erythrodermie",
+   "vers": "exantheme",
+   "type": "transverse",
+   "label": "DRESS à exclure"
+  },
+  {
+   "de": "visage",
+   "vers": "intertrigo",
+   "type": "transverse",
+   "label": "porte d'entrée"
+  },
+  {
+   "de": "ep",
+   "vers": "rose",
+   "type": "transverse",
+   "label": "cocarde ou médaillon"
+  },
+  {
+   "de": "rougeole",
+   "vers": "exantheme",
+   "type": "transverse",
+   "label": "catarrhe"
+  },
+  {
+   "de": "lyme",
+   "vers": "noueux",
+   "type": "transverse",
+   "label": "rougeur des jambes"
+  },
+  {
+   "de": "lupus",
+   "vers": "rosacee",
+   "type": "transverse",
+   "label": "rougeur faciale"
+  },
+  {
+   "de": "rose",
+   "vers": "exantheme",
+   "type": "retour",
+   "label": "syphilis palmo-plantaire"
+  },
+  {
+   "de": "urticaire",
+   "vers": "anaphylaxie",
+   "type": "retour",
+   "label": "dyspnée"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>
