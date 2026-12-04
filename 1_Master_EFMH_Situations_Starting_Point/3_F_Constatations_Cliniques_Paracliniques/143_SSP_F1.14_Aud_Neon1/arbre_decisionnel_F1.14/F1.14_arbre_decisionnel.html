@@ -115,27 +115,68 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
   "titre": "Gangrène",
   "circuit": "MONOGRAPHIQUE",
   "source_dossier": "1_Master_EFMH_Situations_Starting_Point/3_F_Constatations_Cliniques_Paracliniques/143_SSP_F1.14_Aud_Neon1/json_F1.14_audité_1X_neon",
-  "regle_or": "Le médecin reconnaît d'abord une fasciite nécrosante devant une douleur disproportionnée, administre la ceftriaxone sans délai devant un purpura fébrile extensif, revascularise en moins de six heures une ischémie aiguë avec déficit et ne débride jamais une gangrène sèche avant d'avoir revascularisé le membre."
+  "regle_or": "Le médecin injecte d'abord la ceftriaxone devant un purpura fébrile extensif, reconnaît une infection nécrosante devant une douleur disproportionnée et la fait débrider en urgence sous antibiothérapie large dans l'heure, débute l'héparine non fractionnée et fait revasculariser en quelques heures un membre froid sans pouls, puis classe la gangrène selon son contexte et les pouls, sans débrider une gangrène sèche avant l'évaluation vasculaire.",
+  "passation": "Orcha_2 → Orcha_1, faits tirés des fiches auditées (la fiche fait foi)"
  },
  "etages": [
   {
    "n": 0,
    "titre": "Point de départ",
-   "question": "Le patient présente une nécrose noire, une gangrène sèche ou humide d'un territoire cutané.",
+   "question": "Le patient consulte pour : Gangrène.",
    "noeuds": [
     {
      "id": "dep",
      "type": "depart",
      "label": "F1.14 · Gangrène",
+     "src": "Phase_A",
+     "faits_fiche_auditee": {
+      "cim": "R02",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Un seul drapeau rouge justifie le 144 ou le transfert direct au déchocage.",
+       "La douleur disproportionnée précède les signes cutanés dans l'infection nécrosante et ne doit jamais être banalisée.",
+       "Le déficit moteur dans un membre froid sans pouls exige une revascularisation dans les 6 heures.",
+       "Le purpura extensif fébrile impose la ceftriaxone immédiate sans attendre aucun examen."
+      ],
+      "diagnostic": [
+       "Le diagnostic de gangrène est clinique, mais le traitement dépend de la classification par mécanisme.",
+       "Une pression d'orteil inférieure à 30 mmHg confirme l'ischémie critique dans un contexte de nécrose distale.",
+       "Un score LRINEC d'au moins 6 augmente la probabilité de fasciite, mais seul l'avis chirurgical tranche."
+      ],
+      "conduite_aigue": [
+       "L'infection nécrosante exige antibiothérapie large dans l'heure et débridement chirurgical en urgence.",
+       "L'ischémie aiguë exige héparine non fractionnée immédiate et revascularisation en quelques heures.",
+       "La gangrène sèche n'est pas débridée avant l'évaluation vasculaire, sauf infection humide surajoutée.",
+       "Le purpura fulminans exige la ceftriaxone sans délai, même avant tout prélèvement."
+      ],
+      "protocole_lignes": [
+       "Infection nécrosante des tissus mous | Pipéracilline-tazobactam 4,5 g IV toutes les 6 à 8 heures et clindamycine 600 à 900 mg IV toutes les 8 heures, débridement chirurgical en urgence | Méropénème 1 g IV toutes les 8 heures si allergie non sévère ou germe résistant ; vancomycine 15 à 20 mg/kg IV …",
+       "Ischémie aiguë de membre | Héparine non fractionnée 5000 UI ou 80 UI/kg IV en bolus puis environ 18 UI/kg/h selon l'anti-Xa | Embolectomie, thrombolyse in situ ou thrombectomie mécanique selon la cause | Pontage, fasciotomie, amputation primaire si membre non viable | Revascularisation en moins de …",
+       "Ischémie critique chronique avec gangrène sèche | Aspirine 100 mg par jour, atorvastatine 40 à 80 mg par jour, antalgie par paliers, protection du talon | Revascularisation endovasculaire ou pontage en quelques jours | Iloprost IV si non revascularisable, amputation au niveau viable | Antiagrégant …",
+       "Purpura fulminans fébrile | Ceftriaxone 2 g IV chez l'adulte ou 100 mg/kg chez l'enfant, immédiatement | Remplissage, noradrénaline, correction de la coagulation intravasculaire disséminée | Concentré de protéine C si déficit, chirurgie des nécroses à distance | 7 jours pour un méningocoque ; …"
+      ],
+      "pkpd": [
+       "Pipéracilline-tazobactam (Tazobac et génériques) — 4,5 g IV toutes les 6 à 8 heures, perfusion prolongée possible ; 4,5 g toutes les 8 heures si clairance de 20 à 40 mL/min, toutes les 12 heures si …",
+       "Clindamycine (Dalacin C et génériques) — 600 à 900 mg IV toutes les 8 heures dans l'infection nécrosante ; pas d'adaptation rénale ; prudence si insuffisance hépatique sévère",
+       "Héparine sodique non fractionnée (plusieurs spécialités suisses) — Bolus de 5000 UI ou 80 UI/kg IV puis environ 18 UI/kg/h, adaptation selon l'anti-Xa de 0,3 à 0,7 UI/mL ou un aPTT de 1,5 à 2,5 fois …",
+       "Ceftriaxone (Rocephin et génériques) — 2 g IV toutes les 12 heures chez l'adulte en cas de méningite, 2 g par jour dans le sepsis ; 100 mg/kg par jour chez l'enfant, maximum 4 g ; pas d'adaptation si …",
+       "Noradrénaline (plusieurs spécialités suisses) — Perfusion continue de 0,05 à 0,5 µg/kg/min titrée pour une pression artérielle moyenne d'au moins 65 mmHg, par voie veineuse centrale si possible"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : pipéracilline-tazobactam, clindamycine, héparine, ceftriaxone, noradrénaline",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des spécialités disponibles en Suisse",
+       "Société suisse d'infectiologie (SSI) : Recommandations suisses d'antibiothérapie, infections de la peau et des tissus mous",
+       "Office fédéral de la santé publique (OFSP) : Infections invasives à méningocoques : déclaration obligatoire, chimioprophylaxie et Plan de vaccination suisse"
+      ]
+     },
      "famille": "F4 · Hémodynamique et circuits vasculaires",
-     "court": "La gangrène traduit la mort tissulaire par défaut de perfusion, avec ou sans infection surajoutée.",
-     "si": "Le patient présente une zone noire, froide, cartonnée ou au contraire humide, tuméfiée et malodorante.",
-     "geste": "Le médecin distingue gangrène sèche et humide, palpe les pouls, cherche fièvre, crépitation et déficit, puis entre par le tri.",
-     "src": "Phase_A §4",
+     "court": "La gangrène traduit une nécrose tissulaire par ischémie, infection, spasme ou froid, et son mécanisme, plus que son aspect, décide du traitement et de son délai.",
+     "si": "Le patient présente une zone noire, sèche ou humide, d'un orteil, d'un doigt, d'un membre, du périnée ou de la face, parfois précédée d'une douleur intense ou d'un purpura.",
+     "geste": "Le médecin distingue la gangrène sèche, momifiée, de la gangrène humide, infectée, palpe les pouls, cherche une crépitation et une douleur disproportionnée, mesure la pression d'orteil, qui confirme l'ischémie critique sous 30 mmHg, puis entre par le tri.",
      "mecanisme": {
-      "declencheur": "Une occlusion artérielle, une thrombose microvasculaire, une infection ou un agent physique privent le tissu d'oxygène.",
-      "cascade": "Le tissu se nécrose par coagulation ou par liquéfaction infectieuse.",
-      "consequence_cible": "L'infection et l'ischémie aiguë menacent le membre et la vie."
+      "declencheur": "Une occlusion artérielle, une thrombose microvasculaire, un spasme, une toxine bactérienne ou le gel privent un tissu d'oxygène.",
+      "cascade": "Les cellules meurent, et la nécrose reste sèche sans germe ou devient humide quand des bactéries la colonisent.",
+      "consequence_cible": "La gangrène humide diffuse et tue, alors que la gangrène sèche se délimite et menace surtout le membre."
      }
     }
    ]
@@ -143,113 +184,96 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
   {
    "n": 1,
    "titre": "Premier geste",
-   "question": "La gangrène traduit-elle une infection nécrosante, un purpura fulminans ou une ischémie aiguë ?",
+   "question": "Un purpura fébrile, une infection nécrosante ou une ischémie aiguë menacent-ils la vie ou le membre ?",
    "noeuds": [
     {
      "id": "tri",
      "type": "tri",
-     "label": "Douleur · fièvre · crépitation · déficit · purpura",
-     "famille": "F5 · Immunité et inflammation",
-     "court": "Une douleur disproportionnée, une crépitation, un purpura fébrile ou un déficit sensitivo-moteur imposent le 144 et la chirurgie urgente.",
-     "si": "La nécrose s'accompagne de fièvre, de choc, d'extension rapide, d'anesthésie cutanée, de bulles ou d'un membre froid et paralysé.",
-     "geste": "Le médecin trace les limites au feutre, mesure les paramètres vitaux, palpe les pouls, teste sensibilité et motricité et cherche un purpura.",
-     "src": "Phase_A §4, §10",
+     "label": "Purpura fébrile · douleur disproportionnée · crépitation · membre froid sans pouls · choc",
+     "src": "Phase_A",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un seul drapeau rouge, purpura extensif fébrile, douleur disproportionnée, crépitation ou membre froid sans pouls, justifie le 144 ou le transfert direct au déchocage.",
+     "si": "Le patient présente un purpura fébrile qui s'étend, une douleur plus forte que ne le laisse prévoir la peau, une crépitation, une extension rapide des limites, un membre froid, pâle et sans pouls, ou un état de choc. Les formes graves d'une cause moins urgente relèvent aussi de ce tri immédiat : une gangrène sèche qui devient humide et fébrile, un ergotisme avec déficit moteur, une gelure avec hypothermie centrale, un noma avec sepsis, une calciphylaxie fébrile.",
+     "geste": "Le médecin compose le 144, injecte la ceftriaxone 2 g IV chez l'adulte ou 100 mg/kg chez l'enfant sans attendre aucun examen devant un purpura fébrile, débute dans l'heure la pipéracilline-tazobactam 4,5 g IV avec la clindamycine 600 à 900 mg IV et fait débrider en urgence une infection nécrosante, donne l'héparine non fractionnée 5000 UI ou 80 UI/kg IV en bolus puis environ 18 UI/kg/h devant un membre froid sans pouls et fait revasculariser dans les 6 heures en cas de déficit moteur, traite d'abord une hypothermie centrale et ne débride pas une gangrène sèche avant l'évaluation vasculaire.",
      "mecanisme": {
-      "declencheur": "Une infection nécrosante ou une occlusion artérielle aiguë détruisent les tissus en quelques heures.",
-      "cascade": "La thrombose des perforants et l'ischémie musculaire étendent la nécrose.",
-      "consequence_cible": "Chaque heure de retard coûte le membre ou la vie."
+      "declencheur": "Une toxine bactérienne, une coagulation intravasculaire ou une occlusion artérielle brutale privent les tissus d'oxygène en quelques heures.",
+      "cascade": "L'infection file le long des fascias, la thrombose s'étend aux microvaisseaux et le muscle ischémique libère potassium et myoglobine.",
+      "consequence_cible": "Le choc, la défaillance multiviscérale et la perte du membre suivent si le tri tarde."
      }
     }
    ]
   },
   {
    "n": 2,
-   "titre": "Branche 1 · Urgences infectieuses",
-   "question": "Une fasciite nécrosante, une gangrène gazeuse, un purpura fulminans ou un noma expliquent-ils la nécrose ?",
+   "titre": "Purpura fulminans et infections nécrosantes",
+   "question": "Un purpura fébrile, une douleur disproportionnée ou une crépitation signent-ils une gangrène infectieuse ?",
    "noeuds": [
     {
-     "id": "fasciite",
+     "id": "dx10",
      "type": "rouge",
-     "label": "Fasciite nécrosante",
-     "dx": [
-      "DX.12"
-     ],
-     "urgence": "immédiat",
-     "famille": "F5 · Immunité et inflammation",
-     "court": "Une douleur atroce disproportionnée avec extension rapide et anesthésie cutanée impose le débridement chirurgical en moins de six heures.",
-     "si": "Le patient présente une douleur intense, une peau livide avec bulles, une fièvre et un état de choc.",
-     "geste": "Le médecin alerte le 144, réanime, débute pipéracilline-tazobactam ou méropénème avec clindamycine et adresse au chirurgien pour débridement.",
-     "src": "DX.12, Phase_A §10",
-     "mecanisme": {
-      "declencheur": "L'infection file le long du fascia avasculaire.",
-      "cascade": "Les vaisseaux perforants thrombosent et la peau s'ischémie.",
-      "consequence_cible": "Le sepsis et la nécrose s'étendent en quelques heures."
-     }
-    },
-    {
-     "id": "fournier",
-     "type": "rouge",
-     "label": "Gangrène de Fournier",
-     "dx": [
-      "DX.13"
-     ],
-     "urgence": "immédiat",
-     "famille": "F5 · Immunité et inflammation",
-     "court": "Une douleur périnéale atroce disproportionnée impose le débridement chirurgical urgent.",
-     "si": "Le patient diabétique ou âgé ressent une douleur intense du périnée ou des bourses avec fièvre et crépitation.",
-     "geste": "Le médecin réanime, débute l'antibiothérapie à large spectre et adresse en urgence en chirurgie pour débridement.",
-     "src": "DX.13",
-     "mecanisme": {
-      "declencheur": "Les aérobies consomment l'oxygène et permettent l'explosion des anaérobies.",
-      "cascade": "Les enzymes lytiques thrombosent les artérioles perforantes.",
-      "consequence_cible": "La nécrose périnéale s'étend et le sepsis s'installe."
-     }
-    },
-    {
-     "id": "gazeuse",
-     "type": "rouge",
-     "label": "Gangrène gazeuse à Clostridium",
-     "dx": [
-      "DX.11"
-     ],
-     "urgence": "immédiat",
-     "famille": "F5 · Immunité et inflammation",
-     "court": "Une douleur musculaire atroce avec crépitation après un traumatisme ou une chirurgie impose la chirurgie immédiate.",
-     "si": "Le patient présente après une plaie souillée une douleur intense, un œdème, une peau bronzée et une crépitation.",
-     "geste": "Le médecin alerte le 144, réanime, débute l'antibiothérapie et fait réaliser le débridement ou l'amputation en urgence.",
-     "src": "DX.11",
-     "mecanisme": {
-      "declencheur": "Les spores germent dans un tissu privé d'oxygène.",
-      "cascade": "La toxine alpha détruit les membranes musculaires et sanguines.",
-      "consequence_cible": "La myonécrose progresse et le choc toxique s'installe."
-     }
-    },
-    {
-     "id": "purpura",
-     "type": "rouge",
-     "label": "Purpura fulminans",
+     "label": "Purpura fulminans (méningococcémie / déficit en protéine C)",
      "dx": [
       "DX.10"
      ],
      "urgence": "immédiat",
      "famille": "F2 · Coagulation et thrombose",
-     "court": "Un purpura fébrile extensif qui ne s'efface pas à la vitropression impose la ceftriaxone IV ou IM immédiate.",
-     "si": "Le patient fébrile présente des taches purpuriques qui s'étendent et noircissent, avec un état de choc.",
-     "geste": "Le médecin injecte la ceftriaxone sans délai, alerte le 144, stabilise, soutient la pression et isole le patient.",
-     "src": "DX.10, Phase_A §4",
+     "court": "Un purpura fébrile qui s'étend, avec un élément de plus de 3 mm, signe un purpura fulminans, qui impose la ceftriaxone avant tout prélèvement.",
+     "si": "Le patient fébrile, souvent jeune, asplénique ou sous éculizumab, présente des taches qui ne s'effacent pas à la vitropression et s'étendent en quelques minutes, avec des marbrures et un lactate supérieur à 2 mmol/L.",
+     "geste": "Le médecin injecte immédiatement la ceftriaxone 2 g IV ou IM chez l'adulte ou 100 mg/kg chez l'enfant, sans délai pour les prélèvements, appelle le 144 pour un transfert en soins intensifs, remplit par cristalloïdes 30 mL/kg chez l'adulte ou par bolus de 10 à 20 mL/kg chez l'enfant, ajoute la noradrénaline pour une PAM d'au moins 65 mmHg, corrige une coagulation intravasculaire qui saigne par plasma frais congelé 10 à 15 mL/kg, plaquettes et fibrinogène, et diffère les amputations jusqu'à la démarcation.",
+     "mecanisme": {
+      "declencheur": "L'endotoxine méningococcique ou un déficit en protéine C activent massivement la coagulation.",
+      "cascade": "Des microthrombi obstruent les capillaires de la peau et des extrémités, tandis que les facteurs de coagulation se consomment.",
+      "consequence_cible": "La nécrose cutanée s'étend, le choc s'installe et les extrémités se gangrènent."
+     },
+     "src": "DX.10",
+     "faits_fiche_auditee": {
+      "cim": "D65",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Un purpura fébrile avec un élément de plus de 3 mm impose la ceftriaxone avant tout prélèvement.",
+       "Un lactate supérieur à 2 mmol/L et des marbrures confirment le choc et imposent les soins intensifs.",
+       "L'extension du purpura en quelques minutes traduit une coagulation intravasculaire active.",
+       "Un patient sans rate ou sous éculizumab avec fièvre reçoit une antibiothérapie immédiate."
+      ],
+      "diagnostic": [
+       "Le diagnostic est clinique et le traitement débute avant toute confirmation.",
+       "La PCR du méningocoque dans le sang reste positive après la première dose d'antibiotique.",
+       "Plaquettes basses, temps de prothrombine allongé, fibrinogène bas et D-dimères élevés confirment la coagulation intravasculaire."
+      ],
+      "conduite_aigue": [
+       "La ceftriaxone est injectée immédiatement : 2 g chez l'adulte, 100 mg/kg chez l'enfant, par voie IV ou IM.",
+       "Le remplissage par bolus réévalués et la noradrénaline visent une PAM d'au moins 65 mmHg chez l'adulte.",
+       "Le plasma, les plaquettes et le fibrinogène corrigent la coagulation intravasculaire selon les saignements.",
+       "Les amputations sont différées jusqu'à la démarcation, sauf surinfection ou syndrome de loge."
+      ],
+      "protocole_lignes": [
+       "Purpura fébrile suspect, avant l'hôpital | Ceftriaxone 2 g IV ou IM chez l'adulte, 100 mg/kg chez l'enfant (maximum 2 g) | Contact du 144 et transfert en soins intensifs | Aucun délai pour les prélèvements | Grossesse : ceftriaxone utilisable ; DFGe < 30 : pas d'adaptation initiale",
+       "Purpura fulminans hospitalisé | Ceftriaxone 2 g IV toutes les 12 h chez l'adulte en cas de méningite, 100 mg/kg/jour chez l'enfant | Vancomycine si pneumocoque résistant possible chez l'asplénique | Avis infectiologue selon le germe | 7 jours pour le méningocoque ; plus long pour le pneumocoque",
+       "Choc septique | Cristalloïdes : 30 mL/kg chez l'adulte, bolus de 10 à 20 mL/kg chez l'enfant | Noradrénaline, PAM d'au moins 65 mmHg ; adrénaline chez l'enfant selon le profil | Hydrocortisone 200 mg par jour si choc réfractaire | Sujet âgé : réévaluation après chaque bolus",
+       "Coagulation intravasculaire avec saignement | Plasma frais congelé 10 à 15 mL/kg | Plaquettes et fibrinogène selon les seuils | Concentré de protéine C dans le déficit congénital ou forme grave | Contrôle de la crase toutes les 6 h"
+      ],
+      "pkpd": [
+       "Ceftriaxone (Rocephin et génériques) — Adulte : 2 g IV ou IM immédiatement, puis 2 g toutes les 12 heures en cas de méningite ; enfant : 100 mg/kg, maximum 2 g par dose ; DFGe < 30 : pas d'adaptation …",
+       "Noradrénaline (solution injectable, génériques) — 0,05 à 0,5 µg/kg/min IV continue, titrée pour une PAM d'au moins 65 mmHg chez l'adulte ; enfant : selon protocole de soins intensifs pédiatriques",
+       "Hydrocortisone (Solu-Cortef) — Adulte : 200 mg par jour, en perfusion continue ou 50 mg toutes les 6 heures ; enfant : selon le poids et le protocole pédiatrique ; DFGe < 30 : pas d'adaptation ; …",
+       "Ciprofloxacine (Ciproxine et génériques) — Adulte : 500 mg per os en dose unique ; enfant : 20 mg/kg en dose unique, maximum 500 mg ; grossesse : éviter, préférer la ceftriaxone IM",
+       "Rifampicine (Rimactan et génériques) — Adulte : 600 mg toutes les 12 heures pendant 2 jours ; enfant de plus d'un mois : 10 mg/kg toutes les 12 heures, maximum 600 mg ; moins d'un mois : 5 mg/kg …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : ceftriaxone, noradrénaline, hydrocortisone (Solu-Cortef, n° 23533), ciprofloxacine, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des céphalosporines, fluoroquinolones, rifamycines, catécholamines et facteurs de coagulation",
+       "Office fédéral de la santé publique (OFSP) : Maladies invasives à méningocoques : déclaration, chimioprophylaxie et vaccination des contacts",
+       "Office fédéral de la santé publique (OFSP) et Commission fédérale pour les vaccinations : Plan de vaccination suisse et recommandations pour les personnes …"
+      ]
+     },
      "lignes": [
       0,
       1,
       2,
       3
      ],
-     "mecanisme": {
-      "declencheur": "L'endotoxine méningococcique déclenche une tempête cytokinique.",
-      "cascade": "L'endothélium exprime le facteur tissulaire et perd ses anticoagulants.",
-      "consequence_cible": "Les microthromboses nécrosent la peau et les extrémités."
-     },
      "traitement": {
-      "titre": "Protocole thérapeutique du purpura fulminans (1re, 2e et 3e ligne, escalade, adaptations)",
+      "titre": "Protocole thérapeutique de la fiche DX.10",
       "colonnes": [
        "Situation",
        "1re ligne et posologie",
@@ -291,31 +315,495 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
      }
     },
     {
-     "id": "noma",
+     "id": "dx13",
      "type": "rouge",
-     "label": "Noma",
+     "label": "Gangrène de Fournier (fasciite nécrosante périnéale)",
      "dx": [
-      "DX.16"
+      "DX.13"
      ],
-     "urgence": "urgent",
+     "urgence": "immédiat",
      "famille": "F5 · Immunité et inflammation",
-     "court": "Un œdème jugal unilatéral avec halitose putride chez un enfant dénutri impose la renutrition et l'antibiothérapie urgentes.",
-     "si": "Un enfant malnutri présente une gingivite ulcérée puis une tuméfaction de la joue qui noircit.",
-     "geste": "Le médecin corrige glycémie et température, réhydrate, renutrit progressivement et apporte les micronutriments avec l'antibiothérapie.",
-     "src": "DX.16",
+     "court": "Une douleur périnéale ou scrotale disproportionnée avec œdème fétide et crépitation signe une gangrène de Fournier, qui impose réanimation, tri-antibiothérapie et débridement large en moins de 1 à 2 h.",
+     "si": "Le patient, souvent diabétique, parfois sous inhibiteur du SGLT2, présente une douleur périnéale intense puis une anesthésie secondaire, un œdème nécrotique fétide, une crépitation sous-cutanée et un sepsis.",
+     "geste": "Le médecin réanime par Ringer-Lactate en bolus de 500 mL jusqu'à 30 mL/kg, noradrénaline pour une PAM d'au moins 65 mmHg et morphine titrée, débute sans délai la pipéracilline-tazobactam 4,5 g IV toutes les 6 h avec la clindamycine 600 à 900 mg et un anti-SARM, fait débrider au bloc jusqu'en tissu sain qui saigne sans attendre d'imagerie si la clinique est patente, programme des seconds looks toutes les 24 à 48 h et arrête définitivement tout inhibiteur du SGLT2 et tout AINS.",
+     "mecanisme": {
+      "declencheur": "Des germes aérobies et anaérobies du périnée agissent en synergie et thrombosent les artérioles sous-cutanées.",
+      "cascade": "La nécrose progresse le long des fascias de Colles, de Dartos et de Scarpa, plus vite que la peau ne le montre.",
+      "consequence_cible": "Le sepsis et la défaillance multiviscérale tuent si le débridement tarde."
+     },
+     "src": "DX.13",
+     "faits_fiche_auditee": {
+      "cim": "N49.8",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Sur le plan clinique, il faut retenir ce point essentiel : fasciite nécrosante polymicrobienne périnéo-scrotale (mortalité 20-40 %, diabète 50 %, vitesse 2-3 cm/h).",
+       "Triade clinique repose sur les éléments suivants : douleur disproportionnée / anesthésie secondaire + œdème nécrotique fétide + crépitation sous-cutanée et sepsis.",
+       "Aucune imagerie ne doit retarder le bloc opératoire si la clinique est patente ou le patient instable.",
+       "Urgence absolue (< 1-2 h) repose sur les éléments suivants : réanimation + tri-antibiothérapie IV avec clindamycine + débridement chirurgical large + seconds looks à 24-48 h."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif formel est chirurgical : fascia grisâtre terne nécrotique, absence de saignement à la coupe et liquide fétide « eau de vaisselle ».",
+       "Le décollement digital facile des plans fasciaux sans résistance (finger test positif) signe la fasciite nécrosante.",
+       "Des prélèvements tissulaires profonds peropératoires (aérobies + anaérobies) et 2 paires d'hémocultures documentent la flore polymicrobienne."
+      ],
+      "conduite_aigue": [
+       "Bundle H1 du choc septique repose sur les éléments suivants : O2 (SpO2 92-96 %), Ringer-Lactate bolus 500 mL jusqu'à 30 mL/kg si hypotension/lactate >= 4, noradrénaline (PAM >= 65 mmHg) et morphine titrée.",
+       "Tri-antibiothérapie IV immédiate (SSI) repose sur les éléments suivants : pipéracilline-tazobactam 4,5 g/6 h (ou méropénème 1 g/8 h) + clindamycine 600-900 mg/8 h (antitoxinique) + anti-SARM (vancomycine) / aminoside …",
+       "Sur le plan clinique, il faut retenir ce point essentiel : débridement chirurgical large immédiat (< 1-2 h) excisant tous les tissus nécrosés jusqu'en berge saine bien vascularisée saignante.",
+       "Sur le plan clinique, il faut retenir ce point essentiel : arrêt définitif immédiat de tout inhibiteur de SGLT2 et de tout AINS ; préservation habituelle des testicules viables."
+      ],
+      "protocole_lignes": [
+       "H0 (< 30 min) : Réanimation hémodynamique et antalgie du choc septique. | Oxygène + Cristalloïdes Ringer-Lactate + Noradrénaline IVSE + Morphine titrée IV. | O2 titré (cible SpO2 92-96 %) ; Ringer-Lactate bolus de 500 mL IV répétés jusqu'à 30 mL/kg si PAS < 90 mmHg ou lactate >= 4 mmol/L ; …",
+       "H0 (< 30-60 min) : Tri-antibiothérapie probabiliste IV immédiate (directives SSI). | Bêta-lactamine large spectre + Clindamycine antitoxinique + Anti-SARM / Aminoside. | Pipéracilline-tazobactam 4,5 g IV toutes les 6 h (ou Méropénème 1 à 2 g IV toutes les 8 h si choc septique / risque BLSE) + …",
+       "H1 (< 1 à 2 h) : Geste chirurgical salvateur de 1re ligne. | Débridement-excision chirurgical radical au bloc opératoire sous AG. | Excision complète de toute peau, hypoderme et fascia grisâtre non saignant jusqu'en tissu sain hémorragique + drainage de l'abcès anal causal + préservation des …",
+       "H24–H48 : Contrôle chirurgical programmé obligatoire (2e ligne systématique). | Seconds looks chirurgicaux programmés sous AG + dérivation fécale éventuelle. | Réexploration systématique au bloc toutes les 24 à 48 h (2 à 4 reprises) pour parage complémentaire ; colostomie de dérivation si souillure …"
+      ],
+      "pkpd": [
+       "Pipéracilline 4 g + Tazobactam 0,5 g / Méropénème 1–2 g — Pipéracilline-tazobactam 4,5 g IV toutes les 6 heures, en perfusion prolongée après un premier bolus ; DFGe 20–40 : 4,5 g toutes les 8 heures …",
+       "Phosphate de clindamycine — 600 à 900 mg IV toutes les 8 heures, perfusés sur 20 à 30 minutes ; DFGe < 30 : pas d'adaptation ; insuffisance hépatique grave : réduction ; grossesse : utilisable",
+       "Solution de Ringer-Lactate et noradrénaline en perfusion IV continue — Ringer-Lactate en bolus de 500 mL jusqu'à 30 mL/kg dans les 3 premières heures, puis noradrénaline 0,05 à 0,5 µg/kg/min IV …",
+       "Chlorhydrate de vancomycine — Dose de charge de 25 à 30 mg/kg IV (poids réel, maximum 3 g), quel que soit le DFG, puis entretien selon le DFGe et le dosage sérique ; perfusion d'au moins 60 minutes …",
+       "Énoxaparine sodique 40 mg SC / Héparine calcique ou sodique non fractionnée — Énoxaparine 40 mg SC une fois par jour si DFGe ≥ 30 ; DFGe < 30 : héparine non fractionnée 5000 UI SC deux à trois fois …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : pipéracilline-tazobactam (Tazobac), méropénème (Meronem), clindamycine (Dalacin C), …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des bêta-lactamines, carbapénèmes, lincosamides, glycopeptides et héparines",
+       "Société suisse d'infectiologie (SSI) : Recommandations de traitement des infections de la peau et des tissus mous",
+       "Société suisse de médecine intensive (SSMI) et Revue Médicale Suisse : Prise en charge médico-chirurgicale urgente des fasciites nécrosantes et de la gangrène …"
+      ]
+     },
      "lignes": [
       0,
       1,
       2,
       3
      ],
-     "mecanisme": {
-      "declencheur": "La malnutrition et la rougeole affaiblissent la muqueuse buccale.",
-      "cascade": "Des anaérobies synergiques thrombosent les vaisseaux.",
-      "consequence_cible": "La nécrose détruit la face en quelques jours."
-     },
      "traitement": {
-      "titre": "Protocole thérapeutique du noma (1re, 2e et 3e ligne, escalade, adaptations)",
+      "titre": "Protocole thérapeutique de la fiche DX.13",
+      "colonnes": [
+       "Phase et priorité vitale",
+       "Intervention chirurgicale ou molécule",
+       "Posologies suisses SSI / Compendium.ch et cibles",
+       "Surveillance soins intensifs et réévaluation"
+      ],
+      "lignes": [
+       [
+        "H0 (< 30 min) : Réanimation hémodynamique et antalgie du choc septique.",
+        "Oxygène + Cristalloïdes Ringer-Lactate + Noradrénaline IVSE + Morphine titrée IV.",
+        "O2 titré (cible SpO2 92-96 %) ; Ringer-Lactate bolus de 500 mL IV répétés jusqu'à 30 mL/kg si PAS < 90 mmHg ou lactate >= 4 mmol/L ; noradrénaline IVSE pour PAM >= 65 mmHg ; paracétamol 1 g IV + morphine 2-3 mg IV/5 min si EVA >= 7.",
+        "Cathéter artériel, sonde urinaire (diurèse > 0,5 mL/kg/h), insulinothérapie IV (glycémie 7,8-10 mmol/L), arrêt définitif des SGLT2i et AINS."
+       ],
+       [
+        "H0 (< 30-60 min) : Tri-antibiothérapie probabiliste IV immédiate (directives SSI).",
+        "Bêta-lactamine large spectre + Clindamycine antitoxinique + Anti-SARM / Aminoside.",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6 h (ou Méropénème 1 à 2 g IV toutes les 8 h si choc septique / risque BLSE) + Clindamycine 600 à 900 mg IV toutes les 8 h + Vancomycine charge 25-30 mg/kg IV si risque SARM (+/- Amikacine 25 mg/kg dose unique si choc Gram négatif).",
+        "Injecter dès les 2 paires d'hémocultures prélevées sans attendre le bloc ; adapter secondairement le méropénème/pip-tazo et la vancomycine au DFG après 24-48 h."
+       ],
+       [
+        "H1 (< 1 à 2 h) : Geste chirurgical salvateur de 1re ligne.",
+        "Débridement-excision chirurgical radical au bloc opératoire sous AG.",
+        "Excision complète de toute peau, hypoderme et fascia grisâtre non saignant jusqu'en tissu sain hémorragique + drainage de l'abcès anal causal + préservation des testicules.",
+        "Prélèvements tissulaires profonds aérobies/anaérobies ; réversion préalable immédiate si patient sous AVK (PPSB 25-50 UI/kg + vit K 10 mg) ou AOD."
+       ],
+       [
+        "H24–H48 : Contrôle chirurgical programmé obligatoire (2e ligne systématique).",
+        "Seconds looks chirurgicaux programmés sous AG + dérivation fécale éventuelle.",
+        "Réexploration systématique au bloc toutes les 24 à 48 h (2 à 4 reprises) pour parage complémentaire ; colostomie de dérivation si souillure fécale incontrôlable ou destruction sphinctérienne.",
+        "Désescalade antibiotique ciblée à 48-72 h sur antibiogramme profond (durée totale 7-14 j après dernier parage) ; énoxaparine 40 mg/j SC (ou HNF si DFG < 30 mL/min) dès hémostase acquise."
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "dx11",
+     "type": "rouge",
+     "label": "Gangrène gazeuse à Clostridium perfringens",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur musculaire atroce avec crépitation et extension horaire des limites après une plaie ou une chirurgie signe une gangrène gazeuse à Clostridium perfringens, qui impose le bloc sans attendre.",
+     "si": "Le patient, après un traumatisme souillé ou une chirurgie, ou parfois neutropénique, présente une douleur disproportionnée, une crépitation, un œdème bronzé, une hémolyse brutale et un choc.",
+     "geste": "Le médecin débute dans l'heure la pipéracilline-tazobactam 4,5 g IV toutes les 6 h avec la clindamycine 900 mg IV toutes les 8 h, conduit au bloc sans imagerie si le choc s'accompagne d'un lactate supérieur à 4 mmol/L, fait réaliser un débridement large ou une amputation salvatrice, remplace la pipéracilline-tazobactam par la pénicilline G 4 millions d'unités IV toutes les 4 h après identification du germe en gardant la clindamycine, réanime par Ringer-Lactate 30 mL/kg et noradrénaline, et ne laisse jamais l'oxygénothérapie hyperbare retarder le bloc.",
+     "mecanisme": {
+      "declencheur": "Clostridium perfringens germe dans un muscle privé d'oxygène.",
+      "cascade": "Sa toxine alpha détruit les membranes des cellules musculaires et des globules rouges et libère du gaz dans les tissus.",
+      "consequence_cible": "La myonécrose, l'hémolyse et le choc tuent en quelques heures."
+     },
+     "src": "DX.11",
+     "faits_fiche_auditee": {
+      "cim": "A48.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "La douleur disproportionnée, la crépitation et l'extension horaire des limites imposent un avis chirurgical immédiat.",
+       "Le choc avec lactate supérieur à 4 mmol/L conduit au bloc sans imagerie préalable.",
+       "L'hémolyse intravasculaire brutale est propre à Clostridium perfringens et annonce une insuffisance rénale.",
+       "Une hémoculture à bacille Gram positif chez un patient neutropénique fait craindre Clostridium septicum."
+      ],
+      "diagnostic": [
+       "Le diagnostic est clinique et chirurgical : muscle gris ou noir qui ne saigne pas et ne se contracte pas.",
+       "Le Gram montre de gros bacilles Gram positif sans polynucléaires et oriente l'antibiothérapie.",
+       "Les hémocultures sont positives dans environ 15 % des cas et ne retardent jamais le débridement."
+      ],
+      "conduite_aigue": [
+       "Le débridement large et précoce, ou l'amputation salvatrice, est le traitement principal de la myonécrose.",
+       "La clindamycine est toujours associée, car elle bloque la synthèse des toxines clostridiennes.",
+       "La pénicilline G remplace la pipéracilline-tazobactam après identification de Clostridium perfringens.",
+       "L'oxygénothérapie hyperbare est un adjuvant et ne retarde jamais le bloc opératoire."
+      ],
+      "protocole_lignes": [
+       "Suspicion avant identification | Pipéracilline-tazobactam 4,5 g IV toutes les 6 h + clindamycine 900 mg IV toutes les 8 h, dans l'heure | Méropénème 1 g IV toutes les 8 h si choc ou flore résistante + clindamycine | Avis infectiologue, élargissement selon cultures | Première dose toujours pleine ; …",
+       "Clostridium perfringens identifié | Pénicilline G 4 millions d'unités IV toutes les 4 h + clindamycine 900 mg IV toutes les 8 h | Poursuite de la bithérapie jusqu'au contrôle chirurgical | Relais selon l'infectiologue | 10 à 14 jours après le dernier débridement ; DFGe < 30 : pénicilline G réduite …",
+       "Allergie grave aux bêta-lactamines | Clindamycine 900 mg IV toutes les 8 h + métronidazole 500 mg IV toutes les 8 h | Ajout d'un aminoside ou d'une fluoroquinolone selon la flore | Méropénème si allergie non immédiate, après avis allergologique | Sujet âgé : surveillance rénale et auditive si …",
+       "Choc septique | Ringer-Lactate 30 mL/kg en 3 h, noradrénaline pour PAM au moins 65 mmHg | Hydrocortisone 200 mg par jour si choc réfractaire | Épuration extrarénale si anurie ou hyperkaliémie | Lactate et diurèse toutes les 2 à 6 h"
+      ],
+      "pkpd": [
+       "Benzylpénicilline sodique (Penicillin Grünenthal et génériques) — 4 millions d'unités IV toutes les 4 heures (24 millions par jour) ; DFGe < 30 : dose réduite de moitié ; grossesse : utilisable",
+       "Clindamycine IV (Dalacin C et génériques) — 900 mg IV toutes les 8 heures ; DFGe < 30 : pas d'adaptation ; insuffisance hépatique grave : réduction ; grossesse : utilisable",
+       "Pipéracilline-tazobactam (Tazobac et génériques) — 4,5 g IV toutes les 6 heures, en perfusion prolongée ; DFGe 20–40 : 4,5 g toutes les 8 heures ; DFGe < 20 : 4,5 g toutes les 12 heures ; grossesse : …",
+       "Méropénème (Meronem et génériques) — 1 g IV toutes les 8 heures, 2 g en cas d'infection sévère ; DFGe 26–50 : toutes les 12 heures ; DFGe 10–25 : demi-dose toutes les 12 heures",
+       "Noradrénaline (solution injectable, génériques) — 0,05 à 0,5 µg/kg/min IV continue, titrée pour une PAM d'au moins 65 mmHg ; voie centrale de préférence ; sujet âgé : même cible"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : benzylpénicilline, clindamycine, pipéracilline-tazobactam, méropénème, noradrénaline",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des bêta-lactamines, des lincosamides, des carbapénèmes et des catécholamines",
+       "Société suisse d'infectiologie (SSI) : Recommandations de traitement des infections de la peau et des tissus mous",
+       "Swissnoso : Prévention et surveillance des infections du site opératoire"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.11",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe < 30)"
+      ],
+      "lignes": [
+       [
+        "Suspicion avant identification",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6 h + clindamycine 900 mg IV toutes les 8 h, dans l'heure",
+        "Méropénème 1 g IV toutes les 8 h si choc ou flore résistante + clindamycine",
+        "Avis infectiologue, élargissement selon cultures",
+        "Première dose toujours pleine ; DFGe < 30 : pipéracilline-tazobactam 4,5 g toutes les 8 h"
+       ],
+       [
+        "Clostridium perfringens identifié",
+        "Pénicilline G 4 millions d'unités IV toutes les 4 h + clindamycine 900 mg IV toutes les 8 h",
+        "Poursuite de la bithérapie jusqu'au contrôle chirurgical",
+        "Relais selon l'infectiologue",
+        "10 à 14 jours après le dernier débridement ; DFGe < 30 : pénicilline G réduite de moitié ; grossesse : schéma inchangé"
+       ],
+       [
+        "Allergie grave aux bêta-lactamines",
+        "Clindamycine 900 mg IV toutes les 8 h + métronidazole 500 mg IV toutes les 8 h",
+        "Ajout d'un aminoside ou d'une fluoroquinolone selon la flore",
+        "Méropénème si allergie non immédiate, après avis allergologique",
+        "Sujet âgé : surveillance rénale et auditive si aminoside"
+       ],
+       [
+        "Choc septique",
+        "Ringer-Lactate 30 mL/kg en 3 h, noradrénaline pour PAM au moins 65 mmHg",
+        "Hydrocortisone 200 mg par jour si choc réfractaire",
+        "Épuration extrarénale si anurie ou hyperkaliémie",
+        "Lactate et diurèse toutes les 2 à 6 h"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "dx12",
+     "type": "rouge",
+     "label": "Fasciite nécrosante (gangrène streptococcique ou polymicrobienne)",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur qui résiste aux antalgiques et paraît disproportionnée par rapport à la peau signe une fasciite nécrosante, dont le débridement dans les 6 heures sauve la vie.",
+     "si": "Le patient présente une rougeur qui s'étend en quelques heures, des bulles, une peau insensible ou une crépitation, avec fièvre ou choc ; le test au doigt positif confirme le diagnostic.",
+     "geste": "Le médecin appelle le chirurgien pour un débridement dans les 6 heures sans laisser l'imagerie retarder le bloc, débute la pipéracilline-tazobactam 4,5 g IV toutes les 6 heures avec la clindamycine 900 mg IV toutes les 8 heures, le méropénème 1 g IV toutes les 8 heures si BLSE ou choc, passe à la pénicilline G 4 millions d'unités IV toutes les 4 heures si Streptococcus pyogenes est identifié, remplit par 30 mL/kg avec noradrénaline pour une pression moyenne d'au moins 65 mmHg et proscrit les AINS.",
+     "mecanisme": {
+      "declencheur": "Des streptocoques ou une flore polymicrobienne envahissent le fascia superficiel.",
+      "cascade": "L'infection file le long du fascia, thrombose les vaisseaux perforants et libère des toxines superantigènes.",
+      "consequence_cible": "La peau ne se nécrose que tard, alors que le choc toxique s'installe."
+     },
+     "src": "DX.12",
+     "faits_fiche_auditee": {
+      "cim": "M72.6",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une douleur résistante aux antalgiques impose un avis chirurgical immédiat.",
+       "L'imagerie ne doit jamais retarder le bloc opératoire.",
+       "Un test au doigt positif confirme le diagnostic.",
+       "Un débridement au-delà de 6 heures multiplie la mortalité."
+      ],
+      "diagnostic": [
+       "L'exploration chirurgicale constitue l'examen de référence.",
+       "Un fascia grisâtre et un pus en eau de vaisselle confirment le diagnostic.",
+       "Le score LRINEC reste peu sensible : la clinique prime."
+      ],
+      "conduite_aigue": [
+       "Le débridement chirurgical doit avoir lieu dans les 6 heures.",
+       "Pipéracilline-tazobactam ou méropénème s'associent à la clindamycine.",
+       "La clindamycine inhibe la production des toxines.",
+       "Les AINS restent contre-indiqués pour l'analgésie."
+      ],
+      "protocole_lignes": [
+       "Suspicion clinique, germe inconnu | Débridement dans les 6 heures ; pipéracilline-tazobactam 4,5 g IV toutes les 6 heures et clindamycine 900 mg IV toutes les 8 heures | Méropénème 1 g IV toutes les 8 heures si BLSE ou choc ; vancomycine si risque de SARM | Reprises chirurgicales, centre spécialisé …",
+       "Streptococcus pyogenes identifié | Pénicilline G 4 millions d'unités IV toutes les 4 heures et clindamycine 900 mg IV toutes les 8 heures | Linézolide 600 mg IV toutes les 12 heures si résistance à la clindamycine | Immunoglobulines IV si choc toxique réfractaire, avis infectiologique | …",
+       "Choc toxique | Remplissage de 30 mL/kg et noradrénaline pour une pression moyenne d'au moins 65 mmHg | Hydrocortisone 200 mg par jour si choc réfractaire | Épuration extrarénale si insuffisance rénale sévère | Sujet âgé : remplissage prudent et monitorage",
+       "Allergie grave aux bêta-lactamines | Vancomycine 25 mg/kg en charge et clindamycine | Ajout d'aztréonam ou de gentamicine pour les bacilles à Gram négatif | Avis infectiologique et allergologique | Taux résiduel de vancomycine de 15 à 20 mg/L"
+      ],
+      "pkpd": [
+       "Pipéracilline-tazobactam (Tazobac et génériques) — 4,5 g IV toutes les 6 heures ; DFGe de 20 à 40 : 4,5 g toutes les 8 heures ; DFGe inférieur à 20 : 4,5 g toutes les 12 heures ; grossesse : …",
+       "Clindamycine IV (Dalacin C et génériques) — 900 mg IV toutes les 8 heures ; aucune adaptation si DFGe inférieur à 30 ; réduction en cas d'insuffisance hépatique sévère ; grossesse : utilisable",
+       "Méropénème (Meronem et génériques) — 1 g IV toutes les 8 heures ; DFGe de 26 à 50 : 1 g toutes les 12 heures ; DFGe de 10 à 25 : 500 mg toutes les 12 heures ; grossesse : utilisable si nécessaire",
+       "Vancomycine IV (génériques) — Dose de charge de 25 à 30 mg/kg puis 15 à 20 mg/kg IV toutes les 8 à 12 heures ; taux résiduel de 15 à 20 mg/L ; DFGe inférieur à 30 : espacer selon les taux ; grossesse …",
+       "Benzylpénicilline sodique IV (Penicillin Grünenthal et génériques) — 4 millions d'unités IV toutes les 4 heures, soit 24 millions par jour ; DFGe de 10 à 50 : 75 % de la dose ; DFGe inférieur à 10 : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : pipéracilline-tazobactam, clindamycine, méropénème, vancomycine, pénicilline G, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des bêta-lactamines, lincosamides, glycopeptides et analgésiques",
+       "Société suisse d'infectiologie (SSI) : Recommandations de traitement des infections de la peau et des tissus mous",
+       "Office fédéral de la santé publique (OFSP) : Infections invasives à streptocoques du groupe A : situation épidémiologique en Suisse"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.12",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Suspicion clinique, germe inconnu",
+        "Débridement dans les 6 heures ; pipéracilline-tazobactam 4,5 g IV toutes les 6 heures et clindamycine 900 mg IV toutes les 8 heures",
+        "Méropénème 1 g IV toutes les 8 heures si BLSE ou choc ; vancomycine si risque de SARM",
+        "Reprises chirurgicales, centre spécialisé",
+        "Jusqu'à 48 à 72 heures après le dernier débridement ; DFGe inférieur à 30 : pipéracilline-tazobactam 4,5 g toutes les 8 à 12 heures"
+       ],
+       [
+        "Streptococcus pyogenes identifié",
+        "Pénicilline G 4 millions d'unités IV toutes les 4 heures et clindamycine 900 mg IV toutes les 8 heures",
+        "Linézolide 600 mg IV toutes les 12 heures si résistance à la clindamycine",
+        "Immunoglobulines IV si choc toxique réfractaire, avis infectiologique",
+        "Clindamycine arrêtée après stabilisation ; grossesse : pénicilline et clindamycine utilisables"
+       ],
+       [
+        "Choc toxique",
+        "Remplissage de 30 mL/kg et noradrénaline pour une pression moyenne d'au moins 65 mmHg",
+        "Hydrocortisone 200 mg par jour si choc réfractaire",
+        "Épuration extrarénale si insuffisance rénale sévère",
+        "Sujet âgé : remplissage prudent et monitorage"
+       ],
+       [
+        "Allergie grave aux bêta-lactamines",
+        "Vancomycine 25 mg/kg en charge et clindamycine",
+        "Ajout d'aztréonam ou de gentamicine pour les bacilles à Gram négatif",
+        "Avis infectiologique et allergologique",
+        "Taux résiduel de vancomycine de 15 à 20 mg/L"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Ischémie aiguë et nécroses de contexte",
+   "question": "Un membre froid sans pouls, une atteinte de la face d'un enfant dénutri, un dérivé de l'ergot ou un froid intense expliquent-ils la nécrose ?",
+   "noeuds": [
+    {
+     "id": "dx14",
+     "type": "rouge",
+     "label": "Ischémie aiguë de membre (embolie ou thrombose artérielle)",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un membre devenu brutalement froid, pâle et sans pouls signe une ischémie aiguë, qui impose l'héparine immédiate et une revascularisation en quelques heures.",
+     "si": "Le patient, souvent en fibrillation auriculaire ou artériopathe, ressent une douleur brutale, puis des fourmillements et une faiblesse ; le stade de Rutherford, réévalué toutes les heures, décide de la stratégie.",
+     "geste": "Le médecin donne l'héparine non fractionnée IV, bolus de 5000 UI ou 80 UI/kg puis 18 UI/kg/h, titre la morphine IV 2 à 3 mg toutes les 5 minutes, transfère par le 144 en centre vasculaire, conduit au bloc sans imagerie un membre avec déficit neurologique, fait réaliser une embolectomie à la sonde de Fogarty pour une embolie ou une thrombolyse in situ aux stades I et IIa, prévoit des fasciotomies si l'ischémie dépasse 4 à 6 h et oriente le stade III vers l'amputation primaire.",
+     "mecanisme": {
+      "declencheur": "Un embole cardiaque ou une thrombose sur plaque occlut brutalement une artère du membre.",
+      "cascade": "Sans collatérales, le nerf souffre en quelques heures, puis le muscle meurt et libère potassium et myoglobine.",
+      "consequence_cible": "La perte du membre, le syndrome de loge et l'arrêt cardiaque à la reperfusion menacent."
+     },
+     "src": "DX.14",
+     "faits_fiche_auditee": {
+      "cim": "I74.3",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Un membre froid sans pouls avec déficit neurologique conduit au bloc sans imagerie préalable.",
+       "Le stade III, rigide, paralysé et anesthésique, conduit à l'amputation primaire plutôt qu'à la revascularisation.",
+       "L'hyperkaliémie et l'acidose exposent à un arrêt cardiaque au moment de la reperfusion.",
+       "Une jambe tendue et douloureuse après revascularisation impose une fasciotomie en urgence."
+      ],
+      "diagnostic": [
+       "Le diagnostic est clinique : membre froid, pâle, sans pouls, avec ou sans déficit neurologique.",
+       "Le stade de Rutherford décide de la stratégie et se réévalue toutes les heures.",
+       "L'embolie se reconnaît par une occlusion en cupule sur une artère saine à une bifurcation."
+      ],
+      "conduite_aigue": [
+       "L'héparine non fractionnée IV débute dès le diagnostic, avec bolus de 5000 UI puis perfusion continue.",
+       "L'embolectomie à la sonde de Fogarty est le geste de référence de l'embolie sur artère saine.",
+       "La thrombolyse in situ convient aux stades I et IIa, car elle nécessite plusieurs heures.",
+       "Les fasciotomies de décharge préviennent le syndrome de loge après une ischémie prolongée."
+      ],
+      "protocole_lignes": [
+       "Toute ischémie aiguë suspectée | Héparine non fractionnée IV : bolus 5000 UI (ou 80 UI/kg), puis 18 UI/kg/h ; aPTT 1,5 à 2,5 fois le témoin | Morphine IV titrée 2 à 3 mg toutes les 5 minutes | Transfert par le 144 en centre vasculaire | DFGe < 30 : héparine non fractionnée préférée ; grossesse : …",
+       "Embolie, stade I à IIb | Embolectomie à la sonde de Fogarty | Thrombectomie mécanique percutanée | Pontage si lit d'aval atteint | Fasciotomies si ischémie de plus de 4 à 6 h",
+       "Thrombose in situ, stade I ou IIa | Thrombolyse in situ par cathéter, sous surveillance intensive | Angioplastie et stent de la lésion causale | Pontage chirurgical | Contre-indications de la thrombolyse vérifiées ; sujet âgé : risque hémorragique accru",
+       "Stade III irréversible | Amputation primaire | Antalgie et soins palliatifs si comorbidités graves | Discussion avec le patient et les proches | Prévention du syndrome de revascularisation"
+      ],
+      "pkpd": [
+       "Héparine sodique (génériques) — Bolus IV de 5000 UI ou 80 UI/kg, puis 18 UI/kg/h ; aPTT cible 1,5 à 2,5 fois le témoin ; DFGe < 30 : pas d'adaptation ; grossesse : utilisable",
+       "Altéplase (Actilyse) — Perfusion intra-artérielle par cathéter selon le protocole du centre, avec contrôle angiographique répété ; sujet âgé : risque hémorragique accru ; grossesse : …",
+       "Apixaban (Eliquis) — 5 mg deux fois par jour ; 2,5 mg deux fois par jour si deux critères parmi âge ≥ 80 ans, poids ≤ 60 kg et créatinine ≥ 133 µmol/L ; clairance < 15 mL/min : non recommandé ; …",
+       "Acide acétylsalicylique (Aspirin Cardio) — 100 mg par jour ; sujet âgé : pas d'adaptation ; DFGe < 30 : prudence ; grossesse : éviter après 20 semaines",
+       "Atorvastatine (Sortis et génériques) — 40 à 80 mg par jour ; DFGe < 30 : pas d'adaptation ; grossesse : contre-indiquée"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : héparine sodique, altéplase (Actilyse), apixaban (Eliquis), acide acétylsalicylique, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des héparines, anticoagulants oraux directs, thrombolytiques et statines",
+       "Société suisse d'angiologie (SSAngio / SGA) : Informations professionnelles sur l'artériopathie oblitérante et l'ischémie aiguë de membre",
+       "Société suisse de chirurgie vasculaire (SSCV / SGG) : Prise en charge chirurgicale de l'ischémie aiguë de membre"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.14",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe < 30)"
+      ],
+      "lignes": [
+       [
+        "Toute ischémie aiguë suspectée",
+        "Héparine non fractionnée IV : bolus 5000 UI (ou 80 UI/kg), puis 18 UI/kg/h ; aPTT 1,5 à 2,5 fois le témoin",
+        "Morphine IV titrée 2 à 3 mg toutes les 5 minutes",
+        "Transfert par le 144 en centre vasculaire",
+        "DFGe < 30 : héparine non fractionnée préférée ; grossesse : héparine non fractionnée utilisable"
+       ],
+       [
+        "Embolie, stade I à IIb",
+        "Embolectomie à la sonde de Fogarty",
+        "Thrombectomie mécanique percutanée",
+        "Pontage si lit d'aval atteint",
+        "Fasciotomies si ischémie de plus de 4 à 6 h"
+       ],
+       [
+        "Thrombose in situ, stade I ou IIa",
+        "Thrombolyse in situ par cathéter, sous surveillance intensive",
+        "Angioplastie et stent de la lésion causale",
+        "Pontage chirurgical",
+        "Contre-indications de la thrombolyse vérifiées ; sujet âgé : risque hémorragique accru"
+       ],
+       [
+        "Stade III irréversible",
+        "Amputation primaire",
+        "Antalgie et soins palliatifs si comorbidités graves",
+        "Discussion avec le patient et les proches",
+        "Prévention du syndrome de revascularisation"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "dx16",
+     "type": "rouge",
+     "label": "Noma (stomatite gangréneuse nécrosante)",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une gangrène orofaciale rapide chez un enfant malnutri signe un noma, qui impose antibiotiques, renutrition prudente et hospitalisation.",
+     "si": "Un enfant dénutri présente une gingivite nécrosante, puis un gonflement de la joue avec haleine putride et une perforation de la face.",
+     "geste": "Le médecin hospitalise, débute dès le diagnostic l'amoxicilline-acide clavulanique IV, amoxicilline 25 à 30 mg/kg toutes les 8 h, avec le métronidazole 7,5 mg/kg IV toutes les 8 h, donne la ceftriaxone 50 à 80 mg/kg IV avec le métronidazole et transfère en soins intensifs pédiatriques en cas de sepsis sévère, conduit une renutrition progressive sous surveillance du phosphate et du potassium, ne débride pas largement en phase aiguë et débute tôt la physiothérapie de l'ouverture buccale.",
+     "mecanisme": {
+      "declencheur": "La malnutrition et une infection virale affaiblissent la muqueuse buccale.",
+      "cascade": "Une flore anaérobie synergique nécrose la gencive, puis la joue et l'os en quelques jours.",
+      "consequence_cible": "La face se perfore, la mâchoire se bloque et le sepsis tue l'enfant non traité."
+     },
+     "src": "DX.16",
+     "faits_fiche_auditee": {
+      "cim": "A69.0",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Le sepsis sévère justifie une antibiothérapie IV immédiate et un transfert en soins pédiatriques.",
+       "La déshydratation de l'enfant malnutri impose une réhydratation prudente avec une solution adaptée.",
+       "L'œdème facial et l'inhalation de tissus nécrosés exposent à une défaillance respiratoire.",
+       "Une gingivite nécrosante chez un enfant dénutri est déjà une urgence qui justifie l'hospitalisation."
+      ],
+      "diagnostic": [
+       "Le diagnostic est clinique : gangrène orofaciale perforante rapide chez un enfant malnutri.",
+       "Le traitement empirique débute sans attendre la bactériologie, lente et peu contributive."
+      ],
+      "conduite_aigue": [
+       "L'antibiothérapie associe amoxicilline-acide clavulanique et métronidazole dès le diagnostic.",
+       "Aucun débridement chirurgical large n'est réalisé en phase aiguë ; l'escarre se détache spontanément.",
+       "La physiothérapie de l'ouverture buccale débute tôt pour prévenir la constriction des mâchoires."
+      ],
+      "protocole_lignes": [
+       "Noma de l'enfant, stade 1 à 3 | Amoxicilline-acide clavulanique IV, amoxicilline 25 à 30 mg/kg toutes les 8 h (maximum 1 g par dose) + métronidazole 7,5 mg/kg IV toutes les 8 h (maximum 500 mg) | Relais oral après 48 à 72 h d'amélioration : amoxicilline-acide clavulanique 40 à 50 mg/kg/jour …",
+       "Sepsis sévère | Ceftriaxone 50 à 80 mg/kg IV une fois par jour (maximum 2 g) + métronidazole IV | Remplissage prudent adapté à la malnutrition, oxygène | Soins intensifs pédiatriques | Réévaluation clinique et biologique à 24 à 72 h",
+       "Allergie grave aux pénicillines | Clindamycine IV 10 mg/kg toutes les 8 h | Avis infectiologue | Adaptation selon les cultures | Surveiller la diarrhée",
+       "Malnutrition aiguë sévère | Lait thérapeutique initial pauvre en protéines, solution de réhydratation adaptée | Augmentation progressive des apports après stabilisation | Sonde nasogastrique si refus alimentaire | Phosphate, potassium et magnésium surveillés et supplémentés"
+      ],
+      "pkpd": [
+       "Amoxicilline-acide clavulanique (Co-Amoxi et génériques) — Enfant : amoxicilline 25 à 30 mg/kg IV toutes les 8 heures (maximum 1 g par dose), puis 40 à 50 mg/kg/jour par voie orale en 2 à 3 prises ; …",
+       "Métronidazole (Flagyl et génériques) — Enfant : 7,5 mg/kg IV ou per os toutes les 8 heures, maximum 500 mg par dose ; adulte : 500 mg toutes les 8 heures ; DFGe < 30 : pas d'adaptation habituelle ; …",
+       "Ceftriaxone (Rocephin et génériques) — Enfant : 50 à 80 mg/kg IV une fois par jour, maximum 2 g ; DFGe < 30 : pas d'adaptation si fonction hépatique normale ; grossesse : utilisable",
+       "Paracétamol (Dafalgan, n° 47503) — Enfant : 15 mg/kg toutes les 6 heures, maximum 60 mg/kg par jour ; adulte : 1 g toutes les 6 heures, maximum 4 g par jour ; malnutrition sévère : prudence et dose …",
+       "Chlorhexidine en bain de bouche (Chlorhexamed et génériques) — Solution à 0,1 à 0,2 %, diluée chez le jeune enfant, appliquée par compresse ou en bains de bouche deux à trois fois par jour"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : amoxicilline-acide clavulanique, métronidazole, ceftriaxone, paracétamol (Dafalgan), …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des pénicillines, nitro-imidazolés, céphalosporines et antiseptiques buccaux",
+       "Pediatric Infectious Disease Group of Switzerland (PIGS) : Recommandations d'antibiothérapie pédiatrique",
+       "Office fédéral de la santé publique (OFSP) et Commission fédérale pour les vaccinations : Plan de vaccination suisse : rattrapage vaccinal, dont la rougeole, …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.16",
       "colonnes": [
        "Situation",
        "1re ligne et posologie",
@@ -355,59 +843,73 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
       ],
       "fichier": "DX.16.json"
      }
-    }
-   ]
-  },
-  {
-   "n": 3,
-   "titre": "Branche 2 · Urgences ischémiques aiguës",
-   "question": "Une occlusion artérielle aiguë, un vasospasme toxique, une gelure ou des emboles expliquent-ils la nécrose ?",
-   "noeuds": [
-    {
-     "id": "ischemie",
-     "type": "rouge",
-     "label": "Ischémie aiguë de membre",
-     "dx": [
-      "DX.14"
-     ],
-     "urgence": "immédiat",
-     "famille": "F4 · Hémodynamique et circuits vasculaires",
-     "court": "Un membre froid, pâle et sans pouls avec déficit sensitivo-moteur impose l'héparine IV et la revascularisation en moins de six heures.",
-     "si": "Le patient ressent une douleur brutale d'un membre qui devient froid, pâle, sans pouls puis engourdi.",
-     "geste": "Le médecin administre l'héparine IV, alerte le chirurgien vasculaire et surveille le syndrome des loges et l'hyperkaliémie après reperfusion.",
-     "src": "DX.14, Phase_A §10",
-     "mecanisme": {
-      "declencheur": "Un embole ou une thrombose occlut une artère du membre.",
-      "cascade": "Les nerfs souffrent en premier, puis le muscle.",
-      "consequence_cible": "La nécrose devient irréversible si la reperfusion tarde."
-     }
     },
     {
-     "id": "ergotisme",
+     "id": "dx9",
      "type": "rouge",
-     "label": "Ergotisme gangréneux",
+     "label": "Ergotisme gangréneux iatrogène",
      "dx": [
       "DX.9"
      ],
      "urgence": "urgent",
      "famille": "F7 · Synapses et cibles pharmacologiques",
-     "court": "Une ischémie distale sous dérivé de l'ergot associé à un inhibiteur du CYP3A4 impose l'arrêt des deux et la vasodilatation IV.",
-     "si": "Le patient sous ergotamine qui prend un antibiotique macrolide ou un antirétroviral présente des extrémités froides et douloureuses.",
-     "geste": "Le médecin arrête les médicaments, appelle Tox Info Suisse au 145, perfuse un vasodilatateur, anticoagule et signale le cas.",
+     "court": "Une ischémie distale avec spasme diffus sans athérome chez un patient exposé à un dérivé de l'ergot signe un ergotisme gangréneux, que l'arrêt du médicament et un vasodilatateur corrigent.",
+     "si": "Le patient prend un dérivé de l'ergot avec un inhibiteur enzymatique, souvent un macrolide ou un antirétroviral, et présente des extrémités froides et douloureuses ; l'échodoppler montre des artères fines et amorties des deux côtés.",
+     "geste": "Le médecin arrête immédiatement le dérivé de l'ergot et l'inhibiteur enzymatique, perfuse l'iloprost IV 0,5 à 2 ng/kg/min pendant 6 heures par jour ou la nitroglycérine IV titrée, réserve le nitroprussiate de sodium aux soins intensifs devant un déficit sensitif ou moteur, ajoute l'héparine non fractionnée IV contre la thrombose et relaie par la nifédipine à libération prolongée 30 mg par jour après stabilisation.",
+     "mecanisme": {
+      "declencheur": "Un inhibiteur du CYP3A4 bloque l'élimination de l'ergotamine.",
+      "cascade": "L'ergotamine stimule les récepteurs alpha-adrénergiques et sérotoninergiques des artères et provoque un spasme prolongé.",
+      "consequence_cible": "Les extrémités, le mésentère ou le cœur s'ischémient et peuvent se nécroser."
+     },
      "src": "DX.9",
+     "faits_fiche_auditee": {
+      "cim": "T62.2",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Une douleur abdominale disproportionnée indique une ischémie mésentérique aux soins intensifs.",
+       "Une douleur thoracique avec troponine élevée indique un spasme coronaire.",
+       "Un déficit neurologique brutal impose une filière d'accident vasculaire cérébral.",
+       "Un membre froid avec déficit moteur impose héparine IV et avis vasculaire immédiat."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe ischémie distale, exposition à l'ergot et spasme diffus sans athérome.",
+       "L'échodoppler montre des artères fines, régulières et amorties des deux côtés.",
+       "L'angio-CT montre des rétrécissements longs, lisses et filiformes."
+      ],
+      "conduite_aigue": [
+       "Le dérivé de l'ergot et l'inhibiteur enzymatique sont arrêtés immédiatement.",
+       "Le nitroprussiate, la nitroglycérine IV ou l'iloprost lèvent le spasme artériel.",
+       "L'héparine non fractionnée prévient la thrombose dans les artères spasmées.",
+       "Les formes résistantes reçoivent un vasodilatateur intra-artériel ou un bloc sympathique."
+      ],
+      "protocole_lignes": [
+       "Ischémie des membres sans déficit moteur | Arrêt du dérivé de l'ergot et de l'inhibiteur ; iloprost IV 0,5 à 2 ng/kg/min pendant 6 heures par jour | Nitroglycérine IV titrée selon la pression artérielle en soins intensifs | Vasodilatateur intra-artériel par cathéter | Jusqu'au retour des pouls ; …",
+       "Ischémie menaçante avec déficit sensitif ou moteur | Nitroprussiate de sodium IV titré en soins intensifs et héparine non fractionnée IV | Vasodilatateur intra-artériel et thrombolyse si thrombose | Bloc sympathique ou péridurale ; thrombectomie | Surveillance horaire des pouls ; DFGe inférieur à …",
+       "Prévention de la thrombose secondaire | Héparine non fractionnée IV adaptée à l'anti-Xa | Héparine de bas poids moléculaire si état stable | Avis hématologique si thrombopénie | DFGe inférieur à 30 : héparine non fractionnée préférée ; sujet âgé : risque hémorragique surveillé",
+       "Relais après stabilisation | Nifédipine à libération prolongée 30 mg par jour per os | Augmentation selon la tolérance tensionnelle | Avis angiologique | Quelques jours à semaines ; grossesse : nifédipine utilisable"
+      ],
+      "pkpd": [
+       "Méthylergométrine (Methergin) ; ergotamine et dihydroergotamine selon la disponibilité — Selon l'information professionnelle suisse, durée la plus courte possible ; contre-indication absolue avec un …",
+       "Iloprost (Ilomedin) — 0,5 à 2 ng/kg/min IV pendant 6 heures par jour, titration selon la tolérance tensionnelle ; réduction si insuffisance hépatique ; grossesse : à discuter avec le spécialiste",
+       "Nitroglycérine (Perlinganit) — Perfusion IV continue débutée à faible dose et titrée toutes les 5 à 10 minutes selon la pression artérielle, en soins intensifs ; pas d'adaptation au DFGe",
+       "Héparine sodique (Liquemine) — Bolus de 5000 UI IV puis perfusion continue adaptée à l'anti-Xa ou au temps de céphaline activée ; préférée si DFGe inférieur à 30 ; utilisable pendant la grossesse",
+       "Érénumab (Aimovig) — 70 mg ou 140 mg sous-cutané toutes les 4 semaines ; pas d'adaptation rénale ; grossesse : à éviter"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Informations professionnelles : méthylergométrine, iloprost, nitroglycérine, héparine, érénumab, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies et contrôle des interactions des spécialités disponibles en Suisse",
+       "Tox Info Suisse — Centre suisse d'information toxicologique : Conseil toxicologique d'urgence, numéro 145",
+       "Swissmedic — Pharmacovigilance : Déclaration des effets indésirables des médicaments par le système ElViS"
+      ]
+     },
      "lignes": [
       0,
       1,
       2,
       3
      ],
-     "mecanisme": {
-      "declencheur": "L'inhibiteur du CYP3A4 supprime le métabolisme de l'ergotamine.",
-      "cascade": "L'ergotamine se fixe durablement aux récepteurs alpha et sérotoninergiques.",
-      "consequence_cible": "Le vasospasme persistant nécrose les extrémités."
-     },
      "traitement": {
-      "titre": "Protocole thérapeutique de l'ergotisme gangréneux (1re, 2e et 3e ligne, adaptations)",
+      "titre": "Protocole thérapeutique de la fiche DX.9",
       "colonnes": [
        "Situation",
        "1re ligne et posologie exacte",
@@ -449,31 +951,69 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
      }
     },
     {
-     "id": "gelure",
+     "id": "dx15",
      "type": "rouge",
-     "label": "Gelure profonde",
+     "label": "Gelure profonde du 3e ou 4e degré avec nécrose",
      "dx": [
       "DX.15"
      ],
      "urgence": "urgent",
-     "famille": "F4 · Hémodynamique et circuits vasculaires",
-     "court": "Une gelure profonde impose de traiter d'abord l'hypothermie générale puis de réchauffer rapidement sans regel.",
-     "si": "Le patient exposé au froid présente des extrémités blanches, insensibles, puis des bulles hémorragiques.",
-     "geste": "Le médecin traite l'hypothermie, réchauffe rapidement le membre, administre l'antalgie morphinique et un traitement anti-thromboxane et vasodilatateur.",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une nécrose des doigts ou des orteils après exposition au froid signe une gelure profonde, qui se réchauffe seulement après correction de l'hypothermie centrale.",
+     "si": "Le patient, alpiniste, sans-abri ou intoxiqué, présente des extrémités blanches, dures et insensibles, puis des phlyctènes hémorragiques après réchauffement ; la gravité ne s'apprécie qu'après réchauffement.",
+     "geste": "Le médecin traite d'abord une hypothermie centrale et ne réchauffe les gelures qu'au-dessus de 35 °C, ne décongèle jamais sur le terrain en cas de risque de regel, réchauffe à l'hôpital dans un bain à 37–39 °C avec antiseptique pendant environ 30 minutes sous morphine 2–3 mg IV toutes les 5 minutes, donne l'ibuprofène 400 mg toutes les 12 heures, discute l'iloprost IV pour les grades 3 et 4 vus en moins de 24 heures, oriente vers un centre spécialisé et diffère l'amputation après démarcation de 1 à 3 mois.",
+     "mecanisme": {
+      "declencheur": "Le gel forme des cristaux de glace dans les tissus.",
+      "cascade": "Les cristaux lysent les cellules, puis la reperfusion libère le thromboxane, qui thrombose les petits vaisseaux.",
+      "consequence_cible": "La nécrose s'étend au-delà de la zone gelée si la reperfusion n'est pas protégée."
+     },
      "src": "DX.15",
+     "faits_fiche_auditee": {
+      "cim": "T33.8",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Une hypothermie centrale associée se traite d'abord ; les gelures attendent une température supérieure à 35 °C.",
+       "Un grade 3 ou 4 de Cauchy impose une orientation rapide vers un centre spécialisé.",
+       "En cas de risque de regel, il ne faut jamais décongeler une gelure sur le terrain.",
+       "Un syndrome des loges ou une gangrène humide peut imposer une chirurgie urgente."
+      ],
+      "diagnostic": [
+       "Le diagnostic de gravité n'est possible qu'après le réchauffement des tissus.",
+       "Une absence de fixation scintigraphique d'un segment osseux prédit son amputation.",
+       "La scintigraphie au 99mTc ou l'angio-IRM à J2–J3 délimite la viabilité tissulaire."
+      ],
+      "conduite_aigue": [
+       "Il faut traiter l'hypothermie d'abord et ne jamais décongeler en cas de risque de regel.",
+       "Le réchauffement se fait dans un bain à 37–39 °C avec antiseptique pendant environ 30 minutes.",
+       "L'ibuprofène 400 mg toutes les 12 heures bloque le thromboxane de la reperfusion.",
+       "L'iloprost IV, avec ou sans rtPA, se discute pour les grades 3–4 vus en moins de 24 heures."
+      ],
+      "protocole_lignes": [
+       "Toute gelure avec hypothermie centrale | Traitement de l'hypothermie, manipulation horizontale, réchauffement du tronc | Réchauffement des gelures une fois la température centrale supérieure à 35 °C | Centre ECLS si hypothermie sévère instable | Grossesse et sujet âgé : même priorité à l'hypothermie",
+       "Réchauffement à l'hôpital | Bain d'eau à 37–39 °C avec antiseptique pendant 30 minutes, morphine 2–3 mg IV toutes les 5 minutes, paracétamol 1 g toutes les 6 heures (maximum 4 g par jour) | Ibuprofène 400 mg toutes les 12 heures ou 12 mg/kg/j en deux prises | Aloe vera local et prophylaxie …",
+       "Grade 3 ou 4 vu après 72 heures | Soins locaux stériles, antalgie et ibuprofène | Prégabaline 75 mg deux fois par jour si douleurs neuropathiques | Amputation différée après démarcation de 1 à 3 mois | Prégabaline réduite si DFGe inférieur à 30 ; sujet âgé : titration lente"
+      ],
+      "pkpd": [
+       "Ibuprofène (Brufen) — 400 mg PO toutes les 12 heures ou 12 mg/kg/j en deux prises, au maximum 2400 mg par jour, pendant plusieurs jours ; contre-indiqué si DFGe inférieur à 30 et après 20 semaines de …",
+       "Iloprost (Ilomedin, solution pour perfusion) — 0,5 ng/kg/min IV puis augmentation par paliers jusqu'à 2 ng/kg/min selon la tolérance, 6 heures par jour pendant 5 à 8 jours ; DFGe inférieur à 30 : …",
+       "Altéplase (Actilyse) — Protocoles de centre : voie intra-artérielle guidée par artériographie ou voie IV, dans les 24 heures suivant le réchauffement ; aucune adaptation au DFGe ; grossesse : …",
+       "Morphine (chlorhydrate de morphine, solution injectable) — 2 à 3 mg IV toutes les 5 minutes jusqu'au soulagement (EVA inférieure à 4) ; sujet âgé : 1 mg par titration ; DFGe inférieur à 30 : préférer …",
+       "Anatoxines diphtérique et tétanique adsorbées (dT, ou dTpa) — 0,5 mL IM en rappel si le dernier rappel date de plus de 5 ans pour une plaie à risque ; immunoglobulines antitétaniques si la …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Brufen (n° 45031), iloprost, Actilyse, morphine, vaccins dT et dTpa",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des AINS, prostanoïdes, thrombolytiques et vaccins",
+       "Office fédéral de la santé publique (OFSP) et Commission fédérale pour les vaccinations : Plan de vaccination suisse : rappels diphtérie-tétanos et prophylaxie …",
+       "Hôpitaux universitaires de Genève (HUG) : Prise en charge des gelures sévères et des lésions dues au froid"
+      ]
+     },
      "lignes": [
       0,
       1,
-      2,
       3
      ],
-     "mecanisme": {
-      "declencheur": "Les cristaux de glace lèsent directement les cellules.",
-      "cascade": "Au dégel, le thromboxane provoque vasoconstriction et thromboses.",
-      "consequence_cible": "La nécrose ne se délimite qu'après plusieurs semaines."
-     },
      "traitement": {
-      "titre": "Protocole thérapeutique des gelures profondes de grade 3 et 4 (1re, 2e et 3e ligne, escalade, adaptations)",
+      "titre": "Protocole thérapeutique de la fiche DX.15",
       "colonnes": [
        "Situation",
        "1re ligne et posologie exacte",
@@ -497,13 +1037,6 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
         "Ibuprofène évité si DFGe inférieur à 30 et après 20 semaines de grossesse ; sujet âgé : protection gastrique"
        ],
        [
-        "Grade 3 ou 4 vu en moins de 24 heures",
-        "Iloprost 0,5 à 2 ng/kg/min IV pendant 6 heures par jour",
-        "Altéplase IV ou intra-artérielle si défaut de perfusion scintigraphique et absence de contre-indication",
-        "Centre spécialisé (HUG, Chamonix)",
-        "5 à 8 jours d'iloprost ; grossesse : contre-indication à l'iloprost ; DFGe inférieur à 30 : dose d'iloprost réduite"
-       ],
-       [
         "Grade 3 ou 4 vu après 72 heures",
         "Soins locaux stériles, antalgie et ibuprofène",
         "Prégabaline 75 mg deux fois par jour si douleurs neuropathiques",
@@ -513,52 +1046,617 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
       ],
       "fichier": "DX.15.json"
      }
-    },
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Pouls abolis : artériopathie",
+   "question": "Les pouls du pied sont-ils abolis du côté de la nécrose ?",
+   "noeuds": [
     {
-     "id": "emboles",
+     "id": "dx2",
      "type": "rouge",
-     "label": "Emboles de cholestérol",
+     "label": "Pied diabétique neuro-ischémique avec nécrose distale",
      "dx": [
-      "DX.7"
+      "DX.2"
      ],
      "urgence": "urgent",
      "famille": "F4 · Hémodynamique et circuits vasculaires",
-     "court": "Des orteils bleus douloureux avec pouls pédieux conservés après une coronarographie évoquent des emboles de cholestérol.",
-     "si": "Le patient présente quelques semaines après un cathétérisme des orteils violacés, un livédo et une insuffisance rénale.",
-     "geste": "Le médecin contrôle la fonction rénale, recherche une éosinophilie et adresse en angiologie.",
-     "src": "DX.7",
+     "court": "Une nécrose distale chez un diabétique neuropathe, avec une pression d'orteil inférieure à 30 mmHg, signe un pied diabétique neuro-ischémique, qui exige décharge, contrôle de l'infection et revascularisation.",
+     "si": "Le patient diabétique a perdu la sensibilité du pied, présente une plaie ou une nécrose distale, parfois un contact osseux au stylet, un pus profond ou un œdème du dos du pied.",
+     "geste": "Le médecin impose la décharge stricte, réalise le bilan neuropathique, vasculaire et infectieux, ne prescrit d'antibiotique qu'en cas d'infection clinique, guidé par les prélèvements profonds, donne l'amoxicilline-clavulanate 2,2 g IV toutes les 8 heures dans l'heure si l'infection est sévère, fait drainer en urgence une collection ou débrider une gangrène humide, demande l'imagerie et la biopsie osseuse devant un contact osseux, vise une glycémie hospitalière de 7,8 à 10 mmol/L et fait revasculariser dans les jours qui suivent le contrôle de l'infection.",
      "mecanisme": {
-      "declencheur": "Une plaque athéromateuse se fragmente lors d'un geste endovasculaire.",
-      "cascade": "Des cristaux de cholestérol occluent les petites artères.",
-      "consequence_cible": "Les orteils, le rein et l'intestin s'ischémient."
-     }
-    },
-    {
-     "id": "calciphylaxie",
-     "type": "rouge",
-     "label": "Calciphylaxie",
-     "dx": [
-      "DX.8"
-     ],
-     "urgence": "urgent",
-     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
-     "court": "Des placards livédoïdes très douloureux puis nécrotiques chez un dialysé évoquent une calciphylaxie.",
-     "si": "Le patient dialysé présente des plaques indurées, violacées, très douloureuses puis des escarres noires sur les cuisses ou l'abdomen.",
-     "geste": "Le médecin arrête les antivitamines K, le calcium et la vitamine D active, organise le thiosulfate de sodium IV et intensifie la dialyse.",
-     "src": "DX.8",
+      "declencheur": "La neuropathie supprime l'alerte douloureuse et la microangiopathie et l'artériopathie distale réduisent la perfusion.",
+      "cascade": "Une plaie méconnue s'infecte et l'infection diffuse le long des gaines tendineuses vers l'os.",
+      "consequence_cible": "L'ostéite, la gangrène humide et l'amputation menacent."
+     },
+     "src": "DX.2",
+     "faits_fiche_auditee": {
+      "cim": "E11.5",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Le contact osseux au stylet impose une imagerie et une biopsie osseuse.",
+       "Le pus profond ou l'œdème du dos du pied exigent un drainage chirurgical urgent.",
+       "Les signes systémiques signent une infection sévère qui exige antibiothérapie IV dans l'heure.",
+       "Une acidocétose chez un diabétique impose de rechercher un foyer infectieux du pied."
+      ],
+      "diagnostic": [
+       "Le diagnostic exige un bilan neuropathique, vasculaire et infectieux complet.",
+       "Une pression d'orteil inférieure à 30 mmHg indique une ischémie qui compromet la cicatrisation.",
+       "Une plaie non infectée ne reçoit pas d'antibiotique, même si l'écouvillon cultive des bactéries."
+      ],
+      "conduite_aigue": [
+       "La décharge stricte est indispensable, car aucune plaie plantaire ne cicatrise sans elle.",
+       "L'antibiothérapie ne se prescrit qu'en cas d'infection clinique et se guide sur les prélèvements profonds.",
+       "Une collection ou une gangrène humide imposent un débridement chirurgical urgent.",
+       "La glycémie hospitalière vise 7,8 à 10 mmol/L, souvent par insuline."
+      ],
+      "protocole_lignes": [
+       "Infection légère | Amoxicilline-clavulanate 1 g deux à trois fois par jour par voie orale | Clindamycine 300 à 450 mg trois fois par jour si allergie | Cotrimoxazole si SARM documenté | 1 à 2 semaines ; amoxicilline-clavulanate 500/125 mg deux fois par jour si DFGe de 10 à 30",
+       "Infection modérée ou sévère | Amoxicilline-clavulanate 2,2 g IV toutes les 8 heures | Pipéracilline-tazobactam 4,5 g IV toutes les 6 à 8 heures si plaie chronique ou Pseudomonas probable | Vancomycine 15 à 20 mg/kg IV toutes les 8 à 12 heures si SARM probable, méropénème si germe multirésistant | 2 …",
+       "Ostéite | Antibiothérapie guidée par la biopsie osseuse, relais oral à forte biodisponibilité | Résection osseuse chirurgicale si échec ou nécrose osseuse | Amputation de rayon ou transmétatarsienne | 6 semaines sans résection, environ 3 semaines si os infecté résiduel après résection",
+       "Ischémie associée | Échodoppler, pression d'orteil, revascularisation rapide | Angioplastie jambière ou pontage distal | Amputation au niveau viable guidé par la TcPO2 | Dans les jours qui suivent le contrôle de l'infection ; contraste réduit si DFGe inférieur à 30"
+      ],
+      "pkpd": [
+       "Amoxicilline-acide clavulanique (Augmentin et génériques) — 1 g deux à trois fois par jour par voie orale ; 2,2 g IV toutes les 8 heures dans l'infection modérée ou sévère ; intervalles allongés si …",
+       "Pipéracilline-tazobactam (Tazobac et génériques) — 4,5 g IV toutes les 6 à 8 heures ; toutes les 8 heures si clairance de 20 à 40 mL/min, toutes les 12 heures si inférieure à 20 mL/min",
+       "Vancomycine (plusieurs spécialités suisses) — 15 à 20 mg/kg IV toutes les 8 à 12 heures, dose de charge de 25 mg/kg si sepsis ; adaptation par suivi des taux et de l'aire sous la courbe ; intervalle …",
+       "Insuline humaine rapide (Actrapid HM) — Perfusion IV de 0,05 à 0,1 UI/kg/h en cas de sepsis ou d'acidocétose avec suivi glycémique horaire ; doses correctrices sous-cutanées selon la glycémie ; …",
+       "Clindamycine (Dalacin C et génériques) — 300 à 450 mg trois à quatre fois par jour par voie orale ; 600 mg IV toutes les 8 heures ; pas d'adaptation rénale ; prudence chez le sujet âgé à cause du …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : amoxicilline-clavulanate, pipéracilline-tazobactam, vancomycine, clindamycine, Actrapid …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antibiotiques et insulines disponibles en Suisse",
+       "Société suisse d'infectiologie (SSI) : Recommandations suisses d'antibiothérapie des infections de la peau, des tissus mous et des os",
+       "Société suisse d'endocrinologie et de diabétologie (SSED) : Recommandations pour la prise en charge du diabète et de ses complications"
+      ]
+     },
      "lignes": [
       0,
       1,
       2,
       3
      ],
-     "mecanisme": {
-      "declencheur": "Le trouble phosphocalcique calcifie la média des artérioles.",
-      "cascade": "Les artérioles s'obstruent et thrombosent.",
-      "consequence_cible": "La peau se nécrose et le sepsis menace."
-     },
      "traitement": {
-      "titre": "Protocole thérapeutique de la calciphylaxie (1re, 2e et 3e ligne, adaptations)",
+      "titre": "Protocole thérapeutique de la fiche DX.2",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Infection légère",
+        "Amoxicilline-clavulanate 1 g deux à trois fois par jour par voie orale",
+        "Clindamycine 300 à 450 mg trois fois par jour si allergie",
+        "Cotrimoxazole si SARM documenté",
+        "1 à 2 semaines ; amoxicilline-clavulanate 500/125 mg deux fois par jour si DFGe de 10 à 30"
+       ],
+       [
+        "Infection modérée ou sévère",
+        "Amoxicilline-clavulanate 2,2 g IV toutes les 8 heures",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6 à 8 heures si plaie chronique ou Pseudomonas probable",
+        "Vancomycine 15 à 20 mg/kg IV toutes les 8 à 12 heures si SARM probable, méropénème si germe multirésistant",
+        "2 à 4 semaines ; vancomycine guidée par les taux et réduite si DFGe inférieur à 30"
+       ],
+       [
+        "Ostéite",
+        "Antibiothérapie guidée par la biopsie osseuse, relais oral à forte biodisponibilité",
+        "Résection osseuse chirurgicale si échec ou nécrose osseuse",
+        "Amputation de rayon ou transmétatarsienne",
+        "6 semaines sans résection, environ 3 semaines si os infecté résiduel après résection"
+       ],
+       [
+        "Ischémie associée",
+        "Échodoppler, pression d'orteil, revascularisation rapide",
+        "Angioplastie jambière ou pontage distal",
+        "Amputation au niveau viable guidé par la TcPO2",
+        "Dans les jours qui suivent le contrôle de l'infection ; contraste réduit si DFGe inférieur à 30"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "dx1",
+     "type": "rouge",
+     "label": "Ischémie critique chronique des membres inférieurs (AOMI stade IV)",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une nécrose ou une plaie avec douleur de décubitus de plus de 2 semaines et pression d'orteil inférieure à 30 mmHg signe une ischémie critique chronique, qui impose une revascularisation dans les jours qui suivent.",
+     "si": "Le patient artériopathe, souvent fumeur ou diabétique, souffre la nuit en position couchée, se soulage jambe pendante et présente une nécrose sèche d'un orteil.",
+     "geste": "Le médecin soulage par paracétamol 1 g toutes les 6 heures, maximum 4 g par jour, puis opioïdes titrés en évitant la morphine si le DFGe est inférieur à 30, décharge le talon et maintient la nécrose au sec, demande l'angio-CT de l'aorte jusqu'au pied, fait revasculariser par angioplastie ou pontage veineux, attend la revascularisation avant de réséquer la nécrose sauf infection menaçante, et prescrit aspirine 100 mg par jour et atorvastatine 40 à 80 mg par jour.",
+     "mecanisme": {
+      "declencheur": "L'athérome obstrue progressivement les artères du membre inférieur.",
+      "cascade": "Couché, le membre perd l'aide de la pesanteur et la pression distale tombe sous le seuil de viabilité.",
+      "consequence_cible": "La peau et les orteils se nécrosent, et une surinfection rend la gangrène humide."
+     },
+     "src": "DX.1",
+     "faits_fiche_auditee": {
+      "cim": "I70.2",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "La surinfection humide impose hospitalisation, antibiothérapie IV et avis chirurgical le jour même.",
+       "Une douleur réfractaire traduit une ischémie qui progresse et accélère la revascularisation.",
+       "Une aggravation brutale avec déficit traduit une thrombose aiguë qui relève du protocole de l'ischémie aiguë.",
+       "Un sepsis d'origine podale impose le contrôle chirurgical de la source avant la revascularisation."
+      ],
+      "diagnostic": [
+       "Le diagnostic exige nécrose ou plaie, douleur de décubitus de plus de 2 semaines et hémodynamique effondrée.",
+       "Une pression d'orteil inférieure à 30 mmHg prédit un échec de cicatrisation sans revascularisation.",
+       "L'angio-CT de l'aorte jusqu'au pied établit la cartographie nécessaire à la revascularisation."
+      ],
+      "conduite_aigue": [
+       "L'antalgie progresse du paracétamol aux opioïdes titrés, en évitant la morphine si le DFGe est inférieur à 30.",
+       "La décharge du talon et le maintien au sec de la nécrose sont immédiats.",
+       "La revascularisation se fait dans les jours qui suivent, par angioplastie ou pontage veineux.",
+       "La résection définitive de la nécrose attend la revascularisation, sauf infection menaçante."
+      ],
+      "protocole_lignes": [
+       "Antalgie de la douleur de décubitus | Paracétamol 1 g toutes les 6 heures, maximum 4 g par jour, 3 g chez le sujet âgé fragile | Oxycodone 5 mg toutes les 4 à 6 heures ou morphine titrée | Anesthésie locorégionale par cathéter, avis de l'équipe antidouleur | Jusqu'à la revascularisation ; DFGe …",
+       "Revascularisation | Angioplastie endovasculaire si lésions courtes ou risque opératoire élevé | Pontage avec veine grande saphène si lésions longues et espérance de vie supérieure à 2 ans | Pontage prothétique ou hybride, amputation majeure si membre non récupérable | Dans les jours qui suivent …",
+       "Antithrombotique | Aspirine 100 mg par jour ou clopidogrel 75 mg par jour | Aspirine 100 mg et rivaroxaban 2,5 mg deux fois par jour après revascularisation | Double antiagrégation de 1 à 6 mois après stent selon le centre | À vie ; rivaroxaban à éviter si clairance inférieure à 15 mL/min et à …",
+       "Hypolipémiant | Atorvastatine 40 à 80 mg par jour | Ajout d'ézétimibe 10 mg par jour si LDL supérieur à 1,4 mmol/L | Inhibiteur de PCSK9 si cible non atteinte | À vie ; pas d'adaptation rénale de l'atorvastatine ; contre-indiquée pendant la grossesse"
+      ],
+      "pkpd": [
+       "Acide acétylsalicylique (Aspirin Cardio et génériques) — 100 mg par jour par voie orale, à vie ; pas d'adaptation si DFGe inférieur à 30 sauf risque hémorragique ; sujet âgé : associer un inhibiteur …",
+       "Clopidogrel (Plavix et génériques) — 75 mg par jour par voie orale ; dose de charge de 300 mg avant angioplastie selon le centre ; pas d'adaptation rénale",
+       "Rivaroxaban (Xarelto 2,5 mg) — 2,5 mg deux fois par jour associé à aspirine 100 mg par jour ; à éviter si clairance inférieure à 15 mL/min, prudence de 15 à 29 mL/min ; contre-indiqué pendant la …",
+       "Atorvastatine (Sortis et génériques) — 40 à 80 mg par jour par voie orale ; pas d'adaptation si DFGe inférieur à 30 ; contre-indiquée pendant la grossesse et l'allaitement",
+       "Iloprost (Ilomedin) — Perfusion IV de 0,5 à 2 ng/kg/min pendant 6 heures par jour, augmentée selon la tolérance, pendant 2 à 4 semaines ; réduction de dose si insuffisance hépatique ; prudence si …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : aspirine, clopidogrel, rivaroxaban 2,5 mg, atorvastatine, iloprost",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antithrombotiques, statines et prostanoïdes disponibles en Suisse",
+       "Société suisse d'angiologie (SSA) : Recommandations pour l'artériopathie oblitérante des membres inférieurs et l'ischémie critique",
+       "Groupe de travail Lipides et Athérosclérose (AGLA) de la Société suisse de cardiologie : Recommandations suisses pour la prise en charge des dyslipidémies"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.1",
+      "colonnes": [
+       "Objectif",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Antalgie de la douleur de décubitus",
+        "Paracétamol 1 g toutes les 6 heures, maximum 4 g par jour, 3 g chez le sujet âgé fragile",
+        "Oxycodone 5 mg toutes les 4 à 6 heures ou morphine titrée",
+        "Anesthésie locorégionale par cathéter, avis de l'équipe antidouleur",
+        "Jusqu'à la revascularisation ; DFGe inférieur à 30 : éviter la morphine, préférer l'hydromorphone à faible dose"
+       ],
+       [
+        "Revascularisation",
+        "Angioplastie endovasculaire si lésions courtes ou risque opératoire élevé",
+        "Pontage avec veine grande saphène si lésions longues et espérance de vie supérieure à 2 ans",
+        "Pontage prothétique ou hybride, amputation majeure si membre non récupérable",
+        "Dans les jours qui suivent l'admission ; DFGe inférieur à 30 : contraste réduit, hydratation, angio-IRM"
+       ],
+       [
+        "Antithrombotique",
+        "Aspirine 100 mg par jour ou clopidogrel 75 mg par jour",
+        "Aspirine 100 mg et rivaroxaban 2,5 mg deux fois par jour après revascularisation",
+        "Double antiagrégation de 1 à 6 mois après stent selon le centre",
+        "À vie ; rivaroxaban à éviter si clairance inférieure à 15 mL/min et à utiliser avec prudence de 15 à 29"
+       ],
+       [
+        "Hypolipémiant",
+        "Atorvastatine 40 à 80 mg par jour",
+        "Ajout d'ézétimibe 10 mg par jour si LDL supérieur à 1,4 mmol/L",
+        "Inhibiteur de PCSK9 si cible non atteinte",
+        "À vie ; pas d'adaptation rénale de l'atorvastatine ; contre-indiquée pendant la grossesse"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "dx3",
+     "type": "profil",
+     "label": "Artériolosclérose oblitérante chronique du sujet âgé",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une nécrose sèche distale chez un sujet âgé avec artériopathie confirmée à l'échodoppler signe une artériolosclérose oblitérante, dont la plaque noire stable ne se débride pas.",
+     "si": "Le patient âgé, souvent alité, présente une plaque noire sèche au talon ou sur un orteil ; la surinfection se manifeste souvent par une confusion, une chute ou une CRP élevée sans fièvre.",
+     "geste": "Le médecin met le talon en suspension par une botte de décharge ou un coussin sous le mollet, ne débride pas une plaque noire sèche et stable, la maintient au sec, limite le paracétamol à 3 g par jour chez le sujet fragile et évite la morphine si le DFGe est inférieur à 30, traite une surinfection par amoxicilline-clavulanate adaptée aux prélèvements profonds, et discute la revascularisation selon l'autonomie, l'espérance de vie et les souhaits du patient.",
+     "mecanisme": {
+      "declencheur": "Les artérioles du sujet âgé se sclérosent et perdent leur autorégulation.",
+      "cascade": "La perfusion cutanée chute aux points d'appui dès que la pression baisse.",
+      "consequence_cible": "La peau se nécrose et se momifie, puis s'infecte si la barrière cède."
+     },
+     "src": "DX.3",
+     "faits_fiche_auditee": {
+      "cim": "I70.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Le décollement des berges avec pus indique que la plaque nécrotique n'est plus étanche.",
+       "Chez le sujet âgé, la surinfection se manifeste souvent par confusion, chute ou CRP élevée sans fièvre.",
+       "Une douleur aiguë nouvelle sur une nécrose stable impose une réévaluation vasculaire rapide.",
+       "Le sepsis impose hospitalisation, antibiothérapie IV et décision rapide avec le représentant thérapeutique."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe nécrose sèche distale, âge avancé et artériopathie confirmée à l'échodoppler.",
+       "Une TcPO2 inférieure à 30 mmHg près de la lésion prédit un échec de cicatrisation.",
+       "L'évaluation gériatrique globale fixe des objectifs réalistes de traitement."
+      ],
+      "conduite_aigue": [
+       "Le talon est mis en suspension par une botte de décharge ou un coussin sous le mollet, jamais sous le talon.",
+       "Une plaque noire sèche et stable sur un pied ischémique ne doit pas être débridée.",
+       "Le paracétamol se limite à 3 g par jour chez le sujet âgé fragile, et la morphine est évitée si le DFGe est inférieur à 30.",
+       "La revascularisation se discute selon l'autonomie, l'espérance de vie et les souhaits du patient."
+      ],
+      "protocole_lignes": [
+       "Antalgie | Paracétamol 1 g trois fois par jour, maximum 3 g par jour chez le sujet fragile | Oxycodone 2,5 à 5 mg toutes les 6 heures si nécessaire, avec laxatif | Équipe antidouleur, anesthésie locorégionale, amputation de confort | Réévaluation à chaque soin ; DFGe inférieur à 30 : éviter la …",
+       "Soins locaux de la nécrose sèche | Povidone iodée et compresse sèche, maintien au sec | Excision limitée de la zone ramollie si liquéfaction | Débridement chirurgical après revascularisation | Jusqu'à stabilisation ou élimination spontanée ; povidone iodée évitée si dysthyroïdie",
+       "Surinfection | Amoxicilline-clavulanate 1 g deux fois par jour par voie orale ou 1,2 à 2,2 g IV toutes les 8 heures | Adaptation aux prélèvements profonds | Pipéracilline-tazobactam si infection sévère ou germe résistant | 1 à 2 semaines pour les tissus mous ; amoxicilline-clavulanate 500/125 mg …",
+       "Revascularisation | Échodoppler et décision partagée | Angioplastie si lésion accessible et patient autonome | Pontage exceptionnel, amputation au niveau viable | Décision guidée par la fragilité, l'espérance de vie et les souhaits ; contraste réduit si DFGe inférieur à 30"
+      ],
+      "pkpd": [
+       "Paracétamol (Dafalgan) — 500 mg à 1 g toutes les 6 à 8 heures, maximum 3 g par jour chez le sujet âgé fragile, de petit poids ou avec atteinte hépatique ; intervalle d'au moins 6 heures si DFGe …",
+       "Oxycodone (Oxynorm et génériques) — 2,5 à 5 mg par voie orale toutes les 4 à 6 heures chez le sujet âgé, titration prudente ; dose initiale réduite si DFGe inférieur à 30 ou insuffisance hépatique",
+       "Povidone iodée (Betadine solution et génériques) — Application locale de la solution à 10 % sur la nécrose sèche et ses berges, une fois par jour ou à chaque soin, puis compresse sèche ; usage …",
+       "Amoxicilline-acide clavulanique (Augmentin et génériques) — 1 g deux fois par jour par voie orale ou 1,2 à 2,2 g IV toutes les 8 heures ; 500/125 mg deux fois par jour si DFGe de 10 à 30",
+       "Énoxaparine (Clexane) — 40 mg sous-cutanée une fois par jour ; 20 mg par jour si clairance de 15 à 30 mL/min ; héparine non fractionnée préférée si clairance inférieure à 15 mL/min"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Dafalgan (n° 47503), oxycodone, povidone iodée, amoxicilline-clavulanate, énoxaparine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antalgiques, antiseptiques et anticoagulants disponibles en Suisse",
+       "Société suisse d'angiologie (SSA) : Recommandations pour l'artériopathie oblitérante des membres inférieurs",
+       "ANQ — Association nationale pour le développement de la qualité dans les hôpitaux et les cliniques : Mesure nationale de prévalence des chutes et des escarres"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.3",
+      "colonnes": [
+       "Objectif",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Antalgie",
+        "Paracétamol 1 g trois fois par jour, maximum 3 g par jour chez le sujet fragile",
+        "Oxycodone 2,5 à 5 mg toutes les 6 heures si nécessaire, avec laxatif",
+        "Équipe antidouleur, anesthésie locorégionale, amputation de confort",
+        "Réévaluation à chaque soin ; DFGe inférieur à 30 : éviter la morphine, réduire l'oxycodone"
+       ],
+       [
+        "Soins locaux de la nécrose sèche",
+        "Povidone iodée et compresse sèche, maintien au sec",
+        "Excision limitée de la zone ramollie si liquéfaction",
+        "Débridement chirurgical après revascularisation",
+        "Jusqu'à stabilisation ou élimination spontanée ; povidone iodée évitée si dysthyroïdie"
+       ],
+       [
+        "Surinfection",
+        "Amoxicilline-clavulanate 1 g deux fois par jour par voie orale ou 1,2 à 2,2 g IV toutes les 8 heures",
+        "Adaptation aux prélèvements profonds",
+        "Pipéracilline-tazobactam si infection sévère ou germe résistant",
+        "1 à 2 semaines pour les tissus mous ; amoxicilline-clavulanate 500/125 mg deux fois par jour si DFGe de 10 à 30"
+       ],
+       [
+        "Revascularisation",
+        "Échodoppler et décision partagée",
+        "Angioplastie si lésion accessible et patient autonome",
+        "Pontage exceptionnel, amputation au niveau viable",
+        "Décision guidée par la fragilité, l'espérance de vie et les souhaits ; contraste réduit si DFGe inférieur à 30"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Pouls conservés : petits vaisseaux",
+   "question": "Une vascularite, des emboles de cholestérol ou une calciphylaxie expliquent-ils la nécrose malgré des pouls palpables ?",
+   "noeuds": [
+    {
+     "id": "dx5",
+     "type": "rouge",
+     "label": "Vascularite nécrosante (périartérite noueuse, GPA)",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des nécroses ischémiques avec un tableau systémique, une atteinte rénale ou un nerf déficitaire signent une vascularite nécrosante, qui impose une induction immunosuppressive rapide.",
+     "si": "Le patient présente fièvre, amaigrissement, purpura, mononévrite, hématurie ou hémoptysie ; des ANCA anti-PR3 positifs permettent de traiter une forme grave sans attendre la biopsie.",
+     "geste": "Le médecin prélève les hémocultures avant toute immunosuppression si une infection reste possible, débute la méthylprednisolone IV de 500 à 1000 mg par jour pendant 3 jours puis la prednisone 1 mg/kg par jour, associe le rituximab ou le cyclophosphamide dans les formes graves, traite une forme liée au VHB par antiviral, échanges plasmatiques et corticothérapie courte, demande une biopsie qui atteint l'hypoderme et adresse en centre universitaire.",
+     "mecanisme": {
+      "declencheur": "Une inflammation auto-immune ou liée à un virus envahit la paroi des artères moyennes ou petites.",
+      "cascade": "La paroi se nécrose et la lumière s'obstrue ou forme des microanévrismes.",
+      "consequence_cible": "Les nerfs, le rein, l'intestin et la peau s'ischémient et se nécrosent."
+     },
+     "src": "DX.5",
+     "faits_fiche_auditee": {
+      "cim": "M30.0",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Une créatinine qui augmente en quelques jours avec hématurie impose une prise en charge néphrologique immédiate.",
+       "Une dyspnée avec hypoxémie et chute de l'hémoglobine révèle une hémorragie alvéolaire à traiter aux soins intensifs.",
+       "Une douleur abdominale disproportionnée indique une ischémie mésentérique et impose un avis chirurgical.",
+       "Une rougeur extensive, une crépitation ou un sepsis indiquent une gangrène humide à débrider en urgence."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe tableau systémique, nécroses ischémiques et preuve histologique ou angiographique.",
+       "Des ANCA anti-PR3 positifs dans un contexte compatible permettent de traiter une forme grave sans attendre.",
+       "La biopsie cutanée de la périartérite noueuse doit atteindre l'hypoderme pour être contributive."
+      ],
+      "conduite_aigue": [
+       "Les hémocultures sont prélevées avant toute immunosuppression si une infection reste possible.",
+       "La méthylprednisolone IV de 500 à 1000 mg par jour pendant 3 jours débute l'induction grave.",
+       "Le rituximab ou le cyclophosphamide sont associés aux glucocorticoïdes dans les formes graves.",
+       "La forme liée au VHB exige un antiviral, des échanges plasmatiques et une corticothérapie courte."
+      ],
+      "protocole_lignes": [
+       "GPA ou polyangéite microscopique grave avec atteinte rénale ou nécroses | Méthylprednisolone 500 à 1000 mg IV par jour pendant 3 jours, puis prednisone 1 mg/kg par jour (maximum 60 à 80 mg) et rituximab 375 mg/m² par semaine pendant 4 semaines | Cyclophosphamide IV 15 mg/kg toutes les 2 à 3 …",
+       "Entretien des vascularites à ANCA | Rituximab 500 mg IV tous les 6 mois | Azathioprine 2 mg/kg par jour après dosage de l'activité TPMT | Méthotrexate 20 à 25 mg par semaine si DFGe supérieur à 50 | 18 à 48 mois ; méthotrexate contre-indiqué si DFGe inférieur à 30 et pendant la grossesse ; …",
+       "Périartérite noueuse non virale avec score FFS supérieur ou égal à 1 | Méthylprednisolone en bolus puis prednisone 1 mg/kg par jour et cyclophosphamide IV | Azathioprine ou méthotrexate en entretien | Avis d'un centre universitaire ; recherche d'un déficit en ADA2 chez le jeune | Entretien 12 à 18 …",
+       "Périartérite noueuse liée au VHB | Ténofovir ou entécavir oral, échanges plasmatiques et prednisone pendant 2 semaines | Poursuite des échanges plasmatiques jusqu'à séroconversion HBe | Hépatologue et rhumatologue en centre universitaire | Antiviral adapté au DFGe ; pas d'immunosuppression prolongée"
+      ],
+      "pkpd": [
+       "Méthylprednisolone (Solu-Medrol) — 500 à 1000 mg IV en 30 à 60 minutes une fois par jour pendant 3 jours, puis relais par prednisone orale ; pas d'adaptation au DFGe ; sujet âgé : surveillance …",
+       "Rituximab (MabThera et biosimilaires) — Induction 375 mg/m² IV par semaine pendant 4 semaines ou 1 g à J1 et J15 ; entretien 500 mg tous les 6 mois ; prémédication par paracétamol, antihistaminique …",
+       "Cyclophosphamide (Endoxan) — 15 mg/kg IV toutes les 2 à 3 semaines (6 à 10 perfusions) ; réduction de 25 % si DFGe inférieur à 30 et chez le sujet âgé ; hydratation et mesna pour la vessie ; …",
+       "Azathioprine (Imurek et génériques) — 2 mg/kg par jour per os après dosage de l'activité TPMT ; réduction si DFGe inférieur à 30 ; grossesse : utilisable après avis spécialisé",
+       "Triméthoprime-sulfaméthoxazole (Bactrim et génériques) — 400/80 mg une fois par jour ou 800/160 mg trois fois par semaine ; demi-dose si DFGe entre 15 et 30 ; éviter si DFGe inférieur à 15"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Informations professionnelles : Solu-Medrol (n° 35112), rituximab, cyclophosphamide, azathioprine, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies et disponibilité des spécialités immunosuppressives en Suisse",
+       "Société suisse de rhumatologie (SSR) : Ressources professionnelles sur les vascularites systémiques",
+       "Office fédéral de la santé publique (OFSP) et Commission fédérale pour les vaccinations : Plan de vaccination suisse et recommandations pour les personnes …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.5",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "GPA ou polyangéite microscopique grave avec atteinte rénale ou nécroses",
+        "Méthylprednisolone 500 à 1000 mg IV par jour pendant 3 jours, puis prednisone 1 mg/kg par jour (maximum 60 à 80 mg) et rituximab 375 mg/m² par semaine pendant 4 semaines",
+        "Cyclophosphamide IV 15 mg/kg toutes les 2 à 3 semaines si rituximab impossible ou échec",
+        "Échanges plasmatiques si hémorragie alvéolaire grave ou créatinine supérieure à 500 µmol/L, décision au cas par cas",
+        "Induction 3 à 6 mois ; DFGe inférieur à 30 : cyclophosphamide réduit de 25 % ; sujet âgé : réduction supplémentaire ; grossesse : cyclophosphamide contre-indiqué au premier trimestre"
+       ],
+       [
+        "Entretien des vascularites à ANCA",
+        "Rituximab 500 mg IV tous les 6 mois",
+        "Azathioprine 2 mg/kg par jour après dosage de l'activité TPMT",
+        "Méthotrexate 20 à 25 mg par semaine si DFGe supérieur à 50",
+        "18 à 48 mois ; méthotrexate contre-indiqué si DFGe inférieur à 30 et pendant la grossesse ; azathioprine possible pendant la grossesse"
+       ],
+       [
+        "Périartérite noueuse non virale avec score FFS supérieur ou égal à 1",
+        "Méthylprednisolone en bolus puis prednisone 1 mg/kg par jour et cyclophosphamide IV",
+        "Azathioprine ou méthotrexate en entretien",
+        "Avis d'un centre universitaire ; recherche d'un déficit en ADA2 chez le jeune",
+        "Entretien 12 à 18 mois ; prednisone sous 7,5 mg vers le 6e mois"
+       ],
+       [
+        "Périartérite noueuse liée au VHB",
+        "Ténofovir ou entécavir oral, échanges plasmatiques et prednisone pendant 2 semaines",
+        "Poursuite des échanges plasmatiques jusqu'à séroconversion HBe",
+        "Hépatologue et rhumatologue en centre universitaire",
+        "Antiviral adapté au DFGe ; pas d'immunosuppression prolongée"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "dx7",
+     "type": "rouge",
+     "label": "Emboles de cholestérol (syndrome des orteils bleus)",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des orteils bleus avec pouls conservés, après un cathétérisme ou une anticoagulation, et une insuffisance rénale signent des emboles de cholestérol.",
+     "si": "Le patient vasculaire présente des orteils bleus et douloureux avec livédo après une procédure endovasculaire, une créatinine qui augmente encore après 2 semaines et parfois des plaques de Hollenhorst au fond d'œil.",
+     "geste": "Le médecin vérifie les pouls pour écarter une ischémie aiguë, arrête l'anticoagulant non vital après avis cardiologique, prescrit l'atorvastatine 40 à 80 mg par jour et l'acide acétylsalicylique 100 mg par jour, soulage par paracétamol 1 g toutes les 6 heures, arrête les néphrotoxiques, protège la gangrène sèche et la laisse se délimiter, et traite une gangrène humide par prélèvements, antibiothérapie et débridement.",
+     "mecanisme": {
+      "declencheur": "Une procédure endovasculaire ou une anticoagulation fissure une plaque d'athérome.",
+      "cascade": "Des cristaux de cholestérol embolisent les petites artères des orteils, du rein et de l'intestin et déclenchent une inflammation.",
+      "consequence_cible": "Les orteils se nécrosent malgré des pouls palpables, et le rein se dégrade sur plusieurs semaines."
+     },
+     "src": "DX.7",
+     "faits_fiche_auditee": {
+      "cim": "I75.0",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Une créatinine qui augmente encore après 2 semaines oriente vers les emboles et non vers le contraste.",
+       "Une douleur abdominale disproportionnée indique une ischémie mésentérique à opérer en urgence.",
+       "Une hypertension maligne traduit une ischémie rénale diffuse et impose une hospitalisation.",
+       "Un membre froid sans pouls indique une ischémie aiguë et non des emboles de cholestérol."
+      ],
+      "diagnostic": [
+       "Orteils bleus avec pouls, contexte post-procédural et insuffisance rénale forment la triade évocatrice.",
+       "La biopsie cutanée révèle des fentes biconvexes laissées par les cristaux dissous.",
+       "Les plaques de Hollenhorst au fond d'œil confirment l'embolisation de cholestérol."
+      ],
+      "conduite_aigue": [
+       "Les anticoagulants non vitaux sont arrêtés, selon une pratique fréquente mais discutée.",
+       "L'atorvastatine à 40 à 80 mg par jour stabilise les plaques et améliore la survie rénale.",
+       "La gangrène sèche est protégée et laissée se délimiter avant toute amputation.",
+       "La gangrène humide impose prélèvements, antibiothérapie et débridement chirurgical."
+      ],
+      "protocole_lignes": [
+       "Forme cutanée isolée avec orteils bleus | Atorvastatine 40 à 80 mg par jour, acide acétylsalicylique 100 mg par jour, paracétamol 1 g toutes les 6 heures (maximum 4 g par jour) | Arrêt de l'anticoagulant non vital après avis cardiologique | Avis angiologique pour l'exploration de l'aorte sans …",
+       "Forme rénale avec créatinine en hausse | Hydratation prudente, arrêt des néphrotoxiques, contrôle tensionnel progressif | Adaptation des posologies au DFGe ; IEC introduits avec prudence | Dialyse si insuffisance rénale terminale | DFGe inférieur à 30 : hydromorphone préférée à la morphine ; …",
+       "Douleur intense des orteils | Paracétamol 1 g toutes les 6 heures | Hydromorphone 1 à 2 mg per os toutes les 4 à 6 heures selon le DFGe | Équipe douleur ; bloc nerveux périphérique discuté | Sujet âgé : demi-dose initiale ; laxatif associé",
+       "Inflammation systémique sévère persistante | Prednisone 0,3 à 0,5 mg/kg par jour pendant 2 à 4 semaines, discutée au cas par cas | Décroissance sur 4 à 8 semaines | Avis d'un centre universitaire | Surveillance glycémique ; grossesse non concernée en pratique"
+      ],
+      "pkpd": [
+       "Atorvastatine (Sortis et génériques) — 40 à 80 mg par jour per os ; pas d'adaptation si DFGe inférieur à 30 ; contre-indiquée pendant la grossesse",
+       "Acide acétylsalicylique (Aspirin Cardio) — 100 mg par jour per os ; prudence si DFGe inférieur à 30 ; éviter au troisième trimestre de grossesse",
+       "Prednisone (Prednisone Streuli) — 0,3 à 0,5 mg/kg par jour per os pendant 2 à 4 semaines, puis décroissance ; pas d'adaptation au DFGe",
+       "Hydromorphone (Palladon et génériques) — 1 à 2 mg per os toutes les 4 à 6 heures ; demi-dose si DFGe inférieur à 30 et chez le sujet âgé ; titration progressive",
+       "Paracétamol (Dafalgan) — 1 g per os ou IV toutes les 6 heures, maximum 4 g par jour ; 3 g par jour chez le sujet âgé de faible poids, l'alcoolique ou l'hépatopathe ; espacer à 8 heures si DFGe …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Informations professionnelles : atorvastatine, Aspirin Cardio, Prednisone Streuli (n° 29349), hydromorphone",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des statines, antiagrégants et opioïdes disponibles en Suisse",
+       "Société suisse d'angiologie (SSA) : Ressources professionnelles sur les maladies artérielles périphériques",
+       "Société suisse de néphrologie (SSN) : Ressources professionnelles sur l'insuffisance rénale aiguë et la dialyse"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.7",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Forme cutanée isolée avec orteils bleus",
+        "Atorvastatine 40 à 80 mg par jour, acide acétylsalicylique 100 mg par jour, paracétamol 1 g toutes les 6 heures (maximum 4 g par jour)",
+        "Arrêt de l'anticoagulant non vital après avis cardiologique",
+        "Avis angiologique pour l'exploration de l'aorte sans cathétérisme",
+        "Statine à vie ; sujet âgé : paracétamol 3 g par jour si poids faible ou hépatopathie"
+       ],
+       [
+        "Forme rénale avec créatinine en hausse",
+        "Hydratation prudente, arrêt des néphrotoxiques, contrôle tensionnel progressif",
+        "Adaptation des posologies au DFGe ; IEC introduits avec prudence",
+        "Dialyse si insuffisance rénale terminale",
+        "DFGe inférieur à 30 : hydromorphone préférée à la morphine ; réévaluation de la dialyse à 3 et 6 mois"
+       ],
+       [
+        "Douleur intense des orteils",
+        "Paracétamol 1 g toutes les 6 heures",
+        "Hydromorphone 1 à 2 mg per os toutes les 4 à 6 heures selon le DFGe",
+        "Équipe douleur ; bloc nerveux périphérique discuté",
+        "Sujet âgé : demi-dose initiale ; laxatif associé"
+       ],
+       [
+        "Inflammation systémique sévère persistante",
+        "Prednisone 0,3 à 0,5 mg/kg par jour pendant 2 à 4 semaines, discutée au cas par cas",
+        "Décroissance sur 4 à 8 semaines",
+        "Avis d'un centre universitaire",
+        "Surveillance glycémique ; grossesse non concernée en pratique"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "dx8",
+     "type": "rouge",
+     "label": "Calciphylaxie (artériolopathie urémique calcifiante)",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des plaques nécrotiques hyperalgiques des zones adipeuses chez un dialysé signent une calciphylaxie, dont le sepsis est la première cause de décès.",
+     "si": "Le patient dialysé présente des placards durs, violacés puis nécrotiques et très douloureux sur les cuisses ou l'abdomen ; la biopsie profonde reste réservée aux cas incertains.",
+     "geste": "Le médecin arrête immédiatement l'antivitamine K, le calcium et la vitamine D active, donne le thiosulfate de sodium 25 g IV en fin de dialyse 3 fois par semaine, intensifie la dialyse avec un dialysat pauvre en calcium, soulage par hydromorphone 1 mg per os plutôt que par la morphine, traite l'hyperparathyroïdie par cinacalcet 30 mg par jour et débute une antibiothérapie IV après hémocultures dès l'apparition d'un sepsis.",
+     "mecanisme": {
+      "declencheur": "Le désordre phosphocalcique de l'insuffisance rénale et l'antivitamine K favorisent la calcification de la média des artérioles.",
+      "cascade": "Les artérioles du derme et de l'hypoderme se calcifient, s'épaississent et se thrombosent.",
+      "consequence_cible": "La peau se nécrose, les ulcères s'infectent et le sepsis tue."
+     },
+     "src": "DX.8",
+     "faits_fiche_auditee": {
+      "cim": "E83.5",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Le sepsis est la première cause de décès et impose hémocultures et antibiothérapie IV.",
+       "Une extension quotidienne des nécroses impose l'intensification immédiate du traitement.",
+       "Une crépitation ou une douleur disproportionnée indiquent une infection nécrosante à débrider.",
+       "Une douleur incontrôlable impose une équipe douleur ou de soins palliatifs sans délai."
+      ],
+      "diagnostic": [
+       "Le diagnostic est clinique chez un dialysé avec plaques nécrotiques hyperalgiques des zones adipeuses.",
+       "La biopsie profonde au bord d'une lésion révèle des calcifications artériolaires en coloration de von Kossa.",
+       "La biopsie peut créer un nouvel ulcère et reste réservée aux cas incertains."
+      ],
+      "conduite_aigue": [
+       "L'antivitamine K, le calcium et la vitamine D active sont arrêtés immédiatement.",
+       "Le thiosulfate de sodium IV est donné en fin de séance de dialyse, trois fois par semaine.",
+       "Les opioïdes adaptés au rein comme l'hydromorphone sont préférés à la morphine.",
+       "Une antibiothérapie IV après hémocultures est débutée dès l'apparition d'un sepsis."
+      ],
+      "protocole_lignes": [
+       "Calciphylaxie confirmée ou probable chez le dialysé | Arrêt de l'antivitamine K, du calcium et de la vitamine D active ; thiosulfate de sodium 25 g IV en fin de dialyse 3 fois par semaine | Dialyse intensifiée avec dialysat pauvre en calcium | Oxygénothérapie hyperbare selon disponibilité ; centre …",
+       "Hyperparathyroïdie secondaire | Cinacalcet 30 mg par jour, augmentation toutes les 2 à 4 semaines selon la PTH | Jusqu'à 180 mg par jour selon la tolérance | Parathyroïdectomie si PTH réfractaire | Calcium contrôlé à 1 semaine ; grossesse : données insuffisantes",
+       "Hyperphosphatémie | Sévélamer 800 mg aux repas, adapté au phosphate | Carbonate de lanthane en alternative | Avis diététique spécialisé | Phosphate contrôlé chaque mois ; chélateurs calciques arrêtés",
+       "Douleur sévère | Hydromorphone 1 mg per os toutes les 4 à 6 heures chez le dialysé | Fentanyl transdermique si douleur stable | Kétamine à faible dose par l'équipe douleur | Morphine évitée si DFGe inférieur à 30 ; sujet âgé : titration lente"
+      ],
+      "pkpd": [
+       "Thiosulfate de sodium — 25 g IV dans 100 mL de NaCl 0,9 % pendant les 30 à 60 dernières minutes de chaque dialyse, 3 fois par semaine ; 12,5 g si poids inférieur à 60 kg ; grossesse : données …",
+       "Cinacalcet (Mimpara et génériques) — 30 mg par jour per os au repas, puis augmentation toutes les 2 à 4 semaines jusqu'à 180 mg selon la PTH et le calcium ; pas d'adaptation chez le dialysé",
+       "Sévélamer carbonate (Renvela et génériques) — 800 mg à chaque repas, augmentation selon le phosphate ; prise pendant les repas ; pas d'absorption systémique",
+       "Hydromorphone (Palladon et génériques) — 1 mg per os toutes les 4 à 6 heures chez le dialysé, titration prudente ; réserves de 0,5 à 1 mg ; sujet âgé : demi-dose",
+       "Fentanyl (Durogesic et génériques) — Patch de 12 µg/h changé toutes les 72 heures, après titration par un opioïde à libération immédiate ; pas d'adaptation majeure chez le dialysé ; sujet âgé : début …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Informations professionnelles : cinacalcet, sévélamer, hydromorphone, thiosulfate de sodium",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des chélateurs du phosphate, calcimimétiques et antidotes disponibles en Suisse",
+       "Société suisse de néphrologie (SSN) : Ressources professionnelles sur la dialyse et les troubles minéraux et osseux de l'insuffisance rénale chronique",
+       "Société suisse de dermatologie et vénéréologie (SSDV) : Ressources professionnelles sur les ulcères et nécroses cutanées"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.8",
       "colonnes": [
        "Situation",
        "1re ligne et posologie exacte",
@@ -602,129 +1700,219 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
    ]
   },
   {
-   "n": 4,
-   "titre": "Branche 3 · Artériopathies chroniques",
-   "question": "Une artériopathie athéroscléreuse ou diabétique explique-t-elle la nécrose ?",
+   "n": 6,
+   "titre": "Nécrose digitale du sujet jeune",
+   "question": "La nécrose touche-t-elle les doigts d'un sujet jeune, fumeur ou sclérodermique ?",
    "noeuds": [
     {
-     "id": "aomi",
+     "id": "dx4",
      "type": "profil",
-     "label": "Ischémie critique chronique",
-     "dx": [
-      "DX.1"
-     ],
-     "urgence": "urgent",
-     "famille": "F4 · Hémodynamique et circuits vasculaires",
-     "court": "Des douleurs de décubitus et une nécrose d'orteil sur artériopathie connue imposent la revascularisation avant tout débridement.",
-     "si": "Le patient fumeur ou diabétique souffre la nuit, laisse pendre la jambe et présente une nécrose sèche d'un orteil.",
-     "geste": "Le médecin mesure l'IPS, demande l'imagerie artérielle et adresse en chirurgie vasculaire pour revascularisation.",
-     "src": "DX.1, Phase_A §10",
-     "mecanisme": {
-      "declencheur": "Des occlusions pluri-étagées abaissent la pression distale.",
-      "cascade": "Le décubitus supprime l'aide de la gravité.",
-      "consequence_cible": "Le tissu distal meurt et peut s'infecter."
-     }
-    },
-    {
-     "id": "pied_diab",
-     "type": "profil",
-     "label": "Pied diabétique neuro-ischémique",
-     "dx": [
-      "DX.2"
-     ],
-     "urgence": "urgent",
-     "famille": "F6 · Axes endocriniens et thermorégulation",
-     "court": "Une nécrose sur pied diabétique fait rechercher une ostéite et une artériopathie distale.",
-     "si": "Le patient diabétique présente une plaie indolore qui noircit, parfois un orteil en saucisse.",
-     "geste": "Le médecin cherche le contact osseux au stylet, demande la radiographie, évalue la perfusion et décharge le pied.",
-     "src": "DX.2",
-     "mecanisme": {
-      "declencheur": "La neuropathie supprime l'alerte douloureuse.",
-      "cascade": "L'artériopathie distale et la médiacalcose réduisent la perfusion.",
-      "consequence_cible": "La plaie s'infecte et l'os est atteint."
-     }
-    },
-    {
-     "id": "arteriolo",
-     "type": "profil",
-     "label": "Artériolosclérose du sujet âgé",
-     "dx": [
-      "DX.3"
-     ],
-     "urgence": "semi-urgent",
-     "famille": "F4 · Hémodynamique et circuits vasculaires",
-     "court": "Une plaque noire sèche et bien limitée au talon chez un sujet âgé traduit une artériolosclérose.",
-     "si": "Le patient âgé et alité présente une nécrose noire, cartonnée et bien démarquée.",
-     "geste": "Le médecin protège la plaque sèche, décharge l'appui et évalue la perfusion avant tout geste.",
-     "src": "DX.3",
-     "mecanisme": {
-      "declencheur": "Les artérioles perdent leur autorégulation.",
-      "cascade": "La perfusion cutanée dépend de la seule pression.",
-      "consequence_cible": "Le tissu se momifie en formant une barrière protectrice."
-     }
-    }
-   ]
-  },
-  {
-   "n": 5,
-   "titre": "Branche 4 · Vasculopathies inflammatoires et vasospastiques",
-   "question": "Une vascularite, une maladie de Buerger ou un Raynaud sévère expliquent-ils la nécrose ?",
-   "noeuds": [
-    {
-     "id": "vascularite",
-     "type": "profil",
-     "label": "Vascularite nécrosante",
-     "dx": [
-      "DX.5"
-     ],
-     "urgence": "urgent",
-     "famille": "F5 · Immunité et inflammation",
-     "court": "Un purpura nécrotique avec fièvre, amaigrissement et mononeuropathie multiple fait évoquer une vascularite.",
-     "si": "Le patient présente un purpura nécrotique, un livédo, un steppage et une altération de l'état général.",
-     "geste": "Le médecin dose ANCA et fonction rénale, recherche une hémorragie alvéolaire et adresse en médecine interne.",
-     "src": "DX.5",
-     "mecanisme": {
-      "declencheur": "Une inflammation nécrose la paroi des artères.",
-      "cascade": "La lumière artérielle se rétrécit ou thrombose.",
-      "consequence_cible": "Les nerfs, la peau et le rein s'ischémient."
-     }
-    },
-    {
-     "id": "buerger",
-     "type": "profil",
-     "label": "Maladie de Buerger",
+     "label": "Thromboangéite oblitérante (maladie de Buerger)",
      "dx": [
       "DX.4"
      ],
      "urgence": "semi-urgent",
-     "famille": "F4 · Hémodynamique et circuits vasculaires",
-     "court": "Une nécrose digitale chez un fumeur jeune avec phlébites migratrices évoque une maladie de Buerger.",
-     "si": "Un fumeur de moins de cinquante ans présente une claudication plantaire, un Raynaud asymétrique et des phlébites superficielles.",
-     "geste": "Le médecin exige l'arrêt complet du tabac et adresse en angiologie.",
-     "src": "DX.4",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une nécrose digitale chez un fumeur de moins de 50 ans, avec occlusions distales et phlébites, signe une maladie de Buerger, que seul l'arrêt total du tabac arrête.",
+     "si": "Le patient jeune fume, souffre des doigts ou des orteils au repos, présente des phlébites superficielles migratrices ; l'artériographie montre des occlusions segmentaires distales et des collatérales en tire-bouchon.",
+     "geste": "Le médecin hospitalise une ischémie critique douloureuse, exige l'arrêt total du tabac dès l'admission avec une consultation de tabacologie et le bupropion 150 mg par jour, perfuse l'iloprost IV 6 heures par jour pendant 2 à 4 semaines, soulage par paracétamol 1 g toutes les 6 heures et opioïde titré, traite une surinfection digitale par prélèvement profond et antibiotique, et ajoute la nifédipine retard 30 mg par jour en cas de vasospasme.",
      "mecanisme": {
-      "declencheur": "Le tabac déclenche une inflammation thrombosante des petites artères.",
-      "cascade": "Les artères distales s'occluent segmentairement.",
-      "consequence_cible": "Les doigts et orteils se nécrosent."
+      "declencheur": "Le tabac déclenche une inflammation thrombosante des artères et des veines distales.",
+      "cascade": "Des thrombus inflammatoires obstruent les artères des mains et des pieds sans atteindre la paroi par l'athérome.",
+      "consequence_cible": "Les doigts s'ischémient et se nécrosent tant que le patient fume."
+     },
+     "src": "DX.4",
+     "faits_fiche_auditee": {
+      "cim": "I73.1",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une nécrose extensive ou une douleur de repos insomniante justifient une hospitalisation.",
+       "La surinfection digitale exige un prélèvement profond, un antibiotique et parfois un drainage.",
+       "La poursuite du tabac est le facteur pronostique le plus défavorable.",
+       "Des signes systémiques orientent vers une vascularite, une endocardite ou une connectivite."
+      ],
+      "diagnostic": [
+       "Les critères de Shionoya associent début avant 50 ans, tabac, occlusions infrapoplitées et atteinte des membres supérieurs ou phlébite.",
+       "L'artériographie des quatre membres montre des occlusions segmentaires distales et des collatérales en tire-bouchon.",
+       "La capillaroscopie normale permet d'écarter une sclérodermie."
+      ],
+      "conduite_aigue": [
+       "L'ischémie critique douloureuse justifie une hospitalisation et une antalgie puissante.",
+       "L'iloprost IV se perfuse 6 heures par jour pendant 2 à 4 semaines.",
+       "L'arrêt du tabac commence dès l'admission avec une consultation de tabacologie.",
+       "La revascularisation est rarement possible, faute d'artère réceptrice distale."
+      ],
+      "protocole_lignes": [
+       "Arrêt du tabac | Arrêt total, entretien motivationnel, bupropion 150 mg par jour pendant 6 jours puis 150 mg deux fois par jour | Varénicline selon sa disponibilité | Substituts nicotiniques en relais court si seule option, consultation d'addictologie | Bupropion 7 à 9 semaines ; 150 mg par jour au …",
+       "Ischémie critique douloureuse | Iloprost IV 0,5 à 2 ng/kg/min pendant 6 heures par jour | Anesthésie locorégionale par cathéter | Sympathectomie ou stimulation médullaire | 2 à 4 semaines, cures répétables ; prudence si insuffisance rénale ou hépatique ; contre-indiqué pendant la grossesse",
+       "Antalgie | Paracétamol 1 g toutes les 6 heures | Opioïde titré, oxycodone 5 mg toutes les 4 à 6 heures | Équipe antidouleur, traitement de la composante neuropathique | Pendant la phase ischémique ; morphine évitée si DFGe inférieur à 30",
+       "Vasospasme associé | Nifédipine retard 30 mg par jour | Augmentation à 60 mg par jour selon la tolérance | Iloprost en cure | Au long cours ; grossesse : usage restreint, à vérifier dans l'information professionnelle"
+      ],
+      "pkpd": [
+       "Iloprost (Ilomedin) — Perfusion IV de 0,5 à 2 ng/kg/min pendant 6 heures par jour, augmentée selon la tolérance, pendant 2 à 4 semaines ; réduction de dose si insuffisance hépatique ; prudence si …",
+       "Bupropion (Zyban) — 150 mg par jour pendant 6 jours, puis 150 mg deux fois par jour avec au moins 8 heures d'intervalle, pendant 7 à 9 semaines ; date d'arrêt fixée dans la 2e semaine ; 150 mg par …",
+       "Nicotine (Nicorette, Nicotinell et autres) — Patch de 7 à 21 mg par 24 heures selon la consommation, formes orales de 2 à 4 mg en complément ; pas d'adaptation rénale ; usage pendant la grossesse …",
+       "Nifédipine à libération prolongée (Adalat CR et génériques) — 30 mg par jour, puis 60 mg par jour selon la tolérance ; pas d'adaptation rénale ; prudence chez le sujet âgé ; grossesse : usage …",
+       "Acide acétylsalicylique (Aspirin Cardio et génériques) — 100 mg par jour par voie orale ; pas d'adaptation si DFGe inférieur à 30 sauf risque hémorragique ; contre-indiquée au 3e trimestre de …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : iloprost, bupropion, substituts nicotiniques, nifédipine, aspirine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des prostanoïdes et des aides au sevrage tabagique disponibles en Suisse",
+       "Société suisse d'angiologie (SSA) : Recommandations pour les artériopathies non athéroscléreuses et les vascularites des membres",
+       "Office fédéral de la santé publique (OFSP) : Tabac : prévention et aide à l'arrêt"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.4",
+      "colonnes": [
+       "Objectif",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Arrêt du tabac",
+        "Arrêt total, entretien motivationnel, bupropion 150 mg par jour pendant 6 jours puis 150 mg deux fois par jour",
+        "Varénicline selon sa disponibilité",
+        "Substituts nicotiniques en relais court si seule option, consultation d'addictologie",
+        "Bupropion 7 à 9 semaines ; 150 mg par jour au maximum si DFGe inférieur à 30 ou insuffisance hépatique ; bupropion non recommandé pendant la grossesse"
+       ],
+       [
+        "Ischémie critique douloureuse",
+        "Iloprost IV 0,5 à 2 ng/kg/min pendant 6 heures par jour",
+        "Anesthésie locorégionale par cathéter",
+        "Sympathectomie ou stimulation médullaire",
+        "2 à 4 semaines, cures répétables ; prudence si insuffisance rénale ou hépatique ; contre-indiqué pendant la grossesse"
+       ],
+       [
+        "Antalgie",
+        "Paracétamol 1 g toutes les 6 heures",
+        "Opioïde titré, oxycodone 5 mg toutes les 4 à 6 heures",
+        "Équipe antidouleur, traitement de la composante neuropathique",
+        "Pendant la phase ischémique ; morphine évitée si DFGe inférieur à 30"
+       ],
+       [
+        "Vasospasme associé",
+        "Nifédipine retard 30 mg par jour",
+        "Augmentation à 60 mg par jour selon la tolérance",
+        "Iloprost en cure",
+        "Au long cours ; grossesse : usage restreint, à vérifier dans l'information professionnelle"
+       ]
+      ],
+      "fichier": "DX.4.json"
      }
     },
     {
-     "id": "raynaud",
+     "id": "dx6",
      "type": "profil",
-     "label": "Raynaud sévère avec nécrose digitale",
+     "label": "Phénomène de Raynaud sévère avec nécrose digitale (sclérodermie)",
      "dx": [
       "DX.6"
      ],
      "urgence": "semi-urgent",
      "famille": "F5 · Immunité et inflammation",
-     "court": "Un Raynaud avec ulcérations digitales et sclérodactylie fait évoquer une sclérodermie.",
-     "si": "Le patient présente des doigts boudinés, des cicatrices pulpaires et des ulcères digitaux.",
-     "geste": "Le médecin demande la capillaroscopie et les anticorps, protège du froid et adresse en rhumatologie.",
-     "src": "DX.6",
+     "court": "Un doigt bleu ou noir permanent et douloureux sur un Raynaud avec capillaroscopie pathologique ou auto-anticorps signe une ischémie digitale sclérodermique, qui impose l'iloprost IV.",
+     "si": "Le patient présente un Raynaud avec doigts boudinés, peau épaissie, cicatrices pulpaires et anticorps antinucléaires, puis un ulcère ou une nécrose digitale.",
+     "geste": "Le médecin hospitalise l'ischémie digitale critique, traite rapidement la douleur, perfuse l'iloprost IV 6 heures par jour pendant 3 à 5 jours à 0,5 à 2 ng/kg/min, prescrit la nifédipine LP 30–60 mg par jour et le sildénafil 20 mg trois fois par jour, protège contre le froid et fait arrêter le tabac, anticoagule une thrombose ou un syndrome des antiphospholipides, réserve l'antibiothérapie à l'ulcère infecté et recherche une crise rénale devant une hypertension brutale.",
      "mecanisme": {
-      "declencheur": "La microangiopathie sclérodermique rétrécit les artérioles digitales.",
-      "cascade": "Le vasospasme aggrave l'ischémie.",
-      "consequence_cible": "Les pulpes s'ulcèrent et se nécrosent."
+      "declencheur": "La sclérodermie épaissit l'intima des artères digitales et altère la vasomotricité.",
+      "cascade": "Le vasospasme du Raynaud survient sur des artères déjà rétrécies et ne se lève plus.",
+      "consequence_cible": "La pulpe s'ulcère, se nécrose et s'infecte jusqu'à l'ostéite."
+     },
+     "src": "DX.6",
+     "faits_fiche_auditee": {
+      "cim": "M34.0",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Un doigt bleu ou noir permanent et douloureux impose une hospitalisation pour vasodilatateur intraveineux.",
+       "L'ischémie critique impose de rechercher une embolie, une thrombose ou une sténose proximale.",
+       "Un ulcère digital infecté expose à une ostéite et à une amputation.",
+       "Une hypertension brutale avec insuffisance rénale signe une crise rénale sclérodermique."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe un Raynaud à une capillaroscopie pathologique ou à des auto-anticorps spécifiques.",
+       "Un Raynaud avec doigts boudinés et anticorps antinucléaires impose une évaluation spécialisée."
+      ],
+      "conduite_aigue": [
+       "L'ischémie digitale critique impose une hospitalisation et un traitement rapide de la douleur.",
+       "L'iloprost IV est perfusé 6 heures par jour pendant 3 à 5 jours, de 0,5 à 2 ng/kg/min.",
+       "Une thrombose ou un syndrome des antiphospholipides justifient une anticoagulation.",
+       "Un ulcère infecté justifie une antibiothérapie, mais un ulcère non infecté n'en justifie aucune."
+      ],
+      "protocole_lignes": [
+       "Raynaud secondaire sans ulcère | Protection stricte contre le froid, arrêt du tabac ; nifédipine LP 30–60 mg par jour ou amlodipine 5–10 mg par jour | Sildénafil 20 mg trois fois par jour, jusqu'à 50 mg deux à trois fois par jour | Iloprost IV programmé en hiver en centre spécialisé | Contrôle à …",
+       "Ulcères digitaux actifs | Inhibiteur calcique et sildénafil ; soins locaux ; paracétamol 1 g, maximum 3–4 g par jour | Iloprost IV 0,5–2 ng/kg/min, 6 heures par jour pendant 3–5 jours | Toxine botulique ou sympathectomie digitale en centre spécialisé | Suivi hebdomadaire des ulcères ; grossesse : …",
+       "Prévention des récidives d'ulcères dans la sclérodermie | Optimisation de l'inhibiteur calcique et du sildénafil | Bosentan 62,5 mg deux fois par jour pendant 4 semaines, puis 125 mg deux fois par jour | Discussion en centre expert des cures d'iloprost répétées | Transaminases mensuelles ; …",
+       "Ischémie digitale critique | Hospitalisation, antalgie, iloprost IV 6 heures par jour pendant 3–5 jours | Héparine si thrombose ou embolie ; acide acétylsalicylique 100 mg | Bloc sympathique, sympathectomie, débridement ou amputation | Sujet âgé : surveillance tensionnelle rapprochée sous iloprost …"
+      ],
+      "pkpd": [
+       "Nifédipine (Adalat CR et génériques) — 30 mg LP une fois par jour, jusqu'à 60 mg selon tolérance ; sujet âgé : début à 20–30 mg ; DFGe < 30 : sans adaptation ; grossesse : éviter sauf avis spécialisé",
+       "Iloprost (Ilomedin) — Perfusion IV de 6 heures par jour pendant 3 à 5 jours ; début à 0,5 ng/kg/min puis augmentation jusqu'à 2 ng/kg/min selon tolérance ; DFGe < 30 sous dialyse ou insuffisance …",
+       "Sildénafil (Revatio et génériques) — 20 mg trois fois par jour, puis jusqu'à 50 mg deux à trois fois par jour selon tolérance ; DFGe < 30 : début à 20 mg ; sujet âgé : début à faible dose ; grossesse …",
+       "Bosentan (Tracleer et génériques) — 62,5 mg deux fois par jour pendant 4 semaines, puis 125 mg deux fois par jour ; DFGe < 30 : sans adaptation ; insuffisance hépatique modérée à sévère : …",
+       "Amoxicilline-acide clavulanique (Co-Amoxi et génériques) — 1 g deux à trois fois par jour PO pendant 7 à 14 jours ; ostéite : traitement prolongé après avis infectiologique ; DFGe < 30 : 625 mg deux …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : nifédipine (Adalat CR), iloprost (Ilomedin), sildénafil (Revatio), bosentan (Tracleer), …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des inhibiteurs calciques, prostanoïdes, inhibiteurs de la phosphodiestérase 5 et antagonistes …",
+       "Société suisse de rhumatologie : Informations professionnelles sur la sclérodermie systémique et les connectivites",
+       "Suva — Assurance-accidents : Maladies professionnelles : syndrome des vibrations main-bras"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.6",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations (grossesse, sujet âgé, DFGe < 30)"
+      ],
+      "lignes": [
+       [
+        "Raynaud secondaire sans ulcère",
+        "Protection stricte contre le froid, arrêt du tabac ; nifédipine LP 30–60 mg par jour ou amlodipine 5–10 mg par jour",
+        "Sildénafil 20 mg trois fois par jour, jusqu'à 50 mg deux à trois fois par jour",
+        "Iloprost IV programmé en hiver en centre spécialisé",
+        "Contrôle à 2–6 semaines ; sujet âgé : début à faible dose ; DFGe < 30 : dihydropyridines sans adaptation, sildénafil à 20 mg ; grossesse : avis spécialisé, mesures non médicamenteuses"
+       ],
+       [
+        "Ulcères digitaux actifs",
+        "Inhibiteur calcique et sildénafil ; soins locaux ; paracétamol 1 g, maximum 3–4 g par jour",
+        "Iloprost IV 0,5–2 ng/kg/min, 6 heures par jour pendant 3–5 jours",
+        "Toxine botulique ou sympathectomie digitale en centre spécialisé",
+        "Suivi hebdomadaire des ulcères ; grossesse : iloprost et sildénafil après avis spécialisé"
+       ],
+       [
+        "Prévention des récidives d'ulcères dans la sclérodermie",
+        "Optimisation de l'inhibiteur calcique et du sildénafil",
+        "Bosentan 62,5 mg deux fois par jour pendant 4 semaines, puis 125 mg deux fois par jour",
+        "Discussion en centre expert des cures d'iloprost répétées",
+        "Transaminases mensuelles ; grossesse : bosentan contre-indiqué, double contraception ; DFGe < 30 : sans adaptation"
+       ],
+       [
+        "Ischémie digitale critique",
+        "Hospitalisation, antalgie, iloprost IV 6 heures par jour pendant 3–5 jours",
+        "Héparine si thrombose ou embolie ; acide acétylsalicylique 100 mg",
+        "Bloc sympathique, sympathectomie, débridement ou amputation",
+        "Sujet âgé : surveillance tensionnelle rapprochée sous iloprost ; DFGe < 30 : héparine non fractionnée préférée"
+       ]
+      ],
+      "fichier": "DX.6.json"
      }
     }
    ]
@@ -746,85 +1934,103 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
    "de": "@2",
    "vers": "@3",
    "type": "non",
-   "label": "pas d'infection nécrosante"
+   "label": "aucune infection nécrosante"
   },
   {
    "de": "@3",
    "vers": "@4",
    "type": "non",
-   "label": "installation chronique"
+   "label": "membre perfusé, aucun contexte"
   },
   {
    "de": "@4",
    "vers": "@5",
    "type": "non",
-   "label": "athérome absent"
-  },
-  {
-   "de": "fasciite",
-   "vers": "gazeuse",
-   "type": "transverse",
-   "label": "crépitation"
-  },
-  {
-   "de": "fasciite",
-   "vers": "fournier",
-   "type": "transverse",
-   "label": "siège périnéal"
-  },
-  {
-   "de": "purpura",
-   "vers": "vascularite",
-   "type": "transverse",
-   "label": "fièvre et choc"
-  },
-  {
-   "de": "ischemie",
-   "vers": "emboles",
-   "type": "transverse",
    "label": "pouls conservés"
   },
   {
-   "de": "ergotisme",
-   "vers": "raynaud",
-   "type": "transverse",
-   "label": "médicament"
+   "de": "@5",
+   "vers": "@6",
+   "type": "non",
+   "label": "sujet jeune, doigts atteints"
   },
   {
-   "de": "aomi",
-   "vers": "ischemie",
+   "de": "dx13",
+   "vers": "dx12",
+   "type": "transverse",
+   "label": "même fasciite, siège périnéal"
+  },
+  {
+   "de": "dx11",
+   "vers": "dx12",
+   "type": "transverse",
+   "label": "crépitation ou fascia"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx14",
    "type": "retour",
-   "label": "déficit brutal"
+   "label": "aggravation brutale avec déficit"
   },
   {
-   "de": "aomi",
-   "vers": "fasciite",
+   "de": "dx1",
+   "vers": "dx12",
    "type": "retour",
-   "label": "gangrène humide"
+   "label": "gangrène devenue humide"
   },
   {
-   "de": "pied_diab",
-   "vers": "aomi",
-   "type": "transverse",
-   "label": "neuropathie"
+   "de": "dx2",
+   "vers": "dx12",
+   "type": "retour",
+   "label": "crépitation ou extension rapide"
   },
   {
-   "de": "buerger",
-   "vers": "aomi",
-   "type": "transverse",
-   "label": "âge et tabac"
+   "de": "dx3",
+   "vers": "dx12",
+   "type": "retour",
+   "label": "plaque humide avec pus"
   },
   {
-   "de": "calciphylaxie",
-   "vers": "arteriolo",
-   "type": "transverse",
-   "label": "dialyse"
+   "de": "dx8",
+   "vers": "dx12",
+   "type": "retour",
+   "label": "crépitation ou sepsis"
   },
   {
-   "de": "gelure",
-   "vers": "raynaud",
+   "de": "dx7",
+   "vers": "dx14",
+   "type": "retour",
+   "label": "membre froid sans pouls"
+  },
+  {
+   "de": "dx9",
+   "vers": "dx14",
+   "type": "retour",
+   "label": "déficit moteur"
+  },
+  {
+   "de": "dx16",
+   "vers": "dx10",
    "type": "transverse",
-   "label": "exposition au froid"
+   "label": "sepsis de l'enfant"
+  },
+  {
+   "de": "dx5",
+   "vers": "dx10",
+   "type": "transverse",
+   "label": "purpura fébrile"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx6",
+   "type": "transverse",
+   "label": "non-fumeur avec Raynaud"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx1",
+   "type": "transverse",
+   "label": "plus de 50 ans et athérome"
   }
  ]
 }</script>
