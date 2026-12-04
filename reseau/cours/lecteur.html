@@ -1,57 +1,85 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cours SSP audité</title>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700;6..72,800&display=swap" rel="stylesheet">
 <style>
-:root{--bleu:#1a62d6;--rouge:#b3261e;--orange:#b4530f;--encre:#1d2733;--doux:#4b5d6e;--bord:#d6e3ef}
-body{margin:0;background:#f2f8fd;font:15px/1.62 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--encre)}
-.cadre{max-width:1240px;margin:0 auto;padding:18px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px}
-nav{position:sticky;top:112px;align-self:start;max-height:calc(100vh - 130px);overflow:auto;background:#fff;border:1.5px solid var(--bord);border-radius:16px;padding:12px}
-nav .ssp{font-weight:800;font-size:15px;margin:2px 4px 8px}nav .ssp small{display:block;font:600 12px "Atkinson Hyperlegible Mono",monospace;color:var(--doux)}
-nav a{display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:9px;text-decoration:none;color:var(--encre);font-size:13.5px}
-nav a:hover{background:#eef5ff}nav a.on{background:#1a62d6;color:#fff}
-nav a .n{font:700 12px "Atkinson Hyperlegible Mono",monospace;min-width:44px;color:inherit;opacity:.8}
-nav .casc{margin-top:10px;border-top:1px solid #edf2f7;padding-top:8px}
-nav .casc a{color:#1a4f8f;font-weight:700}
-article{background:#fff;border:1.5px solid var(--bord);border-radius:18px;padding:26px 34px;max-width:860px}
-.ent{border-bottom:1px solid #edf2f7;padding-bottom:12px;margin-bottom:8px}
-.ent .sur{font:700 12px "Atkinson Hyperlegible Mono",monospace;color:var(--doux);letter-spacing:.04em;text-transform:uppercase}
-h1{font-size:25px;margin:4px 0 8px;line-height:1.25;color:#12304f;hyphens:none}
-.pas{display:flex;gap:8px;flex-wrap:wrap}.pas span{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:#eaf2fb;color:#1f4f86}
-.pas .u-immediate{background:#fdecea;color:var(--rouge)}.pas .u-urgent{background:#fff1e6;color:var(--orange)}
-.som{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.som a{font-size:12.5px;text-decoration:none;color:#1a4f8f;background:#f3f8fd;border:1px solid var(--bord);border-radius:8px;padding:3px 8px}
-section{margin:26px 0;scroll-margin-top:120px}
-h2{font-size:18.5px;color:#12304f;margin:0 0 8px;display:flex;gap:10px;align-items:baseline}
-h2 .n{font:800 14px "Atkinson Hyperlegible Mono",monospace;color:#fff;background:var(--bleu);border-radius:8px;padding:2px 8px}
-p{margin:0 0 10px;text-align:justify;hyphens:none}
-.cles{background:#f1f7ff;border-left:5px solid var(--bleu);border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0}
-.cles b{color:var(--bleu)}.cles li{margin:3px 0}
-.why{border-bottom:2px dotted var(--bleu);cursor:help;font-weight:700;color:#12304f}
-#bulle{position:fixed;z-index:20000;max-width:380px;background:#fff;border:1.5px solid #9fc0e6;border-radius:12px;padding:10px 13px;box-shadow:0 10px 28px rgba(20,60,100,.18);font-size:13.5px;display:none}
-#bulle b{color:var(--bleu)}
-.tab{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;font-size:13.5px;width:100%}
-th,td{border:1px solid var(--bord);padding:6px 9px;text-align:left;vertical-align:top}th{background:#eef5fd;color:#12304f}
-.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.pk button{font:inherit;text-align:left;background:#fbfdff;border:1.5px solid var(--bord);border-radius:12px;padding:10px 12px;cursor:pointer}
-.pk button:hover{border-color:#8fb4dc}.pk b{display:block;color:#12304f}.pk small{color:var(--doux)}
-dialog{border:0;border-radius:18px;padding:0;max-width:760px;width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-dialog::backdrop{background:rgba(15,30,50,.55)}
-dialog .tete{padding:16px 22px;background:#f1f7ff;display:flex;justify-content:space-between;gap:10px;align-items:start}
-dialog .corps{padding:14px 22px 22px;max-height:70vh;overflow:auto}
-dialog h3{margin:0;font-size:19px;color:#12304f}dialog h4{margin:14px 0 4px;color:var(--bleu);font-size:14.5px}
+:root{--vif:#e8590c;--vif2:#ff8a3d;--vifclair:#fff1e8;--rouge:#c1121f;--bleu:#0b5cad;--noir:#0b1220;--n2:#131c2b;--n3:#222d3d;--texte:#1a2230;--bord:#e3e8ef;--fs:16px;--col:860px;--titre:"Newsreader",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#e9f3ff 0,#f5f8fc 45%,#f7f9fc 100%);font:var(--fs)/1.68 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--texte)}
+.cadre{max-width:1560px;margin:0 auto;padding:22px 20px 60px;display:grid;grid-template-columns:290px minmax(0,1fr) 250px;gap:30px}
+.cadre>*{min-width:0}
+/* colonne gauche : liste complète des DD, défilement vertical jusqu'en bas */
+#nav{position:sticky;top:142px;align-self:start;height:calc(100vh - 160px);overflow-y:auto;background:#fff;border:1px solid var(--bord);border-radius:20px;padding:14px 12px;box-shadow:0 1px 0 #fff inset,0 12px 30px -18px rgba(11,18,32,.35);scrollbar-width:thin}
+#nav .ssp{font:800 17px/1.25 var(--titre);color:var(--noir);margin:2px 6px 4px}
+#nav .ssp small{display:block;font:700 12px "Atkinson Hyperlegible Mono",monospace;color:var(--n3);margin-top:4px}
+#nav .ssp small a{color:var(--vif);text-decoration:none}
+#nav a.dd{display:grid;grid-template-columns:52px 1fr;gap:6px;align-items:start;padding:8px 9px;margin:3px 0;border-radius:12px;text-decoration:none;color:var(--n2);font-size:14px;font-weight:600;line-height:1.35;transition:transform .15s,background .15s}
+#nav a.dd:hover{background:var(--vifclair);transform:translateX(2px)}
+#nav a.dd .n{font:800 12px "Atkinson Hyperlegible Mono",monospace;color:#fff;background:linear-gradient(160deg,#3b475a,#131c2b);border-radius:8px;padding:3px 0;text-align:center;box-shadow:0 2px 0 #000,0 4px 8px -4px rgba(0,0,0,.5)}
+#nav a.dd.on{background:linear-gradient(135deg,var(--vif),var(--vif2));color:#fff;box-shadow:0 8px 18px -10px var(--vif)}
+#nav a.dd.on .n{background:#fff;color:var(--vif);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#nav .casc{margin-top:12px;border-top:1px solid var(--bord);padding-top:10px}
+#nav .casc a{display:block;padding:7px 9px;border-radius:10px;color:var(--bleu);font-weight:800;text-decoration:none;font-size:14px}
+#nav .casc a:hover{background:#eef5ff}
+/* zone de lecture contenue, marges nettes */
+main.lect{max-width:var(--col);width:100%;margin:0 auto}
+main.lect{position:relative}.reglages{position:absolute;right:16px;top:20px;z-index:5;display:flex;gap:8px}
+.reglages button{font:800 14px "Atkinson Hyperlegible Next";color:var(--noir);background:#fff;border:1px solid var(--bord);border-radius:12px;width:46px;height:40px;cursor:pointer;box-shadow:0 2px 0 #d5dce6,0 8px 16px -10px rgba(11,18,32,.4);transition:transform .12s}
+.reglages button:hover{transform:translateY(-2px)}.reglages button:active{transform:translateY(1px);box-shadow:0 1px 0 #d5dce6}
+/* en-tête : grand titre dans un encadré stylé */
+.ent{position:relative;text-align:center;background:radial-gradient(120% 140% at 50% 0%,#fff 0%,#fff 55%,var(--vifclair) 100%);border:1px solid #f3d9c6;border-top:8px solid var(--vif);border-radius:26px;padding:30px 34px 26px;box-shadow:0 22px 40px -28px rgba(232,89,12,.55),0 2px 0 #fff inset}
+.ent .st{font:700 clamp(18px,1.6vw,22px)/1.3 var(--titre);color:var(--n2);font-style:italic;margin:0 auto 16px;max-width:40ch}
+.ent::after{content:"";display:block;width:84px;height:4px;border-radius:4px;margin:16px auto 0;background:linear-gradient(90deg,var(--vif),var(--vif2))}
+.ent .sur{font:800 12.5px "Atkinson Hyperlegible Mono",monospace;color:var(--vif);letter-spacing:.08em;text-transform:uppercase}
+.ent h1{font:800 clamp(32px,3.2vw,44px)/1.1 var(--titre);color:var(--noir);margin:10px auto 6px;max-width:24ch;letter-spacing:-.01em;hyphens:none}
+.pas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pas span{font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--bord);color:var(--noir)}
+.pas .u-immediate{background:#fde7e9;border-color:#f6b8bf;color:var(--rouge)}.pas .u-urgent{background:#fff0e3;border-color:#f8c79e;color:#b3470a}
+/* plan : colonne droite, tuiles rectangulaires identiques, effet 3D discret */
+aside.plan{position:sticky;top:142px;align-self:start;height:calc(100vh - 160px);overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:4px 6px 12px 2px;perspective:900px;scrollbar-width:thin}
+aside.plan .tt{font:800 13px "Atkinson Hyperlegible Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--noir);margin:2px 4px 4px}
+aside.plan a{flex:none;display:grid;grid-template-columns:38px 1fr;align-items:center;gap:10px;height:58px;padding:0 12px;border-radius:14px;text-decoration:none;color:var(--noir);font-weight:800;font-size:13px;line-height:1.22;background:linear-gradient(180deg,#fff,#fbf6f2);border:1px solid #f1dccd;box-shadow:0 3px 0 #f0d3bf,0 10px 18px -14px rgba(232,89,12,.6);transition:transform .18s,box-shadow .18s,background .18s}
+aside.plan a span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+aside.plan a:hover{transform:translateX(-3px) rotateY(-8deg);box-shadow:0 5px 0 #f0d3bf,0 16px 22px -14px rgba(232,89,12,.7)}
+aside.plan a.vu{background:linear-gradient(135deg,var(--vif),var(--vif2));color:#fff;border-color:transparent;box-shadow:0 3px 0 #b8430a,0 12px 20px -12px rgba(232,89,12,.8)}
+aside.plan a.vu .i{background:#fff;color:var(--vif)}
+aside.plan a .i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font:800 14px "Atkinson Hyperlegible Mono",monospace;color:#fff;background:linear-gradient(150deg,var(--vif2),var(--vif) 60%,#b8430a);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.18),0 4px 8px -3px rgba(184,67,10,.7)}
+/* îlots : chaque partie est une île séparée */
+section{background:#fff;border:1px solid var(--bord);border-radius:22px;padding:24px 30px 18px;margin:26px 0;scroll-margin-top:150px;box-shadow:0 1px 0 #fff inset,0 18px 34px -26px rgba(11,18,32,.45)}
+h2{font:800 25px/1.2 var(--titre);color:var(--noir);margin:0 0 14px;display:flex;gap:14px;align-items:center;hyphens:none}
+h2 .n{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font:800 20px "Atkinson Hyperlegible Mono",monospace;color:#fff;background:linear-gradient(150deg,var(--vif2),var(--vif) 60%,#b8430a);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.18),0 6px 12px -5px rgba(184,67,10,.75)}
+h3{font:800 18px/1.3 var(--titre);color:var(--n2);margin:16px 0 6px}
+p{margin:0 0 12px;text-align:justify;hyphens:none;color:var(--texte)}
+.cles{background:linear-gradient(135deg,#fff7f1,#fff);border:1px solid #f6d3bb;border-left:6px solid var(--vif);border-radius:14px;padding:12px 16px;margin:12px 0 6px}
+.cles>b{font:800 15px var(--titre);color:var(--noir)}.cles li{margin:4px 0;font-weight:600;color:var(--n2)}
+.why{border-bottom:2px dotted var(--vif);cursor:help;font-weight:800;color:var(--noir)}
+#bulle{position:fixed;z-index:20000;max-width:400px;background:#fff;border:1px solid #f1c9ad;border-radius:14px;padding:11px 14px;box-shadow:0 16px 36px -12px rgba(11,18,32,.35);font-size:14px;display:none}
+#bulle b{color:var(--vif)}
+.tab{overflow-x:auto;margin:10px 0;border-radius:12px;border:1px solid var(--bord)}table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{border-bottom:1px solid var(--bord);padding:8px 11px;text-align:left;vertical-align:top}th{background:#11192a;color:#fff;font-weight:800}
+td:first-child{font-weight:800;color:var(--noir)}
+.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.pk button{font:inherit;text-align:left;background:linear-gradient(180deg,#fff,#f7f9fc);border:1px solid var(--bord);border-radius:14px;padding:12px 14px;cursor:pointer;box-shadow:0 3px 0 #dfe5ee,0 12px 18px -14px rgba(11,18,32,.5);transition:transform .15s}
+.pk button:hover{transform:translateY(-3px)}.pk b{display:block;color:var(--noir);font-weight:800}.pk small{color:var(--n3);font-weight:600}
+dialog{border:0;border-radius:22px;padding:0;max-width:780px;width:94vw;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(11,18,32,.6);backdrop-filter:blur(3px)}
+dialog .tete{padding:18px 24px;background:linear-gradient(135deg,#fff,var(--vifclair));border-bottom:1px solid #f1dccd;display:flex;justify-content:space-between;gap:10px;align-items:start}
+dialog .corps{padding:14px 24px 24px;max-height:70vh;overflow:auto}
+dialog h3{margin:0;font:800 24px var(--titre);color:var(--noir)}dialog h4{margin:16px 0 4px;color:var(--noir);font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
 dialog .dose,dialog .dose p{color:var(--bleu);font-weight:800}dialog .ci,dialog .ci p{color:var(--rouge);font-weight:700}dialog p{text-align:left}
-.x{font:700 18px inherit;border:1.5px solid var(--bord);background:#fff;border-radius:50%;width:36px;height:36px;cursor:pointer}
-.qcm{border:1.5px solid var(--bord);border-radius:14px;padding:12px 14px;margin:10px 0}
-.qcm .opt{display:block;width:100%;text-align:left;font:inherit;background:#fbfdff;border:1.5px solid var(--bord);border-radius:10px;padding:7px 10px;margin:5px 0;cursor:pointer}
+.x{font:800 18px inherit;border:1px solid var(--bord);background:#fff;border-radius:50%;width:38px;height:38px;cursor:pointer}
+.qcm{border:1px solid var(--bord);border-radius:16px;padding:14px 16px;margin:12px 0;background:#fcfdff}
+.qcm .opt{display:block;width:100%;text-align:left;font:inherit;font-weight:600;background:#fff;border:1px solid var(--bord);border-radius:12px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.qcm .opt:hover{border-color:var(--vif2)}
 .qcm .opt.ok{border-color:#0f7a4b;background:#e8f7ef}.qcm .opt.ko{border-color:var(--rouge);background:#fdecea}
 .qcm .just{display:none;margin-top:8px;background:#f4fbf7;border-left:4px solid #0f7a4b;padding:8px 12px;border-radius:0 10px 10px 0}
-.src li{margin:5px 0;font-size:13.5px}.src .pal{font-weight:700;color:#1a4f8f}
-.navbas{display:flex;justify-content:space-between;margin-top:26px;gap:10px}.navbas a{font-weight:700;text-decoration:none;color:#fff;background:var(--bleu);padding:8px 14px;border-radius:10px}
-.cadre>*{min-width:0}
-@media (max-width:860px){.cadre{grid-template-columns:1fr;padding:10px}nav{position:static;max-height:34vh}article{padding:18px}h1{font-size:21px}}
-@media print{nav,#barre-vial,.navbas{display:none!important}.cadre{display:block}article{border:0;max-width:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.src li{margin:6px 0;font-size:14px}.src .pal{font-weight:800;color:var(--noir)}
+.navbas{display:flex;justify-content:space-between;margin-top:26px;gap:10px}.navbas a{font-weight:800;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--vif),var(--vif2));padding:10px 16px;border-radius:12px;box-shadow:0 4px 0 #b8430a}
+@media (max-width:1180px){.cadre{grid-template-columns:270px minmax(0,1fr)}aside.plan{grid-column:1/-1;grid-row:1;position:static;height:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}aside.plan .tt{grid-column:1/-1}}
+@media (max-width:900px){.cadre{grid-template-columns:1fr;padding:12px}aside.plan{grid-row:auto}nav{position:static;height:auto;max-height:42vh}section{padding:18px}.ent{padding:20px}}
+@media print{aside.plan,#nav,#barre-vial,.navbas,.reglages{display:none!important}.cadre{display:block}section{box-shadow:none;break-inside:avoid-page}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<div class="cadre"><nav id="nav">Chargement…</nav><article id="art"></article></div>
+<div class="cadre"><nav id="nav">Chargement…</nav><main class="lect"><div class="reglages"><button id="moins" title="Réduire le texte et la page">A−</button><button id="plus" title="Agrandir le texte et la page">A+</button></div><article id="art"></article></main><aside class="plan" id="plan"></aside></div>
 <div id="bulle"></div><dialog id="dlg"></dialog>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -62,8 +90,8 @@ async function go(){
   if(!MAN)MAN=await (await fetch("manifeste.json")).json();
   const {c,f}=hashP();SSP=MAN.ssp.find(s=>s.code===c&&s.fichiers.length)||MAN.ssp.find(s=>s.fichiers.length);
   const fi=SSP.fichiers.find(x=>x.id===f)||SSP.fichiers[0];
-  $("#nav").innerHTML=`<div class="ssp">${esc(SSP.nom)}<small>SSP ${esc(SSP.num)} · ${esc(SSP.code)} · <a href="index.html" style="display:inline;padding:0">tous les SSP</a></small></div>`+
-    SSP.fichiers.map(x=>`<a href="#${SSP.code}/${x.id}" class="${x.id===fi.id?"on":""}"><span class="n">${x.id==="Phase_A"?"Vue":x.id.replace("DX.","DD ")}</span><span>${esc(x.titre.replace(/ — .*/,""))}</span></a>`).join("")+
+  $("#nav").innerHTML=`<div class="ssp">${esc(SSP.nom)}<small>SSP ${esc(SSP.num)} · ${esc(SSP.code)} · <a href="index.html">tous les SSP</a></small></div>`+
+    SSP.fichiers.map(x=>`<a href="#${SSP.code}/${x.id}" class="dd ${x.id===fi.id?"on":""}"><span class="n">${x.id==="Phase_A"?"Vue":x.id.replace("DX.","DD ")}</span><span>${esc(x.titre.replace(/ — .*/,""))}</span></a>`).join("")+
     (SSP.cascade.length?`<div class="casc">${SSP.cascade.map(c=>`<a href="${esc(c.u)}">🧭 ${esc(c.t)}</a>`).join("")}</div>`:"");
   const k=SSP.code+"/"+fi.id;if(!CACHE[k])CACHE[k]=await (await fetch(`data/${encodeURIComponent(SSP.code)}/${fi.id}.json`)).json();
   rendre(CACHE[k],fi);window.scrollTo(0,0);document.title=`${SSP.code} · ${fi.titre}`;
@@ -75,18 +103,20 @@ function marquer(txt,whys){let h=esc(txt);
 function rendre(d,fi){
   const m=d.meta||{},W=(d.infobulles_why||[]).map(w=>({...w}));window._W=W;
   const idx=SSP.fichiers.findIndex(x=>x.id===fi.id),prev=SSP.fichiers[idx-1],next=SSP.fichiers[idx+1];
-  let h=`<div class="ent"><div class="sur">${fi.id==="Phase_A"?"Phase A · vue d'ensemble":"Diagnostic différentiel "+fi.id.replace("DX.","")} · SSP ${esc(SSP.code)}</div><h1>${esc(m.titre)}</h1>
+  let h=`<div class="ent"><div class="sur">${fi.id==="Phase_A"?"Phase A · vue d'ensemble":"Diagnostic différentiel "+fi.id.replace("DX.","")} · SSP ${esc(SSP.code)}</div><h1>${esc(String(m.titre||"").split(" — ")[0])}</h1>${String(m.titre||"").includes(" — ")?`<div class="st">${esc(String(m.titre).split(" — ").slice(1).join(" — "))}</div>`:""}
   <div class="pas"><span>CIM ${esc(m.cim)}</span><span class="u-${esc(m.urgence)}">${esc(URG[m.urgence]||m.urgence)}</span><span>${esc(m.circuit||"")}</span></div>
-  <div class="som">${(d.sections||[]).map(s=>`<a href="#" data-go="p${s.point}">${s.point}. ${esc(s.titre.split(/[,:—]/)[0].slice(0,38))}</a>`).join("")}${d.tableaux_cliniques?.length?'<a href="#" data-go="tab">Tableaux</a>':""}${d.fiches_pkpd?.length?'<a href="#" data-go="pk">Médicaments</a>':""}${d.vignettes_qcm?.length?'<a href="#" data-go="qcm">QCM</a>':""}<a href="#" data-go="src">Sources</a></div></div>`;
+  </div>`;
+  const P=`<div class="tt">Plan du cours</div>${(d.sections||[]).map(s=>`<a href="#" data-go="p${s.point}" title="${esc(s.titre)}"><span class="i">${s.point}</span><span>${esc(s.titre)}</span></a>`).join("")}${d.tableaux_cliniques?.length?'<a href="#" data-go="tab"><span class="i">▦</span><span>Tableaux cliniques</span></a>':""}${d.fiches_pkpd?.length?'<a href="#" data-go="pk"><span class="i">Rx</span><span>Médicaments</span></a>':""}${d.vignettes_qcm?.length?'<a href="#" data-go="qcm"><span class="i">?</span><span>Vignettes QCM</span></a>':""}<a href="#" data-go="src"><span class="i">§</span><span>Sources suisses</span></a>`;
+  document.getElementById("plan").innerHTML=P;
   for(const s of d.sections||[]){const ws=W.filter(w=>w.section===s.point);
     h+=`<section id="p${s.point}"><h2><span class="n">${s.point}</span>${esc(s.titre)}</h2>${(s.paragraphes||[]).map(p=>`<p>${marquer(p,ws)}</p>`).join("")}${s.points_cles?.length?`<div class="cles"><b>À retenir</b><ul>${s.points_cles.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}${ws.filter(w=>!w._fait).map(w=>`<span class="why" data-w="${W.indexOf(w)}" style="margin-right:10px">ⓘ ${esc(w.terme.replace(/^Terme\s*/i,""))}</span>`).join("")}</section>`;}
-  if(d.tableaux_cliniques?.length)h+=`<section id="tab"><h2><span class="n">▦</span>Tableaux cliniques</h2>${d.tableaux_cliniques.map(t=>`<h3 style="font-size:15px;margin:14px 0 4px">${esc(t.titre)}</h3><div class="tab"><table><tr>${t.colonnes.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${t.lignes.map(l=>`<tr>${l.map((c,i)=>`<td>${i===0?"<b>"+esc(c)+"</b>":esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`).join("")}</section>`;
-  if(d.fiches_pkpd?.length)h+=`<section id="pk"><h2><span class="n">💊</span>Médicaments (fiches PK/PD)</h2><div class="pk">${d.fiches_pkpd.map((p,i)=>`<button data-pk="${i}"><b>${esc(p.molecule||p.dci||p.nom||p.titre)}</b><small>${esc(p.classe||p.classe_pharmacologique||"")}</small></button>`).join("")}</div></section>`;
+  if(d.tableaux_cliniques?.length)h+=`<section id="tab"><h2><span class="n">▦</span>Tableaux cliniques</h2>${d.tableaux_cliniques.map(t=>`<h3>${esc(t.titre)}</h3><div class="tab"><table><tr>${t.colonnes.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${t.lignes.map(l=>`<tr>${l.map((c,i)=>`<td>${i===0?"<b>"+esc(c)+"</b>":esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`).join("")}</section>`;
+  if(d.fiches_pkpd?.length)h+=`<section id="pk"><h2><span class="n">Rx</span>Médicaments (fiches PK/PD)</h2><div class="pk">${d.fiches_pkpd.map((p,i)=>`<button data-pk="${i}"><b>${esc(p.molecule||p.dci||p.nom||p.titre)}</b><small>${esc(p.classe||p.classe_pharmacologique||"")}</small></button>`).join("")}</div></section>`;
   if(d.vignettes_qcm?.length)h+=`<section id="qcm"><h2><span class="n">?</span>Vignettes QCM</h2>${d.vignettes_qcm.map((q,i)=>`<div class="qcm" data-q="${i}"><p><b>${q.numero}. ${esc(q.titre||"")}</b></p><p>${esc(q.enonce)}</p><p><b>${esc(q.question)}</b></p>${(q.options||[]).map(o=>`<button class="opt" data-o="${esc(String(o).trim().charAt(0))}">${esc(o)}</button>`).join("")}<div class="just">${esc(q.justification)}</div></div>`).join("")}</section>`;
   h+=`<section id="src"><h2><span class="n">§</span>Sources suisses</h2><ul class="src">${(d.sources_suisses||[]).map(s=>`<li><span class="pal">${esc(s.palier)}</span> — ${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a>`:esc(s.titre)}${s.apport?` : ${esc(s.apport)}`:""}</li>`).join("")}</ul></section>`;
   h+=`<div class="navbas">${prev?`<a href="#${SSP.code}/${prev.id}">← ${esc(prev.id==="Phase_A"?"Vue d'ensemble":prev.id)}</a>`:"<span></span>"}${next?`<a href="#${SSP.code}/${next.id}">${esc(next.id)} →</a>`:""}</div>`;
   $("#art").innerHTML=h;
-  $("#art").querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.go)?.scrollIntoView({behavior:"smooth"});});
+  document.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.go)?.scrollIntoView({behavior:"smooth"});});
   $("#art").querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>pk(d.fiches_pkpd[+b.dataset.pk]));
   $("#art").querySelectorAll(".qcm").forEach(z=>{const q=d.vignettes_qcm[+z.dataset.q];const bon=String(q.reponse_correcte||"").trim().charAt(0).toUpperCase();
     z.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{if(z.dataset.f)return;z.dataset.f=1;z.querySelectorAll(".opt").forEach(x=>{if(x.dataset.o.toUpperCase()===bon)x.classList.add("ok");else if(x===o)x.classList.add("ko");});z.querySelector(".just").style.display="block";});});
@@ -101,6 +131,11 @@ function pk(p){const tit=p.molecule||p.dci||p.nom||p.titre,sous=[p.nom_commercia
 document.addEventListener("mouseover",e=>{const t=e.target.closest(".why"),B=$("#bulle");if(!t){B.style.display="none";return;}
   const w=window._W[+t.dataset.w];B.innerHTML=`<b>${esc(w.terme.replace(/^Terme\s*/i,""))}</b><br>${esc(w.explication)}`;B.style.display="block";
   const r=t.getBoundingClientRect();B.style.left=Math.min(r.left,innerWidth-400)+"px";B.style.top=(r.bottom+8+B.offsetHeight>innerHeight?r.top-B.offsetHeight-8:r.bottom+8)+"px";});
+const R=document.documentElement.style;let z=+(localStorage.getItem("cours_z")||0);
+function zoom(d){z=Math.max(-2,Math.min(4,z+d));R.setProperty("--fs",(16+z*1.5)+"px");R.setProperty("--col",(860+z*70)+"px");try{localStorage.setItem("cours_z",z)}catch(e){}}
+zoom(0);document.getElementById("plus").onclick=()=>zoom(1);document.getElementById("moins").onclick=()=>zoom(-1);
+const espion=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting){document.querySelectorAll("#plan a").forEach(a=>a.classList.toggle("vu",a.dataset.go===e.target.id));}}),{rootMargin:"-35% 0px -60% 0px"});
+new MutationObserver(()=>{espion.disconnect();document.querySelectorAll("#art section").forEach(x=>espion.observe(x));}).observe(document.getElementById("art"),{childList:true});
 addEventListener("hashchange",go);go();
 </script>
 <script src="../reseau/barre-commune.js" defer></script>

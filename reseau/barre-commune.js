@@ -31,6 +31,9 @@
   function poser(liste) {
     if (document.getElementById("barre-vial")) return;
     if (!document.querySelector('link[href*="Hyperlegible+Next"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;600&display=swap"; document.head.appendChild(l); }
+    // Police des titres, commune à toute la plateforme (ordre de Vial, 4.12.2026) : Newsreader, serif lisible et élégante ; le texte reste en Atkinson Hyperlegible Next.
+    if (!document.querySelector('link[href*="Newsreader"]')) { const n = document.createElement("link"); n.rel = "stylesheet"; n.href = "https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700;6..72,800&display=swap"; document.head.appendChild(n); }
+    if (!document.getElementById("titres-vial")) { const t = document.createElement("style"); t.id = "titres-vial"; t.textContent = 'body :is(h1,h2,h3):not(#barre-vial *):not([class*="mono"]){font-family:"Newsreader",Georgia,serif!important;font-weight:800;letter-spacing:-.005em}'; document.head.appendChild(t); }
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     const nav = document.createElement("nav"); nav.id = "barre-vial"; nav.setAttribute("aria-label", "Plateformes de révision");
     const ICO = {ssp: "🩺", pentade: "🧬", paraclinique: "🔬", pharmacologie: "💊", transversal: "⚖️", jeu45: "🎮"};
