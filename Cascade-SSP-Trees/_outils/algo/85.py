@@ -1,0 +1,115 @@
+SSP = (85, "S5.6")
+# Algorithme décisionnel du SSP S5.6 (articulations gonflées ou douloureuses, raideur matinale) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence", "but": "Le médecin élimine d'abord l'infection de prothèse, l'arthrite septique, la gonococcie disséminée et l'hémarthrose.", "entree": "q_prothese"},
+ {"id": "E2", "n": "É2", "titre": "Classer l'atteinte selon le nombre d'articulations et la durée", "but": "Le médecin sépare la mono- ou oligoarthrite avec ou sans cristaux, la polyarthrite récente et la polyarthrite chronique, car chaque profil ouvre son propre étage.", "entree": "q_mono"},
+ {"id": "E3A", "n": "É3A", "titre": "Arthrite à cristaux", "but": "Le médecin identifie le cristal au microscope polarisé.", "entree": "q_urate"},
+ {"id": "E3B", "n": "É3B", "titre": "Polyarthrite récente de moins de 6 semaines", "but": "Le médecin cherche un rhumatisme post-streptococcique avant de retenir une polyarthrite virale.", "entree": "q_angine"},
+ {"id": "E3C", "n": "É3C", "titre": "Polyarthrite chronique", "but": "Le médecin cherche un psoriasis, un lupus ou une polyarthrite rhumatoïde.", "entree": "q_psor"},
+ {"id": "E3D", "n": "É3D", "titre": "Mono- ou oligoarthrite sans cristaux", "but": "Le médecin cherche une arthrite réactionnelle, une borréliose ou une arthrose congestive.", "entree": "q_reac"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence ne se dessine : le médecin compte les articulations atteintes et date l'atteinte.",
+ "E2>E3A": "La ponction montre des cristaux : le médecin identifie lequel.",
+ "E2>E3B": "Plusieurs articulations sont atteintes depuis moins de 6 semaines : le médecin cherche une cause post-infectieuse.",
+ "E2>E3C": "Plusieurs articulations sont atteintes depuis plus de 6 semaines : le médecin cherche un rhumatisme inflammatoire chronique.",
+ "E2>E3D": "Une à quatre articulations sont atteintes sans cristaux : le médecin cherche une cause infectieuse indirecte ou mécanique.",
+ "E3A>E3D": "Le cristal ne se confirme pas : le médecin cherche une autre cause d'oligoarthrite.",
+}
+
+Q = {
+ # É1
+ "q_prothese": {"e": "E1", "q": "Une articulation prothétique est-elle devenue douloureuse, chaude ou gonflée ?",
+   "pourquoi": "Une infection de prothèse forme un biofilm qui résiste aux antibiotiques et impose un geste chirurgical.",
+   "comment": "Le médecin ponctionne l'articulation avant tout antibiotique et adresse le patient à l'orthopédiste.",
+   "oui": "dx:prothese", "non": "q_septique", "lo": "prothèse infectée", "ln": "pas de prothèse"},
+ "q_septique": {"e": "E1", "q": "Une seule articulation est-elle devenue chaude, gonflée et très douloureuse, avec fièvre ou liquide trouble ?",
+   "pourquoi": "Une arthrite septique détruit le cartilage en quelques jours ; toute monoarthrite aiguë fébrile est septique jusqu'à la ponction.",
+   "comment": "Le médecin ponctionne avant l'antibiotique, demande cellularité, Gram, culture et cristaux et prélève des hémocultures.",
+   "oui": "dx:septique", "non": "q_gono", "lo": "septique", "ln": "pas de sepsis"},
+ "q_gono": {"e": "E1", "q": "Un adulte sexuellement actif a-t-il des douleurs articulaires migratrices, une ténosynovite et des pustules cutanées ?",
+   "pourquoi": "Le gonocoque disséminé ensemence les gaines des tendons, les articulations et la peau.",
+   "comment": "Le médecin examine les poignets, les chevilles et la peau et prélève PCR urétrale, pharyngée, anale et hémocultures.",
+   "oui": "dx:gonocoque", "non": "q_hemarthrose", "lo": "gonococcie", "ln": "pas de pustule"},
+ "q_hemarthrose": {"e": "E1", "q": "Chez un patient anticoagulé ou hémophile, une articulation est-elle tendue et gonflée sans traumatisme important ?",
+   "pourquoi": "Un saignement articulaire détruit le cartilage par le fer ; il impose la correction de l'hémostase avant tout geste.",
+   "comment": "Le médecin contrôle INR ou taux de facteur, corrige l'hémostase et évite les AINS.",
+   "oui": "dx:hemarthrose", "non": "q_trauma", "lo": "hémarthrose", "ln": "hémostase normale"},
+ "q_trauma": {"e": "E1", "q": "Un genou a-t-il gonflé en moins de deux heures après un traumatisme ?",
+   "pourquoi": "Un gonflement rapide traduit un saignement intra-articulaire par rupture ligamentaire ou fracture.",
+   "comment": "Le médecin applique les règles d'Ottawa, demande une radiographie et ponctionne si l'épanchement est tendu.",
+   "oui": "dx:trauma", "non": "q_mono", "lo": "hémarthrose traumatique", "ln": "pas de traumatisme"},
+ # É2
+ "q_mono": {"e": "E2", "q": "Une à quatre articulations seulement sont-elles atteintes ?",
+   "pourquoi": "Une mono- ou oligoarthrite oriente vers les cristaux, l'infection indirecte ou l'arthrose, une polyarthrite vers une maladie systémique.",
+   "comment": "Le médecin compte les articulations gonflées et douloureuses sur un schéma.",
+   "oui": "q_cristaux", "non": "q_recente", "lo": "mono ou oligo", "ln": "polyarthrite"},
+ "q_cristaux": {"e": "E2", "q": "La ponction articulaire montre-t-elle des cristaux au microscope polarisé ?",
+   "pourquoi": "Des cristaux d'urate ou de pyrophosphate déclenchent une inflammation intense qui imite l'infection.",
+   "comment": "Le médecin envoie le liquide pour cellularité, Gram, culture et recherche de cristaux.",
+   "oui": "q_urate", "non": "q_reac", "lo": "cristaux", "ln": "pas de cristaux"},
+ "q_recente": {"e": "E2", "q": "La polyarthrite dure-t-elle depuis moins de 6 semaines ?",
+   "pourquoi": "Une polyarthrite récente est souvent post-infectieuse et transitoire, alors qu'une polyarthrite qui dure relève d'un rhumatisme chronique.",
+   "comment": "Le médecin fait dater le début des gonflements articulaires.",
+   "oui": "q_angine", "non": "q_psor", "lo": "récente", "ln": "chronique"},
+ # É3A
+ "q_urate": {"e": "E3A", "q": "Les cristaux sont-ils en aiguilles fortement biréfringentes, avec une atteinte brutale du gros orteil ou du pied ?",
+   "pourquoi": "L'urate de sodium précipite dans les articulations froides du pied et déclenche la crise de goutte.",
+   "comment": "Le médecin lit le cristal au microscope polarisé et dose l'uricémie à distance de la crise.",
+   "oui": "dx:goutte", "non": "q_pyro", "lo": "goutte", "ln": "autre cristal"},
+ "q_pyro": {"e": "E3A", "q": "Les cristaux sont-ils rhomboïdes faiblement biréfringents, chez une personne âgée avec un genou ou un poignet atteint ?",
+   "pourquoi": "Le pyrophosphate de calcium se dépose dans le cartilage du sujet âgé et déclenche une pseudo-goutte.",
+   "comment": "Le médecin lit le cristal, cherche un liseré calcique sur la radiographie et dose calcium, magnésium, phosphate et ferritine.",
+   "oui": "dx:cca", "non": "q_reac", "lo": "chondrocalcinose", "ln": "aucun cristal typique"},
+ # É3B
+ "q_angine": {"e": "E3B", "q": "Une polyarthrite migratrice a-t-elle suivi une angine de quelques semaines, avec un souffle cardiaque ?",
+   "pourquoi": "Des anticorps dirigés contre le streptocoque croisent avec le cœur et les articulations.",
+   "comment": "Le médecin ausculte le cœur, dose les antistreptolysines et demande un ECG et une échocardiographie.",
+   "oui": "dx:raa", "non": "q_virale", "lo": "RAA", "ln": "pas d'angine"},
+ "q_virale": {"e": "E3B", "q": "La polyarthrite a-t-elle suivi une virose, une éruption ou un contact avec un enfant malade ?",
+   "pourquoi": "Le parvovirus, la rubéole ou les hépatites provoquent une polyarthrite qui cède en quelques semaines.",
+   "comment": "Le médecin interroge sur l'entourage et demande les sérologies orientées.",
+   "oui": "dx:virale", "non": "imp:arthrite", "lo": "virale", "ln": "aucun profil"},
+ # É3C
+ "q_psor": {"e": "E3C", "q": "Le patient a-t-il un psoriasis, une atteinte des ongles ou des articulations distales des doigts ?",
+   "pourquoi": "Le rhumatisme psoriasique touche les enthèses et les articulations distales et peut précéder la peau.",
+   "comment": "Le médecin examine la peau, le cuir chevelu, l'ombilic et les ongles et cherche une dactylite.",
+   "oui": "dx:psoriasique", "non": "q_lupus", "lo": "psoriasique", "ln": "peau normale"},
+ "q_lupus": {"e": "E3C", "q": "La polyarthrite s'accompagne-t-elle d'une éruption photosensible, d'aphtes, d'une alopécie ou d'anticorps antinucléaires ?",
+   "pourquoi": "Le lupus provoque une polyarthrite non érosive avec une atteinte de plusieurs organes.",
+   "comment": "Le médecin examine la peau et les muqueuses, cherche une protéinurie et dose anticorps antinucléaires et anti-ADN.",
+   "oui": "dx:lupus", "non": "q_pr", "lo": "lupus", "ln": "pas de signe systémique"},
+ "q_pr": {"e": "E3C", "q": "Les synovites touchent-elles de façon symétrique les poignets et les articulations proximales des doigts, avec des anti-CCP positifs ?",
+   "pourquoi": "La polyarthrite rhumatoïde érode rapidement les articulations ; un traitement précoce limite les destructions.",
+   "comment": "Le médecin fait le test de compression des métacarpo-phalangiennes, dose facteur rhumatoïde, anti-CCP et CRP et adresse rapidement au rhumatologue.",
+   "oui": "dx:pr", "non": "imp:arthrite", "lo": "polyarthrite rhumatoïde", "ln": "aucun profil"},
+ # É3D
+ "q_reac": {"e": "E3D", "q": "Une oligoarthrite des membres inférieurs a-t-elle suivi une diarrhée ou une urétrite de quelques semaines ?",
+   "pourquoi": "Une infection digestive ou urogénitale déclenche une réaction immunitaire dans les articulations sans germe vivant.",
+   "comment": "Le médecin interroge sur une diarrhée ou une urétrite récentes, cherche une conjonctivite et demande une PCR Chlamydia.",
+   "oui": "dx:reactionnelle", "non": "q_lyme", "lo": "réactionnelle", "ln": "pas d'infection récente"},
+ "q_lyme": {"e": "E3D", "q": "Un genou volumineux et peu douloureux s'est-il gonflé chez un patient exposé aux tiques ?",
+   "pourquoi": "Borrelia burgdorferi peut provoquer des épanchements récidivants du genou des mois après la piqûre.",
+   "comment": "Le médecin interroge sur une piqûre ou un érythème migrant et demande une sérologie avec immunoblot et une PCR du liquide.",
+   "oui": "dx:lyme", "non": "q_meca", "lo": "borréliose", "ln": "pas d'exposition"},
+ "q_meca": {"e": "E3D", "q": "Chez un sujet âgé, l'épanchement du genou ou de la hanche est-il mécanique, avec un liquide pauvre en cellules ?",
+   "pourquoi": "L'arthrose connaît des poussées congestives qui produisent un épanchement non inflammatoire.",
+   "comment": "Le médecin ponctionne, vérifie un liquide clair pauvre en cellules et demande une radiographie en charge.",
+   "oui": "dx:arthrose", "non": "imp:arthrite", "lo": "arthrose", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "arthrite": {"titre": "Aucun profil ne se confirme", "texte": "Le médecin ponctionne toute articulation gonflée, demande CRP, facteur rhumatoïde, anti-CCP et anticorps antinucléaires, et adresse le patient au rhumatologue."},
+ "spa": {"titre": "Une spondyloarthrite doit être recherchée", "texte": "Le médecin recherche HLA-B27, une lombalgie inflammatoire et une atteinte oculaire, et adresse au rhumatologue."},
+ "lyme": {"titre": "L'arthrite de Lyme persiste", "texte": "Le médecin adresse le patient au rhumatologue, car une arthrite peut persister après l'éradication de la bactérie."},
+}
+
+SORTIES = {
+ "virale": [{"q": "La polyarthrite persiste-t-elle plus de 6 semaines ?", "vers": "q_pr", "pourquoi": "Une polyarthrite rhumatoïde peut débuter comme une polyarthrite virale."}],
+ "arthrose": [{"q": "Le genou devient-il chaud, fébrile, avec un liquide trouble ?", "vers": "q_septique", "pourquoi": "Une infection doit être exclue avant toute infiltration."}],
+ "goutte": [{"q": "La fièvre est-elle élevée ou le liquide franchement purulent ?", "vers": "q_septique", "pourquoi": "Une arthrite septique peut coexister avec des cristaux."}],
+ "cca": [{"q": "La fièvre est-elle élevée ou le liquide franchement purulent ?", "vers": "q_septique", "pourquoi": "Une arthrite septique peut coexister avec des cristaux."}],
+ "reactionnelle": [{"q": "L'arthrite persiste-t-elle, avec une lombalgie inflammatoire ?", "vers": "imp:spa", "pourquoi": "Une arthrite réactionnelle peut évoluer vers une spondyloarthrite."}],
+ "lyme": [{"q": "L'arthrite persiste-t-elle après l'antibiothérapie ?", "vers": "imp:lyme", "pourquoi": "Une arthrite post-infectieuse peut persister."}],
+}

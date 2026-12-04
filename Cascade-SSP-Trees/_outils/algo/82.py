@@ -1,0 +1,115 @@
+SSP = (82, "S5.3")
+# Algorithme décisionnel du SSP S5.3 (déformations du squelette et des articulations) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence", "but": "Le médecin élimine d'abord l'ischémie distale, le syndrome des loges, l'arthrite septique, la subluxation C1-C2 et l'épiphysiolyse instable.", "entree": "q_ischemie"},
+ {"id": "E2", "n": "É2", "titre": "Classer la déformation selon son mécanisme et son siège", "but": "Le médecin sépare la déformation inflammatoire, la déformation de la main, la déformation dégénérative des membres et la déformation osseuse, car chaque profil ouvre son propre étage.", "entree": "q_inflam"},
+ {"id": "E3A", "n": "É3A", "titre": "Déformation inflammatoire", "but": "Le médecin cherche un pied de Charcot, un rhumatisme psoriasique ou une polyarthrite rhumatoïde.", "entree": "q_charcot"},
+ {"id": "E3B", "n": "É3B", "titre": "Déformation de la main sans synovite", "but": "Le médecin sépare la rétraction de l'aponévrose palmaire de l'arthrose digitale.", "entree": "q_corde"},
+ {"id": "E3C", "n": "É3C", "titre": "Déformation dégénérative du membre inférieur", "but": "Le médecin identifie une gonarthrose déformante ou un hallux valgus.", "entree": "q_genou"},
+ {"id": "E3D", "n": "É3D", "titre": "Déformation de l'os lui-même", "but": "Le médecin cherche une dysplasie, un cal vicieux ou une maladie de Paget.", "entree": "q_petitetaille"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence ne se dessine : le médecin classe maintenant la déformation selon son mécanisme et son siège.",
+ "E2>E3A": "Des articulations sont chaudes ou gonflées : le médecin cherche une cause inflammatoire.",
+ "E2>E3B": "La déformation touche la main sans synovite : le médecin cherche une rétraction ou une arthrose.",
+ "E2>E3C": "La déformation touche le genou ou le pied sans synovite : le médecin cherche une cause dégénérative.",
+ "E2>E3D": "La déformation porte sur l'os : le médecin cherche une dysplasie, un cal vicieux ou une maladie de Paget.",
+}
+
+Q = {
+ # É1
+ "q_ischemie": {"e": "E1", "q": "Après une fracture ou une luxation, le membre est-il froid, pâle ou sans pouls distal ?",
+   "pourquoi": "Un fragment déplacé ou une luxation compriment l'artère ; le membre se nécrose en quelques heures.",
+   "comment": "Le médecin palpe les pouls, teste le remplissage capillaire et la sensibilité, réduit rapidement et donne une antibioprophylaxie si la fracture est ouverte.",
+   "oui": "dx:ischemie", "non": "q_loges", "lo": "membre ischémique", "ln": "pouls présents"},
+ "q_loges": {"e": "E1", "q": "Une douleur croissante, disproportionnée, est-elle réveillée par l'étirement passif des muscles, sous un plâtre ou après un traumatisme ?",
+   "pourquoi": "Une pression excessive dans une loge musculaire écrase les capillaires et nécrose muscles et nerfs.",
+   "comment": "Le médecin fend le plâtre, étire passivement les doigts ou les orteils, palpe la loge tendue et appelle l'orthopédiste pour une fasciotomie.",
+   "oui": "dx:loges", "non": "q_septique", "lo": "loge sous tension", "ln": "douleur proportionnée"},
+ "q_septique": {"e": "E1", "q": "Une articulation déformée ou prothétique est-elle devenue chaude, gonflée et très douloureuse en quelques heures ou jours ?",
+   "pourquoi": "Une arthrite septique détruit le cartilage en quelques jours ; sur prothèse, elle peut imposer un changement de l'implant.",
+   "comment": "Le médecin ponctionne l'articulation avant tout antibiotique et demande cellularité, Gram, culture et cristaux.",
+   "oui": "dx:septique", "non": "q_c1c2", "lo": "monoarthrite chaude", "ln": "pas de monoarthrite"},
+ "q_c1c2": {"e": "E1", "q": "Un patient atteint de polyarthrite rhumatoïde a-t-il une cervicalgie, des paresthésies des mains ou une maladresse ?",
+   "pourquoi": "La synovite détruit le ligament transverse ; l'atlas glisse et comprime la moelle, surtout lors d'une intubation.",
+   "comment": "Le médecin examine la neurologie des quatre membres et demande des radiographies cervicales en flexion-extension ou une IRM avant toute anesthésie.",
+   "oui": "dx:c1c2", "non": "q_epiphys", "lo": "atteinte cervicale", "ln": "pas de signe cervical"},
+ "q_epiphys": {"e": "E1", "q": "Un adolescent boite-t-il avec une douleur de hanche ou de genou et une cuisse qui part en rotation externe à la flexion ?",
+   "pourquoi": "La tête fémorale glisse sur le cartilage de croissance ; une forme instable menace la vascularisation de la tête.",
+   "comment": "Le médecin fléchit la hanche, observe la rotation externe, interdit l'appui et demande une radiographie des deux hanches de face et de profil.",
+   "oui": "dx:epiphysiolyse", "non": "q_inflam", "lo": "épiphysiolyse", "ln": "hanche normale"},
+ # É2
+ "q_inflam": {"e": "E2", "q": "Des articulations ou un pied sont-ils chauds, gonflés, avec une raideur matinale prolongée ?",
+   "pourquoi": "Une inflammation articulaire déforme par érosions et se traite tôt pour éviter les destructions.",
+   "comment": "Le médecin compte les articulations gonflées et douloureuses et mesure la durée de la raideur matinale.",
+   "oui": "q_charcot", "non": "q_os", "lo": "inflammatoire", "ln": "pas de synovite"},
+ "q_os": {"e": "E2", "q": "La déformation porte-t-elle sur l'os lui-même, comme un os élargi, un cal ou une petite taille ?",
+   "pourquoi": "Une déformation osseuse relève d'une dysplasie, d'un trouble du remodelage ou d'une fracture mal consolidée.",
+   "comment": "Le médecin mesure la taille et les segments des membres, palpe les os et recherche une fracture ancienne.",
+   "oui": "q_petitetaille", "non": "q_main", "lo": "osseuse", "ln": "articulaire"},
+ "q_main": {"e": "E2", "q": "La déformation touche-t-elle la main ou les doigts ?",
+   "pourquoi": "Les déformations de la main relèvent surtout de l'arthrose digitale ou de la rétraction palmaire.",
+   "comment": "Le médecin examine les deux mains, paumes et dos, et teste l'extension active des doigts.",
+   "oui": "q_corde", "non": "q_genou", "lo": "main", "ln": "membre inférieur"},
+ # É3A
+ "q_charcot": {"e": "E3A", "q": "Un diabétique neuropathique a-t-il un pied rouge, chaud et gonflé mais peu douloureux ?",
+   "pourquoi": "Sans sensibilité protectrice, les os du pied se fragmentent et s'effondrent ; seule la décharge totale arrête la destruction.",
+   "comment": "Le médecin teste la sensibilité au monofilament, mesure la différence de température entre les pieds et demande une radiographie et une IRM.",
+   "oui": "dx:charcot", "non": "q_psor", "lo": "pied de Charcot", "ln": "pas de neuropathie"},
+ "q_psor": {"e": "E3A", "q": "Le patient a-t-il un psoriasis, un doigt en saucisse ou une atteinte des articulations distales des doigts ?",
+   "pourquoi": "Le rhumatisme psoriasique touche les enthèses et les articulations distales, avec des atteintes des ongles.",
+   "comment": "Le médecin examine la peau, le cuir chevelu, l'ombilic et les ongles et cherche une dactylite.",
+   "oui": "dx:psoriasique", "non": "q_pr", "lo": "psoriasique", "ln": "pas de psoriasis"},
+ "q_pr": {"e": "E3A", "q": "Les synovites touchent-elles de façon symétrique les poignets et les articulations proximales des doigts, avec des anti-CCP positifs ?",
+   "pourquoi": "La polyarthrite rhumatoïde érode les articulations dès les premiers mois ; le méthotrexate précoce limite les déformations.",
+   "comment": "Le médecin fait le test de compression des métacarpo-phalangiennes et demande facteur rhumatoïde, anti-CCP, CRP et radiographies des mains et des pieds.",
+   "oui": "dx:pr", "non": "imp:deformation", "lo": "polyarthrite", "ln": "aucun profil"},
+ # É3B
+ "q_corde": {"e": "E3B", "q": "Une corde palmaire indurée tire-t-elle un doigt en flexion que le patient ne peut plus étendre ?",
+   "pourquoi": "Une rétraction de l'aponévrose palmaire fixe le doigt en flexion de façon progressive.",
+   "comment": "Le médecin palpe la paume, mesure le défaut d'extension et fait le test de la table, main posée à plat.",
+   "oui": "dx:dupuytren", "non": "q_nodosites", "lo": "Dupuytren", "ln": "paume souple"},
+ "q_nodosites": {"e": "E3B", "q": "Des nodosités dures déforment-elles les articulations des doigts, sans chaleur ni gonflement mou ?",
+   "pourquoi": "L'arthrose digitale forme des ostéophytes durs (Heberden, Bouchard), sans synovite inflammatoire.",
+   "comment": "Le médecin palpe les nodosités, vérifie l'absence de synovite et demande au besoin une radiographie des mains.",
+   "oui": "dx:arthrosedig", "non": "imp:deformation", "lo": "arthrose digitale", "ln": "aucun profil"},
+ # É3C
+ "q_genou": {"e": "E3C", "q": "Un genou douloureux de l'adulte âgé est-il dévié en varum ou en valgum ?",
+   "pourquoi": "L'usure d'un compartiment du genou fait pencher l'axe du membre, ce qui accélère encore l'usure.",
+   "comment": "Le médecin mesure l'écart entre les genoux ou les chevilles debout et demande une radiographie en charge.",
+   "oui": "dx:gonarthrose", "non": "q_hallux", "lo": "genou dévié", "ln": "axe normal"},
+ "q_hallux": {"e": "E3C", "q": "Le gros orteil dévie-t-il vers les autres orteils, avec une bosse douloureuse sur le bord interne du pied ?",
+   "pourquoi": "Le premier métatarsien s'écarte et l'orteil part en dehors ; la bosse frotte dans la chaussure.",
+   "comment": "Le médecin examine le pied debout, mesure la déviation et demande une radiographie en charge.",
+   "oui": "dx:hallux", "non": "imp:deformation", "lo": "hallux valgus", "ln": "aucun profil"},
+ # É3D
+ "q_petitetaille": {"e": "E3D", "q": "L'enfant a-t-il une petite taille disproportionnée, avec des segments proximaux des membres courts ?",
+   "pourquoi": "Une mutation du récepteur FGFR3 freine la croissance des os longs ; la charnière cervico-occipitale peut être étroite.",
+   "comment": "Le médecin mesure la taille, l'envergure et les segments des membres et cherche des apnées ou une faiblesse.",
+   "oui": "dx:achondro", "non": "q_cal", "lo": "achondroplasie", "ln": "proportions normales"},
+ "q_cal": {"e": "E3D", "q": "La déformation siège-t-elle sur une fracture ancienne consolidée en mauvaise position ?",
+   "pourquoi": "Un cal en angulation ou en rotation surcharge les articulations voisines.",
+   "comment": "Le médecin compare avec le côté sain et demande des radiographies et un scanner pour mesurer la déviation.",
+   "oui": "dx:cal", "non": "q_paget", "lo": "cal vicieux", "ln": "pas de fracture"},
+ "q_paget": {"e": "E3D", "q": "Un os est-il élargi, arqué et chaud, avec des phosphatases alcalines élevées ?",
+   "pourquoi": "Un remodelage osseux désordonné produit un os volumineux mais fragile.",
+   "comment": "Le médecin dose les phosphatases alcalines et demande une radiographie et une scintigraphie osseuse.",
+   "oui": "dx:paget", "non": "imp:deformation", "lo": "Paget", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "deformation": {"titre": "La déformation reste inexpliquée", "texte": "Le médecin demande des radiographies comparatives et adresse le patient au rhumatologue ou à l'orthopédiste."},
+ "osteomyelite": {"titre": "Une ostéomyélite doit être exclue", "texte": "Le médecin demande une IRM et une biopsie osseuse, car une infection peut imiter un pied de Charcot."},
+ "sarcome": {"titre": "Une transformation sarcomateuse doit être exclue", "texte": "Le médecin demande une IRM et une biopsie, car un os pagétique peut développer un sarcome."},
+ "charniere": {"titre": "Une compression de la charnière doit être exclue", "texte": "Le médecin demande une IRM de la charnière cervico-occipitale et une polysomnographie."},
+}
+
+SORTIES = {
+ "gonarthrose": [{"q": "Le genou devient-il chaud, gonflé et fébrile ?", "vers": "q_septique", "pourquoi": "Une arthrite septique peut survenir sur un genou arthrosique."}],
+ "arthrosedig": [{"q": "Des articulations deviennent-elles chaudes, avec une raideur matinale prolongée ?", "vers": "q_inflam", "pourquoi": "Une arthrite inflammatoire peut s'ajouter à l'arthrose."}],
+ "pr": [{"q": "Une cervicalgie ou des paresthésies des mains apparaissent-elles, ou une anesthésie est-elle prévue ?", "vers": "q_c1c2", "pourquoi": "Une subluxation C1-C2 doit être exclue."}],
+ "charcot": [{"q": "Un ulcère, une fièvre ou un os exposé accompagnent-ils le pied ?", "vers": "imp:osteomyelite", "pourquoi": "Une ostéomyélite peut coexister avec le Charcot."}],
+ "paget": [{"q": "La douleur devient-elle croissante et nocturne, avec une masse ?", "vers": "imp:sarcome", "pourquoi": "Un sarcome peut compliquer la maladie de Paget."}],
+ "achondro": [{"q": "L'enfant fait-il des apnées ou présente-t-il une faiblesse des membres ?", "vers": "imp:charniere", "pourquoi": "Une charnière étroite peut comprimer le tronc cérébral."}],
+}

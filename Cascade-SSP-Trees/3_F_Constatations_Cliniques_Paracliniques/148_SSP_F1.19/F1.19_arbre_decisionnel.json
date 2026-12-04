@@ -1,0 +1,517 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 148,
+  "code": "F1.19",
+  "titre": "Perte de conscience transitoire, syncope",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/148_SSP_F1.19/json_F1.19_à_Auditer",
+  "regle_or": "Le médecin interroge le témoin, réalise un ECG chez tout patient qui a perdu connaissance, cherche une syncope cardiaque devant une syncope d'effort, en décubitus ou sans prodrome et exclut une embolie, une dissection ou une hémorragie méningée avant de retenir une syncope réflexe."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient a perdu connaissance brièvement puis a récupéré.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.19 · Syncope",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "La syncope traduit une hypoperfusion cérébrale globale et transitoire ; d'autres pertes de connaissance ne sont pas syncopales.",
+     "si": "Le patient a chuté avec perte de connaissance brève et récupération spontanée.",
+     "geste": "Le médecin interroge le patient et le témoin sur la position, l'effort, les prodromes, les mouvements, la confusion après l'épisode, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une chute du débit cardiaque, une vasodilatation, une décharge épileptique ou une ischémie du tronc interrompent la conscience.",
+      "cascade": "La perfusion cérébrale chute ou le cortex décharge anormalement.",
+      "consequence_cible": "La cause cardiaque engage le pronostic vital."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La perte de connaissance traduit-elle une arythmie, un obstacle, une embolie, une dissection ou une hémorragie méningée ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "ECG · effort · décubitus · douleur · céphalée",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope d'effort, en décubitus, sans prodrome, avec douleur thoracique, dyspnée ou céphalée brutale impose une prise en charge urgente.",
+     "si": "Le patient a perdu connaissance à l'effort, couché, sans prodrome, ou présente des palpitations, une douleur thoracique, une dyspnée ou une céphalée.",
+     "geste": "Le médecin réalise l'ECG, mesure la pression couché puis debout, ausculte le cœur et recherche des signes neurologiques.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une arythmie, un obstacle à l'éjection ou une hémorragie effondrent brutalement la perfusion cérébrale.",
+      "cascade": "Le débit cardiaque ou la pression de perfusion cérébrale chutent à zéro.",
+      "consequence_cible": "Les syncopes cardiaques exposent à la mort subite."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une tachycardie ventriculaire, une embolie, une dissection, une hémorragie méningée, une tamponnade ou un stimulateur défaillant expliquent-ils la syncope ?",
+   "noeuds": [
+    {
+     "id": "tv",
+     "type": "rouge",
+     "label": "Tachycardie ventriculaire ou torsades de pointes",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope sans prodrome chez un cardiaque ou avec QT long impose le monitorage et la prise en charge rythmologique.",
+     "si": "Le patient porteur d'une cardiopathie ou sous médicament allongeant le QT perd brutalement connaissance, parfois avec palpitations.",
+     "geste": "Le médecin monitore, choque une TV mal tolérée, administre le magnésium dans les torsades et corrige kaliémie et médicaments.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Une réentrée autour d'une cicatrice ou un QT long déclenchent une arythmie ventriculaire.",
+      "cascade": "Le ventricule bat trop vite pour se remplir.",
+      "consequence_cible": "Le débit chute et la mort subite menace."
+     }
+    },
+    {
+     "id": "ep",
+     "type": "rouge",
+     "label": "Embolie pulmonaire syncopale",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une syncope avec dyspnée, tachycardie ou hypoxémie impose la recherche d'une embolie pulmonaire massive.",
+     "si": "Le patient alité ou opéré perd connaissance et reste essoufflé et tachycarde.",
+     "geste": "Le médecin anticoagule, demande l'angio-scanner ou l'échographie cardiaque et discute la thrombolyse si le patient est instable.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "Un caillot élève brutalement la postcharge droite.",
+      "cascade": "Le ventricule droit refoule le septum.",
+      "consequence_cible": "La précharge gauche et le débit s'effondrent."
+     }
+    },
+    {
+     "id": "dissection",
+     "type": "rouge",
+     "label": "Dissection aortique révélée par une syncope",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope avec douleur thoracique déchirante impose l'angio-scanner et interdit la thrombolyse.",
+     "si": "Le patient hypertendu ressent une douleur thoracique ou dorsale brutale puis perd connaissance.",
+     "geste": "Le médecin compare les pressions aux deux bras, demande l'angio-scanner et alerte la chirurgie cardiaque.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "Le sang clive la média et crée un faux chenal.",
+      "cascade": "Une rupture dans le péricarde crée une tamponnade.",
+      "consequence_cible": "Le débit chute et la mort menace."
+     }
+    },
+    {
+     "id": "hsa",
+     "type": "rouge",
+     "label": "Hémorragie sous-arachnoïdienne",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope avec céphalée brutale impose le scanner sans injection.",
+     "si": "Le patient ressent une céphalée en coup de tonnerre et perd connaissance.",
+     "geste": "Le médecin demande le scanner cérébral sans injection, puis la ponction lombaire si le scanner est normal, et adresse en neurochirurgie.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "Un anévrisme se rompt dans l'espace sous-arachnoïdien.",
+      "cascade": "La pression intracrânienne égale la pression artérielle.",
+      "consequence_cible": "La perfusion cérébrale s'annule transitoirement."
+     }
+    },
+    {
+     "id": "tamponnade",
+     "type": "rouge",
+     "label": "Tamponnade péricardique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope avec jugulaires turgescentes et poumons clairs fait rechercher une tamponnade.",
+     "si": "Le patient atteint de cancer, de péricardite ou opéré du cœur présente hypotension, dyspnée et syncope.",
+     "geste": "Le médecin confirme l'épanchement à l'échographie et organise la péricardiocentèse, sans diurétique.",
+     "src": "DX.17",
+     "mecanisme": {
+      "declencheur": "Le liquide s'accumule dans le péricarde.",
+      "cascade": "Les pressions diastoliques s'égalisent.",
+      "consequence_cible": "La précharge du ventricule gauche s'effondre."
+     }
+    },
+    {
+     "id": "pacemaker",
+     "type": "rouge",
+     "label": "Dysfonction de stimulateur cardiaque",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope chez un porteur de stimulateur impose l'ECG et l'interrogation du boîtier.",
+     "si": "Le patient appareillé perd connaissance avec un pouls lent.",
+     "geste": "Le médecin analyse les spikes sur l'ECG, fait interroger le boîtier et prévoit un entraînement externe.",
+     "src": "DX.16",
+     "mecanisme": {
+      "declencheur": "La sonde ne capture plus ou le boîtier s'inhibe à tort.",
+      "cascade": "Le cœur reste sans stimulation efficace.",
+      "consequence_cible": "La bradycardie provoque la syncope."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Syncopes cardiaques structurelles et conductives",
+   "question": "Un obstacle à l'éjection, une tumeur ou un trouble de conduction expliquent-ils la syncope ?",
+   "noeuds": [
+    {
+     "id": "ra",
+     "type": "profil",
+     "label": "Sténose aortique serrée",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope d'effort avec souffle systolique éjectionnel fait demander l'échocardiographie.",
+     "si": "Le patient âgé perd connaissance à l'effort et présente un souffle aortique.",
+     "geste": "Le médecin demande l'échocardiographie, interdit l'effort et adresse pour remplacement valvulaire.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "La valve calcifiée fixe le débit cardiaque.",
+      "cascade": "À l'effort, la vasodilatation musculaire n'est pas compensée.",
+      "consequence_cible": "La pression cérébrale chute."
+     }
+    },
+    {
+     "id": "cmho",
+     "type": "profil",
+     "label": "Cardiomyopathie hypertrophique obstructive",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope d'effort chez un jeune avec souffle majoré par le Valsalva évoque une CMHO.",
+     "si": "Le sujet jeune perd connaissance à l'effort, parfois avec antécédent familial de mort subite.",
+     "geste": "Le médecin demande l'échocardiographie, contre-indique le sport intense et adresse en cardiologie.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Le feuillet mitral est aspiré contre le septum hypertrophié.",
+      "cascade": "Un gradient sous-aortique dynamique apparaît.",
+      "consequence_cible": "Le débit chute à l'effort et les arythmies menacent."
+     }
+    },
+    {
+     "id": "myxome",
+     "type": "profil",
+     "label": "Myxome de l'oreillette gauche",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une syncope ou un OAP déclenchés par la position font rechercher un myxome.",
+     "si": "Le patient perd connaissance en changeant de position et présente parfois fièvre et embolies.",
+     "geste": "Le médecin demande l'échocardiographie et adresse pour exérèse chirurgicale.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "La tumeur pédiculée prolabe dans l'orifice mitral.",
+      "cascade": "Elle bloque le remplissage ventriculaire.",
+      "consequence_cible": "Le débit chute brutalement."
+     }
+    },
+    {
+     "id": "conduction",
+     "type": "profil",
+     "label": "Trouble conductif paroxystique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope brutale sans prodrome chez un sujet âgé avec bloc de branche fait rechercher un BAV paroxystique.",
+     "si": "Le patient âgé chute brutalement sans prodrome et récupère vite.",
+     "geste": "Le médecin réalise un Holter ou un enregistreur implantable et adresse pour stimulateur si le trouble est confirmé.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "La conduction sinusale ou auriculo-ventriculaire s'interrompt.",
+      "cascade": "Une pause prolongée survient.",
+      "consequence_cible": "Le cerveau manque de perfusion."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Pertes de connaissance non syncopales",
+   "question": "Une crise épileptique, un AIT vertébro-basilaire ou une pseudosyncope expliquent-ils l'épisode ?",
+   "noeuds": [
+    {
+     "id": "epilepsie",
+     "type": "profil",
+     "label": "Crise épileptique généralisée",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une morsure latérale de langue et une confusion prolongée après l'épisode orientent vers une crise épileptique.",
+     "si": "Le témoin décrit un cri, une raideur, des secousses prolongées et une confusion durable.",
+     "geste": "Le médecin mesure la glycémie, recherche une cause et organise l'EEG et l'imagerie cérébrale.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "L'équilibre entre glutamate et GABA se rompt.",
+      "cascade": "Une décharge thalamo-corticale bilatérale survient.",
+      "consequence_cible": "La conscience se perd et la confusion persiste après."
+     }
+    },
+    {
+     "id": "ait",
+     "type": "profil",
+     "label": "AIT vertébro-basilaire",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une perte de vigilance avec diplopie, vertige ou dysarthrie fait évoquer un AIT vertébro-basilaire.",
+     "si": "Le patient vasculaire présente une baisse de vigilance avec des signes du tronc cérébral.",
+     "geste": "Le médecin adresse en filière neurovasculaire pour imagerie et bilan étiologique.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "Une ischémie transitoire atteint la substance réticulée du tronc.",
+      "cascade": "Les noyaux voisins du tronc souffrent aussi.",
+      "consequence_cible": "Les signes neurologiques accompagnent la perte de vigilance."
+     }
+    },
+    {
+     "id": "pseudosyncope",
+     "type": "profil",
+     "label": "Pseudosyncope psychogène",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des épisodes longs, yeux fermés, avec pression et pouls normaux évoquent une pseudosyncope.",
+     "si": "Le patient présente des malaises fréquents, prolongés, les yeux fermés et résiste à leur ouverture.",
+     "geste": "Le médecin réalise d'abord l'ECG pour exclure une arythmie, explique le diagnostic et adresse en psychothérapie.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Un mécanisme dissociatif met la conscience en veille.",
+      "cascade": "La perfusion cérébrale reste normale.",
+      "consequence_cible": "L'épisode ne s'accompagne d'aucune anomalie physiologique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Syncopes réflexes et orthostatiques",
+   "question": "Une hypotension orthostatique ou un réflexe vagal expliquent-ils la syncope ?",
+   "noeuds": [
+    {
+     "id": "orthostatique",
+     "type": "profil",
+     "label": "Hypotension orthostatique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope au lever avec chute de pression debout fait rechercher hypovolémie, médicaments et dysautonomie.",
+     "si": "Le patient âgé ou traité perd connaissance en se levant.",
+     "geste": "Le médecin mesure la pression couché puis debout, revoit les traitements et réhydrate.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "Le lever déplace le sang vers les jambes et l'abdomen.",
+      "cascade": "La vasoconstriction compensatrice échoue.",
+      "consequence_cible": "Le retour veineux et le débit chutent."
+     }
+    },
+    {
+     "id": "sinus_carotidien",
+     "type": "profil",
+     "label": "Hypersensibilité du sinus carotidien",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une syncope en tournant la tête ou en serrant le col chez un homme âgé évoque une hypersensibilité sino-carotidienne.",
+     "si": "Le patient âgé perd connaissance en tournant la tête ou en se rasant.",
+     "geste": "Le médecin réalise le massage sinocarotidien sous monitorage et adresse pour stimulateur si la forme est cardio-inhibitrice.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Les barorécepteurs carotidiens réagissent excessivement.",
+      "cascade": "Le vague provoque une pause ou une vasodilatation.",
+      "consequence_cible": "La perfusion cérébrale chute."
+     }
+    },
+    {
+     "id": "situationnelle",
+     "type": "profil",
+     "label": "Syncope situationnelle",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une syncope pendant la miction, la toux ou la défécation relève d'un réflexe situationnel.",
+     "si": "Le patient perd connaissance en urinant la nuit, en toussant ou en poussant.",
+     "geste": "Le médecin explique le mécanisme, conseille d'uriner assis et exclut une embolie devant une dyspnée.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "La toux et la poussée réduisent le retour veineux.",
+      "cascade": "Un réflexe vagal s'ajoute.",
+      "consequence_cible": "La pression chute brièvement."
+     }
+    },
+    {
+     "id": "vasovagale",
+     "type": "profil",
+     "label": "Syncope vasovagale",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une syncope debout, précédée de nausées, chaleur et vision trouble, après une émotion, signe une syncope vasovagale.",
+     "si": "Le patient jeune perd connaissance debout ou lors d'une prise de sang, après des prodromes.",
+     "geste": "Le médecin rassure, enseigne les manœuvres de contre-pression et l'hydratation.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Un ventricule peu rempli se contracte vigoureusement.",
+      "cascade": "Le réflexe vagal ralentit le cœur et dilate les vaisseaux.",
+      "consequence_cible": "La pression chute et la conscience se perd brièvement."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "ECG sans urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "cœur normal"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "pas de confusion"
+  },
+  {
+   "de": "tv",
+   "vers": "conduction",
+   "type": "transverse",
+   "label": "fréquence cardiaque"
+  },
+  {
+   "de": "ep",
+   "vers": "dissection",
+   "type": "transverse",
+   "label": "type de douleur"
+  },
+  {
+   "de": "dissection",
+   "vers": "tamponnade",
+   "type": "transverse",
+   "label": "rupture péricardique"
+  },
+  {
+   "de": "hsa",
+   "vers": "epilepsie",
+   "type": "transverse",
+   "label": "céphalée brutale"
+  },
+  {
+   "de": "ra",
+   "vers": "cmho",
+   "type": "transverse",
+   "label": "âge et souffle"
+  },
+  {
+   "de": "conduction",
+   "vers": "pacemaker",
+   "type": "transverse",
+   "label": "stimulateur"
+  },
+  {
+   "de": "epilepsie",
+   "vers": "vasovagale",
+   "type": "transverse",
+   "label": "confusion prolongée"
+  },
+  {
+   "de": "pseudosyncope",
+   "vers": "tv",
+   "type": "retour",
+   "label": "QT long"
+  },
+  {
+   "de": "vasovagale",
+   "vers": "ra",
+   "type": "retour",
+   "label": "syncope d'effort"
+  },
+  {
+   "de": "orthostatique",
+   "vers": "ep",
+   "type": "transverse",
+   "label": "dyspnée"
+  },
+  {
+   "de": "sinus_carotidien",
+   "vers": "conduction",
+   "type": "transverse",
+   "label": "massage sinocarotidien"
+  },
+  {
+   "de": "situationnelle",
+   "vers": "vasovagale",
+   "type": "transverse",
+   "label": "déclencheur"
+  },
+  {
+   "de": "ait",
+   "vers": "epilepsie",
+   "type": "transverse",
+   "label": "signes positifs"
+  }
+ ]
+}

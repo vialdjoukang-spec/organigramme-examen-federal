@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme S3.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 56, "code": "S3.5", "titre": "Prurit anal, douleur anale, protrusion anale", "circuit": "MONOGRAPHIQUE", "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S3_Abdomen_Digestif/56_SSP_S3.5/json_S3.5_à_Auditer", "regle_or": "Le médecin exclut d'abord l'urgence septique, soulage ensuite la douleur aiguë, corrige le facteur mécanique de transit et planifie la réévaluation ou l'adressage avec un délai explicite."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence", "but": "Le médecin exclut d'abord l'infection nécrosante, l'abcès, l'étranglement et le corps étranger, qui imposent un geste le jour même.", "entree": "q_fournier"}, {"id": "E2", "n": "É2", "titre": "Classer la plainte anale", "but": "Le médecin sépare la douleur, la lésion visible, l'écoulement et le prurit isolé, car chacun ouvre son propre étage.", "entree": "q_douleur"}, {"id": "E3A", "n": "É3A", "titre": "Douleur anale", "but": "Le médecin distingue la thrombose, la fissure et la proctalgie fugace par le rythme de la douleur.", "entree": "q_thrombose"}, {"id": "E3B", "n": "É3B", "titre": "Lésion ou protrusion visible", "but": "Le médecin cherche d'abord un cancer, puis une lésion virale, avant de retenir une cause hémorroïdaire ou séquellaire.", "entree": "q_cancer"}, {"id": "E3C", "n": "É3C", "titre": "Prurit isolé", "but": "Le médecin cherche une parasitose ou une dermatose avant de retenir un prurit idiopathique.", "entree": "q_oxyure"}, {"id": "E3D", "n": "É3D", "titre": "Écoulement ou ulcération", "but": "Le médecin cherche une infection sexuellement transmissible ou une fistule.", "entree": "q_ist"}], "passages": {"E1>E2": "Aucune urgence septique ou mécanique ne se dessine : le médecin classe maintenant la plainte.", "E2>E3A": "La douleur domine : le médecin précise son rythme.", "E2>E3B": "Une lésion ou une protrusion se voit à la marge : le médecin précise sa nature.", "E2>E3C": "Le prurit est isolé, sans lésion ni écoulement : le médecin cherche sa cause.", "E2>E3D": "Un écoulement ou une ulcération domine : le médecin cherche une infection ou une fistule.", "E3A>E3B": "Aucun profil douloureux typique ne se confirme : le médecin cherche une lésion indurée."}, "q": {"q_fournier": {"e": "E1", "q": "Le patient fébrile présente-t-il une rougeur périnéale qui s'étend vite, avec crépitation, nécrose ou douleur hors de proportion ?", "pourquoi": "La gangrène de Fournier détruit les fascias du périnée en quelques heures et tue par choc septique.", "comment": "Le médecin palpe le périnée à la recherche de crépitations, prend la pression, appelle le 144 et demande un débridement chirurgical dans l'heure.", "oui": "dx:fournier", "non": "q_abces", "lo": "cellulite nécrosante", "ln": "pas de nécrose"}, "q_abces": {"e": "E1", "q": "Une tuméfaction de la marge anale est-elle rouge, chaude et douloureuse en continu, avec ou sans fièvre ?", "pourquoi": "Une glande anale infectée forme un abcès qui fuse dans les espaces péri-anaux et doit être drainé le jour même.", "comment": "Le médecin inspecte et palpe la marge, réalise un toucher rectal doux et cherche une douleur insomniante et lancinante.", "oui": "dx:abces", "non": "q_prolapsus", "lo": "abcès", "ln": "pas de collection"}, "q_prolapsus": {"e": "E1", "q": "Un prolapsus circulaire, violacé et douloureux reste-t-il irréductible ?", "pourquoi": "Le sphincter étrangle le tissu prolabé, qui se thrombose et se nécrose.", "comment": "Le médecin inspecte la marge, n'essaie pas de réduire de force et demande un avis chirurgical urgent.", "oui": "dx:prolapsus", "non": "q_ce", "lo": "prolapsus étranglé", "ln": "réductible ou absent"}, "q_ce": {"e": "E1", "q": "Un objet a-t-il été introduit dans le rectum et ne ressort-il pas ?", "pourquoi": "Un corps étranger peut perforer le rectum ; une extraction forcée aggrave les lésions.", "comment": "Le médecin interroge avec tact et dans le respect du secret, palpe l'abdomen, demande une radiographie et adresse à l'hôpital.", "oui": "dx:ce", "non": "q_douleur", "lo": "corps étranger", "ln": "aucun"}, "q_douleur": {"e": "E2", "q": "La douleur anale domine-t-elle la plainte ?", "pourquoi": "Une douleur anale relève de causes mécaniques ou vasculaires, qui se distinguent par leur rythme.", "comment": "Le médecin fait décrire le début, la durée et le lien avec la défécation.", "oui": "q_thrombose", "non": "q_lesion", "lo": "douleur", "ln": "pas de douleur"}, "q_lesion": {"e": "E2", "q": "Une lésion ou une protrusion est-elle visible ou palpable à la marge anale ?", "pourquoi": "Une lésion visible se classe à l'inspection et ne doit jamais être attribuée aux hémorroïdes sans examen.", "comment": "Le médecin inspecte la marge en déplissant les plis, fait pousser le patient et réalise un toucher rectal.", "oui": "q_cancer", "non": "q_ecoul", "lo": "lésion visible", "ln": "marge normale"}, "q_ecoul": {"e": "E2", "q": "Le patient signale-t-il un écoulement de pus ou de glaires, ou une ulcération ?", "pourquoi": "Un écoulement oriente vers une fistule ou une infection de la muqueuse rectale.", "comment": "Le médecin interroge sur le linge souillé et les rapports anaux, puis cherche un orifice cutané.", "oui": "q_ist", "non": "q_oxyure", "lo": "écoulement", "ln": "prurit seul"}, "q_thrombose": {"e": "E3A", "q": "Une tuméfaction bleutée, ferme et douloureuse est-elle apparue brutalement à la marge ?", "pourquoi": "Un caillot dans une veine hémorroïdaire externe distend la peau sensible de la marge.", "comment": "Le médecin inspecte la marge et palpe une masse ferme et bleutée.", "oui": "dx:thrombose", "non": "q_fissure", "lo": "nodule bleuté", "ln": "pas de nodule"}, "q_fissure": {"e": "E3A", "q": "La douleur survient-elle en coup de couteau à la défécation, puis persiste-t-elle pendant des minutes ou des heures ?", "pourquoi": "La déchirure de l'anoderme déclenche un spasme du sphincter interne qui entretient la douleur et empêche la cicatrisation.", "comment": "Le médecin déplisse doucement la marge et cherche une ulcération médiane postérieure, sans toucher rectal forcé.", "oui": "dx:fissure", "non": "q_proctalgie", "lo": "rythme fissuraire", "ln": "rythme différent"}, "q_proctalgie": {"e": "E3A", "q": "La douleur rectale est-elle brève, paroxystique et nocturne, avec un examen normal ?", "pourquoi": "Un spasme du releveur de l'anus provoque une douleur de quelques minutes qui disparaît sans séquelle.", "comment": "Le médecin fait décrire la durée des crises et vérifie que l'inspection et le toucher rectal sont normaux.", "oui": "dx:proctalgie", "non": "q_cancer", "lo": "crises brèves", "ln": "douleur durable"}, "q_cancer": {"e": "E3B", "q": "La lésion est-elle indurée, ulcérée ou bourgeonnante, et persiste-t-elle ?", "pourquoi": "Un carcinome épidermoïde anal se présente comme une lésion indurée qui ne cicatrise pas.", "comment": "Le médecin palpe la lésion et les aines et adresse pour une anuscopie avec biopsie sous 7 à 10 jours.", "oui": "dx:cancer", "non": "q_condylome", "lo": "lésion indurée", "ln": "lésion souple"}, "q_condylome": {"e": "E3B", "q": "La marge porte-t-elle des végétations papillomateuses ?", "pourquoi": "Le papillomavirus provoque des condylomes et favorise les lésions précancéreuses du canal anal.", "comment": "Le médecin examine le canal anal par anuscopie et propose un dépistage des autres IST.", "oui": "dx:condylome", "non": "q_hemorroide", "lo": "végétations", "ln": "aucune végétation"}, "q_hemorroide": {"e": "E3B", "q": "Le patient saigne-t-il en rouge vif, sans douleur, en fin de selle, avec une protrusion qui se réduit ?", "pourquoi": "Les coussinets hémorroïdaires internes saignent et prolabent lors des efforts de poussée.", "comment": "Le médecin fait pousser le patient, réalise une anuscopie et vérifie l'âge et le transit avant d'attribuer le saignement.", "oui": "dx:hemorroide", "non": "q_marisque", "lo": "saignement et prolapsus", "ln": "profil absent"}, "q_marisque": {"e": "E3B", "q": "La protrusion est-elle molle, indolore et cutanée, stable depuis longtemps ?", "pourquoi": "Une marisque est le reliquat cutané d'une ancienne thrombose et ne demande aucun traitement sauf gêne.", "comment": "Le médecin inspecte et palpe la protrusion et interroge sur une thrombose ancienne.", "oui": "dx:marisque", "non": "imp:lesion", "lo": "marisque", "ln": "lésion atypique"}, "q_oxyure": {"e": "E3C", "q": "Le prurit survient-il surtout la nuit chez un enfant ou dans son entourage ?", "pourquoi": "La femelle d'oxyure pond ses œufs la nuit sur la marge anale et provoque un prurit nocturne.", "comment": "Le médecin fait réaliser le test du scotch le matin avant la toilette.", "oui": "dx:oxyure", "non": "q_dermatose", "lo": "prurit nocturne", "ln": "profil absent"}, "q_dermatose": {"e": "E3C", "q": "La marge porte-t-elle une plaque rouge bien limitée, ou le patient a-t-il un psoriasis ou un eczéma ailleurs ?", "pourquoi": "Le psoriasis inversé et l'eczéma de contact touchent volontiers la région péri-anale.", "comment": "Le médecin examine les plis, le cuir chevelu, les ongles et interroge sur les produits d'hygiène.", "oui": "dx:dermatose", "non": "q_prurit", "lo": "dermatose", "ln": "peau normale"}, "q_prurit": {"e": "E3C", "q": "Le prurit s'accompagne-t-il de macération ou d'un suintement, sans lésion spécifique ?", "pourquoi": "Un micro-suintement fécal irrite la peau de la marge et entretient le cycle prurit-grattage.", "comment": "Le médecin interroge sur l'hygiène, les selles molles et les lingettes, et vérifie que la marge ne porte aucune lésion.", "oui": "dx:prurit", "non": "imp:prurit", "lo": "macération", "ln": "aucune cause"}, "q_ist": {"e": "E3D", "q": "Le patient présente-t-il des ulcérations anales ou une rectite aiguë, avec des rapports anaux réceptifs ?", "pourquoi": "Gonocoque, chlamydia, syphilis et herpès infectent la muqueuse anale ; ils se traitent sans attendre.", "comment": "Le médecin interroge sur les pratiques sexuelles, prélève des écouvillons pour PCR et demande une sérologie syphilis et VIH.", "oui": "dx:ist", "non": "q_fistule", "lo": "IST probable", "ln": "pas d'exposition"}, "q_fistule": {"e": "E3D", "q": "Un écoulement chronique sort-il par un orifice cutané proche de l'anus ?", "pourquoi": "Une fistule anale suit souvent un abcès drainé et peut révéler une maladie de Crohn.", "comment": "Le médecin cherche un orifice cutané, palpe un cordon induré vers le canal et interroge sur la diarrhée et l'amaigrissement.", "oui": "dx:fistule", "non": "imp:lesion", "lo": "orifice cutané", "ln": "aucun orifice"}}, "impasses": {"lesion": {"titre": "Aucune lésion typique ne se confirme", "texte": "Le médecin adresse le patient pour une anuscopie avec biopsie de toute lésion persistante et fixe un délai explicite de réévaluation."}, "prurit": {"titre": "Aucune cause de prurit ne se confirme", "texte": "Le médecin supprime les produits irritants, conseille une toilette à l'eau et réévalue à 4 semaines, puis demande une anuscopie si le prurit persiste."}}, "sorties": {"hemorroide": [{"q": "Le patient a-t-il plus de 50 ans, une anémie ou un changement du transit ?", "vers": "q_cancer", "pourquoi": "Le médecin n'attribue jamais un saignement aux hémorroïdes sans coloscopie dans ce contexte."}], "prurit": [{"q": "Une lésion persiste-t-elle après 4 semaines de soins ?", "vers": "q_cancer", "pourquoi": "Une lésion persistante impose une biopsie."}], "fissure": [{"q": "La fissure est-elle latérale, multiple ou indolore ?", "vers": "q_ist", "pourquoi": "Une fissure atypique fait chercher une IST, une maladie de Crohn ou un cancer."}], "proctalgie": [{"q": "La douleur devient-elle continue ou fébrile ?", "vers": "q_abces", "pourquoi": "Un abcès profond peut se cacher derrière une douleur rectale sans signe externe."}]}, "dx": {"fournier": {"id": "fournier", "type": "rouge", "label": "Gangrène de Fournier", "dx": ["DX.11"], "urgence": "immédiat", "famille": "F5 · Immunité et inflammation", "court": "Fièvre, sepsis et cellulite nécrosante du périnée imposent le 144 et le débridement dans l'heure.", "si": "La fièvre et le sepsis s'associent à une cellulite périnéale avec douleur disproportionnée, crépitation ou nécrose cutanée.", "geste": "Le médecin déclenche le transfert par le 144, pose deux voies veineuses, prélève les hémocultures, remplit et débute une antibiothérapie large incluant la clindamycine avant le débridement chirurgical.", "mecanisme": {"declencheur": "Des bactéries aérobies et anaérobies colonisent les fascias périnéaux.", "cascade": "Leurs toxines provoquent une endartérite oblitérante des artérioles sous-cutanées.", "consequence_cible": "Les tissus se nécrosent plus vite que les antibiotiques ne diffusent ; seul le débridement chirurgical arrête la progression."}, "src": "Phase_A §10 ; DX.11", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Phase et priorité vitale", "Intervention chirurgicale ou molécule", "Posologies suisses SSI / Compendium.ch et cibles", "Surveillance soins intensifs et réévaluation"], "lignes": [["H0 (< 30 min) : Réanimation hémodynamique et antalgie du choc septique.", "Oxygène + Cristalloïdes Ringer-Lactate + Noradrénaline IVSE + Morphine titrée IV.", "O2 titré (cible SpO2 92-96 %) ; Ringer-Lactate bolus de 500 mL IV répétés jusqu'à 30 mL/kg si PAS < 90 mmHg ou lactate >= 4 mmol/L ; noradrénaline IVSE pour PAM >= 65 mmHg ; paracétamol 1 g IV + morphine 2-3 mg IV/5 min si EVA >= 7.", "Cathéter artériel, sonde urinaire (diurèse > 0,5 mL/kg/h), insulinothérapie IV (glycémie 7,8-10 mmol/L), arrêt définitif des SGLT2i et AINS."], ["H0 (< 30-60 min) : Tri-antibiothérapie probabiliste IV immédiate (directives SSI).", "Bêta-lactamine large spectre + Clindamycine antitoxinique + Anti-SARM / Aminoside.", "Pipéracilline-tazobactam 4,5 g IV toutes les 6 h (ou Méropénème 1 à 2 g IV toutes les 8 h si choc septique / risque BLSE) + Clindamycine 600 à 900 mg IV toutes les 8 h + Vancomycine charge 25-30 mg/kg IV si risque SARM (+/- Amikacine 25 mg/kg dose unique si choc Gram négatif).", "Injecter dès les 2 paires d'hémocultures prélevées sans attendre le bloc ; adapter secondairement le méropénème/pip-tazo et la vancomycine au DFG après 24-48 h."]], "fichier": "DX.11.json"}}, "abces": {"id": "abces", "type": "rouge", "label": "Abcès ano-rectal", "dx": ["DX.12"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Un abcès se draine le jour même, au bloc s'il est profond, récidivant ou sur terrain fragile.", "si": "Une douleur anale pulsatile et croissante s'accompagne d'une tuméfaction chaude et parfois de fièvre.", "geste": "Le médecin adresse le jour même au chirurgien ; un petit abcès superficiel se draine sous anesthésie locale, un abcès profond, récidivant, diabétique ou crohnien au bloc.", "mecanisme": {"declencheur": "Une glande d'Hermann et Desfosses s'infecte dans l'espace intersphinctérien.", "cascade": "Le pus diffuse vers la marge, la fosse ischio-rectale ou la paroi rectale.", "consequence_cible": "L'abcès se collecte et peut fistuliser ; le drainage chirurgical, sans antibiotique seul, guérit l'épisode."}, "src": "Phase_A §10 ; DX.12", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Étape et indication clinique", "Geste chirurgical ou molécule", "Posologie suisse Compendium.ch / modalité et durée", "Surveillance, contre-indications et escalade"], "lignes": [["La 1re ligne universelle de tout abcès collecté est chirurgicale.", "Incision et drainage chirurgical en urgence (mise à plat avec pastille cutanée ovalaire).", "Sous AG ou rachianesthésie au bloc opératoire (< 6–12 h, ou < 1–2 h si sepsis) ; sous AL lidocaïne 1 % uniquement si petit abcès marginal superficiel isolé.", "Abstention d'antibiotique post-drainage chez l'immunocompétent sans cellulite ni sepsis (Smarter Medicine) ; séton lâche si fistule évidente sans forcer."], ["Le protocole antalgique et transit périopératoire soulage sans risque septique.", "Paracétamol (Dafalgan) +/- Métamizole (Novalgin) ou Tramadol/Oxycodone court + Macrogol (Movicol).", "Paracétamol 1 g PO/IV toutes les 6 h (max 4 g/j) ; métamizole 500–1000 mg toutes les 6–8 h PO/IV (max 4 g/j) ; macrogol 13,8 g 1 à 2 sachets/j PO.", "CONTRE-INDICATION STRICTE des AINS (ibuprofène, diclofénac, kétoprofène) en phase infectieuse active (risque de gangrène de Fournier) ; surveiller NFS sous métamizole."]], "fichier": "DX.12.json"}}, "prolapsus": {"id": "prolapsus", "type": "rouge", "label": "Prolapsus hémorroïdaire étranglé", "dx": ["DX.14"], "urgence": "urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un prolapsus circulaire thrombosé et irréductible impose l'avis chirurgical urgent.", "si": "Des paquets hémorroïdaires internes s'extériorisent, deviennent irréductibles, très douloureux et violacés.", "geste": "Le médecin calme la douleur, n'essaie pas de réduction forcée et adresse en urgence au chirurgien.", "mecanisme": {"declencheur": "Les paquets internes s'extériorisent en position 3 h, 7 h et 11 h.", "cascade": "Le spasme réflexe du sphincter forme un garrot qui bloque le retour veineux et fait thromboser les paquets.", "consequence_cible": "L'œdème et la nécrose menacent ; l'antalgie, les veinotoniques et parfois la chirurgie lèvent l'étranglement."}, "src": "DX.14", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Volet thérapeutique et terrain", "Molécules ou intervention", "Posologie suisse Compendium.ch / modalité et durée", "Surveillance, contre-indications et escalade"], "lignes": [["Le 1er volet médical attaque l'inflammation et l'œdème (hors grossesse).", "Ibuprofène (Irfen) ou Diclofénac (Voltaren) PO/IV + Pantoprazole (Pantozol) ; ou Prednisone/Prednisolone PO si contre-indication aux AINS ou œdème majeur.", "Ibuprofène 600 mg 3x/j PO (ou Diclofénac 50 mg 3x/j) pendant 5–7 j + Pantoprazole 40 mg/j ; alternative corticoïde : Prednisone 40–60 mg/j PO le matin pendant 3–5 j.", "Vérifier DFG, absence de fièvre/abcès et absence d'anticoagulant avant AINS ; ne jamais cumuler AINS pleine dose et corticoïde systémique (risque ulcéreux)."], ["L'adaptation obstétricale sécurise la FEMME ENCEINTE et l'accouchée.", "Grossesse (T2/T3) : Prednisolone PO (Spiricort) + Paracétamol + Macrogol. Post-partum allaitement : Ibuprofène PO + Paracétamol + Macrogol.", "Grossesse : Prednisolone 40 mg/j PO x 3–5 j (zéro AINS !). Post-partum allaitant : Ibuprofène 400–600 mg 3x/j PO x 5 j + Paracétamol 1 g 4x/j.", "AINS formellement interdits pendant la grossesse ; éviter codéine et tramadol pendant l'allaitement maternel."]], "fichier": "DX.14.json"}}, "ce": {"id": "ce", "type": "rouge", "label": "Corps étranger intra-rectal", "dx": ["DX.15"], "urgence": "urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Aucune extraction forcée au cabinet : l'hôpital, dans le respect du secret médical.", "si": "Le patient signale un objet introduit dans le rectum qu'il ne parvient plus à retirer.", "geste": "Le médecin oriente vers les urgences hospitalières dans le respect du secret médical (Code pénal, article 321) et ne tente aucune extraction à vif.", "mecanisme": {"declencheur": "Un objet franchit le sphincter puis l'angle ano-rectal.", "cascade": "Le spasme sphinctérien, l'angulation à 90 degrés et l'effet ventouse le retiennent.", "consequence_cible": "Une traction forcée déchire le sphincter ou perfore le rectum ; l'extraction sous sédation ou anesthésie relâche le sphincter."}, "src": "Phase_A §10 ; DX.15", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Situation clinique et étape", "Molécules, anesthésie ou intervention", "Posologie suisse Compendium.ch / modalité et durée", "Surveillance, contre-indications et escalade"], "lignes": [["La mise en condition initiale sécurise tout patient admis aux urgences.", "Mise à jeun strict + Voie veineuse périphérique + Paracétamol IV +/- Morphine IV titrée + Rappel antitétanique (Boostrix / DiTe Anatoxal).", "NaCl 0,9 % ou Ringer-Lactate 500–1000 mL IV ; Paracétamol 1 g IV toutes les 6 h (max 4 g/j) + Morphine 2–3 mg IV toutes les 5 min si EVA >= 7 ; vaccin dT si rappel > 20 ans (> 10 ans si plaie souillée).", "INTERDICTION ABSOLUE des lavements évacuateurs, suppositoires et laxatifs stimulants avant extraction (hors protocole médical strict de body-packing)."], ["La 1re ligne sans perforation assure le relâchement sphinctérien pour voie transanale.", "Rachianesthésie (Bupivacaïne hyperbare Carbostesin) ou Anesthésie générale avec curarisation (Propofol + Rocuronium Esmeron) au bloc opératoire.", "Extraction transanale douce en lithotomie avec manœuvre sus-pubienne et sonde de Foley anti-ventouse ; sédation procédurale (Propofol/Fentanyl + bloc pudendal lidocaïne 1 %) réservée aux petits objets très bas simples.", "Contrôle immédiat sur table par rectosigmoïdoscopie souple (CO2 faible pression) ; aucun antibiotique si muqueuse intacte (AAST 0–I superficiel)."]], "fichier": "DX.15.json"}}, "cancer": {"id": "cancer", "type": "rouge", "label": "Carcinome épidermoïde anal", "dx": ["DX.10"], "urgence": "urgent", "famille": "F10 · Oncogenèse et séquences critiques", "court": "Une lésion indurée ou ulcérée qui persiste impose une anuscopie biopsique sous 7 à 10 jours.", "si": "Une lésion anale indurée, ulcérée ou saignante persiste, surtout en cas d'infection à HPV, de VIH ou d'immunosuppression.", "geste": "Le médecin organise sous 7 à 10 jours une anuscopie avec biopsie, puis l'adressage au colloque d'oncologie digestive pour IRM pelvienne et PET-CT.", "mecanisme": {"declencheur": "Le HPV 16 infecte l'épithélium malpighien du canal anal.", "cascade": "Les oncoprotéines E6 et E7 inactivent p53 et pRb.", "consequence_cible": "Le carcinome se développe ; la radio-chimiothérapie conservatrice guérit la majorité des formes localisées."}, "src": "Phase_A §10 ; DX.10", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Ligne et stade clinique", "Protocole oncologique ou chirurgical", "Posologies de référence AIPS / ESMO et durée", "Surveillance critique et escalade"], "lignes": [["La préparation immédiate sécurise le patient avant le tumor board.", "Antalgie + prévention du fécalome + bilan pré-chimiothérapie (DPD, VIH, VHB/VHC, DFG).", "Paracétamol 1 g PO/IV toutes les 6 h (max 4 g/j), macrogol 10 à 20 g/j PO, hydratation 1,5 à 2 L/j et carboxymaltose ferrique IV si carence anémiante.", "Colostomie de décharge préalable uniquement si occlusion ou fistule recto-vaginale T4 ; oncofertilité si sujet jeune."], ["La 1re ligne curative standard traite les stades I-III du canal anal (et marge >= T2/N+).", "Protocole de Nigro modernisé : IMRT/VMAT + Mitomycine C IV + 5-Fluorouracile IV (ou Capécitabine PO).", "Radiothérapie IMRT 50,4 à 59,4 Gy en 28 à 33 fractions sur 5,5-6 sem + Mitomycine C 12 mg/m² IV J1 (max 20 mg, ou 10 mg/m² J1 & J29) + Capécitabine 825 mg/m² 2x/j PO les jours de rayons (ou 5-FU 1000 mg/m²/j IV continu J1-J4 et J29-J32).", "Dépistage obligatoire du déficit en DPD avant 5-FU/capécitabine ; surveillance hebdomadaire FSC/plaquettes, DFG et soins de radiodermite périnéale."]], "fichier": "DX.10.json"}}, "ist": {"id": "ist", "type": "rouge", "label": "Anite ou rectite à IST", "dx": ["DX.16"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Des ulcérations ou une rectite aiguë font prélever en PCR et traiter sans attendre.", "si": "Une douleur anale intense s'accompagne de vésicules, d'ulcérations, d'écoulement ou de ténesme après un rapport à risque.", "geste": "Le médecin réalise les écouvillonnages PCR et les sérologies, puis traite d'emblée (valaciclovir si vésicules, ceftriaxone et doxycycline) et oriente vers un centre de santé sexuelle.", "mecanisme": {"declencheur": "Un agent sexuellement transmissible atteint l'anus ou le rectum.", "cascade": "Les virus à tropisme malpighien (HSV, mpox, syphilis) ulcèrent l'anoderme, tandis que gonocoque et chlamydia enflamment la muqueuse rectale.", "consequence_cible": "Douleur, ulcérations ou rectite apparaissent ; le traitement probabiliste et le dépistage des partenaires interrompent la transmission."}, "src": "Phase_A §10 ; DX.16", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Situation clinique et ligne", "Molécules combinées", "Posologie suisse Compendium.ch / SSI et durée", "Surveillance, contre-indications et escalade"], "lignes": [["Le traitement PROBABILISTE IMMÉDIAT couvre dès J0 toute rectite aiguë suspecte d'IST (après écouvillons).", "Ceftriaxone IM/IV (Rocephin) + Doxycycline PO (Vibramycin) + Valaciclovir PO (Valtrex si vésicules/ulcères douloureux).", "Ceftriaxone 1 g IM/IV dose unique + Doxycycline 100 mg PO 2x/j (7 j, ou 21 j d'emblée si tableau sévère de LGV) + Valaciclovir 1000 mg (ou 500 mg) PO 2x/j x 7–10 j.", "Débuter SANS attendre les résultats PCR ; vérifier grossesse (doxycycline interdite -> remplacer par Azithromycine 1 g PO) et adapter le valaciclovir au DFG."], ["Le traitement spécifique cible la SYPHILIS anale primaire ou secondaire (< 1 an).", "Benzathine-benzylpénicilline G retard IM (Tardocillin / Extencilline).", "2,4 millions d'UI en IM profonde gléno-fessière unique (1,2 MUI dans chaque fesse) ; si syphilis tardive > 1 an ou durée inconnue : 2,4 MUI IM à J1, J8 et J15.", "Avertir de la réaction fébrile bénigne de Jarisch-Herxheimer (< 24 h, paracétamol) ; si allergie IgE pénicilline hors grossesse : Doxycycline 100 mg 2x/j x 14 j (si grossesse : désensibilisation pénicilline obligatoire)."]], "fichier": "DX.16.json"}}, "fistule": {"id": "fistule", "type": "profil", "label": "Fistule anale", "dx": ["DX.8"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Un écoulement chronique par un orifice cutané fait rechercher une fistule et une maladie de Crohn.", "si": "Un écoulement purulent chronique sort d'un orifice près de l'anus, souvent après un abcès.", "geste": "Le médecin adresse au chirurgien proctologue pour cartographie par IRM pelvienne et recherche une maladie de Crohn si la fistule est complexe.", "mecanisme": {"declencheur": "Un abcès cryptoglandulaire se draine spontanément.", "cascade": "Un trajet épithélialisé persiste entre la crypte et la peau.", "consequence_cible": "L'écoulement récidive ; la chirurgie traite le trajet en préservant le sphincter."}, "src": "DX.8", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Ligne et contexte clinique", "Intervention chirurgicale ou molécule", "Posologie suisse Compendium.ch / modalité et durée", "Surveillance, prérequis et escalade"], "lignes": [["La phase aiguë rétentionnelle impose le drainage chirurgical.", "Mise à plat d'abcès sous AG + pose d'un séton souple lâche non coupant + paracétamol PO/IV.", "Séton silicone laissé en place 6 à 12 semaines (ou plus sous Crohn) ; paracétamol 1 g toutes les 6 h (max 4 g/j) + macrogol 10-20 g/j.", "Aucune antibiothérapie isolée (Smarter Medicine) ; antibiotiques seulement si cellulite extensive, sepsis, immunodépression ou Crohn septique."], ["La 1re ligne curative traite la fistule cryptoglandulaire basse simple.", "Fistulotomie chirurgicale avec curetage du trajet.", "Section limitée à < 30 % du sphincter externe hors commissure antérieure féminine et hors Crohn ; cicatrisation dirigée 4 à 6 semaines.", "Succès > 90 % ; douches tièdes post-selle et contrôle chirurgical à 2 et 6 semaines pour éviter les ponts cutanés."]], "fichier": "DX.8.json"}}, "fissure": {"id": "fissure", "type": "profil", "label": "Fissure anale", "dx": ["DX.2"], "urgence": "chronique", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une douleur en coup de couteau à la défécation, puis prolongée, signe la fissure.", "si": "La douleur survient pendant la défécation, se prolonge en brûlure et s'accompagne d'un peu de sang rouge.", "geste": "Le médecin traite la constipation, prescrit un dérivé nitré ou du diltiazem local et réévalue à 6–8 semaines.", "mecanisme": {"declencheur": "Une déchirure de l'anoderme survient, souvent au pôle postérieur.", "cascade": "Le spasme réflexe du sphincter interne élève la pression de repos et comprime les artérioles perforantes.", "consequence_cible": "L'ischémie empêche la cicatrisation ; le diltiazem ou les nitrés relâchent le sphincter et restaurent la perfusion."}, "src": "Phase_A §10 ; DX.2", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Ligne thérapeutique", "Médicament ou intervention", "Posologie suisse AIPS / magistrale et durée", "Surveillance, tolérance et critère d'escalade"], "lignes": [["La 1re ligne universelle ramollit durablement le bol fécal.", "Le clinicien prescrit macrogol 3350 ou 4000 (Movicol, Transipeg) associé aux téguments de psyllium (Metamucil).", "La dose adulte est de 10 à 20 g par jour de macrogol en 1 à 2 prises et 5 g de psyllium 1 à 3 fois par jour dans 250 ml d'eau pendant au moins 3 mois.", "Le suivi cible une selle quotidienne moulée souple de type 4 de Bristol et maintient le traitement après cicatrisation."], ["La 1re ligne antalgique calme le pic défécatoire sans constiper.", "Le protocole combine paracétamol (Dafalgan), ibuprofène oral court hors grossesse et gel de lidocaïne 2 % ponctuel.", "On administre paracétamol 1 g toutes les 6 heures (maximum 4 g par jour), ibuprofène 400 mg 3 fois par jour durant 3 à 5 jours et lidocaïne 2 % avant la selle sur 7 jours maximum.", "Les opioïdes (codéine, tramadol) restent proscrits ; toute douleur devenant pulsatile fébrile fait rechercher un abcès."]], "fichier": "DX.2.json"}}, "thrombose": {"id": "thrombose", "type": "profil", "label": "Thrombose hémorroïdaire externe", "dx": ["DX.13"], "urgence": "semi-urgent", "famille": "F2 · Coagulation et thrombose", "court": "Une tuméfaction bleutée douloureuse de la marge anale signe la thrombose externe.", "si": "Une tuméfaction bleutée, ferme et très douloureuse apparaît brutalement à la marge anale.", "geste": "Le médecin soulage par antalgiques et anti-inflammatoires locaux et discute une incision-excision si la douleur est récente et intense.", "mecanisme": {"declencheur": "Un caillot se forme dans le plexus hémorroïdaire externe.", "cascade": "Ce plexus siège sous un anoderme richement innervé.", "consequence_cible": "La douleur est vive et brutale ; l'excision précoce du caillot soulage rapidement."}, "src": "DX.13", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Terrain et ligne thérapeutique", "Molécules ou geste ambulatoire", "Posologie suisse Compendium.ch / modalité et durée", "Contre-indications, précautions et escalade"], "lignes": [["La 1re ligne médicale traite l'adulte hors grossesse et sans contre-indication aux AINS.", "Ibuprofène PO (Irfen / Brufen) ou Diclofénac PO (Voltaren) + Paracétamol PO (Dafalgan) + Macrogol PO (Movicol) + Topique court (Scheriproct ou Procto-Glyvenol).", "Ibuprofène 400–600 mg 3x/j aux repas pendant 3–5 j (ou Diclofénac 50 mg 3x/j) + Paracétamol 1 g jusqu'à 4x/j + Macrogol 1–2 sachets/j + Scheriproct ou Procto-Glyvenol crème 2x/j pendant 5–7 j max.", "Vérifier absence d'abcès (fièvre/fluctuation), de grossesse, d'IRC (DFG < 30–50), d'ulcère digestif (ajouter IPP pantoprazole 20–40 mg/j si facteur de risque) et d'anticoagulant."], ["Le protocole spécifique sécurise la FEMME ENCEINTE (notamment 2e et 3e trimestres).", "Paracétamol PO + Macrogol ou Psyllium PO + Topique court +/- Prednisone ou Prednisolone PO en cure courte si forme œdémateuse hyperalgique.", "Paracétamol 1 g 3–4x/j (max 4 g/j) + Macrogol 1–2 sachets/j + Prednisolone (Spiricort) 30 à 40 mg/j PO en 1 prise matinale pendant 3 à 5 jours si douleur intense.", "CONTRE-INDICATION FORMELLE des AINS systémiques et topiques ainsi que du métamizole pendant la grossesse (fermeture prématurée du canal artériel fœtal et insuffisance rénale fœtale) ; surveiller glycémie sous corticoïde."]], "fichier": "DX.13.json"}}, "proctalgie": {"id": "proctalgie", "type": "profil", "label": "Proctalgie fugace", "dx": ["DX.9"], "urgence": "chronique", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une douleur rectale brève, nocturne et paroxystique, avec examen normal, oriente vers la proctalgie fugace.", "si": "Une douleur rectale intense et brève réveille le patient, puis disparaît sans trace, avec un examen proctologique normal.", "geste": "Le médecin rassure après un examen normal et propose bain chaud et mesures simples pendant les accès.", "mecanisme": {"declencheur": "Le sphincter anal interne présente un spasme paroxystique.", "cascade": "La contraction brève comprime le canal anal.", "consequence_cible": "La douleur cède en quelques minutes ; la réassurance et la chaleur suffisent."}, "src": "DX.9", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Ligne et indication", "Molécule ou modalité thérapeutique", "Posologie suisse Compendium.ch / hors AMM validé et durée", "Surveillance, contre-indications et escalade"], "lignes": [["La 1re ligne de la proctalgie fugace épisodique est conservatrice.", "Réassurance médicale explicite + manœuvres physiques abortives (bain chaud 38-40 °C, pression périnéale).", "Application immédiate dès la 1re minute de la crampe nocturne sans médicament oral inutile.", "Attention au risque de malaise vagal au lever nocturne brusque ; reconsulter si douleur > 30 min ou saignement."], ["La 1re ligne pharmacologique abortive cible les proctalgies fugaces fréquentes > 10-15 min.", "Salbutamol aérosol doseur (Ventolin 100 µg/dose, usage hors AMM validé par essai randomisé).", "Inhalation immédiate de 2 bouffées (200 µg) dès le début de la crise algique pour relâcher le sphincter lisse.", "Surveiller tachycardie ou tremblements transitoires ; prudence chez le coronarien ou tachyarythmique."]], "fichier": "DX.9.json"}}, "hemorroide": {"id": "hemorroide", "type": "profil", "label": "Maladie hémorroïdaire interne", "dx": ["DX.1"], "urgence": "chronique", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un saignement rouge indolore en fin de selle avec prolapsus réductible oriente vers les hémorroïdes internes.", "si": "Un sang rouge clair recouvre la selle ou tache le papier, sans douleur, avec un prolapsus qui rentre seul ou au doigt.", "geste": "Le médecin corrige le transit, grade le prolapsus à l'anuscopie et adresse pour ligature élastique si les mesures simples échouent ; après 50 ans, il discute une coloscopie.", "mecanisme": {"declencheur": "Les coussinets hémorroïdaires réunissent sinusoïdes, shunts artério-veineux et tissu de soutien.", "cascade": "La poussée et la constipation distendent le tissu de soutien.", "consequence_cible": "Les coussinets saignent et prolabent ; les fibres, la ligature ou la chirurgie les fixent."}, "src": "DX.1", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Ligne thérapeutique", "Molécule ou intervention", "Posologie suisse AIPS et durée", "Surveillance clinique et escalade"], "lignes": [["La 1re ligne cible la régularisation du transit.", "Le schéma associe fibres alimentaires et psyllium (Metamucil, Mucilar).", "L'apport vise 25 à 30 g de fibres par jour et le psyllium se prescrit à 1 sachet de 5 g une à trois fois par jour dans 250 ml d'eau au long cours.", "La surveillance vise des selles de type 4 sur l'échelle de Bristol et prévient les ballonnements initiaux."], ["La 1re ligne complète le ramollissement fécal.", "Le médecin prescrit le macrogol 4000 ou 3350 (Transipeg, Movicol).", "La posologie adulte est de 10 à 20 g par jour per os en une ou deux prises adaptées à la consistance des selles.", "Le clinicien réduit la dose en cas de diarrhée et autorise son maintien pendant la grossesse."]], "fichier": "DX.1.json"}}, "prurit": {"id": "prurit", "type": "profil", "label": "Prurit anal idiopathique", "dx": ["DX.3"], "urgence": "chronique", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Un prurit sans lésion spécifique relève de la macération et du micro-suintement.", "si": "Un prurit anal chronique survient sans lésion spécifique, souvent aggravé par l'humidité et l'hygiène excessive.", "geste": "Le médecin élimine les causes spécifiques, recommande une hygiène douce à l'eau sans savon et le séchage soigneux.", "mecanisme": {"declencheur": "Un micro-suintement fécal infraclinique atteint la peau périanale.", "cascade": "Les protéases et lipases fécales irritent un épiderme macéré.", "consequence_cible": "Le grattage entretient le prurit ; l'hygiène douce et la protection cutanée rompent le cercle."}, "src": "DX.3", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Ligne thérapeutique", "Molécule ou dispositif médical", "Posologie suisse Compendium.ch et durée", "Surveillance, sécurité et escalade"], "lignes": [["La 1re ligne de fond restaure la barrière et moule le transit.", "Le schéma associe pâte à l'oxyde de zinc sans parfum et téguments de psyllium (Metamucil, Mucilar).", "L'oxyde de zinc s'applique en couche fine après chaque toilette à l'eau et le psyllium se prend à 5 g 1 à 2 fois par jour dans 250 ml d'eau au long cours.", "Le suivi cible zéro résidu à l'essuyage (Bristol 4) et proscrit formellement toute lingette ou savon."], ["La 1re ligne anti-inflammatoire casse le prurit aigu ou lichénifié.", "Le médecin choisit l'hydrocortisone-17-butyrate 0,1 % crème (Locoid) ou l'hydrocortisone acétate 1 % crème.", "L'application mince s'effectue 1 à 2 fois par jour pendant 7 jours puis 1 jour sur 2 durant 7 jours (durée maximale stricte de 7 à 14 jours).", "Le dépassement de 14 jours est interdit (atrophie cutanée) ; la persistance d'une plaque à 4 semaines impose la biopsie."]], "fichier": "DX.3.json"}}, "oxyure": {"id": "oxyure", "type": "profil", "label": "Oxyurose", "dx": ["DX.4"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Un prurit nocturne chez l'enfant fait réaliser le test du scotch.", "si": "Un prurit anal nocturne touche un enfant ou plusieurs membres d'une famille.", "geste": "Le médecin confirme par le test du scotch le matin et traite toute la famille, en répétant la dose après deux semaines.", "mecanisme": {"declencheur": "Les femelles d'Enterobius vermicularis migrent la nuit vers la marge anale.", "cascade": "Elles pondent sur la peau périanale.", "consequence_cible": "Le prurit nocturne et l'auto-réinfestation entretiennent le cycle ; le traitement familial répété l'interrompt."}, "src": "DX.4", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Ligne et population cible", "Molécule antihelminthique ou soin", "Posologie suisse Compendium.ch et calendrier", "Surveillance, contre-indications et escalade"], "lignes": [["La 1re ligne de référence traite l'enfant (>= 2 ans) et l'adulte.", "Le médicament de choix est le mébendazole (Vermox comprimés 100 mg).", "La posologie est fixe à 100 mg per os en prise unique à J0, répétée impérativement à 100 mg à J14-J21 simultanément pour tout le foyer.", "Contre-indiqué pendant la grossesse ; excellente tolérance luminale ; vérifier la prise effective par chaque cohabitant."], ["La 1re ligne alternative benzimidazolée couvre le même spectre.", "Le clinicien prescrit l'albendazole (Zentel 400 mg).", "La dose est de 400 mg per os en prise unique à J0 (200 mg entre 1 et 2 ans sur avis), répétée à 400 mg à J14-J21 hors repas gras.", "Formellement contre-indiqué durant la grossesse ; éviter l'automédication prolongée sans avis."]], "fichier": "DX.4.json"}}, "condylome": {"id": "condylome", "type": "profil", "label": "Condylomes", "dx": ["DX.5"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Des végétations papillomateuses font examiner le canal anal et dépister les autres IST.", "si": "Des végétations indolores apparaissent autour de l'anus.", "geste": "Le médecin examine le canal anal à l'anuscopie, dépiste les autres IST et propose un traitement local ou destructeur.", "mecanisme": {"declencheur": "Le HPV 6 ou 11 infecte l'épithélium malpighien.", "cascade": "L'ADN viral épisomal induit une hyperplasie papillomateuse.", "consequence_cible": "Des végétations bénignes apparaissent ; les traitements locaux les détruisent et la vaccination prévient la contamination."}, "src": "DX.5", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Ligne et localisation", "Molécule ou technique instrumentale", "Posologie suisse Compendium.ch / protocole et durée", "Surveillance, sécurité et escalade"], "lignes": [["La 1re ligne externe auto-appliquée stimule l'immunité locale.", "Le clinicien prescrit l'imiquimod 5 % crème (Aldara).", "Application mince sur les verrues péri-anales externes seules 3 fois par semaine au coucher (6 à 10 h puis lavage à l'eau le matin), maximum 16 semaines.", "Faible taux de récidive (~15 %) ; érythème local attendu ; ne pas appliquer dans le canal anal ; échec à 12-16 sem -> destruction physique."], ["La 1re ligne externe alternative détruit rapidement les petites verrues.", "On utilise la podophyllotoxine 0,5 % solution ou 0,15 % crème (Condyline / Wartec) sur surface < 4 cm².", "Application ciblée 2 fois par jour pendant 3 jours consécutifs suivis de 4 jours de pause, répétable jusqu'à 4 cycles hebdomadaires maximum.", "Formellement contre-indiquée pendant la grossesse/allaitement et en endo-anal ; relais chirurgical si échec à 4 semaines."]], "fichier": "DX.5.json"}}, "dermatose": {"id": "dermatose", "type": "profil", "label": "Dermatose péri-anale", "dx": ["DX.6"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Une plaque rouge bien limitée fait rechercher un psoriasis ou un eczéma ailleurs.", "si": "Une plaque rouge, bien limitée et prurigineuse siège autour de l'anus.", "geste": "Le médecin recherche d'autres localisations (ombilic, cuir chevelu, plis) et traite par dermocorticoïde de puissance adaptée sur une courte durée.", "mecanisme": {"declencheur": "L'axe IL-23 et IL-17 s'active dans la peau des plis.", "cascade": "Le renouvellement des kératinocytes s'accélère et la vasodilatation papillaire augmente.", "consequence_cible": "Des plaques rouges apparaissent ; les dermocorticoïdes et les traitements ciblés réduisent l'inflammation."}, "src": "DX.6", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Ligne et indication", "Molécule ou topique dermatologique", "Posologie suisse Compendium.ch et durée", "Surveillance, sécurité des plis et escalade"], "lignes": [["La 1re ligne d'attaque aiguë traite la poussée d'eczéma ou de psoriasis inversé.", "Dermocorticoïde adapté aux plis : hydrocortisone-17-butyrate 0,1 % (Locoid crème) ou mométasone furoate 0,1 % (Elocom crème).", "1 application mince par jour le soir pendant 7 à 14 jours maximum, suivie d'une décroissance 1 jour sur 2 durant 1 semaine.", "Galénique crème hydrophile préférée ; arrêt impératif après 2 semaines continues pour éviter l'atrophie dermique."], ["La 1re ligne de fond universelle restaure la barrière épidermique.", "Syndet sans parfum/MIT et émollients neutres quotidiens (ou pâte à l'eau si rhagade suintante).", "Application pluriquotidienne après rinçage à l'eau claire et séchage par tamponnement au long cours.", "Suppression immédiate et définitive de toutes les lingettes humides et topiques sensibilisants."]], "fichier": "DX.6.json"}}, "marisque": {"id": "marisque", "type": "profil", "label": "Marisque ou papille hypertrophique", "dx": ["DX.7"], "urgence": "chronique", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une protrusion molle et indolore séquellaire ne demande aucun traitement sauf gêne.", "si": "Une petite protrusion cutanée molle et indolore persiste à la marge anale, souvent après une thrombose ou une fissure.", "geste": "Le médecin rassure et ne propose l'exérèse qu'en cas de gêne hygiénique.", "mecanisme": {"declencheur": "Une thrombose ou une fissure ancienne laisse un repli cutané.", "cascade": "Un axe conjonctif fibreux recouvert d'épithélium bénin persiste.", "consequence_cible": "La protrusion reste bénigne ; seule la gêne justifie l'exérèse."}, "src": "DX.7", "lignes": [0, 1], "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies suisses et escalade", "colonnes": ["Ligne et situation clinique", "Intervention ou médicament", "Posologie suisse Compendium.ch / modalité et durée", "Surveillance, contre-indications et escalade"], "lignes": [["La 1re ligne standard concerne toute marisque ou petite papille bénigne.", "Abstention chirurgicale, réassurance et régulation de la cohésion fécale par psyllium (Metamucil, Mucilar).", "Psyllium 5 g (1 sachet) 1 à 2 fois par jour dans 250 ml d'eau au long cours en cas de selles molles souillant la marisque.", "Arrêt immédiat de tout veinotonique ou dermocorticoïde inutile conformément à Smarter Medicine."], ["La 1re ligne symptomatique traite une irritation ponctuelle de macération.", "Pâte protectrice à l'oxyde de zinc sans parfum et paracétamol (Dafalgan) si gêne mécanique.", "Oxyde de zinc en couche mince après rinçage à l'eau pendant 5 à 7 jours ; paracétamol 1 g PO si douleur ponctuelle (max 3 à 4 g par jour).", "Aucune antibiothérapie ni AINS au long cours ; soulever la marisque pour exclure une fissure active."]], "fichier": "DX.7.json"}}}, "versions": ["D"]};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

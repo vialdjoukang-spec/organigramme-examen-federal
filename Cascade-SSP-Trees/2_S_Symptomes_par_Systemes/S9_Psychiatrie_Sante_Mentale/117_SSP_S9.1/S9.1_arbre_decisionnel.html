@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S9.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 117,
+  "code": "S9.1",
+  "titre": "Anxiété et panique",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/117_SSP_S9.1/json_S9.1_à_Auditer",
+  "regle_or": "Le médecin écarte d'abord une urgence somatique, toxique ou suicidaire derrière toute angoisse aiguë, recherche une cause organique ou une substance, puis pose un diagnostic psychiatrique positif sur des critères précis."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une angoisse, une crise de panique, des palpitations ou une agitation anxieuse.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.1 · Anxiété et panique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une angoisse peut venir d'un trouble anxieux, d'une maladie du corps, d'une substance ou d'une crise suicidaire.",
+     "si": "Le patient se sent oppressé, a peur de mourir ou s'inquiète sans cesse.",
+     "geste": "Le médecin mesure les signes vitaux et la glycémie, enregistre un ECG, interroge sur les substances et le suicide, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une menace réelle ou perçue active le système d'alarme.",
+      "cascade": "Les catécholamines accélèrent le cœur et la respiration.",
+      "consequence_cible": "Les symptômes du corps renforcent la peur."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "L'angoisse cache-t-elle une urgence vitale ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Signes vitaux · glycémie · ECG · question du suicide",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une douleur thoracique, une dyspnée, une hypoglycémie, une confusion fébrile ou une intention suicidaire imposent la prise en charge immédiate.",
+     "si": "Le patient angoissé souffre du thorax, s'essouffle, transpire avec une glycémie basse, tremble et délire, ou parle de mourir.",
+     "geste": "Le médecin enregistre un ECG, mesure la saturation et la glycémie, interroge directement sur le suicide et appelle le 144 si une urgence se confirme.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une maladie aiguë ou un sevrage libèrent des catécholamines.",
+      "cascade": "Le tableau imite une crise d'angoisse.",
+      "consequence_cible": "Le diagnostic manqué tue."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un syndrome coronarien, une embolie pulmonaire, une hypoglycémie, un delirium tremens ou un risque suicidaire imminent se cachent-ils derrière l'angoisse ?",
+   "noeuds": [
+    {
+     "id": "sca",
+     "type": "rouge",
+     "label": "Syndrome coronarien aigu",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une oppression thoracique avec angoisse chez un patient à risque impose l'ECG en dix minutes.",
+     "si": "Le patient décrit une oppression avec sueurs et peur de mourir.",
+     "geste": "Le médecin enregistre un ECG, dose la troponine et appelle le 144 si l'ECG montre une ischémie.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une plaque se rompt dans une coronaire.",
+      "cascade": "Le muscle cardiaque manque d'oxygène.",
+      "consequence_cible": "L'infarctus et l'arythmie menacent la vie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué suisse (aigu et prévention secondaire complète)",
+      "colonnes": [
+       "Phase thérapeutique",
+       "Traitement de 1re intention (posologies suisses)",
+       "Alternatives et escalade thérapeutique",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë préhospitalière / urgences",
+        "Aspirine 250–500 mg PO à croquer ou IV + héparine (HNF 70–100 UI/kg IV en STEMI, ou fondaparinux 2,5 mg/j SC / énoxaparine 1 mg/kg × 2/j en NSTEMI) + O2 uniquement si SpO2 < 90 %",
+        "Nitroglycérine 0,4–0,8 mg SL si PAS > 90 mmHg et absence d'infarctus VD ; morphine 2–4 mg IV uniquement si douleur sévère réfractaire",
+        "Écarter dissection aortique et hémorragie active avant charge ; jamais de trinitrine après prise de sildénafil/tadalafil."
+       ],
+       [
+        "Double antiagrégation plaquettaire (DAPT 12 mois standard)",
+        "Aspirine 100 mg/j PO à vie + prasugrel 60 mg charge puis 10 mg/j PO (ou ticagrélor 180 mg charge puis 90 mg × 2/j PO)",
+        "Si haut risque hémorragique, âge > 75 ans ou anticoagulant oral : clopidogrel 300–600 mg puis 75 mg/j ; ajouter pantoprazole 20–40 mg/j si risque digestif",
+        "Prasugrel contre-indiqué si antécédent d'AVC/AIT ; ne jamais arrêter DAPT avant 6–12 mois sans accord du cardiologue."
+       ],
+       [
+        "Prévention secondaire complète (hypolipémiant, IEC, bêtabloquant)",
+        "Atorvastatine 40–80 mg/j PO (ou rosuvastatine 20–40 mg/j) + ramipril 2,5–10 mg/j (IEC) + métoprolol ou bisoprolol si FEVG <= 40 % ou HTA",
+        "Si LDL > 1,4 mmol/L à 4–6 semaines : ajouter ézétimibe 10 mg/j PO puis anti-PCSK9 (évolocumab/alirocumab) selon critères suisses",
+        "Proscrire formellement tous les AINS après SCA ; contrôler créatinine, K+ et bilan hépatique/CPK."
+       ],
+       [
+        "Comorbidité anxio-dépressive post-SCA",
+        "Réassurance claire + lorazépam 0,5–1 mg ponctuel uniquement en phase aiguë hospitalière si détresse majeure",
+        "Si épisode dépressif caractérisé persistant : sertraline 50–100 mg/j PO (sûre sur le plan cardiaque)",
+        "Bannir les antidépresseurs tricycliques (arythmogènes) et éviter les benzodiazépines au long cours."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "ep",
+     "type": "rouge",
+     "label": "Embolie pulmonaire aiguë",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une dyspnée brutale avec tachycardie et angoisse impose de calculer le score de Wells ou de Genève.",
+     "si": "Le patient s'essouffle soudain, a le cœur rapide et un facteur de risque de thrombose.",
+     "geste": "Le médecin calcule le score de probabilité, dose les D-dimères si la probabilité est faible et demande un angioscanner si elle est élevée.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un caillot migre des veines vers l'artère pulmonaire.",
+      "cascade": "Le cœur droit se dilate et l'oxygénation chute.",
+      "consequence_cible": "Le choc obstructif peut survenir."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué suisse (aigu, thrombolyse, relais >= 3–6 mois et compression)",
+      "colonnes": [
+       "Phase clinique",
+       "Traitement de 1re intention (posologies suisses)",
+       "Alternatives et escalade thérapeutique",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "Anticoagulation immédiate (EP normotensive, DFG >= 30 mL/min)",
+        "Rivaroxaban 15 mg 2×/j PO (avec repas) pendant 21 jours, ou apixaban 10 mg 2×/j PO pendant 7 jours",
+        "Énoxaparine 1 mg/kg SC 2×/j (ou 1,5 mg/kg × 1/j), obligatoire si cancer digestif hémorragique, grossesse ou relais vers dabigatran/édoxaban",
+        "Vérifier hémoglobine, plaquettes, DFG et absence d'hémorragie active ou de grossesse avant AOD."
+       ],
+       [
+        "Insuffisance rénale sévère (DFG < 30 mL/min) ou EP à haut risque",
+        "Héparine non fractionnée (HNF) : bolus IV 80 UI/kg suivi de perfusion continue 18 UI/kg/h ajustée au TCA (1,5–2,5×) ou anti-Xa",
+        "Si EP à haut risque avec choc obstructif : altéplase 100 mg IV sur 2 heures (ou 0,6 mg/kg max 50 mg en 15 min si arrêt imminent)",
+        "Si contre-indication à la thrombolyse : embolectomie chirurgicale ou thrombectomie par cathéter (équipe PERT)."
+       ],
+       [
+        "Relais chronique (>= 3 à 6 mois ou long cours)",
+        "Rivaroxaban 20 mg/j PO après 21 jours (ou apixaban 5 mg 2×/j après 7 jours) pendant >= 3 à 6 mois si provoquée",
+        "Au long cours si EP non provoquée, récidive ou cancer actif (doses réduites possibles après 6 mois : apixaban 2,5 mg × 2/j ou rivaroxaban 10 mg/j) ; AVK si SAPL",
+        "Associer bas de compression classe II (20–30 mmHg) si TVP associée ; arrêter définitivement œstroprogestatifs."
+       ],
+       [
+        "Suivi hémorragique et fonctionnel",
+        "Contrôle clinique (SpO2, FC, PAS, saignements) et biologique (hémoglobine, clairance créatinine) avant puis à M1 et M3",
+        "Si saignement grave sous anti-Xa : CCP 4 facteurs 25–50 UI/kg IV (ou andexanet alfa selon protocole hospitalier) ; idarucizumab 5 g IV si dabigatran",
+        "Échocardiographie à 3–6 mois si dysfonction VD initiale pour dépister une CTEPH."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "hypo",
+     "type": "rouge",
+     "label": "Hypoglycémie sévère",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des sueurs, un tremblement et une confusion chez un diabétique traité imposent la glycémie capillaire.",
+     "si": "Le patient diabétique transpire, tremble et devient confus.",
+     "geste": "Le médecin mesure la glycémie capillaire et resucre selon la fiche.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'insuline ou un sulfamide abaissent trop la glycémie.",
+      "cascade": "Le cerveau manque de glucose et les catécholamines montent.",
+      "consequence_cible": "Le coma et les convulsions suivent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué de resucrage selon Compendium/AIPS et SwissPedDose",
+      "colonnes": [
+       "Scénario clinique et statut de conscience",
+       "Protocole de resucrage 1re ligne (adulte et pédiatrique)",
+       "Escalade, entretien et contre-indications critiques"
+      ],
+      "lignes": [
+       [
+        "Patient conscient et capable d'avaler en sécurité (Niveaux 1-2)",
+        "La règle des quinze impose l'ingestion immédiate de 15 g de glucides rapides purs (3 à 4 morceaux de sucre, 150 mL de jus de fruit ou 3 comprimés de dextrose), avec recontrôle capillaire exactement 15 minutes plus tard et répétition de 15 g si la glycémie reste < 4,0 mmol/L.",
+        "Dès que la glycémie dépasse 4,0 mmol/L, le patient consomme une collation de glucides complexes (pain ou biscottes) ; il faut éviter chocolat ou graisses qui ralentissent l'absorption gastrique et bloquent le redressement rapide."
+       ],
+       [
+        "Patient inconscient, confus, convulsif ou dysphagique (Niveau 3)",
+        "La voie orale reste formellement interdite (risque d'inhalation mortelle) : le médecin injecte en urgence 30 à 40 mL de G40 ou 40 à 50 mL de G30 IV sur une veine sûre suivis d'un rinçage au NaCl 0,9 % (enfant selon SwissPedDose : glucose 10 % à 2 mL/kg IV lente, soit 0,2 g/kg).",
+        "Hors milieu veineux, les proches administrent le glucagon 1 mg IM/SC (0,5 mg si poids < 25 kg) ou 3 mg en poudre nasale dès 4 ans. Toutefois, le glucagon échoue chez l'alcoolique chronique, le patient dénutri ou l'insuffisant hépatique (glycogène épuisé), où le glucose IV (précédé de thiamine 200-300 mg IV si alcoolisme) reste obligatoire."
+       ],
+       [
+        "Hypoglycémie sur sulfonylurée ou surdosage massif en insuline basale",
+        "Après le bolus initial, l'équipe instaure immédiatement une perfusion IV continue de glucose à 5 ou 10 % (100 à 150 mL/h) avec contrôles glycémiques capillaires horaires pendant une hospitalisation obligatoire d'au moins 24 à 48 heures et supplémentation potassique adaptée.",
+        "En cas de rechutes hypoglycémiques répétées sous perfusion continue dans un surdosage en sulfonylurée, l'octréotide 50 à 100 µg SC ou IV toutes les 6 à 8 h inhibe directement l'exocytose d'insuline pancréatique en concertation avec Tox Info Suisse 145."
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "dt",
+     "type": "rouge",
+     "label": "Delirium tremens",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une confusion avec tremblement, fièvre et hallucinations quelques jours après l'arrêt de l'alcool signe un delirium tremens.",
+     "si": "Le patient buveur s'agite, tremble, transpire et voit des animaux deux à quatre jours après son dernier verre.",
+     "geste": "Le médecin hospitalise en soins continus, donne une benzodiazépine selon la fiche et de la thiamine avant tout glucose.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'arrêt de l'alcool libère l'excitation glutamatergique.",
+      "cascade": "Le système nerveux s'emballe.",
+      "consequence_cible": "Les convulsions et l'arythmie menacent la vie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole de réanimation du delirium tremens (thiamine IV, BZD titrées et rééquilibration)",
+      "colonnes": [
+       "Axe thérapeutique d'urgence",
+       "Protocole de 1re ligne (posologies exactes Compendium/AIPS)",
+       "Escalade USI, adaptations hépatiques et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Verrou vitaminique B1 et prévention Gayet-Wernicke",
+        "L'équipe administre immédiatement la thiamine (vitamine B1) à la dose de 200 à 300 mg par voie intraveineuse lente sur 30 minutes, répétée 3 fois par jour pendant 3 à 5 jours IMPÉRATIVEMENT AVANT toute perfusion de sérum glucosé, relayée ensuite par 100 à 300 mg/j PO.",
+        "En cas d'hypoglycémie capillaire critique concomitante (< 3,0 mmol/L), la thiamine IV est injectée immédiatement en même temps que le G30/G40 IV sans jamais laisser une perfusion glucosée isolée précipiter un syndrome de Korsakoff définitif."
+       ],
+       [
+        "Sédation titrée par benzodiazépines IV (pilotée par RASS / CIWA-Ar)",
+        "Sur foie sain sans insuffisance respiratoire sévère, le protocole utilise le diazépam 5 à 10 mg IV lents toutes les 5 à 10 minutes jusqu'à sédation calme (cible RASS 0 à -1), suivi d'entretien adapté et d'une décroissance orale progressive sur 5 à 7 jours dès stabilisation.",
+        "En cas de cirrhose hépatique, d'âge très avancé ou d'insuffisance respiratoire chronique, il faut choisir le lorazépam 1 à 4 mg IV toutes les 10 à 15 minutes (ou oxazépam 15 à 30 mg PO dès reprise orale) grâce à la glycuroconjugaison. En cas de résistance aux fortes doses de BZD, le passage en réanimation associe intubation et propofol ou dexmédétomidine ; neuroleptiques seuls et phénytoïne sont proscrits."
+       ],
+       [
+        "Hydratation, correction électrolytique et prévention des rechutes",
+        "L'équipe perfuse 2 à 4 L/24 h de cristalloïdes isotoniques (NaCl 0,9 % ou Ringer-Lactate) pour traiter déshydratation et rhabdomyolyse, avec correction agressive de l'hypomagnésémie (sulfate de magnésium 2 à 4 g IV), du potassium (KCl sous scope) et du phosphore.",
+        "Une fois l'épisode aigu guéri en 3 à 5 jours et les BZD sevrées, la prévention des rechutes propose acamprosate 666 mg 3 fois/j PO (sûr sur le foie mais contre-indiqué si DFG bas) ou naltrexone 50 mg/j PO (contre-indiquée si hépatite aiguë ou opioïdes)."
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "suicide",
+     "type": "rouge",
+     "label": "Crise d'angoisse avec risque suicidaire imminent",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un plan suicidaire précis avec accès aux moyens impose la protection immédiate.",
+     "si": "Le patient angoissé dit qu'il veut mourir et décrit comment il le ferait.",
+     "geste": "Le médecin interroge directement sur les idées, le plan et les moyens, ne laisse pas le patient seul et organise une hospitalisation.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'angoisse intense rétrécit les solutions perçues.",
+      "cascade": "Le désespoir et l'impulsivité s'additionnent.",
+      "consequence_cible": "Le passage à l'acte peut survenir à tout moment."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole d'urgence suicidaire, anxiolyse ponctuelle et sécurisation des ordonnances",
+      "colonnes": [
+       "Phase de prise en charge",
+       "Mesures immédiates et posologies sécurisées (Compendium/AIPS)",
+       "Escalade légale (PAFA) et prescriptions strictement proscrites"
+      ],
+      "lignes": [
+       [
+        "Mise en sécurité physique immédiate aux urgences ou au cabinet",
+        "L'équipe assure dès la première minute une surveillance visuelle continue 1:1 (ne jamais laisser le patient seul même aux toilettes), retire discrètement sacs, médicaments, ceinture, lacets, câbles et objets tranchants, installe le patient dans un local sécurisé et délivre un accueil empathique calme non jugeant reconnaissant l'intensité de la souffrance morale.",
+        "Si le patient tente de fuir en état de péril vital imminent malgré l'alliance tentée, une protection physique calme coordonnée est maintenue ; il est strictement proscrit d'appliquer des protocoles somatiques inutiles de traumatologie ou de laisser conduire le patient vers l'hôpital."
+       ],
+       [
+        "Anxiolyse d'urgence ponctuelle et gestion d'une agitation aiguë",
+        "En cas d'angoisse extrême ou d'agitation anxieuse sévère rebelle à la désescalade verbale, le médecin administre du lorazépam 1 à 2,5 mg par voie orale, sublinguale ou intramusculaire (ajusté à 0,5-1 mg chez le sujet âgé). En cas de raptus psychotique délirant avec hallucinations impératives, l'olanzapine 5 à 10 mg PO ou IM (ou halopéridol 2,5 à 5 mg sous contrôle QTc) est décidée avec le psychiatre.",
+        "Il est formellement contre-indiqué d'injecter simultanément une benzodiazépine parentérale et de l'olanzapine IM (risque d'arrêt cardiorespiratoire). Lorsque le patient refuse l'hospitalisation vitale tout en ayant perdu son discernement (CC article 16), le médecin ordonne un PAFA (CC articles 426 ss) et organise le transfert par ambulance du 144."
+       ],
+       [
+        "Traitement de fond et sécurisation des délivrances ambulatoires",
+        "Le traitement étiologique du trouble sous-jacent utilise en première ligne des ISRS sûrs en surdosage (sertraline 50 à 150 mg/j ou escitalopram 10 à 20 mg/j) avec contrôle obligatoire à J7-J14 pour dépister une levée d'inhibition suicidaire, ou du lithium sous contrôle strict dans le trouble bipolaire (effet anti-suicidaire démontré).",
+        "En post-crise suicidaire, il est impératif de proscrire les antidépresseurs tricycliques cardiotoxiques et les grands conditionnements médicamenteux : toute ordonnance exige une délivrance fractionnée hebdomadaire en pharmacie ou quotidienne via les proches ou Spitex/CMS."
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Causes organiques et toxiques",
+   "question": "Une substance, un sevrage, une arythmie, un asthme, un phéochromocytome ou une hyperthyroïdie expliquent-ils l'angoisse ?",
+   "noeuds": [
+    {
+     "id": "stimulants",
+     "type": "profil",
+     "label": "Intoxication par stimulants",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une mydriase avec tachycardie et sueurs après une prise de cocaïne ou d'amphétamines signe un syndrome sympathomimétique.",
+     "si": "Le patient agité a les pupilles dilatées, le cœur rapide et transpire après une soirée.",
+     "geste": "Le médecin interroge sur les substances, enregistre un ECG, mesure la température et calme par une benzodiazépine.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les stimulants libèrent et bloquent la recapture des catécholamines.",
+      "cascade": "Le cœur et la température s'emballent.",
+      "consequence_cible": "L'infarctus, l'AVC et l'hyperthermie menacent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, posologies suisses et verrou de sécurité",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Traitement de 1re intention (posologies suisses)",
+       "Escalade thérapeutique et antidotes",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne : agitation anxieuse, tachycardie, HTA sous stimulant",
+        "Mise au calme, monitoring continu, hydratation adaptée (1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV) + lorazépam 1–2,5 mg PO/IV (ou diazépam 5–10 mg IV lent)",
+        "Répéter lorazépam 1–2 mg IV ou diazépam 5 mg IV toutes les 10–15 minutes jusqu'à sédation calme",
+        "Vérifier DFG, grossesse et allergies ; éviter toute prescription systématique inutile de paracétamol."
+       ],
+       [
+        "Douleur thoracique ou poussée hypertensive sous cocaïne",
+        "Benzodiazépines IV titrées en priorité absolue + aspirine 250–500 mg PO/IV (après exclusion dissection) + nitroglycérine SL ou IV",
+        "Si HTA ou spasme réfractaire aux BZD + nitrés : nicardipine IV titrée ou phentolamine 1–5 mg IV (avis Tox Info 145)",
+        "CONTRE-INDICATION ABSOLUE des bêtabloquants purs (propranolol, métoprolol) sous cocaïne (vasospasme mortel)."
+       ],
+       [
+        "Hyperthermie > 39 °C et/ou rhabdomyolyse (CK > 5×N)",
+        "Refroidissement externe actif immédiat (brumisation, ventilation, glace aux plis) + NaCl 0,9 % froid 1000–2000 mL IV (objectif diurèse > 1–2 mL/kg/h)",
+        "Si hyperthermie ou agitation réfractaire : intubation en séquence rapide en soins intensifs avec curarisation non dépolarisante",
+        "Bannir succinylcholine si hyperkaliémie ou rhabdomyolyse suspectée ; bannir dantrolène hors anesthésie."
+       ],
+       [
+        "Élargissement QRS (> 100 ms) ou psychose agitée persistante",
+        "Si QRS élargi sous cocaïne : bicarbonate de sodium 8,4 % 1–2 mEq/kg IV en bolus lent avec contrôle ECG immédiat",
+        "Si psychose hallucinatoire dangereuse malgré BZD élevées : olanzapine 5–10 mg PO/IM après vérification QTc",
+        "Éviter l'halopéridol en 1re intention (abaissement du seuil convulsif et allongement du QTc)."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "serotonine",
+     "type": "profil",
+     "label": "Syndrome sérotoninergique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une agitation avec myoclonies et hyperréflexie après l'ajout d'un médicament sérotoninergique signe un syndrome sérotoninergique.",
+     "si": "Le patient sous antidépresseur s'agite, transpire et présente des secousses après un nouveau traitement.",
+     "geste": "Le médecin recherche les co-prescriptions, arrête les agents en cause, mesure la température et hospitalise.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'association de médicaments accumule la sérotonine dans les synapses.",
+      "cascade": "Les récepteurs sérotoninergiques s'activent à l'excès.",
+      "consequence_cible": "L'hyperthermie et la rigidité peuvent tuer."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué du syndrome sérotoninergique (Compendium/AIPS et Tox Info 145)",
+      "colonnes": [
+       "Gravité et contexte clinique",
+       "Traitement étiologique et posologies exactes (adulte et pédiatrique)",
+       "Escalade en réanimation et proscriptions vitales absolues"
+      ],
+      "lignes": [
+       [
+        "Règle universelle immédiate (toute gravité)",
+        "Le médecin interrompt immédiatement et sans exception l'ensemble des agents sérotoninergiques en cours (ISRS, IRSN, tramadol, fentanyl, triptans, ondansétron, linézolide, dextrométhorphane, millepertuis). L'hydratation IV par NaCl 0,9 % assure une diurèse >= 100-150 mL/h (2 mL/kg/h chez l'enfant) contre la myoglobinurie.",
+        "Il faut proscrire formellement le paracétamol et les AINS pour traiter l'hyperthermie sérotoninergique car la fièvre résulte d'une contraction musculaire périphérique et non du thermostat hypothalamique ; la contention mécanique sans sédation est également proscrite (aggrave la rhabdomyolyse)."
+       ],
+       [
+        "Contrôle neurovégétatif et musculaire (formes légères à modérées)",
+        "Les benzodiazépines constituent la première ligne symptomatique : diazépam 5 à 10 mg IV lents toutes les 10 à 15 minutes chez l'adulte (0,2 mg/kg IV selon SwissPedDose) ou lorazépam 1 à 2 mg IV/PO jusqu'à sédation calme, diminution du clonus et normalisation thermique.",
+        "En présence d'une forme modérée rebelle aux benzodiazépines ou d'une forme sévère, l'équipe ajoute la cyproheptadine (antagoniste 5-HT2A) : charge 12 mg PO ou par sonde nasogastrique (broyée), suivie de 2 mg toutes les 2 heures jusqu'à amélioration clinique, puis 4 à 8 mg/6 h (max 32 mg/24 h ; enfant 0,25 mg/kg/24 h)."
+       ],
+       [
+        "Forme sévère ou fulminante (température > 40 °C ou rigidité thoracique)",
+        "Le patient est transféré en soins intensifs : intubation trachéale urgente sous sédation profonde (propofol ou midazolam) et curarisation continue NON dépolarisante par rocuronium ou cisatracurium, couplée à un refroidissement physique agressif (cible < 38,5 °C) et cyproheptadine par sonde gastrique.",
+        "Il est FORMELLEMENT INTERDIT d'utiliser la succinylcholine lors de l'intubation en séquence rapide en raison du risque d'arrêt cardiaque hyperkaliémique fatal sur rhabdomyolyse. Proscrire aussi bromocriptine, halopéridol et chlorpromazine ; coordonner avec Tox Info Suisse 145."
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "sevrage",
+     "type": "profil",
+     "label": "Syndrome de sevrage léger à modéré",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un tremblement, des sueurs et une angoisse quelques heures après l'arrêt d'une substance signent un sevrage.",
+     "si": "Le patient tremble et s'angoisse le matin ou après l'arrêt d'une benzodiazépine.",
+     "geste": "Le médecin précise la substance, la dose et l'heure de la dernière prise, évalue la gravité par un score et traite selon la fiche.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'arrêt d'un dépresseur laisse le cerveau en hyperexcitabilité.",
+      "cascade": "Les catécholamines augmentent.",
+      "consequence_cible": "Le sevrage peut évoluer vers les convulsions."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet Compendium/AIPS, verrou thiamine et relais anti-rechute",
+      "colonnes": [
+       "Axe thérapeutique",
+       "Molécules et posologies suisses validées (AIPS)",
+       "Escalade et adaptation organique",
+       "Verrous de sécurité et suivi"
+      ],
+      "lignes": [
+       [
+        "Prophylaxie et traitement Gayet-Wernicke (PRIORITAIRE)",
+        "Thiamine (vitamine B1) 200 à 300 mg IV ou PO 3 fois/jour pendant 3–5 jours ; relais 100 à 300 mg/j PO",
+        "Si suspicion clinique de Gayet-Wernicke (confusion, ataxie, nystagmus) : 500 mg IV lent sur 30 min/8 h pendant 3–5 j",
+        "VERROU ABSOLU : administrer IMPÉRATIVEMENT AVANT tout sérum glucosé ; jamais de glucose isolé préalable."
+       ],
+       [
+        "Titration BZD (si foie altéré ou sujet âgé)",
+        "Oxazépam 15 à 30 mg PO ou Lorazépam 1 à 2,5 mg PO/IV dès CIWA-Ar >= 8–10 toutes les 1–4 h",
+        "Décroissance progressive sur 5 à 7 jours dès stabilisation (CIWA-Ar < 8 sur 24 h)",
+        "Glucuronoconjugués sans métabolite actif : éviter accumulation et sédation retardée en cirrhose."
+       ],
+       [
+        "Titration BZD (adulte foie sain sans cirrhose)",
+        "Diazépam 5 à 10 mg PO ou IV toutes les 1–4 h selon CIWA-Ar (escalade jusqu'à sédation calme)",
+        "Auto-décroissance naturelle par demi-vie longue ; relayer ensuite sans renouvellement à la sortie",
+        "Contre-indiqué si insuffisance hépatique ou respiratoire sévère ; surveiller vigilance et SpO2."
+       ],
+       [
+        "Correction ionique et hydratation",
+        "Hydratation NaCl 0,9 % ou PO + Sulfate de magnésium 1–2 g IV/j + KCl et phosphate selon bilan",
+        "Contrôle ionogramme toutes les 12–24 h en phase aiguë et surveillance QTc à l'ECG",
+        "Ne jamais perfuser de soluté glucosé avant injection préalable de vitamine B1."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "tsv",
+     "type": "profil",
+     "label": "Tachycardie supraventriculaire paroxystique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des palpitations qui commencent et s'arrêtent d'un coup signent une tachycardie paroxystique.",
+     "si": "Le patient décrit un cœur qui s'emballe soudain et s'arrête aussi brutalement.",
+     "geste": "Le médecin fait mimer la cadence, enregistre un ECG pendant la crise et essaie une manœuvre vagale.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un circuit de réentrée tourne dans le nœud ou par une voie accessoire.",
+      "cascade": "Le cœur bat très vite et régulièrement.",
+      "consequence_cible": "Le débit baisse et l'angoisse augmente."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet Compendium/AIPS, escalade et ablation curative",
+      "colonnes": [
+       "Phase de prise en charge",
+       "Médicaments et posologies suisses validées (AIPS)",
+       "Escalade et traitement curatif définitif",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Réduction aiguë 1re intention (stable)",
+        "Manœuvre de Valsalva modifiée ; si échec : Adénosine 6 mg IV flash puis 12 mg IV flash (éventuellement 2e dose 12 mg) dans grosse veine proximale + rinçage 20 mL NaCl 0,9 %",
+        "Si instabilité hémodynamique d'emblée ou échec complet : cardioversion électrique synchronisée 50–100 J",
+        "ADÉNOSINE CONTRE-INDIQUÉE si asthme sévère, BAV 2e/3e degré ou FA irrégulière à QRS larges sur WPW (risque FV)."
+       ],
+       [
+        "Alternative aiguë si asthme (QRS fins sans WPW)",
+        "Vérapamil 2,5 à 5 mg IV lent sur 2–3 minutes (répétable à 10 min max 10 mg) ou Métoprolol 2,5–5 mg IV lent si pas d'asthme",
+        "Cardioversion électrique synchronisée si mauvaise tolérance ou échec",
+        "Ne jamais associer vérapamil IV et bêtabloquant IV (risque de bloc complet et choc cardiogénique)."
+       ],
+       [
+        "Traitement curatif définitif de référence",
+        "Ablation endocavitaire par radiofréquence (ou cryoablation) de la voie lente nodale ou de la voie accessoire de Kent",
+        "Succès curatif > 95 % avec arrêt complet de tout médicament cardiaque au long cours",
+        "Informer sur le risque faible (< 1 %) de BAV complet ; avis urgent si syndrome de WPW symptomatique."
+       ],
+       [
+        "Prévention médicamenteuse (attente ou refus ablation)",
+        "Métoprolol 25 à 100 mg/j PO (ou Bisoprolol 2,5 à 10 mg/j) OU Vérapamil LP 120 à 240 mg/j PO (uniquement si ECG sans onde delta)",
+        "Stratégie pill-in-the-pocket possible si crises très rares ; Flécaïnide sur cœur sain si WPW en attente d'ablation",
+        "Proscrire vérapamil, diltiazem et digoxine au long cours en cas de pré-excitation WPW patente."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "asthme",
+     "type": "profil",
+     "label": "Asthme aigu mimant une crise d'angoisse",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Des sibilants avec un débit expiratoire bas signent un bronchospasme et non une panique.",
+     "si": "Le patient atopique s'essouffle et siffle après une exposition.",
+     "geste": "Le médecin ausculte, mesure le débit expiratoire de pointe et la saturation et donne un bronchodilatateur.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les bronches se contractent et s'enflamment.",
+      "cascade": "L'air reste piégé et le travail respiratoire augmente.",
+      "consequence_cible": "L'hypoxie peut s'installer."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet Compendium/AIPS, escalade et contre-indication des sédatifs",
+      "colonnes": [
+       "Étape et gravité",
+       "Prescription suisse de référence (posologies AIPS)",
+       "Escalade thérapeutique et traitement de fond",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Oxygénothérapie et bronchodilatateur 1re ligne",
+        "O2 titré si SpO2 < 94 % (cible 94–98 %) + Salbutamol inhalé : 4–10 bouffées (100 µg) en chambre d'inhalation ou 2,5–5 mg nébulisés toutes les 20 minutes × 3",
+        "Nébulisation continue si crise sévère ; contrôler kaliémie si doses répétées élevées",
+        "CONTRE-INDICATION ABSOLUE : zéro benzodiazépine, opioïde ou sédatif en crise grave (dépression respiratoire fatale)."
+       ],
+       [
+        "Ajout anticholinergique (crise modérée à sévère)",
+        "Bromure d'ipratropium : 0,5 mg nébulisé (ou 4–8 bouffées de 20 µg en chambre d'inhalation) toutes les 20 min pendant 1 heure avec le salbutamol",
+        "Poursuite toutes les 4–6 h si hospitalisation puis arrêt après stabilisation aiguë",
+        "Éviter projection oculaire directe (risque de mydriase ou glaucome aigu par fermeture d'angle)."
+       ],
+       [
+        "Corticothérapie systémique précoce",
+        "Prednisone 40 à 50 mg PO en 1 prise dès la 1re heure (ou Méthylprednisolone 80–125 mg IV si voie orale impossible) pendant 5 à 7 jours",
+        "Pas de décroissance progressive nécessaire si durée <= 10 jours ; surveiller glycémie si diabète",
+        "Ne jamais retarder la corticothérapie car le délai d'efficacité est de 4 à 6 heures."
+       ],
+       [
+        "Escalade asthme aigu grave réfractaire",
+        "Sulfate de magnésium 2 g IV perfusés en 20 minutes sous monitorage continu + préparation éventuelle de ventilation mécanique",
+        "Si anaphylaxie associée : adrénaline 0,3–0,5 mg IM face antérolatérale de cuisse immédiate",
+        "Surveiller hypotension/bradycardie sous magnésium IV ; zéro antibiothérapie systématique sans foyer."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "pheo",
+     "type": "profil",
+     "label": "Phéochromocytome",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des crises de céphalées, sueurs et palpitations avec hypertension signent peut-être un phéochromocytome.",
+     "si": "Le patient fait des crises de palpitations, de sueurs et de maux de tête avec une pression très élevée.",
+     "geste": "Le médecin mesure la pression pendant la crise et dose les métanéphrines avant toute imagerie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une tumeur surrénalienne libère des catécholamines par bouffées.",
+      "cascade": "La pression et le cœur s'emballent par crises.",
+      "consequence_cible": "Une crise hypertensive peut léser le cœur et le cerveau."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, posologies suisses et verrou de sécurité alpha avant bêta",
+      "colonnes": [
+       "Phase de prise en charge",
+       "Traitement de 1re intention (posologies suisses)",
+       "Escalade et gestion péri-opératoire",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Crise hypertensive aiguë aux urgences / soins intensifs",
+        "Urapidil 10–25 mg IV lent puis 2–9 mg/h IV (ou phentolamine 1–5 mg IV titrée) + hydratation NaCl 0,9 % 500–1000 mL IV si absence d'OAP",
+        "Adjonction ou relais par nicardipine 1–5 mg/h IV (max 15 mg/h) pour baisser la PAM de 20–25 %",
+        "VERROU MORTEL : JAMAIS de bêtabloquant seul (même labétalol) sous peine d'OAP et de crise paradoxale fatale."
+       ],
+       [
+        "Préparation préopératoire obligatoire (10 à 14 jours)",
+        "Alpha-bloquant EN PREMIER : doxazosine 1 mg/j PO titrée vers 4–16 mg/j (ou phénoxybenzamine 10 mg × 2/j titrée jusqu'à 40–100 mg/j) + hydratation 1,5–2 L/j",
+        "Après >= 3–5 jours d'alpha-blocage si FC > 100–110/min : ajouter métoprolol 25–50 mg × 2/j PO ou propranolol 10–40 mg 2–3×/j",
+        "Objectif Roizen : TA < 130/80 mmHg couché, PAS > 90 mmHg debout ; vérifier DFG, grossesse et allergies."
+       ],
+       [
+        "Traitement curatif et suites post-opératoires immédiates",
+        "Surrénalectomie coelioscopique en centre expert + surveillance 24–48 h en soins continus (hydratation IV si hypotension après clampage)",
+        "Si surrénalectomie bilatérale : hydrocortisone 15–25 mg/j PO + fludrocortisone 0,05–0,1 mg/j à vie ; glucose IV si hypoglycémie rebond",
+        "Contrôler glycémie horaire 24 h post-op ; éviter métoclopramide, tricycliques, IRSN et paracétamol inutile."
+       ],
+       [
+        "Relais, suivi biologique et prévention secondaire",
+        "Ajustement thérapeutique à 48–72 h selon TA et biologie (NFS, créatinine, électrolytes) ; métanéphrines de contrôle à 2–6 semaines",
+        "Maladie métastatique inopérable (SDHB) : radiothérapie métabolique MIBG I-131 ou thérapie ciblée en colloque spécialisé",
+        "Dosage annuel des métanéphrines à vie obligatoire pour dépister récidive ou métastase tardive."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "thyroide",
+     "type": "profil",
+     "label": "Hyperthyroïdie",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une nervosité avec perte de poids, tremblement et intolérance à la chaleur fait doser la TSH.",
+     "si": "Le patient maigrit malgré l'appétit, tremble, transpire et dort mal.",
+     "geste": "Le médecin palpe la thyroïde, recherche une exophtalmie et dose la TSH et la T4 libre.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La thyroïde produit trop d'hormones.",
+      "cascade": "Le métabolisme et la sensibilité aux catécholamines augmentent.",
+      "consequence_cible": "L'arythmie et l'amaigrissement suivent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet Compendium/AIPS, escalade et sécurité hématologique",
+      "colonnes": [
+       "Ligne et contexte clinique",
+       "Molécules et posologies suisses (AIPS)",
+       "Escalade, relais et durée",
+       "Contre-indications et surveillance critique"
+      ],
+      "lignes": [
+       [
+        "1re ligne symptomatique adrénergique",
+        "Propranolol 40 à 80 mg PO toutes les 6 à 8 heures dès le diagnostic",
+        "Décroissance progressive et arrêt dès normalisation de la T4 libre et FC < 80/min",
+        "Vérifier impérativement absence d'asthme, BPCO spastique ou BAV 2e/3e degré (si asthme : diltiazem)."
+       ],
+       [
+        "1re ligne freinatrice (Basedow hors 1er T)",
+        "Carbimazole 10 à 40 mg/j PO en 1 à 2 prises (jusqu'à 60 mg/j si forme sévère)",
+        "Titration dégressive vers 5 à 15 mg/j sur 12 à 18 mois selon T4L à 3–4 semaines",
+        "Consigne écrite NFS URGENTE si fièvre, odontalgie ou angine (agranulocytose 0,2 à 0,5 %) ; arrêt immédiat."
+       ],
+       [
+        "Grossesse 1er trimestre ou crise thyréotoxique",
+        "Propylthiouracile (PTU) 100 à 300 mg/j PO (ou 200 mg/4 h PO/SNG en crise thyréotoxique)",
+        "Relais du PTU vers le carbimazole au 2e trimestre (limiter hépatotoxicité maternelle)",
+        "Surveillance transaminases et signes d'hépatite (ictère, prurit) ; PTU évité hors 1er T et crise."
+       ],
+       [
+        "Protocole complet crise thyréotoxique (USI)",
+        "PTU 200 mg/4 h + Propranolol 1–2 mg IV lent (puis PO) + Hydrocortisone 100 mg IV/8 h + Lugol 8–10 gouttes/8 h",
+        "Administer impérativement le Lugol 1 heure APRÈS la première dose de PTU (bloquer synthèse avant iode)",
+        "Éviter aspirine/salicylés ; traiter facteur déclenchant ; relais oral après contrôle thermique et FC."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Troubles psychiques",
+   "question": "Un trouble panique, une dépression anxieuse, un trouble de l'adaptation ou un trouble anxieux généralisé expliquent-ils l'angoisse ?",
+   "noeuds": [
+    {
+     "id": "panique",
+     "type": "profil",
+     "label": "Trouble panique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des attaques soudaines qui culminent en quelques minutes, avec peur d'en refaire, signent un trouble panique.",
+     "si": "Le patient fait des crises brutales de palpitations, d'étouffement et de peur de mourir, puis redoute la prochaine.",
+     "geste": "Le médecin vérifie que le bilan somatique est normal, explique le mécanisme et propose une thérapie cognitivo-comportementale.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le système d'alarme se déclenche sans danger réel.",
+      "cascade": "Les sensations du corps sont interprétées comme une catastrophe.",
+      "consequence_cible": "L'évitement et l'anxiété anticipatoire s'installent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré suisse (Compendium / AIPS), titration anti-panique et secours",
+      "colonnes": [
+       "Phase et classe thérapeutique",
+       "Posologies suisses validées (titration lente obligatoire)",
+       "Escalade, durée et sevrage progressif",
+       "Contre-indications, pièges et surveillance"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë : secours ponctuel uniquement",
+        "Lorazépam 0,5 à 1 mg PO ou sublingual (maximum 1-2,5 mg en urgence aiguë sévère) après exclusion somatique complète",
+        "Délivrance limitée à quelques comprimés sans renouvellement ; relais immédiat par TCC et ISRS si trouble panique avéré",
+        "JAMAIS de benzodiazépine chronique ; éviter le sac en papier si doute hypoxémique ; bannir halopéridol/olanzapine en ambulatoire."
+       ],
+       [
+        "1re ligne fond : Sertraline ou Escitalopram",
+        "Sertraline 12,5-25 mg/j PO 7 j puis 50-150 mg/j le matin ; ou Escitalopram 5 mg/j PO 7 j puis 10-20 mg/j le matin",
+        "Évaluation PDSS à 4-6 semaines ; maintien obligatoire >= 6 à 12 mois après rémission puis sevrage sur 6-12 semaines",
+        "Titration très lente indispensable J1-J10 pour éviter crises paradoxales ; surveiller QTc sous escitalopram (max 10 mg/j si > 65 ans)."
+       ],
+       [
+        "1re ligne alternative : Paroxétine",
+        "Paroxétine 10 mg/j PO le matin pendant 7 jours puis 20 à 40 mg/j (maximum 60 mg/j selon tolérance)",
+        "Efficace sur trouble panique et agoraphobie ; maintien >= 6-12 mois ; décroissance très lente en fin de traitement",
+        "Syndrome de sevrage marqué si oubli ; effets anticholinergiques et prise de poids ; forte inhibition CYP2D6."
+       ],
+       [
+        "2e ligne : Venlafaxine retard",
+        "Venlafaxine retard 37,5 mg/j PO le matin 7 jours puis 75 à 225 mg/j en une prise quotidienne au repas",
+        "Indiquée après échec ou intolérance à un premier ISRS bien conduit sur 8 semaines ; maintien 6-12 mois",
+        "Surveiller pression artérielle si >= 150 mg/j ; éviter arrêt brutal ; jamais de rispéridone ni quétiapine en 1re ligne."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "depression",
+     "type": "profil",
+     "label": "Épisode dépressif avec anxiété",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une tristesse ou une perte de plaisir depuis au moins deux semaines avec anxiété signe un épisode dépressif.",
+     "si": "Le patient anxieux a perdu le plaisir, se réveille tôt et se sent sans valeur.",
+     "geste": "Le médecin recherche les critères de l'épisode dépressif et le risque suicidaire et propose un traitement.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les systèmes de la sérotonine et du stress se dérèglent.",
+      "cascade": "L'humeur baisse et l'anxiété s'y ajoute.",
+      "consequence_cible": "Le risque suicidaire augmente."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré suisse (Compendium / AIPS), sécurité J7-J14 et escalade",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Posologies suisses validées (titration prudente)",
+       "Calendrier de suivi, durée et relais",
+       "Contre-indications et pièges absolus"
+      ],
+      "lignes": [
+       [
+        "1re ligne : ISRS (efficace dépression + anxiété)",
+        "Sertraline 25 mg/j PO 7 j puis 50-150 mg/j le matin ; ou Escitalopram 5 mg/j PO 4-7 j puis 10-20 mg/j le matin (max 10 mg/j si > 65 ans)",
+        "Réévaluation hebdomadaire J7-J14 (levée d'inhibition) ; PHQ-9/GAD-7 à 4-6 semaines ; maintien >= 6-12 mois après rémission",
+        "Ordonnance fractionnée si risque suicidaire ; éviter tricycliques létaux ; vérifier QTc (escitalopram) et natrémie si âgé."
+       ],
+       [
+        "1re/2e ligne : IRSN ou Mirtazapine",
+        "Venlafaxine retard 37,5 mg/j puis 75-225 mg/j ; Duloxétine 30 mg/j puis 60-120 mg/j ; Mirtazapine 15-45 mg/j PO le soir si insomnie et anorexie",
+        "Indiqués d'emblée si douleur/insomnie majeure ou en relais si échec ISRS à S6-S8 ; maintien >= 6-12 mois (>= 2 ans si récidives)",
+        "Surveiller PA sous venlafaxine >= 150 mg/j ; ne pas arrêter brutalement ; JAMAIS rispéridone ni quétiapine en 1re ligne."
+       ],
+       [
+        "Secours bref éventuel d'agitation aiguë",
+        "Lorazépam 0,5-1 mg PO ponctuellement sur 1 à 2 semaines maximum en attente d'action de l'antidépresseur",
+        "Délivrance strictement limitée avec date d'arrêt fixée ; réévaluation sécuritaire rapprochée",
+        "Proscrire benzodiazépine en monothérapie ou au long cours ; bannir halopéridol/olanzapine systématiques en ambulatoire."
+       ],
+       [
+        "Dépression résistante, psychotique ou mélancolique",
+        "Avis psychiatrique : potentialisation spécialisée (lithium ou antipsychotique atypique uniquement si forme psychotique/résistante) ou ECT",
+        "Surveillance métabolique (poids, glycémie, lipides, QTc) et hématologique/rénale selon molécule spécialisée",
+        "Exclure d'abord une bipolarité cachée, une hypothyroïdie, une alcoolisation ou une mauvaise observance."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "adaptation",
+     "type": "profil",
+     "label": "Trouble de l'adaptation avec anxiété",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une anxiété qui suit un stresseur identifié depuis moins de trois mois signe un trouble de l'adaptation.",
+     "si": "Le patient s'angoisse depuis une séparation, un licenciement ou un deuil.",
+     "geste": "Le médecin établit le lien avec l'événement, soutient le patient et l'aide à résoudre le problème.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un événement dépasse les capacités d'adaptation du patient.",
+      "cascade": "Le stress persiste au-delà de l'attendu.",
+      "consequence_cible": "Le trouble peut évoluer vers une dépression."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué suisse (Compendium / AIPS), sobriété pharmacologique et escalade",
+      "colonnes": [
+       "Stratégie thérapeutique",
+       "Conduite et posologies suisses validées",
+       "Critères d'escalade et durée",
+       "Proscriptions absolues et pièges"
+      ],
+      "lignes": [
+       [
+        "1re ligne absolue : prise en charge non pharmacologique",
+        "Aucun médicament psychotrope ni somatique systématique en 1re intention : écoute active, hygiène du sommeil, arrêt de travail bref de 5 à 14 jours si surcharge aiguë",
+        "Réévaluation clinique obligatoire à 2-4 semaines ; orientation psychothérapie brève si détresse persistante",
+        "NE JAMAIS prescrire d'antidépresseur en 1re intention ni d'antipsychotique ; proscrire examens ou traitements superflus."
+       ],
+       [
+        "Aide naturelle ou ponctuelle sur l'insomnie réactionnelle",
+        "Mesures comportementales strictes ; éventuellement extrait sec de valériane 450-600 mg le soir PO ou mélatonine 2 mg LP le soir sur courte durée",
+        "Durée limitée à 2 à 4 semaines maximum durant le pic émotionnel initial avec réévaluation du rythme veille-sommeil",
+        "Éviter benzodiazépines et Z-drugs au long cours ; ne jamais associer à l'alcool."
+       ],
+       [
+        "Secours exceptionnel de crise suicidaire ou insomnie majeure aiguë",
+        "Si détresse extrême aiguë brève : lorazépam 0,5-1 mg PO ponctuel sur quelques jours au maximum avec réévaluation sécuritaire immédiate",
+        "Délivrance strictement limitée sans renouvellement ; hospitalisation ou PAFA (CC article 426) si danger suicidaire aigu",
+        "JAMAIS de benzodiazépine chronique ; proscrire rispéridone, quétiapine, halopéridol ou olanzapine en ambulatoire."
+       ],
+       [
+        "Escalade en cas de reclassement diagnostique (> 6 mois ou bascule dépressive)",
+        "Si évolution confirmée vers TAG ou dépression caractérisée : sertraline 25 mg puis 50-150 mg/j ou escitalopram 5 mg puis 10-20 mg/j PO le matin",
+        "Suivi J7-J14 (risque suicidaire), évaluation à 4-6 semaines et maintien >= 6-12 mois après rémission",
+        "Titration lente J1-J7 ; vérifier ECG/QTc sous escitalopram et natrémie chez le sujet âgé."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "tag",
+     "type": "profil",
+     "label": "Trouble anxieux généralisé",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des inquiétudes sur plusieurs domaines, difficiles à contrôler depuis au moins six mois, signent un trouble anxieux généralisé.",
+     "si": "Le patient s'inquiète de tout, est tendu, fatigable et dort mal depuis des mois.",
+     "geste": "Le médecin vérifie les critères, écarte une cause somatique et propose une thérapie cognitivo-comportementale et un traitement selon la fiche.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'attention se fixe sur les menaces possibles.",
+      "cascade": "L'inquiétude entretient la tension musculaire et l'insomnie.",
+      "consequence_cible": "Le fonctionnement quotidien se dégrade."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré suisse (Compendium / AIPS), escalade et précautions",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécules et posologies suisses validées",
+       "Escalade, relais et durée de traitement",
+       "Pièges, contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne : ISRS (titration lente J1-J7)",
+        "Escitalopram 5 mg/j PO 4-7 jours puis 10-20 mg/j le matin ; ou Sertraline 25 mg/j PO 7 jours puis 50-150 mg/j le matin",
+        "Évaluation GAD-7 à 4-6 semaines ; augmentation par paliers si réponse partielle ; maintien >= 6-12 mois après rémission",
+        "Prévenir l'exacerbation anxieuse transitoire J1-J10 ; vérifier QTc (max 10 mg/j escitalopram si > 65 ans) et natrémie."
+       ],
+       [
+        "1re/2e ligne : IRSN",
+        "Venlafaxine retard 37,5 mg/j PO puis 75-225 mg/j le matin ; ou Duloxétine 30 mg/j puis 60-120 mg/j PO au repas",
+        "Indiqués d'emblée si douleurs somatiques ou dépression comorbide, ou en relais après échec ou intolérance d'un premier ISRS",
+        "Surveiller PA sous venlafaxine >= 150 mg/j ; éviter arrêt brutal (syndrome de discontinuation) ; prudence si DFG < 30 mL par minute sous duloxétine."
+       ],
+       [
+        "Option alternative 1re/2e ligne : Prégabaline",
+        "Prégabaline 75 mg/j le soir puis 150-600 mg/j PO en 2 à 3 prises (délai d'action anxiolytique rapide 1-2 semaines)",
+        "Alternative si intolérance ou contre-indication aux ISRS et IRSN ; arrêt toujours progressif sur >= 1-2 semaines",
+        "Adapter à la clairance rénale ; surveiller somnolence, vertiges, prise de poids et potentiel de mésusage addictif."
+       ],
+       [
+        "Recours ponctuel bref (hors traitement de fond)",
+        "Lorazépam 0,5-1 mg PO ponctuel (max 1-2,5 mg/j exceptionnellement) sur une durée strictement limitée à 2-4 semaines",
+        "Uniquement comme pont transitoire en détresse aiguë lors de l'initiation de l'ISRS avec date d'arrêt fixée dès J1",
+        "JAMAIS de benzodiazépines au long cours ; proscrire rispéridone, quétiapine, halopéridol ou olanzapine en 1re ligne ambulatoire."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence vitale"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "bilan somatique normal"
+  },
+  {
+   "de": "sca",
+   "vers": "panique",
+   "type": "transverse",
+   "label": "ECG et troponine"
+  },
+  {
+   "de": "ep",
+   "vers": "panique",
+   "type": "transverse",
+   "label": "score de probabilité"
+  },
+  {
+   "de": "hypo",
+   "vers": "sevrage",
+   "type": "transverse",
+   "label": "glycémie"
+  },
+  {
+   "de": "dt",
+   "vers": "sevrage",
+   "type": "transverse",
+   "label": "confusion et fièvre"
+  },
+  {
+   "de": "suicide",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "plan suicidaire"
+  },
+  {
+   "de": "stimulants",
+   "vers": "serotonine",
+   "type": "transverse",
+   "label": "myoclonies"
+  },
+  {
+   "de": "tsv",
+   "vers": "panique",
+   "type": "transverse",
+   "label": "début et fin brusques"
+  },
+  {
+   "de": "asthme",
+   "vers": "panique",
+   "type": "transverse",
+   "label": "sibilants"
+  },
+  {
+   "de": "pheo",
+   "vers": "panique",
+   "type": "transverse",
+   "label": "hypertension en crise"
+  },
+  {
+   "de": "thyroide",
+   "vers": "tag",
+   "type": "transverse",
+   "label": "TSH"
+  },
+  {
+   "de": "sevrage",
+   "vers": "dt",
+   "type": "retour",
+   "label": "confusion"
+  },
+  {
+   "de": "depression",
+   "vers": "suicide",
+   "type": "retour",
+   "label": "idées suicidaires"
+  },
+  {
+   "de": "adaptation",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "durée et intensité"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

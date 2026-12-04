@@ -1,0 +1,118 @@
+SSP = (92, "S6.7")
+# Algorithme décisionnel du SSP S6.7 (lésions cutanées élémentaires et tumeurs) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord la nécrolyse épidermique, l'épidermolyse staphylococcique, le DRESS et l'eczéma herpéticum, qui tuent par la perte de la barrière cutanée ou l'atteinte d'organe.", "entree": "q_lyell"},
+ {"id": "E2", "n": "É2", "titre": "Identifier la lésion élémentaire", "but": "Le médecin repère d'abord la tumeur, puis la lésion folliculaire, puis la lésion à contenu liquide, car chaque forme ouvre son propre étage.", "entree": "q_tumeur"},
+ {"id": "E3A", "n": "É3A", "titre": "Pustules, vésicules et bulles", "but": "Le médecin cherche un médicament, une maladie bulleuse auto-immune, un virus ou une bactérie.", "entree": "q_peag"},
+ {"id": "E3B", "n": "É3B", "titre": "Tumeur ou lésion qui grossit", "but": "Le médecin retire ou biopsie toute tumeur évolutive, de la plus agressive à la plus lente.", "entree": "q_nodule"},
+ {"id": "E3C", "n": "É3C", "titre": "Plaques rouges et squameuses", "but": "Le médecin sépare le psoriasis de l'eczéma.", "entree": "q_psoriasis"},
+ {"id": "E3D", "n": "É3D", "titre": "Lésions folliculaires", "but": "Le médecin sépare l'hidradénite des plis de l'acné du visage.", "entree": "q_verneuil"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin identifie la lésion élémentaire.",
+ "E2>E3A": "La lésion contient du liquide : le médecin cherche un médicament, une bulle auto-immune, un virus ou une bactérie.",
+ "E2>E3B": "La lésion est une tumeur ou grossit : le médecin cherche un cancer cutané.",
+ "E2>E3C": "La lésion est une plaque rouge et sèche : le médecin sépare psoriasis et eczéma.",
+ "E2>E3D": "Les lésions sont centrées sur les follicules : le médecin sépare hidradénite et acné.",
+}
+
+Q = {
+ # É1
+ "q_lyell": {"e": "E1", "q": "La peau se décolle-t-elle avec des érosions des muqueuses, 7 à 21 jours après l'introduction d'un médicament ?",
+   "pourquoi": "Les lymphocytes T tuent les kératinocytes en masse, et la peau décollée perd eau, chaleur et barrière contre l'infection.",
+   "comment": "Le médecin cherche un signe de Nikolsky, examine la bouche, les yeux et les organes génitaux, et dresse la chronologie de tous les médicaments.",
+   "oui": "dx:lyell", "non": "q_ssss", "lo": "décollement muqueux", "ln": "pas de décollement"},
+ "q_ssss": {"e": "E1", "q": "Un enfant fébrile a-t-il une peau douloureuse au toucher qui se décolle superficiellement, sans atteinte des muqueuses ?",
+   "pourquoi": "Une toxine staphylococcique clive l'épiderme très haut, sans atteindre les muqueuses, ce qui la distingue d'une nécrolyse.",
+   "comment": "Le médecin cherche un foyer staphylococcique (nez, ombilic, conjonctive), teste le Nikolsky et vérifie que la bouche est intacte.",
+   "oui": "dx:ssss", "non": "q_dress", "lo": "décollement superficiel", "ln": "pas de décollement"},
+ "q_dress": {"e": "E1", "q": "Une éruption fébrile avec œdème du visage et adénopathies est-elle apparue 2 à 8 semaines après un médicament ?",
+   "pourquoi": "Une réaction médicamenteuse retardée active les éosinophiles et des virus latents, et peut détruire le foie, le rein ou le cœur.",
+   "comment": "Le médecin palpe les aires ganglionnaires, dose l'hémogramme avec éosinophiles, les transaminases et la créatinine.",
+   "oui": "dx:dress", "non": "q_herpeticum", "lo": "éruption retardée", "ln": "pas de DRESS"},
+ "q_herpeticum": {"e": "E1", "q": "Des vésicules ombiliquées douloureuses se sont-elles étendues sur un eczéma, avec de la fièvre ?",
+   "pourquoi": "La peau atopique laisse diffuser l'herpès, qui peut se disséminer et atteindre l'œil.",
+   "comment": "Le médecin regarde l'aspect monomorphe des érosions, examine les yeux et fait une PCR HSV sur un frottis de vésicule.",
+   "oui": "dx:herpeticum", "non": "q_tumeur", "lo": "vésicules sur eczéma", "ln": "pas de vésicules"},
+ # É2
+ "q_tumeur": {"e": "E2", "q": "La lésion est-elle un nodule, une tumeur, ou une lésion qui grossit depuis quelques semaines ou mois ?",
+   "pourquoi": "Une lésion qui grossit impose d'abord d'exclure un cancer, avant toute dermatose inflammatoire.",
+   "comment": "Le médecin mesure la lésion, la palpe, la photographie et l'examine au dermatoscope.",
+   "oui": "q_nodule", "non": "q_follic", "lo": "tumeur", "ln": "pas de tumeur"},
+ "q_follic": {"e": "E2", "q": "Les lésions sont-elles centrées sur les follicules, avec comédons, nodules ou fistules ?",
+   "pourquoi": "Une atteinte du follicule pilo-sébacé relève de l'acné ou de l'hidradénite, et non d'une dermatose de surface.",
+   "comment": "Le médecin regarde les lésions à la loupe et cherche des comédons et des cicatrices.",
+   "oui": "q_verneuil", "non": "q_liquide", "lo": "folliculaire", "ln": "non folliculaire"},
+ "q_liquide": {"e": "E2", "q": "Les lésions contiennent-elles du liquide clair ou du pus (vésicules, bulles, pustules) ?",
+   "pourquoi": "Un contenu liquide traduit un clivage dans la peau ou une infection, ce qui oriente vers d'autres causes que la plaque sèche.",
+   "comment": "Le médecin palpe les lésions, note leur taille et leur tension et regarde leur contenu.",
+   "oui": "q_peag", "non": "q_psoriasis", "lo": "contenu liquide", "ln": "plaque sèche"},
+ # É3A
+ "q_peag": {"e": "E3A", "q": "De nombreuses petites pustules non folliculaires sur fond rouge sont-elles apparues 1 à 2 jours après un médicament ?",
+   "pourquoi": "Une réaction médicamenteuse rapide recrute des neutrophiles dans l'épiderme et donne une fièvre avec pustules stériles.",
+   "comment": "Le médecin dresse la chronologie médicamenteuse, dose les neutrophiles et arrête le médicament suspect.",
+   "oui": "dx:peag", "non": "q_bulle", "lo": "pustules médicamenteuses", "ln": "pas de médicament"},
+ "q_bulle": {"e": "E3A", "q": "Un sujet âgé a-t-il des bulles tendues sur une peau qui démange ?",
+   "pourquoi": "Des auto-anticorps contre la jonction dermo-épidermique décollent l'épiderme entier, d'où des bulles solides.",
+   "comment": "Le médecin biopsie une bulle récente et la peau voisine pour immunofluorescence directe.",
+   "oui": "dx:pemphigoide", "non": "q_zona", "lo": "bulles tendues", "ln": "pas de bulles"},
+ "q_zona": {"e": "E3A", "q": "Des vésicules groupées siègent-elles dans un seul dermatome, après une douleur unilatérale ?",
+   "pourquoi": "Le virus varicelle-zona se réactive dans un ganglion sensitif et descend le long d'un seul nerf.",
+   "comment": "Le médecin vérifie la limite médiane, examine l'œil si le front est atteint et débute l'antiviral tôt.",
+   "oui": "dx:zona", "non": "q_croutes", "lo": "dermatome", "ln": "pas de dermatome"},
+ "q_croutes": {"e": "E3A", "q": "Les lésions forment-elles des croûtes jaune miel, ou un abcès rouge et fluctuant ?",
+   "pourquoi": "Le staphylocoque et le streptocoque infectent l'épiderme ou le follicule et produisent du pus.",
+   "comment": "Le médecin palpe la fluctuation, draine l'abcès collecté et prélève le pus.",
+   "oui": "dx:impetigo", "non": "imp:liquide", "lo": "croûtes ou abcès", "ln": "aucun profil"},
+ # É3B
+ "q_nodule": {"e": "E3B", "q": "Un nodule pigmenté, ou rose et ferme, a-t-il grossi en quelques semaines ?",
+   "pourquoi": "Le mélanome nodulaire croît en profondeur sans phase de surface et échappe à la règle ABCD.",
+   "comment": "Le médecin applique la règle EFG (élevé, ferme, croissant) et retire la lésion en totalité.",
+   "oui": "dx:melanome", "non": "q_kaposi", "lo": "nodule évolutif", "ln": "pas de nodule"},
+ "q_kaposi": {"e": "E3B", "q": "Des plaques violacées apparaissent-elles chez un immunodéprimé, ou des plaques eczématiformes persistent-elles chez l'adulte malgré le traitement ?",
+   "pourquoi": "Le virus HHV-8 ou une prolifération lymphocytaire T peuvent imiter une dermatose banale.",
+   "comment": "Le médecin demande le statut VIH et les traitements immunosuppresseurs et biopsie les plaques.",
+   "oui": "dx:kaposi", "non": "q_cec", "lo": "plaques suspectes", "ln": "pas de plaque"},
+ "q_cec": {"e": "E3B", "q": "Une lésion croûteuse ou kératosique grossit-elle ou s'indure-t-elle sur une peau exposée au soleil ?",
+   "pourquoi": "Une kératose actinique peut évoluer en carcinome épidermoïde, qui peut métastaser.",
+   "comment": "Le médecin palpe la base de la lésion, cherche une infiltration et une adénopathie, puis l'excise.",
+   "oui": "dx:cec", "non": "q_perle", "lo": "lésion kératosique", "ln": "pas de kératose"},
+ "q_perle": {"e": "E3B", "q": "La lésion du visage est-elle une papule perlée avec des télangiectasies ?",
+   "pourquoi": "Le carcinome basocellulaire envahit localement sans métastaser et se reconnaît à sa bordure perlée.",
+   "comment": "Le médecin examine la lésion au dermatoscope et la biopsie avant l'exérèse.",
+   "oui": "dx:cbc", "non": "imp:tumeur", "lo": "papule perlée", "ln": "aucun profil"},
+ # É3C
+ "q_psoriasis": {"e": "E3C", "q": "Les plaques sont-elles bien limitées, épaisses, couvertes de squames argentées sur les coudes, les genoux ou le cuir chevelu ?",
+   "pourquoi": "Le renouvellement accéléré de l'épiderme produit des squames épaisses sur les zones de frottement.",
+   "comment": "Le médecin examine les coudes, les genoux, le cuir chevelu, le pli interfessier et les ongles.",
+   "oui": "dx:psoriasis", "non": "q_eczema", "lo": "squames argentées", "ln": "pas de squames"},
+ "q_eczema": {"e": "E3C", "q": "Les plaques démangent-elles, suintent-elles ou s'épaississent-elles dans les plis ou à l'endroit d'un contact ?",
+   "pourquoi": "Une barrière cutanée défaillante ou une allergie de contact entretiennent une inflammation prurigineuse.",
+   "comment": "Le médecin interroge sur l'atopie et les produits en contact et propose des tests épicutanés si le siège évoque un contact.",
+   "oui": "dx:eczema", "non": "imp:plaque", "lo": "prurit suintant", "ln": "aucun profil"},
+ # É3D
+ "q_verneuil": {"e": "E3D", "q": "Des nodules douloureux et des fistules récidivent-ils dans les aisselles, les aines ou les plis ?",
+   "pourquoi": "L'occlusion du follicule dans les plis entraîne des abcès stériles qui se fistulisent et cicatrisent en cordes.",
+   "comment": "Le médecin examine tous les plis, compte les lésions et classe la maladie selon Hurley.",
+   "oui": "dx:verneuil", "non": "q_acne", "lo": "nodules des plis", "ln": "pas de plis"},
+ "q_acne": {"e": "E3D", "q": "Le visage ou le haut du tronc présente-t-il des comédons, des papules et des pustules ?",
+   "pourquoi": "L'hyperséborrhée et la kératinisation du canal folliculaire forment des comédons que Cutibacterium enflamme.",
+   "comment": "Le médecin compte les comédons et les lésions inflammatoires et cherche des cicatrices.",
+   "oui": "dx:acne", "non": "imp:follic", "lo": "comédons", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "liquide": {"titre": "Aucune cause de lésion liquide ne se confirme", "texte": "Le médecin biopsie une lésion récente avec immunofluorescence et prélève le contenu pour culture et PCR."},
+ "tumeur": {"titre": "La tumeur reste inexpliquée", "texte": "Le médecin retire ou biopsie toute tumeur qui évolue et adresse le patient au dermatologue."},
+ "plaque": {"titre": "Aucune dermatose en plaque ne se confirme", "texte": "Le médecin fait un examen mycologique et une sérologie syphilis, puis biopsie une plaque qui persiste."},
+ "follic": {"titre": "Aucune cause folliculaire ne se confirme", "texte": "Le médecin prélève une pustule pour exclure une folliculite bactérienne ou fongique et adresse au dermatologue."},
+}
+
+SORTIES = {
+ "eczema": [{"q": "Les plaques persistent-elles chez un adulte malgré un traitement bien conduit ?", "vers": "q_kaposi", "pourquoi": "Un lymphome cutané T peut imiter un eczéma et impose la biopsie."}],
+ "impetigo": [{"q": "L'enfant devient-il fébrile avec une peau douloureuse qui se décolle ?", "vers": "q_ssss", "pourquoi": "Une toxine staphylococcique peut transformer un impétigo en épidermolyse."}],
+ "zona": [{"q": "Les vésicules s'étendent-elles hors du dermatome ou sur un eczéma ?", "vers": "q_herpeticum", "pourquoi": "Une dissémination impose l'antiviral IV."}],
+ "acne": [{"q": "Des nodules et des fistules apparaissent-ils dans les plis ?", "vers": "q_verneuil", "pourquoi": "Une hidradénite peut accompagner une acné sévère."}],
+ "psoriasis": [{"q": "La rougeur s'étend-elle à presque tout le corps avec fièvre ou pustules ?", "vers": "q_peag", "pourquoi": "Une pustulose ou une érythrodermie impose l'hospitalisation."}],
+}

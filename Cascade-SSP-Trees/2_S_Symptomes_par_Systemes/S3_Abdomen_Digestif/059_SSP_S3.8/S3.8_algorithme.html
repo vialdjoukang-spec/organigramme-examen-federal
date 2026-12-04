@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme S3.8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 59, "code": "S3.8", "titre": "Diarrhée", "circuit": "MONOGRAPHIQUE", "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S3_Abdomen_Digestif/59_SSP_S3.8/json_S3.8_à_Auditer", "regle_or": "Le médecin évalue d'abord la déshydratation et le sepsis, arrête les médicaments en cause, n'administre jamais de lopéramide devant une diarrhée sanglante ou fébrile, puis distingue la diarrhée aiguë de la diarrhée chronique."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin évalue d'abord la déshydratation et le sepsis, puis cherche le SHU et la colite à Clostridioides difficile.", "entree": "q_nourrisson"}, {"id": "E2", "n": "É2", "titre": "Classer la diarrhée", "but": "Le médecin sépare la diarrhée aiguë de la diarrhée chronique, puis la diarrhée inflammatoire, la malabsorption et la diarrhée sans signe d'alarme.", "entree": "q_aigue"}, {"id": "E3A", "n": "É3A", "titre": "Diarrhée aiguë", "but": "Le médecin cherche un médicament ou un parasite avant de retenir une gastro-entérite bénigne.", "entree": "q_medic"}, {"id": "E3B", "n": "É3B", "titre": "Diarrhée chronique inflammatoire ou nocturne", "but": "Le médecin cherche une MICI ou une tumeur endocrine, qui imposent l'endoscopie ou le dosage hormonal.", "entree": "q_mici"}, {"id": "E3C", "n": "É3C", "titre": "Malabsorption", "but": "Le médecin distingue l'atteinte de la muqueuse, le manque d'enzymes pancréatiques et l'intolérance aux sucres.", "entree": "q_coeliaque"}, {"id": "E3D", "n": "É3D", "titre": "Diarrhée chronique sans signe d'alarme", "but": "Le médecin cherche une colite microscopique avant de retenir un intestin irritable.", "entree": "q_colmicro"}], "passages": {"E1>E2": "Le patient n'est ni déshydraté gravement ni septique : le médecin classe maintenant la diarrhée.", "E2>E3A": "La diarrhée dure depuis moins de 2 semaines : le médecin cherche sa cause.", "E2>E3B": "La diarrhée chronique est sanglante, nocturne ou inflammatoire : le médecin cherche une cause organique.", "E2>E3C": "Les selles sont grasses ou liées à certains aliments : le médecin cherche une malabsorption.", "E2>E3D": "La diarrhée chronique n'a aucun signe d'alarme : le médecin cherche une colite microscopique ou un intestin irritable.", "E3B>E3C": "Aucune cause inflammatoire ou endocrine ne se confirme : le médecin cherche une malabsorption.", "E3C>E3D": "Aucune malabsorption ne se confirme : le médecin cherche une colite microscopique ou un intestin irritable."}, "q": {"q_nourrisson": {"e": "E1", "q": "Le nourrisson est-il léthargique, avec des yeux creux, un pli cutané persistant ou une perte de poids importante ?", "pourquoi": "Le nourrisson déshydraté garde une pression normale jusqu'à une décompensation brutale.", "comment": "Le médecin pèse l'enfant, mesure le temps de recoloration, cherche une fontanelle déprimée et évalue la vigilance.", "oui": "dx:nourrisson", "non": "q_invasive", "lo": "déshydratation sévère", "ln": "enfant hydraté ou adulte"}, "q_invasive": {"e": "E1", "q": "La diarrhée fébrile et sanglante s'accompagne-t-elle d'une hypotension ou d'une tachycardie ?", "pourquoi": "Une bactérie invasive franchit la muqueuse colique et peut provoquer un choc septique.", "comment": "Le médecin prend la pression et le pouls, prélève des hémocultures et une coproculture et débute l'antibiotique ; il ne donne jamais de lopéramide.", "oui": "dx:invasive", "non": "q_neutro", "lo": "sepsis", "ln": "hémodynamique stable"}, "q_neutro": {"e": "E1", "q": "Le patient reçoit-il une chimiothérapie ou une immunothérapie anticancéreuse ?", "pourquoi": "Une entérocolite neutropénique ou une colite immuno-induite progresse vite et relève de l'oncologie urgente.", "comment": "Le médecin dose les neutrophiles, mesure la température et appelle l'oncologue.", "oui": "dx:neutro", "non": "q_shu", "lo": "traitement oncologique", "ln": "aucun"}, "q_shu": {"e": "E1", "q": "Après une diarrhée sanglante, le patient devient-il pâle, urine-t-il peu ou présente-t-il des pétéchies ?", "pourquoi": "La toxine Shiga lèse l'endothélium des capillaires rénaux et provoque anémie hémolytique, thrombopénie et insuffisance rénale.", "comment": "Le médecin dose hémoglobine, plaquettes, créatinine et LDH, cherche des schizocytes et évite les antibiotiques.", "oui": "dx:shu", "non": "q_cdiff", "lo": "triade du SHU", "ln": "aucun signe"}, "q_cdiff": {"e": "E1", "q": "La diarrhée survient-elle pendant ou après un traitement antibiotique, ou à l'hôpital ?", "pourquoi": "Les antibiotiques détruisent la flore et laissent proliférer Clostridioides difficile, dont la colite peut être fulminante.", "comment": "Le médecin relit les traitements des trois derniers mois, recherche la toxine dans les selles et dose leucocytes et créatinine.", "oui": "dx:cdiff", "non": "q_aigue", "lo": "antibiotique récent", "ln": "aucun antibiotique"}, "q_aigue": {"e": "E2", "q": "La diarrhée dure-t-elle depuis moins de 2 semaines ?", "pourquoi": "Une diarrhée aiguë est le plus souvent infectieuse ou médicamenteuse ; une diarrhée chronique demande un bilan organique.", "comment": "Le médecin date le début des selles liquides et leur fréquence.", "oui": "q_medic", "non": "q_inflam", "lo": "aiguë", "ln": "chronique"}, "q_inflam": {"e": "E2", "q": "La diarrhée chronique est-elle sanglante, nocturne ou accompagnée d'une calprotectine fécale élevée ?", "pourquoi": "Une diarrhée qui réveille ou saigne trahit une cause organique et non fonctionnelle.", "comment": "Le médecin interroge sur les selles nocturnes et le sang, dose la CRP et la calprotectine fécale.", "oui": "q_mici", "non": "q_malabs", "lo": "signe organique", "ln": "aucun"}, "q_malabs": {"e": "E2", "q": "Les selles sont-elles grasses et volumineuses, ou la diarrhée suit-elle certains aliments ?", "pourquoi": "Une stéatorrhée ou une diarrhée liée aux aliments oriente vers une malabsorption.", "comment": "Le médecin interroge sur l'aspect des selles, l'amaigrissement et les aliments déclenchants.", "oui": "q_coeliaque", "non": "q_colmicro", "lo": "malabsorption", "ln": "selles aqueuses"}, "q_medic": {"e": "E3A", "q": "Le patient prend-il de la colchicine, de la metformine, un laxatif ou un médicament introduit récemment ?", "pourquoi": "Une diarrhée sous colchicine annonce un surdosage ; la metformine est une cause fréquente.", "comment": "Le médecin relit la liste des médicaments et interroge sur les doses de colchicine.", "oui": "dx:medic", "non": "q_parasite", "lo": "médicament en cause", "ln": "aucun médicament"}, "q_parasite": {"e": "E3A", "q": "La diarrhée persiste-t-elle depuis plus d'une semaine après un voyage ?", "pourquoi": "Giardia et les amibes provoquent une diarrhée qui dure au-delà d'une gastro-entérite virale.", "comment": "Le médecin interroge sur la destination et l'eau consommée et demande une recherche de parasites dans les selles.", "oui": "dx:parasite", "non": "q_gea", "lo": "retour de voyage", "ln": "pas de voyage"}, "q_gea": {"e": "E3A", "q": "La diarrhée est-elle sans sang ni fièvre élevée, souvent avec des vomissements ou un entourage atteint ?", "pourquoi": "Une gastro-entérite virale ou toxinique guérit seule ; la réhydratation orale suffit.", "comment": "Le médecin évalue l'hydratation, interroge sur l'entourage et explique la réhydratation orale.", "oui": "dx:gea", "non": "imp:aigue", "lo": "bénigne", "ln": "profil atypique"}, "q_mici": {"e": "E3B", "q": "La diarrhée est-elle sanglante ou nocturne, avec une calprotectine élevée ?", "pourquoi": "Une maladie de Crohn ou une rectocolite ulcère la muqueuse et élève la calprotectine.", "comment": "Le médecin dose la calprotectine et la CRP, exclut une infection par coproculture et demande une coloscopie avec biopsies.", "oui": "dx:mici", "non": "q_endocrine", "lo": "inflammation", "ln": "calprotectine normale"}, "q_endocrine": {"e": "E3B", "q": "La diarrhée nocturne s'accompagne-t-elle de flush, de palpitations ou d'ulcères digestifs multiples ?", "pourquoi": "Une tumeur neuroendocrine sécrète des hormones qui font sécréter l'intestin même à jeun.", "comment": "Le médecin fait un test de jeûne, dose le 5-HIAA urinaire, la gastrine ou la calcitonine selon les signes.", "oui": "dx:endocrine", "non": "q_coeliaque", "lo": "signe hormonal", "ln": "aucun signe"}, "q_coeliaque": {"e": "E3C", "q": "Les anticorps anti-transglutaminase IgA sont-ils positifs, dosés sous gluten ?", "pourquoi": "Le gluten déclenche une atrophie villositaire qui réduit l'absorption.", "comment": "Le médecin dose anti-transglutaminase IgA et IgA totales avant tout régime, puis fait confirmer par biopsie duodénale.", "oui": "dx:coeliaque", "non": "q_pancreas", "lo": "sérologie positive", "ln": "sérologie négative"}, "q_pancreas": {"e": "E3C", "q": "Le patient a-t-il eu une pancréatite chronique ou une résection pancréatique ?", "pourquoi": "Sans enzymes pancréatiques, les graisses ne sont pas digérées et donnent une stéatorrhée.", "comment": "Le médecin interroge sur l'alcool et la chirurgie et dose l'élastase fécale.", "oui": "dx:pancreas", "non": "q_glucides", "lo": "pancréas atteint", "ln": "pancréas sain"}, "q_glucides": {"e": "E3C", "q": "La diarrhée suit-elle la prise de laitages ou de fruits, et cède-t-elle à leur réduction ?", "pourquoi": "Un sucre mal absorbé attire l'eau dans le côlon et fermente, ce qui donne une diarrhée osmotique.", "comment": "Le médecin propose une éviction d'épreuve ou un test respiratoire à l'hydrogène.", "oui": "dx:glucides", "non": "q_colmicro", "lo": "lié aux aliments", "ln": "sans lien"}, "q_colmicro": {"e": "E3D", "q": "Le patient âgé a-t-il une diarrhée aqueuse chronique avec une coloscopie macroscopiquement normale ?", "pourquoi": "Une colite microscopique ne se voit qu'au microscope et touche surtout le sujet âgé sous certains médicaments.", "comment": "Le médecin demande des biopsies étagées du côlon même si la muqueuse paraît normale.", "oui": "dx:colmicro", "non": "q_siid", "lo": "colite microscopique", "ln": "profil absent"}, "q_siid": {"e": "E3D", "q": "La diarrhée survient-elle après les repas avec des douleurs soulagées par la défécation, sans signe d'alarme ?", "pourquoi": "Une hypersensibilité viscérale et une motricité accélérée définissent l'intestin irritable à diarrhée, après exclusion de la maladie cœliaque et des MICI.", "comment": "Le médecin vérifie les critères de Rome IV, la sérologie cœliaque et la calprotectine normales.", "oui": "dx:siid", "non": "imp:chronique", "lo": "critères de Rome", "ln": "critères absents"}}, "impasses": {"aigue": {"titre": "La diarrhée aiguë reste atypique", "texte": "Le médecin demande une coproculture avec PCR multiplex et revoit le patient si la diarrhée dépasse 2 semaines."}, "chronique": {"titre": "Aucune cause chronique ne se confirme", "texte": "Le médecin demande une coloscopie avec biopsies et une endoscopie haute avec biopsies duodénales."}}, "sorties": {"gea": [{"q": "Du sang ou une fièvre élevée apparaissent-ils ?", "vers": "q_invasive", "pourquoi": "Une diarrhée sanglante ou fébrile fait craindre une bactérie invasive et interdit le lopéramide."}], "siid": [{"q": "La diarrhée devient-elle nocturne ou sanglante, ou le patient maigrit-il ?", "vers": "q_mici", "pourquoi": "Un signe d'alarme exclut l'intestin irritable."}], "glucides": [{"q": "La diarrhée persiste-t-elle malgré l'éviction ?", "vers": "q_coeliaque", "pourquoi": "Une intolérance au lactose peut révéler une atrophie villositaire."}], "medic": [{"q": "Le patient a-t-il pris un antibiotique dans les trois derniers mois ?", "vers": "q_cdiff", "pourquoi": "Une diarrhée après antibiotique impose la recherche de Clostridioides difficile."}]}, "dx": {"nourrisson": {"id": "nourrisson", "type": "rouge", "label": "Déshydratation sévère du nourrisson", "dx": ["DX.15"], "urgence": "immédiat", "famille": "F3 · Néphron et équilibre hydro-électrolytique", "court": "Un nourrisson déshydraté reste normotendu jusqu'à la décompensation brutale.", "si": "Un nourrisson présente une diarrhée profuse avec léthargie, pli cutané, fontanelle déprimée ou temps de recoloration allongé.", "geste": "Le médecin pose une voie veineuse ou intra-osseuse, administre un bolus de cristalloïde, puis relaie par la réhydratation orale dès l'arrêt des vomissements.", "src": "DX.15", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Une toxine active l'adénylate cyclase des entérocytes.", "cascade": "Le chlore et l'eau sont sécrétés massivement dans la lumière.", "consequence_cible": "Le compartiment extracellulaire du nourrisson, proportionnellement grand, s'épuise vite et le choc survient."}, "traitement": {"titre": "Protocole Thérapeutique Complet et SwissPedDose : Choc Hypovolémique et Déshydratation Sévère (A00.9)", "colonnes": ["Phase et Indication Clinique", "Soluté ou Molécule (Compendium AIPS / SwissPedDose)", "Escalade, Vitesse de Correction et Durée", "Suivi et Critères de Sécurité"], "lignes": [["1re ligne vitale : choc hypovolémique avéré du nourrisson ou du cholérique", "Le médecin pose une voie veineuse périphérique ou intra-osseuse immédiate et perfuse du Ringer-Lactate ou du NaCl 0,9 pour cent en bolus de 20 mL/kg sur 10 à 15 minutes selon SwissPedDose ; si glycémie < 2,6 mmol/L, bolus de glucose 10 pour cent à 2 mL/kg.", "L'équipe répète les bolus de 20 mL/kg (jusqu'à 40 à 60 mL/kg) jusqu'à normalisation de la tachycardie, du temps de recoloration cutanée et de la conscience.", "La réévaluation hémodynamique immédiate après chaque bolus guide la transition vers la perfusion d'entretien sans surcharge pulmonaire."], ["2e ligne de réhydratation IV post-bolus : entretien et correction du déficit sur 24 à 48 heures", "L'équipe administre un soluté isotonique glucosé (glucose 5 pour cent avec NaCl 0,9 pour cent selon Holliday-Segar plus déficit calculé) avec ajout de KCl 20 mmol/L uniquement après reprise vérifiée de la diurèse.", "En cas d'hypernatrémie supérieure à 150 mmol/L de sodium, la correction s'étale sur 48 heures sans baisser la natrémie de plus de 0,5 mmol/L par heure (maximum 10 à 12 mmol/L par 24 heures) pour éviter l'œdème cérébral.", "Le clinicien surveille le poids toutes les 6 à 12 heures ainsi que la natrémie, la kaliémie et la glycémie toutes les 4 à 6 heures."], ["Relais oral précoce et traitement adjuvant : SRO et zinc", "Dès l'arrêt des vomissements, l'enfant reçoit Oralpädon (Swissmedic numéro 53205) ou Elotrans (Swissmedic numéro 44644) à 50 à 100 mL/kg sur 4 heures en petites gorgées, plus zinc oral 10 mg/j (< 6 mois) ou 20 mg/j (>= 6 mois) pendant 10 à 14 jours.", "La réalimentation précoce reprend l'allaitement maternel ou le lait infantile sans dilution ; la vaccination par Rotarix (Swissmedic numéro 60150) prévient les formes graves ultérieures.", "Le bilan entrées-sorties et le poids des couches confirment l'efficacité du relais oral avant le retrait de la voie veineuse."]], "fichier": "DX.15.json"}}, "shu": {"id": "shu", "type": "rouge", "label": "Syndrome hémolytique et urémique", "dx": ["DX.12"], "urgence": "immédiat", "famille": "F2 · Coagulation et thrombose", "court": "Une diarrhée sanglante suivie d'anémie, de thrombopénie et d'insuffisance rénale signe un SHU.", "si": "Quelques jours après une diarrhée sanglante, l'enfant pâlit, urine moins et présente des pétéchies.", "geste": "Le médecin hospitalise, hydrate par cristalloïdes isotoniques et proscrit lopéramide et antibiotiques.", "src": "DX.12", "lignes": [0, 1, 3], "mecanisme": {"declencheur": "Les shigatoxines traversent la muqueuse colique.", "cascade": "Elles se fixent sur l'endothélium rénal, qui meurt et active les plaquettes.", "consequence_cible": "Une microangiopathie thrombotique détruit les globules rouges et le rein ; la coagulation reste normale."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique, Néphroprotection et Contre-indications dans le SHU à STEC", "colonnes": ["Phase clinique et objectif", "Intervention médicale et médicaments", "Posologie, voie et modalités précises", "Escalade, contre-indications et suivi"], "lignes": [["Cette 1re ligne assure la néphroprotection précoce dès la suspicion ou le début du SHU.", "La réanimation utilise des cristalloïdes isotoniques de chlorure de sodium sans surcharge.", "L'équipe administre NaCl 0,9 % à raison de 10 à 20 mL/kg en expansion précoce puis perfusion d'entretien isotonique si aucune anurie ni surcharge pulmonaire n'existe.", "Dès l'installation d'une oligo-anurie confirmée, le protocole réduit strictement les apports aux pertes insensibles (300 à 400 mL/m2/j) plus la diurèse et pèse le patient deux fois par jour."], ["Cette 2e ligne traite l'insuffisance rénale aiguë anurique et les troubles métaboliques.", "La néphrologie instaure une épuration extrarénale et contrôle l'hypertension artérielle.", "Le néphrologue débute une dialyse péritonéale ou une hémodialyse si l'anurie dépasse 24 à 48 heures ou si la kaliémie ou l'acidose menace, avec nicardipine IV titrée ou amlodipine si HTA sévère.", "La diurèse horaire, le ionogramme, la créatinine et l'état neurologique restent surveillés en continu en soins intensifs jusqu'à reprise de la diurèse."], ["Ces interdits absolus protègent le patient dès la phase diarrhéique initiale.", "Le médecin proscrit Imodium (lopéramide 2 mg, AIPS 40363), antibiotiques bactéricides et AINS.", "Aucune dose de lopéramide, de fluoroquinolone, de cotrimoxazole, de bêta-lactamine ou d'anti-inflammatoire non stéroïdien ne doit être administrée devant une diarrhée sanglante STEC.", "Ces molécules augmentent la libération de shigatoxine Stx2 et l'ischémie rénale, tandis qu'au long cours les inhibiteurs de l'enzyme de conversion traitent toute protéinurie ou HTA séquellaire."]], "fichier": "DX.12.json"}}, "cdiff": {"id": "cdiff", "type": "rouge", "label": "Colite à Clostridioides difficile sévère", "dx": ["DX.11"], "urgence": "immédiat", "famille": "F5 · Immunité et inflammation", "court": "Toute diarrhée après antibiotiques ou à l'hôpital fait rechercher Clostridioides difficile.", "si": "Une diarrhée survient pendant ou après une antibiothérapie ou une hospitalisation, avec fièvre, douleur ou hyperleucocytose.", "geste": "Le médecin arrête l'antibiotique en cause, prescrit fidaxomicine ou vancomycine orale et sollicite le chirurgien dans la forme fulminante.", "src": "DX.11", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "L'antibiotique détruit le microbiote protecteur.", "cascade": "Les acides biliaires primaires font germer les spores ; les toxines A et B désorganisent le cytosquelette des entérocytes.", "consequence_cible": "Les pseudo-membranes se forment ; le mégacôlon toxique menace la vie."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique, Posologies AIPS et Escalade dans la Colite à Clostridioides difficile", "colonnes": ["Situation clinique et gravité", "Médicaments et numéros Swissmedic AIPS", "Posologie, voie et durée", "Escalade thérapeutique et surveillance"], "lignes": [["Cette 1re ligne traite la forme non sévère ou sévère sans complication fulminante.", "La thérapie privilégie Dificlir (fidaxomicine 200 mg, AIPS 62957) ou Vancocin (vancomycine 125 mg, AIPS 23868).", "Le médecin prescrit Dificlir 200 mg deux fois par jour par voie orale pendant 10 jours, ou Vancocin 125 mg quatre fois par jour par voie orale pendant 10 jours.", "Le clinicien arrête l'antibiotique causal, interdit absolument Imodium (lopéramide, AIPS 40363) et vérifie l'absence de récidive durant 8 semaines sans retester les selles."], ["Cette 2e ligne traite en urgence la forme fulminante avec choc, iléus ou mégacôlon.", "Le protocole associe Vancocin forte dose (AIPS 23868 ou 24936 en solution) et Flagyl IV (métronidazole, AIPS 26313).", "L'équipe administre Vancocin 500 mg quatre fois par jour par voie orale ou sonde nasogastrique plus Flagyl 500 mg intraveineux trois fois par jour.", "Si un iléus existe, l'équipe ajoute des lavements rectaux de vancomycine 500 mg dans 100 mL de NaCl 0,9 % toutes les 6 heures et demande un avis chirurgical immédiat."], ["Cette 3e ligne réalise le sauvetage chirurgical de la colite fulminante réfractaire.", "La chirurgie urgente intervient si les traitements médicaux maximaux échouent.", "Le chirurgien réalise une colectomie subtotale avec iléostomie terminale ou une iléostomie en boucle avec lavage colique antérograde à la vancomycine.", "L'intervention s'impose sans délai devant toute perforation colique, mégacôlon toxique progressif, choc réfractaire ou lactates dépassant 5 mmol/L."]], "fichier": "DX.11.json"}}, "invasive": {"id": "invasive", "type": "rouge", "label": "Entérocolite invasive avec sepsis", "dx": ["DX.13"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Une diarrhée fébrile et sanglante avec signes de choc impose hémocultures et antibiothérapie.", "si": "Une diarrhée fébrile, glairo-sanglante s'accompagne d'hypotension, de marbrures ou de confusion.", "geste": "Le médecin perfuse du Ringer lactate, prélève coprocultures et hémocultures, puis prescrit l'azithromycine ou la ceftriaxone selon la gravité.", "src": "DX.13", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Salmonella, Shigella ou Campylobacter envahissent les entérocytes.", "cascade": "Les ulcérations muqueuses et la réponse cytokinique se propagent.", "consequence_cible": "Le sang apparaît dans les selles et le sepsis s'installe."}, "traitement": {"titre": "Protocole Thérapeutique Complet de l'Entérocolite Infectieuse Invasive Sévère (A02.0)", "colonnes": ["Ligne et Indication Clinique", "Molécule et Posologie Compendium Suisse (AIPS)", "Escalade, Durée et Précautions", "Suivi et Critères d'Adaptation"], "lignes": [["La première ligne hémodynamique traite l'hypovolémie ou le sepsis à l'admission.", "Le clinicien perfuse du Ringer-Lactate ou du chlorure de sodium à 0,9 pour cent en bolus initiaux de 500 mL sur 15 à 30 minutes puis 30 mL/kg sur 3 heures, avec chlorure de potassium 20 à 40 mmol/L dès reprise de la diurèse.", "Si la pression artérielle moyenne reste inférieure à 65 mmHg après remplissage optimal, il faut débuter la noradrénaline en soins continus ou intensifs et répéter le dosage des lactates.", "L'équipe vérifie une diurèse horaire supérieure à 0,5 mL/kg par heure ainsi que la natrémie, la kaliémie et la créatinine toutes les 6 à 12 heures jusqu'à normalisation complète."], ["La première ligne anti-infectieuse cible Campylobacter jejuni, Shigella ou la diarrhée fébrile sévère du voyageur.", "Le médecin prescrit Zithromax comprimés (azithromycine, Swissmedic numéro 53488) à 500 mg une fois par jour par voie orale pendant 3 jours, ou 1000 mg en dose unique orale si forme sévère non bactériémique.", "En cas d'intolérance digestive absolue avec vomissements incoercibles, l'équipe administre l'azithromycine intraveineuse à 500 mg par jour puis réalise un relais oral précoce.", "L'amélioration thermique et la réduction du syndrome dysentérique sont attendues en 48 heures et l'antibiogramme de la coproculture confirme la sensibilité."], ["La deuxième ligne ou première ligne bactériémique traite Salmonella enterica invasive, la fièvre typhoïde ou le terrain à risque.", "Le médecin administre Rocephin (ceftriaxone intraveineuse, Swissmedic numéro 44625) à raison de 2 g une fois par jour en perfusion sur 30 minutes pendant 7 à 14 jours selon le foyer.", "Chez le patient porteur d'une prothèse vasculaire, d'un anévrisme aortique ou d'une drépanocytose, le traitement dure 4 à 6 semaines avec avis d'infectiologie et angioscanner.", "Le clinicien contrôle les hémocultures de clairance à 48 ou 72 heures lors d'une bactériémie à Salmonella et veille à perfuser sur une voie séparée de tout soluté calcique."]], "fichier": "DX.13.json"}}, "neutro": {"id": "neutro", "type": "rouge", "label": "Entérocolite neutropénique ou immuno-induite", "dx": ["DX.14"], "urgence": "immédiat", "famille": "F5 · Immunité et inflammation", "court": "Une diarrhée fébrile sous chimiothérapie ou immunothérapie relève de l'oncologie urgente.", "si": "Un patient sous chimiothérapie avec neutrophiles inférieurs à 0,5 G/L, ou sous inhibiteur de point de contrôle, présente diarrhée et fièvre.", "geste": "Le médecin administre la pipéracilline-tazobactam en cas de neutropénie fébrile ; sous immunothérapie, l'oncologue arrête le traitement et prescrit la méthylprednisolone.", "src": "DX.14", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La chimiothérapie lèse la muqueuse ou l'immunothérapie lève le frein immunitaire.", "cascade": "Les bactéries traversent une paroi sans défense, ou les lymphocytes attaquent le côlon.", "consequence_cible": "Le cæcum, distensible et mal vascularisé, se nécrose ; la colite immunitaire s'étend."}, "traitement": {"titre": "Protocole Thérapeutique Complet : Typhlite Neutropénique et Colite Sévère sous Immunothérapie (K52.8)", "colonnes": ["Entité et Ligne Thérapeutique", "Molécule et Posologie Compendium Suisse (AIPS)", "Escalade, Durée et Précautions", "Suivi et Critères d'Adaptation"], "lignes": [["Typhlite aiguë 1re ligne : antibiothérapie large spectre anti-Pseudomonas et anaérobies", "Le médecin administre Tazobac (pipéracilline-tazobactam, Swissmedic numéro 52762) à 4,5 g toutes les 6 à 8 heures par voie intraveineuse, associé à une mise à jeun et une réanimation cristalloïde.", "En cas d'allergie sévère aux pénicillines ou de choc septique avec BLSE connue, le clinicien prescrit le méropénème à 1 g toutes les 8 heures par voie intraveineuse.", "L'équipe poursuit le traitement jusqu'à l'apyrexie prolongée, la régression des signes abdominaux et la remontée des neutrophiles au-delà de 0,5 G/L de sang."], ["Typhlite aiguë 2e et 3e ligne : escalade antifongique, G-CSF et chirurgie de sauvetage", "En cas de fièvre persistante à 72 heures, l'infectiologue ajoute la caspofungine (70 mg J1 puis 50 mg/j IV) et l'oncologue discute le G-CSF (filgrastim 5 microgrammes/kg/j SC).", "La résection chirurgicale par hémicolectomie droite reste strictement réservée à la perforation cæcale, à la nécrose transmurale ou à l'hémorragie incontrôlable.", "La surveillance quotidienne vérifie les hémocultures répétées, la NFS, les lactates et l'examen abdominal pluriquotidien."], ["Colite grade 3 à 4 sous immunothérapie : 1re ligne immunosuppressive", "L'oncologue arrête immédiatement l'immunothérapie et prescrit méthylprednisolone intraveineuse à 1 à 2 mg/kg par jour (jusqu'à 120 mg/j) après exclusion infectieuse.", "Le relais oral par prednisone est entamé dès amélioration nette puis diminué très progressivement sur 4 à 6 semaines avec prophylaxie Pneumocystis si durée prolongée.", "L'évaluation clinique stricte à 48 et 72 heures contrôle la baisse de la fréquence des selles et l'arrêt des rectorragies."], ["Colite cortico-résistante à 48-72 heures : 2e ligne par biothérapie et toxicité irinotécan", "Le gastro-entérologue administre Remicade (infliximab IV, Swissmedic numéro 55346) à 5 mg/kg (répété à S2 et S6 si besoin) ou Entyvio (védolizumab IV, Swissmedic numéro 63285) à 300 mg ; si irinotécan précoce (< 24 h) atropine 0,25 à 0,5 mg SC, si tardive lopéramide haute dose après exclusion infectieuse.", "Avant la biothérapie, l'équipe exclut une colite à Cytomégalovirus sur les biopsies, une perforation colique, une tuberculose latente et une hépatite B.", "La calprotectine fécale et l'examen clinique valident la cicatrisation muqueuse avant toute discussion en tumorboard."]], "fichier": "DX.14.json"}}, "gea": {"id": "gea", "type": "profil", "label": "Gastro-entérite aiguë bénigne", "dx": ["DX.1"], "urgence": "semi-urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Sans fièvre élevée ni sang, la réhydratation orale suffit.", "si": "Une diarrhée aiguë apparaît avec vomissements, souvent dans l'entourage, sans sang ni fièvre élevée.", "geste": "Le médecin prescrit un soluté de réhydratation orale et réserve le lopéramide à l'adulte sans fièvre ni sang.", "src": "DX.1", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Un virus ou une bactérie non invasive atteint la bordure en brosse.", "cascade": "La sécrétion augmente et l'absorption des disaccharides diminue transitoirement.", "consequence_cible": "La diarrhée aqueuse cède spontanément en quelques jours."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de la Gastro-entérite Aiguë (1re / 2e / 3e ligne, Posologies AIPS & Escalade)", "colonnes": ["Palier thérapeutique", "Protocole et posologies suisses (Compendium AIPS / SwissPedDose)", "Critères d'escalade, contre-indications et suivi"], "lignes": [["1re ligne — Réhydratation orale et réalimentation précoce", "L'équipe administre d'emblée un soluté de réhydratation orale hypoosmolal OMS (Oralpädon autorisation Swissmedic 53205 ou Elotrans 44644) à cinquante à cent millilitres par kilogramme sur quatre heures chez l'enfant par fractions de cinq à dix millilitres toutes les cinq minutes, ou bouillons salés et boissons sucrées chez l'adulte, avec réalimentation précoce.", "L'allaitement maternel continue sans pause et aucun antibiotique n'est prescrit ; en cas de fièvre inconfortable, le paracétamol (1 gramme chez l'adulte, maximum trois à quatre grammes par jour, ou quinze milligrammes par kilogramme chez l'enfant) remplace les anti-inflammatoires non stéroïdiens."], ["2e ligne — Traitement symptomatique encadré et antiémétique ponctuel", "Chez l'adulte sans fièvre ni sang dans les selles, le lopéramide (Imodium 40363) peut être prescrit à quatre milligrammes puis deux milligrammes après chaque selle liquide (maximum seize milligrammes par jour sur quarante-huit heures) ; en Europe, le racécadotril est cité comme antisécrétoire mais n'est pas commercialisé sous Tiorfan sur le marché suisse.", "Le lopéramide reste formellement contre-indiqué chez l'enfant de moins de deux ans, en présence de fièvre élevée ou de syndrome dysentérique ; une dose unique d'ondansétron oral facilite la tolérance du soluté si des vomissements répétés bloquent la voie orale."], ["3e ligne — Escalade hospitalière et réhydratation intraveineuse", "En cas d'échec de la voie orale, d'intolérance alimentaire totale, d'hypotension persistante ou de perte pondérale supérieure ou égale à dix pour cent, le médecin pose une voie veineuse et perfuse des cristalloïdes isotoniques équilibrés par bolus de vingt millilitres par kilogramme chez l'enfant ou cinq cents millilitres chez l'adulte.", "Le suivi hospitalier contrôle le poids quotidien, la diurèse, l'ionogramme et la créatininémie puis organise le relais oral dès l'arrêt des vomissements avec consigne de retour si réapparition de sang dans les selles."]], "fichier": "DX.1.json"}}, "medic": {"id": "medic", "type": "profil", "label": "Diarrhée médicamenteuse", "dx": ["DX.3"], "urgence": "chronique", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une diarrhée sous colchicine annonce un surdosage ; la metformine et les antibiotiques sont des causes fréquentes.", "si": "La diarrhée suit l'introduction d'un antibiotique, de la metformine, d'un IPP, de la colchicine ou d'un laxatif magnésien.", "geste": "Le médecin arrête la colchicine immédiatement, réduit ou change la metformine et recherche Clostridioides difficile en cas de fièvre.", "src": "DX.3", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Le médicament stimule la motilité ou perturbe l'absorption.", "cascade": "Les antibiotiques déséquilibrent le microbiote et la metformine bloque la réabsorption des sels biliaires.", "consequence_cible": "Le contenu colique s'enrichit en eau et le transit accélère."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet des Diarrhées Médicamenteuses et Toxiques (1re / 2e / 3e ligne & Escalade)", "colonnes": ["Situation iatrogène et palier", "Conduite thérapeutique et posologies suisses (Compendium AIPS)", "Surveillance, contre-indications et escalade"], "lignes": [["1re ligne — Suspension urgente des agents à risque vital et réhydratation", "Le médecin ordonne l'arrêt immédiat de la colchicine (autorisation Swissmedic 52180) dès l'apparition de la diarrhée et interrompt temporairement la metformine, les diurétiques, les inhibiteurs du SGLT2 et les anti-inflammatoires non stéroïdiens en cas de diarrhée déshydratante tout en instaurant une réhydratation orale par Oralpädon (53205) ou Elotrans (44644).", "Un contrôle de la créatininémie et des électrolytes est réalisé à quarante-huit à septante-deux heures chez le sujet fragile, et Tox Info Suisse (145) est contacté sans délai si un surdosage en colchicine est suspecté."], ["2e ligne — Substitution médicamenteuse et prévention post-antibiotique", "Dans les intolérances chroniques à la metformine, la posologie est réduite de 2000 à 1000 milligrammes par jour ou basculée vers une forme à libération prolongée ; un inhibiteur de la pompe à protons comme le lansoprazole est sevré ou remplacé, tandis que Saccharomyces boulardii (Perenterol 54138, 250 à 500 milligrammes par jour) ou Lactobacillus rhamnosus GG préviennent la diarrhée post-antibiotique.", "Les probiotiques restent formellement contre-indiqués chez les patients sévèrement immunodéprimés ou porteurs d'un cathéter veineux central en raison du risque exceptionnel de fongémie ou bactériémie."], ["3e ligne — Escalade hospitalière et traitement des complications toxiques", "En cas d'acidose lactique à la metformine ou d'intoxication aiguë à la colchicine avec défaillance rénale ou cytopénie, le patient est hospitalisé en soins intensifs pour réanimation hydro-électrolytique par cristalloïdes isotoniques équilibrés et épuration extrarénale précoce si pH inférieur à 7,1 ou lactates très élevés.", "Toute diarrhée fébrile ou glaireuse après antibiothérapie impose d'exclure Clostridioides difficile sur selle liquide avant tout traitement ralentisseur par lopéramide (Imodium 40363) et de basculer vers la fidaxomicine ou la vancomycine orale si confirmé."]], "fichier": "DX.3.json"}}, "mici": {"id": "mici", "type": "rouge", "label": "Maladie inflammatoire chronique de l'intestin", "dx": ["DX.5"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Une diarrhée nocturne, sanglante ou avec calprotectine élevée impose la coloscopie.", "si": "La diarrhée chronique s'accompagne de sang, de douleurs, de réveils nocturnes ou d'amaigrissement chez un sujet jeune.", "geste": "Le médecin dose la calprotectine, adresse pour coloscopie, puis traite par mésalazine, budésonide ou corticoïdes selon la localisation et la gravité.", "src": "Phase_A §4 ; DX.5", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Une susceptibilité génétique comme NOD2 altère la réponse au microbiote.", "cascade": "La réponse immunitaire innée et adaptative s'emballe contre la flore commensale.", "consequence_cible": "La muqueuse s'ulcère de façon chronique ; une poussée sévère avec 6 selles sanglantes et fièvre impose l'hôpital."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet des MICI (1re, 2e et 3e ligne, posologies AIPS/Compendium, escalade et suivi)", "colonnes": ["Situation clinique et ligne", "Molécule suisse et numéro AIPS (Compendium)", "Posologie chiffrée et durée d'administration", "Escalade, contre-indications et suivi"], "lignes": [["1re ligne RCH légère à modérée", "La mésalazine 5-ASA s'administre en Salofalk (AIPS n° 46674 / 66915 / 46673 / 47329 / 50986 / 59777) ou Asacol (AIPS n° 46062).", "L'induction associe 3 à 4,8 g/j PO avec 1 g en suppositoire le soir ou clystère durant 4 à 8 semaines, puis l'entretien maintient 2–3 g/j à vie dans la RCH.", "Le praticien surveille créatinine et bandelette urinaire chaque année et ne prescrit jamais de 5-ASA en entretien dans le Crohn."], ["1re ligne Crohn iléo-cæcal modéré", "Le budésonide iléo-colique utilise Entocort CIR (AIPS n° 53305) ou Budenofalk (AIPS n° 53259).", "La posologie orale atteint 9 mg/j le matin pendant 8 semaines puis décroît sur 2–4 semaines, avec Budenofalk 4 mg supp. (n° 68683) ou Entocort Enema (n° 52042) si rectite.", "Ce corticoïde topique reste interdit en traitement d'entretien au long cours et impose d'éviter les inhibiteurs du CYP3A4 et le pamplemousse."], ["2e ligne poussée sévère et colite grave", "Le traitement associe prednisone PO ou méthylprednisolone IV avec sauvetage par infliximab (Remicade, AIPS n° 55346).", "La prednisone s'administre à 40–60 mg/j PO (ou méthylprednisolone 60 mg/j IV) avec sevrage en 8–12 semaines et Remicade 5 mg/kg IV (S0, S2, S6) si échec à J3.", "Le protocole associe calcium, vitamine D3 et thromboprophylaxie hospitalière puis assure un relais rapide sans corticoïdes."], ["2e et 3e ligne entretien biologique", "L'entretien recourt à l'azathioprine (Imurek, n° 31887), infliximab (Remicade, n° 55346), védolizumab (Entyvio IV n° 63285 / SC 108 mg n° 67534), anti-IL23 ou JAKi.", "Imurek s'administre à 2–2,5 mg/kg/j PO, Remicade à 5 mg/kg IV toutes les 8 semaines et Entyvio à 300 mg IV puis 108 mg SC toutes les 2 semaines.", "Un bilan infectieux préalable (IGRA, VHB, VHC, VIH) reste obligatoire avant de surveiller la calprotectine tous les 3–6 mois et les taux résiduels."]], "fichier": "DX.5.json"}}, "coeliaque": {"id": "coeliaque", "type": "profil", "label": "Maladie cœliaque", "dx": ["DX.4"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Les anticorps anti-transglutaminase puis la biopsie duodénale confirment la maladie avant tout régime.", "si": "La diarrhée s'accompagne d'une anémie ferriprive, d'un amaigrissement ou d'une maladie auto-immune.", "geste": "Le médecin dose les IgA anti-transglutaminase avant l'éviction du gluten, puis instaure un régime sans gluten strict à vie et corrige les carences.", "src": "DX.4", "lignes": [0, 1], "mecanisme": {"declencheur": "La gliadine résiste à la digestion et atteint la muqueuse.", "cascade": "La transglutaminase la désamide, ce qui la rend très immunogène pour les lymphocytes T.", "consequence_cible": "Les villosités s'atrophient et l'absorption s'effondre."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de la Maladie Cœliaque (1re, 2e et 3e ligne, posologies AIPS/Compendium, escalade et suivi)", "colonnes": ["Ligne thérapeutique", "Mesure ou molécule suisse (Compendium / AIPS)", "Posologie, durée et modalités", "Escalade, précautions et surveillance"], "lignes": [["1re ligne étiologique absolue", "Le régime sans gluten strict à vie exclut blé, épeautre, kamut, seigle, orge et triticale.", "La teneur résiduelle maximale autorisée reste inférieure à 20 mg de gluten par kilogramme (logo épi barré) et se maintient à vie dès la confirmation.", "Aucune tolérance aux écarts n'est admise ; l'avoine pure certifiée sans gluten reste autorisée après rémission clinique et sérologique."], ["1re ligne correction carentielle", "Le traitement corrige les carences par carboxymaltose ferrique IV (Ferinject, AIPS n° 57851), cholécalciférol, calcium, acide folique et vitamine B12.", "Ferinject s'administre à 500–1000 mg IV en 15 min ; la vitamine D3 apporte 800–2000 UI/j, le calcium 500–1000 mg/j et les folates 5 mg/j durant 1–3 mois.", "Le médecin privilégie le fer IV tant que l'atrophie villositaire empêche l'absorption orale et contrôle ferritine, vitamine D3 et NFS à 3–6 mois."]], "fichier": "DX.4.json"}}, "colmicro": {"id": "colmicro", "type": "profil", "label": "Colite microscopique", "dx": ["DX.7"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Une diarrhée aqueuse chronique du sujet âgé avec coloscopie normale impose des biopsies étagées.", "si": "Une femme âgée présente une diarrhée aqueuse chronique, souvent sous IPP, AINS ou ISRS.", "geste": "Le médecin arrête le médicament inducteur, fait réaliser des biopsies coliques étagées et prescrit le budésonide 9 mg par jour.", "src": "DX.7", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Une inflammation infiltre la lamina propria.", "cascade": "Elle réduit l'absorption colique du sodium et du chlore ; une bande collagène épaisse freine l'eau.", "consequence_cible": "Une diarrhée aqueuse survient avec une muqueuse macroscopiquement normale."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet de la colite microscopique (1re, 2e et 3e lignes, posologies Compendium suisse, escalade et suivi)", "colonnes": ["Ligne thérapeutique", "Intervention et posologie (Compendium / AIPS)", "Critère d'escalade ou de relais", "Durée et surveillance clinique"], "lignes": [["Mesure initiale et sevrage", "Le médecin interrompt ou substitue tout médicament inducteur non vital (inhibiteurs de la pompe à protons surtout lansoprazole, anti-inflammatoires non stéroïdiens, sertraline) et recommande le sevrage tabagique complet.", "Si la diarrhée reste supérieure à trois selles par jour après deux semaines d'éviction ou si les symptômes sont d'emblée gênants, le clinicien instaure le traitement pharmacologique actif.", "Le praticien vérifie la liste médicamenteuse complète avec le pharmacien et contrôle le nombre de selles hebdomadaire."], ["Forme légère symptomatique", "Le patient reçoit Imodium (lopéramide 2 mg, Swissmedic n° 40363) à raison de 2 mg après chaque selle liquide jusqu'à 8 à 12 mg par jour (plafond 16 mg par jour), ou Quantalan (colestyramine 4 g, Swissmedic n° 50711) à raison de 1 à 2 sachets par jour avant les repas (jusqu'à 4 sachets par jour).", "Si le patient présente au moins trois selles par jour ou une selle liquide quotidienne malgré ces mesures, le traitement bascule vers le budésonide d'induction.", "Le médecin s'assure de l'absence de fièvre ou de sang et prescrit d'espacer les autres médicaments oraux d'au moins deux heures avant ou quatre heures après Quantalan."], ["1re ligne — Budésonide iléo-colique", "Le médecin prescrit Budenofalk 3 mg capsules (Swissmedic n° 53259) ou Entocort CIR 3 mg capsules (Swissmedic n° 53305) à la posologie de 9 mg par jour en une prise matinale avant le petit-déjeuner (trois capsules de 3 mg).", "Si la rémission clinique ne survient pas après huit semaines ou si une rechute réapparaît après l'arrêt de la cure, une deuxième cure puis un relais d'entretien s'imposent.", "La cure d'induction dure 6 à 8 semaines et le praticien évalue les critères de Hjortswang (cible inférieure à trois selles par jour et moins d'une selle liquide par jour)."]], "fichier": "DX.7.json"}}, "pancreas": {"id": "pancreas", "type": "profil", "label": "Insuffisance pancréatique exocrine", "dx": ["DX.8"], "urgence": "chronique", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une stéatorrhée après pancréatite chronique ou résection se traite par enzymes à chaque repas.", "si": "Des selles grasses, volumineuses et malodorantes suivent une pancréatite chronique, une résection ou une mucoviscidose.", "geste": "Le médecin dose l'élastase fécale, prescrit la pancréatine gastroprotégée à chaque repas et corrige les vitamines liposolubles.", "src": "DX.8", "lignes": [0, 1, 3], "mecanisme": {"declencheur": "La lipase pancréatique manque.", "cascade": "Les triglycérides ne sont plus hydrolysés et le pH duodénal reste acide.", "consequence_cible": "Les graisses passent dans les selles ; après 50 ans, un ictère indolore fait rechercher un cancer."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet de l'insuffisance pancréatique exocrine (1re, 2e et 3e lignes, posologies Compendium suisse, escalade et suivi)", "colonnes": ["Ligne thérapeutique", "Intervention et posologie (Compendium / AIPS)", "Critère d'escalade ou de relais", "Durée et surveillance clinique"], "lignes": [["1re ligne — Enzymothérapie Creon", "Le médecin prescrit immédiatement de la pancréatine gastro-protégée Creon (Swissmedic n° 54047 pour 10 000 UI, n° 38219 pour 25 000 UI, n° 57639 pour 40 000 UI) à raison de 40 000 à 50 000 UI de lipase pendant chaque repas principal et 25 000 UI pendant chaque collation, avec alimentation normolipidique fractionnée.", "Si la stéatorrhée ou la perte de poids persiste après deux à quatre semaines malgré la prise vérifiée au milieu des repas, le praticien augmente la dose à 75 000 à 100 000 UI par repas principal.", "Le traitement reste indispensable à vie dans les formes organiques sévères et le médecin contrôle poids et aspect des selles à 4 semaines."], ["2e ligne — Majoration et IPP", "Le médecin augmente Creon jusqu'à 75 000 à 100 000 UI de lipase par repas principal selon la richesse en graisses et ajoute un inhibiteur de la pompe à protons le matin (ésoméprazole 20 à 40 mg ou pantoprazole 40 mg) pour protéger la lipase contre l'acidité duodénale.", "Si la diarrhée graisseuse continue malgré 100 000 UI de lipase et inhibiteur de la pompe à protons, le clinicien recherche une cause associée (pullulation bactérienne du grêle, giardiase, maladie cœliaque).", "La réévaluation vérifie le moment exact d'ingestion des gélules pendant le repas, la suppression d'un régime sans graisse et le contrôle pondéral."], ["Supplémentation vitaminique et sevrage", "Le clinicien prescrit la correction ciblée des vitamines liposolubles (vitamine D3 1 000 à 2 000 UI par jour, vitamines A, E et K si carence ou taux de prothrombine abaissé) ainsi que le sevrage complet de l'alcool et du tabac.", "Si une ostéopénie ou une ostéoporose est détectée à l'ostéodensitométrie ou en cas de fracture, un traitement anti-ostéoporotique spécialisé complète la vitamine D et le calcium.", "Un dosage annuel des vitamines A, D et E, du taux de prothrombine et de l'HbA1c (dépistage diabète 3c) encadre le suivi chronique."]], "fichier": "DX.8.json"}}, "endocrine": {"id": "endocrine", "type": "profil", "label": "Diarrhée endocrinienne", "dx": ["DX.10"], "urgence": "semi-urgent", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une diarrhée nocturne avec flush, palpitations ou ulcères multiples fait doser hormones et marqueurs.", "si": "La diarrhée persiste la nuit avec amaigrissement, palpitations, flush ou ulcères peptiques récidivants.", "geste": "Le médecin dose TSH, chromogranine A, 5-HIAA ou gastrine, puis traite par antithyroïdien, analogue de la somatostatine ou IPP à haute dose.", "src": "DX.10", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Une hormone thyroïdienne, la sérotonine, le VIP ou la gastrine sont produits en excès.", "cascade": "Ils accélèrent le transit ou activent l'AMP cyclique entérocytaire.", "consequence_cible": "Une diarrhée motrice ou sécrétoire persiste malgré le jeûne."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique, Posologies AIPS et Escalade dans la Diarrhée Chronique Endocrinienne", "colonnes": ["Ligne et situation clinique", "Médicament et numéro Swissmedic AIPS", "Posologie, voie et durée", "Escalade, relais et surveillance"], "lignes": [["Cette 1re ligne traite l'hyperthyroïdie aiguë symptomatique avec diarrhée motrice.", "Le traitement associe Neo-Mercazole (AIPS 21037) et Inderal (propranolol, AIPS 31706).", "Le clinicien prescrit Neo-Mercazole 40 à 60 mg par jour par voie orale en phase d'attaque, associé au propranolol 40 à 80 mg par voie orale toutes les 6 heures.", "La posologie du carbimazole diminue progressivement à 10 à 30 mg par jour sur 12 à 18 mois après contrôle de la T4 libre et de la T3 libre à 3 ou 4 semaines, avec formule sanguine urgente si fièvre ou angine."], ["Cette 2e ligne répond à la tempête thyroïdienne ou au premier trimestre de grossesse.", "Le protocole combine propylthiouracile, Inderal IV (AIPS 31706), hydrocortisone et Lugol.", "L'équipe administre propylthiouracile 200 mg toutes les 4 heures par voie orale ou sonde, propranolol 1 à 2 mg intraveineux lent, hydrocortisone 100 mg intraveineuse toutes les 8 heures et Lugol une heure après l'antithyroïdien.", "L'escalade vers un traitement radical par iode radioactif I-131 ou thyroïdectomie totale s'organise après restauration d'une euthyroïdie clinique et biologique stricte et comporte une surveillance cardiorespiratoire."], ["Cette 1re ligne contrôle les tumeurs neuroendocrines sécrétantes (syndrome carcinoïde et VIPome).", "La thérapie débute par Sandostatin (AIPS 49137) puis passe à Sandostatin LAR (AIPS 53161).", "Le spécialiste débute Sandostatin 100 à 200 µg par voie sous-cutanée 2 à 3 fois par jour, ou 50 à 100 µg par heure intraveineux en crise carcinoïde, puis relaie par Sandostatin LAR 20 à 30 mg intramusculaire toutes les 4 semaines.", "En cas d'échappement symptomatique ou de progression tumorale au PET-CT 68Ga-DOTATATE, l'escalade recourt à la chirurgie sous octréotide IV, à la radiothérapie interne vectorisée PRRT au 177Lu-DOTATATE, à l'évérolimus ou au télotristat."], ["Cette 1re ligne traite le gastrinome dans le syndrome de Zollinger-Ellison.", "La prise en charge utilise des inhibiteurs de la pompe à protons à haute dose et la réhydratation.", "Le médecin administre un inhibiteur de la pompe à protons à raison de 40 à 80 mg deux fois par jour par voie orale ou intraveineuse en urgence ulcéreuse, associé à la correction hydrique et potassique.", "Si le gastrinome sporadique demeure localisé sans métastase diffuse, la résection chirurgicale complète permet une guérison durable, tandis que la forme métastatique ou NEM-1 impose le maintien à vie des antisécrétoires."]], "fichier": "DX.10.json"}}, "parasite": {"id": "parasite", "type": "profil", "label": "Giardiase ou amibiase", "dx": ["DX.9"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Une diarrhée prolongée après un voyage fait rechercher Giardia ou une amibe.", "si": "La diarrhée persiste au retour d'un voyage ou après une eau non traitée, avec ballonnements.", "geste": "Le médecin traite la giardiase par métronidazole ; une dysenterie fébrile ou une douleur de l'hypochondre droit fait rechercher une amibiase invasive.", "src": "DX.9", "lignes": [0, 1, 3], "mecanisme": {"declencheur": "Les trophozoïtes de Giardia tapissent la bordure en brosse du duodénum.", "cascade": "Les microvillosités et la lactase se raréfient.", "consequence_cible": "La malabsorption et l'intolérance au lactose prolongent la diarrhée."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet des parasitoses intestinales prolongées (1re, 2e et 3e lignes, posologies Compendium suisse, escalade et suivi)", "colonnes": ["Ligne thérapeutique", "Intervention et posologie (Compendium / AIPS)", "Critère d'escalade ou de relais", "Durée et surveillance clinique"], "lignes": [["1re ligne — Giardiase simple", "Le médecin prescrit le métronidazole oral (Flagyl, Swissmedic n° 26313) à la dose de 500 mg trois fois par jour pendant 5 à 7 jours chez l'adulte (15 mg par kilogramme par jour chez l'enfant), ou le tinidazole 2 g en dose unique, avec solutés de réhydratation orale (Oralpädon n° 53205 ou Elotrans n° 44644).", "Si la diarrhée avec PCR positive persiste trois semaines après une cure bien suivie, le clinicien exclut une réinfestation familiale et bascule vers la 2e ligne.", "La cure dure 5 à 7 jours avec interdiction stricte d'alcool et éviction temporaire du lactose pendant 2 à 4 semaines."], ["2e ligne — Intolérance ou échec", "En cas d'intolérance au métronidazole ou de récidive prouvée, le praticien administre l'albendazole à la posologie de 400 mg une fois par jour pendant 5 jours, ou la paromomycine (25 à 35 mg par kilogramme par jour en trois prises) durant la grossesse précoce.", "Si une PCR demeure positive après deux cures monothérapiques, le patient relève d'un avis spécialisé en infectiologie ou médecine tropicale pour bithérapie.", "Le médecin vérifie simultanément le dosage pondéral des immunoglobulines (IgA, IgG, IgM) pour dépister un déficit humoral ou un DICV."], ["Protocole impératif — Amibiase invasive", "Le patient reçoit d'abord l'amœbicide tissulaire Flagyl (métronidazole, Swissmedic n° 26313) à 500 à 750 mg trois fois par jour pendant 7 à 10 jours (voie IV si forme grave ou abcès hépatique), suivi obligatoirement par la paromomycine orale (25 à 35 mg par kilogramme par jour en trois prises) pendant 7 jours.", "En cas d'abcès amibien hépatique volumineux du lobe gauche menaçant le péricarde ou persistant fébrile après 72 heures de métronidazole, une ponction échoguidée s'impose.", "La séquence complète dure 14 à 17 jours au total et exclut formellement toute corticothérapie ou ralentisseur lopéramide durant la phase invasive."]], "fichier": "DX.9.json"}}, "glucides": {"id": "glucides", "type": "profil", "label": "Malabsorption du lactose ou du fructose", "dx": ["DX.6"], "urgence": "chronique", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une diarrhée osmotique liée à certains aliments cède à leur réduction.", "si": "Les ballonnements et la diarrhée surviennent après le lait ou les aliments riches en fructose, sans amaigrissement.", "geste": "Le médecin réduit la charge en lactose ou en fructose sous le seuil individuel et propose la lactase exogène.", "src": "DX.6", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les sucres non absorbés restent dans la lumière.", "cascade": "Ils attirent l'eau et fermentent dans le côlon.", "consequence_cible": "Une diarrhée osmotique et des gaz surviennent ; l'amaigrissement ou la diarrhée nocturne excluent ce diagnostic."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de la Malabsorption des Glucides (1re, 2e et 3e ligne, mesures AIPS/Compendium, escalade et suivi)", "colonnes": ["Étape et ligne thérapeutique", "Mesure ou produit suisse (Compendium / diététique)", "Posologie chiffrée, dose seuil et durée", "Escalade, précautions et surveillance"], "lignes": [["1re ligne phase diagnostique et aiguë (J0–J14)", "Réduction immédiate de la charge en lactose liquide (lait frais, crème) ou fructose libre (jus, miel, pommes, poires, sorbitol) ; antalgie simple si besoin", "Éviction ciblée pendant 14 jours (maintien des fromages à pâte dure affinés sans lactose) ; paracétamol 1 g PO si crampes (maximum 3–4 g/j)", "Éviter toute antibiothérapie et examen invasif superflu (Smarter Medicine) ; effectuer une réintroduction calibrée à J15 pour confirmer le lien causal"], ["1re ligne chronique personnalisée (lactose)", "Fractionnement en dessous du seuil individuel, fromages suisses à pâte dure affinés, yaourts fermentés et produits délactosés", "Maintien jusqu'à 10–12 g de lactose par jour répartis dans les repas mixtes ; produits délactosés (< 0,1 g/100 g) à volonté selon préférence", "Proscrire l'éviction laitière absolue injustifiée afin de préserver la densité minérale osseuse ; réévaluer la tolérance à 2–6 semaines"], ["2e ligne enzymatique et appoint ponctuel", "Comprimés d'enzyme lactase exogène (bêta-galactosidase) avant repas lacté ; lopéramide (Imodium, AIPS n° 40363) en secours exceptionnel", "Lactase exogène 4500 à 9000 unités FCC prises immédiatement avant le repas contenant du lactose ; Imodium 2 mg uniquement ponctuellement si urgence sans fièvre ni sang", "Adapter le nombre de comprimés à la quantité de lactose du repas ; ne jamais employer le lopéramide en traitement de fond quotidien ni devant un drapeau rouge"], ["2e ligne malabsorption du fructose et FODMAPs", "Réduction des aliments riches en fructose excédentaire sur le glucose et suppression des polyols (sorbitol, xylitol) ; régime pauvre en FODMAPs encadré si chevauchement SII", "Phase de restriction ciblée 2 à 6 semaines suivie d'une réintroduction structurée par famille de glucides ; co-ingestion équilibrée glucose/fructose", "Éviter de prolonger un régime FODMAPs strict au-delà de 6 semaines afin de ne pas appauvrir le microbiote colique en bifidobactéries"]], "fichier": "DX.6.json"}}, "siid": {"id": "siid", "type": "profil", "label": "Intestin irritable à diarrhée", "dx": ["DX.2"], "urgence": "chronique", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Après exclusion de la maladie cœliaque et des MICI, une diarrhée postprandiale douloureuse oriente vers un SII-D.", "si": "La diarrhée survient après les repas, accompagnée de douleurs soulagées par la selle, sans signe d'alarme.", "geste": "Le médecin prescrit psyllium et ajustement diététique, puis un neuromodulateur comme l'amitriptyline à faible dose.", "src": "DX.2", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Le réflexe gastro-colique s'accélère et la sensibilité viscérale augmente.", "cascade": "Une micro-inflammation mastocytaire augmente la perméabilité.", "consequence_cible": "Les selles s'accélèrent après le repas et la distension devient douloureuse."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet du SII-D (1re / 2e / 3e ligne, Posologies AIPS & Escalade)", "colonnes": ["Ligne thérapeutique", "Médicaments, mesures et posologies suisses (Compendium AIPS)", "Critères d'escalade, précautions et suivi"], "lignes": [["1re ligne — Régulation diététique et traitement situationnel", "Le médecin recommande les fibres solubles de psyllium à dose progressive de trois à dix grammes par jour, un régime pauvre en FODMAPs encadré durant quatre à six semaines puis réintroduction, le lopéramide (Imodium autorisation Swissmedic 40363) à deux milligrammes à la demande ou en prévention situationnelle et les antispasmodiques (Buscopan 17353 dix milligrammes avant les repas).", "Si le patient développe une constipation sous lopéramide, il convient de réduire à un milligramme ou d'espacer les prises ; la phase stricte sans FODMAPs ne doit jamais durer au-delà de six semaines afin de préserver l'équilibre nutritionnel."], ["2e ligne — Neuromodulateurs viscéraux et traitement de la diarrhée biliaire", "En cas d'échec après quatre à huit semaines, le praticien instaure l'amitriptyline à faible dose le soir (Saroten 66978) de dix à vingt-cinq milligrammes au coucher pour son double effet anticholinergique ralentisseur et antinociceptif viscéral, ou la colestyramine (Quantalan 50711) à quatre grammes une à deux fois par jour si une diarrhée aux acides biliaires est suspectée.", "La réévaluation de l'amitriptyline intervient à quatre semaines pour juger de l'antalgie viscérale ; sous colestyramine, tous les autres médicaments oraux doivent être pris au moins une heure avant ou quatre à six heures après le sachet."], ["3e ligne — Modulation du microbiote et approches spécialisées", "Dans les formes réfractaires invalidantes sans trouble organique retrouvé, le gastro-entérologue peut discuter une cure de quatorze jours par rifaximine 550 milligrammes trois fois par jour (Xifaxan 63216) ou l'ajout ciblé d'une thérapie comportementale intensive.", "L'escalade spécialisée impose une relecture préalable des biopsies coliques et de la calprotectine fécale pour confirmer l'absence de colite microscopique ou de maladie inflammatoire débutante, avec suivi clinique ambulatoire régulier."]], "fichier": "DX.2.json"}}}, "versions": ["D"]};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

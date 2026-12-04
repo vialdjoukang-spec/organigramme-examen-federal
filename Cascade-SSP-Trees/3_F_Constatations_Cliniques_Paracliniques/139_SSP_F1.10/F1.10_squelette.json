@@ -1,0 +1,499 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 139,
+  "code": "F1.10",
+  "titre": "Cyanose",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/139_SSP_F1.10/json_F1.10_à_Auditer",
+  "regle_or": "Le médecin regarde d'abord la langue pour distinguer une cyanose centrale d'une cyanose périphérique, désobstrue immédiatement devant une toux inefficace avec aphonie, traite une embolie à haut risque devant une syncope ou un choc, titre l'oxygène dans la BPCO et pense à la méthémoglobinémie devant une cyanose que l'oxygène ne corrige pas."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une coloration bleutée de la peau ou des muqueuses.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.10 · Cyanose",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "La cyanose apparaît quand la désoxyhémoglobine dépasse un seuil dans les capillaires ou quand une hémoglobine anormale circule.",
+     "si": "Les lèvres, la langue, les ongles ou les extrémités du patient deviennent bleus.",
+     "geste": "Le médecin regarde la langue, mesure la SpO2, compte la fréquence respiratoire, palpe les extrémités, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le poumon, le cœur, les vaisseaux ou l'hémoglobine sont en cause.",
+      "cascade": "Le sang artériel manque d'oxygène ou le sang stagne dans les capillaires.",
+      "consequence_cible": "La désoxyhémoglobine colore la peau en bleu."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La cyanose est-elle centrale avec détresse, obstruction, choc ou intoxication ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Langue · voies aériennes · SpO2 · pression · gaz du sang",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une toux inefficace avec aphonie impose la désobstruction ; une syncope ou un choc imposent de traiter une embolie à haut risque.",
+     "si": "Le patient étouffe, ne peut plus parler, s'effondre, présente un choc ou sort d'un incendie.",
+     "geste": "Le médecin libère les voies aériennes, donne l'oxygène, mesure la pression, réalise un gaz du sang avec co-oxymétrie et appelle le 144.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une obstruction, une embolie, une lésion alvéolaire ou un toxique privent les tissus d'oxygène.",
+      "cascade": "L'hypoxémie ou l'anoxie cellulaire s'installent en quelques minutes.",
+      "consequence_cible": "Le cœur et le cerveau s'arrêtent si l'oxygène ne revient pas."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une obstruction des voies aériennes, une embolie massive, un SDRA, un toxique, une bronchiolite grave ou une thrombose ischémique menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "obstruction",
+     "type": "rouge",
+     "label": "Obstruction aiguë des voies aériennes supérieures",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une toux inefficace avec aphonie, stridor et cyanose rapide impose les manœuvres de désobstruction immédiates.",
+     "si": "Le patient porte les mains au cou, ne peut plus parler ni tousser efficacement, ou présente un stridor fébrile.",
+     "geste": "Le médecin réalise les claques dorsales et les compressions abdominales, et laisse l'enfant fébrile assis sans examiner la gorge en cas d'épiglottite.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "Un corps étranger ou un œdème réduit le calibre des voies aériennes.",
+      "cascade": "La résistance augmente à la puissance quatre de la baisse du rayon.",
+      "consequence_cible": "L'hypoxémie et l'hypercapnie mènent à l'arrêt en quelques minutes."
+     }
+    },
+    {
+     "id": "ep",
+     "type": "rouge",
+     "label": "Embolie pulmonaire à haut risque",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une syncope ou un choc avec dyspnée et cyanose imposent de traiter une embolie à haut risque.",
+     "si": "Le patient présente brutalement une dyspnée, une syncope ou un choc avec turgescence jugulaire.",
+     "geste": "Le médecin appelle le 144, réalise une échocardiographie au chevet et administre la fibrinolyse avec héparine en cas de choc.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Un caillot obstrue une large part de l'arbre pulmonaire.",
+      "cascade": "Le ventricule droit se dilate et comprime le ventricule gauche.",
+      "consequence_cible": "Le débit cardiaque s'effondre et l'arrêt survient."
+     }
+    },
+    {
+     "id": "sdra",
+     "type": "rouge",
+     "label": "Syndrome de détresse respiratoire aiguë",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une hypoxémie réfractaire à l'oxygène à haut débit avec infiltrats bilatéraux impose la ventilation protectrice en soins intensifs.",
+     "si": "Le patient septique, traumatisé ou atteint de pneumonie devient très dyspnéique malgré l'oxygène.",
+     "geste": "Le médecin transfère en soins intensifs pour ventilation protectrice, décubitus ventral et traitement de la cause.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "La barrière alvéolo-capillaire se rompt.",
+      "cascade": "Un œdème riche en protéines inonde les alvéoles et inactive le surfactant.",
+      "consequence_cible": "Le shunt devient massif et l'oxygène ne corrige plus l'hypoxémie."
+     }
+    },
+    {
+     "id": "toxique",
+     "type": "rouge",
+     "label": "Intoxication par gaz toxique ou méthémoglobinisant",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un incendie clos avec suies, coma ou choc impose l'hydroxocobalamine ; une méthémoglobinémie élevée impose le bleu de méthylène.",
+     "si": "Le patient sort d'un incendie, d'un lieu clos ou d'une exposition chimique, confus ou en choc.",
+     "geste": "Le médecin donne l'oxygène à haut débit, mesure HbCO, méthémoglobine et lactates, et administre l'antidote adapté.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "Le cyanure bloque la cytochrome c oxydase et le CO se fixe sur l'hémoglobine.",
+      "cascade": "Les cellules ne peuvent plus utiliser ni recevoir l'oxygène.",
+      "consequence_cible": "L'anoxie cellulaire provoque coma, acidose et arrêt cardiaque."
+     }
+    },
+    {
+     "id": "bronchiolite",
+     "type": "rouge",
+     "label": "Bronchiolite aiguë grave du nourrisson",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Des apnées, une cyanose ou une saturation basse chez un nourrisson enrhumé imposent l'hospitalisation.",
+     "si": "Un nourrisson enrhumé fait des pauses respiratoires, devient bleu autour de la bouche ou se nourrit mal.",
+     "geste": "Le médecin hospitalise, donne l'oxygène, aspire le nez, surveille les apnées et assure l'hydratation.",
+     "src": "DX.16",
+     "mecanisme": {
+      "declencheur": "Le VRS nécrose l'épithélium des petites bronchioles.",
+      "cascade": "Des bouchons muqueux créent atélectasies et trappage.",
+      "consequence_cible": "Le nourrisson s'épuise et fait des apnées."
+     }
+    },
+    {
+     "id": "phlegmatia",
+     "type": "rouge",
+     "label": "Phlegmatia coerulea dolens",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un membre bleu-noir, tendu et douloureux impose l'anticoagulation immédiate et l'avis vasculaire urgent.",
+     "si": "Le patient présente un membre inférieur gonflé, violacé, très douloureux, avec pouls faibles.",
+     "geste": "Le médecin surélève le membre, débute l'héparine et adresse en chirurgie vasculaire pour thrombectomie.",
+     "src": "DX.17",
+     "mecanisme": {
+      "declencheur": "Les veines profondes et les collatérales s'occluent.",
+      "cascade": "La pression veineuse s'élève et le liquide quitte les vaisseaux.",
+      "consequence_cible": "La perfusion artérielle cède et la gangrène menace."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Cyanose centrale par hypoxémie",
+   "question": "Une maladie pulmonaire ou cardiaque abaisse-t-elle l'oxygène artériel ?",
+   "noeuds": [
+    {
+     "id": "pneumonie",
+     "type": "rouge",
+     "label": "Pneumonie hypoxémiante sévère",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre, une toux et une hypoxémie imposent la radiographie, l'oxygène et l'antibiothérapie.",
+     "si": "Le patient fébrile tousse, respire vite et désature.",
+     "geste": "Le médecin donne l'oxygène, demande radiographie et gaz du sang, débute les antibiotiques et évalue le besoin de soins intensifs.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "L'exsudat remplit les alvéoles encore perfusées.",
+      "cascade": "Un shunt intrapulmonaire vrai s'installe.",
+      "consequence_cible": "L'hypoxémie résiste partiellement à l'oxygène."
+     }
+    },
+    {
+     "id": "ic",
+     "type": "rouge",
+     "label": "Insuffisance cardiaque décompensée",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une dyspnée avec crépitants, œdèmes et extrémités froides oriente vers une insuffisance cardiaque décompensée.",
+     "si": "Le patient cardiaque s'essouffle à plat, présente des crépitants, des œdèmes et des extrémités froides.",
+     "geste": "Le médecin assoit le patient, donne l'oxygène, les diurétiques IV et les dérivés nitrés si la pression le permet.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "La pression capillaire pulmonaire monte.",
+      "cascade": "Le liquide transsude dans les alvéoles et le débit cardiaque baisse.",
+      "consequence_cible": "La cyanose devient centrale et périphérique."
+     }
+    },
+    {
+     "id": "bpco",
+     "type": "rouge",
+     "label": "Exacerbation de BPCO hypoxémiante",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une acidose respiratoire dans une BPCO impose la ventilation non invasive.",
+     "si": "Le patient BPCO tousse et crache davantage, s'essouffle et devient somnolent.",
+     "geste": "Le médecin titre l'oxygène vers une saturation de 88 à 92 %, donne bronchodilatateurs et corticoïdes et débute la VNI devant une acidose.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "L'inflammation bronchique crée des zones mal ventilées.",
+      "cascade": "Le rapport ventilation sur perfusion chute et la capnie monte.",
+      "consequence_cible": "L'acidose respiratoire et l'épuisement menacent."
+     }
+    },
+    {
+     "id": "soh",
+     "type": "profil",
+     "label": "Syndrome obésité-hypoventilation",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une somnolence diurne avec hypercapnie chez un obèse impose la ventilation nocturne.",
+     "si": "Le patient obèse ronfle, fait des pauses respiratoires la nuit et somnole le jour.",
+     "geste": "Le médecin réalise un gaz du sang, adresse pour polygraphie et débute la ventilation nocturne.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "La surcharge thoracique réduit le volume pulmonaire.",
+      "cascade": "Les apnées entraînent une rétention de bicarbonates.",
+      "consequence_cible": "L'hypercapnie devient chronique et la cyanose apparaît."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Shunt et anomalies de l'hémoglobine",
+   "question": "Un shunt droit-gauche, une hémoglobine anormale ou une polyglobulie expliquent-ils une cyanose que l'oxygène corrige mal ?",
+   "noeuds": [
+    {
+     "id": "methb",
+     "type": "rouge",
+     "label": "Méthémoglobinémie",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une cyanose ardoisée avec une SpO2 basse qui ne remonte pas sous oxygène impose la co-oxymétrie.",
+     "si": "Le patient devient gris-bleu après un anesthésique local, un nitrite ou la dapsone, avec un sang chocolat.",
+     "geste": "Le médecin mesure la méthémoglobine en co-oxymétrie, arrête l'agent et administre le bleu de méthylène en l'absence de déficit en G6PD.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Le fer de l'hémoglobine s'oxyde en fer ferrique.",
+      "cascade": "Il ne transporte plus l'oxygène et retient celui qu'il porte.",
+      "consequence_cible": "Les tissus manquent d'oxygène malgré une PaO2 normale."
+     }
+    },
+    {
+     "id": "congenitale",
+     "type": "profil",
+     "label": "Cardiopathie congénitale cyanogène",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une cyanose qui ne se corrige pas sous oxygène pur avec souffle cardiaque oriente vers une cardiopathie cyanogène.",
+     "si": "Un enfant ou un adulte jeune présente une cyanose permanente, un hippocratisme digital et un souffle.",
+     "geste": "Le médecin réalise le test d'hyperoxie, l'échocardiographie et adresse en cardiologie congénitale.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Le sang veineux passe du cœur droit au cœur gauche.",
+      "cascade": "Il contourne les poumons.",
+      "consequence_cible": "L'oxygène pur ne corrige pas l'hypoxémie."
+     }
+    },
+    {
+     "id": "fav",
+     "type": "profil",
+     "label": "Fistule artério-veineuse pulmonaire",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des télangiectasies, des épistaxis et une cyanose orientent vers une fistule pulmonaire de Rendu-Osler.",
+     "si": "Le patient saigne souvent du nez, présente des télangiectasies et une dyspnée qui s'aggrave debout.",
+     "geste": "Le médecin demande l'échographie de contraste et le scanner thoracique, puis adresse pour embolisation.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "Une artère pulmonaire se jette directement dans une veine.",
+      "cascade": "Le sang court-circuite les capillaires alvéolaires.",
+      "consequence_cible": "Le shunt vrai résiste à l'oxygène et laisse passer des emboles."
+     }
+    },
+    {
+     "id": "polyglobulie",
+     "type": "profil",
+     "label": "Polyglobulie",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un teint érythrosique et un hématocrite élevé orientent vers une polyglobulie primitive ou secondaire.",
+     "si": "Le patient présente un visage rouge-violacé, un prurit à l'eau chaude, des céphalées ou une thrombose.",
+     "geste": "Le médecin dose l'hémoglobine, l'EPO et recherche la mutation JAK2, puis réalise des saignées.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "Les globules rouges s'accumulent.",
+      "cascade": "La viscosité du sang augmente.",
+      "consequence_cible": "Le flux capillaire ralentit et les thromboses menacent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Cyanose périphérique",
+   "question": "Une stase veineuse ou une vasoconstriction des extrémités explique-t-elle une cyanose limitée aux extrémités ?",
+   "noeuds": [
+    {
+     "id": "tvp",
+     "type": "rouge",
+     "label": "Thrombose veineuse profonde ilio-fémorale",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un membre inférieur gonflé, douloureux et bleuté impose l'écho-Doppler et l'anticoagulation.",
+     "si": "Le patient présente une jambe entière gonflée, douloureuse et violacée.",
+     "geste": "Le médecin demande l'écho-Doppler veineux et débute l'anticoagulation.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "Un thrombus occlut les veines ilio-fémorales.",
+      "cascade": "La pression veineuse distale monte.",
+      "consequence_cible": "Le membre gonfle et la stase le colore en bleu."
+     }
+    },
+    {
+     "id": "raynaud2",
+     "type": "profil",
+     "label": "Phénomène de Raynaud secondaire",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un Raynaud tardif, asymétrique ou avec ulcérations fait rechercher une sclérodermie.",
+     "si": "Le patient de plus de 35 ans présente des doigts blancs puis bleus, avec ulcères pulpaires ou peau épaissie.",
+     "geste": "Le médecin réalise une capillaroscopie, dose les anticorps antinucléaires et adresse en rhumatologie.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "L'endothélium lésé produit moins de vasodilatateurs.",
+      "cascade": "Les artérioles digitales se rétrécissent anatomiquement.",
+      "consequence_cible": "L'ischémie digitale provoque des ulcères."
+     }
+    },
+    {
+     "id": "acrocyanose",
+     "type": "profil",
+     "label": "Acrocyanose et Raynaud primaire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une cyanose des extrémités froides avec une langue rose signe un acrosyndrome bénin.",
+     "si": "Une femme jeune présente des mains bleues et froides au froid, sans ulcère ni autre signe.",
+     "geste": "Le médecin vérifie la langue rose, rassure, conseille la protection contre le froid et l'arrêt du tabac.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Le froid contracte les artérioles des extrémités.",
+      "cascade": "Le sang stagne dans les capillaires.",
+      "consequence_cible": "L'extraction d'oxygène augmente et colore les doigts en bleu."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas de menace immédiate"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "oxygène inefficace"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "langue rose"
+  },
+  {
+   "de": "ep",
+   "vers": "phlegmatia",
+   "type": "transverse",
+   "label": "thrombose veineuse"
+  },
+  {
+   "de": "tvp",
+   "vers": "ep",
+   "type": "retour",
+   "label": "dyspnée ou syncope"
+  },
+  {
+   "de": "tvp",
+   "vers": "phlegmatia",
+   "type": "retour",
+   "label": "membre bleu-noir"
+  },
+  {
+   "de": "pneumonie",
+   "vers": "sdra",
+   "type": "retour",
+   "label": "hypoxémie réfractaire"
+  },
+  {
+   "de": "methb",
+   "vers": "toxique",
+   "type": "transverse",
+   "label": "méthémoglobine élevée"
+  },
+  {
+   "de": "bpco",
+   "vers": "soh",
+   "type": "transverse",
+   "label": "hypercapnie"
+  },
+  {
+   "de": "ic",
+   "vers": "bpco",
+   "type": "transverse",
+   "label": "crépitants ou sibilants"
+  },
+  {
+   "de": "congenitale",
+   "vers": "fav",
+   "type": "transverse",
+   "label": "shunt vrai"
+  },
+  {
+   "de": "acrocyanose",
+   "vers": "raynaud2",
+   "type": "transverse",
+   "label": "ulcère ou asymétrie"
+  },
+  {
+   "de": "polyglobulie",
+   "vers": "congenitale",
+   "type": "transverse",
+   "label": "polyglobulie secondaire"
+  }
+ ]
+}

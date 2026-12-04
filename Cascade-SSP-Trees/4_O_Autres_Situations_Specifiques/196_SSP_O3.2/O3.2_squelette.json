@@ -1,0 +1,550 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 196,
+  "code": "O3.2",
+  "titre": "Déficit fonctionnel cognitif, sensoriel ou moteur",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/4_O_Autres_Situations_Specifiques/196_SSP_O3.2/json_O3.2_à_Auditer",
+  "regle_or": "Le médecin date l'installation du déficit, alerte le 144 devant un AVC, un glaucome aigu ou une compression médullaire, traite le jour même une surdité brusque, une DMLA humide ou un delirium, puis recherche une cause curable avant de retenir une maladie dégénérative."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente-t-il un déficit cognitif, sensoriel ou moteur ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O3.2 · Déficit fonctionnel",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un déficit fonctionnel traduit une atteinte cérébrale, médullaire, nerveuse, sensorielle ou articulaire, aiguë ou progressive.",
+     "si": "Le patient ou ses proches signalent des oublis, une baisse de vue ou d'audition, une faiblesse ou une marche difficile.",
+     "geste": "Le médecin date le début, précise la vitesse d'évolution et le domaine atteint, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le cerveau, la moelle, les nerfs, l'œil, l'oreille ou les articulations sont en cause.",
+      "cascade": "Une lésion vasculaire, dégénérative, compressive ou métabolique altère la fonction.",
+      "consequence_cible": "La vitesse d'installation sépare l'urgence du déclin chronique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Un AVC, un glaucome aigu, une compression médullaire ou une urgence fonctionnelle menacent-ils le patient ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "FAST · œil rouge douloureux · selle · CAM",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un déficit brutal, un œil rouge douloureux avec baisse visuelle ou une rétention avec anesthésie en selle imposent le 144.",
+     "si": "Le patient présente une asymétrie faciale, une faiblesse d'un bras, une douleur oculaire, une rachialgie avec faiblesse des jambes ou une confusion fluctuante.",
+     "geste": "Le médecin réalise FAST, mesure la glycémie, examine l'œil, teste la sensibilité en selle et applique le CAM.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une ischémie, une hypertonie oculaire, une compression ou une agression somatique atteignent le système nerveux.",
+      "cascade": "Le tissu nerveux souffre en quelques heures.",
+      "consequence_cible": "Chaque heure perdue réduit la récupération fonctionnelle."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un AVC, un glaucome, une compression, un delirium, une surdité brusque ou une DMLA humide expliquent-ils le déficit ?",
+   "noeuds": [
+    {
+     "id": "avc",
+     "type": "rouge",
+     "label": "AVC aigu",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un déficit brutal selon FAST impose le 144 et la filière Stroke Center.",
+     "si": "Le patient présente brutalement une asymétrie faciale, une faiblesse brachiale ou un trouble du langage.",
+     "geste": "Le médecin note l'heure de début, alerte le 144, laisse à jeun, respecte l'HTA permissive et oriente vers thrombolyse ou thrombectomie.",
+     "src": "DX.11, Phase_A §10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une artère cérébrale s'occlut ou se rompt.",
+      "cascade": "La pénombre ischémique reste viable mais dépend de la pression.",
+      "consequence_cible": "La pénombre se nécrose sans reperfusion rapide."
+     }
+    },
+    {
+     "id": "glaucome",
+     "type": "rouge",
+     "label": "Glaucome aigu par fermeture de l'angle",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un œil rouge très douloureux avec baisse visuelle et pupille en semi-mydriase impose l'acétazolamide et l'ophtalmologie.",
+     "si": "Le patient ressent une douleur oculaire atroce, voit des halos, vomit et voit flou.",
+     "geste": "Le médecin administre l'acétazolamide, les collyres hypotonisants puis la pilocarpine et adresse pour laser bilatéral.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'iris bloque le passage de l'humeur aqueuse.",
+      "cascade": "L'angle se ferme et la pression oculaire monte.",
+      "consequence_cible": "Le nerf optique se lèse en quelques heures."
+     }
+    },
+    {
+     "id": "compression",
+     "type": "rouge",
+     "label": "Compression médullaire ou queue de cheval",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une rachialgie avec faiblesse des jambes, rétention ou anesthésie en selle impose l'IRM et la chirurgie en urgence.",
+     "si": "Le patient souffre du dos la nuit, perd la force des jambes et urine mal.",
+     "geste": "Le médecin alerte le 144, demande l'IRM en urgence et adresse en neurochirurgie pour décompression.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une métastase, une hernie, un hématome ou un abcès compriment la moelle.",
+      "cascade": "La stase veineuse puis l'ischémie lèsent les fibres.",
+      "consequence_cible": "La paraplégie et l'incontinence deviennent définitives."
+     }
+    },
+    {
+     "id": "delirium",
+     "type": "rouge",
+     "label": "État confusionnel aigu",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un début aigu fluctuant avec inattention signe un delirium et impose la recherche d'une cause somatique.",
+     "si": "La personne âgée devient brutalement confuse, inattentive, agitée ou somnolente.",
+     "geste": "Le médecin applique le CAM, recherche infection, globe, fécalome et médicament anticholinergique, et traite la cause.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une infection, un médicament ou un trouble métabolique agressent le cerveau.",
+      "cascade": "L'acétylcholine baisse et la dopamine domine.",
+      "consequence_cible": "L'attention et la vigilance fluctuent."
+     }
+    },
+    {
+     "id": "surdite_brusque",
+     "type": "rouge",
+     "label": "Surdité brusque unilatérale",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une perte auditive unilatérale soudaine impose la prednisone dans les 72 heures.",
+     "si": "Le patient se réveille avec une oreille sourde et un acouphène.",
+     "geste": "Le médecin vérifie l'otoscopie, confirme la surdité de perception et prescrit la prednisone en urgence ORL.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'artère labyrinthique est terminale.",
+      "cascade": "Une atteinte vasculaire, virale ou inflammatoire touche la cochlée.",
+      "consequence_cible": "Les cellules ciliées meurent sans traitement rapide."
+     }
+    },
+    {
+     "id": "dmla",
+     "type": "rouge",
+     "label": "DMLA humide",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des métamorphopsies d'apparition rapide imposent les anti-VEGF en urgence relative.",
+     "si": "Le patient voit les lignes droites ondulées et peine à lire ou à reconnaître les visages.",
+     "geste": "Le médecin teste la grille d'Amsler et adresse en ophtalmologie pour injections intravitréennes.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypoxie rétinienne libère du VEGF.",
+      "cascade": "Des néovaisseaux choroïdiens saignent sous la macula.",
+      "consequence_cible": "La vision centrale se perd."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Déclin cognitif",
+   "question": "Une cause curable, une démence vasculaire ou neurodégénérative expliquent-elles le déclin cognitif ?",
+   "noeuds": [
+    {
+     "id": "hpn",
+     "type": "profil",
+     "label": "Hydrocéphalie à pression normale",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une marche à petits pas collés avec troubles urinaires et cognitifs fait rechercher une hydrocéphalie à pression normale.",
+     "si": "Le patient marche à petits pas, a des fuites urinaires et ralentit.",
+     "geste": "Le médecin demande l'IRM puis le tap-test et adresse en neurochirurgie pour dérivation.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le LCR se résorbe mal.",
+      "cascade": "Les ventricules se dilatent et étirent les fibres frontales.",
+      "consequence_cible": "La marche, la continence et la cognition se dégradent."
+     }
+    },
+    {
+     "id": "pseudo",
+     "type": "profil",
+     "label": "Pseudo-démence dépressive",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un déclin cognitif rapide après un deuil, avec plainte mnésique marquée, oriente vers une dépression.",
+     "si": "Le patient âgé se plaint de sa mémoire, répond « je ne sais pas » et a perdu un proche.",
+     "geste": "Le médecin évalue le risque suicidaire et prescrit un ISRS, puis réévalue la cognition.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le déficit monoaminergique ralentit les boucles préfronto-limbiques.",
+      "cascade": "L'effort attentionnel baisse.",
+      "consequence_cible": "La cognition s'améliore avec le traitement de la dépression."
+     }
+    },
+    {
+     "id": "lewy",
+     "type": "profil",
+     "label": "Démence à corps de Lewy",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des fluctuations, des hallucinations visuelles et un parkinsonisme évoquent une démence à corps de Lewy.",
+     "si": "Le patient fluctue, voit des personnes absentes et se raidit.",
+     "geste": "Le médecin évite les neuroleptiques bloquant D2, prescrit la rivastigmine et sécurise le sommeil.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'alpha-synucléine forme des corps de Lewy.",
+      "cascade": "Les neurones dopaminergiques et corticaux dégénèrent.",
+      "consequence_cible": "Le patient réagit gravement aux neuroleptiques."
+     }
+    },
+    {
+     "id": "vasculaire",
+     "type": "profil",
+     "label": "Démence vasculaire",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une aggravation par paliers avec facteurs de risque vasculaire évoque une démence vasculaire.",
+     "si": "Le patient hypertendu ou diabétique s'aggrave par à-coups et ralentit.",
+     "geste": "Le médecin demande l'IRM et contrôle les facteurs de risque par aspirine, statine et anticoagulation si FA.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La microangiopathie crée des lacunes.",
+      "cascade": "Les boucles fronto-sous-corticales se déconnectent.",
+      "consequence_cible": "Le ralentissement et le syndrome dysexécutif dominent."
+     }
+    },
+    {
+     "id": "alzheimer",
+     "type": "profil",
+     "label": "Maladie d'Alzheimer",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des oublis récents progressifs avec désorientation évoquent une maladie d'Alzheimer.",
+     "si": "Le patient répète ses questions, oublie les faits récents et se désoriente.",
+     "geste": "Le médecin réalise le MMSE, exclut les causes curables et prescrit donépézil ou mémantine selon le stade.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des plaques amyloïdes et des dégénérescences neurofibrillaires s'accumulent.",
+      "cascade": "L'atteinte part de l'hippocampe vers le néocortex.",
+      "consequence_cible": "La mémoire puis les autres fonctions déclinent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Déficit sensoriel ou moteur chronique",
+   "question": "Une presbyacousie, une cataracte, une neuropathie ou une arthrose expliquent-elles le déficit ?",
+   "noeuds": [
+    {
+     "id": "presbyacousie",
+     "type": "profil",
+     "label": "Presbyacousie",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une surdité bilatérale progressive où le patient entend sans comprendre signe une presbyacousie.",
+     "si": "Le patient âgé dit entendre mais ne pas comprendre, surtout dans le bruit.",
+     "geste": "Le médecin vérifie l'absence de bouchon et adresse en ORL pour appareillage bilatéral.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cellules ciliées de la base de la cochlée dégénèrent.",
+      "cascade": "Les fréquences aiguës disparaissent.",
+      "consequence_cible": "Les consonnes se perdent et la compréhension baisse."
+     }
+    },
+    {
+     "id": "cataracte",
+     "type": "profil",
+     "label": "Cataracte",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une baisse visuelle progressive et indolore avec éblouissement signe une cataracte.",
+     "si": "Le patient voit un voile, est ébloui la nuit et change souvent de lunettes.",
+     "geste": "Le médecin adresse en ophtalmologie pour phacoémulsification si la gêne le justifie.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les protéines du cristallin s'oxydent.",
+      "cascade": "Elles s'agrègent et opacifient le cristallin.",
+      "consequence_cible": "La lumière diffuse et la vision baisse."
+     }
+    },
+    {
+     "id": "neuropathie",
+     "type": "profil",
+     "label": "Polyneuropathie diabétique ou carentielle",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des paresthésies distales en chaussettes chez un diabétique ou un carencé signent une polyneuropathie.",
+     "si": "Le patient ressent des brûlures des pieds et perd l'équilibre.",
+     "geste": "Le médecin dose HbA1c et vitamine B12, substitue la B12 si elle manque et traite les douleurs neuropathiques.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hyperglycémie ou la carence lèsent les axones les plus longs.",
+      "cascade": "Les fibres dégénèrent de la périphérie vers le centre.",
+      "consequence_cible": "La sensibilité distale et l'équilibre se perdent."
+     }
+    },
+    {
+     "id": "arthrose",
+     "type": "profil",
+     "label": "Arthrose des membres inférieurs",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur mécanique de la hanche ou du genou aggravée par la marche signe une arthrose.",
+     "si": "Le patient a mal en marchant et dans les escaliers et se soulage au repos.",
+     "geste": "Le médecin prescrit mesures physiques et paracétamol et adresse pour prothèse si la gêne devient majeure.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les enzymes détruisent le cartilage.",
+      "cascade": "L'os sous-chondral se met à nu.",
+      "consequence_cible": "La douleur et la raideur limitent la marche."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "installation lente"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "cognition intacte"
+  },
+  {
+   "de": "avc",
+   "vers": "delirium",
+   "type": "transverse",
+   "label": "déficit focal"
+  },
+  {
+   "de": "glaucome",
+   "vers": "dmla",
+   "type": "transverse",
+   "label": "douleur oculaire"
+  },
+  {
+   "de": "surdite_brusque",
+   "vers": "presbyacousie",
+   "type": "transverse",
+   "label": "unilatérale ou bilatérale"
+  },
+  {
+   "de": "compression",
+   "vers": "neuropathie",
+   "type": "transverse",
+   "label": "niveau sensitif"
+  },
+  {
+   "de": "delirium",
+   "vers": "lewy",
+   "type": "transverse",
+   "label": "fluctuations"
+  },
+  {
+   "de": "pseudo",
+   "vers": "alzheimer",
+   "type": "transverse",
+   "label": "plainte mnésique"
+  },
+  {
+   "de": "vasculaire",
+   "vers": "alzheimer",
+   "type": "transverse",
+   "label": "paliers"
+  },
+  {
+   "de": "hpn",
+   "vers": "vasculaire",
+   "type": "transverse",
+   "label": "marche"
+  },
+  {
+   "de": "vasculaire",
+   "vers": "avc",
+   "type": "retour",
+   "label": "déficit brutal"
+  },
+  {
+   "de": "dmla",
+   "vers": "cataracte",
+   "type": "transverse",
+   "label": "métamorphopsies"
+  },
+  {
+   "de": "neuropathie",
+   "vers": "arthrose",
+   "type": "transverse",
+   "label": "douleur mécanique"
+  },
+  {
+   "de": "alzheimer",
+   "vers": "delirium",
+   "type": "retour",
+   "label": "aggravation brutale"
+  }
+ ]
+}

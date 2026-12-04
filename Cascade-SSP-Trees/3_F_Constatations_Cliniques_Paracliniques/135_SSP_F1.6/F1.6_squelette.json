@@ -1,0 +1,538 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 135,
+  "code": "F1.6",
+  "titre": "Anomalies à la percussion",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/135_SSP_F1.6/json_F1.6_à_Auditer",
+  "regle_or": "Le médecin reconnaît d'abord à la percussion l'hémothorax massif, le pneumothorax, le pneumopéritoine, l'occlusion et le globe vésical, agit sans attendre l'imagerie quand le patient est instable, puis rattache la matité ou le tympanisme à l'organe qui l'explique."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le médecin perçoit une matité ou un tympanisme anormal à la percussion.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.6 · Percussion",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une matité traduit du liquide ou un tissu plein ; un tympanisme traduit de l'air.",
+     "si": "Le médecin découvre une zone mate, hypersonore ou tympanique au thorax ou à l'abdomen.",
+     "geste": "Le médecin précise le siège, la mobilité de la matité avec la position, le mode d'installation et les constantes, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Du liquide, un tissu plein ou de l'air remplacent le contenu normal.",
+      "cascade": "Le son change selon ce que la percussion fait vibrer.",
+      "consequence_cible": "Le siège et la mobilité du son orientent vers l'organe."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "L'anomalie de percussion s'accompagne-t-elle d'une détresse, d'un choc ou d'une douleur aiguë ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Détresse · choc · ventre tendu · globe",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une matité ou un tympanisme thoracique avec choc, un tympanisme abdominal douloureux ou une matité sus-pubienne avec rétention imposent un geste immédiat.",
+     "si": "Le patient présente une dyspnée brutale, une hypotension, une douleur abdominale aiguë ou une impossibilité d'uriner.",
+     "geste": "Le médecin mesure les constantes, la saturation, palpe l'abdomen et réalise une échographie au lit si elle est disponible.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Du sang, de l'air ou de l'urine s'accumulent brutalement.",
+      "cascade": "L'accumulation comprime un organe ou signe une perforation.",
+      "consequence_cible": "Le mode d'installation aigu sépare les urgences mécaniques des processus chroniques."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un hémothorax, un pneumothorax, un pneumopéritoine, une occlusion ou une rétention expliquent-ils l'anomalie ?",
+   "noeuds": [
+    {
+     "id": "hemothorax",
+     "type": "rouge",
+     "label": "Hémothorax massif traumatique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une matité thoracique franche avec choc après un traumatisme impose le drainage et la transfusion.",
+     "si": "Après un traumatisme thoracique, le patient présente une matité d'un hémithorax, une détresse et une hypotension.",
+     "geste": "Le médecin alerte le 144, pose deux voies veineuses, transfuse et organise le drainage thoracique et la chirurgie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un vaisseau intercostal, pulmonaire ou médiastinal saigne.",
+      "cascade": "Le sang remplit la plèvre et comprime le poumon.",
+      "consequence_cible": "Le choc hémorragique et l'hypoxie tuent rapidement."
+     }
+    },
+    {
+     "id": "pnothorax",
+     "type": "rouge",
+     "label": "Pneumothorax spontané complet",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un tympanisme thoracique unilatéral brutal avec murmure aboli impose l'exsufflation en cas de mauvaise tolérance.",
+     "si": "Le patient, souvent jeune, longiligne et fumeur, ressent une douleur thoracique en coup de poignard et une dyspnée soudaine sans fièvre.",
+     "geste": "Le médecin percute et ausculte, mesure la saturation et exsuffle sans attendre la radiographie si le patient est en détresse.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une bulle sous-pleurale se rompt.",
+      "cascade": "L'air entre dans la plèvre et le poumon se rétracte.",
+      "consequence_cible": "Une valve peut faire monter la pression et comprimer le cœur."
+     }
+    },
+    {
+     "id": "pneumoperitoine",
+     "type": "rouge",
+     "label": "Pneumopéritoine sur perforation",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "La disparition de la matité pré-hépatique avec douleur abdominale signe une perforation digestive.",
+     "si": "Le patient présente une douleur abdominale brutale, un ventre dur et une sonorité devant le foie.",
+     "geste": "Le médecin demande un scanner abdominal, débute les antibiotiques et appelle le chirurgien.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un ulcère ou un diverticule se perforent.",
+      "cascade": "L'air digestif monte sous la coupole diaphragmatique.",
+      "consequence_cible": "La péritonite s'installe et évolue vers le choc."
+     }
+    },
+    {
+     "id": "occlusion",
+     "type": "rouge",
+     "label": "Occlusion intestinale aiguë",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un tympanisme abdominal tendu avec vomissements et arrêt des gaz signe une occlusion ; une douleur devenue continue fait craindre une strangulation.",
+     "si": "Le patient présente un ventre distendu et tympanique, des vomissements et un arrêt des matières et des gaz.",
+     "geste": "Le médecin pose une sonde gastrique, réhydrate, demande un scanner et appelle le chirurgien.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une bride, une hernie ou une tumeur obstruent l'intestin.",
+      "cascade": "L'intestin en amont se distend de gaz et de liquide.",
+      "consequence_cible": "La strangulation nécrose l'anse et la perfore."
+     }
+    },
+    {
+     "id": "globe",
+     "type": "rouge",
+     "label": "Rétention aiguë d'urine",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une matité sus-pubienne convexe vers le haut avec impossibilité d'uriner signe un globe vésical.",
+     "si": "Le patient, souvent un homme âgé, ne peut plus uriner, s'agite et présente une masse sus-pubienne mate.",
+     "geste": "Le médecin vérifie fièvre et traumatisme périnéal, puis draine par sonde urétrale ou cathéter sus-pubien.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un obstacle prostatique ou une vessie paralysée bloquent la vidange.",
+      "cascade": "La vessie se distend.",
+      "consequence_cible": "La pression remonte vers les reins."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Anomalies thoraciques",
+   "question": "Un épanchement, une consolidation, une atélectasie, un emphysème ou un épanchement péricardique expliquent-ils la percussion thoracique ?",
+   "noeuds": [
+    {
+     "id": "epanchement",
+     "type": "profil",
+     "label": "Épanchement pleural liquidien",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une matité déclive, mobile, avec abolition des vibrations vocales signe un épanchement pleural.",
+     "si": "Le patient présente une dyspnée progressive et une matité des bases qui suit une courbe ascendante vers l'aisselle.",
+     "geste": "Le médecin confirme à l'échographie, ponctionne pour analyser le liquide et évacue en cas de dyspnée importante.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression hydrostatique monte ou la plèvre s'enflamme.",
+      "cascade": "Le liquide s'accumule dans la plèvre en position déclive.",
+      "consequence_cible": "Le poumon se comprime et la dyspnée apparaît."
+     }
+    },
+    {
+     "id": "consolidation",
+     "type": "profil",
+     "label": "Consolidation pulmonaire",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une matité localisée fixe avec souffle tubaire et vibrations augmentées signe une condensation.",
+     "si": "Le patient fébrile présente une toux, une dyspnée et une matité localisée.",
+     "geste": "Le médecin ausculte, mesure la saturation, demande une radiographie et évalue la gravité.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les alvéoles se remplissent d'exsudat inflammatoire.",
+      "cascade": "Le poumon condensé transmet mieux les vibrations.",
+      "consequence_cible": "L'hypoxémie et le sepsis menacent."
+     }
+    },
+    {
+     "id": "atelectasie",
+     "type": "profil",
+     "label": "Atélectasie lobaire",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une matité avec vibrations abolies et médiastin attiré du côté atteint signe une atélectasie.",
+     "si": "Le patient présente une matité lobaire et une trachée déviée vers le côté mat, souvent après une chirurgie ou chez un fumeur.",
+     "geste": "Le médecin demande une radiographie et une bronchoscopie si un obstacle est suspecté, et fait réaliser une kinésithérapie respiratoire.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un bouchon ou une tumeur obstruent une bronche.",
+      "cascade": "L'air du lobe se résorbe.",
+      "consequence_cible": "Le lobe se rétracte et attire le médiastin."
+     }
+    },
+    {
+     "id": "emphyseme",
+     "type": "profil",
+     "label": "Emphysème pulmonaire",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une hypersonorité thoracique bilatérale chronique chez un fumeur signe l'emphysème.",
+     "si": "Le patient fumeur présente une dyspnée d'effort, un thorax en tonneau et une hypersonorité des deux côtés.",
+     "geste": "Le médecin demande une spirométrie et propose l'arrêt du tabac.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les protéases détruisent les parois alvéolaires.",
+      "cascade": "L'air se piège dans des espaces élargis.",
+      "consequence_cible": "Le thorax se distend et la capacité d'échange baisse."
+     }
+    },
+    {
+     "id": "pericarde",
+     "type": "profil",
+     "label": "Épanchement péricardique abondant",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un élargissement de la matité cardiaque avec bruits assourdis fait rechercher un épanchement péricardique.",
+     "si": "Le patient présente une dyspnée, des bruits du cœur lointains et une matité cardiaque élargie.",
+     "geste": "Le médecin recherche pouls paradoxal, turgescence jugulaire et hypotension et demande une échocardiographie.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le liquide s'accumule lentement dans le péricarde.",
+      "cascade": "Le péricarde se distend progressivement.",
+      "consequence_cible": "La tamponnade survient quand la pression dépasse celle du remplissage."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Anomalies abdominales",
+   "question": "Une ascite, une organomégalie, une masse, un fécalome ou un météorisme expliquent-ils la percussion abdominale ?",
+   "noeuds": [
+    {
+     "id": "ascite",
+     "type": "profil",
+     "label": "Ascite cirrhotique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une matité des flancs qui se déplace avec la position signe une ascite.",
+     "si": "Le patient présente un ventre gonflé, une matité des flancs mobile et parfois des signes d'hépatopathie.",
+     "geste": "Le médecin réalise une ponction exploratrice avec comptage des neutrophiles et recherche la cause.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypertension portale et la rétention de sodium font fuir le liquide.",
+      "cascade": "Le liquide se déplace vers les parties déclives.",
+      "consequence_cible": "L'infection du liquide menace."
+     }
+    },
+    {
+     "id": "hsm",
+     "type": "profil",
+     "label": "Hépatosplénomégalie",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une flèche hépatique augmentée et une matité de l'espace de Traube signent une hépatosplénomégalie.",
+     "si": "Le patient présente une matité hépatique étendue et une matité de l'hypocondre gauche.",
+     "geste": "Le médecin confirme à l'échographie et demande hémogramme et bilan hépatique.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une congestion, une infiltration ou une hémopathie font grossir le foie et la rate.",
+      "cascade": "Les organes pleins remplacent les anses aérées.",
+      "consequence_cible": "La matité s'étend au-delà de ses limites."
+     }
+    },
+    {
+     "id": "masse",
+     "type": "profil",
+     "label": "Masse abdominale ou pelvienne volumineuse",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une matité fixe convexe vers le haut fait rechercher une grossesse, un globe ou une tumeur.",
+     "si": "La patiente présente une matité hypogastrique fixe qui ne bouge pas avec la position.",
+     "geste": "Le médecin réalise un test de grossesse, vérifie la vessie et demande une échographie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un utérus gravide, un kyste ou une tumeur occupent le pelvis.",
+      "cascade": "La masse refoule les anses vers le haut et les flancs.",
+      "consequence_cible": "La matité reste centrale et fixe."
+     }
+    },
+    {
+     "id": "fecalome",
+     "type": "profil",
+     "label": "Fécalome et constipation sévère",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une matité de la fosse iliaque gauche chez un patient constipé fait réaliser un toucher rectal.",
+     "si": "Le patient âgé présente une constipation, parfois une fausse diarrhée et une confusion.",
+     "geste": "Le médecin réalise le toucher rectal, relit les médicaments et recherche un cancer colorectal après 50 ans.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les selles stagnent et se déshydratent.",
+      "cascade": "Elles forment une masse dure dans le côlon.",
+      "consequence_cible": "La masse obstrue le côlon et provoque fausse diarrhée et rétention."
+     }
+    },
+    {
+     "id": "meteorisme",
+     "type": "profil",
+     "label": "Météorisme abdominal fonctionnel",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un tympanisme diffus sans douleur ni vomissement relève d'un météorisme fonctionnel.",
+     "si": "Le patient se plaint de ballonnements chroniques, sans perte de poids ni arrêt du transit.",
+     "geste": "Le médecin exclut les signes d'alarme et propose des mesures alimentaires.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La fermentation et la sensibilité viscérale augmentent.",
+      "cascade": "Les gaz se répartissent dans les anses.",
+      "consequence_cible": "Le ventre se distend sans obstacle."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "patient stable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "thorax normal"
+  },
+  {
+   "de": "hemothorax",
+   "vers": "epanchement",
+   "type": "transverse",
+   "label": "traumatisme"
+  },
+  {
+   "de": "pnothorax",
+   "vers": "emphyseme",
+   "type": "transverse",
+   "label": "unilatéral brutal"
+  },
+  {
+   "de": "epanchement",
+   "vers": "atelectasie",
+   "type": "transverse",
+   "label": "médiastin"
+  },
+  {
+   "de": "consolidation",
+   "vers": "atelectasie",
+   "type": "transverse",
+   "label": "souffle tubaire"
+  },
+  {
+   "de": "pericarde",
+   "vers": "hemothorax",
+   "type": "retour",
+   "label": "tamponnade"
+  },
+  {
+   "de": "ascite",
+   "vers": "masse",
+   "type": "transverse",
+   "label": "matité mobile"
+  },
+  {
+   "de": "meteorisme",
+   "vers": "occlusion",
+   "type": "retour",
+   "label": "vomissements"
+  },
+  {
+   "de": "fecalome",
+   "vers": "occlusion",
+   "type": "transverse",
+   "label": "arrêt du transit"
+  },
+  {
+   "de": "masse",
+   "vers": "globe",
+   "type": "transverse",
+   "label": "vessie pleine"
+  },
+  {
+   "de": "hsm",
+   "vers": "ascite",
+   "type": "transverse",
+   "label": "hypertension portale"
+  }
+ ]
+}

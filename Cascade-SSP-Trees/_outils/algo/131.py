@@ -1,0 +1,117 @@
+SSP = (131, "F1.2")
+# Algorithme décisionnel du SSP F1.2 (variations des organes génitaux externes) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale ou fonctionnelle", "but": "Le médecin élimine les cinq urgences qui tuent ou détruisent un organe génital en quelques heures.", "entree": "q_fournier"},
+ {"id": "E2", "n": "É2", "titre": "Classer la variation", "but": "Le médecin sépare l'enfant de l'adulte, puis la masse, la lésion de peau et la plainte fonctionnelle.", "entree": "q_enfant"},
+ {"id": "E3A", "n": "É3A", "titre": "Variation chez le nouveau-né ou l'enfant", "but": "Le médecin distingue l'ambiguïté sexuelle, l'hypospadias et le phimosis physiologique.", "entree": "q_ambigu"},
+ {"id": "E3B", "n": "É3B", "titre": "Tuméfaction ou masse", "but": "Le médecin distingue l'abcès de Bartholin des tuméfactions scrotales bénignes.", "entree": "q_bartholin"},
+ {"id": "E3C", "n": "É3C", "titre": "Lésion de la peau ou de la muqueuse", "but": "Le médecin distingue le lichen scléreux, les condylomes et les variantes normales.", "entree": "q_lichen"},
+ {"id": "E3D", "n": "É3D", "titre": "Plainte fonctionnelle chez la femme adulte", "but": "Le médecin cherche une séquelle de mutilation ou une atrophie hormonale.", "entree": "q_mgf"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence ne se dessine : le médecin classe maintenant la variation selon l'âge et la plainte.",
+ "E2>E3A": "Le patient est un nouveau-né ou un jeune enfant : le médecin cherche une variation du développement.",
+ "E2>E3B": "Une masse ou une tuméfaction se palpe : le médecin précise sa nature.",
+ "E2>E3C": "La plainte porte sur une lésion de la peau ou de la muqueuse : le médecin l'identifie.",
+ "E2>E3D": "Aucune masse ni lésion ne se voit : le médecin cherche une cause fonctionnelle chez la femme.",
+}
+
+Q = {
+ # É1
+ "q_fournier": {"e": "E1", "q": "Le patient présente-t-il une douleur périnéale disproportionnée, une crépitation sous la peau ou des signes de choc ?",
+   "pourquoi": "La gangrène de Fournier détruit les fascias en quelques heures et tue sans débridement chirurgical.",
+   "comment": "Le médecin palpe le périnée à la recherche de crépitation, mesure les constantes, débute les antibiotiques et appelle le chirurgien.",
+   "oui": "dx:fournier", "non": "q_bourse", "lo": "nécrose", "ln": "pas de nécrose"},
+ "q_bourse": {"e": "E1", "q": "Une bourse est-elle devenue brutalement douloureuse chez un garçon ou un jeune homme ?",
+   "pourquoi": "La torsion du cordon coupe la vascularisation du testicule, qui meurt en quelques heures.",
+   "comment": "Le médecin examine la position du testicule et le réflexe crémastérien, met à jeun et adresse pour exploration chirurgicale en moins de six heures.",
+   "oui": "dx:torsion", "non": "q_priapisme", "lo": "bourse aiguë", "ln": "pas de douleur"},
+ "q_priapisme": {"e": "E1", "q": "Une érection douloureuse et rigide, avec gland mou, dure-t-elle depuis plus de quatre heures ?",
+   "pourquoi": "Le priapisme ischémique prive les corps caverneux d'oxygène et laisse une fibrose et une impuissance.",
+   "comment": "Le médecin palpe le gland, réalise une gazométrie caverneuse et organise la ponction-lavage.",
+   "oui": "dx:priapisme", "non": "q_paraph", "lo": "priapisme ischémique", "ln": "pas d'érection"},
+ "q_paraph": {"e": "E1", "q": "Le prépuce rétracté reste-t-il bloqué derrière un gland œdématié ?",
+   "pourquoi": "L'anneau préputial étrangle le gland, qui gonfle et risque la nécrose.",
+   "comment": "Le médecin comprime l'œdème puis réduit manuellement le prépuce sans attendre.",
+   "oui": "dx:paraphimosis", "non": "q_fracture", "lo": "prépuce bloqué", "ln": "prépuce libre"},
+ "q_fracture": {"e": "E1", "q": "Un craquement en érection a-t-il été suivi d'une détumescence immédiate et d'un hématome de la verge ?",
+   "pourquoi": "La rupture de l'albuginée laisse une courbure et une impuissance sans réparation chirurgicale, et peut léser l'urètre.",
+   "comment": "Le médecin examine l'hématome en aubergine, recherche du sang au méat et adresse en urologie pour chirurgie.",
+   "oui": "dx:fracture", "non": "q_enfant", "lo": "fracture", "ln": "pas de traumatisme"},
+ # É2
+ "q_enfant": {"e": "E2", "q": "Le patient est-il un nouveau-né ou un jeune enfant ?",
+   "pourquoi": "Chez l'enfant, la variation relève souvent du développement et se gère sans geste précipité.",
+   "comment": "Le médecin note l'âge et reprend la naissance et la croissance.",
+   "oui": "q_ambigu", "non": "q_masse", "lo": "enfant", "ln": "adulte"},
+ "q_masse": {"e": "E2", "q": "Une tuméfaction ou une masse se palpe-t-elle au niveau d'une grande lèvre ou de la bourse ?",
+   "pourquoi": "Une masse oriente vers un kyste, un abcès, une collection ou une tumeur.",
+   "comment": "Le médecin palpe la masse, mesure sa taille et cherche une douleur ou une chaleur.",
+   "oui": "q_bartholin", "non": "q_peau", "lo": "masse", "ln": "pas de masse"},
+ "q_peau": {"e": "E2", "q": "La plainte porte-t-elle sur une lésion visible de la peau ou de la muqueuse ?",
+   "pourquoi": "Une lésion visible se diagnostique souvent à l'œil, avec ou sans biopsie.",
+   "comment": "Le médecin inspecte la vulve ou la verge sous bon éclairage et décrit la lésion.",
+   "oui": "q_lichen", "non": "q_mgf", "lo": "lésion visible", "ln": "aucune lésion"},
+ # É3A
+ "q_ambigu": {"e": "E3A", "q": "Les organes génitaux du nouveau-né sont-ils ambigus, ou les gonades ne se palpent-elles pas ?",
+   "pourquoi": "Une variation du développement sexuel peut cacher une hyperplasie congénitale des surrénales avec perte de sel mortelle.",
+   "comment": "Le médecin demande caryotype, 17-OHP et ionogramme, et adresse à une équipe spécialisée sans assigner le sexe à la hâte.",
+   "oui": "dx:dsd", "non": "q_meat", "lo": "ambiguïté", "ln": "organes typiques"},
+ "q_meat": {"e": "E3A", "q": "Le méat urétral s'ouvre-t-il sur la face ventrale de la verge, avec un prépuce en tablier dorsal ?",
+   "pourquoi": "Un défaut de fermeture de l'urètre place le méat en position ventrale, ce qui signe l'hypospadias.",
+   "comment": "Le médecin repère la position du méat, cherche une courbure et adresse en chirurgie pédiatrique sans circoncision préalable.",
+   "oui": "dx:hypospadias", "non": "q_prepuce", "lo": "méat ventral", "ln": "méat normal"},
+ "q_prepuce": {"e": "E3A", "q": "Le prépuce ne se rétracte-t-il pas chez ce jeune enfant, sans gêne ni infection ?",
+   "pourquoi": "Les adhérences préputiales sont physiologiques chez le jeune enfant et se libèrent avec l'âge.",
+   "comment": "Le médecin examine sans forcer et rassure les parents.",
+   "oui": "dx:phimosis", "non": "imp:enfant", "lo": "physiologique", "ln": "symptomatique"},
+ # É3B
+ "q_bartholin": {"e": "E3B", "q": "La tuméfaction siège-t-elle dans une grande lèvre, chaude et douloureuse ?",
+   "pourquoi": "L'obstruction du canal de la glande de Bartholin forme un kyste qui s'infecte en abcès.",
+   "comment": "Le médecin palpe la partie postérieure de la grande lèvre et draine l'abcès.",
+   "oui": "dx:bartholin", "non": "q_scrotum", "lo": "abcès vulvaire", "ln": "autre siège"},
+ "q_scrotum": {"e": "E3B", "q": "La tuméfaction scrotale est-elle indolore, et transillumine-t-elle ou forme-t-elle un paquet de veines ?",
+   "pourquoi": "Le liquide de l'hydrocèle laisse passer la lumière ; les veines dilatées de la varicocèle se palpent comme des vers.",
+   "comment": "Le médecin éclaire la bourse, palpe debout puis couché et demande une échographie si le testicule ne se palpe pas bien.",
+   "oui": "dx:hydrocele", "non": "imp:masse", "lo": "liquide ou veines", "ln": "masse solide"},
+ # É3C
+ "q_lichen": {"e": "E3C", "q": "Un prurit nocturne s'accompagne-t-il de plaques blanc nacré qui résistent aux antifongiques ?",
+   "pourquoi": "Le lichen scléreux atrophie la muqueuse et expose au carcinome épidermoïde.",
+   "comment": "Le médecin inspecte la vulve ou le gland, prescrit un dermocorticoïde puissant et biopsie toute lésion suspecte.",
+   "oui": "dx:lichen", "non": "q_condylomes", "lo": "plaques nacrées", "ln": "pas de plaque"},
+ "q_condylomes": {"e": "E3C", "q": "Les lésions sont-elles exophytiques, indolores, en crête de coq ?",
+   "pourquoi": "Les HPV 6 et 11 provoquent des proliférations épithéliales bénignes et contagieuses.",
+   "comment": "Le médecin inspecte toute la région anogénitale, propose un dépistage des IST et traite localement.",
+   "oui": "dx:condylomes", "non": "q_variantes", "lo": "crêtes de coq", "ln": "autre aspect"},
+ "q_variantes": {"e": "E3C", "q": "Les papules sont-elles petites, régulières, stables depuis la puberté et sans symptôme ?",
+   "pourquoi": "Les papules perlées et les grains de Fordyce sont des structures normales qui ne demandent aucun traitement.",
+   "comment": "Le médecin reconnaît l'aspect régulier, vérifie la stabilité et rassure sans examen inutile.",
+   "oui": "dx:variantes", "non": "imp:lesion", "lo": "stable", "ln": "évolutive"},
+ # É3D
+ "q_mgf": {"e": "E3D", "q": "La patiente infibulée urine-t-elle goutte à goutte, souffre-t-elle de règles bloquées ou la pénétration est-elle impossible ?",
+   "pourquoi": "L'infibulation ferme l'orifice vulvaire et retient l'urine et le sang menstruel.",
+   "comment": "Le médecin interroge avec tact sur l'origine et les symptômes, examine et propose une désinfibulation en centre spécialisé.",
+   "oui": "dx:mgf", "non": "q_atrophie", "lo": "séquelle", "ln": "non concernée"},
+ "q_atrophie": {"e": "E3D", "q": "La patiente ménopausée ou sous traitement hormonal souffre-t-elle de sécheresse vaginale, de dyspareunie ou de cystites récidivantes ?",
+   "pourquoi": "Le manque d'œstrogènes amincit la muqueuse vaginale et urétrale.",
+   "comment": "Le médecin inspecte la muqueuse pâle et fine et propose un traitement local.",
+   "oui": "dx:hormonal", "non": "imp:fonction", "lo": "atrophie", "ln": "muqueuse normale"},
+}
+
+IMPASSES = {
+ "enfant": {"titre": "La variation de l'enfant reste inexpliquée", "texte": "Le médecin adresse l'enfant en chirurgie ou en endocrinologie pédiatrique."},
+ "masse": {"titre": "Une masse solide reste inexpliquée", "texte": "Le médecin demande une échographie scrotale et adresse en urologie pour exclure une tumeur du testicule."},
+ "lesion": {"titre": "La lésion reste inexpliquée", "texte": "Le médecin biopsie toute lésion qui grandit, saigne ou s'ulcère et adresse en dermatologie."},
+ "fonction": {"titre": "La plainte fonctionnelle reste inexpliquée", "texte": "Le médecin recherche une infection, une dermatose ou une dyspareunie d'origine psychique et adresse en gynécologie."},
+ "retro": {"titre": "Une compression rétropéritonéale reste possible", "texte": "Le médecin demande une imagerie abdominale pour exclure une tumeur rénale ou rétropéritonéale."},
+ "sel": {"titre": "Une perte de sel menace le nouveau-né", "texte": "Le médecin dose sodium, potassium et glycémie, corrige la perte de sel en urgence et adresse en néonatologie."},
+}
+
+SORTIES = {
+ "variantes": [{"q": "La lésion grandit-elle, saigne-t-elle ou s'ulcère-t-elle ?", "vers": "imp:lesion", "pourquoi": "Une biopsie s'impose."}],
+ "hydrocele": [{"q": "La varicocèle est-elle à droite isolée, ou ne se vide-t-elle pas en position couchée ?", "vers": "imp:retro", "pourquoi": "Une tumeur peut comprimer la veine."}],
+ "phimosis": [{"q": "Le prépuce gonfle-t-il à la miction ou s'infecte-t-il à répétition ?", "vers": "imp:enfant", "pourquoi": "Un phimosis symptomatique demande un avis spécialisé."}],
+ "bartholin": [{"q": "La douleur devient-elle disproportionnée avec crépitation ou fièvre élevée ?", "vers": "q_fournier", "pourquoi": "Une gangrène de Fournier doit être exclue."}],
+ "lichen": [{"q": "Une ulcération ou un nodule apparaît-il sur la plaque ?", "vers": "imp:lesion", "pourquoi": "Un carcinome épidermoïde doit être recherché par biopsie."}],
+ "dsd": [{"q": "Le nouveau-né vomit-il, se déshydrate-t-il ou présente-t-il une hyponatrémie ?", "vers": "imp:sel", "pourquoi": "Une crise de perte de sel menace sa vie."}],
+}

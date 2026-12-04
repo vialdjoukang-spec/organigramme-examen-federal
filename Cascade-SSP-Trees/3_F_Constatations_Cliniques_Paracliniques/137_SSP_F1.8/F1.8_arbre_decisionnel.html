@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel F1.8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 137,
+  "code": "F1.8",
+  "titre": "Cachexie et malnutrition",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/137_SSP_F1.8/json_F1.8_à_Auditer",
+  "regle_or": "Le médecin cherche d'abord une urgence métabolique (renutrition inappropriée, anorexie gravissime, acidocétose, crise addisonienne), administre la thiamine IV avant tout apport glucidique chez le patient à risque, puis lance un bilan néoplasique devant tout amaigrissement de plus de 5 % en 6 mois après 50 ans."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient maigrit ou présente une dénutrition.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.8 · Cachexie et malnutrition",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "La perte de poids traduit un apport insuffisant, une malabsorption, un catabolisme inflammatoire ou une perte énergétique.",
+     "si": "Le patient a perdu du poids sans le vouloir, ou son entourage constate une fonte musculaire.",
+     "geste": "Le médecin chiffre la perte de poids et sa durée, calcule l'IMC, interroge sur l'appétit, les selles, l'humeur et les traitements, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un apport insuffisant ou un catabolisme excessif épuise les réserves.",
+      "cascade": "Le foie puise dans le glycogène, puis le muscle et la graisse s'épuisent.",
+      "consequence_cible": "La masse maigre fond et les fonctions vitales s'altèrent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient présente-t-il une défaillance vitale ou un désordre ionique menaçant ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · glycémie · ionogramme · ECG",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Un IMC très bas, une bradycardie profonde, une hypotension, une hypokaliémie sévère ou un QTc long imposent une hospitalisation immédiate.",
+     "si": "Le patient très amaigri présente une bradycardie, une hypotension, une hypothermie, une confusion ou des vomissements.",
+     "geste": "Le médecin mesure les constantes, la glycémie capillaire, l'ionogramme avec phosphore et magnésium, enregistre un ECG et donne la thiamine IV avant tout glucose chez le patient à risque.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une carence ionique, une carence hormonale ou une cétose déstabilisent le cœur et le cerveau.",
+      "cascade": "La déplétion intracellulaire reste masquée par des taux sanguins faussement normaux.",
+      "consequence_cible": "Une arythmie, un choc ou un coma surviennent brutalement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une renutrition inappropriée, une anorexie gravissime, une acidocétose, une crise surrénalienne ou une déshydratation menacent-elles la vie ?",
+   "noeuds": [
+    {
+     "id": "renutrition",
+     "type": "rouge",
+     "label": "Syndrome de renutrition inappropriée",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une confusion, une dyspnée ou une faiblesse dans les jours qui suivent une reprise alimentaire signent un syndrome de renutrition.",
+     "si": "Un patient dénutri recommence à manger ou reçoit une nutrition artificielle, puis devient confus, dyspnéique ou faible.",
+     "geste": "Le médecin donne la thiamine IV avant tout glucide, débute la renutrition lentement et surveille phosphore, potassium et magnésium toutes les 12 à 24 heures.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les glucides provoquent un pic d'insuline.",
+      "cascade": "L'insuline fait entrer phosphore, potassium et magnésium dans les cellules.",
+      "consequence_cible": "Le phosphore s'effondre et expose à l'arythmie, à la rhabdomyolyse et à la défaillance respiratoire."
+     },
+     "traitement": {
+      "titre": "Critères NICE / GESKES d'identification du risque de syndrome de renutrition et protocole calorique",
+      "colonnes": [
+       "Niveau de risque",
+       "Critères d'inclusion cliniques et biologiques",
+       "Apport énergétique initial et progression",
+       "Prophylaxie vitaminique et suivi biologique"
+      ],
+      "lignes": [
+       [
+        "Risque modéré",
+        "Jeûne ou apports très réduits > 5 jours ; perte de poids modérée sans critère majeur.",
+        "Débuter à ~15–20 kcal/kg/j et progresser vers l'objectif en 3–4 jours.",
+        "Thiamine 200 mg/j PO/IV 3–5 j + multivitamines ; P/K/Mg à J0, J1, J3, J5."
+       ],
+       [
+        "Haut risque (>= 1 majeur OU >= 2 mineurs)",
+        "Majeurs : IMC < 16 kg/m², perte > 15 % en 3–6 mois, jeûne > 10 j, ou P/K/Mg bas initiaux. Mineurs : IMC < 18,5, perte > 10 %, jeûne > 5 j, alcoolisme, diurétiques/insuline.",
+        "Débuter IMPÉRATIVEMENT à 10 kcal/kg/j et augmenter lentement sur 4 à 7 jours.",
+        "Thiamine 200–300 mg IV/PO AVANT J1 puis 5–7 j ; dosage QUOTIDIEN P/K/Mg/Ca/glycémie pendant 5–7 j."
+       ],
+       [
+        "Risque extrême",
+        "IMC < 14 kg/m² (anorexie gravissime) OU apports nuls > 15 jours consécutifs.",
+        "Débuter à 5 kcal/kg/j (ex. 200–250 kcal/j) avec progression très lente sur 7–10 jours sous monitoring.",
+        "Thiamine 300 mg IV avant calories ; monitoring ECG continu (scope) et P/K/Mg toutes les 12–24 h en USI/soins continus."
+       ],
+       [
+        "Syndrome constitué (ASPEN sévère)",
+        "Chute > 30 % P/K/Mg ou P < 0,6 mmol/L (< 0,32 critique) ou dysfonction d'organe (OAP, arythmie, Wernicke).",
+        "Stopper toute hausse calorique, revenir à <= 5–10 kcal/kg/j jusqu'à stabilisation électrolytique.",
+        "Phosphate IV lent + KCl IV + MgSO4 IV sous scope ; si Wernicke suspecté : thiamine 500 mg IV 3×/j."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "anorexie_grave",
+     "type": "rouge",
+     "label": "Anorexie mentale gravissime avec défaillance somatique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un IMC très bas avec bradycardie, hypotension, hypothermie ou QTc long impose l'hospitalisation en médecine ou en soins intensifs.",
+     "si": "Une patiente très maigre présente une bradycardie profonde, une hypotension, une hypothermie ou un malaise.",
+     "geste": "Le médecin hospitalise, place un scope, corrige les ions et débute une renutrition très prudente par sonde.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le glycogène hépatique s'épuise totalement.",
+      "cascade": "Le myocarde s'atrophie et le tonus vagal domine.",
+      "consequence_cible": "L'hypoglycémie et l'arythmie menacent la vie."
+     },
+     "traitement": {
+      "titre": "Protocole gradué de réanimation et renutrition sécurisée en Suisse",
+      "colonnes": [
+       "Phase de prise en charge",
+       "Objectifs et apports caloriques",
+       "Prophylaxie et thérapeutique ciblée",
+       "Surveillance obligatoire"
+      ],
+      "lignes": [
+       [
+        "H0–H24 (Stabilisation immédiate)",
+        "Sécurité vitale avant nutrition : 5 kcal/kg/j (ou 5–10 kcal/kg/j) par SNG continue ou oral fractionné.",
+        "Thiamine 200–300 mg IV AVANT toute calorie/glucose ; G10 % si hypoglycémie ; bolus prudents 250 mL cristalloïdes si choc.",
+        "Scope ECG continu, glycémies /2–4 h (surtout nuit), T°, diurèse, auscultation pulmonaire."
+       ],
+       [
+        "J1–J7 (Fenêtre critique refeeding)",
+        "Progression lente : 5–10 -> 15–20 kcal/kg/j selon tolérance ionique et cardiaque.",
+        "Poursuite thiamine 200–300 mg/j + multivitamines ; supplémentation IV/PO P, K+, Mg2+ ; énoxaparine prophylactique si alitement.",
+        "Ionogramme + P + Mg2+ + Ca2+ + glycémie QUOTIDIENS ; alerte si œdème > 1 kg/j ou P < 0,6 mmol/L."
+       ],
+       [
+        "J8–J21 (Transition anabolique)",
+        "Atteinte progressive de 25–35 kcal/kg/j visant un gain de 0,5–1 kg/semaine.",
+        "Passage progressif SNG -> repas supervisés + CNO ; évaluation psychiatrique TCA, préparation relais.",
+        "Poids 2×/semaine (vérifier absence de triche), transaminases, NFS, bilan osseux (25-OH-D, DEXA)."
+       ],
+       [
+        "Post-stabilisation (Unité TCA / Ambulatoire)",
+        "Restauration IMC cible (>= 18,5–19 kg/m² adulte ou >= 90–95 % mBMI ado).",
+        "FBT (adolescente) ou CBT-E/MANTRA (adulte), diététicien ASDD, calcium + vit D3 ; éviter ISRS tant que poids très bas.",
+        "Suivi hebdomadaire puis mensuel multidisciplinaire (psychiatre, médecin de famille, diététicien) sur 1–2 ans."
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "acidocetose",
+     "type": "rouge",
+     "label": "Acidocétose diabétique inaugurale avec cachexie aiguë",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des vomissements, une douleur abdominale, une respiration de Kussmaul et une glycémie élevée signent une acidocétose.",
+     "si": "Un patient qui maigrit en buvant et en urinant beaucoup se met à vomir, respire vite et profondément, et devient confus.",
+     "geste": "Le médecin remplit, dose le potassium avant l'insuline, débute l'insuline IV et surveille le pH et la kaliémie.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'insuline manque totalement et le glucagon domine.",
+      "cascade": "La lipolyse massive produit des cétoacides.",
+      "consequence_cible": "L'acidose et la déshydratation menacent le cœur et le cerveau."
+     },
+     "traitement": {
+      "titre": "Protocole décisionnel de gestion du potassium et de l'insuline en acidocétose diabétique",
+      "colonnes": [
+       "Kaliémie mesurée (mmol/L)",
+       "Décision immédiate concernant l'insuline IVSE",
+       "Supplémentation potassique (KCl IV)",
+       "Surveillance requise"
+      ],
+      "lignes": [
+       [
+        "K+ < 3,3 mmol/L (Drapeau rouge absolu)",
+        "NE PAS DÉBUTER L'INSULINE (suspendre si déjà démarrée) jusqu'à K+ >= 3,3–3,5 mmol/L.",
+        "Perfuser KCl 20–40 mmol/h (voie centrale ou 2 voies périphériques) + vérifier Mg2+.",
+        "Scope ECG continu et contrôle kaliémie toutes les 1–2 heures."
+       ],
+       [
+        "K+ entre 3,3 et 5,2 mmol/L (avec diurèse)",
+        "Débuter/poursuivre insuline rapide IVSE 0,1 UI/kg/h (sans bolus) après 1 h de remplissage.",
+        "Ajouter systématiquement 20–40 mmol de KCl par litre de perfusion (cible 4,0–5,0 mmol/L).",
+        "Contrôle ionogramme + gazométrie veineuse toutes les 2–4 heures."
+       ],
+       [
+        "K+ > 5,2–5,5 mmol/L (ou anurie initiale)",
+        "Débuter insuline IVSE 0,1 UI/kg/h après remplissage (le K+ va redescendre rapidement).",
+        "Ne pas ajouter de KCl initialement ; vérifier reprise de la diurèse.",
+        "Contrôle ECG + kaliémie à H1–H2 et débuter KCl dès que K+ < 5,0–5,2 mmol/L."
+       ],
+       [
+        "Hyperkaliémie menaçante avec signes ECG",
+        "Gluconate de calcium 10 % 10–20 mL IV lent immédiat, puis insuline + remplissage.",
+        "Pas de KCl ; surveiller la chute rapide du K+ sous insuline et remplissage.",
+        "Scope continu en soins intensifs."
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "crise_surrenale",
+     "type": "rouge",
+     "label": "Insuffisance surrénalienne aiguë",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un choc avec hyponatrémie, hyperkaliémie et hypoglycémie impose l'hydrocortisone IV immédiate.",
+     "si": "Un patient fatigué et amaigri présente vomissements, douleur abdominale, hypotension et confusion.",
+     "geste": "Le médecin injecte l'hydrocortisone IV sans attendre le cortisol, remplit au NaCl 0,9 % et corrige la glycémie.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cortisol manque brutalement.",
+      "cascade": "Les vaisseaux deviennent insensibles aux catécholamines.",
+      "consequence_cible": "Le choc réfractaire s'installe."
+     },
+     "traitement": {
+      "titre": "Protocole d'urgence minute par minute de la crise addisonienne (SSED / Endocrine Society)",
+      "colonnes": [
+       "Temps / Étape",
+       "Action médicale et posologie suisse",
+       "Justification physiopathologique",
+       "Piège critique à éviter"
+      ],
+      "lignes": [
+       [
+        "T0–T5 min (Tri & VVP)",
+        "Scope ECG continu, PA, glycémie capillaire ; pose 2 VVP + prélèvement basal (cortisol, ACTH, iono, glycémie, créat, hémocultures).",
+        "Confirmer ultérieurement le cortisol bas en plein stress et documenter l'ACTH avant toute perfusion.",
+        "NE JAMAIS attendre les résultats du laboratoire pour passer à l'étape suivante !"
+       ],
+       [
+        "T5 min (Hydrocortisone vitale)",
+        "Hydrocortisone (Solu-Cortef) 100 mg IV bolus immédiat (ou IM si pas de VVP), puis 200 mg/24 h IVSE (ou 50 mg/6 h).",
+        "Restaure la sensibilité des récepteurs alpha-adrénergiques aux catécholamines ; effet minéralocorticoïde saturant.",
+        "Ne pas donner de fludrocortisone orale en phase aiguë ; ne pas faire de test au Synacthène en urgence."
+       ],
+       [
+        "T5–T60 min (Remplissage & Glucose)",
+        "NaCl 0,9 % 1000 mL IV sur 1 h (pédiatrie 20 mL/kg en 15–30 min) ; si glycémie < 3,5–4,0 mmol/L -> G10–20 % IV (+ thiamine si dénutrition).",
+        "Corrige l'hypovolémie profonde par perte sodée et prévient les lésions cérébrales neuroglycopéniques.",
+        "Éviter le G5 % seul en remplissage ; surveiller l'auscultation pulmonaire si cardiopathie."
+       ],
+       [
+        "H1–H24 (Étiologie & Contrôle ionique)",
+        "Antibiothérapie IV dans l'heure si sepsis/purpura ; noradrénaline transitoire si choc persistant ; ionogramme toutes les 4–6 h.",
+        "Éliminer le facteur déclenchant (60–70 % infectieux) et surveiller la levée de l'ADH.",
+        "Limiter la remontée de la natrémie à <= 8–10 mmol/L/24 h (prévenir myélinolyse centropontine)."
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "deshydratation",
+     "type": "rouge",
+     "label": "Déshydratation sévère avec insuffisance rénale aiguë",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Un choc hypovolémique, une oligo-anurie ou une hyperkaliémie imposent la réhydratation IV en urgence.",
+     "si": "Un patient âgé dénutri boit peu, a la bouche sèche, urine peu et devient confus.",
+     "geste": "Le médecin réhydrate par voie IV, suspend les AINS, les IEC et les diurétiques et surveille la créatinine et le potassium.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "L'hypovolémie réduit la perfusion rénale.",
+      "cascade": "Le rein perd son autorégulation sous AINS ou IEC.",
+      "consequence_cible": "La filtration chute et l'urée et le potassium montent."
+     }
+    },
+    {
+     "id": "dt1",
+     "type": "rouge",
+     "label": "Diabète de type 1 inaugural",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un amaigrissement rapide avec soif et polyurie impose une glycémie et une cétonémie le jour même.",
+     "si": "Un patient jeune maigrit vite malgré un appétit conservé, boit et urine beaucoup.",
+     "geste": "Le médecin mesure glycémie et cétonémie, adresse le jour même et débute l'insuline.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "L'insuline manque.",
+      "cascade": "Le glucose n'entre plus dans les cellules et fuit dans les urines.",
+      "consequence_cible": "Le muscle et la graisse fondent et l'acidocétose menace."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Cachexies inflammatoires et organiques",
+   "question": "Un cancer, une infection chronique, une défaillance d'organe ou une carence hormonale expliquent-ils l'amaigrissement ?",
+   "noeuds": [
+    {
+     "id": "cancer",
+     "type": "profil",
+     "label": "Cachexie néoplasique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un amaigrissement de plus de 5 % en 6 mois après 50 ans impose un bilan néoplasique.",
+     "si": "Un patient de plus de 50 ans perd du poids, de l'appétit et de la force, parfois avec anémie ou CRP élevée.",
+     "geste": "Le médecin examine, demande formule sanguine, CRP, bilan hépatique, imagerie et endoscopies orientées.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "La tumeur et l'hôte libèrent TNF-alpha, IL-6 et GDF-15.",
+      "cascade": "Ces cytokines coupent l'appétit et activent la protéolyse musculaire.",
+      "consequence_cible": "Le muscle fond malgré les apports."
+     }
+    },
+    {
+     "id": "tb",
+     "type": "profil",
+     "label": "Tuberculose ou infection chronique évolutive",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une toux prolongée, des sueurs nocturnes et un amaigrissement imposent la recherche de tuberculose et le test VIH.",
+     "si": "Un patient maigrit avec fièvre vespérale, sueurs nocturnes et toux depuis plusieurs semaines.",
+     "geste": "Le médecin isole le patient, demande radiographie thoracique, expectorations et test VIH, puis lance le traitement standard.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cytokines inflammatoires agissent sur l'hypothalamus et le muscle.",
+      "cascade": "Elles déclenchent une anorexie centrale et une protéolyse.",
+      "consequence_cible": "La fonte musculaire progresse malgré l'alimentation."
+     },
+     "traitement": {
+      "titre": "Protocole suisse de quadrithérapie antituberculeuse standard (RIPE) et surveillance",
+      "colonnes": [
+       "Molécule et posologie adulte (Compendium.ch)",
+       "Durée et rôle dans le schéma",
+       "Effets indésirables critiques",
+       "Surveillance obligatoire"
+      ],
+      "lignes": [
+       [
+        "Rifampicine (R) : 10 mg/kg/j PO à jeun (max 600 mg/j)",
+        "6 mois (2 mois RIPE + 4 mois RI) ; bactéricide majeur sur bacilles intra- et extracellulaires.",
+        "Hépatotoxicité, induction CYP3A4/UGT1A1 massive, coloration rouge-orange des urines/larmes, thrombopénie.",
+        "ASAT/ALAT, bilirubine, revue complète des interactions (doubler dolutégravir, alerte contraception/AVK/AOD)."
+       ],
+       [
+        "Isoniazide (H) : 5 mg/kg/j PO (max 300 mg/j) + Vitamine B6 40 mg/j",
+        "6 mois (2 mois RIPE + 4 mois RI) ; bactéricide puissant sur bacilles en division rapide.",
+        "Hépatite cytolytique sévère, neuropathie périphérique sensitivo-motrice (prévenue par pyridoxine B6).",
+        "Transaminases régulières (arrêt si > 3× LSN symptomatique ou > 5× LSN), paresthésies distales."
+       ],
+       [
+        "Pyrazinamide (Z) : 25 mg/kg/j PO (1500–2000 mg/j)",
+        "2 premiers mois (phase intensive uniquement) ; stérilise les bacilles en milieu acide intramacrophagique.",
+        "Hépatotoxicité dose-dépendante (la plus fréquente), hyperuricémie constante, arthralgies.",
+        "Bilan hépatique strict à J14 et J28, uricémie uniquement si crise de goutte clinique."
+       ],
+       [
+        "Éthambutol (E) : 15–20 mg/kg/j PO (800–1200 mg/j)",
+        "2 premiers mois (phase intensive, arrêté dès preuve de sensibilité R/H) ; protège contre la résistance.",
+        "Névrite optique rétrobulbaire dose- et durée-dépendante (dyschromatopsie rouge-vert, baisse acuité visuelle).",
+        "Examen ophtalmologique + test d'Ishihara initial et mensuel, adaptation stricte si DFG < 30 mL/min."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "organe",
+     "type": "profil",
+     "label": "Cachexie cardiaque ou respiratoire",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un amaigrissement chez un insuffisant cardiaque ou un BPCO signe une maladie avancée, mais impose d'écarter un cancer bronchique chez le fumeur.",
+     "si": "Un patient insuffisant cardiaque ou BPCO sévère perd du poids et de la force.",
+     "geste": "Le médecin optimise le traitement de fond, évalue la nutrition et demande un scanner thoracique chez le fumeur qui maigrit brutalement.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "La congestion digestive ou le travail respiratoire consomment l'énergie.",
+      "cascade": "L'inflammation et l'hypoxie activent le catabolisme.",
+      "consequence_cible": "Le muscle fond et le pronostic s'aggrave."
+     }
+    },
+    {
+     "id": "addison",
+     "type": "profil",
+     "label": "Maladie d'Addison",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une asthénie, une perte de poids, une mélanodermie et une hypotension orientent vers une insuffisance surrénalienne primaire.",
+     "si": "Le patient maigrit, se fatigue, a envie de sel et présente une peau et des muqueuses pigmentées.",
+     "geste": "Le médecin dose cortisol et ACTH le matin, l'ionogramme, puis prescrit hydrocortisone et fludrocortisone avec carte d'urgence.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les surrénales sont détruites.",
+      "cascade": "Le cortisol baisse et l'ACTH monte.",
+      "consequence_cible": "L'ACTH pigmente la peau et l'hypotension s'installe."
+     },
+     "traitement": {
+      "titre": "Protocole d'éducation thérapeutique vitale (« Sick Day Rules ») en Suisse",
+      "colonnes": [
+       "Situation clinique du patient",
+       "Adaptation immédiate de l'hydrocortisone",
+       "Adaptation de la fludrocortisone et hydratation",
+       "Critères d'appel du 144 ou consultation urgente"
+      ],
+      "lignes": [
+       [
+        "Fièvre modérée (38–39 °C), infection virale/bactérienne sans vomissement",
+        "Doubler la dose orale quotidienne d'hydrocortisone (ex. 20-10-10 mg) pendant 2–3 jours puis retour graduel.",
+        "Maintenir fludrocortisone habituelle, boire abondamment et saler normalement les aliments.",
+        "Si fièvre persiste > 48 h, aggravation clinique ou apparition de nausées/vomissements."
+       ],
+       [
+        "Fièvre élevée (> 39 °C), extraction dentaire, stress majeur",
+        "Tripler la dose orale d'hydrocortisone (ou 20 mg toutes les 6–8 h) pendant 48–72 heures.",
+        "Maintenir fludrocortisone et apport hydrosodé.",
+        "Consulter médecin traitant pour traiter le foyer infectieux ; passage parentéral si intolérance digestive."
+       ],
+       [
+        "Vomissements répétés ou diarrhée sévère (gastro-entérite)",
+        "Injecter IMMÉDIATEMENT 100 mg d'hydrocortisone IM/SC via le kit d'urgence (Solu-Cortef Act-O-Vial).",
+        "La voie orale n'est plus absorbée ; fludrocortisone inutile si 100 mg hydrocortisone administrés.",
+        "Appeler immédiatement le 144 ou se rendre aux urgences pour perfusion NaCl 0,9 % + hydrocortisone IV."
+       ],
+       [
+        "Chirurgie programmée ou endoscopie sous sédation",
+        "Anesthésie informée : hydrocortisone 100 mg IV à l'induction puis 200 mg/24 h IVSE (ou 50 mg/6 h) selon lourdeur.",
+        "Poursuivre remplissage NaCl 0,9 % adapté ; reprise orale + fludrocortisone au réveil stable.",
+        "Toute hypotension per- ou post-opératoire impose un bolus supplémentaire de 100 mg IV."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "age",
+     "type": "profil",
+     "label": "Dénutrition du sujet âgé",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une perte de poids chez le sujet âgé impose un dépistage de la dénutrition et une recherche de cause organique.",
+     "si": "Une personne âgée perd du poids, mange moins et se fatigue à la marche.",
+     "geste": "Le médecin pèse, dépiste par un score validé, enrichit les apports protéiques et cherche une cause organique si l'amaigrissement est rapide.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Le muscle âgé résiste aux signaux anaboliques.",
+      "cascade": "L'alitement accélère la fonte des fibres rapides.",
+      "consequence_cible": "La sarcopénie mène aux chutes et à la dépendance."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Malabsorptions",
+   "question": "Une maladie intestinale ou pancréatique empêche-t-elle l'absorption des nutriments ?",
+   "noeuds": [
+    {
+     "id": "coeliaque",
+     "type": "profil",
+     "label": "Maladie cœliaque",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un amaigrissement avec diarrhée, carence martiale ou ostéoporose impose le dosage des anticorps anti-transglutaminase.",
+     "si": "Le patient maigrit avec diarrhée, ballonnements, anémie ferriprive ou carences.",
+     "geste": "Le médecin dose les IgA anti-transglutaminase et les IgA totales sous régime avec gluten, puis demande les biopsies duodénales.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "La transglutaminase désamide la gliadine.",
+      "cascade": "Les lymphocytes T détruisent les villosités.",
+      "consequence_cible": "L'absorption du fer, des folates et des graisses diminue."
+     }
+    },
+    {
+     "id": "crohn",
+     "type": "profil",
+     "label": "Maladie de Crohn",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une diarrhée chronique avec douleur et amaigrissement chez le sujet jeune fait rechercher une maladie de Crohn.",
+     "si": "Un patient jeune maigrit avec diarrhée, douleurs abdominales, lésions anales ou fièvre.",
+     "geste": "Le médecin dose la calprotectine fécale, la CRP et demande iléocoloscopie et imagerie de l'intestin grêle.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "L'inflammation transmurale atteint l'iléon terminal.",
+      "cascade": "Elle empêche l'absorption de la vitamine B12 et des sels biliaires.",
+      "consequence_cible": "Les carences et la fonte protéique s'installent."
+     }
+    },
+    {
+     "id": "pancreas",
+     "type": "profil",
+     "label": "Insuffisance pancréatique exocrine",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une stéatorrhée avec amaigrissement chez un patient alcoolique ou atteint de pancréatite chronique signe une insuffisance pancréatique.",
+     "si": "Le patient maigrit avec des selles grasses, abondantes et malodorantes.",
+     "geste": "Le médecin dose l'élastase fécale, prescrit des enzymes pancréatiques et cherche un cancer devant un ictère ou une cassure du poids.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "La lipase pancréatique manque.",
+      "cascade": "Les graisses ne sont plus digérées.",
+      "consequence_cible": "Les vitamines liposolubles et l'énergie se perdent dans les selles."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Causes psychiatriques",
+   "question": "Un trouble des conduites alimentaires ou une dépression expliquent-ils la perte de poids ?",
+   "noeuds": [
+    {
+     "id": "anorexie",
+     "type": "profil",
+     "label": "Anorexie mentale",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une restriction alimentaire volontaire avec peur de grossir et aménorrhée signe une anorexie mentale.",
+     "si": "Une patiente jeune restreint son alimentation, craint de grossir, fait beaucoup de sport et n'a plus de règles.",
+     "geste": "Le médecin évalue les critères somatiques d'hospitalisation, ne traite pas la T3 basse et organise un suivi spécialisé en trouble alimentaire.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "La restriction fait chuter la leptine.",
+      "cascade": "La GnRH se supprime.",
+      "consequence_cible": "L'aménorrhée et l'ostéoporose s'installent."
+     }
+    },
+    {
+     "id": "depression",
+     "type": "profil",
+     "label": "Dépression sévère avec perte de poids",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une perte d'appétit avec tristesse, anhédonie et ralentissement oriente vers une dépression sévère.",
+     "si": "Le patient perd l'appétit et du poids, dort mal, n'a plus de plaisir et se sent sans valeur.",
+     "geste": "Le médecin évalue le risque suicidaire, hospitalise en cas de refus alimentaire total ou de mélancolie délirante et débute un antidépresseur.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "Les monoamines manquent dans les circuits de la récompense.",
+      "cascade": "La CRH coupe l'appétit et le cortisol augmente.",
+      "consequence_cible": "L'appétit s'effondre et le poids baisse."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas de défaillance vitale"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de cause inflammatoire"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "absorption normale"
+  },
+  {
+   "de": "anorexie_grave",
+   "vers": "renutrition",
+   "type": "transverse",
+   "label": "reprise alimentaire"
+  },
+  {
+   "de": "anorexie",
+   "vers": "anorexie_grave",
+   "type": "retour",
+   "label": "bradycardie ou IMC critique"
+  },
+  {
+   "de": "dt1",
+   "vers": "acidocetose",
+   "type": "retour",
+   "label": "vomissements et Kussmaul"
+  },
+  {
+   "de": "addison",
+   "vers": "crise_surrenale",
+   "type": "retour",
+   "label": "vomissements ou choc"
+  },
+  {
+   "de": "age",
+   "vers": "cancer",
+   "type": "transverse",
+   "label": "amaigrissement rapide"
+  },
+  {
+   "de": "organe",
+   "vers": "cancer",
+   "type": "transverse",
+   "label": "fumeur qui maigrit"
+  },
+  {
+   "de": "coeliaque",
+   "vers": "crohn",
+   "type": "transverse",
+   "label": "diarrhée chronique"
+  },
+  {
+   "de": "pancreas",
+   "vers": "cancer",
+   "type": "transverse",
+   "label": "ictère ou cassure du poids"
+  },
+  {
+   "de": "depression",
+   "vers": "anorexie",
+   "type": "transverse",
+   "label": "peur de grossir"
+  },
+  {
+   "de": "age",
+   "vers": "deshydratation",
+   "type": "transverse",
+   "label": "apports hydriques faibles"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

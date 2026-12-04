@@ -1,0 +1,116 @@
+SSP = (135, "F1.6")
+# Algorithme décisionnel du SSP F1.6 (anomalies à la percussion) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin reconnaît d'abord le sang ou l'air qui comprime le thorax, l'air qui signe une perforation, l'intestin obstrué et la vessie pleine.", "entree": "q_hemothorax"},
+ {"id": "E2", "n": "É2", "titre": "Localiser le son anormal", "but": "Le médecin situe l'anomalie au poumon, au cœur, aux flancs et hypocondres ou au centre de l'abdomen.", "entree": "q_thorax"},
+ {"id": "E3A", "n": "É3A", "titre": "Matité d'un champ pulmonaire", "but": "Le médecin distingue condensation, épanchement et atélectasie par les vibrations vocales et la position du médiastin.", "entree": "q_souffle"},
+ {"id": "E3B", "n": "É3B", "titre": "Matité cardiaque ou hypersonorité", "but": "Le médecin reconnaît l'épanchement péricardique et l'emphysème.", "entree": "q_peri"},
+ {"id": "E3C", "n": "É3C", "titre": "Matité des flancs ou des hypocondres", "but": "Le médecin distingue l'ascite mobile de l'organe plein augmenté de volume.", "entree": "q_mobile"},
+ {"id": "E3D", "n": "É3D", "titre": "Matité centrale fixe ou tympanisme diffus", "but": "Le médecin cherche une masse pelvienne, un fécalome ou un météorisme.", "entree": "q_masse"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence ne se dessine : le médecin localise maintenant le son anormal.",
+ "E2>E3A": "La matité siège sur un champ pulmonaire : le médecin distingue condensation, épanchement et atélectasie.",
+ "E2>E3B": "L'anomalie thoracique ne siège pas sur un champ pulmonaire : le médecin cherche un épanchement péricardique ou un emphysème.",
+ "E2>E3C": "La matité abdominale occupe les flancs ou les hypocondres : le médecin cherche une ascite ou une organomégalie.",
+ "E2>E3D": "L'anomalie abdominale siège au centre ou reste diffuse : le médecin cherche une masse, un fécalome ou un météorisme.",
+ "E3C>E3D": "Ni ascite ni organomégalie ne se confirment : le médecin cherche une masse centrale ou un météorisme.",
+}
+
+Q = {
+ # É1
+ "q_hemothorax": {"e": "E1", "q": "Après un traumatisme thoracique, un hémithorax est-il mat avec hypotension et détresse ?",
+   "pourquoi": "Un hémothorax massif associe hémorragie et compression du poumon.",
+   "comment": "Le médecin percute les deux hémithorax, alerte le 144, pose deux voies veineuses et organise le drainage.",
+   "oui": "dx:hemothorax", "non": "q_pnothorax", "lo": "matité et choc", "ln": "pas de choc"},
+ "q_pnothorax": {"e": "E1", "q": "Un hémithorax est-il devenu brutalement tympanique avec dyspnée et douleur en coup de poignard ?",
+   "pourquoi": "L'air dans la plèvre rétracte le poumon et peut comprimer le cœur s'il s'accumule sous pression.",
+   "comment": "Le médecin percute, ausculte, mesure la saturation et exsuffle sans attendre la radiographie si le patient se dégrade.",
+   "oui": "dx:pnothorax", "non": "q_pneumoperit", "lo": "tympanisme unilatéral", "ln": "son symétrique"},
+ "q_pneumoperit": {"e": "E1", "q": "La matité devant le foie a-t-elle disparu chez un patient qui souffre brutalement du ventre ?",
+   "pourquoi": "L'air libre sous la coupole signe une perforation d'un organe creux.",
+   "comment": "Le médecin percute la ligne médio-claviculaire droite, palpe l'abdomen et demande un scanner abdominal.",
+   "oui": "dx:pneumoperitoine", "non": "q_occlusion", "lo": "sonorité pré-hépatique", "ln": "matité conservée"},
+ "q_occlusion": {"e": "E1", "q": "L'abdomen est-il distendu et tympanique, avec vomissements et arrêt des matières et des gaz ?",
+   "pourquoi": "Un obstacle distend l'intestin en amont ; une douleur devenue continue fait craindre une strangulation.",
+   "comment": "Le médecin percute, ausculte, palpe les orifices herniaires, pose une sonde gastrique et demande un scanner.",
+   "oui": "dx:occlusion", "non": "q_globe", "lo": "syndrome occlusif", "ln": "transit conservé"},
+ "q_globe": {"e": "E1", "q": "Une matité sus-pubienne convexe vers le haut accompagne-t-elle une impossibilité d'uriner ?",
+   "pourquoi": "La vessie distendue remonte au-dessus du pubis et menace les reins.",
+   "comment": "Le médecin percute l'hypogastre, mesure au bladder-scan et draine la vessie.",
+   "oui": "dx:globe", "non": "q_thorax", "lo": "globe", "ln": "vessie vide"},
+ # É2
+ "q_thorax": {"e": "E2", "q": "L'anomalie de percussion siège-t-elle au thorax ?",
+   "pourquoi": "Le thorax et l'abdomen ouvrent deux familles de causes distinctes.",
+   "comment": "Le médecin compare les deux hémithorax, puis percute l'abdomen par quadrants.",
+   "oui": "q_poumon_mat", "non": "q_flancs", "lo": "thorax", "ln": "abdomen"},
+ "q_poumon_mat": {"e": "E2", "q": "La matité siège-t-elle sur un champ pulmonaire ?",
+   "pourquoi": "Une matité pulmonaire traduit du liquide ou un poumon plein ; les autres anomalies thoraciques relèvent du cœur ou de l'air.",
+   "comment": "Le médecin percute du sommet aux bases en avant, sur les côtés et en arrière.",
+   "oui": "q_souffle", "non": "q_peri", "lo": "matité pulmonaire", "ln": "autre anomalie"},
+ "q_flancs": {"e": "E2", "q": "La matité abdominale occupe-t-elle les flancs ou les hypocondres ?",
+   "pourquoi": "Les flancs accueillent le liquide d'ascite, et les hypocondres le foie et la rate.",
+   "comment": "Le médecin percute de l'ombilic vers les flancs et mesure la flèche hépatique.",
+   "oui": "q_mobile", "non": "q_masse", "lo": "flancs ou hypocondres", "ln": "centre ou diffus"},
+ # É3A
+ "q_souffle": {"e": "E3A", "q": "La matité est-elle localisée et fixe, avec fièvre, souffle tubaire et vibrations vocales augmentées ?",
+   "pourquoi": "Le poumon condensé transmet mieux les vibrations et le souffle bronchique.",
+   "comment": "Le médecin fait dire trente-trois, ausculte, mesure la saturation et demande une radiographie.",
+   "oui": "dx:consolidation", "non": "q_damoiseau", "lo": "condensation", "ln": "vibrations abolies"},
+ "q_damoiseau": {"e": "E3A", "q": "La matité est-elle déclive, mobile, avec vibrations vocales abolies ?",
+   "pourquoi": "Le liquide pleural se place au point le plus bas et éloigne le poumon de la paroi.",
+   "comment": "Le médecin percute assis puis couché et confirme l'épanchement à l'échographie avant la ponction.",
+   "oui": "dx:epanchement", "non": "q_retract", "lo": "matité déclive", "ln": "matité fixe"},
+ "q_retract": {"e": "E3A", "q": "La trachée et le médiastin sont-ils attirés du côté mat ?",
+   "pourquoi": "Un lobe privé d'air se rétracte et tire le médiastin, alors qu'un épanchement le repousse.",
+   "comment": "Le médecin palpe la position de la trachée et demande une radiographie et une bronchoscopie.",
+   "oui": "dx:atelectasie", "non": "imp:thorax", "lo": "médiastin attiré", "ln": "médiastin en place"},
+ # É3B
+ "q_peri": {"e": "E3B", "q": "La matité cardiaque est-elle élargie, avec des bruits du cœur assourdis ?",
+   "pourquoi": "Le liquide péricardique élargit la silhouette mate et éloigne le cœur du stéthoscope.",
+   "comment": "Le médecin percute les bords du cœur, cherche pouls paradoxal et turgescence jugulaire et demande une échocardiographie.",
+   "oui": "dx:pericarde", "non": "q_hypersono", "lo": "matité élargie", "ln": "matité normale"},
+ "q_hypersono": {"e": "E3B", "q": "Le thorax est-il hypersonore des deux côtés depuis longtemps chez un fumeur ?",
+   "pourquoi": "L'air piégé dans des alvéoles détruites rend le thorax hypersonore et distendu.",
+   "comment": "Le médecin observe le thorax en tonneau, percute les deux côtés et demande une spirométrie.",
+   "oui": "dx:emphyseme", "non": "imp:thorax", "lo": "hypersonorité bilatérale", "ln": "son normal"},
+ # É3C
+ "q_mobile": {"e": "E3C", "q": "La matité des flancs se déplace-t-elle quand le patient se tourne sur le côté ?",
+   "pourquoi": "Le liquide d'ascite suit la gravité, alors qu'un organe ou une masse reste en place.",
+   "comment": "Le médecin percute les flancs sur le dos puis en décubitus latéral et réalise une ponction exploratrice.",
+   "oui": "dx:ascite", "non": "q_hsm", "lo": "matité mobile", "ln": "matité fixe"},
+ "q_hsm": {"e": "E3C", "q": "La flèche hépatique est-elle augmentée ou l'espace de Traube est-il mat ?",
+   "pourquoi": "Un foie ou une rate augmentés remplacent les anses aérées par un organe plein.",
+   "comment": "Le médecin mesure la flèche hépatique, percute l'espace de Traube et demande une échographie.",
+   "oui": "dx:hsm", "non": "q_masse", "lo": "organomégalie", "ln": "organes normaux"},
+ # É3D
+ "q_masse": {"e": "E3D", "q": "Une matité hypogastrique fixe, convexe vers le haut, persiste-t-elle après vidange de la vessie ?",
+   "pourquoi": "Une masse pelvienne ou un utérus gravide refoulent les anses vers le haut.",
+   "comment": "Le médecin fait uriner ou sonde la patiente, réalise un test de grossesse et demande une échographie.",
+   "oui": "dx:masse", "non": "q_fig", "lo": "masse fixe", "ln": "pas de masse"},
+ "q_fig": {"e": "E3D", "q": "La fosse iliaque gauche est-elle mate chez un patient constipé ?",
+   "pourquoi": "Les selles déshydratées forment une masse dans le côlon gauche.",
+   "comment": "Le médecin réalise le toucher rectal, relit les médicaments constipants et recherche un cancer colorectal après 50 ans.",
+   "oui": "dx:fecalome", "non": "q_meteo", "lo": "matité colique", "ln": "fosse sonore"},
+ "q_meteo": {"e": "E3D", "q": "Le tympanisme est-il diffus, chronique, sans douleur, sans vomissement et sans perte de poids ?",
+   "pourquoi": "Un ballonnement fonctionnel ne s'accompagne d'aucun signe d'alarme.",
+   "comment": "Le médecin vérifie l'absence de signe d'alarme et propose des mesures alimentaires.",
+   "oui": "dx:meteorisme", "non": "imp:abdomen", "lo": "météorisme simple", "ln": "signes d'alarme"},
+}
+
+IMPASSES = {
+ "thorax": {"titre": "L'anomalie thoracique reste inexpliquée", "texte": "Le médecin demande une radiographie et une échographie thoracique, puis un scanner si le doute persiste."},
+ "abdomen": {"titre": "L'anomalie abdominale reste inexpliquée", "texte": "Le médecin demande une échographie abdominale et recherche une cause digestive ou tumorale devant tout signe d'alarme."},
+ "tamponnade": {"titre": "Une tamponnade menace", "texte": "Le médecin alerte le 144 et organise une péricardiocentèse sous échographie."},
+ "infection": {"titre": "Une infection du liquide d'ascite reste possible", "texte": "Le médecin ponctionne l'ascite, compte les neutrophiles et débute les antibiotiques si le seuil est atteint."},
+}
+
+SORTIES = {
+ "meteorisme": [{"q": "Le patient vomit-il ou n'émet-il plus de gaz ?", "vers": "q_occlusion", "pourquoi": "Une occlusion doit être exclue."}],
+ "fecalome": [{"q": "Le ventre se distend-il avec vomissements ?", "vers": "q_occlusion", "pourquoi": "Le fécalome peut provoquer une occlusion."}],
+ "emphyseme": [{"q": "Une douleur brutale s'accompagne-t-elle d'un tympanisme d'un seul côté ?", "vers": "q_pnothorax", "pourquoi": "Une bulle d'emphysème peut se rompre."}],
+ "pericarde": [{"q": "Le patient présente-t-il un pouls paradoxal, des jugulaires turgescentes et une hypotension ?", "vers": "imp:tamponnade", "pourquoi": "La tamponnade impose la ponction."}],
+ "ascite": [{"q": "Le patient a-t-il de la fièvre, une douleur abdominale ou une confusion ?", "vers": "imp:infection", "pourquoi": "Une infection spontanée du liquide doit être recherchée."}],
+ "epanchement": [{"q": "L'épanchement fait-il suite à un traumatisme avec hypotension ?", "vers": "q_hemothorax", "pourquoi": "Un hémothorax impose le drainage et la transfusion."}],
+}

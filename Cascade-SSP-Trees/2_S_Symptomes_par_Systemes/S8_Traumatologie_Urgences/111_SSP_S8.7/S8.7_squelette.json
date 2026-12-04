@@ -1,0 +1,544 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 111,
+  "code": "S8.7",
+  "titre": "Lésions et traumatismes crâniens et cérébraux",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/111_SSP_S8.7/json_S8.7_à_Auditer",
+  "regle_or": "Le médecin mesure le Glasgow et les pupilles, intube un patient à Glasgow de 8 ou moins en protégeant l'axe cervical, documente immédiatement tout anticoagulant pour antagoniser sans délai et demande le scanner selon les critères de risque."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient a subi un choc sur la tête.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S8.7 · Traumatisme crânien",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un traumatisme crânien peut rester bénin ou cacher un hématome qui s'aggrave en quelques heures.",
+     "si": "Le patient a chuté, a été heurté ou a eu un accident, avec ou sans perte de connaissance.",
+     "geste": "Le médecin précise le mécanisme, la perte de connaissance, l'amnésie, les anticoagulants et l'alcool, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'impact et l'accélération lèsent l'os, les vaisseaux et le cerveau.",
+      "cascade": "Un hématome ou un œdème augmentent la pression intracrânienne.",
+      "consequence_cible": "La compensation s'épuise et l'engagement menace."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le Glasgow, les pupilles ou un anticoagulant imposent-ils une action immédiate ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Glasgow · pupilles · anticoagulant · axe cervical",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un Glasgow de 8 ou moins, une mydriase, un déficit focal, une aggravation ou un anticoagulant imposent le scanner et la neurochirurgie.",
+     "si": "Le patient présente une baisse du Glasgow, une pupille dilatée, un déficit, des vomissements répétés ou prend un anticoagulant.",
+     "geste": "Le médecin protège l'axe cervical, intube si le Glasgow est de 8 ou moins, demande le scanner, antagonise l'anticoagulant et surélève la tête à 30 degrés.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une lésion expansive augmente la pression intracrânienne.",
+      "cascade": "L'hypoxie et l'hypotension aggravent la lésion secondaire.",
+      "consequence_cible": "L'ébriété ne doit jamais expliquer seule un trouble de conscience."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences neurochirurgicales",
+   "question": "Un hématome extradural ou sous-dural aigu, une HTIC, des lésions axonales ou une embarrure ouverte expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "htic",
+     "type": "rouge",
+     "label": "Traumatisme crânien grave avec HTIC",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un Glasgow de 8 ou moins avec mydriase unilatérale signe un engagement imminent.",
+     "si": "Le patient est comateux, présente une pupille dilatée aréactive ou une posture de décérébration.",
+     "geste": "Le médecin intube, maintient oxygénation et pression, surélève la tête, administre mannitol ou NaCl hypertonique et adresse en neurochirurgie.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "L'œdème et les hématomes augmentent le volume intracrânien.",
+      "cascade": "La pression intracrânienne dépasse la compensation.",
+      "consequence_cible": "L'uncus s'engage et comprime le tronc cérébral."
+     }
+    },
+    {
+     "id": "hed",
+     "type": "rouge",
+     "label": "Hématome extradural aigu",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une aggravation après un intervalle libre lucide impose la craniotomie immédiate.",
+     "si": "Le patient jeune perd connaissance, se réveille lucide puis s'aggrave brutalement avec mydriase.",
+     "geste": "Le médecin intube, donne l'osmothérapie d'attente et adresse en urgence au bloc pour évacuation.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une fracture temporale rompt l'artère méningée moyenne.",
+      "cascade": "Le sang artériel décolle la dure-mère en lentille biconvexe.",
+      "consequence_cible": "La compensation s'épuise et l'engagement survient."
+     }
+    },
+    {
+     "id": "hsda",
+     "type": "rouge",
+     "label": "Hématome sous-dural aigu grave",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un croissant hyperdense qui franchit les sutures avec coma impose l'antagonisation et la chirurgie.",
+     "si": "Le patient âgé ou anticoagulé devient comateux après une chute.",
+     "geste": "Le médecin antagonise l'anticoagulant, réanime en neuro-intensif et adresse pour évacuation chirurgicale.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les veines ponts se rompent.",
+      "cascade": "Le sang diffuse sur toute la convexité.",
+      "consequence_cible": "L'œdème cérébral sous-jacent aggrave l'HTIC."
+     }
+    },
+    {
+     "id": "lad",
+     "type": "rouge",
+     "label": "Lésions axonales diffuses sévères",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un coma profond d'emblée sans intervalle libre avec scanner peu parlant oriente vers des lésions axonales diffuses.",
+     "si": "Le patient reste comateux dès l'impact d'un accident à haute vélocité.",
+     "geste": "Le médecin prévient hypotension et hypoxie, traite la dysautonomie, corrige les ions et assure les prophylaxies.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'accélération en rotation cisaille les axones.",
+      "cascade": "Les axones se rompent dans la substance blanche et le corps calleux.",
+      "consequence_cible": "Le coma s'installe d'emblée et la dysautonomie survient."
+     }
+    },
+    {
+     "id": "embarrure",
+     "type": "rouge",
+     "label": "Embarrure ouverte ou plaie crânio-cérébrale",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une issue de LCR ou de tissu cérébral par une plaie du scalp impose l'antibiothérapie et la chirurgie.",
+     "si": "Le patient présente une plaie du crâne avec enfoncement, écoulement clair ou matière cérébrale.",
+     "geste": "Le médecin protège les voies aériennes, panse la plaie, demande l'imagerie et débute une antibiothérapie méningée élargie si la plaie est souillée.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un objet enfonce l'os dans le cerveau.",
+      "cascade": "La dure-mère s'ouvre aux germes.",
+      "consequence_cible": "L'infection et les crises compliquent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Lésions urgentes stables",
+   "question": "Une contusion, une hémorragie sous-arachnoïdienne, une fracture, une dissection ou un hématome sous-dural chronique expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "contusion",
+     "type": "profil",
+     "label": "Contusion cérébrale hémorragique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une contusion frontale ou temporale au scanner impose un contrôle car elle s'étend dans les heures suivantes.",
+     "si": "Le patient garde une confusion ou des céphalées après un choc avec contusion au scanner.",
+     "geste": "Le médecin surveille en milieu spécialisé, contrôle le scanner, donne la prophylaxie anticonvulsivante et escalade l'osmothérapie en cas d'HTIC.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les pôles frontaux et temporaux frottent contre la base du crâne.",
+      "cascade": "La contusion saigne secondairement.",
+      "consequence_cible": "L'extension hémorragique aggrave l'œdème."
+     }
+    },
+    {
+     "id": "hsat",
+     "type": "profil",
+     "label": "Hémorragie sous-arachnoïdienne traumatique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Du sang dans les sillons de la convexité après un choc signe une HSA traumatique, à distinguer d'une rupture d'anévrisme.",
+     "si": "Le patient présente une céphalée et une raideur après un traumatisme.",
+     "geste": "Le médecin prescrit le paracétamol, antagonise un anticoagulant et recherche un anévrisme si le sang siège à la base.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les petits vaisseaux corticaux se cisaillent.",
+      "cascade": "Le sang irrite les méninges.",
+      "consequence_cible": "Une céphalée et une raideur apparaissent."
+     }
+    },
+    {
+     "id": "base",
+     "type": "profil",
+     "label": "Fracture de la base du crâne",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des yeux en raton laveur, un signe de Battle ou une rhinorrhée claire signent une fracture de la base.",
+     "si": "Le patient présente des ecchymoses périorbitaires, rétro-auriculaires ou un écoulement clair du nez ou de l'oreille.",
+     "geste": "Le médecin hospitalise tête surélevée, interdit le mouchage et la sonde nasale, vaccine contre le pneumocoque et traite une méningite par ceftriaxone et vancomycine.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La fracture ouvre une brèche ostéo-durale.",
+      "cascade": "Les germes des sinus accèdent aux méninges.",
+      "consequence_cible": "La méningite post-traumatique menace."
+     }
+    },
+    {
+     "id": "voute",
+     "type": "profil",
+     "label": "Fracture simple de la voûte",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un trait de fracture qui croise l'artère méningée moyenne ou un sinus impose la surveillance d'un hématome extradural.",
+     "si": "Le patient présente une douleur et une bosse avec un trait de fracture au scanner.",
+     "geste": "Le médecin prescrit l'antalgie, prévient les vomissements après exclusion d'une HTIC et surveille le risque d'hématome.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'impact fracture l'os de la voûte.",
+      "cascade": "Le trait peut déchirer l'artère méningée ou un sinus.",
+      "consequence_cible": "Un hématome extradural peut survenir secondairement."
+     }
+    },
+    {
+     "id": "dissection",
+     "type": "profil",
+     "label": "Dissection artérielle cervicale post-traumatique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un polytraumatisé à haut risque selon les critères de Denver doit bénéficier d'un angioscanner cervical.",
+     "si": "Le patient présente après un traumatisme cervical une cervicalgie, un Horner ou un déficit retardé.",
+     "geste": "Le médecin demande l'angioscanner, prescrit l'aspirine et oriente vers la Stroke Unit en cas d'ischémie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hyperextension-rotation déchire l'intima.",
+      "cascade": "Un hématome pariétal favorise un thrombus.",
+      "consequence_cible": "Les embolies provoquent un AVC retardé."
+     }
+    },
+    {
+     "id": "hsdc",
+     "type": "profil",
+     "label": "Hématome sous-dural chronique du sujet âgé",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une confusion ou un déficit progressif quelques semaines après une chute mineure chez un sujet âgé impose le scanner.",
+     "si": "Le patient âgé, souvent anticoagulé, devient confus, chute ou présente une hémiparésie lente.",
+     "geste": "Le médecin antagonise l'anticoagulant, adresse pour trépanation-évacuation et discute l'embolisation de l'artère méningée moyenne si l'hématome récidive.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les veines ponts se rompent à basse pression.",
+      "cascade": "Des néomembranes vascularisées saignent à répétition.",
+      "consequence_cible": "L'hématome grossit lentement puis décompense."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Traumatismes légers et suites",
+   "question": "Un traumatisme léger, une commotion, une plaie du scalp ou un syndrome post-commotionnel expliquent-ils les symptômes ?",
+   "noeuds": [
+    {
+     "id": "tccl",
+     "type": "profil",
+     "label": "Traumatisme crânien léger sans lésion",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un Glasgow de 15 sans critère de risque permet le retour à domicile avec consignes.",
+     "si": "Le patient a reçu un choc crânien, garde un Glasgow de 15 et présente au plus une brève perte de connaissance.",
+     "geste": "Le médecin applique les critères de risque pour décider du scanner, remet les consignes de surveillance et organise la reprise progressive.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'impact étire transitoirement les membranes neuronales.",
+      "cascade": "Un flux ionique provoque une crise métabolique passagère.",
+      "consequence_cible": "Les symptômes régressent sans lésion visible."
+     }
+    },
+    {
+     "id": "sport",
+     "type": "profil",
+     "label": "Commotion cérébrale liée au sport",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un sportif sonné après un choc doit quitter le terrain et reprendre par paliers progressifs.",
+     "si": "Le joueur présente céphalée, vertiges ou confusion après un contact.",
+     "geste": "Le médecin retire le joueur du jeu, exclut une lésion cervicale ou hémorragique et organise la reprise par paliers.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'étirement axonal déclenche une cascade neurométabolique.",
+      "cascade": "Le cerveau consomme plus de glucose alors que son débit baisse.",
+      "consequence_cible": "Un second choc précoce aggrave la lésion."
+     }
+    },
+    {
+     "id": "scalp",
+     "type": "profil",
+     "label": "Plaie ou hématome du scalp",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une plaie du scalp qui saigne abondamment relève de la compression puis de la suture.",
+     "si": "Le patient présente une plaie du cuir chevelu qui saigne beaucoup ou une bosse.",
+     "geste": "Le médecin comprime, vérifie Glasgow et intégrité osseuse, suture sous anesthésie locale et met à jour le tétanos.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les vaisseaux du scalp restent béants dans l'hypoderme fibreux.",
+      "cascade": "Ils ne se rétractent pas.",
+      "consequence_cible": "Le saignement abondant cède à la compression contre l'os."
+     }
+    },
+    {
+     "id": "postcommotion",
+     "type": "profil",
+     "label": "Syndrome post-commotionnel persistant",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des céphalées, vertiges et troubles de concentration qui persistent des semaines après une commotion signent un syndrome post-commotionnel.",
+     "si": "Le patient garde des céphalées, une fatigue, des troubles du sommeil et de l'humeur longtemps après le choc.",
+     "geste": "Le médecin exclut un hématome sous-dural en cas d'aggravation, limite les antalgiques et traite céphalées, sommeil et humeur.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les systèmes neurovégétatif et vestibulaire dysfonctionnent.",
+      "cascade": "Le débit cérébral se régule mal à l'effort.",
+      "consequence_cible": "Les symptômes s'entretiennent avec l'anxiété."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas de lésion expansive"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "scanner normal"
+  },
+  {
+   "de": "hed",
+   "vers": "hsda",
+   "type": "transverse",
+   "label": "lentille ou croissant"
+  },
+  {
+   "de": "hed",
+   "vers": "htic",
+   "type": "suite",
+   "label": "engagement"
+  },
+  {
+   "de": "lad",
+   "vers": "htic",
+   "type": "transverse",
+   "label": "intervalle libre"
+  },
+  {
+   "de": "embarrure",
+   "vers": "base",
+   "type": "transverse",
+   "label": "écoulement de LCR"
+  },
+  {
+   "de": "contusion",
+   "vers": "htic",
+   "type": "retour",
+   "label": "aggravation"
+  },
+  {
+   "de": "voute",
+   "vers": "hed",
+   "type": "retour",
+   "label": "intervalle libre"
+  },
+  {
+   "de": "hsat",
+   "vers": "contusion",
+   "type": "transverse",
+   "label": "sang dans les sillons"
+  },
+  {
+   "de": "hsdc",
+   "vers": "hsda",
+   "type": "transverse",
+   "label": "délai"
+  },
+  {
+   "de": "tccl",
+   "vers": "hsdc",
+   "type": "retour",
+   "label": "confusion tardive"
+  },
+  {
+   "de": "sport",
+   "vers": "postcommotion",
+   "type": "suite",
+   "label": "symptômes persistants"
+  },
+  {
+   "de": "scalp",
+   "vers": "embarrure",
+   "type": "retour",
+   "label": "enfoncement"
+  },
+  {
+   "de": "dissection",
+   "vers": "tccl",
+   "type": "transverse",
+   "label": "déficit retardé"
+  }
+ ]
+}

@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S9.8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 124,
+  "code": "S9.8",
+  "titre": "Irritabilité, comportement agressif et violent",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/124_SSP_S9.8/json_S9.8_à_Auditer",
+  "regle_or": "Le médecin assure d'abord la sécurité et appelle le 117 devant une arme, pratique la désescalade, mesure les constantes et la glycémie, écarte l'hypoglycémie, l'hypoxie, les stimulants, l'encéphalite et l'hématome sous-dural, protège les victimes, puis seulement attribue la violence à un trouble psychique."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient se montre irritable, agressif ou violent.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.8 · Irritabilité et violence",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une irritabilité ou une violence traduit une cause organique, un toxique, une psychose, un trouble de l'humeur, un trouble de la personnalité ou une violence subie.",
+     "si": "Le patient, les proches ou les secours décrivent des colères, des menaces, des coups ou un changement récent de caractère.",
+     "geste": "Le médecin précise le début, les toxiques, les traumatismes, la fièvre, les antécédents psychiatriques et la présence d'une arme, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le cortex préfrontal perd le contrôle sur l'amygdale.",
+      "cascade": "Un toxique, une souffrance cérébrale ou un délire lèvent l'inhibition.",
+      "consequence_cible": "La colère passe à l'acte."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La situation menace-t-elle la sécurité ou cache-t-elle une cause organique mortelle ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Sécurité · 117 · désescalade · constantes · glycémie",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une arme, une violence active, une hypoglycémie, une fièvre avec confusion ou un traumatisme crânien imposent une prise en charge immédiate.",
+     "si": "Le patient menace avec une arme, frappe, paraît confus, fébrile ou alcoolisé après une chute.",
+     "geste": "Le médecin se protège, appelle le 117 si une arme est présente, pratique la désescalade, puis mesure constantes, SpO2 et glycémie et recherche un traumatisme crânien.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Une hypoglycémie, une hypoxie, un toxique, une encéphalite ou un hématome perturbent le cerveau.",
+      "cascade": "Une odeur d'alcool peut masquer ces causes.",
+      "consequence_cible": "Une erreur d'attribution psychiatrique laisse évoluer une cause mortelle."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales",
+   "question": "Une menace armée, un toxique, une psychose, une violence subie ou une encéphalite menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "arme",
+     "type": "rouge",
+     "label": "Agressivité aiguë avec arme ou menace vitale",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une menace armée impose l'évacuation, l'appel au 117 et aucune démarche médicale avant la neutralisation.",
+     "si": "Le patient brandit une arme, menace de tuer ou s'avance vers le soignant.",
+     "geste": "Le médecin évacue la pièce, garde une issue, appelle le 117, puis après neutralisation propose le lorazépam par voie orale ou une monothérapie IM si le danger persiste.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le cortex préfrontal perd tout contrôle.",
+      "cascade": "La vision en tunnel sympathique empêche toute écoute.",
+      "consequence_cible": "La proximité du soignant devient dangereuse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole décisionnel sécuritaire, sédation chimique post-maîtrise et contre-indications AIPS",
+      "colonnes": [
+       "Phase d'intervention",
+       "Mesure ou prescription de 1re ligne (posologies suisses)",
+       "Escalade et conditions d'exécution",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Phase 1 : Menace armée active (sécurité avant tout)",
+        "AUCUN médicament ni geste invasif : évacuation immédiate de la pièce, maintien distance, ne pas tourner le dos, appel police 117 (+ 144 si blessés)",
+        "Attendre impérativement le désarmement et la sécurisation physique complète par la police avant tout examen",
+        "Proscrire Ringer-Lactate, morphine ou énoxaparine de routine ; interdire toute tentative de désarmement isolé."
+       ],
+       [
+        "Phase 2 : Post-neutralisation avec coopération orale possible",
+        "Après glycémie normale et ECG si possible : lorazépam 1–2,5 mg PO (Expidet) OU olanzapine 5–10 mg PO (ou rispéridone 1–2 mg PO)",
+        "Répéter une seule fois à 30–60 min selon sédation ; maintenir un environnement calme et peu stimulé",
+        "Éviter surdosage sédatif si alcoolémie élevée ; surveiller conscience, SpO2 et voies aériennes."
+       ],
+       [
+        "Phase 3 : Agitation dangereuse persistante malgré sécurisation (refus oral)",
+        "Monothérapie IM : lorazépam 1–2 mg IM (ou midazolam 5 mg IM avec matériel ventilation prêt) OU olanzapine 10 mg IM (5 mg si âgé)",
+        "Si psychose sévère sans intoxication stimulants ni Lewy et QTc normal : halopéridol 2,5–5 mg IM associé à prométhazine ou lorazépam (jamais avec olanzapine)",
+        "INTERDIT : olanzapine IM + benzodiazépine parentérale simultanées (collapsus) ; jamais halopéridol IV non monitoré ni dans démence à corps de Lewy."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "stimulants",
+     "type": "rouge",
+     "label": "Intoxication aux stimulants ou drogues de synthèse avec violence",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une violence avec sueurs, mydriase, tachycardie et hypertension signe un toxidrome sympathomimétique.",
+     "si": "Le patient, après cocaïne, méthamphétamine ou drogue de synthèse, s'agite, transpire, a les pupilles dilatées et paraît paranoïaque.",
+     "geste": "Le médecin sédate par benzodiazépines titrées, refroidit activement en cas d'hyperthermie, hydrate pour protéger le rein et traite l'ischémie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les stimulants inondent les synapses de dopamine et de noradrénaline.",
+      "cascade": "Le système sympathique s'emballe et le délire paranoïde apparaît.",
+      "consequence_cible": "L'hyperthermie, la rhabdomyolyse et l'ischémie menacent la vie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré AIPS : sédation sécuritaire, refroidissement et réanimation",
+      "colonnes": [
+       "Axe thérapeutique urgent",
+       "Prescription de 1re ligne (posologies suisses AIPS)",
+       "Escalade et situations critiques",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Contrôle rapide de l'agitation violente",
+        "Désescalade sécuritaire puis benzodiazépines titrées : midazolam 5–10 mg IM (ou 2–5 mg IV) OU lorazépam 2–4 mg IV/IM toutes les 10–15 min",
+        "Si danger physique extrême incontrôlable avant effet BZD : kétamine 3–4 mg/kg IM (max 300–400 mg) puis relais BZD IV dès pose VVP",
+        "PROSCRIRE halopéridol seul (abaisse seuil épileptogène, aggrave hyperthermie et QTc) ; surveiller SpO2 et voies aériennes."
+       ],
+       [
+        "Hyperthermie (> 39,5 °C) / Délire agité hyperthermique",
+        "Refroidissement actif immédiat : déshabillage, brumisation eau tiède + ventilateur, glace aux aines/aisselles + cristalloïdes froids jusqu'à T° < 38,5 °C",
+        "Si T° > 41 °C réfractaire : intubation oro-trachéale et curarisation par rocuronium 1 mg/kg IV sous sédation continue",
+        "JAMAIS de succinylcholine en cas de rhabdomyolyse suspectée (risque d'arrêt cardiaque hyperkaliémique) ; éviter dantrolène inefficace."
+       ],
+       [
+        "Rhabdomyolyse et protection rénale",
+        "Hydratation IV abondante par NaCl 0,9 % (500–1000 mL/h initialement, objectif diurèse > 1–2 mL/kg/h ou > 0,5 mL/kg/h minimal)",
+        "Contrôle répété CK, kaliémie et créatinine à H2–H6 et H12–H24 ; épuration extrarénale si hyperkaliémie menaçante ou anurie",
+        "Préférer NaCl 0,9 % sans potassium au Ringer-Lactate ; proscrire énoxaparine ou morphine systématiques avant bilan."
+       ],
+       [
+        "Poussée hypertensive sévère, ischémie coronaire ou QRS large (cocaïne)",
+        "D'abord doses répétées de benzodiazépines IV ; si HTA/angor persiste : trinitrine IV titrée +/- nicardipine IV (ou phentolamine 1–5 mg IV)",
+        "Si QRS > 100–120 ms ou tachycardie ventriculaire cocaïnique : bicarbonate de sodium 8,4 % 1–2 mEq/kg IV en bolus lent",
+        "CONTRE-INDICATION ABSOLUE des bêtabloquants purs (propranolol, métoprolol) dans l'intoxication cocaïne (vasospasme alpha non opposé)."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "psychose",
+     "type": "rouge",
+     "label": "Psychose aiguë paranoïde avec risque hétéro-agressif",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un délire de persécution avec cible désignée ou hallucinations impératives impose la sécurisation et l'hospitalisation.",
+     "si": "Le patient accuse un proche de lui vouloir du mal, entend des voix qui lui ordonnent d'agir ou s'est procuré une arme.",
+     "geste": "Le médecin désescalade à distance, appelle le 117 si la menace est imminente, propose un antipsychotique par voie orale puis parentérale et hospitalise.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La dopamine mésolimbique crée une saillance aberrante.",
+      "cascade": "Le délire de persécution et les voix impératives poussent à agir.",
+      "consequence_cible": "La violence vise souvent un proche."
+     },
+     "traitement": {
+      "titre": "Cette situation clinique implique et montre que fenêtre 1 — Protocole thérapeutique chiffré et escalade dans la psychose aiguë paranoïde (Compendium suisse & SSPP)",
+      "colonnes": [
+       "Phase clinique",
+       "Traitement de 1re intention chiffré",
+       "Escalade / 2e intention",
+       "Contre-indications et sécurité suisse"
+      ],
+      "lignes": [
+       [
+        "Sécurisation immédiate et urgence ciblée",
+        "Désescalade calme, distance > 1 bras, retrait arme/117 si menace imminente ; admission unité fermée (PAFA CC articles 426 et 429)",
+        "Devoir de protection et avertissement si menace crédible envers un tiers (exception CP article 321)",
+        "Jamais d'affrontement verbal sur le contenu du délire ni d'isolement sans évaluation somatique rapide"
+       ],
+       [
+        "Apaisement aigu oral ou parentéral",
+        "Olanzapine 5–10 mg PO (puis 10–20 mg/j) ou Rispéridone 2 mg PO (puis 2–6 mg/j) + Lorazépam 1–2,5 mg PO/IM transitoire",
+        "Si refus oral : olanzapine 5–10 mg IM SEULE ou lorazépam 1–2,5 mg IM SEUL ; halopéridol 2,5–5 mg IM si QTc normal < 470 ms",
+        "JAMAIS olanzapine IM + benzodiazépine IM simultanément (délai >= 1–2 h) ; JAMAIS d'ISRS seul en 1re ligne ; bipéridène 2–5 mg si dystonie"
+       ],
+       [
+        "Entretien au long cours et résistance",
+        "Poursuite antipsychotique atypique orale (rispéridone 2–6 mg/j, quétiapine 300–600 mg/j, olanzapine 10–20 mg/j) >= 1–2 ans",
+        "Antipsychotique retard injectable si mauvaise observance (palipéridone, aripiprazole ou rispéridone dépôt) ; clozapine si résistance",
+        "Surveillance NFS hebdomadaire stricte sous clozapine ; bilan poids, glycémie, lipides et QTc régulier"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "victime",
+     "type": "rouge",
+     "label": "Violence conjugale ou maltraitance intrafamiliale",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une strangulation, des lésions répétées ou un danger au retour à domicile imposent la protection immédiate de la victime.",
+     "si": "La victime minimise les faits, présente des lésions inexpliquées ou des marques au cou.",
+     "geste": "Le médecin examine la victime seule, documente les lésions, la met à l'abri en foyer LAVI et administre les prophylaxies après violence sexuelle.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La violence suit un cycle de tension, d'explosion et de rémission.",
+      "cascade": "Le contrôle coercitif sidère la victime.",
+      "consequence_cible": "La strangulation annonce un risque de féminicide."
+     },
+     "traitement": {
+      "titre": "Cette situation clinique implique et montre que fenêtre 1 — Protocole d'urgence médico-légale, soins somatiques chiffrés et mise à l'abri (Recommandations suisses / LAVI / OFSP)",
+      "colonnes": [
+       "Situation clinique",
+       "Mesure urgente chiffrée de 1re ligne",
+       "Escalade / Imagerie ou Prophylaxie",
+       "Sécurité et verrous cliniques"
+      ],
+      "lignes": [
+       [
+        "Strangulation ou traumatisme aigu",
+        "Isoler victime SEULE, libérer voies aériennes, antalgie paracétamol 1 g/6 h PO/IV (max 4 g/j), rappel antitétanique selon plaies",
+        "Angio-CT cervical immédiat (dissection carotidienne) + CT cérébral si perte de connaissance",
+        "JAMAIS d'aspirine, clopidogrel, apixaban ni thrombolyse aveugle sans imagerie neurovasculaire confirmée"
+       ],
+       [
+        "Danger immédiat au retour à domicile",
+        "Mise à l'abri immédiate en foyer d'urgence LAVI confidentiel ou hospitalisation protectrice ; blocage identité accueil",
+        "Recours police 117 si agresseur armé ou menaçant ; expulsion civile CC article 28b",
+        "Ne jamais laisser sortir seule vers un foyer contenant arme à feu ou partenaire menaçant après annonce de séparation"
+       ],
+       [
+        "Violence sexuelle < 48 h ou enfant exposé",
+        "Prophylaxie VIH OFSP 28 j (< 48 h) + lévonorgestrel 1,5 mg PO ou ulipristal 30 mg + ceftriaxone 1 g IM/IV + doxycycline 100 mg 2×/j × 7 j",
+        "Prélèvements médico-légaux ADN ; protection enfant APEA / groupe protection enfance (CC article 314c)",
+        "Constat objectif avec schéma corporel daté et photos avec consentement conservés en sécurité"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "encephalite",
+     "type": "rouge",
+     "label": "Encéphalite limbique aiguë (HSV, anti-NMDAR, rage)",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une agressivité nouvelle avec fièvre, confusion ou crises chez un sujet jeune sans passé psychiatrique impose l'aciclovir IV immédiat.",
+     "si": "Le patient jeune change brutalement de caractère, devient agressif, fébrile, confus ou convulse.",
+     "geste": "Le médecin débute l'aciclovir IV dès la suspicion, réalise IRM et ponction lombaire, traite l'encéphalite auto-immune après exclusion infectieuse et vaccine après exposition rabique.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus ou les anticorps attaquent l'amygdale et l'hippocampe.",
+      "cascade": "Les anticorps anti-NMDAR internalisent les récepteurs.",
+      "consequence_cible": "L'état de mal, le coma et l'arrêt respiratoire menacent la vie."
+     },
+     "traitement": {
+      "titre": "Cette situation clinique implique et montre que fenêtre 1 — Protocole thérapeutique chiffré d'urgence et escalade dans l'encéphalite limbique et la rage (EAN/ESCMID 2026 & Compendium suisse)",
+      "colonnes": [
+       "Étiologie / Phase",
+       "Traitement chiffré de 1re intention",
+       "Escalade / 2e intention",
+       "Contre-indications et surveillance rénale/cardiaque"
+      ],
+      "lignes": [
+       [
+        "Suspicion d'encéphalite infectieuse (HSV / VZV)",
+        "Aciclovir 10 mg/kg IV/8 h sur 1 h dès suspicion (< 6 h) + hyperhydratation IV NaCl 0,9 pour cent ; couverture antibactérienne provisoire uniquement si méningite bactérienne non exclue",
+        "Maintien >= 14 j (21–28 j si immunodéprimé ou réponse lente) ; anticonvulsivant lorazépam 0,1 mg/kg IV puis lévétiracétam ou valproate",
+        "Adapter obligatoirement à la clairance créatinine (néphrotoxicité cristalline) ; ne pas stopper sur une 1re PCR précoce négative si forte suspicion"
+       ],
+       [
+        "Encéphalite auto-immune (anti-NMDAR / anti-LGI1)",
+        "Après exclusion infectieuse : Méthylprednisolone 1 g/j IV × 3–5 j + IgIV 0,4 g/kg/j × 5 j (total 2 g/kg) OU 5 plasmaphérèses ; sédation prudente par lorazépam/midazolam",
+        "Exérèse précoce de tératome ovarien ; 2e ligne à 2–4 sem : Rituximab 375 mg/m2/sem × 4 (ou 1 g J1/J15) ou Cyclophosphamide",
+        "ÉVITER halopéridol seul dans anti-NMDAR (risque syndrome malin, rigidité et collapsus autonome) ; monitorage continu dysautonomie"
+       ],
+       [
+        "Exposition à risque rabique (avant symptômes)",
+        "Lavage eau + savon >= 15 minutes + antiseptique virucide + Immunoglobulines antirabiques humaines 20 UI/kg dans et autour de la plaie + Vaccin rabique IM J0, J3, J7, J14",
+        "Déclaration obligatoire immédiate OFSP et médecin cantonal si rage suspectée ; soins intensifs / palliatifs si maladie déclarée",
+        "Aucune indication de ciprofloxacine ou rifampicine (réservées au méningocoque) ; proscrire injection d'Ig et vaccin au même site anatomique"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Causes organiques et toxiques",
+   "question": "Une hypoglycémie, l'alcool, une confusion ou une épilepsie expliquent-ils l'agressivité ?",
+   "noeuds": [
+    {
+     "id": "hypogly",
+     "type": "profil",
+     "label": "Hypoglycémie récurrente ou insulinome",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des accès d'irritabilité avant les repas avec sueurs et tremblements imposent la glycémie capillaire.",
+     "si": "Le patient devient irritable, tremble et transpire à distance des repas, puis se calme après avoir mangé.",
+     "geste": "Le médecin mesure la glycémie, donne du sucre par voie orale ou du glucose IV, hospitalise une hypoglycémie aux sulfonylurées et recherche un insulinome.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le glucose chute.",
+      "cascade": "L'adrénaline se libère puis le cortex préfrontal manque d'énergie.",
+      "consequence_cible": "L'inhibition comportementale disparaît."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré AIPS : resucrage d'urgence, sulfonylurées et insulinome",
+      "colonnes": [
+       "Situation clinique",
+       "1re ligne immédiate (posologie suisse exacte)",
+       "2e ligne / escalade et traitement étiologique",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "Hypoglycémie consciente sans trouble de déglutition",
+        "15 à 20 g de glucose oral rapide (4 morceaux de sucre, 150 mL jus de fruit ou 1 tube gel 15 g), recontrôle à 15 min",
+        "Répéter 15 g oral si glycémie < 3,9–4,0 mmol/L à T+15 min, puis collation glucido-protéique (pain/fromage)",
+        "Éviter corps gras ou chocolat qui ralentissent l'absorption ; identifier cause iatrogène."
+       ],
+       [
+        "Hypoglycémie sévère (inconscient, convulsions, agitation dangereuse)",
+        "Glucose IV hypertonique : G20 % 100 mL ou G40 % 40–50 mL IV lente (ou enfant G10 % 2 mL/kg selon SwissPedDose) ; sinon glucagon 1 mg IM/SC ou 3 mg intranasal",
+        "Relais perfusion G10 % 50–100 mL/h si rechute ; si éthylisme/dénutrition : thiamine 100–200 mg IV AVANT ou avec le glucose",
+        "JAMAIS de glucose oral si trouble de conscience ou incapacité d'avaler ; glucagon inefficace si alcoolisme."
+       ],
+       [
+        "Hypoglycémie réfractaire aux sulfonylurées",
+        "Hospitalisation obligatoire 24–48 h + glucose IV continu titré pour cible glycémique 5–8 mmol/L",
+        "En cas de rebonds répétés sous glucose IV : octréotide 50–100 µg SC/IV toutes les 6–8 h pendant 24–48 h",
+        "Surveillance glycémique horaire puis toutes les 2–4 h ; arrêter définitivement la sulfonylurée chez le sujet âgé."
+       ],
+       [
+        "Insulinome pancréatique confirmé",
+        "En attente opératoire ou si inopérable : repas fractionnés toutes les 2–3 h + diazoxide 150–400 mg/j PO en 2–3 prises",
+        "Traitement curatif : exérèse chirurgicale (énucléation ou pancréatectomie ciblée -> > 90–95 % guérison) ; analogues somatostatine si réfractaire",
+        "Surveiller rétention hydrosodée sous diazoxide (associer thiazidique) et fistule pancréatique post-opératoire."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "alcool",
+     "type": "profil",
+     "label": "Intoxication ou sevrage alcoolique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une irritabilité avec haleine alcoolisée impose d'exclure un hématome sous-dural et une hypoglycémie.",
+     "si": "Le patient sent l'alcool, provoque, titube ou tremble après l'arrêt de sa consommation.",
+     "geste": "Le médecin mesure la glycémie, recherche un traumatisme crânien, perfuse la thiamine avant tout glucose et traite le sevrage par benzodiazépine selon le score CIWA-Ar.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'alcool désinhibe le cortex préfrontal.",
+      "cascade": "Le sevrage libère une hyperexcitabilité glutamatergique.",
+      "consequence_cible": "L'irritabilité, l'agitation et les tremblements apparaissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué (intoxication aiguë, sevrage et maintien de l'abstinence)",
+      "colonnes": [
+       "Phase clinique",
+       "1re ligne immédiate et posologies AIPS",
+       "Escalade 2e ligne et relais chronique",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Intoxication éthylique aiguë agitée",
+        "Cadre calme et sécurisé, désescalade verbale, réhydratation PO/IV, glycémie capillaire, surveillance jusqu'à dégrisement complet",
+        "Thiamine (vitamine B1) 200-300 mg IV/PO × 3/j impérativement AVANT tout sérum glucosé en cas de dénutrition ou hypoglycémie",
+        "ÉVITER absolument les benzodiazépines tant que l'alcoolémie reste élevée (risque d'arrêt respiratoire)."
+       ],
+       [
+        "Syndrome de sevrage (CIWA-Ar >= 8-10)",
+        "Oxazépam 15-30 mg PO toutes les 4-6 h (ou lorazépam 1-2,5 mg PO/IV si sévère ou vomissements) + thiamine 200-300 mg IV/PO × 3/j",
+        "Si CIWA-Ar >= 15 ou delirium tremens : soins continus avec titration IV de lorazépam (ou diazépam si foie sain) ; décroissance BZD sur 5-7 jours",
+        "Ne jamais prescrire de neuroleptiques seuls dans le sevrage ; surveiller CIWA-Ar toutes les 2-4 h et ionogramme (Mg2+, K+, PO43-)."
+       ],
+       [
+        "Prévention des rechutes post-sevrage",
+        "Relais vitamine B1 100-300 mg/j PO + acamprosate 666 mg PO 3 fois/j (333 mg si poids < 60 kg) ou naltrexone 50 mg/j PO",
+        "Si échec ou besoin spécifique encadré : disulfirame 200-400 mg/j sous supervision médicale stricte",
+        "Acamprosate contre-indiqué si DFG < 30 mL/min ; naltrexone contre-indiquée si opioïdes en cours ou hépatite aiguë."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "confusion",
+     "type": "profil",
+     "label": "Confusion ou symptômes comportementaux de la démence",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un changement brutal du comportement chez une personne âgée ou démente impose la recherche d'une cause somatique.",
+     "si": "La personne âgée devient agressive lors des soins, s'agite la nuit ou désorientée.",
+     "geste": "Le médecin recherche douleur, rétention urinaire, fécalome ou infection, adopte une approche douce et réserve le psychotrope au danger grave.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une douleur ou une maladie aiguë perturbe un cerveau fragile.",
+      "cascade": "Le patient ne peut pas dire sa douleur et vit les soins comme une agression.",
+      "consequence_cible": "L'agitation et l'agressivité apparaissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, sécurité psycho-gériatrique et posologies AIPS",
+      "colonnes": [
+       "Palier thérapeutique",
+       "Intervention prioritaire et traitement étiologique",
+       "Recours pharmacologique ciblé (posologies suisses AIPS)",
+       "Contre-indications absolues et surveillance 24-72 h"
+      ],
+      "lignes": [
+       [
+        "1re ligne obligatoire : cause somatique et approche douce",
+        "Approche douce (Validation, présence rassurante, pause du soin non urgent, lunettes/appareils auditifs) + traitement étiologique < 24 h (sondage globe, évacuation fécalome, antibiothérapie si infection prouvée).",
+        "Antalgie sûre : paracétamol 1 g PO/IV toutes les 6 h (limiter à 2-3 g/j si poids < 50 kg ou dénutrition) ; hydratation adaptée à l'état cardiaque (1,5-2 L/j PO ou NaCl 0,9 % 500-1000 mL IV si déshydratation sans OAP).",
+        "ÉVITER AINS (ibuprofène : IRA, hémorragie, confusion) et éviter perfusion massive non contrôlée si insuffisance cardiaque ; vérifier DFG et allergies."
+       ],
+       [
+        "Douleur sévère rebelle (fracture, ischémie)",
+        "Immobilisation douce et avis spécialisé orthopédique ou gériatrique.",
+        "Titration prudente d'opioïde faible dose (morphine 1-2 mg IV/SC toutes les 5-10 min ou oxycodone faible dose) associée d'emblée au macrogol 1-2 sachets/j.",
+        "Surveiller fréquence respiratoire, sédation, dysphagie et transit ; prévenir rétention urinaire secondaire."
+       ],
+       [
+        "Dernier recours strict si danger grave persistant (hors Lewy)",
+        "Uniquement après échec des causes somatiques et mesures douces face à un danger physique imminent pour le patient ou autrui.",
+        "Rispéridone très faible dose : 0,25 à 0,5 mg PO 1 à 2×/j (max 1-2 mg/j) pour la durée la plus courte possible ; si voie orale impossible en hôpital : halopéridol 0,5-1 mg IM uniquement après ECG.",
+        "CONTRE-INDICATION ABSOLUE dans la démence à corps de Lewy et Parkinson ; JAMAIS d'halopéridol IV non monitoré (QTc < 450-470 ms obligatoire)."
+       ],
+       [
+        "Relais chronique et ajustement à 48-72 h",
+        "Décroissance précoce de tout psychotrope de crise dès l'apaisement ; traitement de fond cognitif si indiqué (rivastigmine, mémantine).",
+        "Si SCPD chronique persistant hors crise : discuter citalopram 10-20 mg/j max ou sertraline 25-100 mg/j ; relais oral antibiotique à 48-72 h selon évolution et antibiogramme.",
+        "Contrôle clinique (NPI, Algoplus, dysphagie, chutes) et biologique SI (NFS, CRP, créatinine, électrolytes) à 24-72 h ; proscrire BZD en routine."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "epilepsie",
+     "type": "profil",
+     "label": "Épilepsie temporale",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une agressivité brève avec automatismes ou confusion post-critique évoque une épilepsie temporale.",
+     "si": "Le patient présente une aura épigastrique, des automatismes, puis une confusion agitée, ou une irritabilité entre les crises.",
+     "geste": "Le médecin évite la contention en post-critique, traite l'état de mal par benzodiazépine IV et adapte le traitement de fond.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La décharge naît dans l'amygdale et l'hippocampe.",
+      "cascade": "La sclérose hippocampique crée des circuits hyperexcitables.",
+      "consequence_cible": "Les automatismes et l'irritabilité apparaissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré suisse AIPS : urgence, traitement de fond et escalade",
+      "colonnes": [
+       "Situation clinique",
+       "1re ligne thérapeutique (posologie exacte)",
+       "2e ligne / escalade et relais",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Confusion post-ictale agitée sans état de mal",
+        "Aucune sédation systématique ni contention physique : environnement calme, distance sécurisée et surveillance clinique simple",
+        "Si agitation dangereuse persistante hors état de mal après exclusion hypoglycémie : lorazépam 1–2 mg PO/IM prudent",
+        "Jamais de contention physique réflexe ; contrôle glycémie capillaire, SpO2 et température immédiats."
+       ],
+       [
+        "État de mal focal ou généralisé (> 5 minutes)",
+        "Lorazépam 0,1 mg/kg IV (max 4 mg/dose, renouvelable 1 fois après 5 min) ou midazolam 10 mg IM ou intranasal (> 40 kg)",
+        "À T+10 min si échec : lévétiracétam 60 mg/kg IV (max 4500 mg) sur 10 min ou valproate 40 mg/kg IV (max 3000 mg) ; thiamine 100 mg IV si éthylisme",
+        "Monitoring continu ECG/SpO2/PA ; éviter valproate chez femme en âge de procréer ; intubation SI si échec à T+30 min."
+       ],
+       [
+        "Traitement de fond avec irritabilité intercritique (1re intention)",
+        "Lamotrigine PO : titration lente 25 mg/j × 14 j puis 50 mg/j × 14 j jusqu'à 100–200 mg/j en 1 à 2 prises (ou carbamazépine 400–1200 mg/j)",
+        "Alternative ou bithérapie : lacosamide 50 mg 2×/j puis 100–200 mg 2×/j PO (ou oxcarbazépine 600–2400 mg/j)",
+        "ÉVITER absolument le lévétiracétam chronique (500–1500 mg 2×/j PO) si irritabilité ; ECG avant lacosamide (PR) ; natrémie sous carbamazépine."
+       ],
+       [
+        "Dysphorie / dépression intercritique persistante et pharmaco-résistance",
+        "Adjonction prudente de sertraline 50–150 mg/j PO ou escitalopram 10–20 mg/j PO après équilibre antiépileptique",
+        "Après échec de 2 antiépileptiques optimaux : bilan pré-chirurgical pour résection temporale antéro-mésiale (60–70 % guérison)",
+        "Proscrire bupropion, maprotiline, clomipramine et tramadol (abaissement du seuil épileptogène)."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Troubles de l'humeur et contextes d'épuisement",
+   "question": "Une dépression, un épuisement ou un cycle hormonal expliquent-ils l'irritabilité ?",
+   "noeuds": [
+    {
+     "id": "depression",
+     "type": "profil",
+     "label": "Dépression avec irritabilité",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une irritabilité nouvelle avec fatigue, troubles du sommeil et retrait évoque une dépression, surtout chez l'homme ou l'adolescent.",
+     "si": "Le patient se met en colère pour peu, se sent fatigué le matin, boit davantage et se plaint de douleurs.",
+     "geste": "Le médecin recherche le risque suicidaire, prescrit sertraline ou escitalopram et vérifie l'arrêt de l'alcool.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les monoamines baissent.",
+      "cascade": "La tolérance à la frustration diminue.",
+      "consequence_cible": "L'irritabilité remplace la tristesse visible."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué (crise aiguë, traitement ISRS de 1re ligne et escalade)",
+      "colonnes": [
+       "Étape thérapeutique",
+       "1re ligne recommandée et posologies suisses AIPS",
+       "2e ligne et escalade en cas de résistance ou crise",
+       "Contre-indications et surveillance obligatoire"
+      ],
+      "lignes": [
+       [
+        "Sécurisation aiguë et agitation sévère de crise",
+        "Alliance valorisante déstigmatisante, désescalade verbale calme ; hospitalisation / PAFA (CC 426) si danger suicidaire ou hétéro-agressif aigu",
+        "Si agitation aiguë incontrôlable sans alcoolémie élevée : lorazépam 1-2,5 mg PO/IM ponctuel ou olanzapine 5-10 mg PO/IM après ECG",
+        "Jamais d'halopéridol IV non monitoré ni neuroleptique dans Lewy ; stopper la BZD sous 2-3 semaines."
+       ],
+       [
+        "Traitement de fond 1re ligne (F32.1 non psychotique)",
+        "Sertraline 50-150 mg/j PO le matin (début 25-50 mg/j) ou escitalopram 10-20 mg/j PO le matin (max 10 mg/j si > 65 ans) + TCC",
+        "Chez l'adolescent (si TCC seule insuffisante) : fluoxétine 10 mg/j × 7 j puis 20 mg/j PO ; si insomnie majeure : mirtazapine 15-45 mg/j le soir",
+        "JAMAIS de rispéridone 2-6 mg/j en 1re ligne d'un épisode non psychotique ; vérifier ECG QTc sous escitalopram et exclure bipolarité."
+       ],
+       [
+        "Escalade en non-réponse à 4-6 semaines ou forme psychotique",
+        "Vérifier observance et arrêt alcool ; optimiser dose ISRS ou relayer vers venlafaxine XR 75-225 mg/j ou duloxétine 60-120 mg/j",
+        "En 2e/3e ligne (résistance ou caractéristiques psychotiques) : ajout ciblé d'aripiprazole 2-10 mg/j ou quétiapine XR 150-300 mg/j",
+        "Surveiller risque suicidaire à J7-J14 (levée d'inhibition), natrémie, QTc, poids/glycémie sous antipsychotique ; maintenir >= 6-12 mois."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "burnout",
+     "type": "profil",
+     "label": "Privation de sommeil ou épuisement professionnel",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une irritabilité avec insomnie, surcharge de travail et cynisme signe un épuisement.",
+     "si": "Le patient travaille trop, dort mal, rumine la nuit et explose pour des détails.",
+     "geste": "Le médecin prescrit un arrêt de travail temporaire, restaure le sommeil par des mesures comportementales, supprime la caféine tardive et l'alcool du soir et recherche une dépression.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La privation de sommeil déconnecte le cortex préfrontal de l'amygdale.",
+      "cascade": "La réactivité amygdalienne augmente.",
+      "consequence_cible": "L'intolérance à la frustration s'installe."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, sécurité médicamenteuse et restauration du sommeil",
+      "colonnes": [
+       "Axe thérapeutique",
+       "Mesure de 1re ligne (sans médication inutile)",
+       "Escalade pharmacologique ciblée (posologies suisses AIPS)",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Burn-out et dette de sommeil isolés (Z73-0)",
+        "Désescalade verbale calme si tension en consultation, arrêt de travail temporaire à 100 % (2 à 4 semaines initiales) et plan structuré de restauration du sommeil circadien (lever fixe, lumière matinale, arrêt des écrans).",
+        "Mélatonine LP 2 mg PO 1 à 2 h avant le coucher (ou préparation standardisée valériane/houblon) si insomnie d'endormissement rebelle à l'hygiène circadienne seule.",
+        "ÉVITER tout paracétamol ou antibiotique systématique inutile (Smarter Medicine Suisse) ; réévaluation clinique à 7-14 jours puis 2-4 semaines."
+       ],
+       [
+        "Insomnie aiguë sévère de crise (relais exceptionnel)",
+        "Contrôle du stimulus et restriction du temps passé au lit avant d'envisager tout hypnotique.",
+        "Uniquement si échec et crise sévère (< 7-14 jours maximum strict) : zolpidem 5 à 10 mg PO au coucher (5 mg si > 65 ans) ou oxazépam 10 à 15 mg PO le soir.",
+        "FORMELLEMENT CONTRE-INDIQUÉ si SAOS suspecté, insuffisance respiratoire ou alcool ; proscrire toute prescription renouvelée > 2-4 semaines."
+       ],
+       [
+        "Escalade si dépression caractérisée associée (PHQ-9 >= 15)",
+        "Psychothérapie TCC structurée prioritaire et maintien de l'arrêt de travail adapté.",
+        "1re ligne ISRS : sertraline 50 mg/j PO le matin (max 150-200 mg/j) ou escitalopram 10 mg/j PO (max 20 mg/j ; 10 mg si > 65 ans) ; si insomnie rebelle : mirtazapine 15-30 mg/j le soir.",
+        "Vérifier ECG (QTc < 450-470 ms sous escitalopram), écarter trouble bipolaire avant ISRS, surveiller levée d'inhibition suicidaire à J7-J14."
+       ],
+       [
+        "Correction des cofacteurs somatiques et nutritionnels",
+        "Suppression caféine après 14 h, arrêt complet de l'alcool vespéral, physiothérapie de relâchement cervical si tension musculaire.",
+        "Si carence martiale (ferritine < 50 µg/L + jambes sans repos) : sulfate ferreux 80-100 mg/j PO ou carboxymaltose ferrique IV si intolérance ; traitement PPC si SAOS prouvé.",
+        "Ne jamais prescrire de neuroleptiques (halopéridol) ni d'antalgiques systématiques pour une simple irritabilité d'épuisement."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "tdpm",
+     "type": "profil",
+     "label": "Trouble dysphorique prémenstruel ou périménopause",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une irritabilité explosive limitée à la semaine prémenstruelle, avec intervalle libre, signe le trouble dysphorique prémenstruel.",
+     "si": "La patiente devient irritable chaque mois avant les règles ou présente des bouffées de chaleur en périménopause.",
+     "geste": "Le médecin fait tenir un calendrier sur deux cycles, prescrit un ISRS ou un traitement hormonal substitutif selon la situation.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les métabolites de la progestérone agissent sur les récepteurs GABA-A.",
+      "cascade": "Ces récepteurs répondent de façon paradoxale aux variations hormonales.",
+      "consequence_cible": "L'irritabilité suit le cycle."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, posologies suisses AIPS (TDPM et périménopause) et escalade",
+      "colonnes": [
+       "Indication clinique",
+       "1re intention (hygiène de vie et pharmacologie AIPS)",
+       "2e intention et escalade personnalisée",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Symptômes modérés initiaux (TDPM ou périménopause)",
+        "Hygiène de vie structurée : activité physique aérobie 30-45 min 3-5×/semaine, chambre fraîche, réduction caféine/alcool/tabac, calcium 1000-1200 mg/j.",
+        "Appoint phytothérapeutique standardisé : Vitex agnus-castus 20-40 mg/j (SPM) ou Cimicifuga racemosa (bouffées légères) si symptômes persistants.",
+        "ÉVITER paracétamol systématique, antibiothérapie boilerplate inutile et benzodiazépines mensuelles."
+       ],
+       [
+        "TDPM sévère confirmé sur 2 cycles (DRSP)",
+        "1re ligne pharmacologique AIPS : sertraline 50-100 mg/j PO le matin, fluoxétine 20 mg/j PO le matin ou escitalopram 10-20 mg/j PO (en continu ou en phase lutéale J14 à J1 des règles).",
+        "Si contraception souhaitée sans risque vasculaire : drospirénone 3 mg / éthinylestradiol 20 µg (schéma 24/4 ou continu) ; si échec : ajustement posologique ou changement d'ISRS.",
+        "Vérifier absence de bipolarité et QTc (escitalopram) ; contre-indiquer pilule combinée si migraine avec aura, TVP ou tabac > 35 ans."
+       ],
+       [
+        "Périménopause symptomatique (bouffées, insomnie, irritabilité)",
+        "Si utérus intact et sans CI : THS transdermique par œstradiol patch 25-50 µg/24 h (ou gel 0,5-1,5 mg/j) + progestérone micronisée 100-200 mg/j PO au coucher (12-14 j/mois en séquentiel).",
+        "Si utérus absent (hystérectomie) : œstradiol transdermique seul sans progestatif ; si intolérance au progestatif oral : voie vaginale ou DIU lévonorgestrel.",
+        "CONTRE-INDIQUÉ si cancer du sein, MTEV active, métrorragies non explorées ; réévaluation à 2-6 semaines puis annuelle."
+       ],
+       [
+        "Périménopause avec contre-indication au THS",
+        "Mesures comportementales + TCC/TCC-I + venlafaxine LP 37,5 à 75 mg/j PO ou escitalopram 10 mg/j PO pour réduire bouffées et irritabilité.",
+        "Gabapentine 300 mg le soir (titration prudente) si sueurs nocturnes rebelles sévères empêchant le sommeil.",
+        "Éviter paroxétine et fluoxétine chez la patiente traitée par tamoxifène (inhibition du CYP2D6 bloquant l'activation du tamoxifène)."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Troubles de la personnalité et de l'impulsivité",
+   "question": "Un trouble de la personnalité ou un trouble explosif expliquent-ils les colères répétées ?",
+   "noeuds": [
+    {
+     "id": "borderline",
+     "type": "profil",
+     "label": "Trouble de la personnalité borderline",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des colères disproportionnées déclenchées par une relation, avec vide intérieur et automutilations, signent un trouble borderline.",
+     "si": "Le patient explose après un sentiment d'abandon, se coupe et vit des relations chaotiques.",
+     "geste": "Le médecin désescalade en validant l'émotion, évalue le risque suicidaire et oriente vers une psychothérapie spécialisée.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une hypersensibilité émotionnelle rencontre un faible contrôle des impulsions.",
+      "cascade": "Le sentiment d'abandon déclenche une détresse intense.",
+      "consequence_cible": "La colère, l'automutilation ou la tentative de suicide surviennent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique de crise et prise en charge pharmacologique sécurisée",
+      "colonnes": [
+       "Situation clinique",
+       "1re ligne immédiate et posologies AIPS",
+       "2e ligne et gestion des comorbidités",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Crise d'irritabilité ou colère aiguë",
+        "Désescalade verbale calme, validation émotionnelle sans jugement et techniques de tolérance à la détresse (eau froide, respiration)",
+        "Si agitation dangereuse réfractaire : quétiapine 25-50 mg PO ou olanzapine 5-10 mg PO après ECG (QTc normal) et alcoolémie exclue",
+        "Proscrire halopéridol IV non monitoré, proscrire neuroleptiques dans Lewy, éviter BZD (désinhibition paradoxale)."
+       ],
+       [
+        "Risque suicidaire imminent ou plaies",
+        "Bilan somatique d'exclusion (glycémie, SpO2, paracétamolémie si ingestion), sécurisation physique et hospitalisation brève 24-72 h",
+        "Si refus avec danger vital imminent et perte discernement : PAFA (CC article 426) et réévaluation quotidienne",
+        "Éviter hospitalisations longues non structurées ; éviter grosses boîtes de paracétamol sans indication somatique."
+       ],
+       [
+        "Comorbidité dépressive caractérisée",
+        "Traitement psychothérapeutique prioritaire ; si dépression modérée à sévère : sertraline 50-150 mg/j PO le matin (ou fluoxétine 20-40 mg/j)",
+        "Escitalopram 10-20 mg/j PO (max 10 mg/j > 65 ans) avec délivrance hebdomadaire fractionnée",
+        "Surveillance rapprochée du risque suicidaire à J7-J14 et contrôle QTc si escitalopram."
+       ],
+       [
+        "Micro-épisodes psychotiques ou impulsivité réfractaire",
+        "Vérification observance psychothérapie et arrêt des toxiques (alcool, stimulants, cannabis)",
+        "Escalade temporaire 2e ligne : quétiapine 50-150 mg/j PO ou aripiprazole 5-10 mg/j PO (ou lamotrigine titrée lentement 25-200 mg/j)",
+        "Valproate formellement contre-indiqué chez la femme en âge de procréer ; bilan métabolique et arrêt si échec à 8-12 semaines."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "explosif",
+     "type": "profil",
+     "label": "Trouble explosif intermittent",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des explosions brèves, non préméditées, suivies de remords, signent un trouble explosif intermittent.",
+     "si": "Le patient explose plusieurs fois par semaine pour des broutilles, casse des objets, puis regrette.",
+     "geste": "Le médecin enseigne le time-out dès les prodromes, propose la TCC de gestion de la colère et la fluoxétine.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le cortex préfrontal freine mal l'amygdale.",
+      "cascade": "Un déclencheur mineur provoque une décharge brutale.",
+      "consequence_cible": "La crise dure moins de 30 minutes et laisse des remords."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué (time-out aigu, ISRS 1re ligne et thymorégulateurs)",
+      "colonnes": [
+       "Niveau de prise en charge",
+       "1re ligne recommandée et posologies suisses AIPS",
+       "2e ligne et escalade en cas de résistance",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Gestion aiguë des crises et prodromes",
+        "Technique de « time-out » immédiat dès les prodromes somatiques de colère pendant 20-30 min (retrait calme, respiration lente, eau froide) ; désescalade verbale calme au cabinet",
+        "Si violence conjugale ou sur enfants : protection immédiate victimes (LAVI), éloignement temporaire, signalement APEA et dépôt sécurisé des armes",
+        "Proscrire benzodiazépines prolongées (désinhibition paradoxale) et éviter paracétamol/antibiothérapie sans objet."
+       ],
+       [
+        "Traitement de fond 1re ligne",
+        "TCC structurée de gestion de la colère + fluoxétine 20 mg/j PO le matin (augmentable à 40 mg/j après 4 semaines, évaluation sur 8-12 semaines)",
+        "Alternatives ISRS si interaction CYP2D6 : sertraline 50-150 mg/j PO le matin ou escitalopram 10-20 mg/j PO (max 10 mg/j > 65 ans)",
+        "Exclure formellement un trouble bipolaire avant l'ISRS ; contrôler tolérance/impulsivité à J7-J14 et QTc si escitalopram."
+       ],
+       [
+        "Escalade 2e ligne (résistance après 8-12 semaines)",
+        "Vérifier observance, arrêt complet de l'alcool/stimulants et réviser le diagnostic différentiel (TDAH, bipolarité)",
+        "Ajout ou relais psychiatrique vers thymorégulateur : lamotrigine (titrée 25-200 mg/j), lithium (cible 0,6-0,8 mmol/L) ou carbamazépine",
+        "Valproate strictement contre-indiqué chez toute femme en âge de procréer ; bilan biologique dédié et arrêt si éruption sous lamotrigine."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "antisocial",
+     "type": "profil",
+     "label": "Personnalité antisociale et psychopathie",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une violence instrumentale sans remords, avec trouble des conduites avant 15 ans, signe une personnalité antisociale.",
+     "si": "Le patient manipule, transgresse les règles, menace pour obtenir ce qu'il veut et ne montre aucune culpabilité.",
+     "geste": "Le médecin pose un cadre ferme et clair, encadre la délivrance des substances et appelle le 117 en cas de violence armée.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'amygdale réagit peu à la peur et à la détresse d'autrui.",
+      "cascade": "Le conditionnement par la sanction ne se fait pas.",
+      "consequence_cible": "L'empathie manque et la violence devient instrumentale."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique sécuritaire, cadre médical et gestion des comorbidités (AIPS)",
+      "colonnes": [
+       "Situation clinique",
+       "Stratégie de 1re ligne (cadre et sécurité)",
+       "Pharmacothérapie ciblée des comorbidités (posologies suisses)",
+       "Interdictions absolues et vigilance"
+      ],
+      "lignes": [
+       [
+        "Personnalité antisociale isolée au cabinet",
+        "Maintenir un cadre ferme, clair, non conflictuel et sécurisé ; poser des limites écrites partagées par toute l'équipe sans jugement moral.",
+        "Aucun médicament spécifique pour le trouble F60-2 ; aucun antalgique paracétamol ni antibiotique boilerplate en l'absence de pathologie somatique.",
+        "PROSCRIRE benzodiazépines (désinhibition paradoxale agressive, dépendance, trafic) et refuser tout certificat de complaisance."
+       ],
+       [
+        "Polytoxicomanie comorbide (opioïdes ou alcool)",
+        "Contrat thérapeutique écrit, délivrance supervisée ou fractionnée en pharmacie, dépistages urinaires convenus.",
+        "Dépendance opioïde : buprénorphine/naloxone 4-16 mg/j sublingual ou méthadone supervisée ; dépendance alcool : acamprosate 666 mg 3×/j ou naltrexone 50 mg/j PO.",
+        "Ne pas associer naltrexone aux opioïdes (sevrage aigu précipité) ; vérifier bilan hépatique et tolérance."
+       ],
+       [
+        "TDAH adulte comorbide confirmé",
+        "Évaluation psychiatrique documentant le TDAH depuis l'enfance avant toute prescription.",
+        "1re ligne sécurisée anti-mésusage : atomoxétine 40 mg/j puis 80 mg/j PO (max 100 mg/j) ; sinon lisdexamfétamine 30-70 mg/j sous délivrance quotidienne supervisée.",
+        "Éviter méthylphénidate à libération immédiate (fort potentiel de revente et de mésusage IV/nasal) ; contrôler PA et FC."
+       ],
+       [
+        "Agitation violente aiguë aux urgences (après échec désescalade)",
+        "Désescalade verbale d'abord ; évacuation et appel police 117 si arme ou violence physique active.",
+        "Uniquement si danger aigu en milieu hospitalier sécurisé après ECG : olanzapine 5-10 mg PO/IM (max 20 mg/24 h) ou halopéridol 2,5-5 mg PO/IM si QTc normal ; rispéridone 0,5-2 mg/j si impulsivité chronique sévère.",
+        "JAMAIS d'halopéridol IV non monitoré ; éviter halopéridol seul dans intoxication aux stimulants (risque convulsif et hyperthermie)."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "menace maîtrisée"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "bilan organique normal"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "colères chroniques"
+  },
+  {
+   "de": "arme",
+   "vers": "psychose",
+   "type": "transverse",
+   "label": "délire"
+  },
+  {
+   "de": "stimulants",
+   "vers": "psychose",
+   "type": "transverse",
+   "label": "toxidrome"
+  },
+  {
+   "de": "encephalite",
+   "vers": "psychose",
+   "type": "transverse",
+   "label": "fièvre ou crises"
+  },
+  {
+   "de": "alcool",
+   "vers": "hypogly",
+   "type": "transverse",
+   "label": "glycémie basse"
+  },
+  {
+   "de": "alcool",
+   "vers": "encephalite",
+   "type": "retour",
+   "label": "fièvre et confusion"
+  },
+  {
+   "de": "confusion",
+   "vers": "epilepsie",
+   "type": "transverse",
+   "label": "automatismes"
+  },
+  {
+   "de": "depression",
+   "vers": "burnout",
+   "type": "transverse",
+   "label": "surcharge de travail"
+  },
+  {
+   "de": "borderline",
+   "vers": "explosif",
+   "type": "transverse",
+   "label": "déclencheur relationnel"
+  },
+  {
+   "de": "explosif",
+   "vers": "antisocial",
+   "type": "transverse",
+   "label": "remords"
+  },
+  {
+   "de": "antisocial",
+   "vers": "victime",
+   "type": "retour",
+   "label": "violence conjugale"
+  },
+  {
+   "de": "tdpm",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "intervalle libre"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

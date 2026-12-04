@@ -1,0 +1,116 @@
+SSP = (71, "S4.10")
+# Algorithme décisionnel du SSP S4.10 (plaintes et dysfonctions sexuelles) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord le choc médicamenteux, l'agression sexuelle et les urgences péniennes qui menacent la vie ou l'organe en quelques heures.", "entree": "q_nitres"},
+ {"id": "E2", "n": "É2", "titre": "Classer la plainte selon la fonction atteinte", "but": "Le médecin range la plainte selon la fonction atteinte (érection, éjaculation et forme du pénis, douleur, désir), car chaque fonction ouvre son propre étage.", "entree": "q_erection"},
+ {"id": "E3A", "n": "É3A", "titre": "Trouble de l'érection : organique ou psychogène", "but": "Le médecin sépare la cause vasculaire, sentinelle coronarienne, de la cause psychogène.", "entree": "q_progressive"},
+ {"id": "E3B", "n": "É3B", "titre": "Éjaculation ou forme du pénis", "but": "Le médecin cherche une plaque fibreuse ou un trouble du contrôle éjaculatoire.", "entree": "q_courbure"},
+ {"id": "E3C", "n": "É3C", "titre": "Rapports douloureux ou impossibles", "but": "Le médecin cherche une dermatose vulvaire, une atrophie hormonale ou une contraction réflexe.", "entree": "q_lichen"},
+ {"id": "E3D", "n": "É3D", "titre": "Trouble du désir ou de l'excitation", "but": "Le médecin cherche un déficit hormonal, une excitation persistante pathologique ou un désir hypoactif.", "entree": "q_testo"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin précise maintenant quelle fonction sexuelle est atteinte.",
+ "E2>E3A": "La plainte porte sur l'érection : le médecin sépare la cause organique de la cause psychogène.",
+ "E2>E3B": "La plainte porte sur l'éjaculation ou la forme du pénis : le médecin cherche une plaque ou un trouble du contrôle.",
+ "E2>E3C": "Les rapports sont douloureux ou impossibles : le médecin cherche une lésion, une atrophie ou une contraction réflexe.",
+ "E2>E3D": "La plainte porte sur le désir ou l'excitation : le médecin cherche une cause hormonale avant une cause psychique.",
+}
+
+Q = {
+ # É1
+ "q_nitres": {"e": "E1", "q": "Le patient fait-il un malaise avec hypotension après la prise d'un IPDE5 alors qu'il reçoit un dérivé nitré ?",
+   "pourquoi": "L'association d'un IPDE5 et d'un donneur de NO effondre la pression artérielle et peut provoquer un choc réfractaire.",
+   "comment": "Le médecin mesure la pression, demande l'heure de prise du sildénafil ou du tadalafil et la liste des nitrés ; il appelle le 144 et n'administre aucun nitré.",
+   "oui": "dx:nitres", "non": "q_agression", "lo": "IPDE5 + nitré", "ln": "pas d'association"},
+ "q_agression": {"e": "E1", "q": "La personne rapporte-t-elle un rapport sexuel subi sans consentement dans les derniers jours ?",
+   "pourquoi": "La prophylaxie VIH, la contraception d'urgence et les prélèvements médico-légaux perdent leur efficacité avec chaque heure qui passe.",
+   "comment": "Le médecin pose la question directement et sans témoin, date l'agression et oriente vers un centre spécialisé pour l'examen médico-légal.",
+   "oui": "dx:agression", "non": "q_priapisme", "lo": "agression", "ln": "pas d'agression"},
+ "q_priapisme": {"e": "E1", "q": "Une érection douloureuse et rigide dure-t-elle depuis plus de 4 heures, sans désir sexuel ?",
+   "pourquoi": "Le sang bloqué dans les corps caverneux devient acide et hypoxique, ce qui détruit le tissu érectile et provoque une impuissance définitive.",
+   "comment": "Le médecin fait dater le début de l'érection, recherche une injection intracaverneuse, un psychotrope ou une drépanocytose et palpe la rigidité.",
+   "oui": "dx:priapisme", "non": "q_fracture", "lo": "priapisme", "ln": "pas d'érection prolongée"},
+ "q_fracture": {"e": "E1", "q": "Un craquement suivi d'une détumescence brutale et d'un hématome pénien est-il survenu pendant un rapport ?",
+   "pourquoi": "Une rupture de l'albuginée en érection laisse une courbure et une dysfonction si elle n'est pas suturée rapidement.",
+   "comment": "Le médecin inspecte l'hématome en aubergine, cherche du sang au méat et demande une échographie en cas de doute.",
+   "oui": "dx:fracture", "non": "q_paraphimosis", "lo": "fracture", "ln": "pas de traumatisme"},
+ "q_paraphimosis": {"e": "E1", "q": "Le prépuce reste-t-il rétracté derrière le gland, avec un anneau qui étrangle un gland œdématié ?",
+   "pourquoi": "L'anneau prépucial bloque le retour veineux et lymphatique, puis l'apport artériel du gland.",
+   "comment": "Le médecin inspecte le gland et tente une réduction manuelle douce après un bloc pénien.",
+   "oui": "dx:paraphimosis", "non": "q_erection", "lo": "paraphimosis", "ln": "prépuce libre"},
+ # É2
+ "q_erection": {"e": "E2", "q": "La plainte principale porte-t-elle sur la difficulté à obtenir ou à maintenir une érection ?",
+   "pourquoi": "La dysfonction érectile partage ses facteurs de risque avec la maladie coronarienne et s'explore par son propre chemin.",
+   "comment": "Le médecin demande ce qui ne fonctionne plus et depuis quand, avec un questionnaire simple comme l'IIEF-5.",
+   "oui": "q_progressive", "non": "q_penis", "lo": "érection", "ln": "autre plainte"},
+ "q_penis": {"e": "E2", "q": "La plainte porte-t-elle sur l'éjaculation ou sur une déformation du pénis ?",
+   "pourquoi": "Ces plaintes masculines relèvent soit d'un trouble du contrôle réflexe, soit d'une fibrose de l'albuginée.",
+   "comment": "Le médecin fait décrire le moment de l'éjaculation et l'aspect du pénis en érection, au besoin sur une photographie.",
+   "oui": "q_courbure", "non": "q_douleur", "lo": "éjaculation ou forme", "ln": "autre plainte"},
+ "q_douleur": {"e": "E2", "q": "Les rapports sont-ils douloureux, ou la pénétration est-elle impossible ?",
+   "pourquoi": "Une douleur génitale relève d'une lésion, d'une atrophie ou d'une contraction réflexe, et non d'un trouble du désir.",
+   "comment": "Le médecin fait localiser la douleur, à l'entrée ou en profondeur, et demande si la pénétration a déjà été possible.",
+   "oui": "q_lichen", "non": "q_testo", "lo": "douleur", "ln": "désir ou excitation"},
+ # É3A
+ "q_progressive": {"e": "E3A", "q": "La dysfonction s'est-elle installée progressivement chez un patient qui fume, est diabétique, hypertendu ou dyslipidémique ?",
+   "pourquoi": "Les artères péniennes, plus fines que les coronaires, se bouchent plus tôt ; la dysfonction précède souvent l'infarctus de quelques années.",
+   "comment": "Le médecin recherche les facteurs de risque, mesure la pression, la glycémie et les lipides et demande un ECG.",
+   "oui": "dx:deorg", "non": "q_matinales", "lo": "terrain vasculaire", "ln": "pas de terrain"},
+ "q_matinales": {"e": "E3A", "q": "Les érections matinales ou masturbatoires restent-elles normales, avec un échec seulement dans certaines situations ?",
+   "pourquoi": "Des érections spontanées conservées prouvent que les vaisseaux et les nerfs fonctionnent, ce qui désigne une cause psychogène.",
+   "comment": "Le médecin interroge sur les érections au réveil, la masturbation et le contexte des échecs, puis relit la liste des médicaments.",
+   "oui": "dx:depsy", "non": "dx:deorg", "lo": "érections conservées", "ln": "érections perdues"},
+ # É3B
+ "q_courbure": {"e": "E3B", "q": "Une courbure du pénis en érection est-elle apparue à l'âge adulte, avec une plaque palpable ou une douleur ?",
+   "pourquoi": "Une fibrose de l'albuginée forme une plaque qui rétracte un côté du pénis ; une courbure présente dès l'adolescence est congénitale.",
+   "comment": "Le médecin palpe la verge flaccide à la recherche d'une plaque et demande une photographie en érection.",
+   "oui": "dx:peyronie", "non": "q_ejac", "lo": "La Peyronie", "ln": "pas de plaque"},
+ "q_ejac": {"e": "E3B", "q": "L'éjaculation survient-elle avant ou peu après la pénétration, sans contrôle possible, avec une souffrance du couple ?",
+   "pourquoi": "Un réflexe éjaculatoire trop rapide relève de techniques comportementales et de traitements spécifiques, après exclusion d'une cause acquise.",
+   "comment": "Le médecin estime le délai d'éjaculation, demande si le trouble existe depuis toujours ou s'il est acquis et cherche une dysfonction érectile associée.",
+   "oui": "dx:ep", "non": "imp:homme", "lo": "éjaculation prématurée", "ln": "aucun profil"},
+ # É3C
+ "q_lichen": {"e": "E3C", "q": "Des plaques blanches scléreuses, des fissures ou des adhérences touchent-elles la vulve ou le prépuce ?",
+   "pourquoi": "Le lichen scléreux rétracte les muqueuses et expose à un carcinome épidermoïde s'il n'est pas traité au long cours.",
+   "comment": "Le médecin inspecte la vulve ou le gland et le prépuce sous bon éclairage, et biopsie une lésion atypique.",
+   "oui": "dx:lichen", "non": "q_meno", "lo": "lichen scléreux", "ln": "muqueuse sans plaque"},
+ "q_meno": {"e": "E3C", "q": "La patiente est-elle ménopausée, avec une sécheresse vaginale et une douleur à l'entrée du vagin ?",
+   "pourquoi": "La chute des œstrogènes amincit la muqueuse vulvo-vaginale, qui saigne et brûle au frottement.",
+   "comment": "Le médecin interroge sur les dernières règles et examine au spéculum une muqueuse pâle, fine et sèche.",
+   "oui": "dx:menopause", "non": "q_vaginisme", "lo": "atrophie", "ln": "pas de ménopause"},
+ "q_vaginisme": {"e": "E3C", "q": "La pénétration est-elle impossible ou très douloureuse à cause d'une contraction involontaire des muscles du périnée ?",
+   "pourquoi": "Une contraction réflexe entretenue par la peur de la douleur rend la pénétration impossible sans lésion visible.",
+   "comment": "Le médecin fait décrire les tentatives, y compris avec un tampon, et examine seulement avec l'accord de la patiente, sans jamais forcer.",
+   "oui": "dx:vaginisme", "non": "imp:douleur", "lo": "vaginisme", "ln": "aucun profil"},
+ # É3D
+ "q_testo": {"e": "E3D", "q": "Chez un homme dont le désir a baissé, la testostérone matinale est-elle basse à deux reprises ?",
+   "pourquoi": "Un déficit en testostérone réduit le désir et peut révéler une atteinte testiculaire ou hypophysaire.",
+   "comment": "Le médecin dose la testostérone totale le matin à deux reprises, puis LH, FSH et prolactine si elle est basse.",
+   "oui": "dx:hypogonad", "non": "q_pgad", "lo": "testostérone basse", "ln": "testostérone normale"},
+ "q_pgad": {"e": "E3D", "q": "La personne ressent-elle une excitation génitale persistante, non désirée et sans désir sexuel ?",
+   "pourquoi": "Une excitation génitale imposée et pénible fait rechercher une neuropathie pudendale ou un kyste radiculaire sacré.",
+   "comment": "Le médecin fait décrire les sensations et leurs déclencheurs, examine le périnée et demande une IRM sacrée si l'examen oriente.",
+   "oui": "dx:pgad", "non": "q_desir", "lo": "excitation persistante", "ln": "pas d'excitation imposée"},
+ "q_desir": {"e": "E3D", "q": "Le désir sexuel est-il durablement diminué au point de causer une souffrance personnelle ou de couple ?",
+   "pourquoi": "Un désir hypoactif dépend souvent d'un médicament, d'une dépression ou d'une relation, et ne se traite qu'après leur recherche.",
+   "comment": "Le médecin relit la liste des médicaments, dépiste une dépression avec deux questions simples et explore la relation de couple.",
+   "oui": "dx:desir", "non": "imp:desir", "lo": "désir hypoactif", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "homme": {"titre": "Aucun trouble masculin ne se confirme", "texte": "Le médecin reprend l'anamnèse sexuelle détaillée et adresse le patient à l'urologue ou au sexologue."},
+ "douleur": {"titre": "Aucune cause de douleur ne se confirme", "texte": "Le médecin cherche une infection vulvo-vaginale ou une endométriose et adresse la patiente au gynécologue."},
+ "desir": {"titre": "Aucun trouble du désir ne se confirme", "texte": "Le médecin reformule la plainte avec le patient ou le couple et propose une consultation de sexologie."},
+ "cardio": {"titre": "Une maladie coronarienne doit être recherchée", "texte": "Le médecin évalue le risque cardiovasculaire global et adresse le patient au cardiologue avant de prescrire un IPDE5."},
+ "depression": {"titre": "Une dépression doit être évaluée", "texte": "Le médecin évalue l'humeur, le risque suicidaire et le traitement en cours avant de traiter le désir isolément."},
+}
+
+SORTIES = {
+ "deorg": [{"q": "Le patient a-t-il une douleur thoracique ou un essoufflement à l'effort ?", "vers": "imp:cardio", "pourquoi": "La dysfonction érectile vasculaire précède souvent un infarctus."}],
+ "depsy": [{"q": "Le patient prend-il un ISRS, un antipsychotique ou un bêta-bloquant introduit récemment ?", "vers": "q_progressive", "pourquoi": "Un médicament peut expliquer la dysfonction : le médecin reprend l'évaluation organique."}],
+ "ep": [{"q": "L'éjaculation prématurée est-elle acquise, avec une difficulté d'érection associée ?", "vers": "q_progressive", "pourquoi": "Le patient se presse par peur de perdre son érection : le médecin traite d'abord la dysfonction érectile."}],
+ "desir": [{"q": "La personne décrit-elle une tristesse ou une perte d'intérêt presque chaque jour depuis plus de deux semaines ?", "vers": "imp:depression", "pourquoi": "Une dépression méconnue doit être écartée avant de traiter le désir."}],
+ "menopause": [{"q": "Un prurit intense avec des plaques nacrées accompagne-t-il la sécheresse ?", "vers": "q_lichen", "pourquoi": "Le lichen scléreux imite l'atrophie et exige un dermocorticoïde fort."}],
+ "vaginisme": [{"q": "L'examen montre-t-il une lésion vulvaire, une infection ou un hymen fibreux ?", "vers": "q_lichen", "pourquoi": "Une cause organique doit être exclue avant de poser le diagnostic de vaginisme."}],
+}

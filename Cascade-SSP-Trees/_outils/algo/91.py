@@ -1,0 +1,117 @@
+SSP = (91, "S6.6")
+# Algorithme décisionnel du SSP S6.6 (perte de cheveux et de poils, pilosité excessive) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence", "but": "Le médecin élimine d'abord la crise de perte de sel du nouveau-né, la poussée lupique, l'intoxication aux métaux lourds, la tumeur virilisante et le kérion, qui menacent la vie ou détruisent le follicule.", "entree": "q_hcs"},
+ {"id": "E2", "n": "É2", "titre": "Classer le trouble pilaire", "but": "Le médecin sépare l'excès de poils de la perte, puis la perte en plaques de la perte diffuse, et regarde le cuir chevelu de la plaque.", "entree": "q_exces"},
+ {"id": "E3A", "n": "É3A", "titre": "Plaques sur cuir chevelu anormal", "but": "Le médecin cherche une destruction du follicule ou une teigne, qui imposent un traitement rapide.", "entree": "q_cicatricielle"},
+ {"id": "E3B", "n": "É3B", "titre": "Plaques sur cuir chevelu sain", "but": "Le médecin distingue une infection, une maladie auto-immune et un arrachage.", "entree": "q_syphilis"},
+ {"id": "E3C", "n": "É3C", "titre": "Chute diffuse", "but": "Le médecin cherche une carence, un déclencheur récent ou une cause hormonale.", "entree": "q_carence"},
+ {"id": "E3D", "n": "É3D", "titre": "Pilosité excessive", "but": "Le médecin sépare l'hirsutisme androgénique de l'hypertrichose non androgénique.", "entree": "q_zones"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence ne se dessine : le médecin classe le trouble pilaire.",
+ "E2>E3A": "La plaque montre un cuir chevelu squameux, inflammatoire ou cicatriciel : le médecin cherche une destruction du follicule ou une teigne.",
+ "E2>E3B": "La plaque siège sur un cuir chevelu sain : le médecin cherche une syphilis, une pelade ou un arrachage.",
+ "E2>E3C": "La chute est diffuse : le médecin cherche une carence, un déclencheur ou une cause hormonale.",
+ "E2>E3D": "La plainte concerne un excès de poils : le médecin cherche une source d'androgènes ou un médicament.",
+}
+
+Q = {
+ # É1
+ "q_hcs": {"e": "E1", "q": "Un nouveau-né de 7 à 21 jours vomit-il et se déshydrate-t-il, avec hyponatrémie et hyperkaliémie ?",
+   "pourquoi": "Le blocage de la 21-hydroxylase prive l'enfant d'aldostérone et de cortisol, ce qui provoque une perte de sel et un choc.",
+   "comment": "Le médecin pèse l'enfant, examine les organes génitaux, dose natrémie, kaliémie et 17-OH-progestérone et donne l'hydrocortisone IV.",
+   "oui": "dx:hcs", "non": "q_lupus", "lo": "perte de sel", "ln": "non concerné"},
+ "q_lupus": {"e": "E1", "q": "Une alopécie diffuse aiguë s'accompagne-t-elle d'arthralgies, d'éruption, d'œdèmes ou d'une bandelette urinaire positive ?",
+   "pourquoi": "Une poussée lupique fait tomber les cheveux et peut atteindre le rein en silence.",
+   "comment": "Le médecin fait une bandelette urinaire, mesure la pression et dose créatinine, complément et anticorps anti-ADN.",
+   "oui": "dx:lupus", "non": "q_toxique", "lo": "signes lupiques", "ln": "pas de lupus"},
+ "q_toxique": {"e": "E1", "q": "Une alopécie brutale sans chimiothérapie s'accompagne-t-elle d'une neuropathie douloureuse ou de troubles digestifs ?",
+   "pourquoi": "Le thallium et l'arsenic détruisent le follicule et les nerfs, et l'intoxication peut être criminelle.",
+   "comment": "Le médecin recherche des stries unguéales, une neuropathie ascendante et appelle Tox Info Suisse (145) pour l'enquête toxicologique.",
+   "oui": "dx:toxique", "non": "q_viril", "lo": "neuropathie", "ln": "pas de neuropathie"},
+ "q_viril": {"e": "E1", "q": "L'hirsutisme progresse-t-il en quelques mois avec une voix qui grave, une clitoridomégalie ou une alopécie temporale ?",
+   "pourquoi": "Une virilisation rapide trahit une tumeur sécrétant des androgènes, ovarienne ou surrénalienne.",
+   "comment": "Le médecin examine les organes génitaux, dose testostérone et DHEA-S et demande une imagerie pelvienne et surrénalienne.",
+   "oui": "dx:virilisation", "non": "q_kerion", "lo": "virilisation", "ln": "pas de virilisation"},
+ "q_kerion": {"e": "E1", "q": "Un enfant présente-t-il une plaque du cuir chevelu gonflée et suppurée, souvent après un contact avec des animaux ?",
+   "pourquoi": "Une teigne inflammatoire détruit le follicule et laisse une alopécie définitive si le traitement tarde ; l'incision n'apporte rien.",
+   "comment": "Le médecin palpe la plaque, recherche des adénopathies, prélève les cheveux et débute l'antifongique oral sans inciser.",
+   "oui": "dx:kerion", "non": "q_exces", "lo": "plaque suppurée", "ln": "pas de kérion"},
+ # É2
+ "q_exces": {"e": "E2", "q": "Le patient consulte-t-il pour un excès de poils ?",
+   "pourquoi": "Un excès de poils relève des androgènes ou d'un médicament, une perte relève du follicule.",
+   "comment": "Le médecin fait préciser la plainte et observe la répartition des poils.",
+   "oui": "q_zones", "non": "q_plaque", "lo": "excès", "ln": "perte"},
+ "q_plaque": {"e": "E2", "q": "La perte de cheveux forme-t-elle des plaques bien délimitées ?",
+   "pourquoi": "Une perte en plaques désigne une atteinte locale du follicule, une perte diffuse désigne une cause générale ou hormonale.",
+   "comment": "Le médecin examine tout le cuir chevelu et note la forme des zones dégarnies.",
+   "oui": "q_peau", "non": "q_carence", "lo": "plaques", "ln": "chute diffuse"},
+ "q_peau": {"e": "E2", "q": "Le cuir chevelu de la plaque est-il squameux, inflammatoire, lisse ou dépourvu d'orifices folliculaires ?",
+   "pourquoi": "Un cuir chevelu anormal signe une infection ou une destruction du follicule, alors qu'un cuir chevelu sain oriente vers une pelade ou un arrachage.",
+   "comment": "Le médecin examine la plaque à la loupe ou au trichoscope.",
+   "oui": "q_cicatricielle", "non": "q_syphilis", "lo": "cuir chevelu anormal", "ln": "cuir chevelu sain"},
+ # É3A
+ "q_cicatricielle": {"e": "E3A", "q": "La plaque est-elle lisse, brillante et dépourvue d'orifices folliculaires ?",
+   "pourquoi": "La disparition des orifices prouve la destruction définitive du follicule, et seul un traitement rapide arrête l'extension.",
+   "comment": "Le médecin examine la plaque au trichoscope et demande une biopsie en bordure active.",
+   "oui": "dx:cicatricielle", "non": "q_teigne", "lo": "orifices absents", "ln": "orifices présents"},
+ "q_teigne": {"e": "E3A", "q": "La plaque est-elle squameuse, avec des cheveux cassés courts, chez un enfant ou un contact d'animal ?",
+   "pourquoi": "Le dermatophyte envahit la tige du cheveu, qui casse au ras du cuir chevelu.",
+   "comment": "Le médecin examine la plaque à la lampe de Wood, prélève squames et cheveux et débute un antifongique oral.",
+   "oui": "dx:teigne", "non": "imp:plaques", "lo": "squames, cheveux cassés", "ln": "aucun profil"},
+ # É3B
+ "q_syphilis": {"e": "E3B", "q": "Les plaques sont-elles petites, mal limitées et mitées, chez un patient exposé à un risque sexuel ?",
+   "pourquoi": "La syphilis secondaire infiltre les follicules et donne une alopécie en clairière.",
+   "comment": "Le médecin cherche une roséole, des plaques palmo-plantaires et demande les sérologies syphilis et VIH.",
+   "oui": "dx:syphilis", "non": "q_pelade", "lo": "aspect mité", "ln": "plaques nettes"},
+ "q_pelade": {"e": "E3B", "q": "Les plaques sont-elles rondes, glabres et nettes, avec des cheveux en point d'exclamation en bordure ?",
+   "pourquoi": "Une attaque auto-immune du bulbe arrête la pousse sans détruire le follicule.",
+   "comment": "Le médecin examine la bordure au trichoscope et regarde les ongles, la barbe et les sourcils.",
+   "oui": "dx:pelade", "non": "q_tricho", "lo": "points d'exclamation", "ln": "pas de signe"},
+ "q_tricho": {"e": "E3B", "q": "Les plaques sont-elles irrégulières, avec des cheveux cassés à des longueurs différentes ?",
+   "pourquoi": "L'arrachage répété casse les cheveux à des hauteurs variables et respecte souvent la périphérie de la plaque.",
+   "comment": "Le médecin observe le comportement, interroge avec tact sur l'arrachage et regarde les cheveux au trichoscope.",
+   "oui": "dx:tricho", "non": "imp:plaques", "lo": "cheveux cassés", "ln": "aucun profil"},
+ # É3C
+ "q_carence": {"e": "E3C", "q": "La chute diffuse s'accompagne-t-elle de fatigue, de règles abondantes, d'un régime restrictif ou de signes thyroïdiens ?",
+   "pourquoi": "Le follicule consomme beaucoup de fer, de zinc et d'hormone thyroïdienne, et une carence arrête sa pousse.",
+   "comment": "Le médecin dose ferritine, TSH et zinc et interroge sur l'alimentation et les règles.",
+   "oui": "dx:carence", "non": "q_effluvium", "lo": "carence suspecte", "ln": "pas de carence"},
+ "q_effluvium": {"e": "E3C", "q": "La chute a-t-elle commencé deux à quatre mois après un accouchement, une fièvre, une chirurgie ou un stress majeur ?",
+   "pourquoi": "Un choc fait passer d'un coup de nombreux follicules en phase de repos, et les cheveux tombent quelques mois plus tard.",
+   "comment": "Le médecin recherche l'événement déclenchant et fait un test de traction, qui ramène plusieurs cheveux à bulbe blanc.",
+   "oui": "dx:effluvium", "non": "q_andro", "lo": "déclencheur", "ln": "aucun déclencheur"},
+ "q_andro": {"e": "E3C", "q": "La raréfaction touche-t-elle le vertex ou les golfes, avec des cheveux de diamètres variables ?",
+   "pourquoi": "La dihydrotestostérone miniaturise progressivement les follicules sensibles du sommet du crâne.",
+   "comment": "Le médecin compare le sommet et la nuque au trichoscope et classe l'alopécie selon Hamilton ou Ludwig.",
+   "oui": "dx:androgenetique", "non": "imp:diffuse", "lo": "miniaturisation", "ln": "aucun profil"},
+ # É3D
+ "q_zones": {"e": "E3D", "q": "Chez une femme, les poils poussent-ils sur les zones dépendantes des androgènes (menton, lèvre, ligne blanche, thorax) ?",
+   "pourquoi": "Un hirsutisme traduit un excès d'androgènes ou une sensibilité accrue du follicule, alors qu'une hypertrichose touche aussi les zones neutres.",
+   "comment": "Le médecin cote la pilosité avec le score de Ferriman-Gallwey.",
+   "oui": "q_sopk", "non": "q_hypertrichose", "lo": "zones androgéniques", "ln": "pilosité diffuse"},
+ "q_sopk": {"e": "E3D", "q": "L'hirsutisme progresse-t-il lentement depuis la puberté, avec des cycles irréguliers, de l'acné ou un surpoids ?",
+   "pourquoi": "Le syndrome des ovaires polykystiques associe hyperandrogénie et dysovulation, souvent sur une insulinorésistance.",
+   "comment": "Le médecin dose testostérone, LH, FSH et 17-OH-progestérone et demande une échographie pelvienne.",
+   "oui": "dx:hirsutisme", "non": "imp:hirsutisme", "lo": "profil SOPK", "ln": "aucun profil"},
+ "q_hypertrichose": {"e": "E3D", "q": "La pilosité diffuse est-elle apparue sous ciclosporine, minoxidil ou phénytoïne, ou sous forme de duvet fin brutal chez l'adulte ?",
+   "pourquoi": "Certains médicaments stimulent tous les follicules, et un lanugo acquis brutal accompagne parfois un cancer.",
+   "comment": "Le médecin revoit la liste des médicaments et, devant un lanugo brutal, lance un bilan oncologique.",
+   "oui": "dx:hypertrichose", "non": "imp:hirsutisme", "lo": "médicament ou lanugo", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "plaques": {"titre": "Aucune cause d'alopécie en plaques ne se confirme", "texte": "Le médecin adresse le patient au dermatologue pour une trichoscopie et une biopsie du cuir chevelu."},
+ "diffuse": {"titre": "Aucune cause de chute diffuse ne se confirme", "texte": "Le médecin complète par ferritine, TSH, hémogramme et revue des médicaments, puis revoit le patient après trois mois."},
+ "hirsutisme": {"titre": "L'excès de poils reste inexpliqué", "texte": "Le médecin dose testostérone, DHEA-S, prolactine et cortisol libre urinaire et adresse la patiente en endocrinologie."},
+}
+
+SORTIES = {
+ "hirsutisme": [{"q": "La pilosité progresse-t-elle en quelques mois ou la voix devient-elle plus grave ?", "vers": "q_viril", "pourquoi": "Une évolution rapide fait rechercher une tumeur virilisante."}],
+ "effluvium": [{"q": "La chute dure-t-elle plus de six mois ?", "vers": "q_carence", "pourquoi": "Un effluvium prolongé fait rechercher une carence ou une alopécie androgénétique sous-jacente."}],
+ "tricho": [{"q": "Le cuir chevelu de la plaque devient-il squameux ?", "vers": "q_teigne", "pourquoi": "Une teigne peut imiter un arrachage chez l'enfant."}],
+ "teigne": [{"q": "La plaque devient-elle gonflée et suppurée ?", "vers": "q_kerion", "pourquoi": "Un kérion impose un traitement oral immédiat."}],
+ "androgenetique": [{"q": "Une femme présente-t-elle aussi des cycles irréguliers ou un hirsutisme ?", "vers": "q_sopk", "pourquoi": "Une alopécie androgénétique féminine peut révéler une hyperandrogénie."}],
+}

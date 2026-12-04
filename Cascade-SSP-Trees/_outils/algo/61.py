@@ -1,0 +1,118 @@
+SSP = (61, "S3.10")
+# Algorithme décisionnel du SSP S3.10 (nausées, vomissements) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin cherche d'abord la cause extra-digestive qui tue, puis l'occlusion et le volvulus du nouveau-né.", "entree": "q_idm"},
+ {"id": "E2", "n": "É2", "titre": "Classer les vomissements", "but": "Le médecin sépare les vomissements avec douleur ou diarrhée, ceux d'un terrain particulier, ceux d'origine vestibulaire ou migraineuse et les vomissements chroniques.", "entree": "q_douleur"},
+ {"id": "E3A", "n": "É3A", "titre": "Vomissements avec douleur ou diarrhée", "but": "Le médecin cherche une urgence bilio-pancréatique avant de retenir une gastro-entérite.", "entree": "q_bilio"},
+ {"id": "E3B", "n": "É3B", "titre": "Terrain particulier", "but": "Le médecin relie les vomissements à l'âge du nourrisson, à la grossesse, à un médicament ou au cannabis.", "entree": "q_stenoseped"},
+ {"id": "E3C", "n": "É3C", "titre": "Vertige ou céphalée", "but": "Le médecin distingue le syndrome vestibulaire de la migraine.", "entree": "q_vestib"},
+ {"id": "E3D", "n": "É3D", "titre": "Vomissements chroniques ou postprandiaux", "but": "Le médecin cherche une sténose, une gastroparésie ou une dyspepsie.", "entree": "q_stenosead"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune cause vitale ne se dessine : le médecin classe maintenant les vomissements.",
+ "E2>E3A": "Une douleur abdominale ou une diarrhée accompagnent les vomissements : le médecin cherche une cause digestive aiguë.",
+ "E2>E3B": "Le terrain explique peut-être les vomissements : le médecin vérifie l'âge, la grossesse, les médicaments et le cannabis.",
+ "E2>E3C": "Un vertige ou une céphalée accompagnent les vomissements : le médecin cherche une cause vestibulaire ou migraineuse.",
+ "E2>E3D": "Les vomissements sont chroniques ou postprandiaux : le médecin cherche une cause gastrique.",
+ "E3A>E3D": "Aucune cause aiguë ne se confirme : le médecin cherche une cause gastrique chronique.",
+ "E3B>E3D": "Le terrain n'explique pas les vomissements : le médecin cherche une cause gastrique.",
+ "E3C>E3D": "Aucune cause neurologique ne se confirme : le médecin cherche une cause gastrique.",
+}
+
+Q = {
+ # É1
+ "q_idm": {"e": "E1", "q": "Les vomissements s'accompagnent-ils de sueurs, d'une bradycardie ou d'une gêne thoracique ou épigastrique ?",
+   "pourquoi": "Un infarctus inférieur stimule le nerf vague et peut se présenter par des vomissements avec sueurs.",
+   "comment": "Le médecin prend le pouls et enregistre un ECG 12 dérivations avec dérivations droites, puis dose la troponine.",
+   "oui": "dx:idm", "non": "q_htic", "lo": "signes cardiaques", "ln": "aucun"},
+ "q_htic": {"e": "E1", "q": "Les vomissements s'accompagnent-ils d'une céphalée, d'une raideur de nuque, d'un trouble de la vigilance ou d'une mydriase ?",
+   "pourquoi": "Une hypertension intracrânienne ou une méningite stimulent le centre du vomissement et menacent la vie.",
+   "comment": "Le médecin cherche une raideur de nuque, mesure le score de Glasgow, examine les pupilles et le fond d'œil.",
+   "oui": "dx:htic", "non": "q_metabo", "lo": "signes neurologiques", "ln": "examen normal"},
+ "q_metabo": {"e": "E1", "q": "Le patient présente-t-il une hypotension qui résiste au remplissage, ou une glycémie élevée avec cétose ?",
+   "pourquoi": "Une crise surrénalienne ou une acidocétose provoquent des vomissements et tuent par choc et acidose.",
+   "comment": "Le médecin prend la pression, mesure la glycémie et la cétonémie, dose natrémie et kaliémie et donne l'hydrocortisone devant un choc réfractaire.",
+   "oui": "dx:metabo", "non": "q_volvulus", "lo": "trouble métabolique", "ln": "bilan stable"},
+ "q_volvulus": {"e": "E1", "q": "Le nouveau-né ou le nourrisson vomit-il vert ?",
+   "pourquoi": "Un vomissement bilieux chez le nouveau-né signe un obstacle sous la papille, souvent un volvulus sur malrotation qui nécrose le grêle en quelques heures.",
+   "comment": "Le médecin regarde la couleur des vomissements, palpe le ventre et demande un transit ou une échographie en urgence.",
+   "oui": "dx:volvulus", "non": "q_occlusion", "lo": "vomissement vert", "ln": "non bilieux ou adulte"},
+ "q_occlusion": {"e": "E1", "q": "Une douleur abdominale a-t-elle précédé les vomissements, avec un arrêt des gaz ?",
+   "pourquoi": "Un obstacle du grêle provoque des douleurs, puis des vomissements et un arrêt du transit.",
+   "comment": "Le médecin cherche une cicatrice et des orifices herniaires, percute le ventre et demande un scanner ; il pose une sonde gastrique.",
+   "oui": "dx:occlusion", "non": "q_douleur", "lo": "occlusion", "ln": "gaz émis"},
+ # É2
+ "q_douleur": {"e": "E2", "q": "Une douleur abdominale ou une diarrhée accompagnent-elles les vomissements ?",
+   "pourquoi": "Une douleur ou une diarrhée situent la cause dans le tube digestif ou ses annexes.",
+   "comment": "Le médecin fait localiser la douleur et décrire les selles.",
+   "oui": "q_bilio", "non": "q_terrain", "lo": "douleur ou diarrhée", "ln": "aucune"},
+ "q_terrain": {"e": "E2", "q": "Le patient est-il un nourrisson, une femme enceinte, un patient sous traitement émétisant ou un consommateur de cannabis ?",
+   "pourquoi": "Ces terrains ont chacun une cause de vomissements propre et fréquente.",
+   "comment": "Le médecin précise l'âge, la date des dernières règles, les médicaments et la consommation de cannabis.",
+   "oui": "q_stenoseped", "non": "q_vertige", "lo": "terrain particulier", "ln": "aucun"},
+ "q_vertige": {"e": "E2", "q": "Un vertige ou une céphalée accompagnent-ils les nausées ?",
+   "pourquoi": "Le vestibule et les voies de la migraine communiquent avec le centre du vomissement.",
+   "comment": "Le médecin fait décrire le vertige ou la céphalée et cherche un nystagmus.",
+   "oui": "q_vestib", "non": "q_stenosead", "lo": "vertige ou céphalée", "ln": "aucun"},
+ # É3A
+ "q_bilio": {"e": "E3A", "q": "Une douleur épigastrique en barre ou de l'hypochondre droit a-t-elle précédé les vomissements ?",
+   "pourquoi": "Une pancréatite, une cholécystite ou une péritonite provoquent des vomissements réflexes.",
+   "comment": "Le médecin palpe l'abdomen, cherche un signe de Murphy et dose la lipase, la CRP et le bilan hépatique.",
+   "oui": "dx:biliopancr", "non": "q_gea", "lo": "douleur biliaire", "ln": "autre douleur"},
+ "q_gea": {"e": "E3A", "q": "Les vomissements s'accompagnent-ils d'une diarrhée, sans arrêt des gaz, souvent avec un entourage atteint ?",
+   "pourquoi": "Une gastro-entérite virale ou une toxi-infection guérit seule ; la réhydratation orale suffit.",
+   "comment": "Le médecin évalue l'hydratation, interroge sur le repas et l'entourage et vérifie que les gaz passent.",
+   "oui": "dx:gea", "non": "q_stenosead", "lo": "gastro-entérite", "ln": "profil absent"},
+ # É3B
+ "q_stenoseped": {"e": "E3B", "q": "Le nourrisson de quelques semaines vomit-il en jet un lait non bilieux, puis réclame-t-il à boire ?",
+   "pourquoi": "Le muscle pylorique épaissi ferme la sortie de l'estomac et provoque une alcalose hypochlorémique.",
+   "comment": "Le médecin palpe une olive pylorique après une tétée, dose les électrolytes et demande une échographie.",
+   "oui": "dx:stenoseped", "non": "q_grossesse", "lo": "vomissements en jet", "ln": "profil absent"},
+ "q_grossesse": {"e": "E3B", "q": "La patiente en âge de procréer a-t-elle une bêta-hCG positive ?",
+   "pourquoi": "Les nausées gravidiques suivent la montée de l'hCG ; une perte de plus de 5 % du poids définit l'hyperémèse.",
+   "comment": "Le médecin réalise un test de grossesse, pèse la patiente et cherche une cétonurie et une intolérance aux liquides.",
+   "oui": "dx:grossesse", "non": "q_medic", "lo": "enceinte", "ln": "non enceinte"},
+ "q_medic": {"e": "E3B", "q": "Le patient reçoit-il une chimiothérapie, un opioïde ou un médicament introduit récemment ?",
+   "pourquoi": "Ces médicaments stimulent la zone gâchette chémoréceptrice ou ralentissent la vidange gastrique.",
+   "comment": "Le médecin relit la liste des médicaments et dose les taux sériques des médicaments à marge étroite.",
+   "oui": "dx:medic", "non": "q_cannabis", "lo": "médicament en cause", "ln": "aucun médicament"},
+ "q_cannabis": {"e": "E3B", "q": "Le consommateur régulier de cannabis fait-il des crises de vomissements soulagées par les douches chaudes ?",
+   "pourquoi": "La consommation chronique de cannabis dérègle les récepteurs cannabinoïdes et provoque des crises cycliques.",
+   "comment": "Le médecin interroge sur la fréquence de consommation et le soulagement par l'eau chaude.",
+   "oui": "dx:cannabis", "non": "q_stenosead", "lo": "hyperémèse cannabinoïde", "ln": "profil absent"},
+ # É3C
+ "q_vestib": {"e": "E3C", "q": "Les nausées accompagnent-elles un vertige rotatoire ou le mal des transports ?",
+   "pourquoi": "Un conflit entre le vestibule et la vision stimule le centre du vomissement ; un vertige aigu impose d'écarter un AVC.",
+   "comment": "Le médecin cherche un nystagmus et réalise le HINTS devant un vertige aigu continu.",
+   "oui": "dx:vestib", "non": "q_migraine", "lo": "vertige", "ln": "pas de vertige"},
+ "q_migraine": {"e": "E3C", "q": "La céphalée est-elle pulsatile, avec photophobie, chez un patient migraineux connu ?",
+   "pourquoi": "La migraine ralentit la vidange gastrique et provoque nausées et vomissements ; une céphalée en coup de tonnerre exclut ce diagnostic.",
+   "comment": "Le médecin fait décrire la céphalée, son début et ses antécédents, et vérifie l'examen neurologique.",
+   "oui": "dx:migraine", "non": "q_stenosead", "lo": "migraine", "ln": "céphalée atypique"},
+ # É3D
+ "q_stenosead": {"e": "E3D", "q": "L'adulte vomit-il des aliments ingérés plusieurs heures avant, avec un clapotage à jeun ?",
+   "pourquoi": "Une sténose pyloro-duodénale, souvent ulcéreuse ou tumorale, retient le contenu gastrique et provoque une alcalose hypochlorémique.",
+   "comment": "Le médecin cherche un clapotage à jeun, dose les électrolytes et demande une endoscopie.",
+   "oui": "dx:stenosead", "non": "q_gastroparesie", "lo": "vomissements tardifs", "ln": "profil absent"},
+ "q_gastroparesie": {"e": "E3D", "q": "Le patient diabétique vomit-il des aliments non digérés avec une satiété précoce ?",
+   "pourquoi": "La neuropathie autonome ralentit la vidange gastrique sans obstacle.",
+   "comment": "Le médecin dose l'HbA1c, exclut un obstacle par endoscopie et demande une scintigraphie de vidange.",
+   "oui": "dx:gastroparesie", "non": "q_dyspepsie", "lo": "diabétique", "ln": "non diabétique"},
+ "q_dyspepsie": {"e": "E3D", "q": "Les nausées s'accompagnent-elles d'une pesanteur ou d'une brûlure épigastrique après les repas ?",
+   "pourquoi": "Une dyspepsie ou une gastrite donnent des nausées chroniques ; un début après 50 ans impose l'endoscopie.",
+   "comment": "Le médecin recherche Helicobacter pylori par test respiratoire ou antigène fécal, et demande une endoscopie après 50 ans.",
+   "oui": "dx:dyspepsie", "non": "imp:chronique", "lo": "dyspepsie", "ln": "profil absent"},
+}
+
+IMPASSES = {
+ "chronique": {"titre": "Aucune cause ne se confirme", "texte": "Le médecin dose la calcémie, la TSH et la créatinine, demande une endoscopie et pense à une cause psychiatrique ou à un trouble alimentaire."},
+}
+
+SORTIES = {
+ "gea": [{"q": "Le patient n'émet-il plus de gaz ?", "vers": "q_occlusion", "pourquoi": "Un arrêt des gaz impose d'écarter une occlusion."}],
+ "migraine": [{"q": "La céphalée a-t-elle débuté en coup de tonnerre, ou une fièvre apparaît-elle ?", "vers": "q_htic", "pourquoi": "Une céphalée atypique impose d'écarter une hémorragie méningée ou une méningite."}],
+ "vestib": [{"q": "Le HINTS est-il central ou le patient ne tient-il pas assis ?", "vers": "q_htic", "pourquoi": "Un syndrome vestibulaire central fait craindre un AVC de la fosse postérieure."}],
+ "dyspepsie": [{"q": "Les troubles ont-ils débuté après 50 ans ou le patient maigrit-il ?", "vers": "q_stenosead", "pourquoi": "Un signe d'alarme impose l'endoscopie pour exclure un cancer."}],
+ "cannabis": [{"q": "La patiente pourrait-elle être enceinte ?", "vers": "q_grossesse", "pourquoi": "Le médecin dose la bêta-hCG chez toute femme en âge de procréer."}],
+}

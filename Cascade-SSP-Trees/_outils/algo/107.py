@@ -1,0 +1,118 @@
+SSP = (107, "S8.3")
+# Algorithme décisionnel du SSP S8.3 (contusions des tissus mous) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale ou fonctionnelle", "but": "Le médecin vérifie d'abord les voies aériennes, la circulation, la durée d'une compression et la douleur disproportionnée, car ces lésions tuent ou mutilent en quelques heures.", "entree": "q_cou"},
+ {"id": "E2", "n": "É2", "titre": "Classer la contusion selon son siège", "but": "Le médecin range la lésion selon la région frappée, car chaque région ouvre ses propres pièges.", "entree": "q_tronc"},
+ {"id": "E3A", "n": "É3A", "titre": "Contusion du tronc : paroi thoracique ou bassin", "but": "Le médecin distingue une douleur pariétale thoracique d'une douleur du coccyx, après avoir écarté les lésions profondes.", "entree": "q_thorax"},
+ {"id": "E3B", "n": "É3B", "titre": "Contusion d'un muscle de membre", "but": "Le médecin cherche un décollement, une lésion intrinsèque ou une ossification derrière une simple béquille.", "entree": "q_morel"},
+ {"id": "E3C", "n": "É3C", "titre": "Contusion d'une zone saillante : oreille ou ongle", "but": "Le médecin draine une collection qui menace un cartilage ou soulage une hyperpression sous l'ongle.", "entree": "q_pavillon"},
+ {"id": "E3D", "n": "É3D", "titre": "Ecchymose isolée : cohérente ou suspecte", "but": "Le médecin vérifie que l'ecchymose correspond au choc décrit, sinon il cherche une maltraitance ou une coagulopathie.", "entree": "q_atypique"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune menace vitale ni fonctionnelle ne se dessine : le médecin classe maintenant la contusion selon la région frappée.",
+ "E2>E3A": "Le choc a porté sur le tronc : le médecin distingue la paroi thoracique du bassin et du coccyx.",
+ "E2>E3B": "Le choc a frappé un muscle de membre : le médecin cherche une lésion qui dépasse la contusion simple.",
+ "E2>E3C": "Le choc a frappé l'oreille ou un ongle : le médecin cherche une collection qui doit être évacuée.",
+ "E2>E3D": "La lésion se limite à la peau : le médecin juge si l'ecchymose correspond au récit du choc.",
+}
+
+Q = {
+ # É1
+ "q_cou": {"e": "E1", "q": "Un hématome du cou s'accompagne-t-il d'une dysphonie, d'un stridor ou d'une gêne à avaler ?",
+   "pourquoi": "Un hématome cervical qui grossit comprime le larynx et la trachée, et l'intubation devient vite impossible.",
+   "comment": "Le médecin inspecte et palpe le cou, écoute la voix et la respiration, et sécurise les voies aériennes avant toute imagerie.",
+   "oui": "dx:cou", "non": "q_crush", "lo": "compression cervicale", "ln": "cou libre"},
+ "q_crush": {"e": "E1", "q": "Un membre ou le tronc est-il resté coincé sous une charge pendant plus de deux heures ?",
+   "pourquoi": "Le dégagement libère brutalement du potassium, de la myoglobine et des acides du muscle écrasé, qui arrêtent le cœur et bloquent le rein.",
+   "comment": "Le médecin demande la durée de la compression, pose une voie veineuse et débute la perfusion salée avant le dégagement, puis fait un ECG et dose le potassium et les CK.",
+   "oui": "dx:crush", "non": "q_retro", "lo": "écrasement prolongé", "ln": "pas d'écrasement"},
+ "q_retro": {"e": "E1", "q": "Le patient sous anticoagulant présente-t-il une douleur du bassin, du flanc ou de l'aine qui croît, avec une tachycardie ?",
+   "pourquoi": "Le rétropéritoine et le bassin cachent un saignement abondant sans ecchymose visible au début.",
+   "comment": "Le médecin relève l'anticoagulant, mesure le pouls et la pression, dose l'hémoglobine et la coagulation et demande un scanner injecté.",
+   "oui": "dx:retro", "non": "q_myocarde", "lo": "saignement profond", "ln": "pas de saignement profond"},
+ "q_myocarde": {"e": "E1", "q": "Le choc a-t-il frappé la face antérieure du thorax à haute énergie, avec des palpitations, une douleur thoracique ou un ECG anormal ?",
+   "pourquoi": "Le cœur écrasé entre le sternum et le rachis peut déclencher une arythmie ou une défaillance retardée.",
+   "comment": "Le médecin enregistre un ECG, dose la troponine et place le patient sous monitorage.",
+   "oui": "dx:myocarde", "non": "q_fasciite", "lo": "choc thoracique grave", "ln": "pas de choc thoracique"},
+ "q_fasciite": {"e": "E1", "q": "Une douleur atroce dépasse-t-elle les limites de l'érythème, avec de la fièvre, une peau dure ou une crépitation ?",
+   "pourquoi": "Une infection qui progresse le long des fascias nécrose les tissus plus vite que la peau ne le montre.",
+   "comment": "Le médecin marque les limites de l'érythème, palpe la crépitation, prend la température et appelle le chirurgien sans attendre l'imagerie.",
+   "oui": "dx:fasciite", "non": "q_loges", "lo": "infection profonde", "ln": "pas d'infection"},
+ "q_loges": {"e": "E1", "q": "La douleur d'un membre est-elle disproportionnée, résistante aux opiacés et aggravée par l'étirement passif des muscles ?",
+   "pourquoi": "La pression qui monte dans une loge fermée écrase les capillaires, et le muscle meurt avant que le pouls ne disparaisse.",
+   "comment": "Le médecin étire passivement les muscles de la loge, palpe sa tension, retire les bandages serrés et appelle l'orthopédiste.",
+   "oui": "dx:loges", "non": "q_tronc", "lo": "loge sous tension", "ln": "douleur proportionnée"},
+ # É2
+ "q_tronc": {"e": "E2", "q": "Le choc a-t-il porté sur le thorax, le bassin ou le coccyx ?",
+   "pourquoi": "Une contusion du tronc expose à des lésions profondes et à des douleurs qui gênent la respiration ou la position assise.",
+   "comment": "Le médecin fait décrire le mécanisme et palpe la zone douloureuse.",
+   "oui": "q_thorax", "non": "q_saillie", "lo": "tronc", "ln": "autre siège"},
+ "q_saillie": {"e": "E2", "q": "Le choc a-t-il frappé le pavillon de l'oreille, un ongle ou l'extrémité d'un doigt ?",
+   "pourquoi": "Dans ces zones peu extensibles, une petite collection menace le cartilage ou crée une hyperpression très douloureuse.",
+   "comment": "Le médecin inspecte l'oreille et les ongles et palpe la fluctuation.",
+   "oui": "q_pavillon", "non": "q_muscle", "lo": "zone saillante", "ln": "autre zone"},
+ "q_muscle": {"e": "E2", "q": "La douleur siège-t-elle dans un muscle de membre, avec une gêne à la contraction ?",
+   "pourquoi": "Une lésion musculaire peut cacher un décollement, une déchirure intrinsèque ou une ossification tardive.",
+   "comment": "Le médecin palpe le muscle, teste sa contraction contre résistance et compare avec l'autre côté.",
+   "oui": "q_morel", "non": "q_atypique", "lo": "muscle", "ln": "peau seule"},
+ # É3A
+ "q_thorax": {"e": "E3A", "q": "La douleur siège-t-elle sur la paroi thoracique, augmente-t-elle à la toux et à la palpation, sans dyspnée ni crépitation ?",
+   "pourquoi": "Une douleur pariétale bloque la toux et la respiration profonde, ce qui favorise une atélectasie et une pneumonie.",
+   "comment": "Le médecin palpe les côtes, ausculte les deux champs et mesure la saturation ; une dyspnée fait demander une radiographie du thorax.",
+   "oui": "dx:thorax", "non": "q_coccyx", "lo": "paroi thoracique", "ln": "pas de douleur thoracique"},
+ "q_coccyx": {"e": "E3A", "q": "La douleur siège-t-elle au coccyx et augmente-t-elle en position assise après une chute sur les fesses ?",
+   "pourquoi": "En position assise, le poids du corps appuie directement sur le coccyx contus.",
+   "comment": "Le médecin palpe le coccyx, teste la sensibilité du périnée et interroge sur les mictions et les selles.",
+   "oui": "dx:coccyx", "non": "imp:tronc", "lo": "coccygodynie", "ln": "aucun profil"},
+ # É3B
+ "q_morel": {"e": "E3B", "q": "Une poche fluctuante est-elle apparue sur la cuisse ou la hanche après un choc tangentiel ou un cisaillement ?",
+   "pourquoi": "Le cisaillement détache la peau et la graisse du fascia, et la cavité se remplit de sang et de lymphe.",
+   "comment": "Le médecin palpe une fluctuation sous une peau mobile et demande une échographie.",
+   "oui": "dx:morel", "non": "q_sprint", "lo": "poche fluctuante", "ln": "pas de poche"},
+ "q_sprint": {"e": "E3B", "q": "La douleur a-t-elle surgi brutalement pendant une accélération ou un sprint, sans choc direct ?",
+   "pourquoi": "Une contraction excentrique violente déchire le muscle de l'intérieur, sans agent extérieur.",
+   "comment": "Le médecin fait raconter le geste, palpe une encoche et teste la contraction contre résistance.",
+   "oui": "dx:claquage", "non": "q_masse", "lo": "lésion intrinsèque", "ln": "choc direct"},
+ "q_masse": {"e": "E3B", "q": "Une masse dure persiste-t-elle dans le muscle des semaines après la contusion ?",
+   "pourquoi": "L'hématome musculaire peut se calcifier puis s'ossifier, et il limite alors la mobilité.",
+   "comment": "Le médecin palpe la masse, mesure l'amplitude articulaire et demande une radiographie ou une échographie.",
+   "oui": "dx:myosite", "non": "q_hematome", "lo": "masse persistante", "ln": "pas de masse"},
+ "q_hematome": {"e": "E3B", "q": "Le muscle présente-t-il une douleur et un hématome après un choc direct, avec une loge souple ?",
+   "pourquoi": "L'écrasement contre l'os rompt les fibres et les capillaires, et l'hématome reste contenu dans une loge qui garde sa souplesse.",
+   "comment": "Le médecin palpe la loge, vérifie qu'elle reste souple et que l'étirement passif ne réveille pas une douleur disproportionnée.",
+   "oui": "dx:musculaire", "non": "imp:muscle", "lo": "contusion simple", "ln": "aucun profil"},
+ # É3C
+ "q_pavillon": {"e": "E3C", "q": "Une tuméfaction fluctuante déforme-t-elle le pavillon de l'oreille après le choc ?",
+   "pourquoi": "Le sang décolle le périchondre, qui nourrit le cartilage ; sans drainage, le cartilage se nécrose et se déforme.",
+   "comment": "Le médecin inspecte et palpe le pavillon, puis le fait drainer avec un pansement compressif.",
+   "oui": "dx:othematome", "non": "q_ongle", "lo": "othématome", "ln": "oreille normale"},
+ "q_ongle": {"e": "E3C", "q": "Un ongle est-il devenu bleu-noir avec une douleur pulsatile après un écrasement ?",
+   "pourquoi": "La tablette rigide empêche le sang de s'étendre et crée une hyperpression très douloureuse.",
+   "comment": "Le médecin inspecte l'ongle, recherche une fracture de la phalange et trépane la tablette.",
+   "oui": "dx:ungueal", "non": "imp:saillie", "lo": "hématome unguéal", "ln": "aucun profil"},
+ # É3D
+ "q_atypique": {"e": "E3D", "q": "Les ecchymoses siègent-elles sur les oreilles, le cou, le torse ou les fesses d'un jeune enfant, ou apparaissent-elles sans choc qui les explique ?",
+   "pourquoi": "Ces zones ne heurtent pas les obstacles lors des chutes ordinaires, et des ecchymoses inexpliquées révèlent une maltraitance ou un trouble de l'hémostase.",
+   "comment": "Le médecin compare le récit et l'âge de l'enfant avec les lésions, examine tout le corps, fait une formule sanguine et un bilan de coagulation.",
+   "oui": "dx:maltraitance", "non": "q_coherente", "lo": "ecchymoses suspectes", "ln": "siège attendu"},
+ "q_coherente": {"e": "E3D", "q": "L'ecchymose correspond-elle au choc décrit, sans fièvre ni expansion ?",
+   "pourquoi": "Une ecchymose cohérente avec le choc reste contenue par l'hémostase et se résorbe seule.",
+   "comment": "Le médecin compare la forme et le siège de l'ecchymose avec le récit, prend la température et marque ses limites.",
+   "oui": "dx:ecchymose", "non": "imp:peau", "lo": "ecchymose bénigne", "ln": "ecchymose discordante"},
+}
+
+IMPASSES = {
+ "tronc": {"titre": "Aucun profil du tronc ne se confirme", "texte": "Le médecin reprend l'examen de l'abdomen et du bassin, demande une imagerie et recherche une lésion viscérale ou une fracture du sacrum."},
+ "muscle": {"titre": "Aucun profil musculaire ne se confirme", "texte": "Le médecin recherche une fracture sous-jacente par radiographie et revoit le patient pour réexaminer la loge."},
+ "saillie": {"titre": "Aucune collection ne se confirme", "texte": "Le médecin recherche une fracture ou une lésion tendineuse de la zone frappée et revoit le patient le lendemain."},
+ "peau": {"titre": "L'ecchymose reste discordante", "texte": "Le médecin dose la formule sanguine et la coagulation, recherche une infection et revoit le patient si l'ecchymose s'étend."},
+}
+
+SORTIES = {
+ "musculaire": [{"q": "La douleur devient-elle disproportionnée ou résiste-t-elle aux antalgiques ?", "vers": "q_loges", "pourquoi": "Un hématome musculaire peut faire monter la pression de la loge : le médecin recherche un syndrome des loges."}],
+ "ecchymose": [{"q": "L'ecchymose s'étend-elle ou s'accompagne-t-elle de saignements ailleurs ?", "vers": "q_atypique", "pourquoi": "Une ecchymose qui s'étend sans cause fait rechercher un trouble de l'hémostase ou une maltraitance."}],
+ "thorax": [{"q": "Le patient présente-t-il des palpitations ou une dyspnée qui s'aggrave ?", "vers": "q_myocarde", "pourquoi": "Le médecin écarte une contusion myocardique et une lésion pleurale méconnue."}],
+ "coccyx": [{"q": "Une anesthésie du périnée ou un trouble des sphincters apparaît-il ?", "vers": "imp:tronc", "pourquoi": "Une fracture du sacrum avec atteinte de la queue de cheval impose l'imagerie urgente."}],
+ "claquage": [{"q": "La douleur devient-elle disproportionnée avec une loge tendue ?", "vers": "q_loges", "pourquoi": "Un saignement intramusculaire important peut créer un syndrome des loges."}],
+}

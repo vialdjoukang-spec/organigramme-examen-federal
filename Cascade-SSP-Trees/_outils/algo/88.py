@@ -1,0 +1,115 @@
+SSP = (88, "S6.3")
+# Algorithme décisionnel du SSP S6.3 (hyperpigmentation ou hypopigmentation) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord la crise addisonienne, la méthémoglobinémie et le mélanome évolutif, car ils tuent en quelques heures ou en quelques mois.", "entree": "q_crise"},
+ {"id": "E2", "n": "É2", "titre": "Classer la dyschromie selon sa couleur et son étendue", "but": "Le médecin sépare la peau trop claire de la peau trop foncée, puis la mélanodermie diffuse des taches localisées.", "entree": "q_hypo"},
+ {"id": "E3A", "n": "É3A", "titre": "Taches claires : génétique, fongique ou auto-immune", "but": "Le médecin cherche une sclérose tubéreuse, une mycose ou un vitiligo derrière une tache plus claire.", "entree": "q_tubereuse"},
+ {"id": "E3B", "n": "É3B", "titre": "Mélanodermie diffuse : cause endocrine, métabolique ou médicamenteuse", "but": "Le médecin cherche une maladie générale ou un médicament derrière une peau qui fonce partout.", "entree": "q_addison"},
+ {"id": "E3C", "n": "É3C", "titre": "Taches brunes du visage ou des plis", "but": "Le médecin cherche une insulinorésistance ou une cause hormonale derrière une pigmentation du visage ou des plis.", "entree": "q_acanthosis"},
+ {"id": "E3D", "n": "É3D", "titre": "Taches brunes isolées ou multiples ailleurs", "but": "Le médecin cherche une génodermatose puis une trace d'inflammation ancienne.", "entree": "q_cal"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe maintenant la dyschromie selon sa couleur et son étendue.",
+ "E2>E3A": "La peau est plus claire que la normale : le médecin cherche une cause génétique, fongique ou auto-immune.",
+ "E2>E3B": "La peau fonce de façon diffuse ou sur les muqueuses : le médecin cherche une maladie générale ou un médicament.",
+ "E2>E3C": "Les taches brunes siègent au visage ou dans les plis : le médecin cherche une insulinorésistance ou une cause hormonale.",
+ "E2>E3D": "Les taches brunes siègent ailleurs : le médecin compte les taches et cherche une lésion inflammatoire ancienne.",
+ "E3C>E3D": "Aucune cause du visage ou des plis ne se confirme : le médecin cherche une trace inflammatoire.",
+}
+
+Q = {
+ # É1
+ "q_crise": {"e": "E1", "q": "Le patient présente-t-il une hypotension ou un choc avec douleurs abdominales et vomissements, sur une peau bronzée ?",
+   "pourquoi": "Une insuffisance surrénalienne méconnue se décompense en choc avec hyponatrémie et hyperkaliémie, et l'hydrocortisone ne souffre aucun délai.",
+   "comment": "Le médecin mesure la pression artérielle, palpe l'abdomen, regarde les muqueuses et dose natrémie, kaliémie et cortisol avant l'hydrocortisone IV.",
+   "oui": "dx:crise", "non": "q_methb", "lo": "choc bronzé", "ln": "hémodynamique stable"},
+ "q_methb": {"e": "E1", "q": "Le patient a-t-il une coloration gris-bleuté qui ne cède pas sous oxygène, avec un sang couleur chocolat ?",
+   "pourquoi": "La méthémoglobine ne transporte plus l'oxygène, et l'oxymètre de pouls reste bloqué malgré une PaO2 normale.",
+   "comment": "Le médecin compare la SpO2 et la PaO2, demande une co-oxymétrie et recherche un médicament ou un toxique oxydant (dapsone, anesthésiques locaux, nitrites).",
+   "oui": "dx:methb", "non": "q_melanome", "lo": "cyanose réfractaire", "ln": "pas de cyanose"},
+ "q_melanome": {"e": "E1", "q": "Une lésion pigmentée est-elle asymétrique, polychrome, à bords irréguliers ou en évolution récente ?",
+   "pourquoi": "Un mélanome se dissémine d'autant plus que son épaisseur augmente, et seule l'exérèse complète donne le diagnostic.",
+   "comment": "Le médecin applique la règle ABCDE, cherche le vilain petit canard et examine la lésion au dermatoscope.",
+   "oui": "dx:melanome", "non": "q_hypo", "lo": "lésion suspecte", "ln": "aucune lésion suspecte"},
+ # É2
+ "q_hypo": {"e": "E2", "q": "Les taches sont-elles plus claires que la peau voisine ?",
+   "pourquoi": "Une perte de pigment et un excès de pigment relèvent de mécanismes différents : destruction ou inhibition des mélanocytes d'un côté, stimulation de l'autre.",
+   "comment": "Le médecin compare la tache à la peau saine sous une bonne lumière et à la lampe de Wood.",
+   "oui": "q_tubereuse", "non": "q_diffuse", "lo": "taches claires", "ln": "taches foncées"},
+ "q_diffuse": {"e": "E2", "q": "La peau fonce-t-elle de façon diffuse, ou la pigmentation touche-t-elle les muqueuses, les plis palmaires ou les cicatrices ?",
+   "pourquoi": "Une mélanodermie généralisée traduit une cause interne, hormonale, métabolique ou médicamenteuse, et non une lésion cutanée locale.",
+   "comment": "Le médecin inspecte la face interne des joues, les gencives, les plis palmaires et les cicatrices récentes.",
+   "oui": "q_addison", "non": "q_visage", "lo": "mélanodermie diffuse", "ln": "taches localisées"},
+ "q_visage": {"e": "E2", "q": "Les taches brunes siègent-elles sur le visage ou dans les grands plis ?",
+   "pourquoi": "Le visage exposé à la lumière et les plis soumis à l'insuline concentrent deux causes fréquentes et bénignes.",
+   "comment": "Le médecin examine le front, les joues, la lèvre supérieure, la nuque, les aisselles et les aines.",
+   "oui": "q_acanthosis", "non": "q_cal", "lo": "visage ou plis", "ln": "autre siège"},
+ # É3A
+ "q_tubereuse": {"e": "E3A", "q": "L'enfant présente-t-il au moins trois macules claires en feuille de frêne, avec ou sans épilepsie ?",
+   "pourquoi": "Les macules hypomélaniques sont souvent le premier signe d'une sclérose tubéreuse, qui menace par l'épilepsie, l'hydrocéphalie et les tumeurs rénales.",
+   "comment": "Le médecin compte les macules à la lampe de Wood et recherche des crises, des angiofibromes du visage et des plaques en peau de chagrin.",
+   "oui": "dx:tubereuse", "non": "q_copeau", "lo": "feuilles de frêne", "ln": "pas de sclérose"},
+ "q_copeau": {"e": "E3A", "q": "Les taches du tronc desquament-elles finement quand on les gratte ?",
+   "pourquoi": "Malassezia sous sa forme filamenteuse produit de l'acide azélaïque qui inhibe les mélanocytes et soulève une fine squame.",
+   "comment": "Le médecin gratte la tache à la curette (signe du copeau) et confirme par l'examen direct au scotch test.",
+   "oui": "dx:versicolor", "non": "q_wood", "lo": "signe du copeau", "ln": "pas de squame"},
+ "q_wood": {"e": "E3A", "q": "Les macules sont-elles blanc craie, à bord net, et fluorescentes à la lampe de Wood ?",
+   "pourquoi": "Les lymphocytes T détruisent complètement les mélanocytes, ce qui donne une achromie totale et nettement limitée.",
+   "comment": "Le médecin examine les taches à la lampe de Wood dans une pièce obscure et recherche une atteinte des orifices et une thyroïdite associée.",
+   "oui": "dx:vitiligo", "non": "q_alba", "lo": "achromie nette", "ln": "hypochromie floue"},
+ "q_alba": {"e": "E3A", "q": "Un enfant atopique présente-t-il des taches claires mal limitées des joues ?",
+   "pourquoi": "Une inflammation eczémateuse discrète freine le transfert du pigment et laisse une hypochromie partielle et réversible.",
+   "comment": "Le médecin recherche une dermatite atopique, vérifie que la tache n'est pas fluorescente et rassure les parents.",
+   "oui": "dx:alba", "non": "imp:hypo", "lo": "enfant atopique", "ln": "aucun profil"},
+ # É3B
+ "q_addison": {"e": "E3B", "q": "La pigmentation s'accompagne-t-elle d'asthénie, d'amaigrissement, d'hypotension ou d'envie de sel ?",
+   "pourquoi": "La perte du rétrocontrôle cortisolique élève l'ACTH et l'alpha-MSH, qui stimulent les mélanocytes, alors que le manque d'aldostérone fait perdre le sel.",
+   "comment": "Le médecin mesure la pression couché et debout, dose natrémie, kaliémie, cortisol et ACTH du matin.",
+   "oui": "dx:addison", "non": "q_bulles", "lo": "signes surrénaliens", "ln": "pas de signe"},
+ "q_bulles": {"e": "E3B", "q": "Des bulles et des érosions apparaissent-elles sur le dos des mains exposées au soleil ?",
+   "pourquoi": "Les porphyrines accumulées dans la peau absorbent la lumière et produisent des radicaux qui fragilisent l'épiderme.",
+   "comment": "Le médecin examine le dos des mains, recherche une hypertrichose des tempes et dose les porphyrines urinaires.",
+   "oui": "dx:porphyrie", "non": "q_ferritine", "lo": "bulles photo-exposées", "ln": "pas de bulles"},
+ "q_ferritine": {"e": "E3B", "q": "La peau bronzée s'accompagne-t-elle d'un diabète, d'une hépatomégalie ou d'une ferritine élevée ?",
+   "pourquoi": "Le fer se dépose dans le foie, le pancréas et la peau, et la surcharge détruit ces organes en silence.",
+   "comment": "Le médecin dose la ferritine et le coefficient de saturation de la transferrine, puis demande le génotype HFE si la saturation est élevée.",
+   "oui": "dx:hemochromatose", "non": "q_medic", "lo": "surcharge en fer", "ln": "fer normal"},
+ "q_medic": {"e": "E3B", "q": "Le patient prend-il de l'amiodarone, de la minocycline, de l'hydroxychloroquine ou une chimiothérapie, avec une teinte ardoisée ou bleutée ?",
+   "pourquoi": "Ces molécules ou leurs complexes se déposent dans le derme et colorent la peau, souvent sur les zones exposées.",
+   "comment": "Le médecin relit la liste des médicaments et leur date d'introduction, puis regarde le siège et la teinte de la pigmentation.",
+   "oui": "dx:medic", "non": "imp:diffuse", "lo": "médicament en cause", "ln": "aucun médicament"},
+ # É3C
+ "q_acanthosis": {"e": "E3C", "q": "La peau des plis est-elle épaissie, veloutée et brune ?",
+   "pourquoi": "L'excès d'insuline active les récepteurs IGF-1 des kératinocytes et épaissit l'épiderme.",
+   "comment": "Le médecin palpe la nuque et les aisselles, mesure le tour de taille et dose glycémie et HbA1c.",
+   "oui": "dx:acanthosis", "non": "q_melasma", "lo": "plis veloutés", "ln": "plis souples"},
+ "q_melasma": {"e": "E3C", "q": "Les taches brunes du visage sont-elles symétriques chez une femme enceinte, sous pilule ou très exposée au soleil ?",
+   "pourquoi": "Les estrogènes, les ultraviolets et la lumière visible stimulent ensemble les mélanocytes du visage.",
+   "comment": "Le médecin examine le front, les pommettes et la lèvre supérieure et demande la contraception et la grossesse.",
+   "oui": "dx:melasma", "non": "q_hpi", "lo": "masque symétrique", "ln": "pas de mélasma"},
+ # É3D
+ "q_cal": {"e": "E3D", "q": "Le patient présente-t-il au moins six taches café-au-lait, ou des lentigines autour de la bouche et sur les lèvres ?",
+   "pourquoi": "Ces signes trahissent une neurofibromatose de type 1 ou un syndrome de Peutz-Jeghers, qui exposent à des tumeurs nerveuses ou digestives.",
+   "comment": "Le médecin compte et mesure les taches, cherche des éphélides axillaires, des neurofibromes et des lentigines muqueuses.",
+   "oui": "dx:genetique", "non": "q_hpi", "lo": "génodermatose", "ln": "pas de génodermatose"},
+ "q_hpi": {"e": "E3D", "q": "La tache brune siège-t-elle exactement à l'endroit d'une lésion inflammatoire ancienne (acné, eczéma, brûlure) ?",
+   "pourquoi": "Les médiateurs de l'inflammation stimulent les mélanocytes et laissent une trace pigmentée qui s'efface lentement.",
+   "comment": "Le médecin fait raconter la lésion initiale et vérifie que la tache en reproduit la forme.",
+   "oui": "dx:hpi", "non": "imp:localise", "lo": "trace inflammatoire", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "hypo": {"titre": "Aucune cause d'hypopigmentation ne se confirme", "texte": "Le médecin adresse le patient au dermatologue pour une biopsie, car une lèpre, un mycosis fongoïde ou un lichen scléreux peuvent aussi blanchir la peau."},
+ "diffuse": {"titre": "Aucune cause de mélanodermie ne se confirme", "texte": "Le médecin dose le cortisol, la ferritine, la TSH et la vitamine B12, puis demande un avis endocrinologique."},
+ "paraneo": {"titre": "Acanthosis suspect de cancer", "texte": "Le médecin recherche un adénocarcinome, surtout gastrique, par l'examen clinique, l'hémogramme et une endoscopie digestive."},
+ "localise": {"titre": "Aucune tache brune ne s'explique", "texte": "Le médecin photographie la lésion, l'examine au dermatoscope et adresse au dermatologue toute tache qui évolue."},
+}
+
+SORTIES = {
+ "melasma": [{"q": "La pigmentation touche-t-elle aussi les muqueuses ou les plis palmaires ?", "vers": "q_addison", "pourquoi": "Une pigmentation des muqueuses ne relève pas du mélasma et impose d'exclure une maladie d'Addison."}],
+ "hpi": [{"q": "La tache change-t-elle de taille, de forme ou de couleur ?", "vers": "q_melanome", "pourquoi": "Une tache qui évolue n'est plus une simple trace inflammatoire et impose l'exérèse."}],
+ "alba": [{"q": "La tache a-t-elle un bord net et une couleur blanc craie ?", "vers": "q_wood", "pourquoi": "Un bord net et une achromie totale orientent vers un vitiligo."}],
+ "medic": [{"q": "Le patient se plaint-il d'asthénie, d'hypotension ou d'une pigmentation des muqueuses ?", "vers": "q_addison", "pourquoi": "Le médecin écarte une insuffisance surrénalienne avant d'accuser le médicament."}],
+ "acanthosis": [{"q": "L'acanthosis est-il apparu brutalement après 50 ans chez un sujet mince ?", "vers": "imp:paraneo", "pourquoi": "Un début brutal sans insulinorésistance fait rechercher un cancer, surtout digestif."}],
+}

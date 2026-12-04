@@ -1,0 +1,118 @@
+SSP = (64, "S4.3")
+# Algorithme décisionnel du SSP S4.3 (dysurie, pyurie, hématurie) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin protège l'urètre traumatisé, réanime le sepsis, draine l'infection obstruée et lève le caillotage.", "entree": "q_trauma"},
+ {"id": "E2", "n": "É2", "titre": "Classer la plainte urinaire", "but": "Le médecin sépare l'hématurie indolore, l'hématurie douloureuse, la dysurie aiguë et la dysurie ou pyurie persistante.", "entree": "q_hemat"},
+ {"id": "E3A", "n": "É3A", "titre": "Dysurie aiguë", "but": "Le médecin distingue la prostatite, l'urétrite et la cystite simple.", "entree": "q_prostatite"},
+ {"id": "E3B", "n": "É3B", "titre": "Dysurie ou pyurie persistante", "but": "Le médecin cherche une tuberculose urogénitale ou un obstacle prostatique.", "entree": "q_tbc"},
+ {"id": "E3C", "n": "É3C", "titre": "Hématurie indolore", "but": "Le médecin cherche une cause glomérulaire ou parasitaire, puis considère toute hématurie indolore de l'adulte comme un cancer jusqu'à preuve du contraire.", "entree": "q_gna"},
+ {"id": "E3D", "n": "É3D", "titre": "Hématurie douloureuse", "but": "Le médecin cherche un calcul ou une cystite hémorragique.", "entree": "q_lithiase"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence ne se dessine : le médecin classe maintenant la plainte urinaire.",
+ "E2>E3A": "La dysurie est récente : le médecin cherche une infection de la prostate, de l'urètre ou de la vessie.",
+ "E2>E3B": "La dysurie ou la pyurie persistent : le médecin cherche une cause chronique.",
+ "E2>E3C": "L'hématurie est indolore : le médecin cherche une cause glomérulaire, parasitaire ou tumorale.",
+ "E2>E3D": "L'hématurie est douloureuse : le médecin cherche un calcul ou une cystite.",
+ "E3A>E3B": "Aucune infection aiguë ne se confirme : le médecin cherche une cause chronique.",
+ "E3D>E3C": "La douleur ne s'explique ni par un calcul ni par une cystite : le médecin traite l'hématurie comme suspecte de tumeur.",
+}
+
+Q = {
+ # É1
+ "q_trauma": {"e": "E1", "q": "Le patient saigne-t-il par le méat urétral après un traumatisme du bassin ?",
+   "pourquoi": "Une urétrorragie après traumatisme signe une rupture urétrale ; un sondage aggraverait la lésion.",
+   "comment": "Le médecin inspecte le méat, ne pose aucune sonde urétrale et demande une urétrographie rétrograde.",
+   "oui": "dx:trauma", "non": "q_pnsepsis", "lo": "urétrorragie", "ln": "aucun traumatisme"},
+ "q_pnsepsis": {"e": "E1", "q": "Le patient fébrile avec douleur lombaire est-il hypotendu ou marbré ?",
+   "pourquoi": "Une pyélonéphrite peut provoquer un choc septique, qui tue en quelques heures.",
+   "comment": "Le médecin prend la pression, dose les lactates, prélève hémocultures et ECBU et débute la réanimation du sepsis.",
+   "oui": "dx:pnsepsis", "non": "q_pnobs", "lo": "choc", "ln": "hémodynamique stable"},
+ "q_pnobs": {"e": "E1", "q": "Le patient fébrile a-t-il une douleur lombaire avec un calcul ou une dilatation des cavités rénales ?",
+   "pourquoi": "Une urine infectée sous pression dans un rein obstrué diffuse dans le sang ; seul le drainage la contrôle.",
+   "comment": "Le médecin palpe la fosse lombaire et demande une échographie ou un scanner en urgence, puis une dérivation urinaire.",
+   "oui": "dx:pnobs", "non": "q_caillotage", "lo": "rein obstrué", "ln": "cavités fines"},
+ "q_caillotage": {"e": "E1", "q": "Une hématurie abondante empêche-t-elle d'uriner, avec un globe douloureux ?",
+   "pourquoi": "Des caillots obstruent le col vésical et distendent la vessie, qui continue de saigner.",
+   "comment": "Le médecin palpe le globe, pose une sonde à 3 voies de gros calibre et réalise un décaillotage.",
+   "oui": "dx:caillotage", "non": "q_hemat", "lo": "caillotage", "ln": "mictions possibles"},
+ # É2
+ "q_hemat": {"e": "E2", "q": "La plainte principale est-elle une hématurie ?",
+   "pourquoi": "Une hématurie oriente vers une lésion du rein ou des voies urinaires, alors qu'une dysurie oriente vers une infection ou un obstacle.",
+   "comment": "Le médecin regarde l'urine et confirme les hématies par la bandelette et le sédiment.",
+   "oui": "q_indolore", "non": "q_aigu", "lo": "hématurie", "ln": "dysurie ou pyurie"},
+ "q_indolore": {"e": "E2", "q": "L'hématurie est-elle indolore ?",
+   "pourquoi": "Une hématurie indolore fait craindre un cancer urothélial, alors qu'une hématurie douloureuse oriente vers un calcul ou une infection.",
+   "comment": "Le médecin interroge sur une colique lombaire et des brûlures mictionnelles.",
+   "oui": "q_gna", "non": "q_lithiase", "lo": "indolore", "ln": "douloureuse"},
+ "q_aigu": {"e": "E2", "q": "La dysurie est-elle apparue depuis quelques jours ?",
+   "pourquoi": "Une dysurie aiguë est le plus souvent infectieuse ; une dysurie persistante oriente vers une cause chronique.",
+   "comment": "Le médecin date le début des troubles et cherche des épisodes antérieurs.",
+   "oui": "q_prostatite", "non": "q_tbc", "lo": "aiguë", "ln": "persistante"},
+ # É3A
+ "q_prostatite": {"e": "E3A", "q": "L'homme a-t-il de la fièvre avec une pyurie, sans douleur lombaire ?",
+   "pourquoi": "Chez l'homme fébrile, une infection urinaire touche la prostate jusqu'à preuve du contraire.",
+   "comment": "Le médecin réalise un toucher rectal doux, prélève un ECBU et des hémocultures et mesure le résidu post-mictionnel.",
+   "oui": "dx:prostatite", "non": "q_uretrite", "lo": "homme fébrile", "ln": "profil absent"},
+ "q_uretrite": {"e": "E3A", "q": "L'adulte jeune sexuellement actif a-t-il une leucocyturie sans nitrites ou un écoulement urétral ?",
+   "pourquoi": "Gonocoque et chlamydia infectent l'urètre sans produire de nitrites.",
+   "comment": "Le médecin interroge sur les partenaires, prélève le premier jet d'urine pour PCR et dépiste les autres IST.",
+   "oui": "dx:uretrite", "non": "q_cystite", "lo": "urétrite probable", "ln": "pas d'exposition"},
+ "q_cystite": {"e": "E3A", "q": "La femme a-t-elle des brûlures et une pollakiurie, sans prurit ni pertes vaginales ?",
+   "pourquoi": "Une infection de la vessie donne ces signes ; des pertes ou un prurit orientent plutôt vers une vaginite.",
+   "comment": "Le médecin trempe une bandelette, interroge sur les pertes et réserve l'ECBU aux formes compliquées.",
+   "oui": "dx:cystite", "non": "q_tbc", "lo": "cystite", "ln": "profil absent"},
+ # É3B
+ "q_tbc": {"e": "E3B", "q": "La pyurie persiste-t-elle alors que les cultures restent stériles ?",
+   "pourquoi": "Mycobacterium tuberculosis ne pousse pas sur les milieux usuels et donne une pyurie stérile.",
+   "comment": "Le médecin fait rechercher les mycobactéries dans trois urines du matin et interroge sur l'origine et les contacts.",
+   "oui": "dx:tbc", "non": "q_hbp", "lo": "pyurie stérile", "ln": "cultures positives ou urine claire"},
+ "q_hbp": {"e": "E3B", "q": "L'homme âgé a-t-il un jet faible, une poussée abdominale ou une sensation de vidange incomplète ?",
+   "pourquoi": "Une prostate hypertrophiée rétrécit l'urètre et provoque une dysurie obstructive.",
+   "comment": "Le médecin réalise un toucher rectal, mesure le résidu et dose le PSA après information du patient.",
+   "oui": "dx:hbp", "non": "imp:dysurie", "lo": "obstruction", "ln": "jet normal"},
+ # É3C
+ "q_gna": {"e": "E3C", "q": "Des œdèmes, une hypertension et une urine foncée sont-ils apparus 10 à 21 jours après une angine ?",
+   "pourquoi": "Des complexes immuns déposés dans les glomérules après une infection streptococcique consomment le complément.",
+   "comment": "Le médecin prend la pression, cherche des œdèmes et dose le C3, les ASLO et la créatinine.",
+   "oui": "dx:gna", "non": "q_berger", "lo": "syndrome néphritique", "ln": "profil absent"},
+ "q_berger": {"e": "E3C", "q": "L'hématurie macroscopique survient-elle pendant une angine, avec un C3 normal ?",
+   "pourquoi": "Les IgA produites par la muqueuse se déposent dans les glomérules dès le début de l'infection.",
+   "comment": "Le médecin date l'hématurie par rapport à l'angine, dose C3, protéinurie et créatinine.",
+   "oui": "dx:berger", "non": "q_bilharziose", "lo": "synpharyngitique", "ln": "profil absent"},
+ "q_bilharziose": {"e": "E3C", "q": "L'hématurie est-elle terminale, après une baignade en eau douce en Afrique ?",
+   "pourquoi": "Les œufs de Schistosoma haematobium se logent dans la paroi vésicale et la font saigner.",
+   "comment": "Le médecin interroge sur les baignades et fait rechercher les œufs dans les urines de midi et une sérologie.",
+   "oui": "dx:bilharziose", "non": "q_rein", "lo": "exposition africaine", "ln": "aucune"},
+ "q_rein": {"e": "E3C", "q": "L'uro-scanner montre-t-il une masse rénale ?",
+   "pourquoi": "Un carcinome rénal à cellules claires saigne dans les voies urinaires et donne une hématurie totale.",
+   "comment": "Le médecin demande un uro-scanner avec temps tardif.",
+   "oui": "dx:rein", "non": "q_vessie", "lo": "masse rénale", "ln": "reins normaux"},
+ "q_vessie": {"e": "E3C", "q": "La cystoscopie montre-t-elle une tumeur de la vessie ?",
+   "pourquoi": "Toute hématurie macroscopique indolore de l'adulte reste un cancer urothélial jusqu'à preuve du contraire, surtout chez le fumeur.",
+   "comment": "Le médecin interroge sur le tabac et les expositions professionnelles et adresse en urologie pour cystoscopie.",
+   "oui": "dx:vessie", "non": "imp:hematurie", "lo": "tumeur vésicale", "ln": "vessie normale"},
+ # É3D
+ "q_lithiase": {"e": "E3D", "q": "Une douleur lombaire brutale en coup de poignard irradie-t-elle vers l'aine ?",
+   "pourquoi": "Un calcul bloque l'uretère et distend les cavités, ce qui provoque la colique néphrétique et l'hématurie.",
+   "comment": "Le médecin palpe la fosse lombaire, cherche une fièvre et demande un scanner low-dose ; chez le sujet âgé, il écarte un anévrisme.",
+   "oui": "dx:lithiase", "non": "q_cyst_hem", "lo": "colique néphrétique", "ln": "pas de colique"},
+ "q_cyst_hem": {"e": "E3D", "q": "L'hématurie s'accompagne-t-elle de brûlures mictionnelles et de besoins pressants ?",
+   "pourquoi": "Une cystite peut faire saigner la muqueuse vésicale enflammée.",
+   "comment": "Le médecin trempe une bandelette, prélève un ECBU et vérifie la disparition de l'hématurie après traitement.",
+   "oui": "dx:cystite", "non": "q_rein", "lo": "cystite hémorragique", "ln": "pas de brûlure"},
+}
+
+IMPASSES = {
+ "dysurie": {"titre": "Aucune cause ne se confirme", "texte": "Le médecin réalise un ECBU, une échographie vésico-rénale et adresse en urologie si les symptômes persistent."},
+ "hematurie": {"titre": "L'hématurie reste inexpliquée", "texte": "Le médecin demande une cytologie urinaire, un sédiment pour chercher une cause glomérulaire et revoit le patient en urologie."},
+}
+
+SORTIES = {
+ "cystite": [{"q": "L'hématurie persiste-t-elle après guérison de l'infection ?", "vers": "q_rein", "pourquoi": "Une hématurie persistante impose l'uro-scanner et la cystoscopie."}],
+ "berger": [{"q": "Le patient a-t-il plus de 40 ans ou fume-t-il ?", "vers": "q_rein", "pourquoi": "Une hématurie de l'adulte à risque impose d'exclure une tumeur."}],
+ "hbp": [{"q": "Une hématurie macroscopique apparaît-elle ?", "vers": "q_rein", "pourquoi": "Le médecin n'attribue pas une hématurie à la prostate sans exclure une tumeur."}],
+ "uretrite": [{"q": "L'homme devient-il fébrile ?", "vers": "q_prostatite", "pourquoi": "Une fièvre chez l'homme fait craindre une prostatite."}],
+ "lithiase": [{"q": "Une fièvre apparaît-elle ?", "vers": "q_pnobs", "pourquoi": "Un calcul avec fièvre impose la dérivation urgente."}],
+}

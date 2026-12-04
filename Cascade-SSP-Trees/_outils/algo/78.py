@@ -1,0 +1,115 @@
+SSP = (78, "S4.17")
+# Algorithme décisionnel du SSP S4.17 (saignement vaginal) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord l'hémorragie de la fin de grossesse, la grossesse extra-utérine et la plaie qui saigne activement.", "entree": "q_t2"},
+ {"id": "E2", "n": "É2", "titre": "Classer le saignement selon le terrain et le rythme", "but": "Le médecin sépare la grossesse débutante, la femme ménopausée, les règles abondantes et le saignement hors des règles, car chaque profil ouvre son propre étage.", "entree": "q_enceinte"},
+ {"id": "E3A", "n": "É3A", "titre": "Grossesse du premier trimestre : fausse couche ou môle", "but": "Le médecin cherche une expulsion en cours ou une grossesse molaire.", "entree": "q_debris"},
+ {"id": "E3B", "n": "É3B", "titre": "Après la ménopause : cancer ou atrophie", "but": "Le médecin écarte un cancer de l'endomètre avant de retenir une atrophie.", "entree": "q_endom"},
+ {"id": "E3C", "n": "É3C", "titre": "Règles abondantes : hémostase ou utérus", "but": "Le médecin cherche un trouble de l'hémostase, un fibrome ou une adénomyose.", "entree": "q_vwf"},
+ {"id": "E3D", "n": "É3D", "titre": "Saignement hors des règles : col, polype ou hormones", "but": "Le médecin cherche un cancer du col, une cervicite, un polype, une cause médicamenteuse ou une anovulation.", "entree": "q_col"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe maintenant le saignement selon le terrain et le rythme.",
+ "E2>E3A": "La bêta-hCG est positive avec une grossesse intra-utérine : le médecin cherche une fausse couche ou une môle.",
+ "E2>E3B": "La patiente est ménopausée : le médecin traite le saignement comme un cancer jusqu'à preuve du contraire.",
+ "E2>E3C": "Le saignement suit le rythme des règles : le médecin cherche une cause hémostatique ou utérine.",
+ "E2>E3D": "Le saignement survient hors des règles : le médecin cherche une lésion du col ou de l'endomètre, ou une cause hormonale.",
+}
+
+Q = {
+ # É1
+ "q_t2": {"e": "E1", "q": "La patiente est-elle enceinte de plus de 20 semaines ?",
+   "pourquoi": "Au 2e et 3e trimestre, un placenta praevia ou un hématome rétroplacentaire mettent en jeu la mère et l'enfant en quelques minutes.",
+   "comment": "Le médecin s'interdit tout toucher vaginal, contrôle le rythme cardiaque fœtal, cherche une contracture utérine et déclenche l'alerte obstétricale.",
+   "oui": "dx:placenta", "non": "q_geu", "lo": "fin de grossesse", "ln": "pas de grossesse avancée"},
+ "q_geu": {"e": "E1", "q": "Chez une femme en âge de procréer, la bêta-hCG est-elle positive avec une douleur pelvienne ou une lipothymie, sans grossesse intra-utérine visible ?",
+   "pourquoi": "Une grossesse extra-utérine rompue saigne dans le ventre plus que dans le vagin et peut tuer par choc hémorragique.",
+   "comment": "Le médecin fait un test de grossesse immédiat, mesure pression et pouls et demande une échographie endovaginale.",
+   "oui": "dx:geu", "non": "q_trauma", "lo": "GEU suspecte", "ln": "GEU écartée"},
+ "q_trauma": {"e": "E1", "q": "Une plaie vulvo-vaginale saigne-t-elle activement, ou un hématome grossit-il après un traumatisme ou une agression ?",
+   "pourquoi": "Une plaie vaginale profonde ou un hématome expansif peuvent saigner massivement et cacher une lésion viscérale.",
+   "comment": "Le médecin comprime, examine sous bon éclairage, documente les lésions et oriente vers une prise en charge médico-légale en cas d'agression.",
+   "oui": "dx:trauma", "non": "q_enceinte", "lo": "plaie", "ln": "pas de traumatisme"},
+ # É2
+ "q_enceinte": {"e": "E2", "q": "La bêta-hCG est-elle positive ?",
+   "pourquoi": "Toute métrorragie chez une femme en âge de procréer relève d'abord d'une complication de grossesse.",
+   "comment": "Le médecin fait un test urinaire, puis un dosage sanguin et une échographie.",
+   "oui": "q_debris", "non": "q_postmeno", "lo": "enceinte", "ln": "non enceinte"},
+ "q_postmeno": {"e": "E2", "q": "Le saignement survient-il après 12 mois sans règles ?",
+   "pourquoi": "Un saignement post-ménopausique révèle un cancer de l'endomètre dans une part notable des cas.",
+   "comment": "Le médecin fait dater les dernières règles et demande si un traitement hormonal est en cours.",
+   "oui": "q_endom", "non": "q_cycle", "lo": "post-ménopause", "ln": "encore réglée"},
+ "q_cycle": {"e": "E2", "q": "Le saignement correspond-il à des règles trop abondantes ou trop longues, au rythme habituel ?",
+   "pourquoi": "Des règles abondantes relèvent de l'utérus ou de l'hémostase, alors qu'un saignement hors des règles relève plutôt du col, d'un polype ou d'un trouble hormonal.",
+   "comment": "Le médecin fait tenir un calendrier des saignements et estime l'abondance par le nombre de protections et les caillots.",
+   "oui": "q_vwf", "non": "q_col", "lo": "règles abondantes", "ln": "hors des règles"},
+ # É3A
+ "q_debris": {"e": "E3A", "q": "Le saignement est-il abondant, avec un col ouvert ou des débris dans le col ?",
+   "pourquoi": "Une fausse couche en cours peut saigner fortement tant que des débris restent dans le col.",
+   "comment": "Le médecin examine au spéculum, retire les débris visibles à la pince et demande une échographie.",
+   "oui": "dx:fcs", "non": "q_mole", "lo": "fausse couche", "ln": "col fermé"},
+ "q_mole": {"e": "E3A", "q": "La bêta-hCG est-elle très élevée pour le terme, avec un utérus trop gros ou une image en flocons de neige ?",
+   "pourquoi": "Une môle hydatiforme est une prolifération trophoblastique qui peut devenir invasive et exige un suivi de l'hCG.",
+   "comment": "Le médecin compare la hCG au terme, palpe l'utérus et demande une échographie pelvienne.",
+   "oui": "dx:mole", "non": "imp:grossesse", "lo": "môle", "ln": "aucun profil"},
+ # É3B
+ "q_endom": {"e": "E3B", "q": "L'endomètre est-il épaissi à l'échographie endovaginale, ou la biopsie montre-t-elle des cellules malignes ?",
+   "pourquoi": "Un endomètre épais après la ménopause oriente vers une hyperplasie ou un cancer, qui se confirment par la biopsie.",
+   "comment": "Le médecin demande une échographie endovaginale et une biopsie endométriale, ou une hystéroscopie.",
+   "oui": "dx:endometre", "non": "q_atrophie", "lo": "endomètre suspect", "ln": "endomètre fin"},
+ "q_atrophie": {"e": "E3B", "q": "La muqueuse vaginale est-elle fine, pâle et saigne-t-elle au contact, avec une biopsie rassurante ?",
+   "pourquoi": "Sans œstrogènes, la muqueuse s'amincit et saigne au moindre frottement.",
+   "comment": "Le médecin examine au spéculum et ne retient l'atrophie qu'après une exploration de l'endomètre normale.",
+   "oui": "dx:atrophie", "non": "imp:postmeno", "lo": "atrophie", "ln": "aucun profil"},
+ # É3C
+ "q_vwf": {"e": "E3C", "q": "Les règles sont-elles abondantes depuis la ménarche, avec des ecchymoses ou des saignements faciles ailleurs ?",
+   "pourquoi": "La maladie de von Willebrand, fréquente, se révèle par des règles abondantes dès les premières règles.",
+   "comment": "Le médecin interroge sur les saignements dentaires, les épistaxis et la famille, puis demande un bilan d'hémostase avec facteur von Willebrand.",
+   "oui": "dx:vwf", "non": "q_bossele", "lo": "trouble de l'hémostase", "ln": "pas de saignement ailleurs"},
+ "q_bossele": {"e": "E3C", "q": "L'utérus est-il augmenté de volume et bosselé au toucher bimanuel ?",
+   "pourquoi": "Un fibrome qui déforme la cavité augmente la surface qui saigne et gêne la contraction utérine.",
+   "comment": "Le médecin palpe l'utérus et demande une échographie pelvienne, qui situe les fibromes par rapport à la cavité.",
+   "oui": "dx:fibrome", "non": "q_globuleux", "lo": "fibrome", "ln": "utérus régulier"},
+ "q_globuleux": {"e": "E3C", "q": "Les règles sont-elles douloureuses, avec un utérus globuleux et sensible ?",
+   "pourquoi": "De l'endomètre infiltré dans le myomètre saigne à chaque cycle et rend l'utérus gros et douloureux.",
+   "comment": "Le médecin palpe un utérus augmenté de façon homogène et demande une échographie ou une IRM pelvienne.",
+   "oui": "dx:adenomyose", "non": "imp:menorragie", "lo": "adénomyose", "ln": "aucun profil"},
+ # É3D
+ "q_col": {"e": "E3D", "q": "Le saignement survient-il après les rapports de façon répétée, ou le col présente-t-il une lésion visible ?",
+   "pourquoi": "Un cancer du col saigne au contact ; un saignement post-coïtal persistant impose son exclusion.",
+   "comment": "Le médecin examine le col au spéculum, fait un frottis avec test HPV et adresse en colposcopie si le col est anormal.",
+   "oui": "dx:col", "non": "q_glaire", "lo": "col suspect", "ln": "col normal"},
+ "q_glaire": {"e": "E3D", "q": "Une glaire purulente sort-elle d'un col rouge qui saigne au contact du coton-tige ?",
+   "pourquoi": "Une cervicite à Chlamydia ou à gonocoque rend le col friable et peut remonter vers les trompes.",
+   "comment": "Le médecin prélève une PCR Chlamydia et gonocoque sur le col et traite aussi le partenaire.",
+   "oui": "dx:cervicite", "non": "q_polype", "lo": "cervicite", "ln": "glaire normale"},
+ "q_polype": {"e": "E3D", "q": "Un polype est-il visible au col, ou l'échographie montre-t-elle une image dans la cavité ?",
+   "pourquoi": "Un polype fragile saigne entre les règles et peut parfois contenir une lésion atypique.",
+   "comment": "Le médecin examine le col, demande une échographie endovaginale et retire le polype par hystéroscopie.",
+   "oui": "dx:polype", "non": "q_contra", "lo": "polype", "ln": "cavité normale"},
+ "q_contra": {"e": "E3D", "q": "La patiente prend-elle une contraception progestative ou un anticoagulant ?",
+   "pourquoi": "Un progestatif seul rend l'endomètre fin et instable, et un anticoagulant démasque une lésion qui saigne.",
+   "comment": "Le médecin relit l'ordonnance, exclut une grossesse et vérifie l'équilibre de l'anticoagulation.",
+   "oui": "dx:iatrogene", "non": "q_anovul", "lo": "médicament", "ln": "aucun médicament"},
+ "q_anovul": {"e": "E3D", "q": "Les cycles sont-ils irréguliers, chez une adolescente ou une femme en périménopause ?",
+   "pourquoi": "Sans ovulation, l'endomètre s'épaissit sous les œstrogènes seuls puis saigne de façon anarchique.",
+   "comment": "Le médecin fait tenir un calendrier, dose TSH et prolactine et cherche un syndrome des ovaires polykystiques.",
+   "oui": "dx:anovul", "non": "imp:menorragie", "lo": "anovulation", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "grossesse": {"titre": "Le saignement de grossesse reste inexpliqué", "texte": "Le médecin contrôle la bêta-hCG à 48 heures et répète l'échographie, car une grossesse de localisation indéterminée peut être extra-utérine."},
+ "postmeno": {"titre": "Le saignement post-ménopausique reste inexpliqué", "texte": "Le médecin adresse la patiente pour une hystéroscopie avec biopsie dirigée."},
+ "menorragie": {"titre": "Aucune cause ne se confirme", "texte": "Le médecin dose l'hémoglobine et la ferritine, demande une échographie endovaginale et adresse la patiente au gynécologue."},
+ "biopsie": {"titre": "Une biopsie de l'endomètre est indiquée", "texte": "Le médecin demande une biopsie endométriale, car une anovulation prolongée expose l'endomètre à l'hyperplasie."},
+}
+
+SORTIES = {
+ "atrophie": [{"q": "Le saignement récidive-t-il malgré l'estriol local ?", "vers": "q_endom", "pourquoi": "Le médecin reprend l'exploration de l'endomètre."}],
+ "anovul": [{"q": "La patiente a-t-elle plus de 45 ans, une obésité ou des saignements qui persistent ?", "vers": "imp:biopsie", "pourquoi": "Une anovulation prolongée expose à l'hyperplasie et au cancer de l'endomètre."}],
+ "iatrogene": [{"q": "Le saignement persiste-t-il plusieurs mois ou survient-il après les rapports ?", "vers": "q_col", "pourquoi": "Le médecin exclut une lésion du col ou un polype."}],
+ "cervicite": [{"q": "Le saignement persiste-t-il après le traitement ?", "vers": "q_col", "pourquoi": "Un cancer du col peut se cacher derrière une cervicite."}],
+ "fcs": [{"q": "La cavité utérine est-elle vide avec une douleur latérale ?", "vers": "q_geu", "pourquoi": "Une grossesse extra-utérine peut imiter une fausse couche."}],
+ "fibrome": [{"q": "Les règles sont-elles abondantes depuis la ménarche ?", "vers": "q_vwf", "pourquoi": "Un trouble de l'hémostase peut s'ajouter au fibrome."}],
+}

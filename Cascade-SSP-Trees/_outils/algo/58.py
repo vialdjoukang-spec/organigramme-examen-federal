@@ -1,0 +1,117 @@
+SSP = (58, "S3.7")
+# Algorithme décisionnel du SSP S3.7 (constipation) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin écarte d'abord l'étranglement et l'occlusion colique, qui perforent ou nécrosent l'intestin en quelques heures.", "entree": "q_hernie"},
+ {"id": "E2", "n": "É2", "titre": "Classer la constipation", "but": "Le médecin sépare l'enfant, la constipation récente, la constipation sur maladie neurologique ou motrice et la constipation chronique fonctionnelle.", "entree": "q_enfant"},
+ {"id": "E3A", "n": "É3A", "titre": "Constipation de l'enfant", "but": "Le médecin cherche une maladie de Hirschsprung avant de retenir une constipation fonctionnelle.", "entree": "q_hirsch"},
+ {"id": "E3B", "n": "É3B", "titre": "Constipation récente de l'adulte", "but": "Le médecin cherche un fécalome, une sténose, un médicament ou un trouble métabolique.", "entree": "q_fecalome"},
+ {"id": "E3C", "n": "É3C", "titre": "Maladie neurologique ou motrice", "but": "Le médecin relie la constipation à une atteinte nerveuse ou à une pseudo-obstruction.", "entree": "q_neuro"},
+ {"id": "E3D", "n": "É3D", "titre": "Constipation chronique fonctionnelle", "but": "Le médecin distingue l'intestin irritable, le transit lent et la constipation à transit normal.", "entree": "q_siic"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune occlusion ne se dessine : le médecin classe maintenant la constipation.",
+ "E2>E3A": "Le patient est un enfant : le médecin cherche une cause congénitale.",
+ "E2>E3B": "La constipation est récente chez un adulte : le médecin cherche une cause secondaire.",
+ "E2>E3C": "Le patient a une maladie neurologique ou des épisodes pseudo-occlusifs : le médecin précise le mécanisme moteur.",
+ "E2>E3D": "La constipation est ancienne sans signe d'alarme : le médecin classe la constipation fonctionnelle.",
+ "E3C>E3D": "Aucune atteinte motrice ne se confirme : le médecin classe la constipation fonctionnelle.",
+}
+
+Q = {
+ # É1
+ "q_hernie": {"e": "E1", "q": "Une hernie est-elle douloureuse et irréductible chez un patient qui n'émet plus de gaz ?",
+   "pourquoi": "Le collet étrangle l'anse herniée, qui se nécrose en quelques heures.",
+   "comment": "Le médecin examine tous les orifices herniaires et demande la chirurgie urgente sans tenter de réduction.",
+   "oui": "dx:hernie", "non": "q_occl", "lo": "hernie étranglée", "ln": "orifices libres"},
+ "q_occl": {"e": "E1", "q": "Le patient a-t-il arrêté d'émettre selles et gaz, avec un ventre distendu ?",
+   "pourquoi": "Un arrêt complet des matières et des gaz signe une occlusion, qui impose l'imagerie en urgence.",
+   "comment": "Le médecin percute le ventre, cherche des vomissements et demande un scanner abdominal.",
+   "oui": "q_cancer", "non": "q_enfant", "lo": "occlusion", "ln": "gaz émis"},
+ "q_cancer": {"e": "E1", "q": "Le scanner montre-t-il un obstacle tumoral sur le côlon ?",
+   "pourquoi": "Un cancer colorectal sténosant provoque une occlusion lente ; une douleur de la fosse iliaque droite annonce une souffrance du cæcum.",
+   "comment": "Le médecin palpe la fosse iliaque droite, mesure le diamètre du cæcum au scanner et appelle le chirurgien.",
+   "oui": "dx:cancer", "non": "q_volvulus", "lo": "tumeur", "ln": "pas de tumeur"},
+ "q_volvulus": {"e": "E1", "q": "Le météorisme est-il apparu brutalement, asymétrique, avec une anse distendue en grain de café ?",
+   "pourquoi": "Une anse colique qui tourne sur son axe s'occlut et s'étrangle ; elle se détord à l'endoscopie si elle n'est pas nécrosée.",
+   "comment": "Le médecin inspecte l'asymétrie du ventre et lit la radiographie ou le scanner.",
+   "oui": "dx:volvulus", "non": "q_ogilvie", "lo": "volvulus", "ln": "pas de torsion"},
+ "q_ogilvie": {"e": "E1", "q": "Le patient alité ou opéré présente-t-il une distension colique sans obstacle à l'imagerie ?",
+   "pourquoi": "Une pseudo-obstruction aiguë dilate le cæcum, qui peut se perforer au-delà d'un certain diamètre.",
+   "comment": "Le médecin mesure le diamètre du cæcum sur le scanner, corrige les électrolytes et arrête les opioïdes.",
+   "oui": "dx:ogilvie", "non": "imp:occlusion", "lo": "pseudo-obstruction", "ln": "cause non trouvée"},
+ # É2
+ "q_enfant": {"e": "E2", "q": "Le patient est-il un enfant ?",
+   "pourquoi": "Chez l'enfant, la constipation relève de causes congénitales ou d'une rétention comportementale.",
+   "comment": "Le médecin précise l'âge, la date d'émission du méconium et le début des troubles.",
+   "oui": "q_hirsch", "non": "q_recente", "lo": "enfant", "ln": "adulte"},
+ "q_recente": {"e": "E2", "q": "La constipation est-elle récente ou a-t-elle changé de caractère chez l'adulte ?",
+   "pourquoi": "Une constipation récente oriente vers une cause secondaire et impose de penser au cancer après 50 ans.",
+   "comment": "Le médecin date le changement de transit et cherche une rectorragie, une anémie et un amaigrissement.",
+   "oui": "q_fecalome", "non": "q_terrain", "lo": "récente", "ln": "ancienne"},
+ "q_terrain": {"e": "E2", "q": "Le patient a-t-il une maladie neurologique, une sclérodermie ou des épisodes pseudo-occlusifs répétés ?",
+   "pourquoi": "Une atteinte nerveuse ou musculaire de l'intestin ralentit la progression des selles.",
+   "comment": "Le médecin interroge sur les antécédents neurologiques et systémiques et sur les épisodes de ballonnement.",
+   "oui": "q_neuro", "non": "q_siic", "lo": "terrain moteur", "ln": "aucun terrain"},
+ # É3A
+ "q_hirsch": {"e": "E3A", "q": "Le méconium a-t-il été émis après 48 heures de vie, ou l'enfant est-il constipé depuis la naissance avec un ventre distendu ?",
+   "pourquoi": "L'absence de cellules ganglionnaires dans le rectum empêche son relâchement et provoque une occlusion fonctionnelle.",
+   "comment": "Le médecin interroge sur le méconium, réalise un toucher rectal qui peut déclencher une débâcle et adresse pour biopsie rectale.",
+   "oui": "dx:hirschsprung", "non": "q_retention", "lo": "méconium tardif", "ln": "méconium normal"},
+ "q_retention": {"e": "E3A", "q": "L'enfant retient-il volontairement ses selles depuis une défécation douloureuse ?",
+   "pourquoi": "La peur de la douleur entretient la rétention, qui durcit les selles et rend la défécation suivante plus douloureuse.",
+   "comment": "Le médecin interroge sur les postures de retenue et les souillures et palpe un fécalome abdominal.",
+   "oui": "dx:enfant", "non": "imp:enfant", "lo": "rétention", "ln": "profil absent"},
+ # É3B
+ "q_fecalome": {"e": "E3B", "q": "Le toucher rectal trouve-t-il une masse de selles dures chez un sujet âgé, avec rétention d'urine ou fausse diarrhée ?",
+   "pourquoi": "Un fécalome géant comprime la vessie et peut ulcérer la paroi rectale.",
+   "comment": "Le médecin réalise un toucher rectal, cherche un globe vésical et interroge sur une diarrhée paradoxale.",
+   "oui": "dx:fecalome", "non": "q_stenose", "lo": "fécalome", "ln": "ampoule vide"},
+ "q_stenose": {"e": "E3B", "q": "Le patient a-t-il eu une diverticulite, une colite ischémique ou une maladie de Crohn ?",
+   "pourquoi": "La cicatrice d'une inflammation colique peut rétrécir la lumière et ralentir le transit.",
+   "comment": "Le médecin reprend les antécédents digestifs et demande une coloscopie ou un coloscanner.",
+   "oui": "dx:stenose", "non": "q_medic", "lo": "antécédent colique", "ln": "aucun"},
+ "q_medic": {"e": "E3B", "q": "Le patient prend-il un opioïde, un anticholinergique, du fer, du calcium ou un inhibiteur calcique ?",
+   "pourquoi": "Ces médicaments ralentissent la motricité colique ou durcissent les selles.",
+   "comment": "Le médecin relit la liste des médicaments et associe un laxatif osmotique à tout opioïde.",
+   "oui": "dx:medic", "non": "q_metab", "lo": "médicament en cause", "ln": "aucun médicament"},
+ "q_metab": {"e": "E3B", "q": "La TSH, la calcémie ou la kaliémie sont-elles anormales ?",
+   "pourquoi": "L'hypothyroïdie, l'hypercalcémie et l'hypokaliémie ralentissent la contraction des muscles lisses.",
+   "comment": "Le médecin dose la TSH, la calcémie, la kaliémie et la glycémie.",
+   "oui": "dx:metab", "non": "imp:recente", "lo": "bilan anormal", "ln": "bilan normal"},
+ # É3C
+ "q_neuro": {"e": "E3C", "q": "Le patient a-t-il une maladie de Parkinson, une sclérose en plaques ou une lésion médullaire ?",
+   "pourquoi": "L'atteinte des voies nerveuses de l'intestin et du plancher pelvien ralentit le transit et l'exonération.",
+   "comment": "Le médecin reprend l'histoire neurologique, examine la sensibilité périnéale et met en place un programme d'exonération.",
+   "oui": "dx:neuro", "non": "q_poic", "lo": "maladie neurologique", "ln": "aucune"},
+ "q_poic": {"e": "E3C", "q": "Le patient fait-il des épisodes pseudo-occlusifs répétés sans obstacle à l'imagerie ?",
+   "pourquoi": "Une pseudo-obstruction chronique traduit une atteinte des nerfs ou des muscles de l'intestin, parfois une sclérodermie.",
+   "comment": "Le médecin relit les scanners des épisodes antérieurs et cherche des signes de sclérodermie.",
+   "oui": "dx:poic", "non": "q_siic", "lo": "pseudo-occlusions", "ln": "aucun épisode"},
+ # É3D
+ "q_siic": {"e": "E3D", "q": "Le patient a-t-il des douleurs abdominales soulagées par la défécation ?",
+   "pourquoi": "Une douleur liée à la défécation avec constipation oriente vers un intestin irritable à constipation.",
+   "comment": "Le médecin vérifie les critères de Rome IV et l'absence de signe d'alarme.",
+   "oui": "dx:siic", "non": "q_lent", "lo": "douleur liée aux selles", "ln": "pas de douleur"},
+ "q_lent": {"e": "E3D", "q": "La constipation résiste-t-elle aux laxatifs, avec un transit allongé aux marqueurs radio-opaques ?",
+   "pourquoi": "Une inertie colique retarde la progression des selles dans tout le côlon.",
+   "comment": "Le médecin fait réaliser un temps de transit colique aux marqueurs radio-opaques.",
+   "oui": "dx:lent", "non": "q_fonct", "lo": "transit lent", "ln": "transit normal"},
+ "q_fonct": {"e": "E3D", "q": "La constipation est-elle ancienne, sans signe d'alarme et sans douleur dominante ?",
+   "pourquoi": "Sans alarme, une constipation fonctionnelle à transit normal se traite par les fibres puis le macrogol.",
+   "comment": "Le médecin vérifie l'absence de rectorragie, d'anémie et d'amaigrissement et explique les mesures hygiéno-diététiques.",
+   "oui": "dx:fonct", "non": "imp:recente", "lo": "fonctionnelle", "ln": "signe d'alarme"},
+}
+
+IMPASSES = {
+ "occlusion": {"titre": "L'occlusion reste inexpliquée", "texte": "Le médecin garde le patient à jeun avec une sonde gastrique, appelle le chirurgien et répète l'imagerie."},
+ "enfant": {"titre": "Aucun profil pédiatrique ne se confirme", "texte": "Le médecin adresse l'enfant en gastro-entérologie pédiatrique et cherche une hypothyroïdie et une maladie cœliaque."},
+ "recente": {"titre": "Aucune cause secondaire ne se confirme", "texte": "Le médecin demande une coloscopie après 50 ans ou devant tout signe d'alarme, puis réévalue le patient."},
+}
+
+SORTIES = {
+ "fonct": [{"q": "Une rectorragie, une anémie ou un amaigrissement apparaissent-ils ?", "vers": "q_recente", "pourquoi": "Un signe d'alarme impose de chercher une cause secondaire et un cancer."}],
+ "siic": [{"q": "Le patient a-t-il plus de 50 ans au début des troubles ?", "vers": "imp:recente", "pourquoi": "Un début tardif impose une coloscopie avant de retenir un intestin irritable."}],
+ "medic": [{"q": "Le patient n'émet-il plus de gaz ?", "vers": "q_occl", "pourquoi": "Une constipation sous opioïdes peut évoluer vers une occlusion ou un syndrome d'Ogilvie."}],
+ "enfant": [{"q": "Le méconium a-t-il été émis tardivement ?", "vers": "q_hirsch", "pourquoi": "Un retard d'émission du méconium impose la biopsie rectale."}],
+}

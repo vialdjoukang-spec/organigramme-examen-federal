@@ -1,0 +1,576 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 133,
+  "code": "F1.4",
+  "titre": "Anomalies à l'inspection",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/133_SSP_F1.4/json_F1.4_à_Auditer",
+  "regle_or": "Le médecin reconnaît d'abord à l'inspection le purpura fébrile, l'angio-œdème, le décollement cutané, le membre ischémique, l'œdème en pèlerine et l'asymétrie faciale aiguë, lance les gestes vitaux en parallèle, puis rattache chaque signe visible à l'organe qui l'explique."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le médecin remarque une anomalie à l'inspection.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.4 · Inspection",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un signe visible traduit souvent une maladie d'un organe profond, de la peau ou du squelette.",
+     "si": "Le médecin observe une coloration, une lésion, une déformation, un gonflement ou une asymétrie.",
+     "geste": "Le médecin décrit le signe, date son apparition, mesure les constantes et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "La peau, les veines, les phanères et le squelette reflètent l'état des organes.",
+      "cascade": "Une maladie profonde laisse une trace visible avant d'autres signes.",
+      "consequence_cible": "L'inspection oriente le bilan et révèle parfois une urgence."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le signe visible menace-t-il la vie ou un membre dans les heures qui viennent ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Purpura fébrile · angio-œdème · décollement · membre froid · pèlerine · visage asymétrique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un purpura nécrotique fébrile, un angio-œdème laryngé, un décollement cutané ou un membre froid et pâle imposent les gestes vitaux immédiats.",
+     "si": "Le patient présente une fièvre avec taches qui ne blanchissent pas, un gonflement du visage avec voix modifiée, une peau qui se décolle ou un membre pâle et froid.",
+     "geste": "Le médecin réalise la vitropression, évalue la respiration, palpe les pouls et alerte le 144 sans attendre les examens.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une infection, une allergie, une toxidermie ou une embolie menacent la vie ou un membre.",
+      "cascade": "Les gestes vitaux se lancent en parallèle dès que le signe menaçant est reconnu.",
+      "consequence_cible": "Le retard de quelques heures se paie par la mort ou l'amputation."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un purpura fulminans, un angio-œdème, une nécrolyse, une ischémie, un syndrome cave ou une paralysie faciale expliquent-ils le signe ?",
+   "noeuds": [
+    {
+     "id": "purpura",
+     "type": "rouge",
+     "label": "Purpura fulminans fébrile",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un purpura fébrile qui ne blanchit pas et s'étend impose la ceftriaxone immédiate avant tout examen.",
+     "si": "Le patient fébrile présente des taches pourpres, parfois nécrotiques, qui ne s'effacent pas à la vitropression.",
+     "geste": "Le médecin injecte la ceftriaxone sans délai, traite le choc et alerte le 144.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le méningocoque libère son endotoxine dans le sang.",
+      "cascade": "La coagulation intravasculaire thrombose les petits vaisseaux de la peau.",
+      "consequence_cible": "La nécrose cutanée et le choc tuent en quelques heures."
+     }
+    },
+    {
+     "id": "quincke",
+     "type": "rouge",
+     "label": "Angio-œdème laryngo-facial",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un gonflement du visage avec dysphonie, stridor ou dysphagie impose l'adrénaline IM.",
+     "si": "Le patient présente un gonflement des lèvres, de la langue ou des paupières, avec une voix modifiée ou une gêne pour avaler.",
+     "geste": "Le médecin injecte l'adrénaline IM, sécurise les voies aériennes et recherche un IEC ou un angio-œdème héréditaire.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une histamine ou une bradykinine augmente la perméabilité capillaire.",
+      "cascade": "Le liquide gagne le derme profond et la sous-muqueuse.",
+      "consequence_cible": "L'œdème du larynx obstrue les voies aériennes."
+     }
+    },
+    {
+     "id": "lyell",
+     "type": "rouge",
+     "label": "Syndrome de Stevens-Johnson ou de Lyell",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une éruption douloureuse avec décollement cutané et atteinte des muqueuses après un médicament impose l'arrêt du médicament et le centre des brûlés.",
+     "si": "Le patient présente des bulles, une peau qui se détache au frottement et des érosions de la bouche ou des yeux, quelques semaines après un nouveau médicament.",
+     "geste": "Le médecin arrête le médicament suspect, recherche le signe de Nikolsky et adresse en soins intensifs ou au centre des brûlés.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un médicament active des lymphocytes T cytotoxiques.",
+      "cascade": "Ces cellules déclenchent l'apoptose massive des kératinocytes.",
+      "consequence_cible": "L'épiderme se détache et la perte de la barrière expose au sepsis et à la déshydratation."
+     }
+    },
+    {
+     "id": "ischemie",
+     "type": "rouge",
+     "label": "Ischémie aiguë de membre",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un membre pâle, froid, douloureux et sans pouls impose l'héparine et la revascularisation urgente.",
+     "si": "Le patient présente brutalement un membre pâle ou marbré, froid, douloureux, sans pouls, parfois paralysé.",
+     "geste": "Le médecin palpe les pouls, teste la sensibilité et la motricité, injecte l'héparine et adresse en chirurgie vasculaire.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un embole cardiaque ou une thrombose occlut une artère.",
+      "cascade": "Le muscle et le nerf manquent d'oxygène.",
+      "consequence_cible": "La nécrose devient irréversible en quelques heures."
+     }
+    },
+    {
+     "id": "cave",
+     "type": "rouge",
+     "label": "Syndrome cave supérieur",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un œdème du visage et du cou avec circulation collatérale thoracique fait rechercher une tumeur médiastinale.",
+     "si": "Le patient présente un visage bouffi, un cou élargi en pèlerine, des veines dilatées sur le thorax, souvent avec dyspnée.",
+     "geste": "Le médecin demande un scanner thoracique injecté et adresse rapidement en oncologie.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une tumeur ou une thrombose comprime la veine cave supérieure.",
+      "cascade": "Le sang veineux de la tête et des bras ne revient plus au cœur.",
+      "consequence_cible": "L'œdème cérébral et laryngé peuvent menacer la vie."
+     }
+    },
+    {
+     "id": "facial",
+     "type": "rouge",
+     "label": "Asymétrie faciale aiguë",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une paralysie faciale qui épargne le front ou s'accompagne d'autres déficits impose la filière AVC.",
+     "si": "Le patient présente brutalement une bouche déviée et une fermeture incomplète de l'œil.",
+     "geste": "Le médecin teste le plissement du front, cherche un déficit associé, alerte le 144 en cas d'atteinte centrale et prescrit la prednisone dans la paralysie de Bell.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une lésion du cortex moteur ou du nerf facial interrompt la commande du visage.",
+      "cascade": "Le front reste innervé des deux côtés dans l'atteinte centrale.",
+      "consequence_cible": "Une atteinte centrale signe un AVC ; une atteinte périphérique expose l'œil à la kératite."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Signes visibles d'un organe profond",
+   "question": "Une maladie du foie, du cœur, du poumon ou de la thyroïde explique-t-elle le signe ?",
+   "noeuds": [
+    {
+     "id": "ictere",
+     "type": "profil",
+     "label": "Ictère",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un ictère avec fièvre et douleur de l'hypocondre droit impose les antibiotiques et le drainage biliaire.",
+     "si": "Le patient présente une coloration jaune de la peau et des conjonctives, parfois avec urines foncées et selles décolorées.",
+     "geste": "Le médecin recherche la triade de Charcot, dose bilirubine, enzymes hépatiques et hémogramme et demande une échographie abdominale.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La bilirubine s'accumule par hémolyse, atteinte hépatique ou obstacle biliaire.",
+      "cascade": "La bilirubine conjuguée fonce les urines et décolore les selles.",
+      "consequence_cible": "L'angiocholite évolue vers le choc septique ; l'ictère indolore du sujet âgé fait chercher un cancer."
+     }
+    },
+    {
+     "id": "hepatique",
+     "type": "profil",
+     "label": "Signes cutanés d'hépatopathie chronique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des angiomes stellaires, une érythrose palmaire et une circulation collatérale abdominale signent une hépatopathie chronique avec hypertension portale.",
+     "si": "Le patient présente des angiomes en araignée sur le thorax, des paumes rouges et des veines abdominales dilatées.",
+     "geste": "Le médecin recherche une ascite et une splénomégalie, demande bilan hépatique, plaquettes et échographie et adresse en hépatologie.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le foie cirrhotique n'épure plus les œstrogènes.",
+      "cascade": "La résistance hépatique élève la pression portale.",
+      "consequence_cible": "Des collatérales s'ouvrent et les varices œsophagiennes menacent de saigner."
+     }
+    },
+    {
+     "id": "jugulaires",
+     "type": "profil",
+     "label": "Turgescence jugulaire",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des jugulaires turgescentes en position demi-assise signent une pression veineuse centrale élevée.",
+     "si": "Le patient présente des veines du cou gonflées à 45 degrés, souvent avec œdèmes des jambes et dyspnée.",
+     "geste": "Le médecin mesure la hauteur jugulaire, recherche un reflux hépato-jugulaire et un signe de Kussmaul, et demande une échocardiographie.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le ventricule droit se remplit sous haute pression.",
+      "cascade": "La pression se transmet aux veines du cou.",
+      "consequence_cible": "Une insuffisance cardiaque droite, une surcharge ou une tamponnade se révèlent."
+     }
+    },
+    {
+     "id": "hippocratisme",
+     "type": "profil",
+     "label": "Hippocratisme digital",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Des doigts en baguette de tambour font rechercher un cancer bronchique, une suppuration chronique ou une cardiopathie cyanogène.",
+     "si": "Le patient présente des extrémités des doigts élargies avec des ongles bombés en verre de montre.",
+     "geste": "Le médecin confirme la perte de l'angle unguéal, demande une radiographie ou un scanner thoracique et recherche un souffle cardiaque.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des amas plaquettaires échappent au filtre pulmonaire.",
+      "cascade": "Ils libèrent des facteurs de croissance au bout des doigts.",
+      "consequence_cible": "Les tissus mous de la dernière phalange prolifèrent."
+     }
+    },
+    {
+     "id": "exophtalmie",
+     "type": "profil",
+     "label": "Exophtalmie",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une exophtalmie bilatérale chez un patient hyperthyroïdien signe une orbitopathie de Basedow.",
+     "si": "Le patient présente des yeux saillants, une rétraction palpébrale, des yeux rouges ou une diplopie.",
+     "geste": "Le médecin dose TSH et anticorps anti-récepteur de la TSH, vérifie l'acuité visuelle et la vision des couleurs et fait arrêter le tabac.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des anticorps activent les fibroblastes de l'orbite.",
+      "cascade": "Ces cellules déposent des glycosaminoglycanes qui gonflent la graisse et les muscles.",
+      "consequence_cible": "Le globe est poussé en avant et le nerf optique peut être comprimé."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Lésions de la peau et morphotype",
+   "question": "Une lésion cutanée, un dépôt lipidique, une dermatose, des varices ou une déformation du squelette expliquent-ils le signe ?",
+   "noeuds": [
+    {
+     "id": "melanome",
+     "type": "profil",
+     "label": "Mélanome malin cutané",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une lésion pigmentée asymétrique, irrégulière, polychrome, large ou évolutive impose l'exérèse.",
+     "si": "Le patient signale un grain de beauté qui change de forme, de couleur ou de taille, ou qui saigne.",
+     "geste": "Le médecin applique les critères ABCDE, examine toute la peau au dermatoscope et adresse pour exérèse complète.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les UV mutent les mélanocytes.",
+      "cascade": "Le clone envahit le derme en profondeur.",
+      "consequence_cible": "Les métastases ganglionnaires et viscérales apparaissent avec l'épaisseur."
+     }
+    },
+    {
+     "id": "xanthomes",
+     "type": "profil",
+     "label": "Xanthélasmas et xanthomes tendineux",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des xanthomes tendineux chez un adulte jeune signent une hypercholestérolémie familiale.",
+     "si": "Le patient présente des plaques jaunes des paupières ou des nodules sur les tendons d'Achille ou des mains.",
+     "geste": "Le médecin dose le bilan lipidique, recherche des cas familiaux d'infarctus précoce et débute une statine.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un défaut du récepteur au LDL empêche l'épuration du cholestérol.",
+      "cascade": "Des macrophages chargés de lipides se déposent dans la peau et les tendons.",
+      "consequence_cible": "L'athérosclérose précoce menace les coronaires."
+     }
+    },
+    {
+     "id": "marfan",
+     "type": "profil",
+     "label": "Syndrome de Marfan",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une grande taille avec membres longs, doigts longs et ectopie du cristallin fait rechercher une dilatation aortique.",
+     "si": "Le patient est grand et mince, avec une envergure supérieure à la taille, des doigts longs et souvent une déformation thoracique.",
+     "geste": "Le médecin recherche les signes du poignet et du pouce, demande une échocardiographie et un examen ophtalmologique et adresse en génétique.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une mutation de la fibrilline 1 fragilise le tissu conjonctif.",
+      "cascade": "Le TGF-bêta s'active de façon excessive.",
+      "consequence_cible": "La racine aortique se dilate et peut se disséquer."
+     }
+    },
+    {
+     "id": "eczema",
+     "type": "profil",
+     "label": "Dermatite atopique et dermatoses érythémato-squameuses",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des plaques prurigineuses des plis signent un eczéma ; des plaques épaisses et squameuses des coudes et genoux signent un psoriasis.",
+     "si": "Le patient présente des plaques rouges qui grattent, suintent ou desquament.",
+     "geste": "Le médecin décrit la topographie, prescrit émollients et dermocorticoïdes et recherche une surinfection herpétique.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La barrière épidermique perd ses lipides ou l'immunité cutanée s'emballe.",
+      "cascade": "L'inflammation entretient le prurit et la desquamation.",
+      "consequence_cible": "Le grattage ouvre la porte aux infections."
+     }
+    },
+    {
+     "id": "varices",
+     "type": "profil",
+     "label": "Varices et insuffisance veineuse chronique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des veines dilatées et tortueuses avec œdème et dermite ocre signent une insuffisance veineuse chronique.",
+     "si": "Le patient présente des veines saillantes des jambes, des jambes lourdes le soir et parfois une peau brune ou un ulcère.",
+     "geste": "Le médecin mesure l'index de pression systolique avant toute compression et demande un écho-Doppler veineux.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les valvules veineuses ne ferment plus.",
+      "cascade": "La pression veineuse reste élevée à la marche.",
+      "consequence_cible": "L'hémosidérine colore la peau et l'ulcère apparaît."
+     }
+    },
+    {
+     "id": "scoliose",
+     "type": "profil",
+     "label": "Scoliose et déformations rachidiennes",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une gibbosité en flexion antérieure signe une scoliose structurale.",
+     "si": "L'adolescent présente une épaule plus haute, une asymétrie de la taille ou une bosse dorsale en se penchant.",
+     "geste": "Le médecin réalise le test d'Adams, mesure les membres inférieurs et demande une radiographie du rachis entier.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La croissance vertébrale devient asymétrique.",
+      "cascade": "Les vertèbres tournent vers la convexité.",
+      "consequence_cible": "La gibbosité apparaît et la courbure progresse pendant la croissance."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas d'organe profond"
+  },
+  {
+   "de": "jugulaires",
+   "vers": "cave",
+   "type": "transverse",
+   "label": "pèlerine"
+  },
+  {
+   "de": "ictere",
+   "vers": "hepatique",
+   "type": "transverse",
+   "label": "angiomes stellaires"
+  },
+  {
+   "de": "quincke",
+   "vers": "lyell",
+   "type": "transverse",
+   "label": "décollement"
+  },
+  {
+   "de": "ischemie",
+   "vers": "varices",
+   "type": "transverse",
+   "label": "pouls présents"
+  },
+  {
+   "de": "marfan",
+   "vers": "scoliose",
+   "type": "transverse",
+   "label": "morphotype"
+  },
+  {
+   "de": "hippocratisme",
+   "vers": "cave",
+   "type": "retour",
+   "label": "masse médiastinale"
+  },
+  {
+   "de": "xanthomes",
+   "vers": "ictere",
+   "type": "transverse",
+   "label": "cholestase"
+  },
+  {
+   "de": "eczema",
+   "vers": "lyell",
+   "type": "retour",
+   "label": "muqueuses atteintes"
+  }
+ ]
+}

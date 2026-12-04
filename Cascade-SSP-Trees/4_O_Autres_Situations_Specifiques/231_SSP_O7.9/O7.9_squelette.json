@@ -1,0 +1,569 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 231,
+  "code": "O7.9",
+  "titre": "Infection nosocomiale",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/4_O_Autres_Situations_Specifiques/231_SSP_O7.9/json_O7.9_à_Auditer",
+  "regle_or": "Le médecin prélève les hémocultures et administre l'antibiothérapie IV dans l'heure devant un choc septique ou une méningite nosocomiale, retire tout matériel infecté et contrôle le foyer, puis cherche le site selon le délai depuis l'admission ou l'intervention."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Un patient hospitalisé développe une fièvre ou un sepsis plus de 48 heures après son admission ou après une intervention.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O7.9 · Infection nosocomiale",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre qui apparaît à l'hôpital vient d'un dispositif, d'un site opératoire, d'un germe sélectionné ou d'une cause non infectieuse.",
+     "si": "Le patient hospitalisé présente une fièvre, une hypothermie, une confusion ou une instabilité nouvelle.",
+     "geste": "Le médecin date le début par rapport à l'admission et à l'intervention, inventorie les cathéters, sondes et drains, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un dispositif, une plaie, une ventilation ou une antibiothérapie ouvrent la voie aux germes hospitaliers.",
+      "cascade": "Les germes colonisent un biofilm ou une muqueuse fragilisée puis envahissent les tissus.",
+      "consequence_cible": "L'infection progresse vers le sepsis si le foyer n'est pas contrôlé."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il en sepsis, en choc ou atteint d'une infection qui détruit un organe en quelques heures ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "qSOFA · lactates · hémocultures · inventaire des dispositifs",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une hypotension, une confusion ou des lactates élevés imposent les hémocultures, le remplissage et l'antibiothérapie IV dans l'heure.",
+     "si": "Le patient présente une hypotension, une tachypnée, une confusion, une oligurie ou une douleur disproportionnée.",
+     "geste": "Le médecin mesure les constantes et les lactates, prélève deux paires d'hémocultures, examine chaque dispositif et chaque plaie, puis débute l'antibiothérapie probabiliste.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Un foyer infectieux libère des germes et des toxines dans la circulation.",
+      "cascade": "La réponse inflammatoire dilate les vaisseaux et ouvre les capillaires.",
+      "consequence_cible": "La perfusion des organes chute et la défaillance multiviscérale menace."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un choc, une infection nécrosante, une méningite, une bactériémie sur cathéter, une endocardite, un mégacôlon ou une aspergillose menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "choc",
+     "type": "rouge",
+     "label": "Choc septique nosocomial",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une hypotension qui persiste après remplissage avec des lactates élevés impose les vasopresseurs et le contrôle du foyer.",
+     "si": "Le patient hospitalisé reste hypotendu malgré le remplissage, devient oligurique et confus.",
+     "geste": "Le médecin applique le faisceau de la première heure, débute la noradrénaline, cherche le foyer et l'élimine chirurgicalement ou par retrait du matériel.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un foyer nosocomial libère des germes souvent résistants dans le sang.",
+      "cascade": "Le monoxyde d'azote dilate les vaisseaux et les capillaires fuient.",
+      "consequence_cible": "La perfusion des organes s'effondre et la défaillance multiviscérale s'installe."
+     }
+    },
+    {
+     "id": "fasciite",
+     "type": "rouge",
+     "label": "Fasciite nécrosante du site opératoire",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur disproportionnée avec extension rapide de la rougeur autour d'une cicatrice impose le débridement chirurgical immédiat.",
+     "si": "Le patient opéré ressent une douleur intense autour de la plaie, avec bulles, crépitation ou anesthésie cutanée.",
+     "geste": "Le médecin trace les contours au feutre, appelle le chirurgien pour un débridement radical et débute l'antibiothérapie avec clindamycine.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des streptocoques ou une flore mixte envahissent le fascia.",
+      "cascade": "Leurs toxines thrombosent les vaisseaux et nécrosent les tissus.",
+      "consequence_cible": "La nécrose progresse plus vite que la peau ne le montre et le choc toxique survient."
+     }
+    },
+    {
+     "id": "meningite",
+     "type": "rouge",
+     "label": "Méningite nosocomiale post-neurochirurgicale",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une fièvre avec baisse de vigilance après une neurochirurgie ou sur dérivation impose l'antibiothérapie IV avant l'imagerie si la ponction est retardée.",
+     "si": "Un patient opéré du crâne ou porteur d'une dérivation présente une fièvre, des céphalées, une raideur ou une confusion.",
+     "geste": "Le médecin prélève les hémocultures, analyse le liquide cérébrospinal, débute la vancomycine avec une bêtalactamine antipseudomonas et appelle le neurochirurgien.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des germes cutanés ou des bacilles Gram négatif entrent par la plaie, une fistule ou la dérivation.",
+      "cascade": "Ils colonisent le matériel et infectent les méninges.",
+      "consequence_cible": "L'hydrocéphalie et les crises menacent la vigilance et la vie."
+     }
+    },
+    {
+     "id": "kt",
+     "type": "rouge",
+     "label": "Bactériémie liée au cathéter",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une fièvre chez un patient porteur d'un cathéter, sans autre foyer, impose les hémocultures appariées et le retrait du cathéter.",
+     "si": "Le patient porteur d'un cathéter présente une fièvre, des frissons lors des injections ou une rougeur au point d'insertion.",
+     "geste": "Le médecin prélève des hémocultures sur le cathéter et en périphérie, retire le cathéter suspect et débute la vancomycine en cas de sepsis.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les germes cutanés migrent le long du cathéter ou entrent par les raccords.",
+      "cascade": "Ils forment un biofilm qui les protège des antibiotiques.",
+      "consequence_cible": "Les germes passent dans le sang et peuvent greffer une endocardite."
+     }
+    },
+    {
+     "id": "endocardite",
+     "type": "rouge",
+     "label": "Endocardite nosocomiale sur prothèse ou dispositif",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une bactériémie persistante chez un porteur de valve prothétique ou de stimulateur impose l'échocardiographie transœsophagienne.",
+     "si": "Un patient porteur d'une prothèse valvulaire ou d'un stimulateur garde des hémocultures positives ou présente un souffle nouveau.",
+     "geste": "Le médecin prélève trois paires d'hémocultures, demande l'échocardiographie et réunit l'équipe d'endocardite pour l'antibiothérapie et la chirurgie.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une surface prothétique ou une sonde fixe les plaquettes et la fibrine.",
+      "cascade": "Les bactéries colonisent ce dépôt et forment un biofilm.",
+      "consequence_cible": "La valve se détruit, des abcès se forment et des emboles partent."
+     }
+    },
+    {
+     "id": "megacolon",
+     "type": "rouge",
+     "label": "Colite fulminante avec mégacôlon toxique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une distension colique avec choc et iléus chez un patient sous antibiotiques impose les soins intensifs et l'avis chirurgical.",
+     "si": "Le patient sous antibiotiques présente un ventre distendu et douloureux, un arrêt des selles et une instabilité.",
+     "geste": "Le médecin arrête l'antibiotique causal, admet en soins intensifs, débute la vancomycine par voie orale ou par sonde et le métronidazole IV, et appelle le chirurgien.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les toxines de Clostridioides difficile nécrosent la muqueuse colique.",
+      "cascade": "La nécrose atteint la paroi et paralyse le côlon.",
+      "consequence_cible": "Le côlon se dilate, s'ischémie et peut perforer."
+     }
+    },
+    {
+     "id": "aspergillose",
+     "type": "rouge",
+     "label": "Aspergillose pulmonaire invasive",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une fièvre persistante sous antibiotiques chez un patient neutropénique impose le scanner thoracique et l'antifongique.",
+     "si": "Un patient neutropénique ou greffé présente une fièvre qui résiste aux antibiotiques, une toux ou une hémoptysie.",
+     "geste": "Le médecin demande un scanner thoracique, dose le galactomannane et débute le voriconazole sans attendre la preuve.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le patient inhale des spores lors de travaux ou hors air filtré.",
+      "cascade": "Le champignon envahit les vaisseaux pulmonaires et les thrombose.",
+      "consequence_cible": "Le poumon s'infarcit et l'hémoptysie massive menace la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Infections d'un site",
+   "question": "Le site opératoire, la vessie, le poumon ou l'utérus expliquent-ils la fièvre ?",
+   "noeuds": [
+    {
+     "id": "iso",
+     "type": "profil",
+     "label": "Infection du site opératoire",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rougeur, un écoulement ou une désunion de la plaie dans les semaines suivant l'intervention signent une infection du site opératoire.",
+     "si": "Le patient opéré présente une plaie rouge, chaude, douloureuse ou qui coule.",
+     "geste": "Le médecin ouvre et draine la plaie, prélève pour culture, débute l'antibiothérapie si une cellulite l'accompagne et demande une imagerie si l'infection paraît profonde.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La flore cutanée ou digestive contamine la plaie pendant l'intervention.",
+      "cascade": "Un hématome, une hypothermie ou une hyperglycémie empêchent la défense locale.",
+      "consequence_cible": "L'infection gagne les plans profonds ou l'organe opéré."
+     }
+    },
+    {
+     "id": "urinaire",
+     "type": "profil",
+     "label": "Infection urinaire sur sonde",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une fièvre chez un patient sondé, sans autre foyer, impose le retrait ou le changement de la sonde et l'uroculture.",
+     "si": "Le patient porteur d'une sonde vésicale présente une fièvre, une douleur lombaire ou des urines troubles.",
+     "geste": "Le médecin retire ou change la sonde, prélève l'uroculture sur la sonde neuve et débute l'antibiothérapie adaptée à la gravité.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La sonde permet aux germes de remonter le long de sa surface.",
+      "cascade": "Les bactéries forment un biofilm que les antibiotiques atteignent mal.",
+      "consequence_cible": "L'infection gagne le rein ou la prostate et peut ensemencer le sang."
+     }
+    },
+    {
+     "id": "pneumonie",
+     "type": "profil",
+     "label": "Pneumonie nosocomiale",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une fièvre avec infiltrat nouveau et sécrétions purulentes après 48 heures d'hospitalisation signe une pneumonie nosocomiale.",
+     "si": "Le patient hospitalisé ou ventilé tousse, crache purulent et sa saturation baisse.",
+     "geste": "Le médecin demande une radiographie du thorax, prélève les sécrétions bronchiques et choisit l'antibiothérapie selon le délai depuis l'admission.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le patient inhale en petites quantités une flore oropharyngée colonisée.",
+      "cascade": "Les germes hospitaliers prolifèrent dans les alvéoles.",
+      "consequence_cible": "L'hypoxémie s'installe et le sepsis menace."
+     }
+    },
+    {
+     "id": "legionellose",
+     "type": "profil",
+     "label": "Légionellose nosocomiale",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une pneumonie avec hyponatrémie et troubles digestifs chez un patient exposé aux douches de l'hôpital fait rechercher l'antigène urinaire de Legionella.",
+     "si": "Le patient hospitalisé présente une pneumonie avec fièvre élevée, confusion, diarrhée et hyponatrémie.",
+     "geste": "Le médecin demande l'antigène urinaire, débute la lévofloxacine ou l'azithromycine, ferme le point d'eau suspect et déclare le cas au médecin cantonal.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Legionella se multiplie dans les biofilms du réseau d'eau chaude.",
+      "cascade": "Le patient inhale les aérosols et la bactérie se réplique dans les macrophages.",
+      "consequence_cible": "La pneumonie devient sévère et touche plusieurs organes."
+     }
+    },
+    {
+     "id": "endometrite",
+     "type": "profil",
+     "label": "Endométrite puerpérale",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec utérus douloureux et lochies malodorantes après un accouchement ou une césarienne signe une endométrite.",
+     "si": "L'accouchée présente une fièvre, une douleur pelvienne et des lochies nauséabondes.",
+     "geste": "Le médecin examine l'utérus, prélève hémocultures et prélèvement vaginal et débute l'amoxicilline-clavulanate IV.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La flore cervicovaginale remonte dans la cavité utérine après l'accouchement.",
+      "cascade": "Les germes infectent la muqueuse utérine fragilisée.",
+      "consequence_cible": "L'infection gagne le pelvis et peut provoquer un sepsis."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Germes sélectionnés et terrains particuliers",
+   "question": "Une diarrhée sous antibiotiques, un germe multirésistant, un virus ou une levure expliquent-ils l'infection ?",
+   "noeuds": [
+    {
+     "id": "cdiff",
+     "type": "profil",
+     "label": "Infection à Clostridioides difficile",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une diarrhée nouvelle sous antibiotiques ou après leur arrêt impose la recherche de toxine et l'isolement de contact.",
+     "si": "Le patient hospitalisé présente au moins trois selles liquides par jour pendant ou après une antibiothérapie.",
+     "geste": "Le médecin recherche la toxine dans les selles, arrête l'antibiotique causal, isole le patient, fait laver les mains à l'eau et au savon et débute la fidaxomicine ou la vancomycine orale.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les antibiotiques détruisent le microbiote protecteur du côlon.",
+      "cascade": "Les spores germent et les toxines lèsent la muqueuse.",
+      "consequence_cible": "La colite peut évoluer vers la forme fulminante."
+     }
+    },
+    {
+     "id": "bmr",
+     "type": "profil",
+     "label": "Bactérie multirésistante",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un portage de SARM, de BLSE ou d'EPC impose les mesures additionnelles ; une infection invasive impose l'avis infectiologique.",
+     "si": "Un patient connu porteur ou transféré d'un hôpital étranger présente une infection ou un dépistage positif.",
+     "geste": "Le médecin applique l'isolement de contact, renforce l'hygiène des mains, ne traite pas un simple portage et adapte l'antibiothérapie à l'antibiogramme en cas d'infection.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression antibiotique sélectionne les bactéries résistantes.",
+      "cascade": "Des plasmides transmettent les gènes de résistance entre bactéries.",
+      "consequence_cible": "Les options thérapeutiques se réduisent et la transmission menace d'autres patients."
+     }
+    },
+    {
+     "id": "viral",
+     "type": "profil",
+     "label": "Infection respiratoire virale nosocomiale",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une fièvre avec toux en période épidémique chez un patient hospitalisé impose le test viral et l'isolement.",
+     "si": "Le patient présente brutalement fièvre, toux et courbatures alors qu'un voisin ou un soignant est malade.",
+     "geste": "Le médecin réalise un test PCR, isole le patient selon le virus et débute l'oseltamivir ou le nirmatrelvir-ritonavir chez le patient à risque.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus se transmet par gouttelettes ou aérosols entre patients et soignants.",
+      "cascade": "Il se réplique dans l'épithélium respiratoire, parfois avant les symptômes.",
+      "consequence_cible": "Une pneumonie virale ou une surinfection bactérienne peuvent suivre."
+     }
+    },
+    {
+     "id": "candidemie",
+     "type": "profil",
+     "label": "Candidémie en réanimation",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des levures dans une hémoculture imposent le retrait du cathéter central, une échinocandine et le fond d'œil.",
+     "si": "Un patient de réanimation sous antibiotiques larges, nutrition parentérale ou cathéter central garde une fièvre.",
+     "geste": "Le médecin retire le cathéter central, débute une échinocandine IV, demande un fond d'œil et une échocardiographie, et répète les hémocultures.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les antibiotiques larges favorisent la prolifération des levures digestives.",
+      "cascade": "Les levures traversent l'intestin ou colonisent le cathéter.",
+      "consequence_cible": "Elles se greffent dans l'œil, le cœur ou les organes profonds."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "foyer localisé"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "germe ou terrain"
+  },
+  {
+   "de": "iso",
+   "vers": "fasciite",
+   "type": "retour",
+   "label": "douleur disproportionnée"
+  },
+  {
+   "de": "urinaire",
+   "vers": "choc",
+   "type": "retour",
+   "label": "hypotension"
+  },
+  {
+   "de": "kt",
+   "vers": "endocardite",
+   "type": "transverse",
+   "label": "bactériémie persistante"
+  },
+  {
+   "de": "kt",
+   "vers": "candidemie",
+   "type": "transverse",
+   "label": "levures"
+  },
+  {
+   "de": "cdiff",
+   "vers": "megacolon",
+   "type": "retour",
+   "label": "distension colique"
+  },
+  {
+   "de": "pneumonie",
+   "vers": "legionellose",
+   "type": "transverse",
+   "label": "hyponatrémie"
+  },
+  {
+   "de": "pneumonie",
+   "vers": "aspergillose",
+   "type": "transverse",
+   "label": "neutropénie"
+  },
+  {
+   "de": "viral",
+   "vers": "pneumonie",
+   "type": "transverse",
+   "label": "surinfection"
+  },
+  {
+   "de": "bmr",
+   "vers": "choc",
+   "type": "retour",
+   "label": "sepsis du porteur"
+  },
+  {
+   "de": "endometrite",
+   "vers": "choc",
+   "type": "retour",
+   "label": "hypotension"
+  },
+  {
+   "de": "meningite",
+   "vers": "iso",
+   "type": "transverse",
+   "label": "plaie crânienne"
+  }
+ ]
+}

@@ -6,8 +6,10 @@ ICI = pathlib.Path(__file__).resolve().parent
 src = pathlib.Path(sys.argv[1]); algo = runpy.run_path(str(src))
 num, code = algo["SSP"][0], algo["SSP"][1]
 cands = []
+DEFAUT = {"CASCADE_MASTER": str(pathlib.Path.home() / "mnt/OneDrive--Documents/1_Master_EFMH_Situations_Starting_Point")}
 for var in ("CASCADE_MASTER", "CASCADE_TREES"):
-    r = os.environ.get(var)
+    r = os.environ.get(var) or DEFAUT.get(var)
+    if r and not pathlib.Path(r).exists(): r = None
     if r: cands += list(pathlib.Path(r).rglob(f"{code}_arbre_decisionnel.json"))
 cands = [c for c in cands if re.search(rf"(^|/)0*{num}_SSP_{re.escape(code)}(/|$)|arbre_decisionnel_{re.escape(code)}$", str(c.parent))]
 if not cands: sys.exit(f"{num} {code} ROUGE : JSON compilé introuvable")

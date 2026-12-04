@@ -1,0 +1,473 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 170,
+  "code": "F2.22",
+  "titre": "Polyglobulie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/170_SSP_F2.22/json_F2.22_à_Auditer",
+  "regle_or": "Le médecin traite d'abord une thrombose, une hyperviscosité ou une hémorragie sur polyglobulie, exclut une fausse polyglobulie par hémoconcentration, puis sépare la maladie de Vaquez (JAK2, EPO basse) des polyglobulies secondaires (EPO normale ou haute)."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "La formule sanguine du patient montre une hémoglobine ou un hématocrite élevés.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F2.22 · Polyglobulie",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une hémoglobine élevée traduit une baisse du plasma, une production excessive autonome ou une production stimulée par l'EPO.",
+     "si": "La formule montre une hémoglobine ou un hématocrite élevés, parfois avec plaquettes ou leucocytes élevés.",
+     "geste": "Le médecin confirme sur un second prélèvement, cherche déshydratation, tabac, ronflements, médicaments, prurit et grosse rate, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une déshydratation, un clone médullaire, une hypoxie, une tumeur ou un médicament augmentent l'hématocrite.",
+      "cascade": "Le sang devient plus visqueux.",
+      "consequence_cible": "La viscosité favorise la thrombose artérielle et veineuse."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient présente-t-il une thrombose, une hyperviscosité, une hémorragie ou une ischémie des extrémités ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Déficit · douleur · vision · saignement · extrémités",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un déficit neurologique, une douleur thoracique ou abdominale, des troubles visuels, un saignement ou des extrémités brûlantes imposent la prise en charge immédiate.",
+     "si": "Le patient polyglobulique présente un déficit, une douleur, des céphalées avec flou visuel, une épistaxis ou des brûlures des pieds.",
+     "geste": "Le médecin évalue la conscience et l'hémodynamique, enregistre l'ECG, demande l'imagerie adaptée, cherche l'aspirine ou un AINS et alerte le 144 devant un AVC ou un SCA.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Un sang trop visqueux et des plaquettes activées obstruent les vaisseaux, ou des plaquettes très nombreuses consomment le facteur von Willebrand.",
+      "cascade": "La microcirculation ralentit et les thrombus se forment.",
+      "consequence_cible": "Le cerveau, le cœur, les veines digestives ou les extrémités s'ischémient."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une thrombose artérielle, une thrombose splanchnique, une hyperviscosité, une hémorragie ou une érythromélalgie expliquent-elles le tableau ?",
+   "noeuds": [
+    {
+     "id": "thrombose_art",
+     "type": "rouge",
+     "label": "Thrombose artérielle aiguë sur maladie de Vaquez",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un AVC ou un SCA chez un patient polyglobulique imposent la filière vasculaire et la saignée.",
+     "si": "Le patient polyglobulique présente un déficit neurologique brutal ou une douleur thoracique constrictive.",
+     "geste": "Le médecin note l'heure du début, alerte le 144, calcule le NIHSS ou la classe de Killip et associe la saignée au traitement de reperfusion.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "L'hématocrite élevé ralentit le flux et active les plaquettes.",
+      "cascade": "Un thrombus occlut une artère cérébrale ou coronaire.",
+      "consequence_cible": "Le cerveau ou le myocarde se nécrosent."
+     }
+    },
+    {
+     "id": "splanchnique",
+     "type": "rouge",
+     "label": "Thrombose veineuse splanchnique sur syndrome myéloprolifératif",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une douleur abdominale disproportionnée avec ascite chez un patient jeune fait chercher une thrombose portale ou un Budd-Chiari.",
+     "si": "Le patient présente une douleur abdominale intense avec un examen peu parlant, des vomissements ou une ascite.",
+     "geste": "Le médecin demande l'écho-Doppler ou l'angio-scanner, anticoagule et recherche la mutation JAK2.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "Un clone myéloprolifératif active les plaquettes et les neutrophiles.",
+      "cascade": "Un thrombus se forme dans les veines porte, mésentériques ou sus-hépatiques.",
+      "consequence_cible": "L'intestin s'ischémie ou le foie se congestionne."
+     }
+    },
+    {
+     "id": "hyperviscosite",
+     "type": "rouge",
+     "label": "Syndrome d'hyperviscosité aiguë",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des céphalées intenses avec flou visuel et vertiges chez un polyglobulique imposent la saignée en urgence.",
+     "si": "Le patient présente des céphalées, un flou visuel, une amaurose fugace, des vertiges ou des acouphènes avec un hématocrite très élevé.",
+     "geste": "Le médecin réalise une saignée en urgence avec compensation volémique et recherche un déficit focal.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "L'hématocrite très élevé augmente la viscosité du sang.",
+      "cascade": "La microcirculation cérébrale et rétinienne ralentit.",
+      "consequence_cible": "L'ischémie et la thrombose menacent."
+     }
+    },
+    {
+     "id": "willebrand",
+     "type": "rouge",
+     "label": "Hémorragie par maladie de von Willebrand acquise",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Des saignements chez un patient avec plaquettes très élevées, surtout sous aspirine, font évoquer un von Willebrand acquis.",
+     "si": "Le patient présente épistaxis, gingivorragies, ecchymoses ou hémorragie digestive, souvent sous aspirine ou AINS.",
+     "geste": "Le médecin évalue l'hémodynamique, arrête aspirine et AINS, dose l'activité du facteur von Willebrand et adresse en hématologie.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "Les plaquettes très nombreuses adsorbent les grands multimères de von Willebrand.",
+      "cascade": "Ces multimères disparaissent du plasma.",
+      "consequence_cible": "L'hémostase primaire défaille et les saignements apparaissent."
+     }
+    },
+    {
+     "id": "erythromelalgie",
+     "type": "rouge",
+     "label": "Érythromélalgie aiguë ischémique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des extrémités rouges, chaudes et brûlantes avec pouls présents signent une érythromélalgie sur syndrome myéloprolifératif.",
+     "si": "Le patient présente des brûlures des pieds ou des mains déclenchées par la chaleur et soulagées par le froid.",
+     "geste": "Le médecin vérifie les pouls distaux, administre l'aspirine en l'absence de contre-indication et contrôle la myéloprolifération.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "Les plaquettes activées s'agrègent dans les artérioles.",
+      "cascade": "Des microthrombi obstruent la circulation des extrémités.",
+      "consequence_cible": "Les orteils peuvent évoluer vers la nécrose."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Fausses polyglobulies et médicaments",
+   "question": "Une hémoconcentration, un syndrome de Gaisböck ou un médicament expliquent-ils l'hématocrite élevé ?",
+   "noeuds": [
+    {
+     "id": "hemoconcentration",
+     "type": "profil",
+     "label": "Pseudo-polyglobulie par hémoconcentration",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hémoglobine élevée avec déshydratation se corrige par la réhydratation.",
+     "si": "Le patient présente des pertes digestives, une fièvre, des apports insuffisants ou prend un diurétique ou un iSGLT2.",
+     "geste": "Le médecin mesure la pression couché puis debout, réhydrate et contrôle l'hémoglobine après correction.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Le plasma diminue.",
+      "cascade": "La masse des globules rouges reste normale.",
+      "consequence_cible": "L'hématocrite monte sans vraie polyglobulie."
+     }
+    },
+    {
+     "id": "gaisbock",
+     "type": "profil",
+     "label": "Syndrome de Gaisböck",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un hématocrite modérément élevé chez un homme obèse, hypertendu et fumeur relève d'un syndrome de Gaisböck.",
+     "si": "Le patient présente une obésité abdominale, une HTA, une pléthore faciale, fume ou boit de l'alcool.",
+     "geste": "Le médecin revoit diurétiques et iSGLT2, aide à l'arrêt du tabac et cherche un SAOS.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "Le plasma diminue sous l'effet de l'HTA, du tabac et des diurétiques.",
+      "cascade": "L'hématocrite monte modérément.",
+      "consequence_cible": "Le risque vasculaire augmente avec les facteurs associés."
+     }
+    },
+    {
+     "id": "iatrogene",
+     "type": "profil",
+     "label": "Polyglobulie iatrogène",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une hémoglobine qui monte après testostérone, EPO ou iSGLT2 relève d'une cause médicamenteuse.",
+     "si": "Le patient reçoit de la testostérone, de l'EPO, un iSGLT2 ou prend des stéroïdes anabolisants.",
+     "geste": "Le médecin établit le lien temporel, réduit ou arrête le médicament et recherche un dopage.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "La testostérone et l'EPO stimulent la production de globules rouges.",
+      "cascade": "La moelle produit davantage d'hématies.",
+      "consequence_cible": "L'hématocrite monte et le risque de thrombose augmente."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Polyglobulies primaires",
+   "question": "Une maladie de Vaquez, un syndrome myéloprolifératif mixte ou une forme familiale expliquent-ils la polyglobulie avec EPO basse ou normale ?",
+   "noeuds": [
+    {
+     "id": "vaquez",
+     "type": "profil",
+     "label": "Maladie de Vaquez (polycythemia vera)",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une polyglobulie avec prurit aquagénique, grosse rate et EPO basse signe une maladie de Vaquez, que la mutation JAK2 confirme.",
+     "si": "Le patient présente un prurit après la douche chaude, une érythrose, des céphalées ou une splénomégalie.",
+     "geste": "Le médecin recherche JAK2, dose l'EPO, débute saignées et aspirine et adresse en hématologie.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "Une mutation JAK2 active en permanence la signalisation de l'EPO.",
+      "cascade": "La moelle produit des hématies sans EPO.",
+      "consequence_cible": "L'hématocrite monte et les thromboses menacent."
+     }
+    },
+    {
+     "id": "smp_mixte",
+     "type": "profil",
+     "label": "Syndrome myéloprolifératif mixte avec érythrocytose",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une érythrocytose avec plaquettes élevées et antécédent de thrombose fait évoquer un syndrome myéloprolifératif mixte.",
+     "si": "Le patient présente prurit, érythromélalgie, thrombose, symptômes B ou satiété précoce.",
+     "geste": "Le médecin mesure la flèche splénique, recherche JAK2, CALR et MPL et adresse en hématologie.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Une mutation active plusieurs lignées médullaires.",
+      "cascade": "Les plaquettes et les hématies augmentent ensemble.",
+      "consequence_cible": "Le risque de thrombose et de fibrose augmente."
+     }
+    },
+    {
+     "id": "familiale",
+     "type": "profil",
+     "label": "Polyglobulie familiale ou congénitale",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une polyglobulie dès le jeune âge avec antécédents familiaux et sans signe de Vaquez fait évoquer une forme congénitale.",
+     "si": "Le patient jeune présente une érythrose isolée et des parents polyglobuliques, sans prurit ni splénomégalie.",
+     "geste": "Le médecin dose l'EPO, mesure l'affinité de l'hémoglobine et adresse pour le bilan génétique.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Une mutation touche le récepteur de l'EPO ou la détection de l'oxygène.",
+      "cascade": "La production d'hématies se dérègle dès la naissance.",
+      "consequence_cible": "L'hématocrite reste élevé, souvent sans complication."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Polyglobulies secondaires",
+   "question": "Une hypoxie chronique, l'altitude, une cardiopathie cyanogène, une tumeur ou une atteinte rénale expliquent-elles la polyglobulie avec EPO élevée ?",
+   "noeuds": [
+    {
+     "id": "hypoxie",
+     "type": "profil",
+     "label": "Polyglobulie secondaire à une hypoxie chronique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une polyglobulie chez un fumeur, un BPCO ou un ronfleur somnolent relève d'une hypoxie chronique.",
+     "si": "Le patient fume, présente une dyspnée, une toux chronique, des ronflements ou une somnolence diurne.",
+     "geste": "Le médecin mesure la saturation et la carboxyhémoglobine sur gazométrie, demande les explorations respiratoires et une polysomnographie.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "L'hypoxie stimule la production rénale d'EPO.",
+      "cascade": "La moelle produit davantage d'hématies.",
+      "consequence_cible": "L'hématocrite monte pour compenser le manque d'oxygène."
+     }
+    },
+    {
+     "id": "altitude",
+     "type": "profil",
+     "label": "Polyglobulie d'altitude ou cardiopathie cyanogène",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une polyglobulie après un long séjour en altitude ou avec cyanose et souffle relève d'une adaptation à l'hypoxie.",
+     "si": "Le patient vit en haute altitude ou présente une cyanose centrale, un hippocratisme et un souffle cardiaque.",
+     "geste": "Le médecin mesure la saturation, demande l'échocardiographie et évite les saignées répétées qui créent une carence en fer.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "L'oxygène manque dans l'air ou le sang veineux court-circuite les poumons.",
+      "cascade": "Le rein sécrète davantage d'EPO.",
+      "consequence_cible": "L'hématocrite monte et la viscosité augmente."
+     }
+    },
+    {
+     "id": "paraneoplasique",
+     "type": "profil",
+     "label": "Polyglobulie paranéoplasique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une polyglobulie avec saturation normale et EPO élevée fait chercher un carcinome rénal, un CHC ou un hémangioblastome.",
+     "si": "Le patient non fumeur présente une hématurie, une douleur lombaire ou un amaigrissement.",
+     "geste": "Le médecin exclut les causes hypoxiques et médicamenteuses, puis demande l'échographie rénale et hépatique ou le scanner.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "La tumeur sécrète de l'EPO sans stimulus hypoxique.",
+      "cascade": "La moelle produit davantage d'hématies.",
+      "consequence_cible": "La polyglobulie révèle parfois la tumeur."
+     }
+    },
+    {
+     "id": "renale",
+     "type": "profil",
+     "label": "Polyglobulie sur sténose artérielle rénale ou polykystose",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une polyglobulie avec HTA réfractaire, polykystose ou greffe rénale récente relève d'une cause rénale.",
+     "si": "Le patient présente une HTA réfractaire, des reins gros et bosselés, une greffe rénale récente ou des OAP flash.",
+     "geste": "Le médecin palpe les fosses lombaires, ausculte un souffle abdominal et demande l'échographie rénale avec Doppler.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "Une ischémie rénale locale ou les kystes stimulent la production d'EPO.",
+      "cascade": "Le rein sécrète de l'EPO en excès.",
+      "consequence_cible": "L'hématocrite monte avec l'HTA."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "vraie polyglobulie"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "EPO élevée"
+  },
+  {
+   "de": "thrombose_art",
+   "vers": "vaquez",
+   "type": "transverse",
+   "label": "JAK2"
+  },
+  {
+   "de": "splanchnique",
+   "vers": "smp_mixte",
+   "type": "transverse",
+   "label": "JAK2"
+  },
+  {
+   "de": "hyperviscosite",
+   "vers": "vaquez",
+   "type": "transverse",
+   "label": "hématocrite"
+  },
+  {
+   "de": "willebrand",
+   "vers": "smp_mixte",
+   "type": "transverse",
+   "label": "plaquettes"
+  },
+  {
+   "de": "erythromelalgie",
+   "vers": "smp_mixte",
+   "type": "transverse",
+   "label": "plaquettes"
+  },
+  {
+   "de": "vaquez",
+   "vers": "thrombose_art",
+   "type": "retour",
+   "label": "déficit"
+  },
+  {
+   "de": "hemoconcentration",
+   "vers": "gaisbock",
+   "type": "transverse",
+   "label": "volume plasmatique"
+  },
+  {
+   "de": "iatrogene",
+   "vers": "hypoxie",
+   "type": "transverse",
+   "label": "EPO"
+  },
+  {
+   "de": "hypoxie",
+   "vers": "paraneoplasique",
+   "type": "transverse",
+   "label": "saturation"
+  },
+  {
+   "de": "renale",
+   "vers": "paraneoplasique",
+   "type": "transverse",
+   "label": "imagerie rénale"
+  },
+  {
+   "de": "familiale",
+   "vers": "vaquez",
+   "type": "transverse",
+   "label": "âge"
+  },
+  {
+   "de": "smp_mixte",
+   "vers": "splanchnique",
+   "type": "retour",
+   "label": "douleur abdominale"
+  }
+ ]
+}

@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel O7.8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 230,
+  "code": "O7.8",
+  "titre": "Symptômes médicalement inexpliqués",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/4_O_Autres_Situations_Specifiques/230_SSP_O7.8/json_O7.8_à_Auditer",
+  "regle_or": "Le médecin exclut d'abord une urgence organique vitale, une intoxication au monoxyde de carbone et une crise suicidaire, refuse le biais d'ancrage devant tout symptôme nouveau, puis pose un diagnostic positif de trouble fonctionnel et le traite dans une alliance contenante."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente-t-il des symptômes que les examens n'expliquent pas ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O7.8 · Symptômes inexpliqués",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des symptômes inexpliqués traduisent un trouble fonctionnel, une maladie psychiatrique masquée, une maladie rare ou une urgence méconnue.",
+     "si": "Le patient consulte souvent pour douleurs, fatigue, troubles digestifs ou neurologiques avec des examens normaux.",
+     "geste": "Le médecin reprend l'anamnèse complète, réexamine le patient, cherche tout symptôme nouveau et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le cerveau, l'intestin, l'axe du stress ou une maladie organique produisent les symptômes.",
+      "cascade": "L'amplification somatosensorielle et l'hypervigilance augmentent la perception.",
+      "consequence_cible": "Un étiquetage hâtif peut masquer une maladie grave."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une urgence organique, une intoxication ou un risque suicidaire menacent-ils le patient ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · symptôme nouveau · CO · suicide",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une dyspnée, une douleur thoracique, des cas groupés au domicile ou des idées suicidaires imposent une évaluation immédiate.",
+     "si": "Le patient présente un symptôme différent de l'habitude, des malaises collectifs, ou exprime un désespoir face à l'errance médicale.",
+     "geste": "Le médecin mesure les constantes et la saturation, réalise l'ECG, demande la carboxyhémoglobine si besoin et évalue le risque suicidaire.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une embolie, un syndrome coronarien, un toxique ou une crise suicidaire se cachent sous une étiquette fonctionnelle.",
+      "cascade": "Le biais d'ancrage réduit la vigilance du médecin.",
+      "consequence_cible": "L'erreur expose au décès évitable."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une maladie vitale méconnue, une crise suicidaire, une intoxication ou une crise neuro-métabolique expliquent-elles le tableau ?",
+   "noeuds": [
+    {
+     "id": "organique",
+     "type": "rouge",
+     "label": "Pathologie vitale étiquetée fonctionnelle",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un symptôme nouveau chez un patient étiqueté anxieux impose d'exclure embolie, syndrome coronarien, dissection et méningite.",
+     "si": "Le patient connu pour des plaintes fonctionnelles présente une dyspnée, une douleur thoracique ou une céphalée inhabituelles.",
+     "geste": "Le médecin réalise l'examen complet, l'ECG, les D-dimères ou l'imagerie, et évite les anxiolytiques avant d'avoir exclu la cause organique.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une embolie ou un infarctus déclenchent une angoisse physiologique.",
+      "cascade": "Le médecin attribue l'angoisse à un trouble psychique.",
+      "consequence_cible": "La maladie vitale progresse sans traitement."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (Urgence EP/SCA/Dissection/Méningite, AIPS & Relais) : Urgence organique masquée",
+      "colonnes": [
+       "Situation clinique aiguë",
+       "Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie suisse exacte & Règles critiques",
+       "Critères d'escalade ou contre-indications",
+       "Durée & Suivi clinique"
+      ],
+      "lignes": [
+       [
+        "EP confirmée stable (DFG >= 30 mL/min) — 1re ligne AOD",
+        "Rivaroxaban (Xarelto®, AIPS 59102) ou Apixaban (Eliquis®, AIPS 61677)",
+        "Attaque : Rivaroxaban 15 mg 2×/j PO pendant 21 j (avec repas !) puis relais 20 mg 1×/j PO ; OU Apixaban 10 mg 2×/j PO pendant 7 j puis relais 5 mg 2×/j PO",
+        "Contre-indiqués si SAPL triple positif, grossesse/allaitement, ClCr < 15–30 mL/min, saignement actif ou choc",
+        "Durée 3–6 mois (provoquée) ou long cours (non provoquée/récidive/cancer) + bas classe II 20–30 mmHg ; contrôle Hb/ClCr M1 et M3"
+       ],
+       [
+        "EP avec vomissements / grossesse / cancer GI ou DFG < 30 / haut risque",
+        "Énoxaparine (Clexane®, AIPS 51142) ou Héparine non fractionnée (HNF IV)",
+        "Si DFG >= 30 : Énoxaparine 1 mg/kg SC 2×/j (ou 1,5 mg/kg 1×/j) ; si DFG < 30 mL/min ou risque choc/chirurgie : HNF bolus 80 UI/kg IV puis 18 UI/kg/h IV (cible TCA/anti-Xa)",
+        "En EP à haut risque avec état de choc obstructif (PAS < 90 mmHg) : Altéplase (Actilyse®, AIPS 48313) 100 mg IV sur 2 h (ou 0,6 mg/kg max 50 mg en arrêt)",
+        "Surveillance continue USI (SpO2, FC, PAS, saignement), plaquettes, Hb ; échocardiographie M3–M6 si dysfonction VD initiale"
+       ],
+       [
+        "SCA / Dissection aortique / Méningite bactérienne (traitements urgents spécifiques)",
+        "SCA : Aspirine + P2Y12 + coro ; Dissection : Propranolol (Inderal® 31706) / Esmolol/Labétalol IV ; Méningite : Ceftriaxone + Amoxicilline +/- Dexaméthasone",
+        "Dissection Stanford A : abaisser PAS 100–120 mmHg et FC < 60/min (bêtabloquant IV AVANT vasodilatateur !) + chirurgie urgente ; Méningite : hémocultures puis antibiotiques IV immédiats",
+        "Proscription ABSOLUE d'anticoagulants ou thrombolyse tant qu'une dissection aortique n'est pas exclue !",
+        "Soins intensifs / unité coronarienne / neurochirurgie selon étiologie ; antalgie sûre paracétamol (Dafalgan® 47503) ou morphine titrée"
+       ],
+       [
+        "Piège anxiolytique à proscrire en phase non clarifiée",
+        "Lorazépam (Temesta®, AIPS 36203) — usage à ÉVITER avant exclusion organique !",
+        "Ne jamais administrer de benzodiazépine pour calmer une agitation hypoxémique ou douleur thoracique avant ECG/SpO2/bilan ; après stabilisation, antalgie ciblée sans masquer",
+        "Une sédation prématurée masque la tachypnée compensatrice d'une EP ou acidose et précipite l'arrêt respiratoire",
+        "En aval après guérison organique : soutien psychologique sans iatrogénie anxiolytique chronique"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "suicide",
+     "type": "rouge",
+     "label": "Crise suicidaire sur errance médicale",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un patient qui ne se sent pas cru et exprime un désespoir impose l'évaluation du risque suicidaire et la mise en sécurité.",
+     "si": "Le patient dit être un fardeau, ne plus avoir d'espoir et avoir consulté partout.",
+     "geste": "Le médecin évalue l'intention, recherche une surdose déjà prise, met en sécurité et hospitalise si nécessaire.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'invalidation répétée et la perte d'espoir s'accumulent.",
+      "cascade": "Le sentiment d'être un fardeau isole le patient.",
+      "consequence_cible": "Le passage à l'acte devient possible."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (Urgence suicidaire / SI, Antidotes AIPS & Traitement de fond) : Crise suicidaire",
+      "colonnes": [
+       "Palier / Situation critique",
+       "Intervention / Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie / Protocole suisse exact",
+       "Critères d'escalade ou précautions légales",
+       "Durée & Monitorage"
+      ],
+      "lignes": [
+       [
+        "Urgence suicidaire immédiate +/- Agitation sévère",
+        "Mise en sécurité + Hospitalisation / PAFA (art. 426 CC) ; si agitation : Lorazépam (Temesta® 36203) +/- Olanzapine (Zyprexa® 53928)",
+        "Présence constante, retrait moyens létaux ; si agitation aiguë menaçant sécurité : lorazépam 1–2,5 mg PO/IM +/- olanzapine 5–10 mg PO (ou IM espacée >= 1–2 h du lorazépam IM !) ; PAFA si refus + danger grave",
+        "En cas de refus du PAFA : droit de recours à l'APEA mais protection immédiate maintenue ; appel 144/police si fuite dangereuse",
+        "Surveillance continue conscience/constantes jusqu'à transfert psychiatrique protégé"
+       ],
+       [
+        "Décompensation somatique / Auto-intoxication associée (Urgences / SI)",
+        "VVP + Ringer-Lactate + O2 + Naloxone (56952/66930) / Paracétamol IV (47503) / Morphine +/- Énoxaparine (Clexane® 51142)",
+        "VVP fiable, Ringer-Lactate 500 mL IV si PAS < 90 mmHg, O2 titré (cible SpO2 92–96 %), paracétamol 1 g IV +/- morphine 2–3 mg IV/5 min si EVA >= 7 somatique vraie ; si surdose opioïde : naloxone 0,1–0,4 mg IV ; si alitement SI : énoxaparine 40 mg/j SC",
+        "Si surdose paracétamol (paracétamolémie H4 toxique sur nomogramme) -> N-acétylcystéine IV immédiate ; si tricycliques QRS > 100 ms -> bicarbonates Na IV !",
+        "Monitorage continu (PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h) + réévaluation biologique SI à H2–H6"
+       ],
+       [
+        "1re ligne fond (Dépression + Douleur chronique invalidante)",
+        "Duloxétine (Cymbalta®, AIPS 57282) ou Sertraline (Zoloft®, AIPS 52251)",
+        "Adapter impérativement au DFG et bilan hépatique (Compendium.ch) : duloxétine 30 mg/j puis 60 mg/j PO matin (CI si ClCr < 30 !) ; OU sertraline 50–150 mg/j PO matin (petites boîtes initiales hebdomadaires !)",
+        "Éviter tricycliques à forte dose (amitriptyline létale en surdosage massif !) chez tout patient à haut risque suicidaire",
+        "Contrôle impératif J7–J14 (levée d'inhibition !), suivi hebdomadaire le 1er mois, maintien >= 6–12 mois"
+       ],
+       [
+        "2e ligne / Crise sévère résistante ou mélancolique",
+        "Quétiapine XR (Seroquel® / XR 54182 / 58108) en association (avis psychiatrique)",
+        "Quétiapine XR 50->150–300 mg/j le soir (jusqu'à 600 mg/j si psychotique) ; ou lithium (avis spécialisé : puissant effet anti-suicidaire à long terme mais toxique en surdosage -> suivi strict !)",
+        "Si idéation suicidaire aiguë gravissime réfractaire : avis psychiatrique universitaire (eskétamine intranasale hospitalière / ECT)",
+        "Bilan ECG QTc, poids, glycémie et lipides à M0, M1, M3 ; petites ordonnances encadrées"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "co",
+     "type": "rouge",
+     "label": "Intoxication aiguë au monoxyde de carbone",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Des céphalées et nausées chez plusieurs occupants d'un logement chauffé imposent l'oxygène à 100 % et la mesure du CO.",
+     "si": "Plusieurs membres du foyer présentent céphalées, nausées et vertiges, souvent en hiver.",
+     "geste": "Le médecin fait évacuer, administre l'oxygène normobare à 100 %, alerte le 144 et discute l'oxygénothérapie hyperbare.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le CO se fixe sur l'hémoglobine bien plus fort que l'oxygène.",
+      "cascade": "Il bloque aussi la cytochrome c oxydase.",
+      "consequence_cible": "Le cerveau et le cœur s'asphyxient malgré une saturation trompeuse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (O2 FiO2 100 %, OHB HUG/Bâle & Adjuvants AIPS) : Intoxication aiguë CO",
+      "colonnes": [
+       "Palier / Indication clinique",
+       "Traitement / Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie / Protocole suisse exact",
+       "Critères d'escalade ou transfert OHB",
+       "Durée & Suivi clinique"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate (tous patients suspects)",
+        "Extraction air libre + O2 normobare FiO2 100 % immédiate ; Alerte 144 & pompiers",
+        "Masque haute concentration avec réservoir 12–15 L/min O2 FiO2 100 % dès le préhospitalier avant même la CO-oxymétrie ; >= 6 h continues (ou intubation/ventilation FiO2 100 % si coma)",
+        "Transfert OHB immédiat dès présence d'un critère : perte de connaissance, signes neurologiques, grossesse ou ischémie myocardique / troponine +",
+        "Contrôle HbCO à H4–H6, interdiction retour logement avant réparation ; contrôle neuro à 1 mois"
+       ],
+       [
+        "Urgence hyperbare (HUG Genève / Bâle)",
+        "Oxygénothérapie hyperbare (OHB à 2,5–2,8 ATA)",
+        "1re séance urgente idéale < 6 h (utile < 24 h) : 90 min en caisson à 2,5–2,8 ATA O2 pur ; séances répétées parfois si coma prolongé ou fœtus à risque",
+        "Transport médicalisé ambulance / REGA avec maintien O2 100 % continu durant tout le transfert ; paracentèse/tympans vérifiés",
+        "Réévaluation neurologique complète post-OHB puis à 1 mois (syndrome post-intervallaire)"
+       ],
+       [
+        "Co-intoxication fumées d'incendie + cyanures / Coma & Convulsions",
+        "Hydroxocobalamine (Cyanokit® 60539) ; Diazépam (Valium® 28840) / Midazolam (Dormicum® 44448) -> Lévétiracétam (Keppra® 57557)",
+        "Cyanokit® 5 g IV sur 15 min (voie dédiée) si lactates > 8–10 mmol/L après fumées ; convulsions hypoxiques/hyperbares : Valium® 5–10 mg IV lente (ou midazolam) +/- Keppra® 500–1000 mg 2×/j",
+        "Soins intensifs si coma persistant ; prévention thrombose par Énoxaparine (Clexane® 51142) 40 mg/j SC + Thiamine (Benerva® 10989) si déficit/dénutrition",
+        "Monitorage continu ECG, SpO2 vraie/CO-oxymétrie, diurèse, lactates, interférences biologiques Cyanokit® 48–72 h"
+       ],
+       [
+        "Antalgie post-sécurisation",
+        "Paracétamol (Dafalgan®, AIPS 47503)",
+        "500–1000 mg PO ou IV toutes les 6 h si céphalée persistante APRÈS extraction et sous O2 100 % (max 4 g/j ; max 2 g/j si < 50 kg)",
+        "Ne jamais masquer la céphalée au domicile avant sécurisation technique !",
+        "Ponctuel 24–48 h"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "porphyrie",
+     "type": "rouge",
+     "label": "Crise de porphyrie ou crise myasthénique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur abdominale avec neuropathie ou une faiblesse respiratoire fluctuante imposent l'exclusion d'une crise porphyrique ou myasthénique.",
+     "si": "Le patient présente des douleurs abdominales intenses sans signe chirurgical, des urines foncées ou une faiblesse qui s'aggrave.",
+     "geste": "Le médecin exclut un abdomen chirurgical, arrête les porphyrogènes, perfuse du glucose et mesure la capacité vitale.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'ALA-synthase s'induit brutalement ou des anticorps bloquent la jonction neuromusculaire.",
+      "cascade": "L'ALA neurotoxique s'accumule ou la transmission échoue.",
+      "consequence_cible": "La neuropathie et la défaillance respiratoire menacent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (Réanimation USI, Spécifiques AIPS & Traitement de fond) : Crises porphyrique / myasthénique",
+      "colonnes": [
+       "Entité & Phase",
+       "Intervention / Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie / Protocole suisse exact",
+       "Contre-indications mortelles & Escalade",
+       "Durée & Monitorage USI"
+      ],
+      "lignes": [
+       [
+        "Stabilisation vitale commune (Urgences / USI H0)",
+        "VVP + Ringer-Lactate + O2 + Paracétamol (Dafalgan® 47503) +/- Morphine + Énoxaparine (Clexane® 51142)",
+        "VVP fiable, Ringer-Lactate 500 mL IV si PAS < 90 mmHg, O2 titré (cible SpO2 92–96 %), paracétamol 1 g IV q6h +/- morphine 2–3 mg IV/5 min si EVA >= 7 (SÛRE en porphyrie ! Attention : éviter morphine avant intubation en myasthénie !) ; alitement USI -> énoxaparine 40 mg/j SC",
+        "En myasthénie non intubée : proscrire tout sédatif/opioïde déprimant la commande respiratoire ! En porphyrie : proscrire AINS (diclofénac) et métoclopramide !",
+        "Monitorage continu (PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h) + réévaluation biologique SI à H2–H6"
+       ],
+       [
+        "Crise de porphyrie aiguë intermittente (USI)",
+        "Arrêt porphyrogènes + Glucose IV + Hémine humaine (Normosang® 52776) ; si convulsion : Lévétiracétam (Keppra® 57557)",
+        "Éviction liste NAPOS immédiate + Glucose IV haute dose (300–400 g/j) + Normosang® 3 mg/kg/j (max 250 mg/j) IV lente 30–40 min dans grosse veine × 4 jours ; si convulsion SIADH : Keppra® IV (1000–1500 mg puis 500 mg 2×/j) + correction prudente Na+",
+        "PROSCRIRE valproate, carbamazépine, phénytoïne, phénobarbital, sulfamides, métoclopramide, diclofénac ! Corriger Na+ max 6–8 mmol/L/24 h !",
+        "Na+ toutes les 2–4 h si SIADH, PBG/ALA, DFG/foie, surveillance veineuse ; sortie avec carte permanente médicaments interdits !"
+       ],
+       [
+        "Crise myasthénique aiguë (USI)",
+        "Intubation si CV < 15–20 mL/kg + IgIV ou Plasmaphérèse + Néostigmine / Pyridostigmine (Mestinon® 19943) + Méthylprednisolone (Solu-Medrol® 28311)",
+        "Soins intensifs : IgIV 0,4 g/kg/j × 5 j (total 2 g/kg) OU 5 plasmaphérèses ; suspendre Mestinon® sous ventilation mécanique pour limiter sécrétions puis reprendre Mestinon®/néostigmine au sevrage ; Solu-Medrol® / prednisone sous couverture IgIV/plasmaphérèse",
+        "PROSCRIRE aminosides, fluoroquinolones, macrolides, bêtabloquants, curares non dépolarisants, magnésium IV, benzodiazépines non ventilées ; corticoïdes seuls peuvent causer aggravation précoce J5–J10 !",
+        "Capacité vitale toutes les 2–4 h avant intubation, PaCO2, tests de sevrage ventilatoire ; réhabilitation motrice précoce"
+       ],
+       [
+        "Traitement de fond chronique spécialisé de sortie (Myasthénie / Porphyrie)",
+        "Myasthénie : Pyridostigmine (Mestinon® 19943 / retard 56387) + Prednisone (27503) + Azathioprine (Imurek® 31887)",
+        "Adapter impérativement au DFG et bilan hépatique (Compendium.ch) : Mestinon® 60 mg 3–5×/j (retard 180 mg soir si besoin) + prednisone décroissance lente + azathioprine 2–2,5 mg/kg/j (vérifier TPMT !). Porphyrie : carte interdits + avis centre porphyries (givosiran si crises mensuelles récidivantes)",
+        "Ne jamais associer Imurek® + allopurinol sans réduction de 75 % de la dose (aplasie fatale !) ; surveiller ophtalmologie/os/glycémie sous corticoïdes",
+        "Réévaluation ambulatoire S2–S6 (NFS/ALAT sous Imurek®, force motrice, capacité vitale, adhésion carte interdits)"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "cnep",
+     "type": "rouge",
+     "label": "Crise non épileptique psychogène",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Devant le moindre doute, le médecin traite la crise comme épileptique avant de retenir une CNEP.",
+     "si": "Le patient présente des mouvements prolongés avec yeux fermés et résistance à l'ouverture.",
+     "geste": "Le médecin sécurise, traite comme une crise en cas de doute et confirme par vidéo-EEG avant de sevrer les antiépileptiques inutiles.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une hyperactivation limbique découple les aires exécutives.",
+      "cascade": "La crise survient sans décharge électrique corticale.",
+      "consequence_cible": "Le patient reçoit à tort des antiépileptiques."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (Urgence doute vs CNEP reconnue, AIPS & Sevrage/Comorbidités) : CNEP",
+      "colonnes": [
+       "Situation clinique / Palier",
+       "Intervention / Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Protocole / Posologie suisse exacte",
+       "Critères d'escalade ou de désescalade",
+       "Durée & Suivi clinique"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë — Doute réel ou Drapeau rouge (traiter comme épilepsie vraie !)",
+        "Lorazépam (Temesta®, AIPS 36203) ou Midazolam (Dormicum®, AIPS 44448) puis Lévétiracétam (Keppra®, AIPS 57557)",
+        "Si doute sérieux / SpO2 basse / morsure latérale : sécurisation ABC, glycémie immédiate, lorazépam 0,1 mg/kg (habituellement 4 mg IV lente ; ou midazolam 10 mg IM si absence voie), puis Keppra® 40–60 mg/kg IV (max 4500 mg) si vraie crise persistante",
+        "Dès que la CNEP devient évidente (vidéo-EEG normal / signes cliniques positifs nets), STOPPER immédiatement toute nouvelle escalade sédative !",
+        "Monitorage continu constantes, lactates précoces < 60 min ; surveillance respiratoire étroite"
+       ],
+       [
+        "Phase aiguë — CNEP reconnue cliniquement (abstention réanimatoire)",
+        "Sécurité physique + Paracétamol (Dafalgan®, AIPS 47503) + Hydratation (NaCl 0,9 % ou PO) ; ÉVITER intubation & benzodiazépines",
+        "Protéger la tête, environnement calme, observation sans geste invasif ; si céphalées/contusions : paracétamol 1 g PO/IV toutes les 6 h (max 4 g/j) ; hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV (vérifier DFG, grossesse, allergies)",
+        "Si surdosage pur benzodiazépines post-erreur sans épilepsie vraie ni tricycliques -> support respiratoire +/- Anexate® (48280) très prudent",
+        "Observation jusqu'à récupération complète ; réévaluation NFS, CRP, créatinine, électrolytes à 24–72 h si indiquée"
+       ],
+       [
+        "Phase post-diagnostique (vidéo-EEG normal confirmé) — Désescalade antiépileptique",
+        "Sevrage progressif supervisé des antiépileptiques inutiles (ex. Lévétiracétam Keppra® 57557)",
+        "Vérification absolue par l'épileptologue de l'absence d'épilepsie mixte (10 % des cas !), puis décroissance très progressive par paliers sur 4 à 12 semaines (jamais d'arrêt brutal si valproate/carbamazépine/benzodiazépines !)",
+        "Si épilepsie mixte confirmée au vidéo-EEG -> maintenir le seul traitement antiépileptique ciblé sur les crises épileptiques vraies",
+        "Suivi neurologique à S4, M3 et contrôle permis de conduire / grossesse (arrêt urgent valproate si femme fertile sans épilepsie !)"
+       ],
+       [
+        "Comorbidités psychiatriques fréquentes (dépression, ESPT, trouble panique)",
+        "Sertraline (Zoloft®, AIPS 52251) ou Escitalopram (Cipralex®, AIPS 55961)",
+        "Sertraline 25–50 mg/j jusqu'à 100–150 mg/j PO matin ; OU escitalopram 5–10 mg/j (max 20 mg/j adulte ; MAX 10 mg/j >= 65 ans, QTc !)",
+        "Ne traitent pas directement la CNEP en absence de comorbidité ; toujours combiner avec TCC / EMDR !",
+        "Suivi J7–J14 (levée d'inhibition si dépression), tolérance, maintien >= 6–12 mois si épisode dépressif/ESPT avéré"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "intox_chronique",
+     "type": "rouge",
+     "label": "Intoxication chronique méconnue",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une grippe sans fièvre chez plusieurs occupants ou une exposition professionnelle fait rechercher un toxique chronique.",
+     "si": "Le patient présente une fatigue, des céphalées ou des troubles cognitifs avec une exposition domestique, professionnelle ou médicamenteuse.",
+     "geste": "Le médecin recherche CO, métaux et médicaments, supprime la source et contacte Tox Info Suisse au 145.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un toxique s'accumule lentement.",
+      "cascade": "Il provoque hypoxie tissulaire ou atteinte cellulaire.",
+      "consequence_cible": "Les symptômes persistent tant que l'exposition dure."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (Urgence CO, Antidotes AIPS & Éviction toxique) : Intoxications occultes",
+      "colonnes": [
+       "Situation / Ligne",
+       "Intervention / Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie / Protocole suisse exact",
+       "Critères d'escalade ou de relais",
+       "Durée & Suivi clinique"
+      ],
+      "lignes": [
+       [
+        "1re ligne urgence CO (immédiate)",
+        "Évacuation immédiate + O2 normobare FiO2 100 % ; si incendie avec cyanures : Hydroxocobalamine (Cyanokit®, AIPS 60539)",
+        "Sortie immédiate à l'air libre ; masque haute concentration O2 12–15 L/min (FiO2 100 %) pendant >= 6 h ; si fumées + acidose lactique : Cyanokit® 5 g IV sur 15 min (répétable 1×)",
+        "Caisson hyperbare (OHB 2,5 ATA, HUG/Bâle) si perte connaissance, signes neurologiques, grossesse, ischémie cardiaque ou HbCO >= 25 %",
+        "Contrôle HbCO avant sortie + interdiction formelle réintégration avant réparation chaudière + contrôle neuro à 1 mois !"
+       ],
+       [
+        "Crises convulsives / agitation toxique sévère (CO / plomb)",
+        "Diazépam (Valium®, AIPS 28840) ou Lorazépam (Temesta®, AIPS 36203) -> relais Lévétiracétam (Keppra®, AIPS 57557)",
+        "Diazépam 5–10 mg IV lente (ou lorazépam 2–4 mg IV) pour stopper la crise ; relais si récidive par Keppra® 500–1000 mg 2×/j IV/PO (adapter DFG, 0 induction CYP !)",
+        "Transfert soins intensifs si état de mal ou coma ; associer Thiamine (Benerva® 10989) 100–500 mg IV si carence B1 suspectée",
+        "Surveillance conscience, SpO2, ionogramme, créatinine et ECG"
+       ],
+       [
+        "Intoxication occulte médicamenteuse (benzodiazépines / opioïdes cachés)",
+        "Arrêt causal ; urgence respiratoire : Naloxone (Naloxon OrPha® 56952 / Nyxoid® 66930) ou Flumazénil (Anexate® 48280)",
+        "Dépression respiratoire opioïde : Naloxone 0,4–2 mg IV/IM/IN titrée ; surdosage pur benzodiazépines sans co-ingestion tricyclique/épileptique : Anexate® 0,2 mg IV lente puis 0,1 mg/min max 1–2 mg",
+        "Revue exhaustive des ordonnances/achats en ligne ; attention demi-vie courte naloxone/flumazénil -> resédation possible !",
+        "Monitorage continu >= 4–6 h après antidote ; prévention rechute"
+       ],
+       [
+        "Métaux lourds (plomb, mercure) & Toxicité iatrogène chronique",
+        "Suppression source + chélation spécialisée (DMSA/EDTA via Tox Info Suisse 145) ; Paracétamol (Dafalgan® 47503) pour céphalées résiduelles",
+        "Arrêt immédiat ayurvédiques / exposition ou médicament (fluoroquinolones, amiodarone après accord cardio) ; paracétamol 1 g PO si besoin max 3–4 g/j ; chélation orale DMSA si plombémie > 450 µg/L ou encéphalopathie/symptômes",
+        "Si encéphalopathie saturnine sévère ou plombémie très haute : hospitalisation et chélation IV combinée (BAL + CaNa2-EDTA) pilotée par centre toxicologique",
+        "Contrôle plombémie/DFG/transaminases mensuel après éviction jusqu'à normalisation ; bilan thyroïdien/pulmonaire si amiodarone"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Maladies masquées",
+   "question": "Une maladie rare, une dépression, une fatigue post-virale ou un trouble neurologique fonctionnel expliquent-ils les symptômes ?",
+   "noeuds": [
+    {
+     "id": "rare",
+     "type": "profil",
+     "label": "Activation mastocytaire ou maladie systémique rare",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un flush avec crampes digestives ou une faiblesse fluctuante fait rechercher une maladie systémique rare.",
+     "si": "Le patient présente des flushs, des troubles digestifs, une faiblesse fatigable ou des signes de lupus.",
+     "geste": "Le médecin écarte carcinoïde, phéochromocytome et allergie IgE, puis dose les marqueurs ciblés.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des mastocytes, des auto-anticorps ou un déficit enzymatique agissent.",
+      "cascade": "Ils produisent des symptômes multisystémiques.",
+      "consequence_cible": "Le tableau trompe et passe pour fonctionnel."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (Urgence aiguë & Traitements spécialisés de fond AIPS) : Pathologies systémiques rares",
+      "colonnes": [
+       "Entité & Situation",
+       "Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie suisse exacte & Règles critiques",
+       "Critères d'escalade ou de relais",
+       "Durée & Suivi clinique"
+      ],
+      "lignes": [
+       [
+        "MCAS / Mastocytose — 1re & 2e lignes symptomatiques + Crise anaphylactoïde",
+        "Fexofénadine (Telfast® 54204) ou Cétirizine (Zyrtec® 50714) ou Desloratadine (Aerius® 55689) + Montélukast (Singulair® 54390) + Cromoglicate (Nalcrom® 44778/46256)",
+        "Anti-H1 non sédatif 1–4×/j selon avis allergo (fexofénadine 180 mg, cétirizine 10 mg, desloratadine 5 mg) + montélukast 10 mg soir (surveiller effets neuropsychiques !) + Nalcrom® 200 mg 4×/j avant repas si GI. Crise choc : Adrénaline IM 0,3–0,5 mg immédiate !",
+        "En cas de symptômes sévères ou anaphylaxies récurrentes réfractaires (3e ligne) -> Omalizumab (Xolair® AIPS 57178) 150–300 mg SC toutes les 4 sem (immunologue/allergologue)",
+        "Stylo d'adrénaline auto-injectable prescrit avec formation ; réévaluation clinique 2–6 semaines puis semestrielle"
+       ],
+       [
+        "Porphyrie aiguë intermittente — Crise aiguë urgente & Prévention",
+        "Éviction totale porphyrogènes + Glucose IV + Hémine humaine (Normosang®, AIPS 52776) ; Paracétamol (Dafalgan® 47503) / Morphine sûrs",
+        "Arrêt immédiat déclencheurs (liste NAPOS) + Glucose IV 300–400 g/j + Normosang® 3 mg/kg/j (max 250 mg/j) en perfusion IV lente sur 30–40 min dans veine de gros calibre (risque phlébite !) pendant 4 jours consécutifs",
+        "En cas de crises récidivantes mensuelles cataméniales : avis centre porphyrie suisse (Zürich Triemli / HUG / CHUV) pour givosiran ciblé ou analogue GnRH",
+        "Surveillance ionogramme (Na+ SIADH !), capacité motrice, veines et carte officielle permanente des médicaments sûrs/interdits"
+       ],
+       [
+        "Myasthénie auto-immune — Crise myasthénique & Traitement de fond",
+        "Crise : Soins intensifs + IgIV / Plasmaphérèse ; Fond : Pyridostigmine (Mestinon® 19943 / retard 56387) + Prednisone (Prednison Streuli® 27503) + Azathioprine (Imurek® 31887)",
+        "Fond : Mestinon® 60 mg 3–5×/j PO (ajusté à l'effet moteur 3–4 h ; retard 180 mg le soir si faiblesse matinale). Immunosuppression : prednisone progression prudente + azathioprine 2–2,5 mg/kg/j (vérifier TPMT !)",
+        "Crise respiratoire/bulbaire : soins intensifs, intubation précoce si CV < 15–20 mL/kg, IgIV 2 g/kg ou plasmaphérèse ; proscrire curares, aminosides, fluoroquinolones, bêtabloquants",
+        "Contrôle clinique (score QMG, capacité vitale), NFS/ALAT sous Imurek®, glycémie/os sous prednisone à 2–6 sem puis mensuel"
+       ],
+       [
+        "Lupus érythémateux systémique débutant — Traitement de fond universel",
+        "Hydroxychloroquine (Plaquenil®, AIPS 53831) +/- Prednisone courte (27503) + Photoprotection SPF 50+",
+        "Hydroxychloroquine <= 5 mg/kg de poids réel/j PO (habituellement 200–400 mg/j en 1–2 prises au repas) ; adapter posologie si DFG < 30 mL/min",
+        "En cas d'atteinte rénale glomérulaire, sérite sévère ou atteinte neurologique : avis immunologie urgent (mycophénolate mofétil, azathioprine, bélimumab/anifrolumab)",
+        "Bilan ophtalmologique (OCT + champ visuel) à M0 puis annuel dès 5 ans (plus tôt si DFG bas) ; contrôle AAN/anti-ADN/C3-C4/protéinurie 2–6 sem"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "depression",
+     "type": "profil",
+     "label": "Dépression masquée",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des douleurs et une fatigue avec perte d'intérêt et troubles du sommeil évoquent une dépression à présentation somatique.",
+     "si": "Le patient se plaint surtout de douleurs et de fatigue, perd l'élan et dort mal.",
+     "geste": "Le médecin recherche l'humeur, évalue le risque suicidaire, écarte une néoplasie devant un amaigrissement et prescrit duloxétine ou ISRS.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les voies sérotoninergiques et noradrénergiques règlent humeur et douleur.",
+      "cascade": "Leur déficit réduit le filtrage de la douleur.",
+      "consequence_cible": "Les douleurs augmentent avec la dépression."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (Urgence aiguë, 1re, 2e et 3e lignes AIPS) : Dépression masquée",
+      "colonnes": [
+       "Situation / Ligne",
+       "Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie suisse exacte & Précautions",
+       "Critères d'escalade ou de relais",
+       "Durée & Suivi clinique"
+      ],
+      "lignes": [
+       [
+        "Urgence suicidaire / Agitation sévère (sécurisation + crise)",
+        "Sécurisation / Hospitalisation / PAFA (CC art. 426) ; si agitation sévère : Lorazépam (Temesta® 36203) +/- Halopéridol ou Olanzapine (Zyprexa® 53928)",
+        "Lorazépam 1–2,5 mg PO/IM +/- Halopéridol 2,5–5 mg PO/IM (contrôle QTc) OU Olanzapine 5–10 mg PO/IM (jamais IM simultanée avec lorazépam ; espacer >= 1 h !)",
+        "Transfert sécurisé en milieu psychiatrique ou unité de crise ; relais immédiat vers traitement de fond antidépresseur + psychothérapie",
+        "Surveillance continue constantes/conscience/QTc ; arrêt rapide de la benzodiazépine dès stabilisation (< 2–4 sem)"
+       ],
+       [
+        "1re ligne ambulatoire avec douleur somatique prédominante (IRSN)",
+        "Duloxétine (Cymbalta®, AIPS 57282) ou Venlafaxine (Efexor® ER, AIPS 54642)",
+        "Duloxétine 30 mg/j le matin 1 sem puis 60 mg/j PO (max 120 mg/j ; CI si ClCr < 30) ; OU Venlafaxine ER 75 mg/j le matin, titrable 150–225 mg/j (surveiller PA >= 150 mg/j)",
+        "Si réponse partielle à S4–S6, optimiser posologie ou switcher vers ISRS/mirtazapine ou potentialiser par avis psychiatrique",
+        "Suivi J7–J14 (levée d'inhibition !), S4, M3 ; maintien >= 6–12 mois après rémission complète ; sevrage très lent obligatoire"
+       ],
+       [
+        "1re ligne ambulatoire sans composante algique majeure (ISRS)",
+        "Sertraline (Zoloft®, AIPS 52251) ou Escitalopram (Cipralex®, AIPS 55961)",
+        "Sertraline 50 mg/j PO le matin (max 150–200 mg/j, sûr en cardiologie) ; OU Escitalopram 10 mg/j PO le matin (max 20 mg/j adulte ; MAX 10 mg/j >= 65 ans, QTc !)",
+        "En cas d'anxiété initiale forte, commencer demi-dose (sertraline 25 mg, escitalopram 5 mg) 4–7 j ; switcher vers IRSN si douleur persistante",
+        "Réévaluation J7–J14 (risque suicidaire), natrémie S2–S4 si >= 65 ans, QTc sous escitalopram, PHQ-9 S4–S6 ; durée >= 6–12 mois"
+       ],
+       [
+        "1re/2e ligne avec insomnie sévère et perte pondérale (NaSSA)",
+        "Mirtazapine (Remeron®, AIPS 53953)",
+        "15 mg/j PO le soir au coucher, titrable à 30–45 mg/j selon tolérance (effet sédatif maximal à 15 mg)",
+        "Possibilité d'association spécialisée à un ISRS/IRSN dans les formes sévères résistantes (sous vigilance sérotoninergique)",
+        "Contrôle poids, appétit, somnolence diurne, glycémie ; maintien >= 6–12 mois post-rémission"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "emsfc",
+     "type": "profil",
+     "label": "Encéphalomyélite myalgique ou syndrome post-viral",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une fatigue extrême aggravée après l'effort suite à une infection évoque une EM/SFC.",
+     "si": "Le patient s'épuise après le moindre effort et présente un brouillard cognitif debout.",
+     "geste": "Le médecin exclut anémie et endocrinopathie, recherche un POTS et enseigne la gestion de l'énergie.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une dysautonomie et une neuro-inflammation suivent l'infection.",
+      "cascade": "Le cerveau se perfuse mal en position debout.",
+      "consequence_cible": "Le malaise post-effort et le brouillard cognitif apparaissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e lignes AIPS) : EM/SFC, COVID long et POTS",
+      "colonnes": [
+       "Ligne / Indication",
+       "Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie suisse exacte & Titration",
+       "Critères d'escalade ou de relais",
+       "Durée & Suivi clinique"
+      ],
+      "lignes": [
+       [
+        "1re ligne antalgie ponctuelle (phase aiguë / crash)",
+        "Paracétamol (Dafalgan®, AIPS 47503) — pas de médicament curatif spécifique de l'EM/SFC",
+        "500–1000 mg PO toutes les 6–8 h si besoin pour céphalées ou myalgies ; max 3–4 g/j (réduire max 2 g/j si < 50 kg ou hépatopathie)",
+        "Si douleurs neuropathiques/nociplastiques chroniques invalidantes persistant sous pacing strict, passer à une faible dose de fond de 2e ligne",
+        "Ponctuel ; éviter AINS chroniques ou opioïdes (hyperalgésie et tolérance médiocre dans EM/SFC)"
+       ],
+       [
+        "1re ligne POTS pharmacologique (tachycardie pure ou pression basse)",
+        "Ivabradine (Procoralan®, AIPS 57371) — usage ciblé hors étiquette après avis cardiologique",
+        "Début 2,5 mg 2×/j PO aux repas (matin et soir), titrable selon FC debout et tolérance à 5 mg 2×/j (max 7,5 mg 2×/j) ; DFG > 15 mL/min",
+        "Si réponse insuffisante ou POTS hyperadrénergique (poussée tensionnelle debout), associer ou relayer par propranolol faible dose si pas d'asthme",
+        "Réévaluation ECG, FC couchée/debout et photopsies (phosphènes) à 2–6 semaines puis tous les 3–6 mois"
+       ],
+       [
+        "1re/2e ligne POTS hyperadrénergique",
+        "Propranolol (Inderal®, AIPS 31706)",
+        "Début faible dose 10 mg 2×/j PO, titrable 10–20 mg 2 à 3×/j (exceptionnellement 40 mg) ; formellement contre-indiqué si asthme ou bradycardie < 55/min",
+        "Relais vers ivabradine si asthme, fatigue majorée, extrémités très froides ou hypotension orthostatique aggravée",
+        "Réévaluation à 2–4 semaines (FC, PA, niveau d'asthénie, qualité du sommeil car risque de cauchemars)"
+       ],
+       [
+        "2e ligne POTS hypovolémique (si hydratation + sel + contention insuffisants)",
+        "Fludrocortisone (Florinef®, AIPS 31095)",
+        "Début 0,05 mg (½ comprimé à 0,1 mg) 1×/j PO le matin, titrable après 2 semaines à 0,1 mg/j (max 0,2 mg/j) avec apport hydrique et sodé",
+        "Associer à l'ivabradine ou arrêter si œdèmes, HTA couchée ou hypokaliémie réfractaire",
+        "Contrôle ionogramme sanguin (K+, Na+) et PA couchée/assise à J14, M1 puis tous les 3 mois"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "tnf",
+     "type": "profil",
+     "label": "Trouble neurologique fonctionnel",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un déficit moteur avec signe de Hoover positif ou un tremblement qui s'entraîne signe un trouble neurologique fonctionnel.",
+     "si": "Le patient présente une faiblesse, un trouble de la marche ou un tremblement après un événement déclenchant.",
+     "geste": "Le médecin exclut AVC et compression médullaire, explique le diagnostic positif et adresse en physiothérapie spécialisée.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les réseaux attentionnels et d'agentivité dysfonctionnent.",
+      "cascade": "Le mouvement volontaire se perd sans lésion.",
+      "consequence_cible": "Les signes positifs varient avec l'attention."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e lignes AIPS) : Trouble neurologique fonctionnel",
+      "colonnes": [
+       "Ligne / Palier",
+       "Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie suisse exacte & Adaptations",
+       "Critères d'escalade ou de relais",
+       "Durée & Suivi clinique"
+      ],
+      "lignes": [
+       [
+        "1re ligne (annonce thérapeutique, sécurité aiguë & évitement iatrogène)",
+        "Absence d'indication à antiépileptiques ou thrombolyse si diagnostic certain ; antalgie ponctuelle si céphalée/myalgie : Paracétamol — Dafalgan® (AIPS 47503)",
+        "Paracétamol 1 g PO au besoin (max 3–4 g/j). Proscrire escalade de benzodiazépines IV (lorazépam/midazolam) et intubation lors d'une CNEP documentée",
+        "Passage en 2e ligne pharmacologique uniquement si comorbidité anxio-dépressive, ESPT ou douleur chronique associée entravant la rééducation",
+        "Consultation d'explication et de suivi à J7–J14 puis suivi mensuel conjoint neurologue — physiothérapeute"
+       ],
+       [
+        "2e ligne (comorbidité anxieuse, panique ou dépressive entravant le TNF)",
+        "Sertraline — Zoloft® (AIPS 52251) ou Escitalopram — Cipralex® (AIPS 55961)",
+        "Sertraline : 25 mg/j 7 j puis 50–150 mg/j PO le matin. Escitalopram : 5 mg/j 7 j puis 10–20 mg/j (max 10 mg/j >= 65 ans ; contrôle QTc)",
+        "Relais vers IRSN (duloxétine ou venlafaxine) après 6–8 semaines si douleurs chroniques ou fatigue majeure associées",
+        "Évaluation tolérance et humeur à J7–J14 puis M1–M3 ; durée 6–12 mois après amélioration"
+       ],
+       [
+        "2e ligne bis (douleur nociplastique / migraine / dépression comorbides)",
+        "Duloxétine — Cymbalta® (AIPS 57282) ou Venlafaxine retard — Efexor® ER (AIPS 54642)",
+        "Duloxétine : 30 mg/j PO 7–14 j puis 60 mg/j (CI si DFG < 30 mL/min). Venlafaxine ER : 37,5 mg/j puis 75–150 mg/j (surveillance TA)",
+        "Orientation vers programme stationnaire de neuroréadaptation ou psychosomatique si déficit moteur sévère persistant",
+        "Contrôle clinique à 2–6 semaines avec suivi neurologique et physiothérapeutique parallèle"
+       ],
+       [
+        "3e ligne / Déprescription (CNEP sous antiépileptiques inutiles ou forme chronique immobilisée)",
+        "Sevrage progressif de Lévétiracétam — Keppra® (AIPS 57557) ou valproate/benzodiazépines après vidéo-EEG normal excluant épilepsie mixte",
+        "Décroissance lente par paliers de 25 % toutes les 2 à 4 semaines sous contrôle neurologique (maintenir le traitement uniquement pour la part épileptique vraie si épilepsie mixte)",
+        "Séjour stationnaire multidisciplinaire (3–6 semaines en clinique de neuroréadaptation suisse sous ST Reha) si fauteuil roulant prolongé",
+        "Suivi conjoint neurologue — épileptologue — psychiatre ; document écrit de conduite en cas de récidive de CNEP"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Syndromes fonctionnels",
+   "question": "Un syndrome fonctionnel digestif, douloureux, respiratoire ou anxieux explique-t-il les plaintes ?",
+   "noeuds": [
+    {
+     "id": "sii",
+     "type": "profil",
+     "label": "Troubles fonctionnels gastro-intestinaux",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des douleurs abdominales liées au transit sans signe d'alarme signent un syndrome de l'intestin irritable.",
+     "si": "Le patient présente douleurs, ballonnements et transit alterné depuis des mois.",
+     "geste": "Le médecin écarte maladie cœliaque et MICI, prescrit psyllium et antispasmodique, puis un neuromodulateur.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'axe intestin-cerveau se dérègle.",
+      "cascade": "L'intestin devient hypersensible.",
+      "consequence_cible": "Les distensions normales deviennent douloureuses."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e lignes AIPS) : Troubles fonctionnels gastro-intestinaux",
+      "colonnes": [
+       "Ligne / Palier",
+       "Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie suisse exacte & Adaptations",
+       "Critères d'escalade ou de relais",
+       "Durée & Suivi clinique"
+      ],
+      "lignes": [
+       [
+        "1re ligne (régulation du transit & spasmes)",
+        "Psyllium — Metamucil® (AIPS 17387) et/ou Mébévérine retard — Duspatalin® Retard (AIPS 47639)",
+        "Psyllium : 1 sachet (3,4 g) 1 à 3×/j dans 250 mL d'eau. Mébévérine retard : 200 mg PO 2×/j (20 min avant repas). Si SII-D urgent : Lopéramide — Imodium® (AIPS 40363) 2–4 mg au besoin",
+        "Passer à la 2e ligne après 4–6 semaines en cas de douleur abdominale persistante ou d'altération marquée de la qualité de vie",
+        "Réévaluation clinique à 2–6 semaines : vérifier hydratation (psyllium), aspect des selles (Bristol) et tolérance"
+       ],
+       [
+        "1re ligne dyspepsie fonctionnelle",
+        "Éradication H. pylori si positif ; sinon Pantoprazole — Pantozol® (AIPS 52710) ou dompéridone courte durée",
+        "Pantoprazole : 20–40 mg/j PO le matin 30 min avant le petit-déjeuner (4–8 semaines). Si poussée algique ponctuelle : Paracétamol — Dafalgan® (AIPS 47503) 1 g PO max 3–4 g/j",
+        "Arrêter ou décroître l'IPP après 8 semaines si inefficace (éviter IPP au long cours injustifié) et relayer vers neuromodulateur",
+        "Contrôle à S4–S8 ; éviter tout AINS ou antibiothérapie aveugle selon Smarter Medicine Suisse"
+       ],
+       [
+        "2e ligne (neuromodulateur de l'hypersensibilité viscérale)",
+        "Amitriptyline — Saroten® (AIPS 66978) (privilégiée si SII-D ou douleurs nocturnes) ou Escitalopram — Cipralex® (AIPS 55961) / Sertraline — Zoloft® (AIPS 52251) si SII-C ou anxiété",
+        "Amitriptyline : débuter à 10 mg PO le soir (2 h avant coucher), augmenter si besoin à 25 mg/j (max 50 mg/j). Escitalopram : 10 mg/j PO le matin (max 10 mg/j si >= 65 ans)",
+        "Escalade vers la 3e ligne psychocorporelle intensive ou avis gastroentérologique spécialisé si échec après 8–12 semaines",
+        "Contrôle tolérance (sécheresse buccale, constipation sous amitriptyline ; QTc si >= 40 ans) à 2–6 semaines ; durée 6–12 mois"
+       ],
+       [
+        "3e ligne (formes sévères réfractaires / SII-C ou SII-D résistant)",
+        "Macrogol (Movicol® — AIPS 53511) si SII-C réfractaire ; Prucalopride (Resolor®) ou Rifaximine (avis spécialisé gastroentérologue)",
+        "Macrogol : 1 à 2 sachets/j PO en ajustant à la réponse ; avis gastroentérologue pour thérapies sécrétagogues ou ciblées selon phénotype",
+        "Bilan complémentaire ciblé de réévaluation (SIBO, malabsorption acides biliaires, endoscopie si non faite) si résistance totale",
+        "Suivi coordonné médecin de famille — gastroentérologue ; proscrire formellement tout antalgique opioïde fort"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "fibromyalgie",
+     "type": "profil",
+     "label": "Fibromyalgie",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des douleurs diffuses avec fatigue et sommeil non réparateur évoquent une fibromyalgie.",
+     "si": "Le patient souffre partout, dort mal et se fatigue vite.",
+     "geste": "Le médecin écarte les rhumatismes inflammatoires, prescrit un programme d'exercice progressif puis la duloxétine.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les contrôles inhibiteurs descendants de la douleur faiblissent.",
+      "cascade": "La moelle amplifie les messages douloureux.",
+      "consequence_cible": "Le patient ressent la douleur de façon diffuse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e lignes AIPS) : Fibromyalgie",
+      "colonnes": [
+       "Ligne / Palier",
+       "Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie suisse exacte & Adaptations",
+       "Critères d'escalade ou de relais",
+       "Durée & Suivi clinique"
+      ],
+      "lignes": [
+       [
+        "1re ligne (socle physique non pharmacologique & secours)",
+        "Programme aérobie + renforcement progressif prioritaire ; antalgie ponctuelle si poussée : Paracétamol — Dafalgan® (AIPS 47503) ; correction carence Vitamine D",
+        "Paracétamol 1 g PO au besoin (max 3–4 g/j). Vitamine D3 si carence documentée (800–2000 UI/j). Proscrire absolument opioïdes forts, corticoïdes et AINS continus",
+        "Escalade vers la 2e ligne pharmacologique après 6–12 semaines si douleur ou trouble du sommeil empêchant la rééducation physique",
+        "Réévaluation clinique programmée à 2–6 semaines pour vérifier la tolérance à l'exercice progressif et l'observance"
+       ],
+       [
+        "2e ligne (douleur diffuse avec fatigue / anxiété / dépression)",
+        "Duloxétine — Cymbalta® (AIPS 57282) ou Venlafaxine retard — Efexor® ER (AIPS 54642)",
+        "Duloxétine : 30 mg/j PO le matin 7–14 jours puis 60 mg/j (CI si DFG < 30 mL/min ou hépatopathie). Venlafaxine ER : 37,5 mg/j puis 75–150 mg/j",
+        "Relais vers l'amitriptyline ou la prégabaline en cas de réponse < 30 % après 6–8 semaines à dose cible ou nausées persistantes",
+        "Contrôle à S2–S6 (tolérance, tension artérielle, risque suicidaire initial) puis tous les 3 mois ; durée 6–12 mois minimum si efficace"
+       ],
+       [
+        "2e ligne bis (sommeil non réparateur & algies nocturnes)",
+        "Amitriptyline — Saroten® (AIPS 66978)",
+        "Initier à 10 mg PO le soir (2 h avant coucher), augmenter par paliers de 10 mg jusqu'à 25 mg/j (max 50 mg/j ; éviter > 25 mg si >= 65 ans)",
+        "Passage en prégabaline ou duloxétine si sécheresse buccale, constipation, prise pondérale ou somnolence diurne mal tolérées",
+        "ECG si >= 40 ans (QTc), réévaluation tolérance et qualité du sommeil à 2–6 semaines"
+       ],
+       [
+        "3e ligne (douleur réfractaire, allodynie marquée ou anxiété associée)",
+        "Prégabaline — Lyrica® (AIPS 56969) ou Mirtazapine — Remeron® (AIPS 53953 si insomnie sévère résistante)",
+        "Prégabaline : 25–75 mg PO le soir puis 150–300 mg/j en 2 prises (max 450 mg/j ; diviser dose par 2 si DFG 30–60 mL/min). Mirtazapine : 15 mg le soir (hors étiquette douleur)",
+        "Orientation vers consultation spécialisée rhumatologique / centre multidisciplinaire de la douleur ou réadaptation stationnaire si échec",
+        "Surveiller vertiges, œdèmes, prise de poids, fonction rénale et risque de mésusage ; évaluation mensuelle"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "hyperventilation",
+     "type": "profil",
+     "label": "Syndrome d'hyperventilation",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une dyspnée avec paresthésies et soupirs fréquents évoque une hyperventilation, après exclusion d'une embolie.",
+     "si": "Le patient soupire, manque d'air et ressent des fourmillements des mains et de la bouche.",
+     "geste": "Le médecin exclut embolie, asthme et arythmie, puis enseigne la respiration abdominale lente.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le patient respire trop.",
+      "cascade": "L'hypocapnie crée une alcalose qui baisse le calcium ionisé.",
+      "consequence_cible": "Les nerfs deviennent excitables et les paresthésies apparaissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e lignes AIPS) : Syndrome d'hyperventilation chronique",
+      "colonnes": [
+       "Ligne / Palier",
+       "Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie suisse exacte & Adaptations",
+       "Critères d'escalade ou de relais",
+       "Durée & Suivi clinique"
+      ],
+      "lignes": [
+       [
+        "1re ligne (intervention aiguë et socle non pharmacologique)",
+        "Réassurance + respiration abdominale lente (proscrire sac en plastique) ; si douleur pariétale ponctuelle : Paracétamol — Dafalgan® (AIPS 47503)",
+        "Paracétamol 1 g PO au besoin (max 3–4 g/j). Proscrire toute antibiothérapie aveugle et éviter les benzodiazépines en routine",
+        "En cas de crise sévère persistante avec douleur thoracique ou SpO2 < 94 %, appliquer immédiatement le bilan d'urgence organique (EP/SCA/asthme)",
+        "Réévaluation clinique programmée à 2–6 semaines après les premières séances de kinésithérapie respiratoire"
+       ],
+       [
+        "1re ligne si asthme léger comorbide documenté à la spirométrie",
+        "Budésonide / Formotérol — Symbicort® Turbuhaler 200/6 µg (AIPS 55568) ou Salbutamol — Ventolin® (AIPS 54320)",
+        "Symbicort® 200/6 µg : 1 inhalation au besoin (stratégie MART / GINA pallier 1–2) ou 1–2 inhalations 2×/j si persistant. Rincer la bouche après chaque prise",
+        "Vérifier la technique d'inhalation et le contrôle réel de l'inflammation bronchique (FeNO/spirométrie) avant d'escalader les doses de corticoïdes",
+        "Contrôle spirométrique et du score de Nijmegen à 4–8 semaines ; éducation différentielle entre asthme et hyperventilation"
+       ],
+       [
+        "2e ligne (trouble panique ou anxiété généralisée comorbide résistant à la kinésithérapie + TCC)",
+        "Sertraline — Zoloft® (AIPS 52251) ou Escitalopram — Cipralex® (AIPS 55961)",
+        "Sertraline : 25 mg/j PO le matin pendant 7 jours puis 50–150 mg/j. Escitalopram : 5 mg/j 7 j puis 10 mg/j (max 20 mg/j < 65 ans ; max 10 mg/j >= 65 ans)",
+        "Relais vers Venlafaxine retard — Efexor® ER (AIPS 54642, 37,5 puis 75–150 mg/j) après 6–8 semaines en cas de réponse insuffisante",
+        "Suivi rapproché à J7–J14 (prévenir les patients d'une légère majoration anxieuse transitoire les premiers jours) ; durée 6–12 mois"
+       ],
+       [
+        "3e ligne / Situation spécifique (tachycardie somatique sans asthme vs épargne BZD)",
+        "Propranolol — Inderal® (AIPS 31706) uniquement si asthme formellement exclu ; sevrage progressif de Lorazépam — Temesta® (AIPS 36203) si prescrit ailleurs",
+        "Propranolol : 10–40 mg PO ponctuellement avant situation stressante (CONTRE-INDIQUÉ si asthme ou bradycardie). Lorazépam : dégression de 10–25 % toutes les 2 semaines",
+        "Consultation pneumologique (ergospirométrie VO2, gazométrie) ou psychiatrique si échec complet malgré rééducation et ISRS",
+        "Surveiller FC, TA et tolérance bronchique sous bêtabloquant ; coordination étroite médecin — physiothérapeute — pneumologue"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "hypocondrie",
+     "type": "profil",
+     "label": "Anxiété liée à la santé",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une peur persistante d'être malade malgré des examens rassurants définit une anxiété liée à la santé.",
+     "si": "Le patient surveille son corps, recherche des informations et redoute une maladie grave.",
+     "geste": "Le médecin examine chaque symptôme nouveau, programme des consultations régulières et propose la TCC puis un ISRS.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'attention se focalise sur les sensations corporelles.",
+      "cascade": "L'interprétation catastrophiste active le système sympathique.",
+      "consequence_cible": "Les symptômes produits renforcent la peur."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e lignes AIPS) : Anxiété liée à la maladie",
+      "colonnes": [
+       "Palier / Indication",
+       "Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie suisse exacte & Titration",
+       "Critères d'escalade ou de relais",
+       "Durée & Suivi clinique"
+      ],
+      "lignes": [
+       [
+        "1re ligne globale (sans médication de fond systématique)",
+        "TCC ciblée + Rendez-vous programmés ; Paracétamol ponctuel (Dafalgan®, AIPS 47503) si céphalée de tension bénigne",
+        "Aucune médication psychotrope systématique en forme légère-modérée ; paracétamol 500–1000 mg PO si besoin (max 3–4 g/j), zéro benzodiazépine chronique",
+        "En cas d'échec après 8–12 semaines de TCC, forme sévère invalidante ou dépression/TOC/panique comorbide -> initier ISRS",
+        "Suivi programmé toutes les 2–4 sem puis mensuel ; questionnaire WI-7 à M0, M3, M6"
+       ],
+       [
+        "1re ligne pharmacologique (forme sévère ou comorbidité thymique)",
+        "Sertraline (Zoloft®, AIPS 52251) ou Escitalopram (Cipralex®, AIPS 55961)",
+        "Début à demi-dose avec information anticipée des effets initiaux bénins : sertraline 25 mg/j 7 j puis 50–150 mg/j PO matin ; OU escitalopram 5 mg/j 7 j puis 10–20 mg/j (MAX 10 mg/j >= 65 ans, QTc !)",
+        "En cas d'efficacité partielle à S6–S8, optimiser la dose d'ISRS ou relayer vers un 2e ISRS / IRSN",
+        "Contrôle précoce à 2–6 sem (tolérance, cyberchondrie, risque suicidaire si dépression), maintien >= 6–12 mois après amélioration"
+       ],
+       [
+        "2e ligne pharmacologique (résistance ISRS ou anxiété généralisée/douleur associée)",
+        "Venlafaxine (Efexor® ER, AIPS 54642) ou Duloxétine (Cymbalta®, AIPS 57282)",
+        "Venlafaxine ER 37,5–75 mg/j le matin titrée à 150 mg/j (contrôle PA !) ; OU duloxétine 30 mg/j puis 60 mg/j PO matin (CI si ClCr < 30)",
+        "Si échec malgré TCC + 2 lignes bien conduites ou doute sur forme psychotique : avis psychiatrique spécialisé",
+        "Contrôle PA/tolérance à 2–6 sem puis trimestriel ; arrêt très progressif en fin de consolidation"
+       ],
+       [
+        "Option ponctuelle brève somatique ou insomnie anxieuse aiguë",
+        "Propranolol (Inderal®, AIPS 31706) ou Hydroxyzine (Atarax®, AIPS 22582)",
+        "Propranolol 10–20 mg ponctuel si tachycardie/palpitations situationnelles (CI asthme !) ; OU hydroxyzine 12,5–25 mg soir très court terme (attention QTc et sédation, max 25–50 mg/j ; éviter >= 65 ans)",
+        "Relayer rapidement par gestion respiratoire, TCC et ISRS de fond si besoin plutôt que répéter anxiolytiques ponctuels",
+        "Durée brève (< 2–4 sem) ; contrôle ECG QTc et tolérance si hydroxyzine"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "somatique",
+     "type": "profil",
+     "label": "Trouble à symptomatologie somatique",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des plaintes multiples et durables avec pensées et comportements excessifs définissent un trouble à symptomatologie somatique.",
+     "si": "Le patient présente de nombreux symptômes et consulte souvent, avec une grande détresse.",
+     "geste": "Le médecin écarte une maladie systémique débutante, propose un modèle cerveau-corps partagé et des rendez-vous programmés.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des facteurs prédisposants, précipitants et entretenants s'additionnent.",
+      "cascade": "L'hypervigilance intéroceptive amplifie les sensations.",
+      "consequence_cible": "Les symptômes se pérennisent et invalident."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e lignes AIPS) : Trouble à symptomatologie somatique",
+      "colonnes": [
+       "Ligne / Palier",
+       "Molécule (DCI) & Spécialité suisse (AIPS)",
+       "Posologie suisse exacte & Adaptations",
+       "Critères d'escalade ou de relais",
+       "Durée & Suivi clinique"
+      ],
+      "lignes": [
+       [
+        "1re ligne (alliance contenante & antalgie ponctuelle)",
+        "Modèle partagé cerveau-corps + rendez-vous programmés ; antalgie de secours si nécessaire : Paracétamol — Dafalgan® (AIPS 47503)",
+        "Paracétamol 500 mg à 1 g PO si besoin (max 3–4 g/j ; max 2 g/j si poids < 50 kg ou hépatopathie). Proscrire opioïdes forts et AINS chroniques",
+        "Passage en 2e ligne pharmacologique après 4–6 semaines si douleur nociplastique persistante ou score PHQ-9 / GAD-7 >= 10",
+        "Consultations médicales fixes toutes les 2 à 4 semaines centrées sur la fonction et la qualité de vie ; réévaluation globale à 6 semaines"
+       ],
+       [
+        "2e ligne (comorbidité dépressive/anxieuse ou douleur nociplastique)",
+        "Duloxétine — Cymbalta® (AIPS 57282) ou Sertraline — Zoloft® (AIPS 52251) ou Escitalopram — Cipralex® (AIPS 55961)",
+        "Duloxétine : 30 mg/j PO le matin 7–14 j puis 60 mg/j (CI si DFG < 30 mL/min). Sertraline : 25 mg/j 7 j puis 50–150 mg/j. Escitalopram : 5 mg/j 7 j puis 10–20 mg/j (max 10 mg/j si >= 65 ans)",
+        "Changement de classe (ISRS vers IRSN ou ajout d'amitriptyline faible dose) après 6–8 semaines à dose cible en l'absence d'amélioration fonctionnelle",
+        "Contrôle précoce à J7–J14 (effets transitoires, risque suicidaire, Na+ si âgé, ECG si escitalopram) puis tous les mois ; durée 6–12 mois après rémission"
+       ],
+       [
+        "2e ligne bis (sommeil non réparateur & algies nocturnes)",
+        "Amitriptyline — Saroten® (AIPS 66978) ou Venlafaxine retard — Efexor® ER (AIPS 54642)",
+        "Amitriptyline : 10 mg PO 2 h avant le coucher pendant 7–14 j puis 25–50 mg/j (éviter chez sujet âgé à risque anticholinergique/chute). Venlafaxine ER : 37,5 mg/j puis 75–150 mg/j",
+        "Escalade vers la 3e ligne ou adressage en unité psychosomatique si échec après deux lignes pharmacologiques bien conduites",
+        "ECG préalable si >= 40 ans (QTc, conduction), surveillance constipation/sécheresse buccale (amitriptyline) ou TA (venlafaxine)"
+       ],
+       [
+        "3e ligne (forme chronique sévère réfractaire)",
+        "Prégabaline — Lyrica® (AIPS 56969) ou Mirtazapine — Remeron® (AIPS 53953 si insomnie/anorexie sévère)",
+        "Prégabaline : 25–75 mg PO le soir puis 150–300 mg/j en 2 prises (adapter strictement si DFG < 60 mL/min). Mirtazapine : 15 mg le soir puis 30 mg/j",
+        "Orientation vers une clinique ou unité universitaire de médecine psychosomatique (séjour ST Reha de 4–8 semaines) si invalidité sévère persistante",
+        "Surveillance pondérale, somnolence diurne, vertiges et risque de mésusage (prégabaline) ; réévaluation mensuelle conjointe avec le psychiatre"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "examens normaux"
+  },
+  {
+   "de": "organique",
+   "vers": "hyperventilation",
+   "type": "transverse",
+   "label": "D-dimères"
+  },
+  {
+   "de": "co",
+   "vers": "intox_chronique",
+   "type": "transverse",
+   "label": "exposition durable"
+  },
+  {
+   "de": "cnep",
+   "vers": "tnf",
+   "type": "transverse",
+   "label": "vidéo-EEG"
+  },
+  {
+   "de": "porphyrie",
+   "vers": "rare",
+   "type": "transverse",
+   "label": "crise aiguë"
+  },
+  {
+   "de": "depression",
+   "vers": "suicide",
+   "type": "retour",
+   "label": "désespoir"
+  },
+  {
+   "de": "somatique",
+   "vers": "suicide",
+   "type": "retour",
+   "label": "ne pas être cru"
+  },
+  {
+   "de": "emsfc",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "malaise post-effort"
+  },
+  {
+   "de": "rare",
+   "vers": "porphyrie",
+   "type": "retour",
+   "label": "faiblesse respiratoire"
+  },
+  {
+   "de": "fibromyalgie",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "humeur"
+  },
+  {
+   "de": "hypocondrie",
+   "vers": "somatique",
+   "type": "transverse",
+   "label": "peur ou symptôme"
+  },
+  {
+   "de": "hyperventilation",
+   "vers": "organique",
+   "type": "retour",
+   "label": "symptôme nouveau"
+  },
+  {
+   "de": "sii",
+   "vers": "rare",
+   "type": "transverse",
+   "label": "flush"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

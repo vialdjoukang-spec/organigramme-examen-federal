@@ -1,0 +1,116 @@
+SSP = (126, "S9.10")
+# Algorithme décisionnel du SSP S9.10 (comportement obsessionnel ou compulsif) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine l'ingestion caustique, la crise suicidaire, le syndrome sérotoninergique, la cachexie et le bézoard avant toute analyse du comportement.", "entree": "q_caustique"},
+ {"id": "E2", "n": "É2", "titre": "Classer le comportement répétitif", "but": "Le médecin distingue l'obsession combattue, le geste corporel, le comportement qui sert un but et la rigidité vécue comme normale.", "entree": "q_egodys"},
+ {"id": "E3A", "n": "É3A", "titre": "Obsessions combattues", "but": "Le médecin distingue le TOC post-infectieux de l'enfant, les phobies d'impulsion et le TOC classique.", "entree": "q_pandas"},
+ {"id": "E3B", "n": "É3B", "titre": "Rigidité vécue comme normale", "but": "Le médecin distingue l'autisme, l'accumulation et la personnalité anankastique par l'âge de début et l'objet de la rigidité.", "entree": "q_tsa"},
+ {"id": "E3C", "n": "É3C", "titre": "Gestes répétés du corps", "but": "Le médecin distingue le tic, précédé d'une sensation, de l'arrachage ou du grattage qui soulage une tension.", "entree": "q_tic"},
+ {"id": "E3D", "n": "É3D", "titre": "Rituels au service d'un but", "but": "Le médecin reconnaît le trouble alimentaire et l'addiction comportementale, où le comportement poursuit une récompense.", "entree": "q_tca"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin analyse maintenant comment le patient vit son comportement.",
+ "E2>E3A": "Le patient combat des pensées qu'il juge absurdes : le médecin précise la forme de l'obsession.",
+ "E2>E3C": "Le comportement répété est un geste du corps : le médecin distingue le tic de l'arrachage.",
+ "E2>E3D": "Le comportement sert un but recherché : le médecin cherche un trouble alimentaire ou une addiction.",
+ "E2>E3B": "Le patient vit sa rigidité comme normale : le médecin cherche son origine.",
+ "E3C>E2": "Aucun geste corporel typique ne se confirme : le médecin revient au moyeu.",
+ "E3D>E3B": "Aucun but ne se confirme : le médecin cherche une rigidité vécue comme normale.",
+}
+
+Q = {
+ # É1
+ "q_caustique": {"e": "E1", "q": "Le patient a-t-il avalé un désinfectant ou un produit d'entretien ?",
+   "pourquoi": "Un caustique brûle l'œsophage et l'estomac, et le vomissement provoqué double la brûlure.",
+   "comment": "Le médecin laisse le patient à jeun, ne le fait pas vomir, ne neutralise pas, appelle Tox Info Suisse au 145 et organise l'endoscopie.",
+   "oui": "dx:caustique", "non": "q_suicide", "lo": "ingestion", "ln": "aucune ingestion"},
+ "q_suicide": {"e": "E1", "q": "Le patient épuisé par un TOC réfractaire exprime-t-il un désir de mourir ou un plan suicidaire ?",
+   "pourquoi": "Un TOC sévère et résistant avec dépression comporte un risque suicidaire réel.",
+   "comment": "Le médecin demande directement les idées de mort, le plan et les moyens, et ne laisse pas seul le patient à risque.",
+   "oui": "dx:suicide", "non": "q_serot", "lo": "désir de mourir", "ln": "pas d'idée suicidaire"},
+ "q_serot": {"e": "E1", "q": "Le patient présente-t-il fièvre, agitation et clonus des chevilles dans les 24 heures d'une hausse d'ISRS ou de clomipramine ?",
+   "pourquoi": "L'excès de sérotonine provoque hyperthermie, hyperréflexie et dysautonomie, qui peuvent tuer.",
+   "comment": "Le médecin cherche un clonus et une hyperréflexie, mesure la température, arrête les agents sérotoninergiques et hydrate.",
+   "oui": "dx:serotonine", "non": "q_cachexie", "lo": "toxidrome sérotoninergique", "ln": "pas de clonus"},
+ "q_cachexie": {"e": "E1", "q": "Les rituels empêchent-ils le patient de boire et de manger suffisamment ?",
+   "pourquoi": "Un TOC gravissime peut bloquer l'alimentation et conduire à la déshydratation et à la dénutrition.",
+   "comment": "Le médecin pèse le patient, mesure les constantes et la fonction rénale, et recherche des signes de déshydratation.",
+   "oui": "dx:toc_grave", "non": "q_bezoard", "lo": "apports bloqués", "ln": "apports suffisants"},
+ "q_bezoard": {"e": "E1", "q": "Une patiente qui avale ses cheveux se plaint-elle de douleurs abdominales, de vomissements ou d'une masse épigastrique ?",
+   "pourquoi": "Les cheveux avalés forment un bézoard qui obstrue l'estomac ou l'intestin.",
+   "comment": "Le médecin interroge sur la trichophagie, palpe l'épigastre et demande une imagerie ou une endoscopie.",
+   "oui": "dx:bezoard", "non": "q_egodys", "lo": "signes obstructifs", "ln": "pas de signe"},
+ # É2
+ "q_egodys": {"e": "E2", "q": "Le patient juge-t-il ses pensées absurdes ou étrangères et lutte-t-il contre elles ?",
+   "pourquoi": "L'égodystonie sépare le TOC et les phobies d'impulsion de la rigidité vécue comme normale.",
+   "comment": "Le médecin demande si le patient voudrait se débarrasser de ces pensées et s'il les trouve exagérées.",
+   "oui": "q_pandas", "non": "q_corps", "lo": "pensées combattues", "ln": "pas de lutte"},
+ "q_corps": {"e": "E2", "q": "Le comportement répété consiste-t-il en un geste du corps : mouvement, son, arrachage ou grattage ?",
+   "pourquoi": "Un geste moteur répété relève du tic ou des comportements centrés sur le corps, et non d'une compulsion mentale.",
+   "comment": "Le médecin observe le patient et demande ce qui précède le geste et ce qu'il ressent après.",
+   "oui": "q_tic", "non": "q_but", "lo": "geste corporel", "ln": "pas de geste"},
+ "q_but": {"e": "E2", "q": "Le comportement sert-il un but que le patient recherche, comme maigrir, gagner ou acheter ?",
+   "pourquoi": "Un comportement guidé par une récompense ou un but relève d'un trouble alimentaire ou d'une addiction.",
+   "comment": "Le médecin demande ce que le patient attend du comportement et ce qu'il ressent pendant.",
+   "oui": "q_tca", "non": "q_tsa", "lo": "but recherché", "ln": "aucun but"},
+ # É3A
+ "q_pandas": {"e": "E3A", "q": "Chez cet enfant, le TOC est-il apparu brutalement en quelques jours après une infection ?",
+   "pourquoi": "Une réaction auto-immune post-infectieuse peut déclencher un TOC brutal ; une encéphalite doit d'abord être exclue.",
+   "comment": "Le médecin date le début, recherche une angine récente, des tics ou une énurésie, et dose les antistreptolysines.",
+   "oui": "dx:pandas", "non": "q_impulsion", "lo": "début brutal", "ln": "début progressif"},
+ "q_impulsion": {"e": "E3A", "q": "Les pensées intrusives sont-elles agressives, sexuelles ou blasphématoires et terrifient-elles le patient ?",
+   "pourquoi": "La terreur qu'elles inspirent signe des phobies d'impulsion, qui ne mènent pas au passage à l'acte.",
+   "comment": "Le médecin demande le contenu des pensées sans montrer d'alarme, vérifie l'horreur ressentie et rassure par la psychoéducation.",
+   "oui": "dx:impulsion", "non": "q_toc", "lo": "pensées tabou", "ln": "autre thème"},
+ "q_toc": {"e": "E3A", "q": "Les obsessions sont-elles suivies de rituels qui soulagent l'angoisse et prennent plus d'une heure par jour ?",
+   "pourquoi": "Le cycle obsession, angoisse, rituel et soulagement entretient le TOC.",
+   "comment": "Le médecin chiffre le temps des rituels et cote la sévérité avec l'échelle Y-BOCS.",
+   "oui": "dx:toc", "non": "imp:obsession", "lo": "rituels longs", "ln": "rituels brefs"},
+ # É3C
+ "q_tic": {"e": "E3C", "q": "Le mouvement ou le son est-il bref et précédé d'une sensation physique qu'il soulage ?",
+   "pourquoi": "Une tension physique prémonitoire signe le tic, alors que la compulsion répond à une pensée.",
+   "comment": "Le médecin demande ce que le patient ressent juste avant le geste et s'il peut le retenir un moment.",
+   "oui": "dx:tourette", "non": "q_tricho", "lo": "sensation prémonitoire", "ln": "pas de sensation"},
+ "q_tricho": {"e": "E3C", "q": "Le patient s'arrache-t-il les cheveux ou se gratte-t-il la peau à répétition, avec un soulagement ?",
+   "pourquoi": "Ces comportements centrés sur le corps soulagent une tension et laissent des zones dégarnies ou des lésions.",
+   "comment": "Le médecin examine le cuir chevelu et la peau et demande si le patient avale ses cheveux.",
+   "oui": "dx:tricho", "non": "q_but", "lo": "arrachage", "ln": "pas d'arrachage"},
+ # É3D
+ "q_tca": {"e": "E3D", "q": "Les rituels portent-ils sur la nourriture, avec peur de grossir ?",
+   "pourquoi": "Dans l'anorexie mentale, les rituels alimentaires servent la restriction et la dénutrition aggrave les obsessions.",
+   "comment": "Le médecin fait décrire les règles alimentaires, calcule l'IMC et mesure les constantes.",
+   "oui": "dx:tca", "non": "q_jeu", "lo": "rituels alimentaires", "ln": "pas de rituel alimentaire"},
+ "q_jeu": {"e": "E3D", "q": "Le patient perd-il le contrôle du jeu ou des achats, avec dettes et mensonges à ses proches ?",
+   "pourquoi": "Le circuit de la récompense s'emballe et la perte de contrôle signe une addiction comportementale.",
+   "comment": "Le médecin interroge sur les sommes perdues, les dettes, les mensonges et les tentatives d'arrêt.",
+   "oui": "dx:jeu", "non": "q_tsa", "lo": "perte de contrôle", "ln": "contrôle conservé"},
+ # É3B
+ "q_tsa": {"e": "E3B", "q": "Les routines rigides et les intérêts restreints existent-ils depuis la petite enfance, avec des difficultés de communication sociale ?",
+   "pourquoi": "Des routines précoces et apaisantes, non vécues comme absurdes, signent un trouble du spectre de l'autisme.",
+   "comment": "Le médecin reconstitue le développement avec les parents et recherche les difficultés sociales et les stéréotypies.",
+   "oui": "dx:tsa", "non": "q_accum", "lo": "depuis l'enfance", "ln": "début plus tardif"},
+ "q_accum": {"e": "E3B", "q": "Le patient est-il incapable de jeter des objets, au point d'encombrer son logement ?",
+   "pourquoi": "La détresse à l'idée de se séparer des objets signe l'accumulation compulsive, qui expose à l'insalubrité.",
+   "comment": "Le médecin fait décrire le logement, demande une visite à domicile et évalue l'hygiène et la sécurité.",
+   "oui": "dx:accumulation", "non": "q_anank", "lo": "logement encombré", "ln": "pas d'accumulation"},
+ "q_anank": {"e": "E3B", "q": "Le patient vit-il son perfectionnisme rigide et son besoin d'ordre comme normaux et justifiés ?",
+   "pourquoi": "Une rigidité égosyntone sans obsession absurde signe une personnalité anankastique.",
+   "comment": "Le médecin demande si le patient souhaite changer et comment son entourage vit ses exigences.",
+   "oui": "dx:anankastique", "non": "imp:rigidite", "lo": "rigidité assumée", "ln": "pas de rigidité"},
+}
+
+IMPASSES = {
+ "obsession": {"titre": "Aucun trouble obsessionnel ne se confirme", "texte": "Le médecin recherche un trouble anxieux ou dépressif et adresse le patient en psychiatrie pour une évaluation structurée."},
+ "rigidite": {"titre": "Aucun profil ne se confirme", "texte": "Le médecin revoit le patient avec un proche et recherche un trouble psychotique ou neurologique."},
+ "danger": {"titre": "Un risque de passage à l'acte se dessine", "texte": "Le médecin adresse le patient en évaluation psychiatrique urgente, car ce tableau ne correspond plus à une phobie d'impulsion."},
+}
+
+SORTIES = {
+ "tca": [{"q": "La patiente présente-t-elle une bradycardie ou ne boit-elle plus ?", "vers": "q_cachexie", "pourquoi": "La dénutrition grave impose l'hospitalisation."}],
+ "tricho": [{"q": "La patiente se plaint-elle de douleurs abdominales ou de vomissements ?", "vers": "q_bezoard", "pourquoi": "Un trichobézoard doit être recherché."}],
+ "anankastique": [{"q": "Le patient juge-t-il certaines pensées absurdes et cherche-t-il à les chasser ?", "vers": "q_toc", "pourquoi": "Un TOC peut accompagner la personnalité anankastique."}],
+ "toc": [{"q": "Le patient présente-t-il fièvre et clonus après une hausse de son traitement ?", "vers": "q_serot", "pourquoi": "Un syndrome sérotoninergique impose l'arrêt immédiat."},
+         {"q": "Le patient exprime-t-il un désespoir ou un désir de mourir ?", "vers": "q_suicide", "pourquoi": "Un TOC réfractaire expose au suicide."}],
+ "impulsion": [{"q": "Le patient décrit-il ses pensées sans angoisse, comme un projet qu'il envisage ?", "vers": "imp:danger", "pourquoi": "Une pensée égosyntone ne relève plus d'une phobie d'impulsion."}],
+}

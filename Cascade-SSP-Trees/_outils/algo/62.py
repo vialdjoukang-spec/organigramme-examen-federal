@@ -1,0 +1,116 @@
+SSP = (62, "S4.1")
+# Algorithme décisionnel du SSP S4.1 (variations du développement sexuel) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence", "but": "Le médecin écarte d'abord la perte de sel du nouveau-né, la torsion testiculaire, la tumeur sécrétante, la tumeur hypothalamo-hypophysaire et l'hématocolpos.", "entree": "q_hcs"},
+ {"id": "E2", "n": "É2", "titre": "Classer la variation selon l'âge et le moment pubertaire", "but": "Le médecin sépare l'anomalie génitale du petit enfant, la puberté trop précoce, la puberté absente et l'aménorrhée ou l'hyperandrogénie de l'adolescente.", "entree": "q_naissance"},
+ {"id": "E3A", "n": "É3A", "titre": "Anomalie génitale du nouveau-né ou du nourrisson", "but": "Le médecin reconnaît l'hypospadias et la cryptorchidie, et cherche une variation du développement sexuel quand ils s'associent.", "entree": "q_hypospadias"},
+ {"id": "E3B", "n": "É3B", "titre": "Puberté précoce", "but": "Le médecin distingue la puberté précoce centrale, la forme non classique d'hyperplasie surrénalienne et la variante isolée bénigne.", "entree": "q_ppc"},
+ {"id": "E3C", "n": "É3C", "titre": "Puberté absente ou retardée", "but": "Le médecin cherche une cause chromosomique ou hypothalamique avant de retenir un retard simple.", "entree": "q_klinef"},
+ {"id": "E3D", "n": "É3D", "titre": "Aménorrhée primaire ou hyperandrogénie de l'adolescente", "but": "Le médecin cherche une insensibilité aux androgènes ou une hyperplasie surrénalienne tardive.", "entree": "q_cais"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence ne se dessine : le médecin classe la variation selon l'âge et le moment pubertaire.",
+ "E2>E3A": "L'anomalie concerne les organes génitaux du petit enfant : le médecin précise sa nature.",
+ "E2>E3B": "Des signes pubertaires sont apparus trop tôt : le médecin cherche s'il s'agit d'une puberté centrale.",
+ "E2>E3C": "La puberté manque à l'âge attendu : le médecin cherche une cause chromosomique ou hypothalamique.",
+ "E2>E3D": "Une adolescente a une aménorrhée primaire ou une hyperandrogénie : le médecin cherche une cause hormonale.",
+}
+
+Q = {
+ # É1
+ "q_hcs": {"e": "E1", "q": "Le nouveau-né vomit-il et devient-il léthargique entre le 7e et le 21e jour, avec une hyponatrémie et une hyperkaliémie ?",
+   "pourquoi": "Un déficit en 21-hydroxylase prive le nouveau-né d'aldostérone et de cortisol, ce qui provoque une perte de sel mortelle.",
+   "comment": "Le médecin pèse l'enfant, dose natrémie, kaliémie et glycémie, prélève la 17-OH-progestérone et donne l'hydrocortisone.",
+   "oui": "dx:hcsclass", "non": "q_torsion", "lo": "perte de sel", "ln": "électrolytes normaux"},
+ "q_torsion": {"e": "E1", "q": "Le garçon a-t-il une douleur inguinale ou scrotale aiguë, avec une bourse vide du même côté ?",
+   "pourquoi": "Un testicule non descendu tourne plus facilement sur son axe et se nécrose en quelques heures.",
+   "comment": "Le médecin examine les deux bourses et les deux aines et appelle le chirurgien sans attendre l'imagerie.",
+   "oui": "dx:torsion", "non": "q_tumeur", "lo": "douleur aiguë", "ln": "aucune douleur"},
+ "q_tumeur": {"e": "E1", "q": "La puberté progresse-t-elle vite, avec des LH et FSH effondrées ?",
+   "pourquoi": "Une sécrétion autonome de stéroïdes sexuels par une tumeur gonadique ou surrénalienne freine l'hypophyse.",
+   "comment": "Le médecin palpe les testicules et l'abdomen, dose LH, FSH, testostérone ou estradiol et les androgènes surrénaliens, puis demande une imagerie.",
+   "oui": "dx:tumeur", "non": "q_cranio", "lo": "sécrétion autonome", "ln": "gonadotrophines normales"},
+ "q_cranio": {"e": "E1", "q": "L'anomalie pubertaire s'accompagne-t-elle de céphalées, de troubles visuels ou d'une polyurie ?",
+   "pourquoi": "Une tumeur hypothalamo-hypophysaire comprime le chiasma, la tige et les centres de la puberté.",
+   "comment": "Le médecin teste le champ visuel, mesure la diurèse et demande une IRM hypophysaire.",
+   "oui": "dx:cranio", "non": "q_hymen", "lo": "signe neurologique", "ln": "aucun"},
+ "q_hymen": {"e": "E1", "q": "L'adolescente aux seins développés n'a-t-elle jamais eu de règles, avec des douleurs pelviennes cycliques ?",
+   "pourquoi": "Un hymen imperforé retient le sang menstruel dans le vagin, qui se distend.",
+   "comment": "Le médecin inspecte la vulve à la recherche d'une membrane bombante et bleutée et palpe une masse pelvienne.",
+   "oui": "dx:hymen", "non": "q_naissance", "lo": "douleurs cycliques", "ln": "aucune douleur"},
+ # É2
+ "q_naissance": {"e": "E2", "q": "L'anomalie porte-t-elle sur les organes génitaux d'un nouveau-né ou d'un nourrisson ?",
+   "pourquoi": "Les anomalies génitales du petit enfant relèvent d'un examen ciblé et d'un avis spécialisé avant toute déclaration du sexe en cas de doute.",
+   "comment": "Le médecin examine le pénis, la position du méat et les bourses.",
+   "oui": "q_hypospadias", "non": "q_precoce", "lo": "petit enfant", "ln": "enfant plus âgé"},
+ "q_precoce": {"e": "E2", "q": "Des signes pubertaires sont-ils apparus avant 8 ans chez la fille ou avant 9 ans chez le garçon ?",
+   "pourquoi": "Ces seuils définissent la puberté précoce, qui peut réduire la taille adulte.",
+   "comment": "Le médecin cote le stade de Tanner et reporte la taille sur la courbe de croissance.",
+   "oui": "q_ppc", "non": "q_retard", "lo": "précoce", "ln": "âge normal ou tardif"},
+ "q_retard": {"e": "E2", "q": "Les seins manquent-ils à 13 ans chez la fille, ou les testicules restent-ils petits à 14 ans chez le garçon ?",
+   "pourquoi": "L'absence de démarrage pubertaire à ces âges définit le retard pubertaire.",
+   "comment": "Le médecin cote le stade de Tanner, mesure le volume testiculaire à l'orchidomètre et demande un âge osseux.",
+   "oui": "q_klinef", "non": "q_cais", "lo": "retard", "ln": "puberté démarrée"},
+ # É3A
+ "q_hypospadias": {"e": "E3A", "q": "Le méat urétral s'ouvre-t-il sur la face inférieure du pénis ?",
+   "pourquoi": "Un défaut de fermeture de l'urètre déplace le méat ; une forme postérieure associée à une cryptorchidie impose de chercher une variation du développement sexuel.",
+   "comment": "Le médecin examine la position du méat et palpe les deux bourses.",
+   "oui": "dx:hypospadias", "non": "q_crypto", "lo": "méat ectopique", "ln": "méat normal"},
+ "q_crypto": {"e": "E3A", "q": "Une bourse reste-t-elle vide à l'âge de 6 mois ?",
+   "pourquoi": "Un testicule non descendu souffre de la chaleur abdominale ; l'orchidopexie protège la fertilité.",
+   "comment": "Le médecin palpe la bourse et le canal inguinal, l'enfant détendu, et adresse en chirurgie pédiatrique.",
+   "oui": "dx:cryptorchidie", "non": "imp:genital", "lo": "bourse vide", "ln": "testicules en place"},
+ # É3B
+ "q_ppc": {"e": "E3B", "q": "La croissance s'accélère-t-elle, avec un âge osseux avancé et une LH qui monte après stimulation ?",
+   "pourquoi": "L'activation précoce de l'axe hypothalamo-hypophysaire accélère la croissance et la maturation osseuse.",
+   "comment": "Le médecin reporte la vitesse de croissance, demande un âge osseux et un test de stimulation par la GnRH.",
+   "oui": "dx:ppc", "non": "q_pubarche", "lo": "puberté centrale", "ln": "axe au repos"},
+ "q_pubarche": {"e": "E3B", "q": "La pilosité pubienne précoce s'accompagne-t-elle d'une 17-OH-progestérone élevée ?",
+   "pourquoi": "Un déficit partiel en 21-hydroxylase dévie la synthèse surrénalienne vers les androgènes.",
+   "comment": "Le médecin dose la 17-OH-progestérone le matin, puis après stimulation par l'ACTH si elle est limite.",
+   "oui": "dx:hcsnc", "non": "q_thelarche", "lo": "17-OHP élevée", "ln": "17-OHP normale"},
+ "q_thelarche": {"e": "E3B", "q": "Le développement mammaire ou la pilosité restent-ils isolés, sans accélération de la croissance ?",
+   "pourquoi": "Une thélarche ou une adrénarche isolées ne réduisent pas la taille adulte et relèvent de la surveillance.",
+   "comment": "Le médecin reporte la taille sur la courbe et revoit l'enfant tous les 3 à 6 mois.",
+   "oui": "dx:thelarche", "non": "imp:precoce", "lo": "isolée", "ln": "évolutive"},
+ # É3C
+ "q_klinef": {"e": "E3C", "q": "Le garçon grand a-t-il de petits testicules fermes ?",
+   "pourquoi": "Un chromosome X supplémentaire détruit les tubes séminifères et réduit la production de testostérone.",
+   "comment": "Le médecin mesure le volume testiculaire, cherche une gynécomastie et demande un caryotype.",
+   "oui": "dx:klinefelter", "non": "q_turner", "lo": "petits testicules", "ln": "profil absent"},
+ "q_turner": {"e": "E3C", "q": "La fille a-t-elle une petite taille sans démarrage pubertaire ?",
+   "pourquoi": "L'absence d'un chromosome X entraîne une dysgénésie ovarienne et une petite taille.",
+   "comment": "Le médecin reporte la taille, cherche un cou palmé et un souffle cardiaque et demande un caryotype.",
+   "oui": "dx:turner", "non": "q_kallmann", "lo": "petite taille", "ln": "taille normale"},
+ "q_kallmann": {"e": "E3C", "q": "L'adolescent impubère ne sent-il pas les odeurs, avec une LH basse ?",
+   "pourquoi": "Un défaut de migration des neurones à GnRH et des neurones olfactifs associe impubérisme et anosmie.",
+   "comment": "Le médecin teste l'odorat, dose LH, FSH et stéroïdes sexuels et demande une IRM des bulbes olfactifs.",
+   "oui": "dx:kallmann", "non": "q_retard_simple", "lo": "anosmie", "ln": "odorat normal"},
+ "q_retard_simple": {"e": "E3C", "q": "Un parent a-t-il eu une puberté tardive, avec un âge osseux retardé ?",
+   "pourquoi": "Un retard constitutionnel est familial et se rattrape spontanément.",
+   "comment": "Le médecin interroge sur l'âge pubertaire des parents et lit l'âge osseux.",
+   "oui": "dx:retard", "non": "imp:retard", "lo": "retard familial", "ln": "profil absent"},
+ # É3D
+ "q_cais": {"e": "E3D", "q": "L'adolescente a-t-elle une aménorrhée primaire avec des seins normaux mais sans pilosité pubienne ?",
+   "pourquoi": "Une insensibilité complète aux androgènes donne un phénotype féminin chez une personne XY, avec testicules intra-abdominaux.",
+   "comment": "Le médecin cote la pilosité, réalise une échographie pelvienne à la recherche de l'utérus et demande un caryotype.",
+   "oui": "dx:cais", "non": "q_hirsut", "lo": "pilosité absente", "ln": "pilosité présente"},
+ "q_hirsut": {"e": "E3D", "q": "L'adolescente présente-t-elle un hirsutisme avec une 17-OH-progestérone élevée ?",
+   "pourquoi": "La forme non classique d'hyperplasie surrénalienne produit trop d'androgènes à l'adolescence.",
+   "comment": "Le médecin cote l'hirsutisme et dose la 17-OH-progestérone le matin en phase folliculaire.",
+   "oui": "dx:hcsnc", "non": "imp:retard", "lo": "17-OHP élevée", "ln": "17-OHP normale"},
+}
+
+IMPASSES = {
+ "genital": {"titre": "Aucune anomalie typique ne se confirme", "texte": "Le médecin adresse l'enfant à une équipe spécialisée en développement sexuel et ne déclare aucun sexe avant cet avis en cas de doute."},
+ "precoce": {"titre": "La puberté précoce reste inexpliquée", "texte": "Le médecin adresse l'enfant en endocrinologie pédiatrique pour un bilan hormonal et une IRM."},
+ "retard": {"titre": "Aucune cause ne se confirme", "texte": "Le médecin dose LH, FSH, prolactine, TSH et stéroïdes sexuels, demande un caryotype et adresse en endocrinologie."},
+}
+
+SORTIES = {
+ "retard": [{"q": "La puberté ne démarre-t-elle toujours pas un an plus tard, ou l'odorat manque-t-il ?", "vers": "q_kallmann", "pourquoi": "Un retard qui persiste fait reconsidérer un hypogonadisme central."}],
+ "thelarche": [{"q": "La croissance s'accélère-t-elle ?", "vers": "q_ppc", "pourquoi": "Une accélération staturale signe une puberté centrale."}],
+ "cryptorchidie": [{"q": "Un hypospadias s'associe-t-il, ou les deux bourses sont-elles vides ?", "vers": "q_hcs", "pourquoi": "Une association impose de chercher une variation du développement sexuel, dont l'hyperplasie surrénalienne."}],
+ "ppc": [{"q": "L'enfant a-t-il des céphalées ou des troubles visuels ?", "vers": "q_cranio", "pourquoi": "Une puberté précoce centrale du garçon ou un signe neurologique imposent l'IRM."}],
+}

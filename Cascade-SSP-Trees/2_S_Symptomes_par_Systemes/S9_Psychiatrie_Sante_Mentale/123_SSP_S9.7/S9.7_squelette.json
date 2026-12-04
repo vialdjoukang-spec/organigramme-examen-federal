@@ -1,0 +1,542 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 123,
+  "code": "S9.7",
+  "titre": "Peur irrationnelle, peur de la maladie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/123_SSP_S9.7/json_S9.7_à_Auditer",
+  "regle_or": "Le médecin contrôle d'abord constantes, SpO2, glycémie et ECG pour exclure une urgence somatique sous une crise d'angoisse, sécurise le patient délirant ou sidéré, puis distingue la peur avec critique conservée d'une conviction délirante avant de proposer la TCC."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient éprouve une peur intense, disproportionnée ou centrée sur la maladie.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.7 · Peur irrationnelle",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une peur intense traduit une crise d'angoisse, une phobie, une anxiété de santé, un délire ou une urgence somatique méconnue.",
+     "si": "Le patient décrit une peur brutale, une terreur d'une situation, d'un objet, ou une crainte persistante d'être malade.",
+     "geste": "Le médecin précise le déclencheur, la durée, l'évitement, la critique du patient envers sa peur et les signes somatiques, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'amygdale déclenche l'alarme de peur.",
+      "cascade": "Le système sympathique libère les catécholamines.",
+      "consequence_cible": "Les palpitations, les sueurs et l'évitement apparaissent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une urgence somatique, un délire ou une sidération se cachent-ils sous la peur ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · SpO2 · glycémie · ECG · critique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur thoracique, une dyspnée, une SpO2 basse ou un ECG anormal imposent d'écarter une urgence somatique avant de parler d'angoisse.",
+     "si": "Le patient angoissé présente une douleur thoracique, une dyspnée, une urticaire, une confusion ou un délire.",
+     "geste": "Le médecin contrôle constantes, SpO2, auscultation, glycémie capillaire et ECG, puis vérifie si le patient garde une critique de sa peur.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Une maladie grave ou un délire déclenchent une décharge de catécholamines.",
+      "cascade": "Cette décharge produit les mêmes signes qu'une panique.",
+      "consequence_cible": "Une étiquette d'angoisse posée trop vite masque une urgence mortelle."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une maladie somatique, un délire, une panique sévère, une sidération ou un refus de soins vitaux menacent-ils le patient ?",
+   "noeuds": [
+    {
+     "id": "somatique",
+     "type": "rouge",
+     "label": "Angoisse aiguë sur pathologie somatique grave méconnue",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une crise d'angoisse avec dyspnée, douleur thoracique, sibilances ou urticaire impose d'exclure anaphylaxie, SCA, embolie et asthme grave.",
+     "si": "Le patient terrorisé présente une détresse respiratoire, une douleur thoracique ou une éruption brutale.",
+     "geste": "Le médecin alerte le 144, injecte l'adrénaline IM dans l'anaphylaxie et traite le SCA, l'asthme grave ou l'embolie selon la cause.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypoxémie, la chute du débit ou la dégranulation mastocytaire activent l'amygdale.",
+      "cascade": "Les catécholamines produisent sueurs, tremblements et terreur.",
+      "consequence_cible": "La cause somatique tue si l'on retient la panique."
+     }
+    },
+    {
+     "id": "persecution",
+     "type": "rouge",
+     "label": "Délire aigu de persécution avec terreur et fuite",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une terreur avec conviction d'être poursuivi et fuite dangereuse impose la sécurisation et la recherche d'une cause organique.",
+     "si": "Le patient croit qu'on veut le tuer, fuit, se cache ou se défend avec violence.",
+     "geste": "Le médecin exclut hypoglycémie, hypoxie et toxiques, pratique la désescalade, propose lorazépam et antipsychotique, puis la voie IM si le danger persiste.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La dopamine mésolimbique attribue une menace vitale à des stimuli neutres.",
+      "cascade": "Le cortex construit une interprétation paranoïde.",
+      "consequence_cible": "La fuite ou la défense expose le patient et autrui."
+     }
+    },
+    {
+     "id": "panique",
+     "type": "rouge",
+     "label": "Attaque de panique sévère avec hyperventilation et tétanie",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une panique avec paresthésies et contractures des mains signe une hyperventilation après exclusion d'une cause organique.",
+     "si": "Le patient respire très vite, ressent des fourmillements autour de la bouche et ses mains se contractent.",
+     "geste": "Le médecin isole le patient dans un box calme, explique les symptômes, guide une respiration abdominale lente et donne le lorazépam si la respiration échoue après 15 minutes.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'hyperventilation fait chuter le CO2.",
+      "cascade": "L'alcalose fixe le calcium sur l'albumine et le calcium ionisé baisse.",
+      "consequence_cible": "La tétanie et les paresthésies apparaissent."
+     }
+    },
+    {
+     "id": "terreur",
+     "type": "rouge",
+     "label": "Crise de terreur ou état de stress aigu post-traumatique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une sidération, un mutisme ou une désorientation après un traumatisme imposent d'exclure une lésion somatique puis d'apaiser sans débriefing forcé.",
+     "si": "Le patient, après un accident, une agression ou une catastrophe, reste figé, muet ou désorienté.",
+     "geste": "Le médecin exclut hémorragie et traumatisme crânien, pratique un defusing bienveillant, réalise le constat médico-légal après une agression sexuelle et réévalue à une semaine et un mois.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'amygdale s'active massivement.",
+      "cascade": "Le cortex préfrontal et l'aire de Broca se sidèrent.",
+      "consequence_cible": "Le mutisme et la désorientation s'installent ; un TSPT peut suivre."
+     }
+    },
+    {
+     "id": "refus",
+     "type": "rouge",
+     "label": "Peur irrationnelle avec refus de soins vitaux",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une terreur des aiguilles ou de l'hôpital qui fait refuser un soin vital impose une approche apaisante et l'évaluation du discernement.",
+     "si": "Le patient qui a besoin d'un soin urgent refuse la piqûre, la perfusion ou l'hospitalisation par panique.",
+     "geste": "Le médecin réalise d'abord les gestes non invasifs, cache le matériel, donne le lorazépam sublingual et documente collégialement une incapacité de discernement si l'urgence vitale l'impose.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le matériel médical déclenche une réaction de fuite.",
+      "cascade": "La panique inhibe le cortex préfrontal.",
+      "consequence_cible": "La capacité de discernement disparaît temporairement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Peur ou conviction d'être malade",
+   "question": "La peur porte-t-elle sur une maladie, sur le corps ou sur l'apparence ?",
+   "noeuds": [
+    {
+     "id": "hypocondrie",
+     "type": "profil",
+     "label": "Anxiété liée à la maladie (hypocondrie)",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une peur persistante d'avoir une maladie grave malgré des examens normaux, avec critique accessible, signe l'hypocondrie.",
+     "si": "Le patient consulte souvent, cherche sur internet et ne se rassure pas après des bilans normaux.",
+     "geste": "Le médecin valide la souffrance, explique le biais d'attention aux sensations, limite les examens et propose la TCC puis un ISRS si la forme est sévère.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'attention aux sensations corporelles abaisse leur seuil de perception.",
+      "cascade": "L'interprétation catastrophiste active le système sympathique.",
+      "consequence_cible": "Les symptômes végétatifs confirment la peur."
+     }
+    },
+    {
+     "id": "nosophobie",
+     "type": "profil",
+     "label": "Nosophobie spécifique (cancer, cœur, VIH)",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une peur ciblée d'une maladie précise avec vérifications répétées signe une nosophobie.",
+     "si": "Le patient contrôle sans cesse son pouls, se palpe à la recherche d'une tumeur ou multiplie les tests VIH.",
+     "geste": "Le médecin réalise un bilan objectif unique commenté pour clore le doute, explique le cercle de la peur et ajoute un ISRS si elle bloque la vie.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un déclencheur fixe la peur sur une maladie précise.",
+      "cascade": "Les vérifications soulagent puis entretiennent l'angoisse.",
+      "consequence_cible": "Le doute revient sans cesse."
+     }
+    },
+    {
+     "id": "somatisation",
+     "type": "profil",
+     "label": "Trouble à symptomatologie somatique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des plaintes somatiques multiples et persistantes malgré des bilans négatifs, avec anxiété de santé, signent un trouble à symptomatologie somatique.",
+     "si": "Le patient souffre de douleurs diffuses, de fatigue et de troubles digestifs depuis longtemps malgré de nombreux examens.",
+     "geste": "Le médecin désigne un médecin référent unique, planifie des consultations brèves régulières, évite les examens redondants et propose TCC et sertraline.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'attention et l'inquiétude amplifient les signaux corporels.",
+      "cascade": "La vérification et l'évitement entretiennent les symptômes.",
+      "consequence_cible": "Les plaintes persistent et invalident le patient."
+     }
+    },
+    {
+     "id": "ekbom",
+     "type": "profil",
+     "label": "Trouble délirant somatique (syndrome d'Ekbom)",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une conviction inébranlable d'être infesté par des parasites, sans critique possible, signe un trouble délirant somatique.",
+     "si": "Le patient apporte des échantillons de peau ou de poussière et se gratte jusqu'à s'abîmer la peau.",
+     "geste": "Le médecin exclut une vraie parasitose, la cocaïne et les amphétamines, prescrit la rispéridone à faible dose et soigne la peau.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La dopamine striatale attribue une salience aberrante aux sensations cutanées.",
+      "cascade": "Les stimulants aggravent ce blocage dopaminergique.",
+      "consequence_cible": "La conviction délirante s'installe sans doute possible."
+     }
+    },
+    {
+     "id": "bdd",
+     "type": "profil",
+     "label": "Dysmorphophobie",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une préoccupation obsédante pour un défaut physique minime ou imaginaire signe la dysmorphophobie.",
+     "si": "Le patient se regarde sans cesse dans le miroir, cache une partie du corps ou multiplie les demandes de chirurgie esthétique.",
+     "geste": "Le médecin propose une TCC spécifique, ajoute un ISRS à forte dose si l'insight est faible et hospitalise en cas de crise suicidaire.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le traitement visuel privilégie les détails locaux.",
+      "cascade": "Les boucles fronto-striato-thalamo-corticales entretiennent l'obsession.",
+      "consequence_cible": "La honte et l'isolement s'installent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Phobies et anxiétés situationnelles",
+   "question": "Une situation, un objet, le regard d'autrui, la séparation ou la contamination déclenchent-ils la peur ?",
+   "noeuds": [
+    {
+     "id": "phobie",
+     "type": "profil",
+     "label": "Phobie spécifique",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une peur immédiate et disproportionnée d'un objet ou d'une situation précise, avec évitement, signe une phobie spécifique.",
+     "si": "Le patient a peur des araignées, des hauteurs, de l'avion, du sang ou des piqûres et évite ces situations.",
+     "geste": "Le médecin propose l'exposition graduée sans médicament et enseigne la tension musculaire appliquée dans la phobie du sang.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'amygdale conditionne une peur immédiate.",
+      "cascade": "L'évitement soulage et renforce la phobie.",
+      "consequence_cible": "La phobie du sang provoque un malaise vagal après la tachycardie."
+     }
+    },
+    {
+     "id": "agoraphobie",
+     "type": "profil",
+     "label": "Agoraphobie",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une peur des lieux d'où il serait difficile de s'échapper, avec évitement des transports et des foules, signe l'agoraphobie.",
+     "si": "Le patient évite les trains, tunnels et supermarchés ou ne sort qu'accompagné.",
+     "geste": "Le médecin propose la TCC avec exposition graduée et un ISRS initié à demi-dose, sans anxiolytique régulier.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La crainte de la panique conditionne l'évitement.",
+      "cascade": "Le patient interprète des sensations mineures comme une perte de contrôle.",
+      "consequence_cible": "Le périmètre de sortie se rétrécit."
+     }
+    },
+    {
+     "id": "sociale",
+     "type": "profil",
+     "label": "Anxiété sociale",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une peur intense du jugement d'autrui avec rougissement, tremblement ou blocage verbal signe l'anxiété sociale.",
+     "si": "Le patient redoute de parler en réunion, de manger devant les autres ou de rougir.",
+     "geste": "Le médecin propose la TCC sociale avec un ISRS, le propranolol ponctuel pour une prestation isolée et recherche un usage d'alcool.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'amygdale réagit fort aux signaux d'évaluation sociale.",
+      "cascade": "L'auto-focalisation sur les symptômes les amplifie.",
+      "consequence_cible": "L'évitement social s'installe."
+     }
+    },
+    {
+     "id": "separation",
+     "type": "profil",
+     "label": "Anxiété de séparation",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des plaintes physiques les jours d'école qui disparaissent le week-end orientent vers une anxiété de séparation.",
+     "si": "L'enfant refuse d'aller à l'école, se plaint de maux de ventre le matin et ne dort pas seul.",
+     "geste": "Le médecin organise un retour scolaire rapide et accompagné, propose une TCC familiale et recherche un harcèlement.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La peur de perdre la figure d'attachement s'active.",
+      "cascade": "Le corps exprime l'angoisse par des douleurs.",
+      "consequence_cible": "L'évitement scolaire s'installe."
+     }
+    },
+    {
+     "id": "toc",
+     "type": "profil",
+     "label": "TOC à thème de contamination ou de maladie",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des obsessions de contamination avec rituels de lavage de plus d'une heure par jour signent un TOC.",
+     "si": "Le patient se lave les mains de façon répétée, désinfecte tout et présente une peau abîmée.",
+     "geste": "Le médecin pose des questions directes et déculpabilisantes, propose la TCC avec exposition et prévention de la réponse, un ISRS à forte dose et des soins cutanés.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une obsession de contamination déclenche l'angoisse.",
+      "cascade": "Le rituel soulage brièvement et renforce l'obsession.",
+      "consequence_cible": "Les rituels envahissent la journée."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "constantes normales"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "peur situationnelle"
+  },
+  {
+   "de": "panique",
+   "vers": "somatique",
+   "type": "retour",
+   "label": "ECG ou SpO2 anormal"
+  },
+  {
+   "de": "terreur",
+   "vers": "somatique",
+   "type": "retour",
+   "label": "lésion traumatique"
+  },
+  {
+   "de": "persecution",
+   "vers": "ekbom",
+   "type": "transverse",
+   "label": "délire systématisé"
+  },
+  {
+   "de": "refus",
+   "vers": "phobie",
+   "type": "transverse",
+   "label": "soin vital"
+  },
+  {
+   "de": "hypocondrie",
+   "vers": "ekbom",
+   "type": "transverse",
+   "label": "critique conservée"
+  },
+  {
+   "de": "hypocondrie",
+   "vers": "nosophobie",
+   "type": "transverse",
+   "label": "maladie précise"
+  },
+  {
+   "de": "hypocondrie",
+   "vers": "somatisation",
+   "type": "transverse",
+   "label": "plaintes multiples"
+  },
+  {
+   "de": "bdd",
+   "vers": "toc",
+   "type": "transverse",
+   "label": "apparence"
+  },
+  {
+   "de": "agoraphobie",
+   "vers": "panique",
+   "type": "transverse",
+   "label": "crainte de la crise"
+  },
+  {
+   "de": "sociale",
+   "vers": "agoraphobie",
+   "type": "transverse",
+   "label": "regard d'autrui"
+  },
+  {
+   "de": "toc",
+   "vers": "nosophobie",
+   "type": "transverse",
+   "label": "rituels"
+  },
+  {
+   "de": "separation",
+   "vers": "agoraphobie",
+   "type": "transverse",
+   "label": "figure d'attachement"
+  }
+ ]
+}

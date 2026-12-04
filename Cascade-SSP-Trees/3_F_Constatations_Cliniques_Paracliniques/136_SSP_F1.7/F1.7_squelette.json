@@ -1,0 +1,613 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 136,
+  "code": "F1.7",
+  "titre": "Bradycardie, tachycardie, pouls irrégulier",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/136_SSP_F1.7/json_F1.7_à_Auditer",
+  "regle_or": "Le médecin vérifie d'abord le pouls et la respiration, défibrille la fibrillation ventriculaire, choque toute tachycardie instable, traite l'hyperkaliémie et les torsades avant le laboratoire, enregistre un ECG 12 dérivations avant tout médicament, puis classe le rythme selon la fréquence, la régularité et la largeur des QRS."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le médecin constate un pouls lent, rapide ou irrégulier.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.7 · Rythme cardiaque",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un pouls anormal traduit une arythmie, une réaction de l'organisme ou un trouble de conduction.",
+     "si": "Le patient se plaint de palpitations, d'un malaise, d'une syncope, ou le médecin découvre un pouls anormal.",
+     "geste": "Le médecin mesure le pouls, la pression et la saturation, enregistre un ECG 12 dérivations et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le nœud sinusal, les oreillettes, le nœud auriculo-ventriculaire ou les ventricules dysfonctionnent.",
+      "cascade": "Le débit cardiaque dépend de la fréquence et de la synchronisation.",
+      "consequence_cible": "Une fréquence extrême ou une désynchronisation fait chuter le débit."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le rythme menace-t-il la vie par arrêt, instabilité ou trouble ionique ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Pouls · pression · conscience · ECG 12 dérivations",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un arrêt cardiaque impose la RCP et la défibrillation ; une tachycardie avec choc, œdème pulmonaire, angor ou confusion impose le choc électrique synchronisé.",
+     "si": "Le patient est inconscient sans respiration normale, ou présente une hypotension, une douleur thoracique, une dyspnée ou une confusion avec un rythme anormal.",
+     "geste": "Le médecin vérifie conscience et respiration en moins de dix secondes, débute la RCP, alerte le 144 et colle les électrodes du défibrillateur.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une fibrillation, une tachycardie ventriculaire, un bloc complet ou une hyperkaliémie font chuter le débit.",
+      "cascade": "Le cerveau et le cœur manquent de perfusion.",
+      "consequence_cible": "L'arrêt cardiaque survient en quelques minutes sans geste immédiat."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une fibrillation ventriculaire, une tachycardie ventriculaire, des torsades, une FA instable, un bloc complet ou une hyperkaliémie expliquent-ils le rythme ?",
+   "noeuds": [
+    {
+     "id": "fv",
+     "type": "rouge",
+     "label": "Fibrillation ventriculaire et arrêt cardiaque",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une personne inconsciente qui ne respire pas normalement impose la RCP et la défibrillation immédiate.",
+     "si": "Le patient s'effondre, ne répond pas et ne respire pas normalement, parfois avec des gasps.",
+     "geste": "Le médecin débute les compressions, alerte le 144 et défibrille dès que le défibrillateur est en place.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une ischémie ou une cicatrice déclenchent une activité ventriculaire chaotique.",
+      "cascade": "Les ventricules ne se contractent plus de façon coordonnée.",
+      "consequence_cible": "Le débit s'annule et le cerveau meurt en quelques minutes."
+     }
+    },
+    {
+     "id": "tv",
+     "type": "rouge",
+     "label": "Tachycardie ventriculaire soutenue",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie à QRS larges avec instabilité impose le choc électrique synchronisé.",
+     "si": "Le patient présente des palpitations rapides avec malaise, hypotension, douleur thoracique ou confusion et des QRS larges.",
+     "geste": "Le médecin évalue la tolérance, choque en cas d'instabilité et traite par antiarythmique sous scope si le patient est stable.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une cicatrice d'infarctus crée un circuit de réentrée ventriculaire.",
+      "cascade": "Le ventricule bat vite sans laisser le temps au remplissage.",
+      "consequence_cible": "La TV dégénère en fibrillation ventriculaire."
+     }
+    },
+    {
+     "id": "torsades",
+     "type": "rouge",
+     "label": "Torsades de pointes",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une tachycardie à QRS larges qui tourne autour de la ligne de base sur QT long impose le sulfate de magnésium.",
+     "si": "Le patient sous médicament allongeant le QT ou en hypokaliémie fait des syncopes répétées.",
+     "geste": "Le médecin injecte le sulfate de magnésium, corrige le potassium, arrête les médicaments en cause et défibrille une torsade sans pouls.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un QT long favorise des post-dépolarisations précoces.",
+      "cascade": "Elles déclenchent une tachycardie polymorphe.",
+      "consequence_cible": "Les torsades dégénèrent en fibrillation ventriculaire."
+     }
+    },
+    {
+     "id": "fa_instable",
+     "type": "rouge",
+     "label": "FA rapide mal tolérée ou pré-excitée",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une FA rapide avec choc, œdème pulmonaire, angor ou confusion impose la cardioversion ; une FA à QRS larges irréguliers interdit tout bloqueur nodal.",
+     "si": "Le patient présente un pouls très rapide et irrégulier avec hypotension ou détresse, parfois des QRS larges et variables.",
+     "geste": "Le médecin réalise la cardioversion électrique synchronisée et proscrit adénosine, vérapamil, bêtabloquant et digoxine en cas de pré-excitation.",
+     "src": "DX.17",
+     "mecanisme": {
+      "declencheur": "Une FA rapide ou une voie accessoire transmettent trop d'influx aux ventricules.",
+      "cascade": "Le remplissage ventriculaire s'effondre.",
+      "consequence_cible": "La pré-excitation peut dégénérer en fibrillation ventriculaire."
+     }
+    },
+    {
+     "id": "bav3",
+     "type": "rouge",
+     "label": "Bloc auriculo-ventriculaire complet symptomatique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une bradycardie avec syncope à l'emporte-pièce et dissociation auriculo-ventriculaire impose l'entraînement électrosystolique.",
+     "si": "Le patient fait une syncope brutale sans prodrome, puis récupère avec une rougeur du visage ; le pouls est lent et régulier.",
+     "geste": "Le médecin enregistre l'ECG, administre l'atropine, pose un pacemaker externe et adresse pour implantation.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La conduction auriculo-ventriculaire s'interrompt.",
+      "cascade": "Un échappement ventriculaire lent prend le relais.",
+      "consequence_cible": "Le débit chute et l'asystolie menace."
+     }
+    },
+    {
+     "id": "hyperk",
+     "type": "rouge",
+     "label": "Bradycardie sur hyperkaliémie ou intoxication",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une bradycardie avec QRS larges ou onde sinusoïdale impose le gluconate de calcium IV sans attendre le laboratoire.",
+     "si": "Le patient insuffisant rénal ou sous bêtabloquant, digoxine ou inhibiteur calcique présente une bradycardie et une faiblesse.",
+     "geste": "Le médecin injecte le gluconate de calcium, débute les mesures hypokaliémiantes, recherche une intoxication et traite par antidote si nécessaire.",
+     "src": "DX.18",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le potassium élevé dépolarise partiellement les cellules cardiaques.",
+      "cascade": "La conduction ralentit et les QRS s'élargissent.",
+      "consequence_cible": "L'onde sinusoïdale précède l'asystolie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Tachycardies",
+   "question": "Une FA, un flutter, une réentrée, une pré-excitation, une réaction de l'organisme ou une hyperthyroïdie expliquent-ils le pouls rapide ?",
+   "noeuds": [
+    {
+     "id": "fa",
+     "type": "profil",
+     "label": "Fibrillation auriculaire",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un pouls irrégulièrement irrégulier sans ondes P signe une fibrillation auriculaire, dont le risque embolique impose le calcul du score CHA2DS2-VASc.",
+     "si": "Le patient présente des palpitations, une dyspnée d'effort ou une fatigue, parfois aucun symptôme.",
+     "geste": "Le médecin confirme à l'ECG, contrôle la fréquence, calcule le risque embolique et prescrit l'anticoagulation selon le score.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des foyers des veines pulmonaires déclenchent une activité auriculaire chaotique.",
+      "cascade": "Les oreillettes ne se contractent plus.",
+      "consequence_cible": "Le sang stagne dans l'auricule et forme des caillots."
+     }
+    },
+    {
+     "id": "flutter",
+     "type": "profil",
+     "label": "Flutter auriculaire typique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie régulière avec ondes en dents de scie signe un flutter.",
+     "si": "Le patient présente des palpitations régulières rapides, souvent autour d'une fréquence fixe.",
+     "geste": "Le médecin confirme à l'ECG, contrôle la fréquence, anticoagule comme dans la FA et adresse pour ablation.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un circuit de réentrée tourne autour de l'anneau tricuspide.",
+      "cascade": "L'oreillette bat très vite et le nœud filtre les influx.",
+      "consequence_cible": "Le flutter expose aux mêmes embolies que la FA."
+     }
+    },
+    {
+     "id": "bouveret",
+     "type": "profil",
+     "label": "Tachycardie par réentrée intranodale",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une tachycardie régulière à QRS fins, à début et fin brusques, chez un sujet jeune, signe une réentrée nodale.",
+     "si": "Le patient jeune ressent des palpitations rapides qui commencent et s'arrêtent d'un coup.",
+     "geste": "Le médecin vérifie la tolérance, réalise la manœuvre de Valsalva modifiée puis l'adénosine et adresse pour ablation en cas de récidives.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Deux voies de conduction coexistent dans le nœud.",
+      "cascade": "Un influx tourne en boucle entre elles.",
+      "consequence_cible": "La tachycardie dure jusqu'au blocage du circuit."
+     }
+    },
+    {
+     "id": "wpw",
+     "type": "profil",
+     "label": "Syndrome de Wolff-Parkinson-White",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un PR court avec onde delta signe une pré-excitation, qui contre-indique les bloqueurs nodaux en cas de FA.",
+     "si": "Le patient présente des palpitations ou une syncope, et l'ECG de repos montre un PR court avec onde delta.",
+     "geste": "Le médecin enregistre l'ECG avant tout médicament et adresse en électrophysiologie pour ablation.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une voie accessoire relie l'oreillette au ventricule.",
+      "cascade": "Elle court-circuite le nœud auriculo-ventriculaire.",
+      "consequence_cible": "Une FA peut se transmettre très vite aux ventricules."
+     }
+    },
+    {
+     "id": "sinusale",
+     "type": "profil",
+     "label": "Tachycardie sinusale réactionnelle",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie sinusale fait chercher la cause : fièvre, douleur, anémie, saignement, hypovolémie ou embolie.",
+     "si": "Le patient présente un pouls rapide régulier avec des ondes P normales, dans un contexte de fièvre, de saignement ou de douleur.",
+     "geste": "Le médecin recherche et traite la cause, sans freiner la fréquence par réflexe.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le système sympathique répond à un besoin accru de débit.",
+      "cascade": "Le nœud sinusal accélère.",
+      "consequence_cible": "La tachycardie compense jusqu'à épuisement."
+     }
+    },
+    {
+     "id": "hyperthyr",
+     "type": "profil",
+     "label": "Tachycardie ou FA thyrotoxique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une tachycardie persistante avec perte de poids, tremblement et thermophobie impose le dosage de la TSH.",
+     "si": "Le patient présente une tachycardie ou une FA avec perte de poids et intolérance à la chaleur.",
+     "geste": "Le médecin dose la TSH et la T4 libre, prescrit un bêtabloquant et recherche une tempête thyroïdienne.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les hormones thyroïdiennes augmentent la sensibilité aux catécholamines.",
+      "cascade": "Le nœud sinusal accélère et les oreillettes deviennent excitables.",
+      "consequence_cible": "La FA et l'insuffisance cardiaque à haut débit apparaissent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Bradycardies, conduction et palpitations sans tachycardie soutenue",
+   "question": "Un QT long, une maladie du sinus, un bloc partiel, une bradycardie physiologique, des extrasystoles ou un POTS expliquent-ils le rythme ?",
+   "noeuds": [
+    {
+     "id": "qtlong",
+     "type": "profil",
+     "label": "Syndrome du QT long",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un QTc très allongé ou une syncope à l'effort ou au bruit imposent le scope, l'ionogramme et la revue des médicaments.",
+     "si": "Le patient fait des syncopes à l'effort, à la natation ou au réveil brutal, ou prend un médicament allongeant le QT.",
+     "geste": "Le médecin mesure le QTc manuellement, dose potassium, magnésium et calcium, arrête les médicaments en cause et adresse en cardiologie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une mutation ou un médicament ralentissent la repolarisation.",
+      "cascade": "Le QT s'allonge.",
+      "consequence_cible": "Des torsades de pointes peuvent survenir."
+     }
+    },
+    {
+     "id": "sinus_malade",
+     "type": "profil",
+     "label": "Dysfonction du nœud sinusal",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des pauses sinusales ou une alternance de bradycardie et de tachycardie signent une maladie du sinus.",
+     "si": "Le patient âgé présente des vertiges, des malaises ou des syncopes, avec des phases lentes et des phases rapides.",
+     "geste": "Le médecin enregistre un Holter, revoit les médicaments freinateurs et adresse pour pacemaker en cas de symptômes.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La fibrose atteint le nœud sinusal.",
+      "cascade": "Le nœud ne génère plus d'influx réguliers.",
+      "consequence_cible": "Des pauses alternent avec des passages en FA."
+     }
+    },
+    {
+     "id": "bav12",
+     "type": "profil",
+     "label": "Bloc auriculo-ventriculaire du premier ou du deuxième degré",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un PR qui s'allonge avant une onde P bloquée signe un Mobitz I ; des ondes P bloquées avec PR fixe signent un Mobitz II, qui menace d'évoluer.",
+     "si": "Le patient présente un pouls lent ou irrégulier, parfois sans symptôme.",
+     "geste": "Le médecin analyse le PR avant et après la pause, revoit les médicaments freinateurs et adresse pour pacemaker un Mobitz II.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La conduction auriculo-ventriculaire ralentit ou s'interrompt par moments.",
+      "cascade": "Certaines ondes P ne passent pas aux ventricules.",
+      "consequence_cible": "Un Mobitz II peut évoluer vers le bloc complet."
+     }
+    },
+    {
+     "id": "brady_sinus",
+     "type": "profil",
+     "label": "Bradycardie sinusale physiologique ou iatrogène",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une bradycardie sinusale asymptomatique chez un sportif est physiologique ; sous freinateur symptomatique, elle est iatrogène.",
+     "si": "Le patient sportif a un pouls lent sans symptôme, ou le patient sous bêtabloquant se plaint de fatigue et de vertiges.",
+     "geste": "Le médecin vérifie la tolérance à l'effort, relit les médicaments et dose la TSH.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le tonus vagal ou un médicament freinent le nœud sinusal.",
+      "cascade": "La fréquence baisse.",
+      "consequence_cible": "Le débit reste suffisant chez le sportif mais chute chez le patient âgé."
+     }
+    },
+    {
+     "id": "extrasystoles",
+     "type": "profil",
+     "label": "Extrasystoles bénignes",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des palpitations brèves au repos, avec sensation de pause et de coup fort, sans syncope à l'effort, signent des extrasystoles bénignes.",
+     "si": "Le patient ressent des ratés isolés au repos, souvent avec café, stress ou manque de sommeil.",
+     "geste": "Le médecin enregistre l'ECG, réalise un Holter si elles sont fréquentes, demande une échocardiographie et rassure en l'absence de cardiopathie.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un foyer ectopique se dépolarise trop tôt.",
+      "cascade": "Le battement suivant arrive après une pause compensatrice.",
+      "consequence_cible": "Le remplissage prolongé rend le battement suivant plus fort."
+     }
+    },
+    {
+     "id": "pots",
+     "type": "profil",
+     "label": "Syndrome de tachycardie orthostatique posturale",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une accélération importante du pouls en position debout sans hypotension, chez une jeune femme, évoque un POTS.",
+     "si": "La jeune patiente ressent palpitations, fatigue et vertiges en se levant, qui cèdent en position couchée.",
+     "geste": "Le médecin réalise le test de Schellong, élimine les causes cardiaques et propose hydratation, sel et reconditionnement.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le retour veineux baisse en position debout.",
+      "cascade": "Le système sympathique accélère le cœur pour compenser.",
+      "consequence_cible": "Les symptômes d'intolérance orthostatique apparaissent."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "patient stable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de tachycardie"
+  },
+  {
+   "de": "tv",
+   "vers": "torsades",
+   "type": "transverse",
+   "label": "QT long"
+  },
+  {
+   "de": "fa",
+   "vers": "fa_instable",
+   "type": "retour",
+   "label": "mauvaise tolérance"
+  },
+  {
+   "de": "wpw",
+   "vers": "fa_instable",
+   "type": "retour",
+   "label": "QRS larges irréguliers"
+  },
+  {
+   "de": "bav12",
+   "vers": "bav3",
+   "type": "retour",
+   "label": "Mobitz II"
+  },
+  {
+   "de": "qtlong",
+   "vers": "torsades",
+   "type": "retour",
+   "label": "syncope"
+  },
+  {
+   "de": "brady_sinus",
+   "vers": "hyperk",
+   "type": "transverse",
+   "label": "QRS larges"
+  },
+  {
+   "de": "fa",
+   "vers": "flutter",
+   "type": "transverse",
+   "label": "régularité"
+  },
+  {
+   "de": "bouveret",
+   "vers": "wpw",
+   "type": "transverse",
+   "label": "onde delta"
+  },
+  {
+   "de": "sinusale",
+   "vers": "hyperthyr",
+   "type": "transverse",
+   "label": "TSH"
+  },
+  {
+   "de": "sinus_malade",
+   "vers": "fa",
+   "type": "transverse",
+   "label": "tachy-brady"
+  },
+  {
+   "de": "pots",
+   "vers": "sinusale",
+   "type": "transverse",
+   "label": "position"
+  }
+ ]
+}

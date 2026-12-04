@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel O7.9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 231,
+  "code": "O7.9",
+  "titre": "Infection nosocomiale",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/4_O_Autres_Situations_Specifiques/231_SSP_O7.9/json_O7.9_à_Auditer",
+  "regle_or": "Le médecin prélève les hémocultures et administre l'antibiothérapie IV dans l'heure devant un choc septique ou une méningite nosocomiale, retire tout matériel infecté et contrôle le foyer, puis cherche le site selon le délai depuis l'admission ou l'intervention."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Un patient hospitalisé développe une fièvre ou un sepsis plus de 48 heures après son admission ou après une intervention.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O7.9 · Infection nosocomiale",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre qui apparaît à l'hôpital vient d'un dispositif, d'un site opératoire, d'un germe sélectionné ou d'une cause non infectieuse.",
+     "si": "Le patient hospitalisé présente une fièvre, une hypothermie, une confusion ou une instabilité nouvelle.",
+     "geste": "Le médecin date le début par rapport à l'admission et à l'intervention, inventorie les cathéters, sondes et drains, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un dispositif, une plaie, une ventilation ou une antibiothérapie ouvrent la voie aux germes hospitaliers.",
+      "cascade": "Les germes colonisent un biofilm ou une muqueuse fragilisée puis envahissent les tissus.",
+      "consequence_cible": "L'infection progresse vers le sepsis si le foyer n'est pas contrôlé."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il en sepsis, en choc ou atteint d'une infection qui détruit un organe en quelques heures ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "qSOFA · lactates · hémocultures · inventaire des dispositifs",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une hypotension, une confusion ou des lactates élevés imposent les hémocultures, le remplissage et l'antibiothérapie IV dans l'heure.",
+     "si": "Le patient présente une hypotension, une tachypnée, une confusion, une oligurie ou une douleur disproportionnée.",
+     "geste": "Le médecin mesure les constantes et les lactates, prélève deux paires d'hémocultures, examine chaque dispositif et chaque plaie, puis débute l'antibiothérapie probabiliste.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Un foyer infectieux libère des germes et des toxines dans la circulation.",
+      "cascade": "La réponse inflammatoire dilate les vaisseaux et ouvre les capillaires.",
+      "consequence_cible": "La perfusion des organes chute et la défaillance multiviscérale menace."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un choc, une infection nécrosante, une méningite, une bactériémie sur cathéter, une endocardite, un mégacôlon ou une aspergillose menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "choc",
+     "type": "rouge",
+     "label": "Choc septique nosocomial",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une hypotension qui persiste après remplissage avec des lactates élevés impose les vasopresseurs et le contrôle du foyer.",
+     "si": "Le patient hospitalisé reste hypotendu malgré le remplissage, devient oligurique et confus.",
+     "geste": "Le médecin applique le faisceau de la première heure, débute la noradrénaline, cherche le foyer et l'élimine chirurgicalement ou par retrait du matériel.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un foyer nosocomial libère des germes souvent résistants dans le sang.",
+      "cascade": "Le monoxyde d'azote dilate les vaisseaux et les capillaires fuient.",
+      "consequence_cible": "La perfusion des organes s'effondre et la défaillance multiviscérale s'installe."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Choc Septique Nosocomial",
+      "colonnes": [
+       "Ligne et situation clinique",
+       "Traitement et posologies suisses (AIPS)",
+       "Critères d'escalade ou d'adaptation",
+       "Durée et critères d'arrêt",
+       "Suivi et réévaluation"
+      ],
+      "lignes": [
+       [
+        "Faisceau d'urgence H0–H1 (toute suspicion)",
+        "2 paires hémocultures + lactates artériels avant injection (< 45 min) ; O2 SpO2 92–96 % ; Ringer-Lactate jusqu'à 30 mL/kg en bolus réévalués ; contrôle physique immédiat du foyer (retrait cathéter, drainage urinaire ou bloc chirurgical)",
+        "Poser noradrénaline sur voie périphérique fiable sans attendre le CVC si PAM < 65 mmHg pendant le remplissage ; transfert immédiat aux soins intensifs.",
+        "Réévaluation continue de la réponse volémique et métabolique à H1, H2 et H6.",
+        "Monitorage invasif continu (cathéter artériel), diurèse horaire >= 0,5 mL/kg/h et clairance des lactates q2–4h."
+       ],
+       [
+        "1re ligne — Antibiothérapie probabiliste large spectre dans l'heure (< 60 min)",
+        "Pipéracilline-tazobactam (AIPS n° 58151) 4,5 g IV q6h OU Céfépime (AIPS n° 70008) 2 g IV q8h OU Méropénème (Meronem AIPS n° 53105) 1–2 g IV q8h (si risque BLSE/choc grave) + Vancomycine (AIPS n° 57236) charge 25–30 mg/kg IV (si cathéter, peau, prothèse ou risque SARM)",
+        "Toujours pleine dose de charge initiale même si insuffisance rénale aiguë ; ajouter métronidazole 500 mg IV q8h uniquement si céfépime sur foyer abdominal ; adapter selon portage BMR antérieur.",
+        "Désescalade obligatoire dès H48–H72 sur cultures et antibiogramme ; durée totale 7–10 jours (plus si endocardite/abcès non drainable).",
+        "Vancomycinémie résiduelle cible 15–20 mg/L ; suivi fonction rénale, transaminases et CRP à 24–72 h."
+       ],
+       [
+        "2e ligne — Choc grave Pseudomonas / Aplasie ou suspicion Candidémie / S. pyogenes",
+        "Ajouter 1 dose de charge Amikacine 25–30 mg/kg IV sur 30 min (max 48 h) si risque élevé de Pseudomonas multirésistant ; ajouter Échinocandine (Anidulafungine Ecalta AIPS n° 58325 200 mg J1 puis 100 mg/j ou Caspofungine AIPS n° 66716) si choc fongique probable ; ajouter Clindamycine 900 mg IV q8h si fasciite ou choc toxique",
+        "Avis infectiologique immédiat en réanimation ; si choc cardiogénique septique associé à l'écho avec ScvO2 basse, discuter dobutamine.",
+        "Arrêt aminoside dès 24–48 h après stabilisation ou sensibilité bêta-lactamine confirmée.",
+        "Taux résiduel amikacine < 2,5–5 mg/L avant toute 2e injection ; échocardiographie répétée."
+       ],
+       [
+        "3e ligne — Choc septique réfractaire aux doses croissantes de noradrénaline",
+        "Ajouter Vasopressine (argipressine) <= 0,03 UI/min IV + Hydrocortisone 200 mg/24 h IV continue (ou 50 mg IV q6h) ; épuration extrarénale continue si anurie, acidose sévère ou hyperkaliémie",
+        "Revoir en urgence tout foyer chirurgical oublié (ischémie mésentérique, perforation, médiastinite, abcès profond) par scanner/bloc dès transport possible.",
+        "Sevrage progressif des catécholamines puis de l'hydrocortisone après stabilité durable.",
+        "Monitorage invasif continu complet, glycémies cibles 6–10 mmol/L et énoxaparine (AIPS 49456) dès stabilisation hémostatique."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "fasciite",
+     "type": "rouge",
+     "label": "Fasciite nécrosante du site opératoire",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur disproportionnée avec extension rapide de la rougeur autour d'une cicatrice impose le débridement chirurgical immédiat.",
+     "si": "Le patient opéré ressent une douleur intense autour de la plaie, avec bulles, crépitation ou anesthésie cutanée.",
+     "geste": "Le médecin trace les contours au feutre, appelle le chirurgien pour un débridement radical et débute l'antibiothérapie avec clindamycine.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des streptocoques ou une flore mixte envahissent le fascia.",
+      "cascade": "Leurs toxines thrombosent les vaisseaux et nécrosent les tissus.",
+      "consequence_cible": "La nécrose progresse plus vite que la peau ne le montre et le choc toxique survient."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Fasciite Nécrosante ou Gangrène du Site Opératoire",
+      "colonnes": [
+       "Ligne et situation clinique",
+       "Traitement et posologies suisses (AIPS)",
+       "Critères d'escalade ou d'adaptation",
+       "Durée et critères d'arrêt",
+       "Suivi et réévaluation"
+      ],
+      "lignes": [
+       [
+        "Mesures immédiates d'urgence vitale (H0)",
+        "Activation immédiate chirurgien + bloc opératoire pour débridement radical (ne JAMAIS fermer la plaie) ; 2 VVP fiables ; O2 SpO2 92–96 % (90–92 % BPCO) ; Ringer-Lactate ; lactates artériels ; paracétamol + morphine titrée ; noradrénaline si PAM < 65 mmHg",
+        "Amputation de sauvetage immédiate si gangrène d'un membre avec myonécrose extensive et choc réfractaire.",
+        "Reprise chirurgicale systématique OBLIGATOIRE à 24 h puis toutes les 24–48 h jusqu'à arrêt total de la nécrose.",
+        "Soins intensifs : monitorage continu (conscience, diurèse >= 0,5 mL/kg/h), réévaluation clinique/biologique à H2 et H6."
+       ],
+       [
+        "1re ligne — Antibiothérapie empirique antitoxinique immédiate (avant bloc)",
+        "Pipéracilline-tazobactam (AIPS n° 58151) 4,5 g IV q6h + Clindamycine 900 mg IV q8h (effet antitoxinique) + Vancomycine (AIPS n° 57236) charge 25–30 mg/kg IV puis 15–20 mg/kg q8–12h",
+        "Remplacer pipéracilline-tazobactam par Méropénème (Meronem AIPS n° 53105) 1–2 g IV q8h si choc grave, séjour long préalable ou risque BLSE.",
+        "Désescalade dès H48 sur cultures peropératoires (ex : pénicilline G + clindamycine si Streptococcus pyogenes pur) ; durée 7–14 j post-dernier débridement.",
+        "Vancomycinémie résiduelle cible 15–20 mg/L ; suivi fonction rénale, CK, calcémie et bilan hépatique."
+       ],
+       [
+        "2e ligne — Insuffisance rénale aiguë sévère ou allergie glycopeptides",
+        "Méropénème 1–2 g IV q8h (1re dose pleine) + Linézolide (Zyvoxid AIPS n° 55558) 600 mg IV q12h (remplace vancomycine + clindamycine avec effet anti-SARM et antitoxinique sans néphrotoxicité)",
+        "Vérifier interactions sérotoninergiques sous linézolide et hémogramme hebdomadaire si poursuite > 7–10 j.",
+        "Maintenir couverture antitoxinique jusqu'à stabilisation clinique et apyrexie durable (>= 3–5 jours).",
+        "Surveillance plaquettes et contrôle chirurgical quotidien des berges."
+       ],
+       [
+        "3e ligne / Soins chroniques reconstructifs et adjuvants",
+        "Immunoglobulines IV polyvalentes (1 g/kg J1 puis 0,5 g/kg J2–J3) discutées en réanimation si choc toxique streptococcique A réfractaire ; pose VAC (pression négative) sur plaie propre puis greffe/lambeau ; énoxaparine (AIPS n° 49456) 40 mg SC/j dès hémostase sûre et plaquettes suffisantes",
+        "La thérapie par pression négative ne s'installe qu'après excision complète des zones nécrotiques ; réhabilitation nutritionnelle et motrice précoce.",
+        "Couverture chirurgicale plastique dès granulation propre et contrôle infectieux.",
+        "Suivi coordonné chirurgien, chirurgie reconstructrice, intensiviste et infectiologue."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "meningite",
+     "type": "rouge",
+     "label": "Méningite nosocomiale post-neurochirurgicale",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une fièvre avec baisse de vigilance après une neurochirurgie ou sur dérivation impose l'antibiothérapie IV avant l'imagerie si la ponction est retardée.",
+     "si": "Un patient opéré du crâne ou porteur d'une dérivation présente une fièvre, des céphalées, une raideur ou une confusion.",
+     "geste": "Le médecin prélève les hémocultures, analyse le liquide cérébrospinal, débute la vancomycine avec une bêtalactamine antipseudomonas et appelle le neurochirurgien.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des germes cutanés ou des bacilles Gram négatif entrent par la plaie, une fistule ou la dérivation.",
+      "cascade": "Ils colonisent le matériel et infectent les méninges.",
+      "consequence_cible": "L'hydrocéphalie et les crises menacent la vigilance et la vie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Méningite Nosocomiale Post-Neurochirurgicale",
+      "colonnes": [
+       "Ligne et situation clinique",
+       "Traitement et posologies suisses (AIPS)",
+       "Critères d'escalade ou d'adaptation",
+       "Durée et critères d'arrêt",
+       "Suivi et réévaluation"
+      ],
+      "lignes": [
+       [
+        "Mesures immédiates transversales (H0)",
+        "Hémocultures + injection antibiotiques AVANT scanner si PL différée (signes focaux/HTIC/crises) ; O2 SpO2 >= 92 % ; maintien PAM pour PPC >= 60–70 mmHg ; anticonvulsivant lévétiracétam (jamais acide valproïque sous méropénème) ; retrait ou changement immédiat DVE/shunt infecté",
+        "Evacuation neurochirurgicale urgente si empyème sous-dural, abcès cérébral ou hydrocéphalie aiguë non drainée.",
+        "Maintien d'une nouvelle DVE temporaire jusqu'à stérilisation complète du LCR (3 LCR négatifs) avant nouveau shunt interne.",
+        "Monitoring neurologique horaire (Glasgow, pupilles), natrémie (SIADH vs perte de sel), analyse répétée du LCR q48–72h."
+       ],
+       [
+        "1re ligne — Méningite post-neurochirurgicale / sur DVE (empirique puis ciblée)",
+        "Vancomycine (AIPS n° 57236) charge 25–30 mg/kg IV puis 15–20 mg/kg q8–12h (cible résiduelle 15–20 mg/L) + Méropénème (Meronem AIPS n° 53105) 2 g IV q8h OU Céfépime (Cefepim Leman AIPS n° 70008) 2 g IV q8h à doses méningées",
+        "Désescalade selon antibiogramme : SAMS -> Flucloxacilline 12 g/j ; Entérobactérie sensible -> Ceftriaxone 2 g q12h ou Céfépime ; Pseudomonas -> Céfépime/Méropénème ; éviter céfépime si insuffisance rénale (risque encéphalopathie).",
+        "10–14 j (SCN) jusqu'à 21 j (S. aureus ou bacilles Gram négatif) après stérilisation du LCR et contrôle chirurgical.",
+        "Dosage plasmatique vancomycine, créatinine et électrolytes quotidiens."
+       ],
+       [
+        "Comparatif Admission — Méningite communautaire ou encéphalite suspectée au diagnostic différentiel",
+        "Dexaméthasone 10 mg IV q6h x 4 j (avant/avec 1er ATB si pneumocoque communautaire) + Ceftriaxone (Rocephin AIPS n° 44625) 2 g IV q12h + Amoxicilline 2 g IV q4h (si > 50 ans ou immunodéprimé pour Listeria) +/- Aciclovir 10 mg/kg IV q8h (si encéphalite suspectée) ; si méningocoque avéré : déclaration obligatoire < 24 h + Ciproxine 500 mg DU ou rifampicine 600 mg 2x/j 2 j aux contacts",
+        "Arrêt dexaméthasone si cause non pneumococcique confirmée ; arrêt aciclovir dès PCR HSV/VZV négative et clinique expliquée.",
+        "7–14 j (pneumocoque/méningocoque 7–10 j ; Listeria 21 j) ; audiogramme de sortie impératif après pneumocoque.",
+        "Surveillance fonction rénale sous aciclovir/vancomycine (hydratation IV prévenant cristallurie), audition et bilan neurocognitif."
+       ],
+       [
+        "2e / 3e ligne — Intolérance vancomycine ou ventriculite multirésistante réfractaire",
+        "2e ligne anti-SARM/SCN : Linézolide (Zyvoxid AIPS n° 55558) 600 mg IV/PO q12h (diffusion LCR ~70 %) ou Rifampicine en association sur matériel non extirpable. 3e ligne ventriculite réfractaire BMR : ajout traitement intraventriculaire sans conservateur (vancomycine 10–20 mg/j ou gentamicine 4–8 mg/j via DVE clampée 1 h)",
+        "Avis conjoint infectiologue et neurochirurgien obligatoire ; pour BMR Gram négatif (BLSE/EPC), méropénème ou ceftazidime-avibactam (AIPS n° 66890) selon antibiogramme.",
+        "Poursuivre jusqu'à 7–10 j consécutifs de LCR stérile après dernière modification matérielle.",
+        "Dosage concentrations LCR si thérapie intraventriculaire ; énoxaparine (Clexane AIPS 49456) uniquement après feu vert neurochirurgical post-hémostase cérébrale."
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "kt",
+     "type": "rouge",
+     "label": "Bactériémie liée au cathéter",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une fièvre chez un patient porteur d'un cathéter, sans autre foyer, impose les hémocultures appariées et le retrait du cathéter.",
+     "si": "Le patient porteur d'un cathéter présente une fièvre, des frissons lors des injections ou une rougeur au point d'insertion.",
+     "geste": "Le médecin prélève des hémocultures sur le cathéter et en périphérie, retire le cathéter suspect et débute la vancomycine en cas de sepsis.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les germes cutanés migrent le long du cathéter ou entrent par les raccords.",
+      "cascade": "Ils forment un biofilm qui les protège des antibiotiques.",
+      "consequence_cible": "Les germes passent dans le sang et peuvent greffer une endocardite."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Bactériémie liée au cathéter veineux",
+      "colonnes": [
+       "Ligne / Profil du patient",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et relais",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Choc septique, neutropénie, cathéter fémoral ou suspicion BGN + Gram positif",
+        "Ablation urgente du cathéter + vancomycine charge 25–30 mg/kg IV puis 15–20 mg/kg q8–12h (AIPS n° 57236) + pipéracilline-tazobactam 4,5 g IV q6h (AIPS n° 58151) ou céfépime 2 g IV q8h (AIPS n° 70008) ou méropénème 1 g IV q8h (AIPS n° 53105) ; Ringer-Lactate 500 mL IV si PAS < 90 mmHg ; O2 SpO2 92–96 %",
+        "Initiation immédiate après hémocultures appariées ; ajout échinocandine (anidulafungine 200 mg J1 puis 100 mg/j AIPS n° 58325) si TPN ou choc réfractaire.",
+        "Désescalade à 48 h : flucloxacilline 2 g IV q4–6h ou céfazoline 2 g IV q8h (AIPS n° 55729) si S. aureus sensible (MSSA) ; durée 14 j dès 1re hémoculture négative.",
+        "Monitorage continu (PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h) ; bilan SI H2–H6 ; hémocultures de contrôle à 48–72 h."
+       ],
+       [
+        "1re ligne — Patient stable avec suspicion simple à Gram positif sur voie périphérique ou CVC",
+        "Retrait immédiat de la VVP (ou hémocultures appariées sur CVC avant retrait selon germe) + vancomycine IV (ou flucloxacilline 2 g IV q6h / céfazoline 2 g IV q8h si MSSA connu et sans portage SARM) ; paracétamol 1 g IV + morphine 2–3 mg IV/5 min si EVA >= 7",
+        "Retrait impératif immédiat si pus local, tunnelite, choc ou documentation de S. aureus, P. aeruginosa ou Candida.",
+        "Durée 5–7 j si SCN après ablation ; 7–14 j si entérocoque ou BGN non compliqué ; 14 j minimum si S. aureus non compliqué.",
+        "Adaptation de chaque molécule au DFG et au bilan hépatique selon Compendium.ch ; énoxaparine 40 mg/j SC (AIPS n° 49456) si alitement."
+       ],
+       [
+        "2e ligne — Bactériémie compliquée : endocardite, thrombophlébite septique ou ostéomyélite",
+        "Ablation définitive du cathéter + antibiothérapie bactéricide ciblée prolongée IV (flucloxacilline/céfazoline ou vancomycine/daptomycine 8–10 mg/kg/j selon antibiogramme) +/- avis chirurgical vasculaire ou cardiaque",
+        "Fièvre ou hémocultures persistantes > 48–72 h après retrait, thrombus suppuré à l'écho-Doppler ou végétation valvulaire à l'ETO.",
+        "Durée prolongée à 4–6 semaines IV (relais oral sélectionné possible en endocardite stabilisée après validation Endocarditis Team).",
+        "ETO systématique si S. aureus ou Candida ; IRM rachidienne si dorsalgie ; suivi biologique et dosages résiduels."
+       ],
+       [
+        "3e ligne — Sauvetage exceptionnel de chambre implantable (germe peu virulent, patient stable)",
+        "Antibiothérapie systémique adaptée + verrous antibiotiques intraluminaux quotidiens (vancomycine ou daptomycine verrouillée 12–24 h/j dans chaque lumière) sur avis infectiologique strict",
+        "Uniquement si capital veineux critique, hémodynamique stable, absence de tunnelite et germe SCN ou BGN sensible (jamais si S. aureus, Pseudomonas ou Candida).",
+        "Durée 10–14 jours ; retrait immédiat et définitif du boîtier en cas de fièvre persistante ou hémocultures positives à 48–72 h.",
+        "Surveillance étroite des hémocultures de contrôle à 48 h et de la perméabilité du dispositif."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "endocardite",
+     "type": "rouge",
+     "label": "Endocardite nosocomiale sur prothèse ou dispositif",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une bactériémie persistante chez un porteur de valve prothétique ou de stimulateur impose l'échocardiographie transœsophagienne.",
+     "si": "Un patient porteur d'une prothèse valvulaire ou d'un stimulateur garde des hémocultures positives ou présente un souffle nouveau.",
+     "geste": "Le médecin prélève trois paires d'hémocultures, demande l'échocardiographie et réunit l'équipe d'endocardite pour l'antibiothérapie et la chirurgie.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une surface prothétique ou une sonde fixe les plaquettes et la fibrine.",
+      "cascade": "Les bactéries colonisent ce dépôt et forment un biofilm.",
+      "consequence_cible": "La valve se détruit, des abcès se forment et des emboles partent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Endocardite Infectieuse Nosocomiale sur Prothèse ou Dispositif",
+      "colonnes": [
+       "Ligne et situation clinique",
+       "Traitement et posologies suisses (AIPS)",
+       "Critères d'escalade ou d'adaptation",
+       "Durée et critères d'arrêt",
+       "Suivi et réévaluation"
+      ],
+      "lignes": [
+       [
+        "Mesures transversales H0 et stabilisation",
+        "3 paires hémocultures avant injection (sauf choc) ; O2 cible SpO2 92–96 % (90–92 % BPCO) ; VVP fiable ; Ringer-Lactate mesuré (éviter surcharge si OAP valvulaire) ; lactates ; paracétamol et morphine titrée ; convocation Endocarditis Team",
+        "Chirurgie cardiaque urgente (< 24 h si choc cardiogénique sur fuite/désinsertion ; < quelques jours si abcès septal/BAV ou végétation > 10–15 mm emboligène).",
+        "Monitorage continu conscience et diurèse >= 0,5 mL/kg/h ; réévaluation H2 et H6.",
+        "ECG quotidien (espace PR/BAV), hémocultures de contrôle q48–72h jusqu'à négativation."
+       ],
+       [
+        "1re ligne — Probabiliste nosocomiale sur prothèse/dispositif ou SARM/SCN ciblé",
+        "Vancomycine (AIPS n° 57236) charge 25–30 mg/kg IV puis 15–20 mg/kg q8–12h + Gentamicine 3 mg/kg/j IV 1x/j (+/- Ampicilline/Bêta-lactamine selon couverture entérocoque) ; sur SAMS prothèse : Flucloxacilline 12 g/j IV (ou Céfazoline AIPS 55729 6 g/j) + Gentamicine 2 sem + Rifampicine 900 mg/j ajoutée à J3–J5 après clairance bactériémique",
+        "Ne jamais débuter rifampicine à J0 avant négativation des hémocultures ; si dispositif cardiaque (PM/DAI), programmer extraction complète des sondes et boîtier.",
+        "6 semaines complètes IV (4–6 sem si valve native ; relais oral possible POET après >= 10 j IV chez patient très sélectionné stabilisé).",
+        "Vancomycinémie résiduelle 15–20 mg/L, gentamicine résiduelle < 1 mg/L, bilan hépatique et NFS hebdomadaires."
+       ],
+       [
+        "2e ligne — Enterococcus faecalis nosocomial ou intolérance glycopeptide",
+        "Enterococcus faecalis : Amoxicilline/Ampicilline 2 g IV q4h (12 g/j) + Ceftriaxone (Rocephin AIPS n° 44625) 2 g IV q12h (évite totalement les aminosides). Intolérance vancomycine sur SARM : Daptomycine 10 mg/kg/j IV + bêta-lactamine ou fosfomycine sur avis spécialisé",
+        "Vérifier sensibilité à la daptomycine et monitorer CPK hebdomadaires ; en cas de résistance pénicillines/vancomycine (ERV), avis infectiologique pour daptomycine haute dose + linézolide (Zyvoxid AIPS 55558).",
+        "6 semaines complètes pour Enterococcus faecalis sur prothèse ou durée > 3 mois.",
+        "Surveillance fonction rénale, CPK sous daptomycine, transaminases et échocardiographie hebdomadaire."
+       ],
+       [
+        "3e ligne — Endocardite fongique nosocomiale (Candida) ou récidive sur matériel non extrait",
+        "Amphotéricine B liposomale 3–5 mg/kg/j IV (+/- flucytosine) OU Échinocandine forte dose (Caspofungine AIPS 66716 / Anidulafungine AIPS 58325) + REMPLACEMENT VALVULAIRE CHIRURGICAL IMPÉRATIF + énoxaparine (AIPS n° 49456) 40 mg SC/j si alitement et absence de contre-indication neurologique/prothétique",
+        "Une endocardite à Candida ne guérit pratiquement jamais sans chirurgie valvulaire ; relais ultérieur prolongé/suppressive par fluconazole si non opérable.",
+        "6 semaines IV puis traitement suppressif azolé au long cours si prothèse ou patient inopérable.",
+        "Hémocultures répétées, fond d'œil ophtalmologique, suivi tertiaire Endocarditis Team."
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "megacolon",
+     "type": "rouge",
+     "label": "Colite fulminante avec mégacôlon toxique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une distension colique avec choc et iléus chez un patient sous antibiotiques impose les soins intensifs et l'avis chirurgical.",
+     "si": "Le patient sous antibiotiques présente un ventre distendu et douloureux, un arrêt des selles et une instabilité.",
+     "geste": "Le médecin arrête l'antibiotique causal, admet en soins intensifs, débute la vancomycine par voie orale ou par sonde et le métronidazole IV, et appelle le chirurgien.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les toxines de Clostridioides difficile nécrosent la muqueuse colique.",
+      "cascade": "La nécrose atteint la paroi et paralyse le côlon.",
+      "consequence_cible": "Le côlon se dilate, s'ischémie et peut perforer."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Colite Fulminante avec Mégacôlon Toxique à Clostridioides difficile",
+      "colonnes": [
+       "Ligne et situation clinique",
+       "Traitement et posologies suisses (AIPS)",
+       "Critères d'escalade ou d'adaptation",
+       "Durée et critères d'arrêt",
+       "Suivi et réévaluation"
+      ],
+      "lignes": [
+       [
+        "Mesures immédiates d'urgence vitale (H0)",
+        "Admission soins intensifs + appel immédiat chirurgien viscéral ; arrêt antibiotique causal si possible et arrêt strict lopéramide/anticholinergiques/opioïdes évitables ; SNG aspiration douce si iléus ; O2 SpO2 92–96 % (90–92 % BPCO) ; Ringer-Lactate + correction K+/Mg2+ ; noradrénaline si PAM < 65 mmHg ; paracétamol IV",
+        "Isolement contact strict + lavage obligatoire eau et savon (spores résistantes à l'alcool) ; couvrir translocation bactérienne par méropénème ou pip-tazo uniquement si choc septique / perforation suspectée.",
+        "Monitorage continu avec examen abdominal répété q2–6h.",
+        "Lactates artériels q4–6h, diurèse horaire >= 0,5 mL/kg/h, circonférence abdominale, réévaluation H2 et H6."
+       ],
+       [
+        "1re ligne — Trithérapie anti-Clostridioides difficile de la forme fulminante / iléus",
+        "Vancomycine 500 mg PO ou par sonde nasogastrique toutes les 6 heures (AIPS n° 47074 / solution injectable orale) + Métronidazole 500 mg IV toutes les 8 heures + Lavements rectaux de rétention de vancomycine 500 mg / 100–500 mL NaCl 0,9 % toutes les 6 heures si iléus bloquant le transit",
+        "Clamper la SNG 1–2 heures après chaque dose de vancomycine si toléré ; garder les lavements 20–30 min sans surpression rectale.",
+        "10 à 14 jours minimum après résolution de l'iléus et du choc ; jamais de test microbiologique de guérison.",
+        "Passage au relais oral seul (ou prévention récidive ultérieure) uniquement après reprise franche du transit et sevrage des vasopresseurs."
+       ],
+       [
+        "2e ligne — Échec médical à 24–48 h, mégacôlon > 6 cm aggravé, péritonite ou perforation",
+        "Chirurgie abdominale d'urgence : Colectomie subtotale avec iléostomie terminale et fermeture rectale de Hartmann (sans anastomose primaire ni colectomie segmentaire). Alternative très sélectionnée sans nécrose/perforation : Iléostomie latérale laparoscopique + lavage colique peropératoire 8 L + vancomycine antérograde",
+        "Convertir immédiatement toute iléostomie-lavage en colectomie subtotale si signe de nécrose murale ou absence d'amélioration à 48 h.",
+        "Poursuite métronidazole IV + vancomycine postopératoire +/- lavements sur moignon rectal exclu 7–10 j.",
+        "Soins intensifs postopératoires, bilan hépatique, énoxaparine (AIPS n° 49456) 40 mg SC/j dès hémostase sûre."
+       ],
+       [
+        "3e ligne / Soins chroniques postopératoires et prévention des rechutes ultérieures",
+        "Soins de stomie à haut débit (compensation hydrosodée, rééducation diététique) ; en cas de rechute ultérieure sur moignon rectal ou côlon préservé après iléostomie : Fidaxomicine (Dificlir AIPS n° 62957) 200 mg x 2/j +/- Transplantation de microbiote fécal après cicatrisation",
+        "Éviter absolument tout antibiotique superflu et réévaluer les IPP au long cours.",
+        "Suivi spécialisé 6 mois pour discuter éventuel rétablissement de continuité iléo-rectale.",
+        "Réseau chirurgien viscéral, gastroentérologue, infectiologue, stomathérapeute et médecin de famille."
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "aspergillose",
+     "type": "rouge",
+     "label": "Aspergillose pulmonaire invasive",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une fièvre persistante sous antibiotiques chez un patient neutropénique impose le scanner thoracique et l'antifongique.",
+     "si": "Un patient neutropénique ou greffé présente une fièvre qui résiste aux antibiotiques, une toux ou une hémoptysie.",
+     "geste": "Le médecin demande un scanner thoracique, dose le galactomannane et débute le voriconazole sans attendre la preuve.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le patient inhale des spores lors de travaux ou hors air filtré.",
+      "cascade": "Le champignon envahit les vaisseaux pulmonaires et les thrombose.",
+      "consequence_cible": "Le poumon s'infarcit et l'hémoptysie massive menace la vie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Aspergillose Pulmonaire Invasive Nosocomiale",
+      "colonnes": [
+       "Ligne et situation clinique",
+       "Traitement et posologies suisses (AIPS)",
+       "Critères d'escalade ou d'adaptation",
+       "Durée et critères d'arrêt",
+       "Suivi et réévaluation"
+      ],
+      "lignes": [
+       [
+        "Mesures immédiates transversales (stabilisation aiguë)",
+        "Voie veineuse périphérique fiable + O2 cible SpO2 92–96 % (90–92 % si BPCO) + cristalloïdes Ringer-Lactate + dosage lactate + antalgie paracétamol et morphine titrée ; réduction prudente de l'immunosuppression si possible",
+        "Admission soins intensifs si hémoptysie massive (embolisation artérielle urgente), détresse respiratoire ou atteinte cérébrale.",
+        "Maintien de la stabilisation jusqu'à récupération respiratoire et hémodynamique.",
+        "Monitorage continu (conscience, diurèse >= 0,5 mL/kg/h), réévaluation clinique et biologique à H2 et H6 ; énoxaparine (AIPS 49456) 40 mg SC/j dès stabilisation plaquettes et absence d'hémoptysie."
+       ],
+       [
+        "1re ligne — Traitement antifongique spécifique immédiat (aspergillose probable/prouvée)",
+        "Voriconazole : charge 6 mg/kg IV q12h (2 doses à J1) puis 4 mg/kg IV q12h (relais 200 mg PO q12h). OU Isavuconazole : 200 mg IV/PO q8h sur 48 h (6 doses) puis 200 mg 1x/j",
+        "Privilégier isavuconazole si DFGe < 50 mL/min (accumulation excipient IV du voriconazole), bilan hépatique perturbé, QTc long ou doute initial avec mucormycose ; vérifier toutes interactions CYP.",
+        "Minimum 6 à 12 semaines jusqu'à résolution clinique, radiologique et immunodépression corrigée.",
+        "Dosages plasmatiques voriconazole à J4–J7 (cible 1–5,5 mg/L), galactomannane en série, transaminases hebdomadaires."
+       ],
+       [
+        "2e ligne — Échec, intolérance azolée, percée sous azolé ou suspicion mucormycose",
+        "Amphotéricine B liposomale 3 mg/kg/j IV (jusqu'à 5–10 mg/kg/j si mucormycose ou atteinte cérébrale) ; ou Posaconazole IV/PO comprimés gastro-résistants 300 mg q12h J1 puis 300 mg/j",
+        "Bascule immédiate vers amphotéricine B liposomale si infection survenue sous prophylaxie par posaconazole ou progression clinique/mycologique.",
+        "Relais oral spécialisé après contrôle de la phase aiguë et identification mycologique complète.",
+        "Surveillance quotidienne créatinine, potassium et magnésium sous amphotéricine B liposomale."
+       ],
+       [
+        "3e ligne — Sauvetage réfractaire / Prophylaxie en hématologie à haut risque",
+        "Sauvetage : association Voriconazole + Caspofungine (Caspofungine Sandoz AIPS n° 66716 : 70 mg IV J1 puis 50 mg/j) ou chirurgie de résection focale. Prophylaxie hémato : Posaconazole 300 mg PO 2x/j J1 puis 300 mg/j",
+        "Indiquée en neutropénie prolongée d'induction LAM/SMD ou GvHD sévère ; chambres à flux laminaire HEPA et confinement hermétique des travaux hospitaliers.",
+        "Prophylaxie maintenue jusqu'à sortie d'aplasie (neutrophiles > 0,5 G/L) ou contrôle GvHD.",
+        "Dosages résiduels de posaconazole (> 0,7 mg/L en prophylaxie) et audit qualité d'air hospitalier."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Infections d'un site",
+   "question": "Le site opératoire, la vessie, le poumon ou l'utérus expliquent-ils la fièvre ?",
+   "noeuds": [
+    {
+     "id": "iso",
+     "type": "profil",
+     "label": "Infection du site opératoire",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rougeur, un écoulement ou une désunion de la plaie dans les semaines suivant l'intervention signent une infection du site opératoire.",
+     "si": "Le patient opéré présente une plaie rouge, chaude, douloureuse ou qui coule.",
+     "geste": "Le médecin ouvre et draine la plaie, prélève pour culture, débute l'antibiothérapie si une cellulite l'accompagne et demande une imagerie si l'infection paraît profonde.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La flore cutanée ou digestive contamine la plaie pendant l'intervention.",
+      "cascade": "Un hématome, une hypothermie ou une hyperglycémie empêchent la défense locale.",
+      "consequence_cible": "L'infection gagne les plans profonds ou l'organe opéré."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Infection du site opératoire (ISO)",
+      "colonnes": [
+       "Ligne / Profondeur anatomique",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et relais oral",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne — ISO superficielle bien délimitée sans cellulite ni fièvre",
+        "Ouverture locale et drainage chirurgical prioritaire, lavage au NaCl 0,9 % et cicatrisation dirigée ; paracétamol 1 g PO toutes les 6 h (max 4 g/j) + hydratation 1,5–2 L/j",
+        "Aucune antibiothérapie systémique si cellulite < 5 cm, patient apyrétique et immunocompétent.",
+        "Pansements quotidiens ou thérapie par pression négative après nettoyage jusqu'à bourgeonnement.",
+        "Inspection quotidienne de plaie ; consulter en urgence si apparition de fièvre, extension de l'érythème ou douleur croissante."
+       ],
+       [
+        "1re ligne — ISO avec cellulite ou atteinte profonde après chirurgie propre (peau/orthopédie)",
+        "Drainage/débridement chirurgical prioritaire + céfazoline 2 g IV toutes les 8 h (AIPS n° 55729) ou flucloxacilline 2 g IV toutes les 6 h ; si portage SARM : vancomycine 15–20 mg/kg IV q8–12h (AIPS n° 57236)",
+        "Initiation (< 24 h, ou < 1 h si sepsis) après prélèvements profonds et vérification allergies, DFG et grossesse.",
+        "Relais oral à 48–72 h selon culture profonde (ciprofloxacine + rifampicine si prothèse staphylococcique asséchée ; amoxicilline-clavulanate ou clindamycine si pariétal) ; durée 5–14 j (6–12 sem si implant conservé).",
+        "Ne jamais prescrire de rifampicine en monothérapie ni avant assèchement complet de la plaie ; suivi NFS, CRP, créatinine, électrolytes à 24–72 h."
+       ],
+       [
+        "2e ligne — ISO profonde ou d'organe-espace après chirurgie digestive/uro-gynécologique",
+        "Drainage percutané ou reprise chirurgicale + amoxicilline-clavulanate 1,2–2,2 g IV q8h (AIPS n° 56758) ou ceftriaxone 2 g/j IV (AIPS n° 44625) + métronidazole 500 mg IV q8h ; si sévère ou BLSE : pipéracilline-tazobactam 4,5 g IV q6h (AIPS n° 58151) ou méropénème 1 g IV q8h (AIPS n° 53105)",
+        "Escalade immédiate devant un sepsis, une fuite anastomotique, un abcès profond ou une antibiothérapie hospitalière préalable.",
+        "Désescalade et relais oral à 48–72 h d'après les prélèvements profonds ; durée 5–10 jours après contrôle complet de la source.",
+        "Évaluation quotidienne de la cicatrice, débits des drains, apyrexie et contrôle scanner si non-réponse à 72 h."
+       ],
+       [
+        "3e ligne — Choc septique, médiastinite, implant irrécupérable ou fasciite suspectée",
+        "Reprise chirurgicale immédiate +/- ablation du matériel prothétique + méropénème 1 g IV q8h + vancomycine IV (ou clindamycine 600–900 mg IV q8h si suspicion nécrosante) ; NaCl 0,9 % / Ringer-Lactate et support vasopresseur",
+        "Urgence chirurgicale absolue si instabilité hémodynamique, crépitation sous-cutanée, instabilité sternale ou descellement prothétique septique.",
+        "Durée prolongée selon foyer et reprise éventuelle programmée ; réimplantation prothétique différée en 1 ou 2 temps.",
+        "Soins intensifs ; dosages plasmatiques vancomycine ; réévaluation biologique complète à 24–72 h."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "urinaire",
+     "type": "profil",
+     "label": "Infection urinaire sur sonde",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une fièvre chez un patient sondé, sans autre foyer, impose le retrait ou le changement de la sonde et l'uroculture.",
+     "si": "Le patient porteur d'une sonde vésicale présente une fièvre, une douleur lombaire ou des urines troubles.",
+     "geste": "Le médecin retire ou change la sonde, prélève l'uroculture sur la sonde neuve et débute l'antibiothérapie adaptée à la gravité.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La sonde permet aux germes de remonter le long de sa surface.",
+      "cascade": "Les bactéries forment un biofilm que les antibiotiques atteignent mal.",
+      "consequence_cible": "L'infection gagne le rein ou la prostate et peut ensemencer le sang."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Infection urinaire associée aux soins et sur sonde vésicale",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et relais oral",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Cystite simple féminine après retrait de sonde",
+        "Fosfomycine-trométamol 3 g PO en dose unique à jeun (ou nitrofurantoïne 100 mg PO 2×/j) ; paracétamol 1 g PO toutes les 6 h si besoin et hydratation > 1,5–2 L/j",
+        "Uniquement si patiente apyrétique sans douleur lombaire ni grossesse après ablation de la sonde ; exclure toute bactériurie asymptomatique.",
+        "Dose unique (fosfomycine) ou 5 jours (nitrofurantoïne) ; aucun relais nécessaire.",
+        "Contre-indication de la nitrofurantoïne si DFGe < 30–45 mL/min ; vérifier la disparition des brûlures mictionnelles à 48 h."
+       ],
+       [
+        "1re ligne — Pyélonéphrite ou prostatite fébrile nosocomiale (sans choc ni risque BLSE)",
+        "Retrait ou changement de la sonde vésicale + ceftriaxone 2 g IV 1×/j (AIPS n° 44625) ; alternative orale si non grave et sensibilité attendue : ciprofloxacine 500 mg PO 2×/j (AIPS n° 47795) ; paracétamol 1 g PO/IV toutes les 6 h",
+        "Initiation immédiate après changement de sonde, ECBU et 2 paires d'hémocultures ; levée d'obstacle urgente si rétention ou globe vésical.",
+        "Durée totale 7 jours (pyélonéphrite) ou 14 jours (prostatite) après adaptation selon l'ECBU et l'antibiogramme à 48 h.",
+        "Apyrexie et défervescence attendues à 48–72 h ; échographie rénale ou scanner si persistance fébrile pour écarter abcès ou obstacle pyélique."
+       ],
+       [
+        "2e ligne — Échec, allergie sévère, risque de Pseudomonas aeruginosa ou germe BLSE",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6–8 h (AIPS n° 58151) ou céfépime 2 g IV toutes les 8 h (AIPS n° 70008) ; méropénème 1 g IV toutes les 8 h (AIPS n° 53105) si portage BLSE connu ou urosepsis grave",
+        "Escalade immédiate devant un sepsis sévère, une antibiothérapie préalable récente, un échec à 48 h ou une écologie hospitalière à risque BLSE.",
+        "Désescalade ciblée dès réception de l'antibiogramme vers TMP-SMX 800/160 mg 2×/j ou ciprofloxacine PO si souche sensible.",
+        "Adaptation impérative de chaque posologie au DFGe ; surveillance créatinine, kaliémie sous TMP-SMX et réévaluation clinique quotidienne."
+       ],
+       [
+        "3e ligne — Urosepsis avec choc septique ou souche multirésistante (EPC / Enterococcus résistant)",
+        "Méropénème 1 g IV q8h + vancomycine 15–20 mg/kg IV q8–12h (AIPS n° 57236) ou ceftazidime-avibactam 2,5 g IV q8h (AIPS n° 66890) sur avis infectiologique ; remplissage Ringer-Lactate et noradrénaline si PAM < 65 mmHg",
+        "Transfert en soins intensifs si instabilité hémodynamique, lactates > 2 mmol/L ou obstacle nécessitant néphrostomie / sonde double J en urgence.",
+        "Durée 7 à 14 jours selon contrôle du foyer, drainage d'abcès éventuel et négativation des hémocultures.",
+        "Monitoring continu (PAM, diurèse horaire > 0,5 mL/kg/h), dosages plasmatiques de vancomycine et déclaration HPCI si BMR."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "pneumonie",
+     "type": "profil",
+     "label": "Pneumonie nosocomiale",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une fièvre avec infiltrat nouveau et sécrétions purulentes après 48 heures d'hospitalisation signe une pneumonie nosocomiale.",
+     "si": "Le patient hospitalisé ou ventilé tousse, crache purulent et sa saturation baisse.",
+     "geste": "Le médecin demande une radiographie du thorax, prélève les sécrétions bronchiques et choisit l'antibiothérapie selon le délai depuis l'admission.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le patient inhale en petites quantités une flore oropharyngée colonisée.",
+      "cascade": "Les germes hospitaliers prolifèrent dans les alvéoles.",
+      "consequence_cible": "L'hypoxémie s'installe et le sepsis menace."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Pneumonie nosocomiale (HAP / VAP)",
+      "colonnes": [
+       "Ligne / Profil de risque",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et relais oral",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Forme précoce (< 5 j), non sévère, sans risque BMR ni choc",
+        "Amoxicilline/clavulanate 1,2 à 2,2 g IV 3×/j (ou 1 g PO 3×/j dès tolérance ; noter que amoxicilline 1 g 3×/j PO concerne uniquement la forme communautaire ambulatoire sans comorbidité selon SSI) + clarithromycine 500 mg 2×/j PO/IV si suspicion atypique ; O2 pour SpO2 >= 92 % ; paracétamol 1 g 4×/j PO",
+        "Patient hospitalisé < 5 jours sans antibiothérapie IV récente ni portage BMR ; escalade immédiate si aggravation respiratoire à 48 h.",
+        "Relais oral dès apyrexie et stabilité hémodynamique à J2–J3 ; durée totale 5 à 7 jours selon stabilité.",
+        "Hydratation >= 1,5 L/j ; contrôle QTc sous clarithromycine ; réévaluation clinique à 48–72 h."
+       ],
+       [
+        "1re ligne — HAP tardive (>= 5 j) ou VAP sans choc ni risque élevé de SARM",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6 h en perfusion prolongée (AIPS n° 58151) ou céfépime 2 g IV toutes les 8 h (AIPS n° 70008)",
+        "Initiation immédiate après prélèvement respiratoire (aspiration trachéale/LBA) et 2 paires d'hémocultures ; escalade si instabilité.",
+        "Durée usuelle 7 jours ; désescalade vers amoxicilline-clavulanate ou ciprofloxacine PO selon culture à 48–72 h.",
+        "Adaptation impérative du céfépime et de la pipéracilline-tazobactam si DFGe < 50–60 mL/min (risque d'encéphalopathie sous céfépime)."
+       ],
+       [
+        "2e ligne — HAP/VAP sévère, choc septique ou haut risque BMR / SARM",
+        "Méropénème 1 g IV toutes les 8 h (AIPS n° 53105) ou céfépime/pipéracilline-tazobactam + couverture SARM par vancomycine 15–20 mg/kg IV q8–12h (AIPS n° 57236) ou linézolide 600 mg IV/PO 2×/j (AIPS n° 55558) +/- amikacine 15–20 mg/kg dose unique si choc",
+        "Choc septique, SDRA, ventilation mécanique, portage connu BLSE/SARM ou antibiothérapie IV récente dans les 90 jours.",
+        "Désescalade et arrêt de l'anti-SARM et de l'aminoside à 48 h si les cultures restent négatives pour SARM et BMR.",
+        "Suivi taux résiduel de vancomycine (15–20 mg/L) ; surveiller fonction rénale et plaquettes sous linézolide (> 10 j)."
+       ],
+       [
+        "3e ligne — Échec clinique, empyème ou germe producteur de carbapénémase (EPC)",
+        "Ceftazidime-avibactam 2,5 g IV q8h (AIPS n° 66890) ou méropénème-vaborbactam (AIPS n° 67797) sur avis infectiologique ; drainage thoracique urgent si empyème pleural",
+        "Non-réponse à 72 h, hémocultures persistantes ou documentation d'EPC KPC/OXA-48 ; scanner thoracique + LBA obligatoires.",
+        "Durée prolongée à 14 jours ou plus en cas d'abcès pulmonaire, d'empyème drainé ou d'infection nécrosante.",
+        "Dosage gazométrique, procalcitonine sériée et bilan biologique complet ; isolement contact strict HPCI."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "legionellose",
+     "type": "profil",
+     "label": "Légionellose nosocomiale",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une pneumonie avec hyponatrémie et troubles digestifs chez un patient exposé aux douches de l'hôpital fait rechercher l'antigène urinaire de Legionella.",
+     "si": "Le patient hospitalisé présente une pneumonie avec fièvre élevée, confusion, diarrhée et hyponatrémie.",
+     "geste": "Le médecin demande l'antigène urinaire, débute la lévofloxacine ou l'azithromycine, ferme le point d'eau suspect et déclare le cas au médecin cantonal.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Legionella se multiplie dans les biofilms du réseau d'eau chaude.",
+      "cascade": "Le patient inhale les aérosols et la bactérie se réplique dans les macrophages.",
+      "consequence_cible": "La pneumonie devient sévère et touche plusieurs organes."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Légionellose Nosocomiale",
+      "colonnes": [
+       "Ligne et situation clinique",
+       "Traitement et posologies suisses (AIPS)",
+       "Critères d'escalade ou d'adaptation",
+       "Durée et critères d'arrêt",
+       "Suivi et réévaluation"
+      ],
+      "lignes": [
+       [
+        "Mesures immédiates transversales (dès suspicion)",
+        "Arrêt point d'eau/douche suspect + déclaration obligatoire médecin cantonal < 24 h ; O2 titré SpO2 >= 92 % ; paracétamol 1 g/6 h (max 4 g/j) ; hydratation 1,5–2 L/j ou NaCl 0,9 % 500–1000 mL IV prudente ; pas d'isolement respiratoire interhumain",
+        "Vérifier constantes vitales, DFG, ECG (QTc < 470–500 ms), grossesse/allaitement et allergies < 24 h ; corriger l'hyponatrémie prudemment (< 8–10 mmol/L par 24 h).",
+        "Maintien des mesures jusqu'à apyrexie, normalisation volémique et sevrage d'oxygène.",
+        "Réévaluation clinico-biologique à 24–72 h (ionogramme, créatinine, CRP, CK) ; enquête réseau d'eau HPCI."
+       ],
+       [
+        "1re ligne — Forme modérée ou sévère hospitalière (adulte à QTc normal)",
+        "Lévofloxacine 750 mg IV ou PO 1x/j (ou 500 mg 2x/j J1–J2 puis 500 mg/j) OU Azithromycine 500 mg IV ou PO 1x/j (bêta-lactamines comme co-amoxicilline 1,2–2,2 g inefficaces sur Legionella)",
+        "Choisir azithromycine si DFGe bas (pas d'adaptation rénale), risque tendineux/aortique ou épilepsie ; adapter lévofloxacine dès DFGe < 50 mL/min ; arrêter bêta-lactamine probabiliste associée dès preuve de légionellose pure.",
+        "7–10 jours chez sujet immunocompétent ; relais oral dès stabilité hémodynamique et apyrexie >= 24–48 h.",
+        "Surveillance défervescence thermique en 48–72 h, natrémie, créatinine et ECG si co-médicaments allongeant le QT."
+       ],
+       [
+        "2e ligne — Intolérance azithromycine/lévofloxacine ou forme ambulatoire stable",
+        "Clarithromycine 500 mg IV ou PO toutes les 12 heures (ou doxycycline 100 mg PO 2x/j en forme ambulatoire légère sans comorbidité)",
+        "Vérifier rigoureusement les interactions CYP3A4 de la clarithromycine (statines, tacrolimus, warfarine, amiodarone).",
+        "7–10 jours (14 jours si réponse lente).",
+        "Contrôle tolérance digestive, transaminases et QT."
+       ],
+       [
+        "3e ligne — Pneumonie gravissime aux soins intensifs ou patient sévèrement immunodéprimé",
+        "Lévofloxacine 750 mg IV/j (ou 500 mg IV q12h) +/- Azithromycine 500 mg IV/j en association initiale discutée avec l'infectiologue + support ventilatoire et hémodynamique en réanimation + énoxaparine (Clexane AIPS n° 49456) 40 mg SC/j",
+        "Admission immédiate en soins intensifs si choc, confusion sévère, hypoxémie réfractaire ou insuffisance rénale ; exclure autre germe opportuniste chez le greffé.",
+        "14 à 21 jours minimum chez l'immunodéprimé ou en présence d'abcès pulmonaire.",
+        "Monitorage invasif, CK/créatinine quotidiens ; radiographie thoracique de contrôle à 6 semaines si fumeur >= 50 ans."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "endometrite",
+     "type": "profil",
+     "label": "Endométrite puerpérale",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec utérus douloureux et lochies malodorantes après un accouchement ou une césarienne signe une endométrite.",
+     "si": "L'accouchée présente une fièvre, une douleur pelvienne et des lochies nauséabondes.",
+     "geste": "Le médecin examine l'utérus, prélève hémocultures et prélèvement vaginal et débute l'amoxicilline-clavulanate IV.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La flore cervicovaginale remonte dans la cavité utérine après l'accouchement.",
+      "cascade": "Les germes infectent la muqueuse utérine fragilisée.",
+      "consequence_cible": "L'infection gagne le pelvis et peut provoquer un sepsis."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Endométrite ou Infection Puerpérale Nosocomiale",
+      "colonnes": [
+       "Ligne et situation clinique",
+       "Traitement et posologies suisses (AIPS)",
+       "Critères d'escalade ou d'adaptation",
+       "Durée et critères d'arrêt",
+       "Suivi et réévaluation"
+      ],
+      "lignes": [
+       [
+        "Mesures immédiates transversales (toute suspicion)",
+        "Constantes vitales + voie IV ; hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV ; paracétamol 1 g/6 h (max 4 g/j) ; éviter AINS si sepsis/SGA suspecté ; maintenir allaitement si possible",
+        "Vérifier DFG, allaitement/grossesse et allergies < 24 h ; révision utérine douce par aspiration sous écho après imprégnation antibiotique si rétention placentaire vraie.",
+        "Maintien soins de support jusqu'à apyrexie et reprise alimentaire normale.",
+        "Surveillance pertes vaginales, involution utérine, diurèse et contrôle biologique à 24–72 h (NFS, CRP, créatinine, électrolytes)."
+       ],
+       [
+        "1re ligne — Endométrite post-partum modérée ou sévère sans allergie bêta-lactamine",
+        "Amoxicilline-clavulanate (Co-Amoxi-Mepha AIPS n° 56758) 2,2 g IV toutes les 8 h ; ou protocole international Clindamycine 900 mg IV q8h + Gentamicine 5 mg/kg IV 1x/j",
+        "En cas d'allergie sévère pénicilline : choisir Clindamycine 900 mg IV q8h + Gentamicine 5 mg/kg/j (adapter gentamicine au DFG et taux résiduel si > 48 h).",
+        "Relais oral (co-amoxi 1 g 3x/j) après 24–48 h d'apyrexie durable pour 7–10 jours totaux (ou arrêt plus court si césarienne simple sans bactériémie).",
+        "Défervescence attendue en 48–72 h ; ajuster posologie et relais selon cultures endocervicales et hémocultures."
+       ],
+       [
+        "2e ligne — Post-césarienne ayant reçu antibioprophylaxie ou échec 48–72 h",
+        "Pipéracilline-tazobactam (Pipéracilline/Tazobactam Sandoz AIPS n° 58151) 4,5 g IV toutes les 6 à 8 h ; si thrombophlébite pelvienne septique au scanner : ajouter Énoxaparine (Clexane AIPS n° 49456) 1 mg/kg SC q12h",
+        "Rechercher abcès pelvien drainable sous scanner/écho ou rétention placentaire méconnue devant tout échec à 48–72 h.",
+        "7 à 14 jours selon foyer et cultures ; anticoagulation 2–6 semaines selon extension thrombotique.",
+        "Scanner abdomino-pelvien injecté si fièvre > 72 h ; surveillance NFS, transaminases et anti-Xa si besoin."
+       ],
+       [
+        "3e ligne — Sepsis puerpéral grave, pelvipéritonite ou choc toxique streptococcique A",
+        "Méropénème (Meronem AIPS n° 53105) 1 g IV toutes les 8 h + Clindamycine 900 mg IV toutes les 8 h (effet antitoxinique SGA) +/- Vancomycine (AIPS n° 57236) si risque SARM ; drainage ou chirurgie urgente",
+        "Admission immédiate en soins intensifs, remplissage cristalloïdes, noradrénaline si choc ; reprise chirurgicale si péritonite généralisée, abcès rompu ou nécrose.",
+        "10 à 14 jours selon évolution chirurgicale et microbiologique.",
+        "Monitorage continu en réanimation, lactates sériés, hémocultures de contrôle et évaluation chirurgicale répétée."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Germes sélectionnés et terrains particuliers",
+   "question": "Une diarrhée sous antibiotiques, un germe multirésistant, un virus ou une levure expliquent-ils l'infection ?",
+   "noeuds": [
+    {
+     "id": "cdiff",
+     "type": "profil",
+     "label": "Infection à Clostridioides difficile",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une diarrhée nouvelle sous antibiotiques ou après leur arrêt impose la recherche de toxine et l'isolement de contact.",
+     "si": "Le patient hospitalisé présente au moins trois selles liquides par jour pendant ou après une antibiothérapie.",
+     "geste": "Le médecin recherche la toxine dans les selles, arrête l'antibiotique causal, isole le patient, fait laver les mains à l'eau et au savon et débute la fidaxomicine ou la vancomycine orale.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les antibiotiques détruisent le microbiote protecteur du côlon.",
+      "cascade": "Les spores germent et les toxines lèsent la muqueuse.",
+      "consequence_cible": "La colite peut évoluer vers la forme fulminante."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Infection à Clostridioides difficile associée aux soins",
+      "colonnes": [
+       "Ligne et situation clinique",
+       "Traitement et posologies suisses (AIPS)",
+       "Critères d'escalade ou d'adaptation",
+       "Durée et critères d'arrêt",
+       "Suivi et réévaluation"
+      ],
+      "lignes": [
+       [
+        "Mesures immédiates transversales (toutes formes)",
+        "Arrêt antibiotique causal si possible + arrêt lopéramide/AINS + hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV + paracétamol 1 g/6 h (max 4 g/j) + isolement contact et lavage eau et savon",
+        "Vérifier constantes vitales, DFG, grossesse/allaitement et allergies avant instauration ; remplacer tout antibiotique indispensable par spectre étroit sur avis infectiologique.",
+        "Isolement contact maintenu jusqu'à 48 h après normalisation du transit.",
+        "Surveillance clinique des selles (Bristol) et réévaluation NFS, créatinine, électrolytes à 24–72 h."
+       ],
+       [
+        "1re ligne — 1er épisode non sévère ou sévère (sans iléus ni choc)",
+        "Fidaxomicine (Dificlir AIPS n° 62957) 200 mg PO toutes les 12 h ; ou alternative Vancomycine orale (Vancocin AIPS n° 47074) 125 mg PO toutes les 6 h",
+        "Privilégier la fidaxomicine si âge >= 65 ans, antibiothérapie concomitante poursuivie ou risque élevé de récidive.",
+        "Durée standard stricte de 10 jours ; ne jamais refaire de test de contrôle des selles après guérison.",
+        "Amélioration attendue en 3 à 5 jours ; escalader si aggravation fébrile, iléus ou leucocytose croissante."
+       ],
+       [
+        "2e ligne — Colite fulminante (choc, iléus, lactates élevés ou mégacôlon)",
+        "Vancomycine 500 mg toutes les 6 h PO ou par SNG + Métronidazole 500 mg IV toutes les 8 h +/- lavements rectaux de vancomycine 500 mg/100 mL NaCl 0,9 % toutes les 6 h si iléus complet",
+        "Transfert immédiat aux soins intensifs ; scanner abdominal urgent et appel immédiat du chirurgien viscéral pour colectomie subtotale ou iléostomie + lavage si perforation, choc réfractaire ou nécrose.",
+        "10 à 14 jours selon évolution ; évaluation chirurgicale horaire jusqu'à stabilisation.",
+        "Monitorage continu, lactates sériés, examen abdominal répété, créatinine et ionogramme quotidiens."
+       ],
+       [
+        "3e ligne — 1re récidive puis récidives multiples (>= 2 récidives)",
+        "1re récidive : Fidaxomicine 200 mg PO 2x/j (10 j ou schéma pulsé 25 j) ou Vancomycine orale dégressive pulsée. >= 2 récidives : Transplantation de microbiote fécal (TMF) +/- Bezlotoxumab 10 mg/kg IV en dose unique (prudence si insuffisance cardiaque)",
+        "Si échec malgré fidaxomicine pulsée et absence d'autres antibiotiques causaux, adresser au centre universitaire pour TMF.",
+        "Schémas dégressifs sur 4–6 semaines si vancomycine ; TMF après 4–10 j de prétraitement oral.",
+        "Suivi spécialisé conjoint gastroentérologue et infectiologue durant 8 à 12 semaines post-traitement."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "bmr",
+     "type": "profil",
+     "label": "Bactérie multirésistante",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un portage de SARM, de BLSE ou d'EPC impose les mesures additionnelles ; une infection invasive impose l'avis infectiologique.",
+     "si": "Un patient connu porteur ou transféré d'un hôpital étranger présente une infection ou un dépistage positif.",
+     "geste": "Le médecin applique l'isolement de contact, renforce l'hygiène des mains, ne traite pas un simple portage et adapte l'antibiothérapie à l'antibiogramme en cas d'infection.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression antibiotique sélectionne les bactéries résistantes.",
+      "cascade": "Des plasmides transmettent les gènes de résistance entre bactéries.",
+      "consequence_cible": "Les options thérapeutiques se réduisent et la transmission menace d'autres patients."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Infections et Portage à Bactéries Multirésistantes (SARM, BLSE, EPC)",
+      "colonnes": [
+       "Ligne et situation clinique",
+       "Traitement et posologies suisses (AIPS)",
+       "Critères d'escalade ou d'adaptation",
+       "Durée et critères d'arrêt",
+       "Suivi et réévaluation"
+      ],
+      "lignes": [
+       [
+        "Portage / colonisation simple asymptomatique (SARM, BLSE, EPC)",
+        "Aucune antibiothérapie systémique ; hygiène des mains + mesures additionnelles contact. Si SARM avant chirurgie propre majeure/CVC : décolonisation par Bactroban Nasal (AIPS n° 52361) 3x/j + douches chlorhexidine",
+        "Traiter par antibiotiques uniquement si apparition de signes infectieux invasifs avérés ; jamais pour simple frottis ou urine asymptomatique sur sonde.",
+        "Décolonisation SARM limitée à 5 jours préopératoires ; mesures contact selon protocole HPCI.",
+        "Traçabilité durable dans le dossier électronique ; frottis de contrôle selon protocole HPCI local."
+       ],
+       [
+        "1re ligne — Infection invasive documentée à SARM ou BLSE",
+        "SARM : Vancomycine (AIPS n° 57236) charge 25–30 mg/kg IV puis 15–20 mg/kg q8–12h (ou Linézolide Zyvoxid AIPS n° 55558 600 mg IV/PO q12h si pneumonie ou insuffisance rénale). BLSE grave : Méropénème (Meronem AIPS n° 53105) 1 g IV q8h (ou Ertapénème 1 g/j si stable). Mesures associées : constantes vitales, paracétamol 1 g/6 h (max 4 g/j), hydratation 1,5–2 L/j ou NaCl 0,9 % 500–1000 mL IV, vérification DFG, grossesse et allergies < 24 h",
+        "Désescalader systématiquement à 48–72 h selon antibiogramme : témocilline, cotrimoxazole, fosfomycine (3 g DU cystite BLSE) ou clindamycine/cotrimoxazole oral si sensible.",
+        "7 à 14 jours selon foyer (4–6 semaines si endocardite ou prothèse).",
+        "Vancomycinémie résiduelle cible 15–20 mg/L (ou AUC/CMI 400–600) ; NFS hebdomadaire sous linézolide ; hémocultures de contrôle si S. aureus."
+       ],
+       [
+        "2e ligne — Bactériémie/endocardite SARM ou intolérance glycopeptide",
+        "Daptomycine 6–10 mg/kg IV 1x/j (jamais dans la pneumonie) si CMI vancomycine >= 1,5–2 mg/L ou toxicité rénale ; en BLSE urinaire haute sensible : aminoside ciblé ou témocilline IV",
+        "Bithérapie ou relais spécialisé décidé avec infectiologue ; ablation impérative des cathéters ou prothèses non conservables.",
+        "14 jours minimum après 1re hémoculture négative pour bactériémie SARM simple.",
+        "Monitorage hebdomadaire des CPK sous daptomycine ; contrôle créatinine et électrolytes à 24–72 h."
+       ],
+       [
+        "3e ligne — Infection grave à entérobactérie productrice de carbapénémase (EPC)",
+        "Sur avis infectiologique obligatoire : KPC / OXA-48 : Ceftazidime-avibactam (Zavicefta AIPS n° 66890) 2,5 g IV q8h ou Méropénème-vaborbactam (Vaborem AIPS n° 67797) 4 g IV q8h (KPC). NDM / VIM : Ceftazidime-avibactam + Aztréonam ou Céfidérocol 2 g IV q8h",
+        "Enquête génétique NARA obligatoire sur le type d'enzyme ; réserver polymyxines (colistine) ou tigécycline aux impasses documentées.",
+        "7 à 14 jours selon foyer contrôlé ; suivi infectiologique quotidien.",
+        "Enquête des patients contacts dans l'unité HPCI ; surveillance rénale, hépatique et neurologique quotidienne."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "viral",
+     "type": "profil",
+     "label": "Infection respiratoire virale nosocomiale",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une fièvre avec toux en période épidémique chez un patient hospitalisé impose le test viral et l'isolement.",
+     "si": "Le patient présente brutalement fièvre, toux et courbatures alors qu'un voisin ou un soignant est malade.",
+     "geste": "Le médecin réalise un test PCR, isole le patient selon le virus et débute l'oseltamivir ou le nirmatrelvir-ritonavir chez le patient à risque.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus se transmet par gouttelettes ou aérosols entre patients et soignants.",
+      "cascade": "Il se réplique dans l'épithélium respiratoire, parfois avant les symptômes.",
+      "consequence_cible": "Une pneumonie virale ou une surinfection bactérienne peuvent suivre."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Infections Respiratoires Virales Nosocomiales (Grippe, SARS-CoV-2, VRS)",
+      "colonnes": [
+       "Ligne et situation clinique",
+       "Traitement et posologies suisses (AIPS)",
+       "Critères d'escalade ou d'adaptation",
+       "Durée et critères d'arrêt",
+       "Suivi et réévaluation"
+      ],
+      "lignes": [
+       [
+        "Mesures transversales immédiates et isolement",
+        "Chambre individuelle : précautions gouttelettes (grippe/VRS) ou gouttelettes + FFP2/aérosols (SARS-CoV-2) ; oxygène titré SpO2 >= 92 % (88–92 % si BPCO) ; paracétamol 1 g/6 h (max 4 g/j) ; hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV",
+        "Vérifier constantes vitales, DFG, grossesse/allaitement, allergies et interactions médicamenteuses dans les 24 h ; éviter les nébulisateurs ouverts (préférer chambre d'inhalation).",
+        "Isolement maintenu 5 à 10 j selon virus, résolution de la fièvre et protocole HPCI (plus long si immunodéprimé).",
+        "Monitoring SpO2 continu ou q4–6h ; dépistage actif des patients contacts dans la chambre et l'unité."
+       ],
+       [
+        "1re ligne — Grippe nosocomiale (Influenza A/B) chez patient hospitalisé",
+        "Oseltamivir (Tamiflu AIPS n° 55196) 75 mg PO toutes les 12 h ; prophylaxie des contacts à risque : 75 mg PO 1x/j. Adapter si DFGe 30–60 (30 mg x 2/j) ou 10–30 mL/min (30 mg 1x/j)",
+        "Débuter dès que possible idéalement < 48 h (utile même > 48 h si forme sévère hospitalisée ou immunodépression) ; ajouter amoxicilline-clavulanate ou ceftriaxone uniquement si surinfection bactérienne.",
+        "5 jours en traitement curatif standard (jusqu'à 10 j si soins intensifs/immunodéprimé) ; 7–10 j en prophylaxie de cluster.",
+        "Surveiller courbe thermique et SpO2 ; si réascension fébrile en V à J4–J6, rechercher surinfection à S. aureus ou pneumocoque."
+       ],
+       [
+        "2e ligne — COVID-19 nosocomiale précoce (< 5 j) sans hypoxémie chez sujet à haut risque",
+        "Nirmatrelvir/Ritonavir (Paxlovid AIPS n° 68793) 300/100 mg PO toutes les 12 h pendant 5 j (150/100 mg si DFGe 30–59 ; CI si < 30 mL/min). Si CI ou interaction majeure : Remdésivir (Veklury AIPS n° 68026) 200 mg IV J1 puis 100 mg IV/j",
+        "Vérifier impérativement les interactions CYP3A4 (tacrolimus, AOD, amiodarone, statines) avant Paxlovid ; aucune dexaméthasone sans besoin d'oxygène.",
+        "5 jours pour Paxlovid ; 3 à 5 jours pour Remdésivir précoce.",
+        "Surveiller fonction rénale, transaminases et apparition éventuelle d'une hypoxémie entre J5 et J10."
+       ],
+       [
+        "3e ligne — Pneumonie virale hypoxémiante grave / immunodéprimé sévère / VRS greffé",
+        "COVID-19 sous O2 : Dexaméthasone 6 mg/j IV ou PO (10 j max) + Remdésivir +/- tocilizumab/baricitinib selon avis spécialisé + énoxaparine (Clexane AIPS n° 49456) 40 mg SC/j. VRS greffe allogénique : avis infectiologique pour ribavirine +/- Ig IV",
+        "Recours aux soins continus ou intensifs si besoin FiO2 élevée, oxygénothérapie haut débit (Optiflow) ou ventilation ; exclure embolie pulmonaire et aspergillose.",
+        "Dexaméthasone maximum 10 jours ; lever thromboprophylaxie à la mobilisation.",
+        "Gazométrie artérielle, CRP, D-dimères si suspicion EP, radiographie/scanner thoracique et suivi immunologique prolongé."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "candidemie",
+     "type": "profil",
+     "label": "Candidémie en réanimation",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des levures dans une hémoculture imposent le retrait du cathéter central, une échinocandine et le fond d'œil.",
+     "si": "Un patient de réanimation sous antibiotiques larges, nutrition parentérale ou cathéter central garde une fièvre.",
+     "geste": "Le médecin retire le cathéter central, débute une échinocandine IV, demande un fond d'œil et une échocardiographie, et répète les hémocultures.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les antibiotiques larges favorisent la prolifération des levures digestives.",
+      "cascade": "Les levures traversent l'intestin ou colonisent le cathéter.",
+      "consequence_cible": "Elles se greffent dans l'œil, le cœur ou les organes profonds."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Candidémie Nosocomiale en Réanimation",
+      "colonnes": [
+       "Ligne et situation clinique",
+       "Traitement et posologies suisses (AIPS)",
+       "Critères d'escalade ou d'adaptation",
+       "Durée et critères d'arrêt",
+       "Suivi et réévaluation"
+      ],
+      "lignes": [
+       [
+        "Mesures immédiates transversales (H0)",
+        "Retrait impératif et immédiat du cathéter veineux central suspect (nouveau site sans passage sur guide) + constantes vitales + hydratation 1,5–2 L/j ou NaCl 0,9 % 500–1000 mL IV + paracétamol 1 g/6 h (max 4 g/j) + fond d'œil systématique programmé",
+        "Vérifier DFG, grossesse/allaitement et allergies < 24 h ; échocardiographie (ETT/ETO) si hémocultures persistent > 48–72 h ou prothèse valvulaire.",
+        "Maintien des soins de support et éducation aux drapeaux rouges.",
+        "Hémocultures de contrôle toutes les 24–48 h jusqu'à négativation ; bilan NFS, CRP, créatinine, électrolytes à 24–72 h."
+       ],
+       [
+        "1re ligne — Traitement initial de toute candidémie nosocomiale (neutropénique ou non)",
+        "Échinocandine IV immédiate : Anidulafungine (Ecalta AIPS n° 58325) charge 200 mg IV J1 puis 100 mg IV 1x/j OU Caspofungine (Caspofungine Sandoz AIPS n° 66716) charge 70 mg IV J1 puis 50 mg IV 1x/j (70 mg/j si > 80 kg) OU Micafungine 100 mg IV/j",
+        "Relais oral ou IV vers Fluconazole (Diflucan AIPS n° 51601) 800 mg J1 puis 400 mg/j (adapté si DFGe < 50 mL/min) après 48–72 h uniquement si patient stable, souche sensible (Candida albicans/parapsilosis) et hémocultures négativées.",
+        ">= 14 jours complets APRÈS la première hémoculture négative documentée et disparition des signes cliniques (4–6 sem si atteinte profonde).",
+        "Suivi des hémocultures q24–48h, bilan hépatique sous échinocandine/fluconazole et vérification des interactions CYP (fluconazole)."
+       ],
+       [
+        "2e ligne — Choriorétinite / Endophtalmie fongique (mauvaise pénétration oculaire des échinocandines)",
+        "Passage au Fluconazole 400–800 mg/j (si souche sensible) OU Voriconazole (charge 6 mg/kg q12h J1 puis 4 mg/kg q12h IV/PO, taux cible 1–5,5 mg/L) ; avis ophtalmologique urgent pour amphotéricine B ou voriconazole intravitréen +/- vitrectomie si vitrite",
+        "Ne JAMAIS traiter une endophtalmie à Candida par échinocandine seule (pénétration vitréenne quasi nulle).",
+        "4 à 6 semaines minimum jusqu'à cicatrisation complète vérifiée par l'ophtalmologue.",
+        "Contrôles répétés au fond d'œil ; monitorage voriconazole et bilan hépatique."
+       ],
+       [
+        "3e ligne — Résistance échinocandines (FKS / Candida auris), intolérance ou Endocardite à Candida",
+        "Amphotéricine B liposomale 3–5 mg/kg/j IV (+/- flucytosine 25 mg/kg q6h adaptée au DFG si endocardite ou SNC) + chirurgie valvulaire urgente obligatoire si endocardite sur valve native ou prothétique + énoxaparine (AIPS n° 49456) 40 mg SC/j si alitement et plaquettes sûres",
+        "Isolement contact strict si détection de Candida auris multirésistante.",
+        ">= 6 semaines IV puis traitement suppressif oral prolongé au fluconazole si prothèse non opérable.",
+        "Surveillance quotidienne créatinine, potassium et magnésium sous amphotéricine B liposomale."
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "foyer localisé"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "germe ou terrain"
+  },
+  {
+   "de": "iso",
+   "vers": "fasciite",
+   "type": "retour",
+   "label": "douleur disproportionnée"
+  },
+  {
+   "de": "urinaire",
+   "vers": "choc",
+   "type": "retour",
+   "label": "hypotension"
+  },
+  {
+   "de": "kt",
+   "vers": "endocardite",
+   "type": "transverse",
+   "label": "bactériémie persistante"
+  },
+  {
+   "de": "kt",
+   "vers": "candidemie",
+   "type": "transverse",
+   "label": "levures"
+  },
+  {
+   "de": "cdiff",
+   "vers": "megacolon",
+   "type": "retour",
+   "label": "distension colique"
+  },
+  {
+   "de": "pneumonie",
+   "vers": "legionellose",
+   "type": "transverse",
+   "label": "hyponatrémie"
+  },
+  {
+   "de": "pneumonie",
+   "vers": "aspergillose",
+   "type": "transverse",
+   "label": "neutropénie"
+  },
+  {
+   "de": "viral",
+   "vers": "pneumonie",
+   "type": "transverse",
+   "label": "surinfection"
+  },
+  {
+   "de": "bmr",
+   "vers": "choc",
+   "type": "retour",
+   "label": "sepsis du porteur"
+  },
+  {
+   "de": "endometrite",
+   "vers": "choc",
+   "type": "retour",
+   "label": "hypotension"
+  },
+  {
+   "de": "meningite",
+   "vers": "iso",
+   "type": "transverse",
+   "label": "plaie crânienne"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+SSP = (113, "S8.9")
+# Algorithme décisionnel du SSP S8.9 (lacération, plaie et perte de sang) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin arrête d'abord le saignement, laisse en place tout objet planté et recherche une infection à Clostridium, car ces situations tuent en quelques minutes ou quelques heures.", "entree": "q_arterielle"},
+ {"id": "E2", "n": "É2", "titre": "Classer la plaie selon l'agent et le siège", "but": "Le médecin range la plaie selon l'agent qui l'a faite, sa localisation et l'état de la peau, car chaque profil a ses risques propres.", "entree": "q_agent"},
+ {"id": "E3A", "n": "É3A", "titre": "Morsure, piqûre ou envenimation", "but": "Le médecin recherche une envenimation, une infection de gaine puis une morsure à risque infectieux.", "entree": "q_vipere"},
+ {"id": "E3B", "n": "É3B", "titre": "Plaie de la main ou proche d'une articulation", "but": "Le médecin teste chaque tendon, chaque nerf et la profondeur de la plaie avant de la fermer.", "entree": "q_tendon"},
+ {"id": "E3C", "n": "É3C", "titre": "Peau fermée : collection sous la peau", "but": "Le médecin distingue un décollement de la peau d'un hématome simple.", "entree": "q_degantage"},
+ {"id": "E3D", "n": "É3D", "titre": "Plaie ouverte sans structure lésée", "but": "Le médecin juge la perte de sang, puis l'état des berges pour choisir le parage ou la fermeture simple.", "entree": "q_anemie"},
+]
+
+PASSAGES = {
+ "E1>E2": "Le saignement est contrôlé et aucune infection grave ne se dessine : le médecin classe la plaie selon l'agent et le siège.",
+ "E2>E3A": "Un animal, un serpent ou une piqûre ont causé la plaie : le médecin recherche l'envenimation et l'infection.",
+ "E2>E3B": "La plaie siège à la main ou près d'une articulation : le médecin teste les structures profondes.",
+ "E2>E3C": "La peau reste fermée sur une collection : le médecin distingue le décollement de l'hématome.",
+ "E2>E3D": "La plaie est ouverte, loin des structures nobles : le médecin juge la perte de sang et les berges.",
+}
+
+Q = {
+ # É1
+ "q_arterielle": {"e": "E1", "q": "La plaie saigne-t-elle en jet, ou un hématome grossit-il à vue d'œil ?",
+   "pourquoi": "La pression artérielle empêche la formation d'un caillot, et le patient peut se vider en quelques minutes.",
+   "comment": "Le médecin comprime directement la plaie, pose un garrot au-dessus si la compression échoue, note l'heure et appelle le 144.",
+   "oui": "dx:arterielle", "non": "q_choc", "lo": "saignement artériel", "ln": "pas de jet"},
+ "q_choc": {"e": "E1", "q": "Le patient blessé est-il pâle, avec un pouls rapide, une pression basse ou des extrémités froides ?",
+   "pourquoi": "Chez un traumatisé, tout choc est hémorragique jusqu'à preuve du contraire, et la coagulation s'effondre avec le froid et l'acidose.",
+   "comment": "Le médecin mesure le pouls, la pression et le temps de recoloration, pose deux voies veineuses, réchauffe et dose l'hémoglobine et les lactates.",
+   "oui": "dx:choc", "non": "q_penetrant", "lo": "choc", "ln": "hémodynamique stable"},
+ "q_penetrant": {"e": "E1", "q": "Un objet reste-t-il planté dans le corps ?",
+   "pourquoi": "L'objet tamponne la brèche du vaisseau ou de l'organe, et son retrait déclenche l'hémorragie.",
+   "comment": "Le médecin laisse l'objet en place, le stabilise par un pansement et organise le transfert au bloc.",
+   "oui": "dx:penetrant", "non": "q_gangrene", "lo": "objet retenu", "ln": "aucun objet"},
+ "q_gangrene": {"e": "E1", "q": "Une douleur musculaire atroce, résistante à la morphine, apparaît-elle autour d'une plaie souillée, avec une peau bronze ou une crépitation ?",
+   "pourquoi": "Clostridium se multiplie dans les tissus privés d'oxygène et sa toxine détruit le muscle en quelques heures.",
+   "comment": "Le médecin palpe la crépitation, observe la couleur de la peau, demande une radiographie qui montre le gaz et appelle le chirurgien.",
+   "oui": "dx:gangrene", "non": "q_tetanos", "lo": "myonécrose", "ln": "pas de myonécrose"},
+ "q_tetanos": {"e": "E1", "q": "Le patient a-t-il de la peine à ouvrir la bouche ou des contractures douloureuses depuis la plaie ?",
+   "pourquoi": "La toxine tétanique bloque l'inhibition des motoneurones, et le trismus précède les spasmes respiratoires.",
+   "comment": "Le médecin teste l'ouverture de la bouche, vérifie le carnet de vaccination et place le patient au calme en soins intensifs.",
+   "oui": "dx:tetanos", "non": "q_agent", "lo": "trismus", "ln": "bouche libre"},
+ # É2
+ "q_agent": {"e": "E2", "q": "La plaie vient-elle d'une morsure, d'une piqûre ou d'un serpent ?",
+   "pourquoi": "Les dents et les épines inoculent des germes en profondeur, et le serpent ajoute un venin.",
+   "comment": "Le médecin fait préciser l'agent, l'heure et le siège de la plaie.",
+   "oui": "q_vipere", "non": "q_main", "lo": "morsure ou piqûre", "ln": "autre agent"},
+ "q_main": {"e": "E2", "q": "La plaie siège-t-elle à la main, au poignet ou près d'une articulation ?",
+   "pourquoi": "Dans ces régions, tendons, nerfs et articulations passent juste sous la peau.",
+   "comment": "Le médecin repère le siège exact de la plaie et sa profondeur apparente.",
+   "oui": "q_tendon", "non": "q_fermee", "lo": "main ou articulation", "ln": "autre siège"},
+ "q_fermee": {"e": "E2", "q": "La peau reste-t-elle fermée sur une tuméfaction ou une collection ?",
+   "pourquoi": "Une collection fermée relève d'une surveillance ou d'un drainage, pas d'une suture.",
+   "comment": "Le médecin inspecte la peau et palpe la collection.",
+   "oui": "q_degantage", "non": "q_anemie", "lo": "peau fermée", "ln": "plaie ouverte"},
+ # É3A
+ "q_vipere": {"e": "E3A", "q": "Après une morsure de serpent, un œdème s'étend-il au-delà du point de morsure ?",
+   "pourquoi": "Un œdème qui s'étend signe une envenimation vraie, alors qu'une morsure sèche reste locale.",
+   "comment": "Le médecin marque les limites de l'œdème toutes les heures, mesure la pression, dose la coagulation et appelle Tox Info Suisse.",
+   "oui": "dx:vipere", "non": "q_phlegmon", "lo": "envenimation", "ln": "pas d'œdème extensif"},
+ "q_phlegmon": {"e": "E3A", "q": "Un doigt est-il enflé, tenu en crochet et très douloureux à l'extension passive ?",
+   "pourquoi": "Le pus sous pression dans la gaine du tendon fléchisseur nécrose le tendon.",
+   "comment": "Le médecin recherche les signes de Kanavel, débute l'antibiotique et appelle le chirurgien de la main.",
+   "oui": "dx:phlegmon", "non": "q_morsure", "lo": "phlegmon de gaine", "ln": "doigt souple"},
+ "q_morsure": {"e": "E3A", "q": "La plaie vient-elle de la morsure d'un chien, d'un chat ou d'une personne ?",
+   "pourquoi": "Les dents inoculent une flore mixte, et Pasteurella provoque une cellulite en moins d'un jour.",
+   "comment": "Le médecin lave abondamment la plaie, ne ferme pas une morsure de la main, vérifie le tétanos et la rage et prescrit l'antibioprophylaxie selon la fiche.",
+   "oui": "dx:morsure", "non": "imp:morsure", "lo": "morsure", "ln": "aucun profil"},
+ # É3B
+ "q_tendon": {"e": "E3B", "q": "Le patient a-t-il perdu la flexion ou l'extension d'un doigt ?",
+   "pourquoi": "Un tendon sectionné se rétracte dans sa gaine, et sa réparation tardive donne un mauvais résultat.",
+   "comment": "Le médecin teste séparément les fléchisseurs profond et superficiel et les extenseurs de chaque doigt.",
+   "oui": "dx:tendon", "non": "q_nerf", "lo": "tendon sectionné", "ln": "mobilité normale"},
+ "q_nerf": {"e": "E3B", "q": "La sensibilité ou la force manque-t-elle en aval de la plaie ?",
+   "pourquoi": "Un nerf sectionné ne repousse qu'après une suture précoce et sans tension.",
+   "comment": "Le médecin teste la discrimination de deux points sur chaque pulpe avant toute anesthésie locale et vérifie les pouls.",
+   "oui": "dx:nerf", "non": "q_articulaire", "lo": "nerf sectionné", "ln": "sensibilité normale"},
+ "q_articulaire": {"e": "E3B", "q": "La plaie peut-elle atteindre la cavité articulaire voisine ?",
+   "pourquoi": "Les germes colonisent vite une articulation ouverte, et l'arthrite septique détruit le cartilage.",
+   "comment": "Le médecin explore la plaie, recherche un écoulement de liquide articulaire et demande une radiographie à la recherche d'air dans l'articulation.",
+   "oui": "dx:articulaire", "non": "imp:main", "lo": "articulation ouverte", "ln": "aucun profil"},
+ # É3C
+ "q_degantage": {"e": "E3C", "q": "Une poche molle et fluctuante est-elle apparue sous une peau mobile après un cisaillement ?",
+   "pourquoi": "Le cisaillement détache la peau du fascia, et la cavité se remplit de lymphe et de sang.",
+   "comment": "Le médecin palpe la fluctuation, observe la couleur de la peau décollée et demande une échographie.",
+   "oui": "dx:degantage", "non": "q_hematome", "lo": "décollement", "ln": "pas de poche"},
+ "q_hematome": {"e": "E3C", "q": "Une tuméfaction bleutée est-elle apparue après le choc ?",
+   "pourquoi": "Un vaisseau rompu saigne sous la peau, et l'hématome sous tension peut nécroser la peau qui le recouvre.",
+   "comment": "Le médecin marque les limites de l'hématome, apprécie la tension de la peau et revoit le patient.",
+   "oui": "dx:hematome", "non": "imp:fermee", "lo": "hématome", "ln": "aucun profil"},
+ # É3D
+ "q_anemie": {"e": "E3D", "q": "Après un saignement contrôlé, le patient est-il pâle, essoufflé ou tachycarde au repos ?",
+   "pourquoi": "L'hémoglobine reste d'abord normale, puis elle baisse quand le liquide interstitiel dilue le sang.",
+   "comment": "Le médecin mesure le pouls et la pression, répète l'hémoglobine et évalue la tolérance.",
+   "oui": "dx:anemie", "non": "q_laceration", "lo": "anémie", "ln": "bonne tolérance"},
+ "q_laceration": {"e": "E3D", "q": "Les berges de la plaie sont-elles irrégulières, écrasées ou souillées ?",
+   "pourquoi": "Les tissus écrasés meurent et nourrissent l'infection s'ils ne sont pas excisés.",
+   "comment": "Le médecin inspecte les berges, nettoie, excise les tissus morts et vérifie le tétanos.",
+   "oui": "dx:laceration", "non": "q_simple", "lo": "plaie contuse", "ln": "berges nettes"},
+ "q_simple": {"e": "E3D", "q": "La coupure est-elle nette et superficielle, avec une sensibilité, une motricité et des pouls normaux en aval ?",
+   "pourquoi": "Une coupure propre sans atteinte profonde se ferme et cicatrise sans complication.",
+   "comment": "Le médecin teste la fonction en aval, nettoie, ferme la plaie et vérifie le tétanos.",
+   "oui": "dx:simple", "non": "imp:ouverte", "lo": "coupure simple", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "morsure": {"titre": "L'agent de la plaie reste incertain", "texte": "Le médecin traite la plaie comme une morsure, la lave abondamment, la laisse ouverte et revoit le patient à 24 ou 48 heures."},
+ "main": {"titre": "La profondeur de la plaie reste incertaine", "texte": "Le médecin adresse le patient au chirurgien de la main pour une exploration au bloc."},
+ "fermee": {"titre": "La collection reste inexpliquée", "texte": "Le médecin demande une échographie et recherche un trouble de la coagulation."},
+ "ouverte": {"titre": "La plaie ne correspond à aucun profil", "texte": "Le médecin explore la plaie sous anesthésie, recherche un corps étranger par radiographie et revoit le patient."},
+}
+
+SORTIES = {
+ "simple": [{"q": "Une douleur, une rougeur ou une fièvre apparaissent-elles dans les jours suivants ?", "vers": "q_gangrene", "pourquoi": "Une infection profonde peut naître d'une plaie d'apparence simple."}],
+ "morsure": [{"q": "Un doigt devient-il enflé et douloureux à l'extension ?", "vers": "q_phlegmon", "pourquoi": "Une morsure de la main peut infecter la gaine des fléchisseurs."}],
+ "hematome": [{"q": "La peau qui recouvre l'hématome pâlit-elle ou se tend-elle ?", "vers": "q_degantage", "pourquoi": "Une collection sous tension menace la peau et demande un drainage."}],
+ "laceration": [{"q": "La vaccination antitétanique manque-t-elle ou n'est-elle plus à jour ?", "vers": "q_tetanos", "pourquoi": "Une plaie souillée chez un patient mal vacciné expose au tétanos."}],
+ "anemie": [{"q": "Le pouls accélère-t-il ou la pression baisse-t-elle ?", "vers": "q_choc", "pourquoi": "Un saignement qui reprend fait basculer vers le choc."}],
+}

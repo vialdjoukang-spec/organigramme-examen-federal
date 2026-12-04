@@ -1,0 +1,116 @@
+SSP = (84, "S5.5")
+# Algorithme décisionnel du SSP S5.5 (douleur, brûlure, crampe ou engourdissement des extrémités) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord l'ischémie aiguë, l'AVC, le Guillain-Barré, la thrombose veineuse et la vascularite nécrosante.", "entree": "q_ischemie"},
+ {"id": "E2", "n": "É2", "titre": "Classer les symptômes selon leur distribution", "but": "Le médecin sépare l'atteinte vasomotrice, l'atteinte d'un seul nerf, la polyneuropathie et l'inconfort des jambes, car chaque profil ouvre son propre étage.", "entree": "q_couleur"},
+ {"id": "E3A", "n": "É3A", "titre": "Polyneuropathie symétrique", "but": "Le médecin cherche une neuropathie inflammatoire, carentielle ou diabétique.", "entree": "q_pidc"},
+ {"id": "E3B", "n": "É3B", "titre": "Territoire d'un nerf ou d'un défilé", "but": "Le médecin identifie le nerf comprimé par le territoire et la position qui déclenche les symptômes.", "entree": "q_defile"},
+ {"id": "E3C", "n": "É3C", "titre": "Changement de couleur des extrémités", "but": "Le médecin sépare l'extrémité rouge et brûlante de l'extrémité blanche au froid.", "entree": "q_erythro"},
+ {"id": "E3D", "n": "É3D", "titre": "Inconfort des jambes sans déficit", "but": "Le médecin sépare le syndrome des jambes sans repos de l'insuffisance veineuse.", "entree": "q_sjsr"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe maintenant les symptômes selon leur distribution.",
+ "E2>E3A": "Les symptômes sont symétriques en chaussettes : le médecin cherche la cause de la polyneuropathie.",
+ "E2>E3B": "Les symptômes suivent le territoire d'un nerf ou une position : le médecin identifie le site de compression.",
+ "E2>E3C": "Les extrémités changent de couleur : le médecin cherche un trouble vasomoteur.",
+ "E2>E3D": "Les jambes sont inconfortables sans déficit : le médecin cherche une cause veineuse ou un syndrome des jambes sans repos.",
+}
+
+Q = {
+ # É1
+ "q_ischemie": {"e": "E1", "q": "Un membre est-il devenu brutalement froid, pâle, douloureux et sans pouls ?",
+   "pourquoi": "Une embolie ou une thrombose artérielle prive le membre de sang ; les muscles et les nerfs meurent en quelques heures.",
+   "comment": "Le médecin palpe les pouls, compare la température et la couleur, teste sensibilité et motricité et appelle le chirurgien vasculaire.",
+   "oui": "dx:ischemie", "non": "q_avc", "lo": "membre ischémique", "ln": "pouls présents"},
+ "q_avc": {"e": "E1", "q": "Des paresthésies ou une faiblesse sont-elles apparues brutalement sur un côté du corps, avec ou sans trouble de la parole ?",
+   "pourquoi": "Un déficit brutal d'un hémicorps signe une lésion cérébrale ; la thrombolyse n'est possible que dans les premières heures.",
+   "comment": "Le médecin fait le test FAST, note l'heure de début et appelle le 144 pour la filière AVC.",
+   "oui": "dx:avc", "non": "q_gbs", "lo": "déficit brutal", "ln": "pas d'hémicorps"},
+ "q_gbs": {"e": "E1", "q": "Des paresthésies distales s'accompagnent-elles d'une faiblesse qui monte des jambes vers les bras et d'une disparition des réflexes ?",
+   "pourquoi": "Une polyradiculonévrite aiguë peut paralyser les muscles respiratoires en quelques jours.",
+   "comment": "Le médecin teste force et réflexes, mesure la capacité vitale et hospitalise pour ponction lombaire et électroneuromyographie.",
+   "oui": "dx:gbs", "non": "q_tvp", "lo": "faiblesse ascendante", "ln": "réflexes présents"},
+ "q_tvp": {"e": "E1", "q": "Une jambe est-elle gonflée et douloureuse, chez un patient qui a un facteur de risque thromboembolique ?",
+   "pourquoi": "Une thrombose veineuse profonde peut emboliser vers les poumons.",
+   "comment": "Le médecin mesure les circonférences des mollets, calcule le score de Wells et demande D-dimères ou écho-Doppler.",
+   "oui": "dx:tvp", "non": "q_vasc", "lo": "jambe gonflée", "ln": "jambes symétriques"},
+ "q_vasc": {"e": "E1", "q": "Des déficits de plusieurs nerfs sont-ils apparus successivement et de façon asymétrique, avec fièvre, amaigrissement ou purpura ?",
+   "pourquoi": "Une vascularite nécrosante bouche les vasa nervorum et menace aussi le rein et les intestins.",
+   "comment": "Le médecin cartographie les déficits, cherche un purpura et une hypertension et demande CRP, créatinine, sédiment urinaire et ANCA.",
+   "oui": "dx:vascularite", "non": "q_couleur", "lo": "multinévrite", "ln": "pas de signe systémique"},
+ # É2
+ "q_couleur": {"e": "E2", "q": "Les doigts ou les orteils changent-ils de couleur ou de température par crises ?",
+   "pourquoi": "Un changement de couleur par crises traduit un trouble vasomoteur et non une atteinte nerveuse.",
+   "comment": "Le médecin fait décrire les crises, leurs couleurs successives et leur déclencheur, et regarde des photographies.",
+   "oui": "q_erythro", "non": "q_territoire", "lo": "vasomoteur", "ln": "couleur normale"},
+ "q_territoire": {"e": "E2", "q": "Les symptômes suivent-ils le territoire d'un seul nerf ou apparaissent-ils dans une position précise du membre ?",
+   "pourquoi": "Une atteinte limitée à un territoire nerveux traduit une compression locale plutôt qu'une maladie générale.",
+   "comment": "Le médecin fait dessiner la zone engourdie sur la main ou le pied et cherche la position qui la déclenche.",
+   "oui": "q_defile", "non": "q_chaussette", "lo": "un seul nerf", "ln": "diffus"},
+ "q_chaussette": {"e": "E2", "q": "Des brûlures ou un engourdissement touchent-ils les deux pieds de façon symétrique, en chaussettes ?",
+   "pourquoi": "Les fibres nerveuses les plus longues souffrent en premier dans les polyneuropathies métaboliques.",
+   "comment": "Le médecin teste la sensibilité au monofilament et au diapason et les réflexes achilléens.",
+   "oui": "q_pidc", "non": "q_sjsr", "lo": "en chaussettes", "ln": "sensibilité normale"},
+ # É3A
+ "q_pidc": {"e": "E3A", "q": "Une faiblesse proximale et distale progresse-t-elle depuis plus de 8 semaines, avec une aréflexie ?",
+   "pourquoi": "Une polyneuropathie inflammatoire chronique répond aux immunoglobulines ou aux corticoïdes et ne doit pas être confondue avec une neuropathie métabolique.",
+   "comment": "Le médecin teste la force proximale et adresse le patient pour une électroneuromyographie.",
+   "oui": "dx:pidc", "non": "q_alcool", "lo": "PIDC", "ln": "force conservée"},
+ "q_alcool": {"e": "E3A", "q": "Le patient consomme-t-il de l'alcool de façon importante ou est-il dénutri ?",
+   "pourquoi": "L'alcool est toxique pour les nerfs et la carence en vitamines B les prive de leurs cofacteurs.",
+   "comment": "Le médecin quantifie la consommation, dose B12, folates et vitamine B1 et administre la thiamine avant tout glucose.",
+   "oui": "dx:alcool", "non": "q_diabete", "lo": "alcool ou carence", "ln": "pas d'alcool"},
+ "q_diabete": {"e": "E3A", "q": "Le patient est-il diabétique, avec une vitamine B12 normale ?",
+   "pourquoi": "L'hyperglycémie chronique abîme les petites fibres nerveuses ; une carence en B12 sous metformine peut l'aggraver.",
+   "comment": "Le médecin dose HbA1c et vitamine B12 et examine les pieds à la recherche de plaies.",
+   "oui": "dx:diabete", "non": "imp:polyneuro", "lo": "diabète", "ln": "aucun profil"},
+ # É3B
+ "q_defile": {"e": "E3B", "q": "Les paresthésies du bras apparaissent-elles bras levés ou en portant une charge ?",
+   "pourquoi": "Le plexus brachial et les vaisseaux sous-claviers se compriment entre la clavicule et la première côte lorsque le bras s'élève.",
+   "comment": "Le médecin fait lever les bras et ouvrir-fermer les mains pendant trois minutes et palpe le pouls radial.",
+   "oui": "dx:defile", "non": "q_ulnaire", "lo": "défilé", "ln": "position indifférente"},
+ "q_ulnaire": {"e": "E3B", "q": "Les paresthésies touchent-elles le quatrième et le cinquième doigt et augmentent-elles coude fléchi ?",
+   "pourquoi": "Le nerf ulnaire s'étire et se comprime dans la gouttière du coude en flexion.",
+   "comment": "Le médecin tapote le nerf au coude (Tinel), teste la force des interosseux et le signe de Froment.",
+   "oui": "dx:ulnaire", "non": "q_carpien", "lo": "nerf ulnaire", "ln": "doigts épargnés"},
+ "q_carpien": {"e": "E3B", "q": "Les paresthésies des trois premiers doigts réveillent-elles la nuit et cèdent-elles en secouant la main ?",
+   "pourquoi": "Le nerf médian se comprime sous le ligament du carpe, surtout la nuit quand le poignet reste fléchi.",
+   "comment": "Le médecin réalise les tests de Phalen et de Tinel et cherche une amyotrophie du thénar.",
+   "oui": "dx:carpien", "non": "imp:nerf", "lo": "canal carpien", "ln": "aucun profil"},
+ # É3C
+ "q_erythro": {"e": "E3C", "q": "Les extrémités deviennent-elles rouges, chaudes et brûlantes, avec un soulagement par le froid ?",
+   "pourquoi": "Une vasodilatation paroxystique provoque des brûlures ; elle peut révéler un syndrome myéloprolifératif.",
+   "comment": "Le médecin observe les extrémités pendant une crise et demande une formule sanguine avec plaquettes.",
+   "oui": "dx:erythromelalgie", "non": "q_raynaud", "lo": "érythromélalgie", "ln": "pas de rougeur"},
+ "q_raynaud": {"e": "E3C", "q": "Les doigts deviennent-ils blancs puis bleus au froid, puis rouges au réchauffement ?",
+   "pourquoi": "Un spasme des artères digitales au froid prive les doigts de sang, puis une hyperémie suit la reperfusion.",
+   "comment": "Le médecin fait décrire les trois phases, cherche une sclérodactylie et des ulcérations et examine les capillaires du repli unguéal.",
+   "oui": "dx:raynaud", "non": "imp:nerf", "lo": "Raynaud", "ln": "aucun profil"},
+ # É3D
+ "q_sjsr": {"e": "E3D", "q": "Le patient ressent-il le soir au repos un besoin impérieux de bouger les jambes, soulagé par le mouvement ?",
+   "pourquoi": "Un déficit dopaminergique, favorisé par une carence en fer, produit ce besoin de mouvement à horaire fixe.",
+   "comment": "Le médecin vérifie les quatre critères cliniques et dose la ferritine.",
+   "oui": "dx:sjsr", "non": "q_lourdes", "lo": "jambes sans repos", "ln": "pas de besoin de bouger"},
+ "q_lourdes": {"e": "E3D", "q": "Les jambes sont-elles lourdes le soir, avec un œdème des chevilles, des varices ou des crampes nocturnes ?",
+   "pourquoi": "Des valves veineuses incontinentes laissent stagner le sang dans les jambes en position debout.",
+   "comment": "Le médecin examine les jambes debout, cherche varices, œdème et dermite ocre et demande un écho-Doppler veineux.",
+   "oui": "dx:veineuse", "non": "imp:nerf", "lo": "veineux", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "polyneuro": {"titre": "La polyneuropathie reste inexpliquée", "texte": "Le médecin demande glycémie, B12, TSH, créatinine, électrophorèse des protéines et sérologies, puis une électroneuromyographie."},
+ "nerf": {"titre": "Aucun profil ne se confirme", "texte": "Le médecin refait l'examen neurologique et vasculaire et demande une électroneuromyographie si les symptômes persistent."},
+ "capillaro": {"titre": "Un Raynaud secondaire doit être exclu", "texte": "Le médecin demande une capillaroscopie et des anticorps antinucléaires, car une sclérodermie peut débuter par un Raynaud."},
+ "emg": {"titre": "Une compression sévère doit être documentée", "texte": "Le médecin demande une électroneuromyographie et adresse le patient au chirurgien de la main."},
+ "wernicke": {"titre": "Une encéphalopathie de Wernicke doit être exclue", "texte": "Le médecin administre de la thiamine par voie parentérale et hospitalise le patient."},
+}
+
+SORTIES = {
+ "raynaud": [{"q": "Le Raynaud a-t-il débuté après 40 ans, avec des ulcérations ou une peau épaissie des doigts ?", "vers": "imp:capillaro", "pourquoi": "Un Raynaud tardif ou compliqué fait rechercher une connectivite."}],
+ "diabete": [{"q": "Une faiblesse proximale progressive apparaît-elle ?", "vers": "q_pidc", "pourquoi": "Une neuropathie inflammatoire peut s'ajouter au diabète."}],
+ "veineuse": [{"q": "Une seule jambe a-t-elle gonflé brutalement ?", "vers": "q_tvp", "pourquoi": "Une thrombose doit être exclue."}],
+ "carpien": [{"q": "Le thénar s'atrophie-t-il, ou la force diminue-t-elle ?", "vers": "imp:emg", "pourquoi": "Une atteinte motrice impose une décompression rapide."}],
+ "alcool": [{"q": "Le patient est-il confus, avec une démarche instable ou des troubles oculomoteurs ?", "vers": "imp:wernicke", "pourquoi": "La carence en thiamine menace le cerveau."}],
+ "sjsr": [{"q": "Les symptômes touchent-ils un seul territoire avec un engourdissement permanent ?", "vers": "q_territoire", "pourquoi": "Une neuropathie peut imiter le syndrome des jambes sans repos."}],
+}

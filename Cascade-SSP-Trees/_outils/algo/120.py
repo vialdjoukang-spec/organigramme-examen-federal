@@ -1,0 +1,116 @@
+SSP = (120, "S9.4")
+# Algorithme décisionnel du SSP S9.4 (modification du comportement alimentaire) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin mesure la glycémie capillaire, les constantes et l'ECG, puis élimine les cinq tableaux qui tuent un patient qui vomit, se purge ou se dénutrit.", "entree": "q_boerhaave"},
+ {"id": "E2", "n": "É2", "titre": "Classer la modification alimentaire", "but": "Le médecin établit si le patient mange moins ou davantage, et si la restriction est voulue, car chaque profil ouvre son propre étage.", "entree": "q_moins"},
+ {"id": "E3A", "n": "É3A", "titre": "Restriction volontaire : quel moteur", "but": "Le médecin cherche une peur de grossir ou un évitement sensoriel derrière la restriction.", "entree": "q_peur"},
+ {"id": "E3B", "n": "É3B", "titre": "Perte d'appétit subie : organique ou psychique", "but": "Le médecin cherche une insuffisance surrénalienne, une néoplasie ou une dépression derrière un appétit qui s'éteint.", "entree": "q_addison"},
+ {"id": "E3C", "n": "É3C", "titre": "Faim accrue avec amaigrissement", "but": "Le médecin cherche une cause métabolique, car un patient qui mange plus et maigrit brûle ou perd ses calories.", "entree": "q_dt1"},
+ {"id": "E3D", "n": "É3D", "titre": "Crises hyperphagiques : avec ou sans compensation", "but": "Le médecin cherche ce qui suit la crise, car les purges, l'hypersomnie ou l'absence de compensation désignent le trouble.", "entree": "q_purges"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin précise maintenant comment l'alimentation a changé.",
+ "E2>E3A": "Le patient restreint volontairement son alimentation : le médecin cherche ce qui motive cette restriction.",
+ "E2>E3B": "L'appétit s'éteint sans volonté de maigrir : le médecin cherche une cause organique avant une cause psychique.",
+ "E2>E3C": "Le patient mange davantage et maigrit pourtant : le médecin cherche un diabète ou une hyperthyroïdie.",
+ "E2>E3D": "Le patient mange davantage par crises : le médecin cherche ce qui suit chaque crise.",
+ "E3A>E3B": "Ni peur de grossir ni évitement sensoriel ne se confirment : le médecin traite la restriction comme une perte d'appétit subie.",
+}
+
+Q = {
+ # É1
+ "q_boerhaave": {"e": "E1", "q": "Une douleur thoracique brutale est-elle apparue après des vomissements violents ?",
+   "pourquoi": "Un effort de vomissement contre une glotte fermée peut rompre l'œsophage, et la médiastinite tue en quelques heures.",
+   "comment": "Le médecin palpe le cou et le thorax à la recherche d'un emphysème sous-cutané et demande un scanner thoracique avec opacification.",
+   "oui": "dx:boerhaave", "non": "q_addison_aigu", "lo": "douleur après vomissements", "ln": "pas de douleur"},
+ "q_addison_aigu": {"e": "E1", "q": "Le patient qui vomit présente-t-il une hypotension ou un collapsus, avec hyponatrémie ou hyperkaliémie ?",
+   "pourquoi": "Une crise addisonienne mime un trouble alimentaire et tue par collapsus ; l'hydrocortisone IV précède les résultats.",
+   "comment": "Le médecin mesure la pression, cherche une mélanodermie, dose sodium, potassium et cortisol, puis injecte l'hydrocortisone sans attendre.",
+   "oui": "dx:crise_add", "non": "q_hypok", "lo": "collapsus ionique", "ln": "pression stable"},
+ "q_hypok": {"e": "E1", "q": "Le patient qui vomit ou prend des laxatifs ou des diurétiques présente-t-il une faiblesse musculaire, des palpitations ou une anomalie de l'ECG ?",
+   "pourquoi": "Les purges vident le potassium et le magnésium, et une hypokaliémie profonde déclenche des troubles du rythme mortels.",
+   "comment": "Le médecin enregistre un ECG à la recherche d'ondes U ou d'un QT allongé et dose potassium et magnésium.",
+   "oui": "dx:hypok", "non": "q_refeed", "lo": "purges + signe", "ln": "pas de signe"},
+ "q_refeed": {"e": "E1", "q": "Une réalimentation a-t-elle débuté ces derniers jours chez un patient dénutri, avec œdèmes, essoufflement ou confusion ?",
+   "pourquoi": "L'insuline relancée fait entrer le phosphore dans les cellules ; l'hypophosphatémie épuise le cœur et le diaphragme.",
+   "comment": "Le médecin demande la date de reprise alimentaire, ausculte, cherche des œdèmes et dose phosphore, potassium et magnésium.",
+   "oui": "dx:refeeding", "non": "q_denut", "lo": "renutrition récente", "ln": "pas de renutrition"},
+ "q_denut": {"e": "E1", "q": "Le patient très amaigri présente-t-il une bradycardie, une hypotension, une hypothermie, une hypoglycémie ou un QTc allongé ?",
+   "pourquoi": "La dénutrition extrême épuise le myocarde et les réserves de glucose, et ces signes annoncent la mort subite.",
+   "comment": "Le médecin calcule l'IMC, mesure pouls, pression, température et glycémie capillaire, et lit le QTc sur l'ECG.",
+   "oui": "dx:denut", "non": "q_moins", "lo": "signes de gravité", "ln": "constantes stables"},
+ # É2
+ "q_moins": {"e": "E2", "q": "Le patient mange-t-il moins qu'avant ?",
+   "pourquoi": "Une baisse des apports et une hausse des apports ouvrent deux familles de causes distinctes.",
+   "comment": "Le médecin fait décrire une journée alimentaire type, avant et après le changement, et pèse le patient.",
+   "oui": "q_volontaire", "non": "q_maigrit", "lo": "mange moins", "ln": "mange plus"},
+ "q_volontaire": {"e": "E2", "q": "Le patient choisit-il lui-même de limiter ce qu'il mange, alors que la faim persiste ?",
+   "pourquoi": "Une restriction voulue relève d'un trouble des conduites alimentaires ; un appétit éteint relève d'une maladie ou d'une dépression.",
+   "comment": "Le médecin demande si le patient a faim et s'il se retient, ou s'il n'a plus envie de manger.",
+   "oui": "q_peur", "non": "q_addison", "lo": "restriction voulue", "ln": "appétit éteint"},
+ "q_maigrit": {"e": "E2", "q": "Le patient mange-t-il davantage tout en perdant du poids ?",
+   "pourquoi": "Une faim accrue avec amaigrissement trahit une fuite ou une combustion des calories, donc une cause métabolique.",
+   "comment": "Le médecin compare le poids actuel au poids habituel et chiffre la perte sur les dernières semaines.",
+   "oui": "q_dt1", "non": "q_purges", "lo": "maigrit", "ln": "poids stable ou en hausse"},
+ # É3A
+ "q_peur": {"e": "E3A", "q": "Le patient exprime-t-il une peur intense de grossir ou se voit-il trop gros malgré sa maigreur ?",
+   "pourquoi": "La peur de grossir et la distorsion de l'image corporelle signent l'anorexie mentale et la distinguent des autres restrictions.",
+   "comment": "Le médecin demande comment le patient juge son corps, quel poids il vise et ce qu'il ressent quand il prend du poids.",
+   "oui": "dx:anorexie", "non": "q_arfid", "lo": "peur de grossir", "ln": "pas de peur"},
+ "q_arfid": {"e": "E3A", "q": "Le patient limite-t-il son alimentation à quelques aliments par dégoût sensoriel ou par peur de s'étouffer ou de vomir ?",
+   "pourquoi": "L'évitement sensoriel ou phobique sans souci de l'image du corps signe un trouble de restriction ou d'évitement alimentaire.",
+   "comment": "Le médecin fait lister les aliments acceptés et demande ce qui rend les autres impossibles à manger.",
+   "oui": "dx:arfid", "non": "q_addison", "lo": "évitement sensoriel", "ln": "pas d'évitement"},
+ # É3B
+ "q_addison": {"e": "E3B", "q": "Le patient présente-t-il un épuisement, une envie de sel, une hypotension ou une pigmentation des plis et des muqueuses ?",
+   "pourquoi": "Le manque de cortisol éteint l'appétit et la levée du rétrocontrôle sur l'ACTH pigmente la peau.",
+   "comment": "Le médecin examine les plis palmaires, les gencives et les cicatrices, mesure la pression couché puis debout et dose cortisol et ionogramme.",
+   "oui": "dx:addison", "non": "q_neo", "lo": "signes surrénaliens", "ln": "pas de signe"},
+ "q_neo": {"e": "E3B", "q": "Le patient regrette-t-il de maigrir, avec sueurs nocturnes, diarrhée, anémie ou carences ?",
+   "pourquoi": "Une perte de poids subie avec signes généraux ou malabsorption fait rechercher une néoplasie ou une maladie cœliaque.",
+   "comment": "Le médecin examine les aires ganglionnaires et l'abdomen et demande formule sanguine, ferritine, CRP et anticorps de la maladie cœliaque.",
+   "oui": "dx:neo", "non": "q_depression", "lo": "signes généraux", "ln": "pas de signe général"},
+ "q_depression": {"e": "E3B", "q": "La perte d'appétit s'accompagne-t-elle de tristesse, d'anhédonie, d'insomnie ou d'un stress récent ?",
+   "pourquoi": "La sécrétion de CRF lors d'une dépression ou d'un stress coupe l'appétit et le plaisir de manger.",
+   "comment": "Le médecin recherche une humeur triste, une perte de plaisir et un événement déclenchant, puis évalue le risque suicidaire.",
+   "oui": "dx:depression", "non": "imp:anorexie", "lo": "humeur dépressive", "ln": "humeur normale"},
+ # É3C
+ "q_dt1": {"e": "E3C", "q": "La glycémie capillaire est-elle élevée, avec soif intense et urines abondantes ?",
+   "pourquoi": "Sans insuline, le glucose ne pénètre plus dans les cellules et fuit dans les urines, si bien que le patient a faim et maigrit.",
+   "comment": "Le médecin mesure la glycémie capillaire et recherche une cétonurie ou une cétonémie.",
+   "oui": "dx:dt1", "non": "q_thyr", "lo": "hyperglycémie", "ln": "glycémie normale"},
+ "q_thyr": {"e": "E3C", "q": "Le patient présente-t-il des palpitations, un tremblement fin ou une intolérance à la chaleur ?",
+   "pourquoi": "L'excès d'hormones thyroïdiennes accélère le métabolisme de base et brûle les calories plus vite qu'elles n'entrent.",
+   "comment": "Le médecin compte le pouls, observe les mains tendues, palpe la thyroïde et dose la TSH.",
+   "oui": "dx:hyperthyr", "non": "imp:polyphagie", "lo": "signes thyroïdiens", "ln": "pas de signe"},
+ # É3D
+ "q_purges": {"e": "E3D", "q": "Les crises de suralimentation sont-elles suivies de vomissements provoqués, de laxatifs, de jeûne ou de sport excessif ?",
+   "pourquoi": "Un comportement compensatoire après la crise signe la boulimie et expose aux troubles ioniques.",
+   "comment": "Le médecin interroge sans jugement sur ce que fait le patient après une crise et cherche des callosités sur le dos des mains et une hypertrophie parotidienne.",
+   "oui": "dx:boulimie", "non": "q_kleine", "lo": "compensation", "ln": "pas de compensation"},
+ "q_kleine": {"e": "E3D", "q": "L'hyperphagie survient-elle par épisodes de plusieurs jours avec hypersomnie, chez un adolescent normal entre les épisodes ?",
+   "pourquoi": "Une atteinte hypothalamique récurrente associe sommeil prolongé et hyperphagie, et une encéphalite doit d'abord être exclue.",
+   "comment": "Le médecin fait décrire la durée des épisodes, le sommeil et le comportement entre les crises, et cherche fièvre ou signe neurologique.",
+   "oui": "dx:kleine", "non": "q_bed", "lo": "épisodes avec hypersomnie", "ln": "pas d'hypersomnie"},
+ "q_bed": {"e": "E3D", "q": "Le patient vit-il des crises où il perd le contrôle de ce qu'il mange, suivies de honte, sans rien faire pour compenser ?",
+   "pourquoi": "La crise hyperphagique régule une émotion par la récompense, sans purge, et entraîne souvent une prise de poids.",
+   "comment": "Le médecin fait décrire une crise, sa fréquence et le vécu qui suit, et mesure poids et tour de taille.",
+   "oui": "dx:bed", "non": "imp:hyperphagie", "lo": "perte de contrôle", "ln": "pas de crise"},
+}
+
+IMPASSES = {
+ "anorexie": {"titre": "Aucune cause d'anorexie ne se confirme", "texte": "Le médecin complète le bilan biologique de base, revoit les médicaments et les toxiques, puis revoit le patient pour suivre son poids."},
+ "polyphagie": {"titre": "Aucune cause métabolique ne se confirme", "texte": "Le médecin recherche une malabsorption ou une maladie inflammatoire, revoit les médicaments et suit le poids de près."},
+ "hyperphagie": {"titre": "Aucun trouble hyperphagique ne se confirme", "texte": "Le médecin revoit les médicaments qui stimulent l'appétit, recherche une cause endocrinienne et suit le poids."},
+ "encephalite": {"titre": "Une encéphalite reste possible", "texte": "Le médecin adresse le patient aux urgences pour une ponction lombaire et une IRM cérébrale."},
+}
+
+SORTIES = {
+ "anorexie": [{"q": "La patiente présente-t-elle une bradycardie, une hypotension ou un QTc allongé ?", "vers": "q_denut", "pourquoi": "La dénutrition gravissime impose l'hospitalisation immédiate."}],
+ "boulimie": [{"q": "Le patient se plaint-il de faiblesse musculaire ou de palpitations ?", "vers": "q_hypok", "pourquoi": "Les purges répétées creusent une hypokaliémie qui menace le cœur."}],
+ "depression": [{"q": "Le patient regrette-t-il de maigrir, avec sueurs nocturnes ou anémie ?", "vers": "q_neo", "pourquoi": "Une néoplasie peut se présenter comme une dépression avec anorexie."}],
+ "arfid": [{"q": "Le patient perd-il du poids malgré une alimentation suffisante ?", "vers": "q_dt1", "pourquoi": "Une perte de poids inexpliquée fait rechercher une cause métabolique."}],
+ "bed": [{"q": "Le patient se fait-il vomir ou prend-il des laxatifs en cachette ?", "vers": "q_purges", "pourquoi": "Un comportement compensatoire caché transforme le diagnostic en boulimie."}],
+ "kleine": [{"q": "Le patient présente-t-il de la fièvre, une confusion ou une crise convulsive ?", "vers": "imp:encephalite", "pourquoi": "Une encéphalite doit être exclue avant de retenir un syndrome de Kleine-Levin."}],
+}

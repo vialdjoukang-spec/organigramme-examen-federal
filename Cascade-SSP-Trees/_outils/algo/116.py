@@ -1,0 +1,116 @@
+SSP = (116, "S8.12")
+# Algorithme décisionnel du SSP S8.12 (lésions vasculaires) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale ou une ischémie", "but": "Le médecin comprime, recherche les signes durs et l'état de choc, et envoie au bloc sans imagerie le patient instable.", "entree": "q_cou"},
+ {"id": "E2", "n": "É2", "titre": "Classer la lésion selon son origine et son territoire", "but": "Le médecin sépare la complication d'une ponction, la lésion des vaisseaux viscéraux, l'atteinte veineuse et la lésion artérielle d'un membre.", "entree": "q_ponction"},
+ {"id": "E3A", "n": "É3A", "titre": "Complication d'une ponction artérielle", "but": "Le médecin distingue le faux anévrisme, qui bat, de l'hématome simple.", "entree": "q_fauxanev"},
+ {"id": "E3B", "n": "É3B", "titre": "Vaisseaux de l'abdomen et du rein", "but": "Le médecin recherche une lésion mésentérique ou rénale après une décélération.", "entree": "q_mesenterique"},
+ {"id": "E3C", "n": "É3C", "titre": "Atteinte veineuse", "but": "Le médecin recherche une thrombose du bras ou de la jambe, puis une varice rompue.", "entree": "q_sousclav"},
+ {"id": "E3D", "n": "É3D", "titre": "Artère d'un membre sans ischémie franche", "but": "Le médecin recherche un spasme ou une contusion de l'artère, une lésion de la main ou une fistule ancienne.", "entree": "q_spasme"},
+]
+
+PASSAGES = {
+ "E1>E2": "Le patient est stable et le membre est perfusé : le médecin cherche l'origine et le territoire de la lésion.",
+ "E2>E3A": "La lésion siège au point d'un cathétérisme : le médecin distingue le faux anévrisme de l'hématome.",
+ "E2>E3B": "La douleur siège au ventre ou au flanc après une décélération : le médecin recherche une lésion viscérale.",
+ "E2>E3C": "Un membre gonfle ou une veine saigne : le médecin recherche l'atteinte veineuse.",
+ "E2>E3D": "Une artère de membre paraît touchée sans ischémie franche : le médecin précise la lésion.",
+}
+
+Q = {
+ # É1
+ "q_cou": {"e": "E1", "q": "Une plaie du cou saigne-t-elle en jet, ou un hématome du cou grossit-il ?",
+   "pourquoi": "Une plaie de la carotide ou de la jugulaire saigne massivement ou comprime la trachée.",
+   "comment": "Le médecin comprime directement, sécurise les voies aériennes et envoie le patient au bloc.",
+   "oui": "dx:cou", "non": "q_aorteabd", "lo": "vaisseau cervical", "ln": "cou intact"},
+ "q_aorteabd": {"e": "E1", "q": "Une plaie de l'abdomen ou du dos s'accompagne-t-elle d'un choc ?",
+   "pourquoi": "Une plaie de l'aorte ou de la veine cave vide le volume circulant en quelques minutes.",
+   "comment": "Le médecin pose deux voies veineuses, transfuse et envoie le patient au bloc sans imagerie.",
+   "oui": "dx:aorteabd", "non": "q_bassin", "lo": "gros vaisseau abdominal", "ln": "pas de plaie avec choc"},
+ "q_bassin": {"e": "E1", "q": "Le patient est-il en choc avec un bassin instable et une échographie eFAST négative ?",
+   "pourquoi": "La fracture du bassin déchire les veines et artères pelviennes, et le sang remplit le rétropéritoine que l'eFAST ne voit pas.",
+   "comment": "Le médecin pose une ceinture pelvienne, réalise l'eFAST, transfuse et organise l'embolisation ou le packing.",
+   "oui": "dx:bassin", "non": "q_ischemie", "lo": "hémorragie pelvienne", "ln": "bassin stable"},
+ "q_ischemie": {"e": "E1", "q": "Un membre traumatisé est-il pâle, froid, sans pouls ou paresthésique ?",
+   "pourquoi": "Une artère sectionnée ou thrombosée prive le muscle et le nerf d'oxygène, et la nécrose suit en quelques heures.",
+   "comment": "Le médecin palpe les pouls, mesure l'index de pression systolique, réaligne le membre et note l'heure.",
+   "oui": "dx:ischemie", "non": "q_embolie", "lo": "ischémie", "ln": "membre perfusé"},
+ "q_embolie": {"e": "E1", "q": "Le patient blessé au cou ou au thorax s'effondre-t-il dès la ventilation en pression positive ?",
+   "pourquoi": "La pression positive pousse l'air dans une veine ouverte ou du poumon vers les artères.",
+   "comment": "Le médecin occlut la plaie, place le patient sur le côté gauche tête basse et donne de l'oxygène pur.",
+   "oui": "dx:embolie", "non": "q_carotide", "lo": "embolie gazeuse", "ln": "pas d'effondrement"},
+ "q_carotide": {"e": "E1", "q": "Le polytraumatisé présente-t-il un critère de Denver : fracture de la base du crâne, syndrome de Horner ou déficit inexpliqué ?",
+   "pourquoi": "L'étirement du cou dissèque la carotide ou la vertébrale, et l'AVC peut survenir des heures plus tard.",
+   "comment": "Le médecin recherche ces critères et demande un angioscanner des troncs supra-aortiques.",
+   "oui": "dx:carotide", "non": "q_ponction", "lo": "dissection cervicale", "ln": "aucun critère"},
+ # É2
+ "q_ponction": {"e": "E2", "q": "La lésion siège-t-elle au point d'un cathétérisme artériel récent ?",
+   "pourquoi": "Un trou de ponction mal fermé donne un hématome ou un faux anévrisme.",
+   "comment": "Le médecin recherche un geste récent dans l'aine ou au poignet et inspecte le point de ponction.",
+   "oui": "q_fauxanev", "non": "q_visceral", "lo": "après ponction", "ln": "traumatisme"},
+ "q_visceral": {"e": "E2", "q": "Le patient souffre-t-il du ventre ou du flanc après une décélération ?",
+   "pourquoi": "La décélération arrache le mésentère ou étire le pédicule rénal.",
+   "comment": "Le médecin palpe l'abdomen et les flancs et recherche une hématurie.",
+   "oui": "q_mesenterique", "non": "q_veine", "lo": "ventre ou flanc", "ln": "membres"},
+ "q_veine": {"e": "E2", "q": "Un membre gonfle-t-il, ou une varice saigne-t-elle ?",
+   "pourquoi": "Un membre gonflé traduit un retour veineux bloqué, et une varice rompue saigne sous la pression veineuse.",
+   "comment": "Le médecin compare les deux membres et inspecte les veines.",
+   "oui": "q_sousclav", "non": "q_spasme", "lo": "atteinte veineuse", "ln": "atteinte artérielle"},
+ # É3A
+ "q_fauxanev": {"e": "E3A", "q": "La masse au point de ponction bat-elle, avec un souffle ?",
+   "pourquoi": "Le sang circule entre l'artère et une poche qui peut se rompre.",
+   "comment": "Le médecin palpe l'expansion, ausculte le souffle et demande un écho-Doppler.",
+   "oui": "dx:fauxanev", "non": "q_hematome", "lo": "faux anévrisme", "ln": "masse non battante"},
+ "q_hematome": {"e": "E3A", "q": "Un hématome stable entoure-t-il le point de ponction ?",
+   "pourquoi": "Le sang s'échappe autour du point de ponction, et l'anticoagulant étend l'hématome.",
+   "comment": "Le médecin comprime le point de ponction, marque les limites et contrôle l'hémoglobine.",
+   "oui": "dx:hematome", "non": "imp:ponction", "lo": "hématome", "ln": "aucun profil"},
+ # É3B
+ "q_mesenterique": {"e": "E3B", "q": "Une marque de ceinture barre-t-elle l'abdomen, avec une douleur abdominale qui s'aggrave ?",
+   "pourquoi": "La ceinture écrase le mésentère, et l'intestin perd sa vascularisation.",
+   "comment": "Le médecin palpe l'abdomen à répétition et demande un scanner injecté.",
+   "oui": "dx:mesenterique", "non": "q_renale", "lo": "lésion mésentérique", "ln": "abdomen stable"},
+ "q_renale": {"e": "E3B", "q": "Le patient urine-t-il du sang avec une douleur du flanc ?",
+   "pourquoi": "L'étirement du pédicule déchire l'intima de l'artère rénale, qui se thrombose.",
+   "comment": "Le médecin recherche une hématurie à la bandelette et demande un scanner avec temps artériel.",
+   "oui": "dx:renale", "non": "imp:visceral", "lo": "lésion rénale", "ln": "aucun profil"},
+ # É3C
+ "q_sousclav": {"e": "E3C", "q": "Un bras est-il gonflé et bleuté après des efforts répétés au-dessus de la tête ?",
+   "pourquoi": "La veine sous-clavière se comprime entre la clavicule et la première côte, et sa paroi lésée se thrombose.",
+   "comment": "Le médecin compare les deux bras, demande un écho-Doppler et recherche une dyspnée.",
+   "oui": "dx:sousclav", "non": "q_tvp", "lo": "thrombose du bras", "ln": "bras normal"},
+ "q_tvp": {"e": "E3C", "q": "Une jambe est-elle gonflée et douloureuse après un traumatisme ou une immobilisation ?",
+   "pourquoi": "Le traumatisme lèse la veine et l'immobilisation ralentit le sang, ce qui forme un caillot.",
+   "comment": "Le médecin évalue la probabilité clinique et demande un écho-Doppler.",
+   "oui": "dx:tvp", "non": "q_varice", "lo": "thrombose de jambe", "ln": "jambe normale"},
+ "q_varice": {"e": "E3C", "q": "Une varice saigne-t-elle après un choc minime ?",
+   "pourquoi": "La paroi amincie se rompt, et la pression veineuse debout entretient le saignement.",
+   "comment": "Le médecin allonge le patient, surélève la jambe et comprime directement.",
+   "oui": "dx:varice", "non": "imp:veine", "lo": "varice rompue", "ln": "aucun profil"},
+ # É3D
+ "q_spasme": {"e": "E3D", "q": "L'index de pression systolique reste-t-il inférieur à 0,9 après la réduction d'une fracture ?",
+   "pourquoi": "Une contusion de la paroi ou un spasme réduisent le flux sans boucher l'artère, mais une thrombose peut suivre.",
+   "comment": "Le médecin mesure l'index de pression avant et après réduction et demande un angioscanner s'il reste bas.",
+   "oui": "dx:spasme", "non": "q_marteau", "lo": "lésion intimale", "ln": "index normal"},
+ "q_marteau": {"e": "E3D", "q": "Les 4e et 5e doigts sont-ils blancs et froids chez un patient qui frappe avec la paume ?",
+   "pourquoi": "Les chocs répétés lèsent l'artère ulnaire contre l'os crochu, et des emboles bouchent les artères des doigts.",
+   "comment": "Le médecin réalise le test d'Allen et demande un écho-Doppler.",
+   "oui": "dx:marteau", "non": "q_fav", "lo": "artère ulnaire", "ln": "doigts normaux"},
+ "q_fav": {"e": "E3D", "q": "Un souffle continu et un frémissement siègent-ils sur une cicatrice ancienne ?",
+   "pourquoi": "Une ancienne plaie a relié une artère et une veine, et le flux continu peut épuiser le cœur.",
+   "comment": "Le médecin ausculte et palpe la cicatrice et recherche une insuffisance cardiaque.",
+   "oui": "dx:fav", "non": "imp:artere", "lo": "fistule", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "ponction": {"titre": "La lésion du point de ponction reste inclassée", "texte": "Le médecin demande un écho-Doppler et surveille l'hémoglobine et la pression."},
+ "visceral": {"titre": "Aucune lésion viscérale ne se confirme", "texte": "Le médecin réexamine l'abdomen à répétition et demande un scanner injecté."},
+ "veine": {"titre": "L'atteinte veineuse reste incertaine", "texte": "Le médecin demande un écho-Doppler et recherche une compression extrinsèque."},
+ "artere": {"titre": "La lésion artérielle reste incertaine", "texte": "Le médecin répète l'index de pression et demande un angioscanner ou un écho-Doppler."},
+}
+
+SORTIES = {
+ "hematome": [{"q": "Une douleur du flanc ou une hypotension apparaissent-elles ?", "vers": "q_bassin", "pourquoi": "Un saignement rétropéritonéal peut partir du point de ponction."}],
+ "tvp": [{"q": "Le patient s'essouffle-t-il ou souffre-t-il du thorax ?", "vers": "imp:veine", "pourquoi": "Une embolie pulmonaire doit être écartée sans délai."}],
+ "spasme": [{"q": "Le membre devient-il froid ou paresthésique ?", "vers": "q_ischemie", "pourquoi": "Une thrombose secondaire transforme la lésion en ischémie aiguë."}],
+}

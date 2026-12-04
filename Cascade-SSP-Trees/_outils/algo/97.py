@@ -1,0 +1,117 @@
+SSP = (97, "S7.3")
+# Algorithme décisionnel du SSP S7.3 (mouvements involontaires anormaux, tremblements, tics, troubles de la coordination) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord le syndrome sérotoninergique, l'intoxication au lithium, la dystonie aiguë laryngée et l'hémiballisme vasculaire.", "entree": "q_serot"},
+ {"id": "E2", "n": "É2", "titre": "Classer le mouvement anormal", "but": "Le médecin sépare le tremblement, la secousse brève, la chorée ou la dystonie et l'incoordination.", "entree": "q_tremblement"},
+ {"id": "E3A", "n": "É3A", "titre": "Tremblement", "but": "Le médecin écarte une maladie de Wilson chez le sujet jeune, puis sépare tremblement de repos, tremblement physiologique exagéré et tremblement essentiel.", "entree": "q_jeune"},
+ {"id": "E3B", "n": "É3B", "titre": "Secousses brèves ou mouvements stéréotypés", "but": "Le médecin sépare les myoclonies d'origine métabolique ou toxique des tics.", "entree": "q_asterixis"},
+ {"id": "E3C", "n": "É3C", "titre": "Chorée ou dystonie", "but": "Le médecin cherche une cause post-streptococcique, médicamenteuse ou génétique avant une dystonie focale.", "entree": "q_sydenham"},
+ {"id": "E3D", "n": "É3D", "titre": "Incoordination ou mouvement anormal du sujet jeune", "but": "Le médecin cherche une poussée de SEP puis une maladie de Wilson.", "entree": "q_sep"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe le mouvement anormal.",
+ "E2>E3A": "Le mouvement est un tremblement rythmique : le médecin en précise les conditions d'apparition.",
+ "E2>E3B": "Le mouvement est une secousse brève ou un geste stéréotypé : le médecin sépare myoclonie et tic.",
+ "E2>E3C": "Le mouvement est irrégulier et fluide ou fige une posture : le médecin cherche la cause de la chorée ou de la dystonie.",
+ "E2>E3D": "Le patient décrit une incoordination : le médecin cherche une SEP ou une maladie de Wilson.",
+ "E3A>E3D": "Un tremblement chez un sujet jeune impose de rechercher une maladie de Wilson.",
+}
+
+Q = {
+ # É1
+ "q_serot": {"e": "E1", "q": "Des myoclonies, un clonus et une hyperthermie sont-ils apparus sous un médicament sérotoninergique ?",
+   "pourquoi": "Un excès de sérotonine provoque une hyperactivité neuromusculaire et une fièvre qui mène à la rhabdomyolyse.",
+   "comment": "Le médecin recherche un clonus aux chevilles, une mydriase et une diarrhée, et revoit les associations d'antidépresseurs, de tramadol et de triptans.",
+   "oui": "dx:serotonin", "non": "q_lithium", "lo": "toxidrome sérotoninergique", "ln": "pas de sérotoninergique"},
+ "q_lithium": {"e": "E1", "q": "Un patient sous lithium présente-t-il un tremblement devenu grossier, avec ataxie, myoclonies ou confusion ?",
+   "pourquoi": "Le lithium accumulé lèse le cervelet et peut laisser une ataxie définitive.",
+   "comment": "Le médecin dose la lithiémie, la créatinine et la natrémie et recherche une déshydratation ou un nouveau médicament (diurétique, AINS, IEC).",
+   "oui": "dx:lithium", "non": "q_aigue", "lo": "toxicité au lithium", "ln": "pas de lithium"},
+ "q_aigue": {"e": "E1", "q": "Un stridor, une contracture de la langue ou des yeux révulsés sont-ils apparus dans les 72 heures après un métoclopramide ou un neuroleptique ?",
+   "pourquoi": "Un blocage dopaminergique aigu provoque une contraction soutenue qui peut fermer le larynx.",
+   "comment": "Le médecin écoute la respiration, examine la posture et injecte un anticholinergique IV.",
+   "oui": "dx:dystonieaigue", "non": "q_hemi", "lo": "dystonie aiguë", "ln": "pas de dystonie aiguë"},
+ "q_hemi": {"e": "E1", "q": "Des mouvements amples et violents d'un hémicorps sont-ils apparus brutalement ?",
+   "pourquoi": "Une lésion du noyau sous-thalamique, souvent un AVC ou une hyperglycémie, libère des mouvements de grande amplitude.",
+   "comment": "Le médecin mesure la glycémie et appelle le 144 pour la filière AVC.",
+   "oui": "dx:hemiballisme", "non": "q_tremblement", "lo": "début brutal", "ln": "pas d'hémiballisme"},
+ # É2
+ "q_tremblement": {"e": "E2", "q": "Le mouvement est-il une oscillation rythmique d'une partie du corps ?",
+   "pourquoi": "Le tremblement a des causes propres, qui se lisent selon qu'il apparaît au repos, au maintien ou à l'action.",
+   "comment": "Le médecin observe les mains au repos, bras tendus et lors de l'épreuve doigt-nez.",
+   "oui": "q_jeune", "non": "q_secousse", "lo": "tremblement", "ln": "autre mouvement"},
+ "q_secousse": {"e": "E2", "q": "Le mouvement est-il une secousse brève, ou un geste stéréotypé que le patient peut retenir un moment ?",
+   "pourquoi": "Une myoclonie est brève et involontaire, un tic est précédé d'une envie et se retient.",
+   "comment": "Le médecin observe le mouvement et demande si le patient peut le retenir.",
+   "oui": "q_asterixis", "non": "q_choree", "lo": "secousse ou tic", "ln": "mouvement continu"},
+ "q_choree": {"e": "E2", "q": "Le mouvement est-il irrégulier, fluide et imprévisible, ou fige-t-il une posture anormale ?",
+   "pourquoi": "La chorée et la dystonie traduisent un dysfonctionnement des noyaux gris centraux.",
+   "comment": "Le médecin observe le patient assis, en marchant et pendant l'écriture.",
+   "oui": "q_sydenham", "non": "q_sep", "lo": "chorée ou dystonie", "ln": "incoordination"},
+ # É3A
+ "q_jeune": {"e": "E3A", "q": "Le tremblement touche-t-il un sujet jeune, avec une atteinte hépatique ou un changement psychiatrique ?",
+   "pourquoi": "La maladie de Wilson est rare mais curable, et elle se cache derrière un tremblement du sujet jeune.",
+   "comment": "Le médecin interroge sur le foie et le comportement et recherche un anneau cornéen.",
+   "oui": "q_wilson", "non": "q_park", "lo": "sujet jeune", "ln": "sujet plus âgé"},
+ "q_park": {"e": "E3A", "q": "Le tremblement apparaît-il au repos, d'un seul côté, avec une lenteur des mouvements ?",
+   "pourquoi": "La perte des neurones dopaminergiques donne un tremblement de repos asymétrique et une bradykinésie.",
+   "comment": "Le médecin observe la main posée sur la cuisse, cherche la roue dentée et fait taper les doigts.",
+   "oui": "dx:parkinson", "non": "q_physio", "lo": "tremblement de repos", "ln": "tremblement d'action"},
+ "q_physio": {"e": "E3A", "q": "Un tremblement fin est-il apparu récemment, avec palpitations, sevrage, caféine ou nouveau médicament ?",
+   "pourquoi": "L'adrénaline, l'hormone thyroïdienne et certains médicaments amplifient le tremblement normal.",
+   "comment": "Le médecin dose la TSH et la glycémie et revoit les bêta-agonistes, le valproate, les antidépresseurs et l'alcool.",
+   "oui": "dx:physiologique", "non": "q_essentiel", "lo": "tremblement récent", "ln": "tremblement ancien"},
+ "q_essentiel": {"e": "E3A", "q": "Le tremblement bilatéral apparaît-il au maintien et à l'action, avec une histoire familiale ou une amélioration par l'alcool ?",
+   "pourquoi": "Un trouble héréditaire du réseau cérébelleux donne un tremblement d'action lentement progressif.",
+   "comment": "Le médecin fait tenir un verre et dessiner une spirale et interroge sur la famille.",
+   "oui": "dx:essentiel", "non": "imp:tremblement", "lo": "tremblement d'action", "ln": "aucun profil"},
+ # É3B
+ "q_asterixis": {"e": "E3B", "q": "Les secousses ou un astérixis surviennent-ils chez un patient atteint d'une insuffisance hépatique, rénale ou respiratoire, ou sous céfépime ?",
+   "pourquoi": "Les toxines accumulées et certains médicaments perturbent le cortex et donnent des myoclonies ou un astérixis.",
+   "comment": "Le médecin fait tendre les bras poignets en extension, dose ammoniémie, urée, gaz du sang et revoit les antibiotiques.",
+   "oui": "dx:myoclonies", "non": "q_tics", "lo": "cause métabolique", "ln": "pas de cause"},
+ "q_tics": {"e": "E3B", "q": "Des mouvements ou des sons stéréotypés existent-ils depuis l'enfance, précédés d'une envie et retenus quelques instants ?",
+   "pourquoi": "Les tics traduisent un trouble des circuits moteurs de l'enfance, souvent associé à un TDAH ou à des TOC.",
+   "comment": "Le médecin fait décrire l'envie prémonitoire, l'âge de début et les tics vocaux.",
+   "oui": "dx:tics", "non": "imp:secousse", "lo": "tics", "ln": "aucun profil"},
+ # É3C
+ "q_sydenham": {"e": "E3C", "q": "Un enfant développe-t-il une chorée quelques semaines après une angine ?",
+   "pourquoi": "Des anticorps antistreptococciques croisent avec les noyaux gris, et le rhumatisme peut aussi toucher le cœur.",
+   "comment": "Le médecin ausculte le cœur, dose les ASLO et demande une échocardiographie.",
+   "oui": "dx:sydenham", "non": "q_tardive", "lo": "post-angine", "ln": "pas d'angine"},
+ "q_tardive": {"e": "E3C", "q": "Des mouvements de la bouche, de la langue ou des mâchoires sont-ils apparus sous neuroleptique ou métoclopramide au long cours ?",
+   "pourquoi": "Le blocage prolongé des récepteurs dopaminergiques les rend hypersensibles et crée des dyskinésies parfois définitives.",
+   "comment": "Le médecin revoit la durée du traitement, cote les mouvements et envisage le changement de molécule.",
+   "oui": "dx:tardive", "non": "q_huntington", "lo": "dyskinésie tardive", "ln": "pas de neuroleptique"},
+ "q_huntington": {"e": "E3C", "q": "La chorée progresse-t-elle lentement avec des troubles psychiatriques et des cas dans la famille ?",
+   "pourquoi": "Une expansion de triplets CAG détruit le striatum de génération en génération.",
+   "comment": "Le médecin dessine l'arbre familial et propose le test génétique après conseil.",
+   "oui": "dx:huntington", "non": "q_dystonie", "lo": "chorée familiale", "ln": "pas de famille"},
+ "q_dystonie": {"e": "E3C", "q": "Une contraction soutenue tord-elle le cou, la main ou les paupières, et un geste léger la soulage-t-il ?",
+   "pourquoi": "Une dystonie focale traduit un défaut d'inhibition motrice, que le geste antagoniste corrige.",
+   "comment": "Le médecin observe la posture et cherche le geste antagoniste (toucher le menton, la joue).",
+   "oui": "dx:dystonie", "non": "imp:secousse", "lo": "dystonie focale", "ln": "aucun profil"},
+ # É3D
+ "q_sep": {"e": "E3D", "q": "Un adulte jeune présente-t-il une incoordination installée en quelques jours, avec un antécédent de trouble neurologique ?",
+   "pourquoi": "Une poussée de SEP lèse les voies cérébelleuses en quelques jours.",
+   "comment": "Le médecin fait l'examen cérébelleux complet et demande une IRM cérébrale et médullaire.",
+   "oui": "dx:sep", "non": "q_wilson", "lo": "subaigu", "ln": "pas de SEP"},
+ "q_wilson": {"e": "E3D", "q": "La céruloplasmine est-elle basse ou un anneau de Kayser-Fleischer est-il visible ?",
+   "pourquoi": "Le cuivre s'accumule dans le foie puis dans les noyaux gris centraux, et un traitement chélateur arrête la maladie.",
+   "comment": "Le médecin dose la céruloplasmine et la cuprurie des 24 heures et demande un examen à la lampe à fente.",
+   "oui": "dx:wilson", "non": "imp:tremblement", "lo": "cuivre anormal", "ln": "cuivre normal"},
+}
+
+IMPASSES = {
+ "tremblement": {"titre": "Le tremblement reste inexpliqué", "texte": "Le médecin dose TSH, glycémie et fonction hépatique, revoit tous les médicaments et adresse le patient en neurologie."},
+ "secousse": {"titre": "Le mouvement anormal reste inexpliqué", "texte": "Le médecin filme le mouvement, demande un EEG et une IRM cérébrale et adresse le patient en neurologie."},
+}
+
+SORTIES = {
+ "physiologique": [{"q": "Le patient prend-il du lithium et le tremblement devient-il grossier ?", "vers": "q_lithium", "pourquoi": "Un tremblement qui s'aggrave sous lithium annonce une intoxication."}],
+ "essentiel": [{"q": "Le tremblement apparaît-il aussi au repos avec une lenteur des gestes ?", "vers": "q_park", "pourquoi": "Un Parkinson débutant peut ressembler à un tremblement essentiel."}],
+ "parkinson": [{"q": "Le patient est-il jeune ou a-t-il une atteinte hépatique ?", "vers": "q_wilson", "pourquoi": "Le médecin exclut une maladie de Wilson chez le sujet jeune."}],
+ "dystonie": [{"q": "La posture est-elle apparue brutalement après un neuroleptique ou un métoclopramide ?", "vers": "q_aigue", "pourquoi": "Une dystonie aiguë médicamenteuse menace le larynx."}],
+ "sep": [{"q": "L'incoordination est-elle apparue brutalement en quelques minutes ?", "vers": "q_hemi", "pourquoi": "Un début brutal fait d'abord exclure un AVC."}],
+}

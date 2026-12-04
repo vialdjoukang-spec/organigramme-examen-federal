@@ -1,0 +1,118 @@
+SSP = (201, "O3.7")
+# Algorithme décisionnel du SSP O3.7 (incontinence urinaire et fécale).
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord la queue de cheval, l'infection urinaire obstructive, le prolapsus rectal étranglé et la crise d'épilepsie, qui menacent la vie ou la fonction en quelques heures.", "entree": "q_queue"},
+ {"id": "E2", "n": "É2", "titre": "Classer la fuite : selles, continue, impérieuse ou d'effort", "but": "Le médecin décide ce qui fuit et dans quelles circonstances, car chaque mécanisme ouvre son propre étage.", "entree": "q_fecale"},
+ {"id": "E3A", "n": "É3A", "titre": "Fuite urinaire continue", "but": "Le médecin cherche une rétention, une vessie neurologique ou une fistule derrière une fuite sans envie ni effort.", "entree": "q_regorg"},
+ {"id": "E3B", "n": "É3B", "titre": "Fuite précédée d'une envie impérieuse", "but": "Le médecin exclut un cancer de vessie et une cause transitoire avant de retenir une vessie hyperactive.", "entree": "q_hematurie"},
+ {"id": "E3C", "n": "É3C", "titre": "Fuite à l'effort", "but": "Le médecin cherche un prolapsus avant de retenir une incontinence d'effort simple.", "entree": "q_prolapsus"},
+ {"id": "E3D", "n": "É3D", "titre": "Incontinence fécale", "but": "Le médecin cherche un fécalome et une fistule avant de retenir une lésion sphinctérienne ou nerveuse.", "entree": "q_fecalome"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe maintenant la fuite selon ce qui fuit et quand.",
+ "E2>E3A": "L'urine fuit en continu : le médecin mesure le résidu et cherche une cause neurologique ou une fistule.",
+ "E2>E3B": "Une envie impérieuse précède la fuite : le médecin exclut une cause grave ou réversible.",
+ "E2>E3C": "L'urine fuit à l'effort : le médecin cherche un prolapsus associé.",
+ "E2>E3D": "Les selles fuient : le médecin cherche une fausse diarrhée, une fistule ou une lésion du sphincter.",
+}
+
+Q = {
+ # É1
+ "q_queue": {"e": "E1", "q": "Une lombosciatalgie s'accompagne-t-elle d'un trouble urinaire ou anal récent, d'une anesthésie en selle ou d'une faiblesse des jambes ?",
+   "pourquoi": "Une compression des racines sacrées paralyse la vessie et le sphincter ; sans décompression rapide, la perte devient définitive.",
+   "comment": "Le médecin teste la sensibilité périnéale et le tonus anal au toucher rectal, mesure le résidu post-mictionnel et demande une IRM lombaire en urgence.",
+   "oui": "dx:queue", "non": "q_pna", "lo": "signes sacrés", "ln": "pas de signe"},
+ "q_pna": {"e": "E1", "q": "Le patient a-t-il de la fièvre avec une rétention, un globe vésical ou un obstacle connu ?",
+   "pourquoi": "Une urine infectée sous pression passe dans le sang ; le drainage seul contrôle le sepsis.",
+   "comment": "Le médecin palpe le globe, mesure le résidu à l'échographie, prélève urine et hémocultures et organise le drainage et l'antibiothérapie IV.",
+   "oui": "dx:pna", "non": "q_prolapsus_rectal", "lo": "fièvre et obstacle", "ln": "pas de fièvre"},
+ "q_prolapsus_rectal": {"e": "E1", "q": "Un prolapsus rectal extériorisé devient-il douloureux, noirâtre ou impossible à réduire ?",
+   "pourquoi": "Un rectum étranglé perd sa vascularisation et se nécrose en quelques heures.",
+   "comment": "Le médecin inspecte la marge anale, juge la couleur de la muqueuse et appelle le chirurgien en urgence.",
+   "oui": "dx:prolapsus_rectal", "non": "q_epilepsie", "lo": "rectum étranglé", "ln": "pas de prolapsus"},
+ "q_epilepsie": {"e": "E1", "q": "La perte d'urine est-elle survenue pendant une perte de connaissance, avec morsure latérale de langue ou confusion après l'épisode ?",
+   "pourquoi": "Une crise d'épilepsie relâche les sphincters ; une première crise impose un bilan et des mesures de sécurité.",
+   "comment": "Le médecin interroge les témoins, examine la langue, dose la glycémie et adresse en neurologie pour EEG et imagerie.",
+   "oui": "dx:epilepsie", "non": "q_fecale", "lo": "crise probable", "ln": "pas de malaise"},
+ # É2
+ "q_fecale": {"e": "E2", "q": "La fuite concerne-t-elle les selles ou les gaz ?",
+   "pourquoi": "Une incontinence fécale relève de causes et d'examens propres, centrés sur le rectum et le sphincter.",
+   "comment": "Le médecin demande ce qui fuit, à quelle fréquence, et si la fuite est passive ou précédée d'une envie.",
+   "oui": "q_fecalome", "non": "q_continue", "lo": "selles", "ln": "urine"},
+ "q_continue": {"e": "E2", "q": "L'urine fuit-elle en continu ou goutte à goutte, sans envie ni effort ?",
+   "pourquoi": "Une fuite continue signe un regorgement, une vessie neurologique ou une fistule, et non une faiblesse du plancher.",
+   "comment": "Le médecin fait décrire les fuites et mesure le résidu post-mictionnel à l'échographie.",
+   "oui": "q_regorg", "non": "q_imperieux", "lo": "continue", "ln": "par épisodes"},
+ "q_imperieux": {"e": "E2", "q": "Une envie soudaine et impérieuse précède-t-elle la fuite ?",
+   "pourquoi": "Une urgenturie traduit une contraction involontaire du détrusor ; elle s'oppose à la fuite d'effort.",
+   "comment": "Le médecin demande au patient de tenir un calendrier mictionnel de quelques jours.",
+   "oui": "q_hematurie", "non": "q_prolapsus", "lo": "urgenturie", "ln": "à l'effort"},
+ # É3A
+ "q_regorg": {"e": "E3A", "q": "Le résidu post-mictionnel est-il élevé ou un globe vésical est-il palpable ?",
+   "pourquoi": "Une vessie pleine en permanence déborde ; l'obstacle ou l'hypoactivité menace les reins.",
+   "comment": "Le médecin mesure le résidu à l'échographie, cherche une hypertrophie prostatique au toucher rectal et revoit les anticholinergiques.",
+   "oui": "dx:regorgement", "non": "q_neuro", "lo": "résidu élevé", "ln": "vessie vide"},
+ "q_neuro": {"e": "E3A", "q": "Le patient a-t-il une sclérose en plaques, une lésion médullaire ou une neuropathie diabétique ?",
+   "pourquoi": "Une atteinte nerveuse dérègle la coordination entre détrusor et sphincter.",
+   "comment": "Le médecin réalise un examen neurologique avec réflexes du périnée et adresse en neuro-urologie pour bilan urodynamique.",
+   "oui": "dx:neuro", "non": "q_fistule", "lo": "maladie neurologique", "ln": "pas d'atteinte"},
+ "q_fistule": {"e": "E3A", "q": "L'urine fuit-elle en continu par le vagin après une chirurgie pelvienne, un accouchement difficile ou une radiothérapie ?",
+   "pourquoi": "Une communication entre vessie et vagin court-circuite le sphincter.",
+   "comment": "Le médecin examine au spéculum et adresse en urologie ou gynécologie pour un test au colorant et une cystoscopie.",
+   "oui": "dx:fistule", "non": "imp:continue", "lo": "fuite vaginale", "ln": "aucun antécédent"},
+ # É3B
+ "q_hematurie": {"e": "E3B", "q": "L'urgenturie s'accompagne-t-elle d'une hématurie, surtout chez un fumeur ?",
+   "pourquoi": "Un carcinome in situ ou une tumeur de vessie irritent le détrusor et saignent.",
+   "comment": "Le médecin réalise une bandelette et un sédiment urinaire et adresse en urologie pour cystoscopie et cytologie.",
+   "oui": "dx:cancer", "non": "q_diappers", "lo": "hématurie", "ln": "urines claires"},
+ "q_diappers": {"e": "E3B", "q": "L'incontinence est-elle récente chez un sujet âgé, avec infection, médicament nouveau, confusion, constipation ou mobilité réduite ?",
+   "pourquoi": "Des causes transitoires, résumées par DIAPPERS, déclenchent l'incontinence et se corrigent.",
+   "comment": "Le médecin parcourt la liste DIAPPERS, réalise une bandelette, revoit les médicaments et cherche un fécalome.",
+   "oui": "dx:transitoire", "non": "q_mixte", "lo": "cause transitoire", "ln": "trouble ancien"},
+ "q_mixte": {"e": "E3B", "q": "La patiente perd-elle aussi des urines à la toux ou à l'effort ?",
+   "pourquoi": "L'association d'urgenturie et de fuite d'effort définit une incontinence mixte, qui se traite selon le symptôme dominant.",
+   "comment": "Le médecin fait tousser la patiente vessie pleine et note quel type de fuite la gêne le plus.",
+   "oui": "dx:mixte", "non": "q_urg", "lo": "effort aussi", "ln": "urgence seule"},
+ "q_urg": {"e": "E3B", "q": "L'envie impérieuse revient-elle souvent, avec mictions fréquentes et réveils nocturnes, sans infection ?",
+   "pourquoi": "Un détrusor hyperactif se contracte sans commande ; la rééducation et les traitements de la vessie hyperactive le calment.",
+   "comment": "Le médecin analyse le calendrier mictionnel et exclut une infection à la bandelette.",
+   "oui": "dx:urgenturie", "non": "imp:urgence", "lo": "vessie hyperactive", "ln": "profil atypique"},
+ # É3C
+ "q_prolapsus": {"e": "E3C", "q": "La patiente sent-elle une boule ou une pesanteur vaginale ?",
+   "pourquoi": "Une descente des organes pelviens déforme l'urètre et le rectum et modifie la continence.",
+   "comment": "Le médecin examine au spéculum en poussée et classe le prolapsus.",
+   "oui": "dx:prolapsus", "non": "q_effort", "lo": "boule vaginale", "ln": "pas de prolapsus"},
+ "q_effort": {"e": "E3C", "q": "L'urine fuit-elle à la toux, au rire ou à l'effort, sans envie préalable ?",
+   "pourquoi": "Un plancher pelvien affaibli ou un sphincter insuffisant ne résistent plus à la pression abdominale.",
+   "comment": "Le médecin réalise le test à la toux vessie pleine et propose la rééducation du plancher pelvien.",
+   "oui": "dx:effort", "non": "imp:effort", "lo": "fuite d'effort", "ln": "profil atypique"},
+ # É3D
+ "q_fecalome": {"e": "E3D", "q": "Un sujet âgé constipé présente-t-il une diarrhée récente avec un rectum plein au toucher ?",
+   "pourquoi": "Un fécalome distend le rectum ; les selles liquides le contournent et fuient.",
+   "comment": "Le médecin réalise un toucher rectal et demande une radiographie de l'abdomen si le rectum est vide.",
+   "oui": "dx:fecalome", "non": "q_recto", "lo": "fécalome", "ln": "rectum vide"},
+ "q_recto": {"e": "E3D", "q": "Des selles ou des gaz passent-ils par le vagin ?",
+   "pourquoi": "Une communication entre rectum et vagin, après accouchement, chirurgie, radiothérapie ou maladie de Crohn, court-circuite le sphincter.",
+   "comment": "Le médecin examine au spéculum et adresse en chirurgie colorectale pour imagerie.",
+   "oui": "dx:fistule", "non": "q_sphincter", "lo": "fuite vaginale", "ln": "pas de fistule"},
+ "q_sphincter": {"e": "E3D", "q": "Les selles fuient-elles passivement ou après une envie impossible à retenir, avec un tonus anal faible ou un accouchement traumatique ?",
+   "pourquoi": "Une déchirure du sphincter ou une neuropathie pudendale ne permettent plus de retenir les selles.",
+   "comment": "Le médecin évalue le tonus anal au toucher rectal, interroge sur les accouchements et demande une échographie endoanale.",
+   "oui": "dx:fecale", "non": "imp:fecale", "lo": "sphincter faible", "ln": "sphincter normal"},
+}
+
+IMPASSES = {
+ "continue": {"titre": "La fuite continue reste inexpliquée", "texte": "Le médecin adresse le patient en urologie pour bilan urodynamique et cystoscopie."},
+ "urgence": {"titre": "L'urgenturie reste atypique", "texte": "Le médecin répète le calendrier mictionnel, cherche une cause neurologique et adresse en urologie."},
+ "effort": {"titre": "Le mécanisme de la fuite reste flou", "texte": "Le médecin demande un calendrier mictionnel et un bilan urodynamique avant tout traitement chirurgical."},
+ "fecale": {"titre": "L'incontinence fécale reste inexpliquée", "texte": "Le médecin recherche une diarrhée organique, une maladie inflammatoire ou une tumeur par coloscopie, et adresse en proctologie."},
+}
+
+SORTIES = {
+ "effort": [{"q": "Une envie soudaine précède-t-elle aussi certaines fuites ?", "vers": "q_mixte", "pourquoi": "Une urgenturie associée change le traitement."}],
+ "urgenturie": [{"q": "Une hématurie apparaît-elle ?", "vers": "q_hematurie", "pourquoi": "Une hématurie fait exclure un cancer de vessie."}],
+ "transitoire": [{"q": "L'incontinence persiste-t-elle après correction des causes transitoires ?", "vers": "q_continue", "pourquoi": "Une incontinence qui persiste relève d'un mécanisme établi qu'il faut classer."}],
+ "fecale": [{"q": "Une anesthésie en selle ou un trouble urinaire récent apparaît-il ?", "vers": "q_queue", "pourquoi": "Une atteinte sacrée aiguë fait rechercher une queue de cheval."}],
+ "regorgement": [{"q": "Le patient a-t-il une sclérose en plaques, une lésion médullaire ou un diabète ancien ?", "vers": "q_neuro", "pourquoi": "Une vessie hypoactive peut venir d'une atteinte nerveuse."}],
+}

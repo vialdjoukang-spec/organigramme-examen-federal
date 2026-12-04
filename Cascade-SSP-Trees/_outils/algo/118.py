@@ -1,0 +1,117 @@
+SSP = (118, "S9.2")
+# Algorithme décisionnel du SSP S9.2 (déficit de l'attention) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une atteinte aiguë du cerveau", "but": "Le médecin écarte d'abord un début brutal, une confusion fébrile ou fluctuante et un signe neurologique, car ils excluent un trouble du développement.", "entree": "q_encephalite"},
+ {"id": "E2", "n": "É2", "titre": "Classer le trouble selon l'âge et l'histoire", "but": "Le médecin sépare l'enfant de l'adulte, puis la cause physique du trouble du développement, et le trouble acquis du trouble ancien.", "entree": "q_enfant"},
+ {"id": "E3A", "n": "É3A", "titre": "Enfant : cause physique qui imite le TDAH", "but": "Le médecin recherche des absences, un déficit sensoriel ou un trouble du sommeil avant de parler de TDAH.", "entree": "q_absences"},
+ {"id": "E3B", "n": "É3B", "titre": "Enfant : trouble du développement", "but": "Le médecin distingue un trouble limité aux apprentissages d'un TDAH présent dans plusieurs milieux.", "entree": "q_apprentissage"},
+ {"id": "E3C", "n": "É3C", "titre": "Adulte : trouble acquis", "but": "Le médecin recherche un médicament, une carence, un déclin cognitif ou une dépression derrière une inattention récente.", "entree": "q_medicament"},
+ {"id": "E3D", "n": "É3D", "titre": "Adulte : trouble ancien ou lié au sommeil", "but": "Le médecin recherche un TDAH présent depuis l'enfance, puis un sommeil perturbé.", "entree": "q_tdahadulte"},
+]
+
+PASSAGES = {
+ "E1>E2": "Le début est progressif et l'examen neurologique est normal : le médecin classe le trouble selon l'âge et l'histoire.",
+ "E2>E3A": "L'enfant présente un signe physique : le médecin recherche la cause qui imite le TDAH.",
+ "E2>E3B": "L'enfant ne présente aucun signe physique : le médecin recherche un trouble du développement.",
+ "E2>E3C": "L'adulte se concentrait bien auparavant : le médecin cherche ce qui a changé.",
+ "E2>E3D": "L'adulte a toujours eu des difficultés : le médecin recherche un TDAH persistant ou un sommeil perturbé.",
+ "E3A>E3B": "Aucune cause physique ne se confirme : le médecin recherche un trouble du développement.",
+}
+
+Q = {
+ # É1
+ "q_encephalite": {"e": "E1", "q": "La confusion s'accompagne-t-elle de fièvre, d'un changement brutal du comportement ou de crises ?",
+   "pourquoi": "Une encéphalite détruit le cortex temporal en quelques jours, et l'aciclovir doit débuter sans attendre.",
+   "comment": "Le médecin mesure la température, évalue la conscience et demande une IRM, une ponction lombaire et un EEG.",
+   "oui": "dx:encephalite", "non": "q_etatmal", "lo": "encéphalite", "ln": "pas de fièvre"},
+ "q_etatmal": {"e": "E1", "q": "Le patient épileptique ou victime d'un AVC paraît-il absent et confus de façon fluctuante ?",
+   "pourquoi": "Une crise peut se prolonger sans convulsion visible, et seule l'EEG la montre.",
+   "comment": "Le médecin observe les clignements et les automatismes et demande un EEG en urgence.",
+   "oui": "dx:etatmal", "non": "q_co", "lo": "état de mal", "ln": "conscience stable"},
+ "q_co": {"e": "E1", "q": "Plusieurs personnes du même lieu souffrent-elles de céphalées et de difficultés de concentration ?",
+   "pourquoi": "Le monoxyde de carbone prive le cerveau d'oxygène, et l'oxymètre de pouls ne le détecte pas.",
+   "comment": "Le médecin interroge sur le chauffage et l'entourage et mesure la carboxyhémoglobine.",
+   "oui": "dx:co", "non": "q_wernicke", "lo": "cas groupés", "ln": "cas isolé"},
+ "q_wernicke": {"e": "E1", "q": "Le patient dénutri ou alcoolique est-il confus, avec une marche instable ou une vision double ?",
+   "pourquoi": "La carence en thiamine lèse vite les neurones, et elle devient irréversible sans traitement.",
+   "comment": "Le médecin observe la marche et les mouvements des yeux et donne la thiamine avant tout glucose.",
+   "oui": "dx:wernicke", "non": "q_tumeur", "lo": "Wernicke", "ln": "pas de carence"},
+ "q_tumeur": {"e": "E1", "q": "Le patient change-t-il de personnalité, avec des céphalées matinales ou des vomissements ?",
+   "pourquoi": "Une masse frontale modifie le comportement avant d'élever la pression intracrânienne.",
+   "comment": "Le médecin examine le fond d'œil et les fonctions neurologiques et demande une imagerie cérébrale.",
+   "oui": "dx:tumeur", "non": "q_enfant", "lo": "processus frontal", "ln": "personnalité stable"},
+ # É2
+ "q_enfant": {"e": "E2", "q": "Le patient est-il un enfant ou un adolescent ?",
+   "pourquoi": "Chez l'enfant, le sommeil, les sens et le développement dominent les causes.",
+   "comment": "Le médecin note l'âge et l'histoire scolaire.",
+   "oui": "q_signes", "non": "q_acquis", "lo": "enfant", "ln": "adulte"},
+ "q_signes": {"e": "E2", "q": "L'enfant présente-t-il des arrêts brefs, un ronflement, ou fait-il répéter ?",
+   "pourquoi": "Ces signes orientent vers une cause physique qui imite le TDAH.",
+   "comment": "Le médecin interroge les parents et les enseignants sur ces signes.",
+   "oui": "q_absences", "non": "q_apprentissage", "lo": "signe physique", "ln": "aucun signe"},
+ "q_acquis": {"e": "E2", "q": "L'inattention est-elle apparue récemment chez un adulte qui se concentrait bien auparavant ?",
+   "pourquoi": "Un trouble acquis à l'âge adulte n'est pas un TDAH et oriente vers une cause nouvelle.",
+   "comment": "Le médecin reconstitue le parcours scolaire et professionnel.",
+   "oui": "q_medicament", "non": "q_tdahadulte", "lo": "trouble acquis", "ln": "trouble ancien"},
+ # É3A
+ "q_absences": {"e": "E3A", "q": "L'enfant s'arrête-t-il quelques secondes, regard fixe, plusieurs fois par jour ?",
+   "pourquoi": "Des décharges épileptiques brèves interrompent la conscience et font perdre des informations.",
+   "comment": "Le médecin fait hyperventiler l'enfant pour déclencher une absence et demande un EEG.",
+   "oui": "dx:absences", "non": "q_sensoriel", "lo": "absences", "ln": "pas d'arrêts"},
+ "q_sensoriel": {"e": "E3A", "q": "L'enfant fait-il répéter, monte-t-il le volume ou ne voit-il pas le tableau ?",
+   "pourquoi": "Un enfant qui entend ou voit mal décroche faute de comprendre.",
+   "comment": "Le médecin teste l'audition et la vue.",
+   "oui": "dx:sensoriel", "non": "q_sommeil", "lo": "déficit sensoriel", "ln": "sens normaux"},
+ "q_sommeil": {"e": "E3A", "q": "L'enfant ronfle-t-il avec des pauses respiratoires, ou dort-il trop peu ?",
+   "pourquoi": "Un sommeil fragmenté rend l'enfant agité et inattentif le jour.",
+   "comment": "Le médecin interroge sur le sommeil, examine les amygdales et demande une polygraphie.",
+   "oui": "dx:sommeil", "non": "q_apprentissage", "lo": "sommeil perturbé", "ln": "sommeil normal"},
+ # É3B
+ "q_apprentissage": {"e": "E3B", "q": "La difficulté se limite-t-elle à la lecture, au calcul ou au geste, avec une intelligence normale ?",
+   "pourquoi": "Un trouble des apprentissages fatigue l'enfant seulement pendant les tâches ciblées.",
+   "comment": "Le médecin compare les résultats selon les matières et adresse au logopédiste ou au neuropsychologue.",
+   "oui": "dx:apprentissage", "non": "q_tdah", "lo": "trouble ciblé", "ln": "trouble global"},
+ "q_tdah": {"e": "E3B", "q": "L'inattention et l'agitation sont-elles présentes avant 12 ans, à la maison et à l'école ?",
+   "pourquoi": "Le TDAH exige un début précoce et une gêne dans au moins deux milieux.",
+   "comment": "Le médecin recueille les questionnaires des parents et des enseignants.",
+   "oui": "dx:tdah", "non": "imp:enfant", "lo": "TDAH", "ln": "aucun profil"},
+ # É3C
+ "q_medicament": {"e": "E3C", "q": "L'inattention a-t-elle suivi l'introduction d'un sédatif, d'un antihistaminique ou d'un anticholinergique ?",
+   "pourquoi": "Ces médicaments bloquent l'acétylcholine ou renforcent le GABA et ralentissent l'éveil.",
+   "comment": "Le médecin relit la liste des médicaments et établit la chronologie.",
+   "oui": "dx:medicament", "non": "q_carence", "lo": "médicament", "ln": "aucun médicament"},
+ "q_carence": {"e": "E3C", "q": "Le patient est-il fatigué et essoufflé à l'effort, avec une pâleur ou une frilosité ?",
+   "pourquoi": "L'anémie, la carence en B12 et l'hypothyroïdie ralentissent le métabolisme du cerveau.",
+   "comment": "Le médecin demande une formule sanguine, la ferritine, la B12 et la TSH.",
+   "oui": "dx:carence", "non": "q_cognitif", "lo": "carence", "ln": "bilan normal"},
+ "q_cognitif": {"e": "E3C", "q": "Les proches d'un sujet âgé rapportent-ils des oublis des faits récents et des questions répétées ?",
+   "pourquoi": "Un trouble neurocognitif débute par la mémoire récente, que le patient minimise.",
+   "comment": "Le médecin interroge les proches et réalise un test cognitif.",
+   "oui": "dx:cognitif", "non": "q_depression", "lo": "déclin cognitif", "ln": "mémoire conservée"},
+ "q_depression": {"e": "E3C", "q": "Le patient se sent-il épuisé, sans plaisir ni énergie depuis plusieurs semaines ?",
+   "pourquoi": "La dépression et l'épuisement réduisent l'attention, et le traitement de l'humeur la restaure.",
+   "comment": "Le médecin recherche les critères dépressifs, le risque suicidaire et les facteurs professionnels.",
+   "oui": "dx:depression", "non": "imp:adulte", "lo": "dépression", "ln": "aucun profil"},
+ # É3D
+ "q_tdahadulte": {"e": "E3D", "q": "Les difficultés d'attention existaient-elles déjà avant 12 ans et persistent-elles dans plusieurs domaines de la vie ?",
+   "pourquoi": "Le TDAH de l'adulte prolonge un trouble présent depuis l'enfance.",
+   "comment": "Le médecin consulte les carnets scolaires et recueille l'avis des proches.",
+   "oui": "dx:tdahadulte", "non": "q_apnee", "lo": "TDAH persistant", "ln": "pas de début précoce"},
+ "q_apnee": {"e": "E3D", "q": "L'adulte ronfle-t-il, fait-il des pauses respiratoires ou s'endort-il dans la journée ?",
+   "pourquoi": "Les apnées fragmentent le sommeil et réduisent l'attention le jour.",
+   "comment": "Le médecin interroge le conjoint, mesure le tour de cou et demande une polygraphie.",
+   "oui": "dx:sommeil", "non": "imp:adulte", "lo": "apnées", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "enfant": {"titre": "Aucun profil ne se confirme chez l'enfant", "texte": "Le médecin adresse l'enfant au pédopsychiatre ou au neuropédiatre pour une évaluation complète."},
+ "adulte": {"titre": "Aucun profil ne se confirme chez l'adulte", "texte": "Le médecin recherche un trouble anxieux ou un usage de substances et propose un bilan neuropsychologique."},
+}
+
+SORTIES = {
+ "tdah": [{"q": "L'enfant ronfle-t-il ou dort-il mal ?", "vers": "q_sommeil", "pourquoi": "Un trouble du sommeil imite le TDAH et se traite autrement."}],
+ "tdahadulte": [{"q": "Une tristesse ou une perte de plaisir accompagnent-elles les difficultés ?", "vers": "q_depression", "pourquoi": "Une dépression peut s'ajouter au TDAH ou l'imiter."}],
+ "depression": [{"q": "Les proches décrivent-ils des oublis qui progressent chez un sujet âgé ?", "vers": "q_cognitif", "pourquoi": "Un trouble neurocognitif débutant peut se présenter comme une dépression."}],
+ "absences": [{"q": "La confusion dure-t-elle des minutes ou des heures ?", "vers": "q_etatmal", "pourquoi": "Une confusion prolongée fait rechercher un état de mal non convulsivant."}],
+ "medicament": [{"q": "Le patient devient-il confus ou somnolent ?", "vers": "q_encephalite", "pourquoi": "Une confusion fait reprendre la recherche d'une atteinte aiguë du cerveau."}],
+}

@@ -1,0 +1,118 @@
+SSP = (114, "S8.10")
+# Algorithme décisionnel du SSP S8.10 (traumatismes du rachis) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale ou médullaire", "but": "Le médecin immobilise le rachis et recherche une atteinte de la respiration, de la moelle ou des sphincters, car chaque heure perdue rend le déficit définitif.", "entree": "q_dissociation"},
+ {"id": "E2", "n": "É2", "titre": "Classer le traumatisme selon le siège et l'énergie", "but": "Le médecin sépare le cou, le dos frappé à haute énergie, la douleur qui irradie ou siège au sacrum, et le dos frappé à basse énergie.", "entree": "q_cou"},
+ {"id": "E3A", "n": "É3A", "titre": "Rachis cervical sans urgence immédiate", "but": "Le médecin recherche une luxation des facettes et une commotion médullaire avant de retenir une entorse bénigne.", "entree": "q_facettes"},
+ {"id": "E3B", "n": "É3B", "titre": "Dos frappé à haute énergie", "but": "Le médecin recherche une fracture-éclatement, une fracture de Chance puis une fracture parcellaire.", "entree": "q_eclatement"},
+ {"id": "E3C", "n": "É3C", "titre": "Douleur qui irradie ou siège au sacrum", "but": "Le médecin distingue une racine comprimée par un disque d'une fracture du sacrum ou du coccyx.", "entree": "q_hernie"},
+ {"id": "E3D", "n": "É3D", "titre": "Dos frappé à basse énergie", "but": "Le médecin recherche un tassement chez le patient fragile avant de retenir une contusion musculaire.", "entree": "q_tassement"},
+]
+
+PASSAGES = {
+ "E1>E2": "La respiration, la moelle et les sphincters sont intacts : le médecin classe le traumatisme selon le siège et l'énergie.",
+ "E2>E3A": "La douleur siège au cou : le médecin cherche une lésion instable avant de conclure à une entorse.",
+ "E2>E3B": "Le choc a été violent : le médecin recherche une fracture instable du rachis thoraco-lombaire.",
+ "E2>E3C": "La douleur descend dans un membre ou siège au sacrum : le médecin cherche une racine comprimée.",
+ "E2>E3D": "Le choc a été modeste : le médecin pense à la fragilité osseuse puis au muscle.",
+}
+
+Q = {
+ # É1
+ "q_dissociation": {"e": "E1", "q": "Le patient a-t-il fait un arrêt respiratoire après un choc violent, ou présente-t-il des troubles de la déglutition et de la voix ?",
+   "pourquoi": "Une dissociation entre le crâne et le rachis étire le tronc cérébral et les nerfs crâniens inférieurs.",
+   "comment": "Le médecin ventile, immobilise la tête sans traction, appelle le 144 et demande un scanner de la jonction crânio-cervicale.",
+   "oui": "dx:dissociation", "non": "q_section", "lo": "jonction lésée", "ln": "respiration spontanée"},
+ "q_section": {"e": "E1", "q": "Le patient a-t-il perdu la force et les réflexes des membres, avec une pression basse et un pouls lent ?",
+   "pourquoi": "La moelle lésée interrompt les voies motrices et sympathiques, et la perte du tonus sympathique crée un choc neurogène.",
+   "comment": "Le médecin teste la force et la sensibilité des quatre membres, mesure la pression et le pouls, soutient la pression et surveille la respiration.",
+   "oui": "dx:section", "non": "q_hed", "lo": "lésion médullaire", "ln": "force conservée"},
+ "q_hed": {"e": "E1", "q": "Le patient anticoagulé souffre-t-il brutalement du dos, puis perd-il la force des jambes ?",
+   "pourquoi": "Un hématome épidural comprime la moelle de façon progressive, et l'anticoagulant le fait grossir.",
+   "comment": "Le médecin note l'anticoagulant et l'heure de prise, l'antagonise et demande une IRM urgente.",
+   "oui": "dx:hed", "non": "q_queue", "lo": "hématome épidural", "ln": "pas d'aggravation"},
+ "q_queue": {"e": "E1", "q": "Le patient ne sent-il plus son périnée, ou ne parvient-il plus à uriner ?",
+   "pourquoi": "Les racines sacrées comprimées commandent la vessie et le sphincter anal, et leur atteinte devient définitive sans décompression.",
+   "comment": "Le médecin teste la sensibilité du périnée, le tonus anal et mesure le résidu vésical par échographie.",
+   "oui": "dx:queue", "non": "q_odontoide", "lo": "queue de cheval", "ln": "périnée sensible"},
+ "q_odontoide": {"e": "E1", "q": "Un patient âgé souffre-t-il de la nuque haute après une chute sur la tête, même minime ?",
+   "pourquoi": "L'os fragile du sujet âgé casse la dent de l'axis, et le fragment peut comprimer le bulbe.",
+   "comment": "Le médecin immobilise le cou et demande un scanner cervical.",
+   "oui": "dx:odontoide", "non": "q_craie", "lo": "C1-C2", "ln": "nuque haute indolore"},
+ "q_craie": {"e": "E1", "q": "Le patient atteint d'une spondylarthrite ou d'une maladie de Forestier souffre-t-il d'une douleur nouvelle après un choc ?",
+   "pourquoi": "Le rachis ankylosé casse comme un os long, et la fracture traverse toute la colonne.",
+   "comment": "Le médecin immobilise le rachis dans sa position habituelle sans le redresser et demande un scanner de tout le rachis.",
+   "oui": "dx:craie", "non": "q_cou", "lo": "rachis ankylosé", "ln": "rachis souple"},
+ # É2
+ "q_cou": {"e": "E2", "q": "La douleur siège-t-elle au cou ?",
+   "pourquoi": "Le rachis cervical a ses propres lésions instables et ses règles d'imagerie.",
+   "comment": "Le médecin palpe les épineuses cervicales sans mobiliser le cou.",
+   "oui": "q_facettes", "non": "q_energie", "lo": "cou", "ln": "dos"},
+ "q_energie": {"e": "E2", "q": "Le patient a-t-il chuté de haut, subi une collision violente ou été éjecté ?",
+   "pourquoi": "Un choc violent dépasse la résistance des ligaments et produit des fractures instables.",
+   "comment": "Le médecin fait reconstituer l'accident, la hauteur de chute et le port de la ceinture.",
+   "oui": "q_eclatement", "non": "q_irradie", "lo": "haute énergie", "ln": "choc modeste"},
+ "q_irradie": {"e": "E2", "q": "La douleur descend-elle dans une jambe, ou siège-t-elle au sacrum ou au coccyx ?",
+   "pourquoi": "Une douleur qui irradie traduit une racine irritée, et une douleur sacrée fait craindre une atteinte des racines sacrées.",
+   "comment": "Le médecin fait décrire le trajet de la douleur et palpe le sacrum et le coccyx.",
+   "oui": "q_hernie", "non": "q_tassement", "lo": "racine ou sacrum", "ln": "douleur locale"},
+ # É3A
+ "q_facettes": {"e": "E3A", "q": "La tête reste-t-elle bloquée en rotation après un choc en flexion et torsion du cou ?",
+   "pourquoi": "Une facette passe par-dessus l'autre et bloque le cou, puis elle peut comprimer une racine ou la moelle.",
+   "comment": "Le médecin observe la position de la tête sans la corriger, teste les membres et demande un scanner.",
+   "oui": "dx:facettes", "non": "q_sciwora", "lo": "torticolis fixé", "ln": "cou mobile"},
+ "q_sciwora": {"e": "E3A", "q": "Le patient ressent-il des brûlures ou une faiblesse des mains plus marquées qu'aux jambes ?",
+   "pourquoi": "L'hyperextension pince la moelle dans un canal étroit, et le centre de la moelle porte les fibres des mains.",
+   "comment": "Le médecin compare la force des mains et des jambes et demande une IRM même si le scanner est normal.",
+   "oui": "dx:sciwora", "non": "q_whiplash", "lo": "atteinte centromédullaire", "ln": "mains normales"},
+ "q_whiplash": {"e": "E3A", "q": "La douleur cervicale est-elle apparue après une collision arrière, sans déficit ni critère canadien de risque ?",
+   "pourquoi": "L'accélération étire les tissus mous du cou sans léser l'os, et les critères canadiens écartent la fracture.",
+   "comment": "Le médecin applique les critères canadiens, teste la rotation active et les membres.",
+   "oui": "dx:whiplash", "non": "imp:cou", "lo": "entorse bénigne", "ln": "critère présent"},
+ # É3B
+ "q_eclatement": {"e": "E3B", "q": "Le patient est-il tombé de haut sur les pieds et souffre-t-il intensément de la charnière thoraco-lombaire ?",
+   "pourquoi": "La compression axiale fait éclater la vertèbre, et un fragment peut reculer dans le canal.",
+   "comment": "Le médecin palpe la charnière, teste les membres et les sphincters et demande un scanner.",
+   "oui": "dx:eclatement", "non": "q_chance", "lo": "fracture-éclatement", "ln": "pas de chute sur les pieds"},
+ "q_chance": {"e": "E3B", "q": "Une marque de ceinture barre-t-elle l'abdomen d'un passager qui souffre du dos ?",
+   "pourquoi": "La ceinture ventrale sert de pivot : le rachis s'ouvre en arrière et l'intestin est écrasé.",
+   "comment": "Le médecin palpe un écart entre les épineuses et demande un scanner du rachis et de l'abdomen.",
+   "oui": "dx:chance", "non": "q_processus", "lo": "fracture de Chance", "ln": "pas de marque"},
+ "q_processus": {"e": "E3B", "q": "La douleur siège-t-elle d'un seul côté du dos, sans déficit neurologique ?",
+   "pourquoi": "Un choc latéral arrache un processus transverse sans toucher le canal, mais il peut léser le rein.",
+   "comment": "Le médecin palpe la zone, recherche une hématurie et demande un scanner.",
+   "oui": "dx:processus", "non": "imp:energie", "lo": "fracture parcellaire", "ln": "aucun profil"},
+ # É3C
+ "q_hernie": {"e": "E3C", "q": "La douleur descend-elle dans un membre selon un trajet précis, et augmente-t-elle à la toux ?",
+   "pourquoi": "Un disque rompu comprime une racine, et la toux augmente la pression dans le canal.",
+   "comment": "Le médecin teste la force, les réflexes et la sensibilité de chaque racine et réalise le test de Lasègue.",
+   "oui": "dx:hernie", "non": "q_sacrum", "lo": "radiculopathie", "ln": "pas de trajet radiculaire"},
+ "q_sacrum": {"e": "E3C", "q": "La douleur siège-t-elle au sacrum ou au coccyx après une chute sur les fesses ?",
+   "pourquoi": "La chute écrase le sacrum ou le coccyx, et les trous sacrés peuvent comprimer les racines.",
+   "comment": "Le médecin palpe le sacrum, teste la sensibilité du périnée et demande une radiographie ou un scanner.",
+   "oui": "dx:sacrum", "non": "imp:racine", "lo": "sacrum ou coccyx", "ln": "aucun profil"},
+ # É3D
+ "q_tassement": {"e": "E3D", "q": "Un patient âgé ou ostéoporotique souffre-t-il du dos debout, avec un soulagement couché ?",
+   "pourquoi": "L'os fragile cède sous une charge modeste et la vertèbre s'écrase en avant.",
+   "comment": "Le médecin palpe les épineuses, demande une radiographie et organise le bilan d'ostéoporose.",
+   "oui": "dx:tassement", "non": "q_contusion", "lo": "tassement", "ln": "os solide"},
+ "q_contusion": {"e": "E3D", "q": "La douleur siège-t-elle dans les muscles à côté du rachis, sans irradiation ni déficit ?",
+   "pourquoi": "Le choc lèse les muscles paravertébraux, et la contracture réflexe entretient la douleur.",
+   "comment": "Le médecin palpe les muscles, vérifie que les épineuses restent indolores et que l'examen neurologique est normal.",
+   "oui": "dx:contusion", "non": "imp:faible", "lo": "contusion", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "cou": {"titre": "Un critère de risque cervical persiste", "texte": "Le médecin maintient l'immobilisation et demande un scanner cervical."},
+ "energie": {"titre": "La lésion du dos reste inclassée", "texte": "Le médecin garde le patient à plat et demande un scanner de tout le rachis."},
+ "racine": {"titre": "L'irradiation reste inexpliquée", "texte": "Le médecin demande une IRM et revoit l'examen neurologique."},
+ "faible": {"titre": "La douleur reste inexpliquée", "texte": "Le médecin demande une radiographie et recherche une fracture pathologique ou une cause non traumatique."},
+}
+
+SORTIES = {
+ "whiplash": [{"q": "Une faiblesse ou des fourmillements des membres apparaissent-ils ?", "vers": "q_sciwora", "pourquoi": "Un déficit fait rechercher une atteinte médullaire derrière une entorse."}],
+ "contusion": [{"q": "La douleur touche-t-elle les épineuses ou le patient est-il âgé ?", "vers": "q_tassement", "pourquoi": "Une fracture peut se cacher derrière une contusion."}],
+ "hernie": [{"q": "Une anesthésie du périnée ou une rétention urinaire apparaissent-elles ?", "vers": "q_queue", "pourquoi": "Une hernie volumineuse peut comprimer la queue de cheval."}],
+ "tassement": [{"q": "La douleur s'accompagne-t-elle d'une faiblesse des jambes ou d'un trouble urinaire ?", "vers": "q_queue", "pourquoi": "Un recul du mur postérieur peut comprimer les racines."}],
+ "processus": [{"q": "Le patient présente-t-il une hématurie ou une douleur abdominale ?", "vers": "imp:energie", "pourquoi": "Une lésion du rein ou de l'abdomen accompagne souvent ces fractures."}],
+}

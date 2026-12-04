@@ -1,0 +1,117 @@
+SSP = (81, "S5.2")
+# Algorithme décisionnel du SSP S5.2 (douleur dorsale ou lombaire) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord l'aorte, la compression nerveuse et l'infection, qui tuent ou paralysent en quelques heures.", "entree": "q_dissection"},
+ {"id": "E2", "n": "É2", "titre": "Classer la douleur selon son origine", "but": "Le médecin sépare la douleur viscérale projetée, la douleur avec drapeaux rouges, la douleur radiculaire et la lombalgie axiale, car chaque profil ouvre son propre étage.", "entree": "q_viscerale"},
+ {"id": "E3A", "n": "É3A", "titre": "Douleur projetée d'un viscère", "but": "Le médecin cherche une pancréatite ou une colique néphrétique.", "entree": "q_pancreas"},
+ {"id": "E3B", "n": "É3B", "titre": "Drapeaux rouges : tumeur ou fracture", "but": "Le médecin cherche une métastase, un myélome ou un tassement ostéoporotique.", "entree": "q_cancer"},
+ {"id": "E3C", "n": "É3C", "titre": "Douleur qui descend dans la jambe", "but": "Le médecin sépare la hernie discale du canal lombaire étroit.", "entree": "q_lasegue"},
+ {"id": "E3D", "n": "É3D", "titre": "Lombalgie axiale sans drapeau rouge", "but": "Le médecin repère une lombalgie inflammatoire ou facettaire avant de retenir la lombalgie commune.", "entree": "q_inflam"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin cherche maintenant l'origine de la douleur.",
+ "E2>E3A": "La douleur ne dépend pas des mouvements du rachis : le médecin cherche un viscère en cause.",
+ "E2>E3B": "Un drapeau rouge existe : le médecin cherche une tumeur ou une fracture.",
+ "E2>E3C": "La douleur descend dans la jambe : le médecin cherche une racine ou un canal comprimés.",
+ "E2>E3D": "La douleur reste axiale, sans drapeau rouge : le médecin cherche une cause inflammatoire ou articulaire avant la lombalgie commune.",
+}
+
+Q = {
+ # É1
+ "q_dissection": {"e": "E1", "q": "La douleur dorsale est-elle déchirante et maximale d'emblée, avec une asymétrie des pouls ou de la pression entre les bras ?",
+   "pourquoi": "Une dissection aortique progresse en minutes et peut se rompre ou couper les artères des organes.",
+   "comment": "Le médecin mesure la pression aux deux bras, palpe les pouls, appelle le 144 et demande un angio-scanner.",
+   "oui": "dx:dissection", "non": "q_aaa", "lo": "douleur aortique", "ln": "début non brutal"},
+ "q_aaa": {"e": "E1", "q": "Une douleur lombaire brutale s'accompagne-t-elle d'un malaise ou d'une hypotension chez un homme âgé ou fumeur ?",
+   "pourquoi": "Une rupture d'anévrisme de l'aorte abdominale saigne dans le rétropéritoine et tue en quelques heures.",
+   "comment": "Le médecin palpe une masse battante, mesure la pression, fait une échographie au lit et appelle le 144.",
+   "oui": "dx:aaa", "non": "q_hematome", "lo": "rupture possible", "ln": "hémodynamique stable"},
+ "q_hematome": {"e": "E1", "q": "Sous anticoagulant, une douleur dorsale brutale est-elle suivie d'une faiblesse des jambes ?",
+   "pourquoi": "Un hématome épidural comprime la moelle et impose la réversion de l'anticoagulation et la décompression chirurgicale.",
+   "comment": "Le médecin teste la force et les réflexes, vérifie l'anticoagulant et demande une IRM en urgence.",
+   "oui": "dx:hematome", "non": "q_queue", "lo": "hématome épidural", "ln": "pas de déficit brutal"},
+ "q_queue": {"e": "E1", "q": "Une lombosciatique bilatérale s'accompagne-t-elle d'une anesthésie en selle ou de troubles urinaires ?",
+   "pourquoi": "Une compression des racines sacrées paralyse vessie et sphincters ; la récupération dépend du délai de décompression.",
+   "comment": "Le médecin teste la sensibilité du périnée et le tonus anal, mesure le résidu et demande une IRM lombaire en urgence.",
+   "oui": "dx:queue", "non": "q_fievre", "lo": "queue de cheval", "ln": "périnée normal"},
+ "q_fievre": {"e": "E1", "q": "La douleur lombaire s'accompagne-t-elle de fièvre ou de frissons ?",
+   "pourquoi": "Une fièvre fait craindre une infection du rachis ou un rein infecté en amont d'un obstacle.",
+   "comment": "Le médecin mesure la température, fait une bandelette urinaire et prélève hémocultures et CRP.",
+   "oui": "q_rein", "non": "q_viscerale", "lo": "fébrile", "ln": "apyrétique"},
+ "q_rein": {"e": "E1", "q": "La douleur fébrile siège-t-elle dans une fosse lombaire, avec des signes urinaires et une dilatation des cavités rénales ?",
+   "pourquoi": "Une pyélonéphrite en amont d'un obstacle évolue vite vers le choc septique et exige une dérivation urinaire.",
+   "comment": "Le médecin percute la fosse lombaire et demande une échographie rénale en urgence ; un rachis douloureux à la percussion oriente plutôt vers une spondylodiscite.",
+   "oui": "dx:pnobs", "non": "dx:discite", "lo": "rein obstrué", "ln": "rachis infecté"},
+ # É2
+ "q_viscerale": {"e": "E2", "q": "La douleur est-elle indépendante des mouvements du rachis, colique ou transfixiante ?",
+   "pourquoi": "Une douleur que le mouvement ne modifie pas vient d'un viscère et non du rachis.",
+   "comment": "Le médecin mobilise le rachis, observe si le patient s'agite ou reste immobile et palpe l'abdomen.",
+   "oui": "q_pancreas", "non": "q_drapeaux", "lo": "viscérale", "ln": "mécanique"},
+ "q_drapeaux": {"e": "E2", "q": "Le patient a-t-il plus de 50 ans, un cancer connu, un amaigrissement, une douleur nocturne ou une ostéoporose ?",
+   "pourquoi": "Ces drapeaux rouges orientent vers une tumeur, un myélome ou une fracture et justifient une imagerie.",
+   "comment": "Le médecin interroge sur les antécédents, le poids et le sommeil, et percute les épineuses.",
+   "oui": "q_cancer", "non": "q_radic", "lo": "drapeau rouge", "ln": "aucun drapeau"},
+ "q_radic": {"e": "E2", "q": "La douleur descend-elle dans la jambe, sous le genou ?",
+   "pourquoi": "Une douleur qui suit un dermatome sous le genou traduit l'irritation d'une racine nerveuse.",
+   "comment": "Le médecin fait dessiner le trajet de la douleur et teste force, sensibilité et réflexes des membres inférieurs.",
+   "oui": "q_lasegue", "non": "q_inflam", "lo": "radiculaire", "ln": "axiale"},
+ # É3A
+ "q_pancreas": {"e": "E3A", "q": "Une douleur épigastrique transfixiante vers le dos est-elle soulagée en se penchant en avant ?",
+   "pourquoi": "Le pancréas, rétropéritonéal, projette sa douleur dans le dos ; l'antéflexion relâche la tension sur la glande.",
+   "comment": "Le médecin palpe l'épigastre, interroge sur l'alcool et les calculs biliaires et dose la lipase.",
+   "oui": "dx:pancreatite", "non": "q_colique", "lo": "pancréatite", "ln": "pas de douleur épigastrique"},
+ "q_colique": {"e": "E3A", "q": "La douleur lombaire est-elle colique et agitante, irradiant vers l'aine ou les organes génitaux ?",
+   "pourquoi": "Un calcul qui distend l'uretère provoque une douleur par crises qui empêche le patient de rester immobile.",
+   "comment": "Le médecin cherche une hématurie à la bandelette et demande une échographie ou un scanner low-dose.",
+   "oui": "dx:visceral", "non": "imp:lombalgie", "lo": "colique néphrétique", "ln": "aucun profil"},
+ # É3B
+ "q_cancer": {"e": "E3B", "q": "Chez un patient atteint de cancer, la douleur croît-elle, réveille-t-elle la nuit et résiste-t-elle au repos ?",
+   "pourquoi": "Une métastase vertébrale détruit l'os et peut évoluer vers la fracture ou la compression médullaire.",
+   "comment": "Le médecin percute les épineuses, examine la neurologie et demande une IRM du rachis.",
+   "oui": "dx:metastase", "non": "q_myelome", "lo": "métastase", "ln": "pas de cancer connu"},
+ "q_myelome": {"e": "E3B", "q": "La douleur osseuse persiste-t-elle avec une anémie, une hypercalcémie ou une insuffisance rénale ?",
+   "pourquoi": "Un myélome détruit l'os et libère du calcium, tandis que les chaînes légères abîment le rein.",
+   "comment": "Le médecin demande formule sanguine, calcémie, créatinine et électrophorèse des protéines.",
+   "oui": "dx:myelome", "non": "q_tassement", "lo": "myélome", "ln": "bilan normal"},
+ "q_tassement": {"e": "E3B", "q": "Une douleur dorsale brutale en ceinture est-elle apparue après un effort minime chez une personne âgée ?",
+   "pourquoi": "Un os ostéoporotique se tasse sous une charge banale.",
+   "comment": "Le médecin percute l'épineuse douloureuse, demande une radiographie et une densitométrie.",
+   "oui": "dx:tassement", "non": "imp:lombalgie", "lo": "tassement", "ln": "aucun profil"},
+ # É3C
+ "q_lasegue": {"e": "E3C", "q": "La douleur radiculaire est-elle reproduite par l'élévation de la jambe tendue ?",
+   "pourquoi": "Une hernie discale étire la racine ; l'élévation de la jambe met la racine en tension et réveille la douleur.",
+   "comment": "Le médecin réalise le signe de Lasègue et cherche un déficit moteur ou sensitif du territoire concerné.",
+   "oui": "dx:sciatique", "non": "q_claudication", "lo": "Lasègue positif", "ln": "Lasègue négatif"},
+ "q_claudication": {"e": "E3C", "q": "La douleur des jambes apparaît-elle à la marche et cède-t-elle en se penchant en avant ou en s'asseyant ?",
+   "pourquoi": "Un canal rétréci comprime les racines en extension ; la flexion élargit le canal.",
+   "comment": "Le médecin palpe les pouls pour écarter une claudication artérielle et demande une IRM si une intervention est envisagée.",
+   "oui": "dx:canal", "non": "imp:lombalgie", "lo": "canal étroit", "ln": "aucun profil"},
+ # É3D
+ "q_inflam": {"e": "E3D", "q": "La lombalgie a-t-elle débuté avant 45 ans, réveille-t-elle en seconde partie de nuit et s'améliore-t-elle au mouvement ?",
+   "pourquoi": "Une inflammation des sacro-iliaques et des enthèses donne une raideur au repos qui cède à l'activité.",
+   "comment": "Le médecin mesure la raideur matinale, recherche HLA-B27 et CRP et demande une IRM des sacro-iliaques.",
+   "oui": "dx:spa", "non": "q_extension", "lo": "inflammatoire", "ln": "mécanique"},
+ "q_extension": {"e": "E3D", "q": "Chez un sujet âgé, la douleur augmente-t-elle en extension et en rotation du tronc ?",
+   "pourquoi": "Les articulations postérieures arthrosiques se compriment en extension.",
+   "comment": "Le médecin fait l'extension-rotation du rachis et palpe les articulaires postérieures.",
+   "oui": "dx:facettaire", "non": "q_meca", "lo": "facettaire", "ln": "extension indolore"},
+ "q_meca": {"e": "E3D", "q": "La douleur est-elle mécanique, sans drapeau rouge ni signe neurologique ?",
+   "pourquoi": "La lombalgie commune guérit le plus souvent en quelques semaines avec le maintien de l'activité, sans imagerie.",
+   "comment": "Le médecin vérifie l'absence de drapeau rouge, prescrit un AINS court et encourage la reprise des activités.",
+   "oui": "dx:commune", "non": "imp:lombalgie", "lo": "lombalgie commune", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "lombalgie": {"titre": "Aucun profil ne se confirme", "texte": "Le médecin reprend les drapeaux rouges, demande CRP et formule sanguine et une imagerie si la douleur persiste plus de six semaines."},
+ "compression": {"titre": "Une compression médullaire doit être exclue", "texte": "Le médecin demande une IRM du rachis en urgence."},
+}
+
+SORTIES = {
+ "commune": [{"q": "La douleur persiste-t-elle plus de six semaines ou un drapeau rouge apparaît-il ?", "vers": "q_drapeaux", "pourquoi": "Une cause spécifique doit être recherchée."}],
+ "sciatique": [{"q": "Un déficit moteur, une anesthésie en selle ou des troubles sphinctériens apparaissent-ils ?", "vers": "q_queue", "pourquoi": "Une compression sévère impose l'IRM et la chirurgie."}],
+ "visceral": [{"q": "Le patient a-t-il plus de 60 ans et fait-il sa première colique ?", "vers": "q_aaa", "pourquoi": "Une rupture d'anévrisme imite la colique néphrétique."}],
+ "tassement": [{"q": "Une faiblesse des jambes apparaît-elle ?", "vers": "imp:compression", "pourquoi": "Le mur postérieur peut reculer dans le canal."},
+               {"q": "Une anémie ou une hypercalcémie accompagnent-elles le tassement ?", "vers": "q_myelome", "pourquoi": "Un myélome peut provoquer le tassement."}],
+ "facettaire": [{"q": "La douleur devient-elle nocturne ou s'accompagne-t-elle d'un amaigrissement ?", "vers": "q_drapeaux", "pourquoi": "Un drapeau rouge fait rechercher une tumeur."}],
+}

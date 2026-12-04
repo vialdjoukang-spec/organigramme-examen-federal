@@ -1,0 +1,115 @@
+SSP = (170, "F2.22")
+# Algorithme décisionnel du SSP F2.22 (polyglobulie).
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord la thrombose artérielle ou splanchnique, l'hyperviscosité, l'hémorragie et l'ischémie des extrémités.", "entree": "q_deficit"},
+ {"id": "E2", "n": "É2", "titre": "Classer la polyglobulie selon son mécanisme", "but": "Le médecin écarte une fausse polyglobulie, puis sépare la forme primaire (EPO basse, JAK2) des formes secondaires hypoxiques ou non hypoxiques.", "entree": "q_fausse"},
+ {"id": "E3A", "n": "É3A", "titre": "Fausse polyglobulie ou médicament", "but": "Le médecin cherche une déshydratation, un médicament stimulant ou un syndrome de Gaisböck.", "entree": "q_hemoconc"},
+ {"id": "E3B", "n": "É3B", "titre": "Polyglobulie primaire", "but": "Le médecin distingue la maladie de Vaquez, un syndrome myéloprolifératif mixte et une forme familiale.", "entree": "q_vaquez"},
+ {"id": "E3C", "n": "É3C", "titre": "Polyglobulie secondaire hypoxique", "but": "Le médecin cherche une maladie respiratoire, un tabagisme, l'altitude ou une cardiopathie cyanogène.", "entree": "q_hypox"},
+ {"id": "E3D", "n": "É3D", "titre": "Polyglobulie secondaire sans hypoxie", "but": "Le médecin cherche une tumeur sécrétant de l'EPO ou une cause rénale.", "entree": "q_tumeur"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence ne se dessine : le médecin classe la polyglobulie selon son mécanisme.",
+ "E2>E3A": "Un contexte explique peut-être l'hématocrite élevé : le médecin le vérifie avant de parler de vraie polyglobulie.",
+ "E2>E3B": "L'EPO est basse ou JAK2 est mutée : le médecin explore une polyglobulie primaire.",
+ "E2>E3C": "La saturation est basse ou la carboxyhémoglobine élevée : le médecin cherche la cause de l'hypoxie.",
+ "E2>E3D": "L'oxygénation est normale avec une EPO élevée : le médecin cherche une tumeur ou une cause rénale.",
+ "E3A>E2": "Aucune fausse polyglobulie ne se confirme : le médecin dose l'EPO et recherche JAK2.",
+}
+
+Q = {
+ # É1
+ "q_deficit": {"e": "E1", "q": "Le patient présente-t-il un déficit neurologique brutal ou une douleur thoracique constrictive ?",
+   "pourquoi": "L'hématocrite élevé active les plaquettes et favorise l'AVC et l'infarctus, qui exigent la filière vasculaire.",
+   "comment": "Le médecin note l'heure du début, calcule le NIHSS, enregistre l'ECG et alerte le 144.",
+   "oui": "dx:thrombose_art", "non": "q_abdo", "lo": "AVC ou SCA", "ln": "aucun déficit"},
+ "q_abdo": {"e": "E1", "q": "Le patient présente-t-il une douleur abdominale intense malgré un examen peu parlant, ou une ascite ?",
+   "pourquoi": "Une thrombose portale, mésentérique ou sus-hépatique révèle souvent un syndrome myéloprolifératif.",
+   "comment": "Le médecin palpe l'abdomen, cherche une ascite et demande l'écho-Doppler ou l'angio-scanner.",
+   "oui": "dx:splanchnique", "non": "q_visc", "lo": "douleur disproportionnée", "ln": "abdomen calme"},
+ "q_visc": {"e": "E1", "q": "Le patient présente-t-il des céphalées intenses avec un flou visuel, des vertiges ou des acouphènes ?",
+   "pourquoi": "Un sang trop visqueux ralentit la microcirculation cérébrale et rétinienne ; la saignée urgente le fluidifie.",
+   "comment": "Le médecin mesure l'hématocrite, examine le fond d'œil et recherche un déficit focal.",
+   "oui": "dx:hyperviscosite", "non": "q_saigne", "lo": "hyperviscosité", "ln": "pas de signe"},
+ "q_saigne": {"e": "E1", "q": "Le patient saigne-t-il du nez, des gencives, de la peau ou du tube digestif ?",
+   "pourquoi": "Des plaquettes très nombreuses consomment le facteur von Willebrand et provoquent des saignements paradoxaux, aggravés par l'aspirine.",
+   "comment": "Le médecin évalue l'hémodynamique, compte les plaquettes, cherche l'aspirine ou un AINS et dose le facteur von Willebrand.",
+   "oui": "dx:willebrand", "non": "q_brulure", "lo": "saignement", "ln": "aucun saignement"},
+ "q_brulure": {"e": "E1", "q": "Les pieds ou les mains sont-ils rouges, chauds et brûlants, avec des pouls présents ?",
+   "pourquoi": "Des microthrombi plaquettaires obstruent les artérioles des extrémités et peuvent mener à la nécrose.",
+   "comment": "Le médecin palpe les pouls distaux, demande si le froid soulage et inspecte les orteils.",
+   "oui": "dx:erythromelalgie", "non": "q_fausse", "lo": "érythromélalgie", "ln": "extrémités normales"},
+ # É2
+ "q_fausse": {"e": "E2", "q": "Un contexte de déshydratation, de médicament stimulant ou de syndrome métabolique peut-il expliquer l'hématocrite ?",
+   "pourquoi": "Une baisse du plasma ou un médicament élèvent l'hématocrite sans maladie de la moelle.",
+   "comment": "Le médecin cherche des pertes, relit l'ordonnance et mesure le poids, le tour de taille et la pression.",
+   "oui": "q_hemoconc", "non": "q_epo_basse", "lo": "contexte explicatif", "ln": "aucun contexte"},
+ "q_epo_basse": {"e": "E2", "q": "L'EPO est-elle basse, ou la mutation JAK2 est-elle présente ?",
+   "pourquoi": "Une production d'hématies sans EPO signe une polyglobulie primaire.",
+   "comment": "Le médecin dose l'EPO sérique et demande la recherche de JAK2.",
+   "oui": "q_vaquez", "non": "q_sat", "lo": "EPO basse ou JAK2", "ln": "EPO normale ou haute"},
+ "q_sat": {"e": "E2", "q": "La saturation artérielle est-elle basse ou la carboxyhémoglobine est-elle élevée ?",
+   "pourquoi": "L'hypoxie stimule l'EPO ; l'oxymètre surestime la saturation chez le fumeur exposé au CO.",
+   "comment": "Le médecin mesure la saturation au repos et pendant le sommeil, et la carboxyhémoglobine sur gazométrie.",
+   "oui": "q_hypox", "non": "q_tumeur", "lo": "hypoxie", "ln": "oxygénation normale"},
+ # É3A
+ "q_hemoconc": {"e": "E3A", "q": "Le patient est-il déshydraté par des pertes digestives, une fièvre ou des apports insuffisants ?",
+   "pourquoi": "Une baisse du plasma élève l'hématocrite alors que la masse des hématies reste normale.",
+   "comment": "Le médecin mesure la pression couché puis debout, examine les muqueuses et contrôle l'hémoglobine après réhydratation.",
+   "oui": "dx:hemoconcentration", "non": "q_medic", "lo": "déshydratation", "ln": "hydratation normale"},
+ "q_medic": {"e": "E3A", "q": "Le patient reçoit-il de la testostérone, de l'EPO, un iSGLT2 ou des stéroïdes anabolisants ?",
+   "pourquoi": "Ces médicaments stimulent la production d'hématies et augmentent le risque de thrombose.",
+   "comment": "Le médecin relit l'ordonnance, établit le lien temporel et cherche des signes de dopage.",
+   "oui": "dx:iatrogene", "non": "q_gaisbock", "lo": "médicament stimulant", "ln": "aucun médicament"},
+ "q_gaisbock": {"e": "E3A", "q": "Le patient présente-t-il une obésité abdominale, une HTA et un tabagisme avec un hématocrite modérément élevé ?",
+   "pourquoi": "Le syndrome de Gaisböck réduit le plasma sans augmenter la masse des hématies.",
+   "comment": "Le médecin mesure le tour de taille et la pression, quantifie le tabac et l'alcool et cherche un SAOS.",
+   "oui": "dx:gaisbock", "non": "q_epo_basse", "lo": "syndrome métabolique", "ln": "aucun profil"},
+ # É3B
+ "q_vaquez": {"e": "E3B", "q": "Le patient porteur de JAK2 présente-t-il un prurit après la douche chaude, une érythrose ou une grosse rate ?",
+   "pourquoi": "Ces signes, avec JAK2 et une EPO basse, signent une maladie de Vaquez.",
+   "comment": "Le médecin interroge sur le prurit aquagénique, palpe la rate et confirme la mutation JAK2.",
+   "oui": "dx:vaquez", "non": "q_mixte", "lo": "Vaquez", "ln": "profil incomplet"},
+ "q_mixte": {"e": "E3B", "q": "Les plaquettes sont-elles aussi élevées, ou une mutation CALR ou MPL est-elle présente ?",
+   "pourquoi": "Une atteinte de plusieurs lignées oriente vers un syndrome myéloprolifératif mixte.",
+   "comment": "Le médecin lit les plaquettes et les leucocytes, mesure la flèche splénique et demande CALR et MPL.",
+   "oui": "dx:smp_mixte", "non": "q_famille", "lo": "plusieurs lignées", "ln": "érythrocytose isolée"},
+ "q_famille": {"e": "E3B", "q": "La polyglobulie existe-t-elle depuis le jeune âge, avec des parents atteints ?",
+   "pourquoi": "Une forme congénitale touche le récepteur de l'EPO ou la détection de l'oxygène.",
+   "comment": "Le médecin reconstitue l'histoire familiale et adresse pour le bilan génétique.",
+   "oui": "dx:familiale", "non": "imp:primaire", "lo": "forme familiale", "ln": "pas de famille"},
+ # É3C
+ "q_hypox": {"e": "E3C", "q": "Le patient fume-t-il, a-t-il une BPCO ou présente-t-il des ronflements avec somnolence diurne ?",
+   "pourquoi": "Le tabac, la BPCO et l'apnée du sommeil créent une hypoxie chronique qui stimule l'EPO.",
+   "comment": "Le médecin quantifie le tabac, demande la spirométrie et la polysomnographie.",
+   "oui": "dx:hypoxie", "non": "q_altitude", "lo": "cause respiratoire", "ln": "poumons sains"},
+ "q_altitude": {"e": "E3C", "q": "Le patient vit-il en haute altitude, ou présente-t-il une cyanose centrale avec hippocratisme et souffle ?",
+   "pourquoi": "Le manque d'oxygène de l'air ou un shunt cardiaque droit-gauche stimulent l'EPO.",
+   "comment": "Le médecin interroge sur le lieu de vie, ausculte le cœur et demande l'échocardiographie.",
+   "oui": "dx:altitude", "non": "imp:hypoxie", "lo": "altitude ou shunt", "ln": "aucune cause"},
+ # É3D
+ "q_tumeur": {"e": "E3D", "q": "Le patient présente-t-il une hématurie, une douleur lombaire, un amaigrissement ou une masse rénale ou hépatique ?",
+   "pourquoi": "Un carcinome rénal, un CHC ou un hémangioblastome sécrètent de l'EPO sans hypoxie.",
+   "comment": "Le médecin palpe les fosses lombaires, cherche une hématurie et demande l'échographie ou le scanner.",
+   "oui": "dx:paraneoplasique", "non": "q_rein", "lo": "tumeur suspecte", "ln": "aucune tumeur"},
+ "q_rein": {"e": "E3D", "q": "Le patient a-t-il une HTA réfractaire, des reins gros et bosselés ou une greffe rénale récente ?",
+   "pourquoi": "Une ischémie rénale ou des kystes stimulent la production locale d'EPO.",
+   "comment": "Le médecin palpe les reins, ausculte un souffle abdominal et demande l'échographie rénale avec Doppler.",
+   "oui": "dx:renale", "non": "imp:secondaire", "lo": "cause rénale", "ln": "reins normaux"},
+}
+
+IMPASSES = {
+ "primaire": {"titre": "La forme primaire reste inclassée", "texte": "Le médecin adresse en hématologie pour la biopsie médullaire et le panel de mutations, et poursuit les saignées et l'aspirine si l'hématocrite reste élevé."},
+ "hypoxie": {"titre": "L'hypoxie reste inexpliquée", "texte": "Le médecin mesure l'oxymétrie nocturne et l'affinité de l'hémoglobine, et adresse en pneumologie ou en cardiologie."},
+ "secondaire": {"titre": "La cause secondaire reste inconnue", "texte": "Le médecin demande un scanner abdominal et cérébral à la recherche d'une tumeur sécrétant de l'EPO, et adresse en hématologie."},
+}
+
+SORTIES = {
+ "hemoconcentration": [{"q": "L'hémoglobine reste-t-elle élevée après la réhydratation ?", "vers": "q_epo_basse", "pourquoi": "Une vraie polyglobulie persiste et impose le dosage de l'EPO et de JAK2."}],
+ "gaisbock": [{"q": "L'hématocrite reste-t-il élevé après l'arrêt du tabac et des diurétiques, ou un prurit apparaît-il ?", "vers": "q_epo_basse", "pourquoi": "Une maladie de Vaquez peut se cacher derrière un syndrome métabolique."}],
+ "iatrogene": [{"q": "L'hématocrite reste-t-il élevé après l'arrêt du médicament ?", "vers": "q_epo_basse", "pourquoi": "Une polyglobulie vraie coexiste alors avec le médicament."}],
+ "hypoxie": [{"q": "La saturation et la carboxyhémoglobine se révèlent-elles normales ?", "vers": "q_tumeur", "pourquoi": "Sans hypoxie, une tumeur sécrétant de l'EPO doit être recherchée."}],
+ "vaquez": [{"q": "Une douleur abdominale ou une ascite apparaissent-elles ?", "vers": "q_abdo", "pourquoi": "La maladie de Vaquez expose aux thromboses splanchniques."}],
+ "familiale": [{"q": "Un prurit aquagénique ou une grosse rate apparaissent-ils ?", "vers": "q_vaquez", "pourquoi": "Une maladie de Vaquez peut survenir aussi chez le sujet jeune."}],
+}

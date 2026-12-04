@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme F1.17</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 146, "code": "F1.17", "titre": "Pâleur", "circuit": "MONOGRAPHIQUE", "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/146_SSP_F1.17/json_F1.17_à_Auditer", "regle_or": "Le médecin sépare d'abord la pâleur localisée d'un membre ischémique de la pâleur généralisée du choc, de l'hypoglycémie et de la grossesse extra-utérine, mesure la glycémie capillaire et vérifie les trois lignées de la formule sanguine devant toute anémie."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord le choc hémorragique, la grossesse extra-utérine rompue, la crise drépanocytaire, l'ischémie d'un membre et l'hypoglycémie.", "entree": "q_choc"}, {"id": "E2", "n": "É2", "titre": "Classer la pâleur : anémie ou non, et quel mécanisme", "but": "Le médecin vérifie l'anémie, puis cherche une atteinte de toutes les lignées ou une hémolyse, car chaque mécanisme ouvre son propre étage.", "entree": "q_anemie"}, {"id": "E3A", "n": "É3A", "titre": "Plusieurs lignées atteintes : moelle défaillante", "but": "Le médecin distingue une leucémie aiguë, une aplasie et une myélodysplasie.", "entree": "q_blastes"}, {"id": "E3B", "n": "É3B", "titre": "Anémie hémolytique", "but": "Le médecin distingue une hémolyse intravasculaire massive d'une hémolyse auto-immune ou héréditaire.", "entree": "q_urines"}, {"id": "E3C", "n": "É3C", "titre": "Anémie par défaut de production", "but": "Le médecin lit le volume globulaire et la ferritine pour trouver une carence, une inflammation ou une insuffisance rénale.", "entree": "q_micro"}, {"id": "E3D", "n": "É3D", "titre": "Pâleur sans anémie", "but": "Le médecin cherche un phéochromocytome, une hypothyroïdie ou une pâleur constitutionnelle.", "entree": "q_crises"}], "passages": {"E1>E2": "Aucune urgence vitale ne se dessine : le médecin vérifie l'anémie et son mécanisme.", "E2>E3A": "Plusieurs lignées sanguines sont touchées : le médecin cherche une maladie de la moelle.", "E2>E3B": "L'anémie s'accompagne d'ictère, d'urines foncées ou de réticulocytes élevés : le médecin cherche le type d'hémolyse.", "E2>E3C": "L'anémie est isolée et ne se régénère pas : le médecin cherche une carence, une inflammation ou une insuffisance rénale.", "E2>E3D": "L'hémoglobine est normale : le médecin cherche une vasoconstriction cutanée hormonale ou constitutionnelle."}, "q": {"q_choc": {"e": "E1", "q": "Le patient pâle présente-t-il une tachycardie, une hypotension, des marbrures ou un saignement visible ?", "pourquoi": "La vitesse de la perte sanguine prime sur le chiffre d'hémoglobine, qui reste normal au début d'une hémorragie aiguë.", "comment": "Le médecin mesure pouls et pression, cherche un saignement digestif ou traumatique, pose deux voies veineuses et appelle le 144.", "oui": "dx:choc", "non": "q_geu", "lo": "choc", "ln": "hémodynamique stable"}, "q_geu": {"e": "E1", "q": "La patiente en âge de procréer présente-t-elle une douleur pelvienne, un malaise ou un retard de règles ?", "pourquoi": "Une hémorragie intrapéritonéale se présente d'abord par une pâleur chez une femme jeune qui compense longtemps.", "comment": "Le médecin demande la date des dernières règles, palpe l'abdomen et réalise un test de grossesse immédiat.", "oui": "q_hcg", "non": "q_drepano", "lo": "femme à risque", "ln": "non concerné"}, "q_hcg": {"e": "E1", "q": "Le test de grossesse est-il positif ?", "pourquoi": "Un test positif avec douleur pelvienne et pâleur impose de considérer une grossesse extra-utérine rompue.", "comment": "Le médecin réalise un test urinaire, dose la bêta-hCG sérique et demande une échographie endovaginale.", "oui": "dx:geu", "non": "q_drepano", "lo": "positif", "ln": "négatif"}, "q_drepano": {"e": "E1", "q": "Le patient drépanocytaire devient-il brutalement pâle, avec une rate qui grossit ou une fièvre ?", "pourquoi": "La rate peut séquestrer brutalement le sang, ou la moelle cesser de produire sous l'effet d'un parvovirus ; l'anémie devient vite profonde.", "comment": "Le médecin palpe la rate, dose l'hémoglobine et les réticulocytes et prépare une transfusion.", "oui": "dx:drepano", "non": "q_membre", "lo": "crise drépanocytaire", "ln": "pas de drépanocytose"}, "q_membre": {"e": "E1", "q": "La pâleur touche-t-elle un seul membre, froid et sans pouls ?", "pourquoi": "Une pâleur localisée signe l'arrêt brutal du flux artériel ; les nerfs et les muscles meurent en quelques heures.", "comment": "Le médecin compare les pouls et la température des membres, teste sensibilité et motricité, débute l'héparine et appelle le chirurgien vasculaire.", "oui": "dx:ischemie", "non": "q_glycemie", "lo": "membre ischémique", "ln": "pâleur diffuse"}, "q_glycemie": {"e": "E1", "q": "Le patient pâle transpire-t-il et tremble-t-il, avec une glycémie capillaire basse ?", "pourquoi": "L'hypoglycémie libère de l'adrénaline qui contracte les vaisseaux de la peau ; le cerveau manque de glucose.", "comment": "Le médecin mesure la glycémie capillaire et resucre par voie orale ou IV.", "oui": "dx:hypoglycemie", "non": "q_anemie", "lo": "hypoglycémie", "ln": "glycémie normale"}, "q_anemie": {"e": "E2", "q": "Les conjonctives et les plis palmaires sont-ils pâles, avec une hémoglobine basse ?", "pourquoi": "Une pâleur des muqueuses traduit une anémie ; une pâleur de la peau seule peut venir d'une vasoconstriction ou du teint.", "comment": "Le médecin abaisse la paupière inférieure, examine les plis palmaires et demande une formule sanguine complète.", "oui": "q_lignees", "non": "q_crises", "lo": "anémie", "ln": "hémoglobine normale"}, "q_lignees": {"e": "E2", "q": "Les globules blancs ou les plaquettes sont-ils aussi anormaux, avec infections, saignements ou purpura ?", "pourquoi": "L'atteinte de plusieurs lignées désigne la moelle, qui ne produit plus ou qui est envahie.", "comment": "Le médecin lit la formule complète, cherche des pétéchies, des gencives qui saignent et une fièvre.", "oui": "q_blastes", "non": "q_hemolyse", "lo": "plusieurs lignées", "ln": "anémie isolée"}, "q_hemolyse": {"e": "E2", "q": "L'anémie s'accompagne-t-elle d'un ictère, d'urines foncées ou de réticulocytes élevés ?", "pourquoi": "Une anémie qui se régénère avec destruction des globules rouges désigne une hémolyse, et non un défaut de production.", "comment": "Le médecin dose réticulocytes, LDH, bilirubine libre et haptoglobine.", "oui": "q_urines", "non": "q_micro", "lo": "hémolyse", "ln": "anémie arégénérative"}, "q_blastes": {"e": "E3A", "q": "Le frottis montre-t-il des blastes, ou le patient présente-t-il des ganglions, une grosse rate ou des douleurs osseuses ?", "pourquoi": "Les blastes envahissent la moelle et chassent les cellules normales ; les infections et les saignements menacent.", "comment": "Le médecin demande la lecture urgente du frottis, palpe les aires ganglionnaires et la rate et adresse en hématologie le jour même.", "oui": "dx:leucemie", "non": "q_moelle", "lo": "blastes", "ln": "pas de blaste"}, "q_moelle": {"e": "E3A", "q": "La pancytopénie s'accompagne-t-elle de réticulocytes très bas, sans grosse rate ni ganglion ?", "pourquoi": "Une moelle déserte ne produit plus aucune lignée ; seule la biopsie la distingue d'une moelle envahie.", "comment": "Le médecin dose les réticulocytes et adresse pour myélogramme et biopsie ostéo-médullaire.", "oui": "dx:aplasie", "non": "q_age", "lo": "moelle pauvre", "ln": "réticulocytes présents"}, "q_age": {"e": "E3A", "q": "Le patient âgé présente-t-il une anémie macrocytaire sans carence en vitamine B12 ni en folates ?", "pourquoi": "Les cellules souches anormales produisent des cellules qui meurent dans la moelle ; l'évolution vers la leucémie est possible.", "comment": "Le médecin écarte carences, alcool, hypothyroïdie et médicaments, puis adresse pour myélogramme.", "oui": "dx:smd", "non": "imp:moelle", "lo": "myélodysplasie", "ln": "profil atypique"}, "q_urines": {"e": "E3B", "q": "Les urines sont-elles rouges ou noires, avec des douleurs lombaires ou une fièvre, après une transfusion, un médicament ou des fèves ?", "pourquoi": "Les globules rouges éclatent dans les vaisseaux ; l'hémoglobine libre lèse le rein et la coagulation peut s'emballer.", "comment": "Le médecin réalise une bandelette, sans globules rouges au sédiment, arrête la transfusion et hydrate.", "oui": "dx:hemolyse_aigue", "non": "q_coombs", "lo": "hémoglobinurie", "ln": "urines claires"}, "q_coombs": {"e": "E3B", "q": "Le test de Coombs est-il positif, ou existe-t-il une hémolyse familiale avec grosse rate ?", "pourquoi": "Des anticorps ou un défaut de la membrane du globule rouge le font détruire par la rate.", "comment": "Le médecin demande le test de Coombs direct, lit le frottis et interroge sur la famille.", "oui": "dx:ahai", "non": "imp:hemolyse", "lo": "Coombs ou famille", "ln": "Coombs négatif"}, "q_micro": {"e": "E3C", "q": "Les globules rouges sont-ils petits, avec une ferritine basse ?", "pourquoi": "Le manque de fer empêche la fabrication de l'hémoglobine ; il révèle souvent un saignement digestif ou gynécologique.", "comment": "Le médecin dose ferritine et VGM, interroge sur les règles et les selles et prévoit des endoscopies selon l'âge et le sexe.", "oui": "dx:ferriprive", "non": "q_macro", "lo": "carence en fer", "ln": "fer normal"}, "q_macro": {"e": "E3C", "q": "Les globules rouges sont-ils gros, avec une langue rouge lisse ou des fourmillements ?", "pourquoi": "Le manque de B12 ou de folates bloque la synthèse de l'ADN ; la B12 manquante lèse aussi la moelle épinière.", "comment": "Le médecin dose B12 et folates et supplémente la B12 avant tout folate.", "oui": "dx:megaloblastique", "non": "q_irc", "lo": "macrocytose", "ln": "volume normal"}, "q_irc": {"e": "E3C", "q": "Le patient souffre-t-il d'une insuffisance rénale chronique avancée ?", "pourquoi": "Le rein malade fabrique trop peu d'érythropoïétine, et la moelle ralentit sa production.", "comment": "Le médecin dose créatinine, ferritine et saturation de la transferrine, et contrôle la pression avant tout traitement par EPO.", "oui": "dx:irc", "non": "q_inflam", "lo": "rein malade", "ln": "rein normal"}, "q_inflam": {"e": "E3C", "q": "Le patient souffre-t-il d'une maladie inflammatoire, infectieuse ou tumorale, avec une CRP élevée et une ferritine normale ou haute ?", "pourquoi": "L'hepcidine produite pendant l'inflammation séquestre le fer dans les macrophages et la moelle en manque.", "comment": "Le médecin dose CRP, ferritine et saturation de la transferrine et recherche la maladie causale.", "oui": "dx:inflammatoire", "non": "imp:production", "lo": "inflammation", "ln": "CRP normale"}, "q_crises": {"e": "E3D", "q": "La pâleur survient-elle par crises, avec céphalées, sueurs, palpitations et hypertension ?", "pourquoi": "Les catécholamines contractent les vaisseaux cutanés ; la poussée hypertensive peut provoquer AVC ou infarctus.", "comment": "Le médecin mesure la pression pendant une crise et dose les métanéphrines plasmatiques ou urinaires.", "oui": "dx:pheo", "non": "q_frileux", "lo": "crises adrénergiques", "ln": "pâleur permanente"}, "q_frileux": {"e": "E3D", "q": "Le patient est-il frileux, fatigué, avec une peau sèche et un pouls lent ?", "pourquoi": "Le manque d'hormone thyroïdienne réduit le débit sanguin cutané et épaissit la peau.", "comment": "Le médecin dose la TSH et la T4 libre.", "oui": "dx:hypothyroidie", "non": "q_teint", "lo": "hypothyroïdie", "ln": "pas de signe thyroïdien"}, "q_teint": {"e": "E3D", "q": "La pâleur est-elle ancienne, avec des conjonctives roses et une hémoglobine normale ?", "pourquoi": "Une peau fine et peu vascularisée paraît pâle sans aucune maladie ; les muqueuses restent roses.", "comment": "Le médecin compare avec d'anciennes photographies et vérifie la formule sanguine.", "oui": "dx:constitutionnelle", "non": "imp:sansanemie", "lo": "teint constitutionnel", "ln": "pâleur récente"}}, "impasses": {"moelle": {"titre": "Aucune maladie médullaire typique ne se confirme", "texte": "Le médecin adresse le patient en hématologie pour myélogramme et biopsie ostéo-médullaire."}, "hemolyse": {"titre": "Aucune cause d'hémolyse ne se confirme", "texte": "Le médecin demande la lecture urgente du frottis à la recherche de schizocytes, car une microangiopathie thrombotique impose un traitement immédiat."}, "production": {"titre": "Aucune cause de défaut de production ne se confirme", "texte": "Le médecin dose la TSH, recherche une prise d'alcool ou de médicaments et adresse en hématologie."}, "sansanemie": {"titre": "La pâleur reste inexpliquée", "texte": "Le médecin contrôle la formule sanguine à distance et recherche une maladie générale si d'autres symptômes apparaissent."}}, "sorties": {"constitutionnelle": [{"q": "La pâleur devient-elle récente, avec fatigue ou essoufflement ?", "vers": "q_anemie", "pourquoi": "Une anémie qui s'installe doit être écartée par une formule sanguine."}], "ferriprive": [{"q": "La carence survient-elle chez un homme ou une femme ménopausée, ou persiste-t-elle malgré le fer ?", "vers": "imp:production", "pourquoi": "Le médecin recherche un saignement digestif ou une malabsorption par endoscopies."}], "smd": [{"q": "Des blastes apparaissent-ils au frottis ?", "vers": "q_blastes", "pourquoi": "La myélodysplasie peut évoluer vers une leucémie aiguë."}], "hypothyroidie": [{"q": "L'anémie est-elle macrocytaire avec une langue lisse ou des fourmillements ?", "vers": "q_macro", "pourquoi": "Une carence en B12 auto-immune accompagne souvent la thyroïdite."}], "inflammatoire": [{"q": "Une fièvre s'accompagne-t-elle d'un souffle cardiaque nouveau ?", "vers": "imp:production", "pourquoi": "Le médecin écarte une endocardite par hémocultures et échocardiographie."}]}, "dx": {"choc": {"id": "choc", "type": "rouge", "label": "Choc hémorragique", "dx": ["DX.12"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Une pâleur avec tachycardie, hypotension et marbrures impose la réanimation et l'arrêt du saignement.", "si": "Le patient pâle, en sueurs et agité saigne visiblement ou présente un méléna ou un traumatisme.", "geste": "Le médecin pose deux voies veineuses, administre des cristalloïdes en hypotension permissive, l'acide tranexamique, transfuse et antagonise les antithrombotiques.", "src": "DX.12", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La perte de volume réduit la précharge.", "cascade": "La réponse sympathique vasoconstricte la peau.", "consequence_cible": "L'acidose lactique traduit l'hypoxie cellulaire."}, "traitement": {"titre": "Protocole thérapeutique aigu chiffré et réanimation hémostatique (Compendium suisse)", "colonnes": ["Intervention / Molécule", "Posologie et objectif cible", "Délai / Fenêtre critique", "Vigilance et contre-indications"], "lignes": [["Cristalloïdes équilibrés (Ringer-Lactate/Acétate)", "Bolus 250–500 mL réchauffés ; cible PAS 80–90 mmHg (hypotension permissive)", "Immédiat en attendant le sang et l'hémostase", "Éviter excès de NaCl 0,9 % ; si trauma crânien grave : maintenir PAM >= 80 mmHg"], ["Acide tranexamique (Cyklokapron)", "1 g IV en 10 min puis 1 g IV en perfusion sur 8 h", "Impérativement < 3 heures après traumatisme ou début", "Perte d'efficacité/risque au-delà de 3 h en trauma ; adapter si IR sévère chronique"], ["Transfusion massive équilibrée + Fibrinogène", "Ratio 1 CGR : 1 PFC : 1 plaquettes + Fibrinogène 2–4 g IV si < 1,5–2 g/L", "Activation immédiate si classe III–IV ou score ABC >= 2", "Associer réchauffement actif et gluconate/chlorure de calcium IV contre hypocalcémie"], ["Antagonisation antithrombotiques (CCP / Idarucizumab)", "AVK : CCP 25–50 UI/kg + Vit K 10 mg IV ; Dabigatran : Idarucizumab 5 g IV", "Extrême urgence dès identification d'un anticoagulant oral", "Pour inhibiteurs Xa (apixaban/rivaroxaban) : andexanet alfa ou CCP haute dose selon protocole"]], "fichier": "DX.12.json"}}, "geu": {"id": "geu", "type": "rouge", "label": "Grossesse extra-utérine rompue", "dx": ["DX.13"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Une pâleur avec douleur pelvienne et test de grossesse positif impose réanimation et chirurgie.", "si": "Une femme jeune présente un malaise, une douleur abdominale basse et un retard de règles.", "geste": "Le médecin réanime, transfuse si besoin, titre l'antalgie, injecte les immunoglobulines anti-D chez la femme rhésus négatif et adresse en chirurgie.", "src": "DX.13", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le trophoblaste érode la paroi tubaire mince.", "cascade": "La trompe se rompt.", "consequence_cible": "L'hémopéritoine provoque un choc hémorragique."}, "traitement": {"titre": "Protocole thérapeutique chiffré aigu et postopératoire (Compendium suisse)", "colonnes": ["Phase et molécule", "Posologie suisse", "Indication précise", "Contre-indications / Vigilance"], "lignes": [["Réanimation volémique (Ringer-Lactate + CGR)", "Ringer-Lactate 500 mL IV si PAS < 90 mmHg + CGR selon choc/Hb + O2 SpO2 92–96 %", "GEU rompue avec hypotension, pâleur ou choc hémorragique", "Éviter l'excès dilutif de cristalloïdes seuls ; préférer CGR précoces"], ["Antalgie titrée (Paracétamol + Morphine)", "Paracétamol 1 g IV/6 h + Morphine 2–3 mg IV/5 min si EVA >= 7", "Douleur pelvienne aiguë sévère pré- et postopératoire", "Proscrire formellement AINS (risque hémorragique et rénal)"], ["Immunoglobulines anti-D (Rhophylac)", "300 µg (1500 UI) IV ou IM en dose unique dans les 72 h", "Toute patiente Rhésus négatif (RAI anti-D négative) après GEU", "Vérifier l'absence d'allergie aux Ig ; tracer dans le dossier"], ["Relais postopératoire (Énoxaparine + Fer)", "Énoxaparine 40 mg/j SC si alitement + Fer oral (1 j/2) ou Ferinject IV", "Prévention thromboembolique après hémostase et correction anémique", "Ne débuter l'HBPM qu'après confirmation d'absence de saignement actif"]], "fichier": "DX.13.json"}}, "drepano": {"id": "drepano", "type": "rouge", "label": "Séquestration splénique ou crise aplasique drépanocytaire", "dx": ["DX.14"], "urgence": "immédiat", "famille": "F2 · Coagulation et thrombose", "court": "Une pâleur brutale avec grosse rate chez un enfant drépanocytaire impose la transfusion urgente.", "si": "L'enfant drépanocytaire devient pâle, abattu, avec une rate qui grossit rapidement ou sans réticulocytes.", "geste": "Le médecin transfuse des culots phénotypés, administre la ceftriaxone en cas de fièvre et adresse en hématologie.", "src": "DX.14", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'HbS polymérise dans la rate acide et hypoxique.", "cascade": "Les hématies se bloquent dans la pulpe rouge.", "consequence_cible": "Le choc et l'anémie aiguë menacent la vie."}, "traitement": {"titre": "Protocole thérapeutique chiffré aigu et de fond (Compendium suisse / SwissPedDose)", "colonnes": ["Traitement / Molécule", "Posologie pédiatrique / adulte suisse", "Objectif et durée", "Contre-indications / Pièges"], "lignes": [["Culots globulaires phénotypés Rh-Kell déleucocytés", "10–15 mL/kg sur 2–3 h (ou 5 mL/kg lent si Hb < 40 g/L chronique/aplasique)", "Corriger choc et Hb +20–30 g/L sans dépasser 100–110 g/L", "PIÈGE FATAL : surtransfuser > 110 g/L avant relargage splénique"], ["Ceftriaxone IV (si fièvre >= 38,5 °C)", "50–100 mg/kg/j IV en 1×/j (max 2–4 g/j selon SwissPedDose)", "Couvrir pneumocoque/Salmonella dans l'heure suivant l'admission", "Contre-indiquée chez nouveau-né ictérique / co-administration calcium IV même ligne"], ["Pénicilline V orale (prophylaxie chronique)", "125 mg 2×/j (< 3 ans) ou 250 mg 2×/j (>= 3 ans) PO en continu", "Prévention sepsis à pneumocoque dès 2 mois jusqu'à >= 5 ans (ou à vie si splénectomie)", "Vérifier observance parentale ; macrolide si allergie avérée aux pénicillines"], ["Hydroxycarbamide (Siklos) + Acide folique", "15–30 mg/kg/j PO en 1×/j (titration hématologue) + Acide folique 1–5 mg/j", "Augmenter HbF, réduire crises et syndromes thoraciques ; suivi NFS", "Tératogène (contraception obligatoire) ; surveiller neutropénie/thrombopénie"]], "fichier": "DX.14.json"}}, "hypoglycemie": {"id": "hypoglycemie", "type": "rouge", "label": "Hypoglycémie sévère", "dx": ["DX.17"], "urgence": "urgent", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une pâleur avec sueurs et tremblements chez un diabétique traité impose la glycémie capillaire et le resucrage.", "si": "Le patient diabétique devient pâle, sudoral, tremblant puis confus.", "geste": "Le médecin donne des glucides oraux si le patient avale, du glucose IV ou du glucagon sinon, et l'octréotide sous sulfamide.", "src": "DX.17", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'insuline ou un sulfamide maintient une insulinémie inadaptée.", "cascade": "La décharge adrénergique vasoconstricte la peau.", "consequence_cible": "Le cerveau manque de glucose."}, "traitement": {"titre": "Protocole thérapeutique chiffré suisse d'urgence (SSED / Compendium / SwissPedDose)", "colonnes": ["Situation clinique", "Molécule / Substrat", "Posologie exacte", "Vigilance et suite"], "lignes": [["Patient conscient (déglutition sûre)", "Glucides rapides oraux (« règle des 15 »)", "15 g de glucose (3–4 sucres ou 150 mL jus/soda) PO ; répéter après 15 min si < 4,0 mmol/L", "Puis collation lente si repas > 1 h ; glucose pur obligatoire si sous acarbose"], ["Trouble de conscience AVEC VVP", "Glucose hypertonique IV (G30–40 % ou G10 %)", "Adulte : 20–40 mL G30–40 % IV lent (ou 100–150 mL G10 %) ; Enfant : 2 mL/kg G10 % IV", "Ajouter vitamine B1 100–300 mg IV si alcoolique/dénutri ; perfusion G5/G10 % si sulfonylurée"], ["Trouble de conscience SANS VVP", "Glucagon IM/SC ou intranasal (Baqsimi)", "Adulte/enfant >= 25 kg : 1 mg IM/SC ou 3 mg IN ; Enfant < 25 kg : 0,5 mg IM/SC", "Inefficace si alcoolisme aigu/dénutrition ; placer en PLS ; relayer par repas dès réveil"], ["Hypoglycémie réfractaire sous sulfonylurée", "Octréotide (Sandostatine) + Glucose IV", "50 µg SC ou IV toutes les 6–8 h (en milieu hospitalier)", "Hospitalisation 24–48 h avec contrôles glycémiques horaires et arrêt définitif de la sulfonylurée"]], "fichier": "DX.17.json"}}, "ischemie": {"id": "ischemie", "type": "rouge", "label": "Ischémie aiguë de membre", "dx": ["DX.15"], "urgence": "urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un membre pâle, froid et sans pouls impose l'héparine IV et l'avis vasculaire urgent.", "si": "Le patient ressent une douleur brutale d'un membre qui devient blanc, froid et engourdi.", "geste": "Le médecin administre l'héparine non fractionnée IV, l'antalgie et adresse en chirurgie vasculaire.", "src": "DX.15", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Un embole ou une thrombose occlut l'artère.", "cascade": "Les capillaires se vident et les artérioles se spasment.", "consequence_cible": "Les nerfs puis le muscle se nécrosent après quelques heures."}, "traitement": {"titre": "Protocole pharmacologique aigu et de prévention secondaire (Compendium suisse)", "colonnes": ["Molécule / Classe", "Posologie suisse", "Indication précise", "Contre-indications / Vigilance"], "lignes": [["Héparine non fractionnée (Liquemin)", "Bolus 5000 UI (70–100 UI/kg) IV puis 15–18 UI/kg/h IVSE (aPTT 1,5–2,5×)", "Immédiatement dès diagnostic d'ischémie aiguë périphérique", "CONTRE-INDICATION si TIH (donner argatroban) ou hémorragie vitale active"], ["Morphine IV + Paracétamol IV", "Paracétamol 1 g IV/6 h + Morphine 2–3 mg IV/5 min si EVA >= 7", "Douleur ischémique aiguë majeure avant/après geste", "Surveiller fréquence respiratoire et éviter AINS en cas de rhabdomyolyse"], ["Apixaban / Rivaroxaban (ou AVK)", "Ex. Apixaban 5 mg 2×/j PO (adapter si âge >= 80, poids <= 60, créat >= 133)", "Prévention secondaire au long cours si fibrillation auriculaire emboligène", "Proscrire AOD si valve mécanique (AVK obligatoire) ou DFG < 15 mL/min"], ["Aspirine 100 mg/j + Atorvastatine 40–80 mg/j", "Aspirine 100 mg/j PO + Atorvastatine 40–80 mg/j PO (cible LDL < 1,4 mmol/L)", "Thrombose sur athérosclérose / pontage / post-stenting périphérique", "Vérifier tolérance gastrique et interactions CYP3A4 des statines"]], "fichier": "DX.15.json"}}, "hemolyse_aigue": {"id": "hemolyse_aigue", "type": "rouge", "label": "Hémolyse aiguë intravasculaire massive", "dx": ["DX.16"], "urgence": "urgent", "famille": "F3 · Néphron et équilibre hydro-électrolytique", "court": "Une pâleur avec urines foncées et ictère impose l'hyperhydratation et la recherche de la cause.", "si": "Le patient présente brutalement une pâleur, des urines rouges ou noires, des lombalgies et un ictère.", "geste": "Le médecin hyperhydrate, recherche un paludisme grave, une microangiopathie ou un toxique et traite la cause.", "src": "DX.16", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'haptoglobine se sature et l'hémoglobine libre circule.", "cascade": "Elle capte le monoxyde d'azote et lèse les tubules rénaux.", "consequence_cible": "L'insuffisance rénale aiguë menace."}, "traitement": {"titre": "Protocole thérapeutique chiffré aigu et de consolidation (Compendium suisse)", "colonnes": ["Traitement / Mesure", "Posologie et objectif suisse", "Indication", "Contre-indications / Vigilance"], "lignes": [["Hyperhydratation IV (NaCl 0,9 % ± bicarbonate)", "1500–3000 mL/24 h (bolus 500–1000 mL initial) ; cible diurèse > 100–150 mL/h", "Toute hémoglobinurie aiguë avec diurèse conservée", "STOPPER et dialyser si anurie installée ou œdème pulmonaire"], ["Artésunate IV (paludisme grave)", "2,4 mg/kg IV à H0, H12, H24 puis 1×/j (>= 24 h) puis relais oral Riamet", "Paludisme grave à P. falciparum (OMS)", "Surveiller NFS/LDH jusqu'à J28 (hémolyse retardée post-artésunate PADH)"], ["Échanges plasmatiques + Méthylprednisolone + Caplacizumab", "1,5 vol plasmatique/j (PFC) + Méthylprednisolone 1 mg/kg/j + Caplacizumab 10 mg IV puis SC/j", "Uniquement si MAT / PTT confirmé ou fortement suspecté", "Contre-indication absolue à la transfusion plaquettaire hors hémorragie vitale"], ["Acide folique oral", "5 mg/j PO pendant 4–8 semaines", "Soutien de la régénération médullaire post-hémolytique", "Ne pas prescrire de fer systématique (surcharge déjà libérée par hémolyse)"]], "fichier": "DX.16.json"}}, "leucemie": {"id": "leucemie", "type": "profil", "label": "Leucémie aiguë", "dx": ["DX.9"], "urgence": "urgent", "famille": "F10 · Oncogenèse et séquences critiques", "court": "Une pâleur avec infections, saignements et blastes sur le frottis impose l'hématologie urgente.", "si": "Le patient présente pâleur, fièvre, ecchymoses et gingivorragies.", "geste": "Le médecin demande frottis et myélogramme, prévient le syndrome de lyse et adresse en hématologie pour induction.", "src": "DX.9", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les blastes envahissent la moelle.", "cascade": "L'hématopoïèse normale s'effondre.", "consequence_cible": "L'anémie, les infections et les hémorragies apparaissent."}, "traitement": {"titre": "Protocole pharmacologique chiffré selon Compendium suisse", "colonnes": ["Indication et contexte", "Molécules et schéma standard", "Posologie / cible clé", "Vigilance et contre-indications"], "lignes": [["Suspicion de LAM3 promyélocytaire", "Trétinoïne (ATRA / Vesanoid) PO + trioxyde d'arsenic (ATO) IV", "ATRA 45 mg/m²/j PO en 2 prises immédiatement dès la suspicion", "Surveiller syndrome de différenciation (dexaméthasone 10 mg IV/12 h) et QTc sous arsenic"], ["Syndrome de lyse tumorale avéré / haut risque", "Rasburicase (Fasturtec) IV ou Allopurinol PO + hyperhydratation IV", "Rasburicase 0,2 mg/kg/j IV sur 30 min (1–5 j) ; allopurinol 300 mg/j PO", "Rasburicase STRICTEMENT contre-indiquée si déficit en G6PD (hémolyse mortelle)"], ["LAM sujet fit (< 65–70 ans)", "Induction « 3+7 » : daunorubicine (ou idarubicine) + cytarabine ± midostaurine (si FLT3+)", "Cytarabine 100–200 mg/m²/j IV continu J1–J7 + anthracycline J1–J3", "Toxicité cardiaque cumulative des anthracyclines (FEVG) ; aplasie 3–4 semaines"], ["LAM sujet âgé / unfit (> 70 ans ou comorbidités)", "Azacitidine SC + Vénétoclax (Venclyxto) PO", "Vénétoclax titré sur J1–J3 (100 -> 200 -> 400 mg/j) + azacitidine 75 mg/m² × 7 j", "Réduire drastiquement la dose de vénétoclax (jusqu'à 50–100 mg/j) si co-prescription de posaconazole !"]], "fichier": "DX.9.json"}}, "aplasie": {"id": "aplasie", "type": "profil", "label": "Aplasie médullaire", "dx": ["DX.10"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Une pancytopénie sans blastes avec moelle pauvre fait évoquer une aplasie médullaire.", "si": "Le patient présente pâleur, infections et saignements, sans adénopathie ni splénomégalie.", "geste": "Le médecin demande la biopsie ostéo-médullaire, transfuse des produits irradiés et traite toute neutropénie fébrile.", "src": "DX.10", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Des lymphocytes T détruisent les progéniteurs médullaires.", "cascade": "La graisse remplace le tissu hématopoïétique.", "consequence_cible": "Les trois lignées chutent."}, "traitement": {"titre": "Protocole thérapeutique chiffré selon Compendium suisse", "colonnes": ["Situation thérapeutique", "Traitement et posologie", "Durée et cibles", "Vigilance et contre-indications"], "lignes": [["Patient < 40 ans avec donneur familial HLA-identique", "Allogreffe de moelle osseuse (conditionnement cyclophosphamide ± fludarabine + SAL)", "Prophylaxie GVHD par ciclosporine + méthotrexate ; guérison 85–90 %", "Produits sanguins irradiés à vie/prolongés ; jamais de sang de la fratrie avant greffe"], ["Patient > 40 ans ou sans donneur familial (1re ligne)", "SAL de cheval (40 mg/kg/j IV × 4 j) + Ciclosporine PO + Eltrombopag 150 mg/j PO", "Eltrombopag ~6 mois ; ciclosporine ≥ 12 mois puis décroissance très lente", "Prémédication + prednisone 2–3 sem contre maladie sérique du SAL ; taux résiduel CsA 150–250 µg/L"], ["Support transfusionnel en phase critique", "CGR et concentrés plaquettaires déleucocytés et IRRADIÉS", "Seuils : Hb < 70–80 g/L ; plaquettes < 10 G/L (< 20 si fièvre, > 50 si saignement/BOM)", "Prévention stricte GVHD transfusionnelle et limitation de l'allo-immunisation HLA"], ["Neutropénie fébrile aiguë", "Pipéracilline-tazobactam 4,5 g IV/6–8 h (ou céfépime/méropénème) ± voriconazole si > 72–96 h", "Début < 1 heure après hémocultures ; poursuite jusqu'à apyrexie et sortie d'aplasie", "Éviter néphrotoxiques (aminosides) si associé à la ciclosporine autant que possible"]], "fichier": "DX.10.json"}}, "smd": {"id": "smd", "type": "profil", "label": "Syndrome myélodysplasique", "dx": ["DX.8"], "urgence": "semi-urgent", "famille": "F10 · Oncogenèse et séquences critiques", "court": "Une anémie macrocytaire du sujet âgé sans carence fait rechercher une myélodysplasie.", "si": "Le patient âgé présente une fatigue, une pâleur et parfois d'autres cytopénies.", "geste": "Le médecin élimine carences, hypothyroïdie, alcool et médicaments et demande le myélogramme.", "src": "DX.8", "mecanisme": {"declencheur": "Un clone médullaire produit des cellules qui meurent avant de sortir.", "cascade": "L'hématopoïèse devient inefficace.", "consequence_cible": "Les cytopénies s'installent et l'évolution leucémique menace."}}, "ahai": {"id": "ahai", "type": "profil", "label": "Anémie hémolytique auto-immune ou héréditaire", "dx": ["DX.7"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Une anémie avec ictère, réticulocytes élevés et haptoglobine effondrée signe une hémolyse.", "si": "Le patient présente pâleur, ictère, urines foncées et parfois splénomégalie.", "geste": "Le médecin demande le Coombs et le frottis, débute la prednisone dans l'AHAI à anticorps chauds et l'acide folique.", "src": "DX.7", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Des anticorps ou un défaut de membrane fragilisent les hématies.", "cascade": "La rate ou le complément les détruisent.", "consequence_cible": "L'anémie régénérative et l'ictère apparaissent."}, "traitement": {"titre": "Protocole thérapeutique chiffré selon Compendium suisse", "colonnes": ["Situation clinique", "Traitement de 1re ligne et posologie", "2e ligne / relais et accompagnement", "Vigilance et contre-indications"], "lignes": [["AHAI à anticorps chauds (aiguë ou chronique)", "Prednisone 1 mg/kg/j PO (ou méthylprednisolone 1–2 mg/kg/j IV si grave) + acide folique 5 mg/j PO", "Décroissance lente sur 4–6 mois ; si réfractaire/dépendant : rituximab 375 mg/m²/sem × 4", "Vérifier sérologie VHB avant rituximab ; protection gastrique/osseuse si corticoïdes prolongés"], ["Maladie des agglutinines froides", "Éviction stricte du froid + maintien à 37 °C + acide folique 5 mg/j", "Si forme chronique sévère : rituximab (± bendamustine) ou inhibiteur C1s en hématologie", "Corticoïdes peu efficaces ; toujours réchauffer perfusions et CGR à 37 °C"], ["Déficit en G6PD (crise ou prévention)", "Arrêt immédiat de l'agent oxydant + hyperhydratation IV si hémoglobinurie + CGR uniquement si mal tolérée", "Remise écrite de la liste officielle des substances interdites à vie", "Proscrire sulfamidés/cotrimoxazole, dapsone, primaquine, rasburicase, bleu de méthylène, fèves"], ["Sphérocytose héréditaire", "Acide folique 5 mg/j PO au long cours ; CGR si crise aplasique au Parvovirus B19", "Splénectomie laparoscopique si formes sévères (après 5–6 ans)", "Vaccination obligatoire ≥ 2 sem pré-opératoire (pneumocoque, méningocoques, Hib) + carte d'asplénie"]], "fichier": "DX.7.json"}}, "ferriprive": {"id": "ferriprive", "type": "profil", "label": "Anémie ferriprive", "dx": ["DX.1"], "urgence": "semi-urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une anémie microcytaire avec ferritine basse impose de rechercher un saignement digestif ou gynécologique.", "si": "Le patient pâle et fatigué présente des ongles cassants ou des règles abondantes.", "geste": "Le médecin dose la ferritine, recherche la source du saignement et prescrit le fer.", "src": "DX.1", "mecanisme": {"declencheur": "Le manque de fer bloque la synthèse de l'hème.", "cascade": "Les érythroblastes se divisent davantage.", "consequence_cible": "Les hématies deviennent petites et pâles."}}, "megaloblastique": {"id": "megaloblastique", "type": "profil", "label": "Anémie mégaloblastique", "dx": ["DX.4"], "urgence": "semi-urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une anémie macrocytaire avec glossite et paresthésies fait doser la vitamine B12 et les folates.", "si": "Le patient présente un teint jaune paille, une langue rouge et des troubles de l'équilibre.", "geste": "Le médecin dose B12 et folates, administre la vitamine B12 IM s'il existe des signes neurologiques et corrige la cause.", "src": "DX.4", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le manque de B12 ou de folates bloque la synthèse de l'ADN.", "cascade": "Les érythroblastes grandissent sans se diviser.", "consequence_cible": "L'hématopoïèse devient inefficace et la moelle épinière souffre."}, "traitement": {"titre": "Protocoles suisses de substitution et surveillance de la réponse", "colonnes": ["Situation clinique", "Schéma thérapeutique de référence", "Suivi et vigilance spécifique"], "lignes": [["Carence B12 avec signes neurologiques ou malabsorption sévère (Biermer)", "Cyanocobalamine / Hydroxocobalamine 1000 µg IM 1×/j ou 3×/sem pendant 1–2 sem, puis 1×/sem × 4 sem, puis 1000 µg IM / 1–3 mois À VIE", "Kaliémie J3–J7 (si Hb très basse), rétic J7–J10, Hb + bilan martial à 4 sem ; suivi gastroscopique Biermer"], ["Carence B12 sans signe neuro ni urgence (malabsorption partielle, metformine, végan)", "Vitamine B12 1000 à 2000 µg/jour PO (absorption passive ~1 % sans FI) ou schéma IM court puis relais oral", "Contrôle Hb + B12/AMM à 4–8 semaines pour vérifier l'efficacité de la voie orale"], ["Carence pure en folates (B12 formellement exclue !)", "Acide folique 1 à 5 mg/jour PO pendant 1 à 4 mois (+ correction cause / alcool / grossesse)", "JAMAIS en monothérapie avant exclusion formelle d'un déficit en B12"], ["Anémie mégaloblastique profonde chronique (ex. Hb 50 g/L bien tolérée)", "Traitement vitaminique IM immédiat sans transfusion massive", "Éviter l'OAP de surcharge (TACO) ; si angor actif -> 1 seul culot très lent (3–4 h)"]], "fichier": "DX.4.json"}}, "inflammatoire": {"id": "inflammatoire", "type": "profil", "label": "Anémie inflammatoire", "dx": ["DX.2"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Une anémie avec ferritine normale ou élevée et syndrome inflammatoire oriente vers une maladie chronique.", "si": "Le patient atteint d'une maladie inflammatoire, d'une infection ou d'un cancer présente une anémie modérée.", "geste": "Le médecin recherche le foyer inflammatoire, infectieux ou tumoral et traite la cause.", "src": "DX.2", "mecanisme": {"declencheur": "L'inflammation stimule l'hepcidine.", "cascade": "L'hepcidine bloque la ferroportine et séquestre le fer.", "consequence_cible": "La moelle manque de fer disponible."}}, "irc": {"id": "irc", "type": "profil", "label": "Anémie de l'insuffisance rénale chronique", "dx": ["DX.5"], "urgence": "chronique", "famille": "F3 · Néphron et équilibre hydro-électrolytique", "court": "Une anémie normocytaire chez un insuffisant rénal relève de l'érythropoïétine après correction du fer.", "si": "Le patient insuffisant rénal présente une pâleur et une fatigue.", "geste": "Le médecin vérifie le fer, contrôle la pression artérielle et adresse en néphrologie pour l'érythropoïétine.", "src": "DX.5", "mecanisme": {"declencheur": "Le rein lésé produit moins d'érythropoïétine.", "cascade": "La moelle reçoit moins de stimulation.", "consequence_cible": "L'anémie s'aggrave avec la fonction rénale."}}, "pheo": {"id": "pheo", "type": "profil", "label": "Phéochromocytome", "dx": ["DX.11"], "urgence": "urgent", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une pâleur paroxystique avec céphalées, sueurs et hypertension sévère fait doser les métanéphrines.", "si": "Le patient présente des crises de pâleur froide, de palpitations, de sueurs et de céphalées.", "geste": "Le médecin dose les métanéphrines, traite une crise par phentolamine ou nicardipine IV et prépare l'exérèse par alpha-bloquant puis bêta-bloquant.", "src": "DX.11", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La tumeur libère des catécholamines par décharges.", "cascade": "La stimulation alpha-1 vasoconstricte la peau.", "consequence_cible": "La crise hypertensive menace le cœur et le cerveau."}, "traitement": {"titre": "Protocole pharmacologique chiffré (urgence et préparation opératoire)", "colonnes": ["Phase clinique", "Molécule et posologie suisse", "Objectif et durée", "Contre-indications et précautions"], "lignes": [["Crise hypertensive aiguë (USI)", "Phentolamine IV (bolus 2–5 mg répétés ou perfusion) ou Nicardipine IV titrée", "Réduction contrôlée et rapide de la PA sous monitoring invasif", "JAMAIS de bêtabloquant avant alpha-blocage efficace ; éviter chute tensionnelle brutale"], ["Préparation préopératoire — Étape 1 (Alpha)", "Doxazosine PO (2 à 16 mg/j) ou Phénoxybenzamine PO (10 mg × 2/j jusqu'à ~1 mg/kg/j)", "Durée 10–14 jours avant chirurgie + eau (2–3 L/j) + régime riche en sel dès J2–J3", "Surveiller hypotension orthostatique initiale ; expansion volémique obligatoire"], ["Préparation préopératoire — Étape 2 (Bêta)", "Métoprolol, Bisoprolol ou Propranolol PO à faible dose (seulement si FC > 80–90/min)", "Introduit UNIQUEMENT après ≥ 3–4 jours d'alpha-blocage bien établi (cible FC 60–80/min)", "Contre-indiqué tant que l'alpha-blocage n'est pas effectif ; prudence si asthme"], ["Surveillance et post-exérèse bilatérale", "Hydrocortisone + Fludrocortisone (uniquement si surrénalectomie bilatérale sans épargne)", "Substitution minéralo- et glucocorticoïde à vie si asurrénalie bilatérale", "Éducation carte d'insuffisance surrénalienne ; contrôle annuel métanéphrines à vie"]], "fichier": "DX.11.json"}}, "hypothyroidie": {"id": "hypothyroidie", "type": "profil", "label": "Hypothyroïdie chronique", "dx": ["DX.6"], "urgence": "chronique", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une pâleur avec frilosité, peau sèche et bradycardie fait doser la TSH.", "si": "Le patient présente un teint pâle, une prise de poids, une constipation et une frilosité.", "geste": "Le médecin dose la TSH et débute la lévothyroxine à dose adaptée à l'âge et au cœur.", "src": "DX.6", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La thermogenèse baisse et la peau se vasoconstricte.", "cascade": "Les glycosaminoglycanes s'accumulent dans le derme.", "consequence_cible": "Le teint devient pâle et cireux."}, "traitement": {"titre": "Protocole thérapeutique chiffré selon Compendium suisse", "colonnes": ["Profil clinique du patient", "Molécule et posologie d'initiation", "Adaptation, modalités et cible", "Contre-indications et précautions"], "lignes": [["Adulte sain < 60–65 ans, hypothyroïdie avérée", "Lévothyroxine PO ~1,6 µg/kg/j (75–125 µg/j d'emblée ou en 1 palier rapide)", "Le matin à jeun 30–60 min avant repas ; contrôle TSH à 6–8 sem (cible 0,4–4,0 mU/L)", "Écarter toute insuffisance surrénalienne concomitante ; espacer de 4 h fer/calcium/IPP"], ["Sujet âgé (> 70 ans) ou coronarien", "Lévothyroxine PO 12,5 à 25 µg/j le matin à jeun", "Paliers lents de +12,5 à +25 µg toutes les 4–6 semaines ; cible TSH plus souple (jusqu'à 4–6 mU/L si > 80 ans)", "Surveiller apparition d'angor, palpitations ou fibrillation auriculaire à chaque palier"], ["Femme enceinte déjà substituée", "Majoration immédiate de +25 à +30 % de la dose hebdomadaire dès test positif", "Contrôle TSH toutes les 4 semaines aux T1–T2 (cible T1 < 2,5 mU/L)", "Le fer et vitamines prénatales doivent être pris à distance (≥ 4 heures) de la lévothyroxine"], ["Coma myxœdémateux (USI)", "Hydrocortisone 100 mg IV/8 h PUIS Lévothyroxine 200–400 µg IV dose de charge", "Relais 50–100 µg/j IV jusqu'à reprise PO + réchauffement passif + antibiothérapie si doute septique", "Ne jamais injecter la lévothyroxine avant l'hydrocortisone ; dose de charge réduite si coronarien"]], "fichier": "DX.6.json"}}, "constitutionnelle": {"id": "constitutionnelle", "type": "profil", "label": "Pâleur constitutionnelle", "dx": ["DX.3"], "urgence": "chronique", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une pâleur ancienne avec conjonctives roses et hémoglobine normale est constitutionnelle.", "si": "Le patient a toujours eu le teint clair, sans fatigue ni saignement.", "geste": "Le médecin vérifie l'hémoglobine, élimine hypothyroïdie et carence et rassure.", "src": "DX.3", "mecanisme": {"declencheur": "Le phototype clair contient peu de mélanine.", "cascade": "Les vaisseaux cutanés restent normaux.", "consequence_cible": "La pâleur n'a aucune conséquence."}}}, "versions": ["D"]};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

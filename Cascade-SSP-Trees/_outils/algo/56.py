@@ -1,0 +1,116 @@
+SSP = (56, "S3.5")
+# Algorithme décisionnel du SSP S3.5 (prurit anal, douleur anale, protrusion anale) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence", "but": "Le médecin exclut d'abord l'infection nécrosante, l'abcès, l'étranglement et le corps étranger, qui imposent un geste le jour même.", "entree": "q_fournier"},
+ {"id": "E2", "n": "É2", "titre": "Classer la plainte anale", "but": "Le médecin sépare la douleur, la lésion visible, l'écoulement et le prurit isolé, car chacun ouvre son propre étage.", "entree": "q_douleur"},
+ {"id": "E3A", "n": "É3A", "titre": "Douleur anale", "but": "Le médecin distingue la thrombose, la fissure et la proctalgie fugace par le rythme de la douleur.", "entree": "q_thrombose"},
+ {"id": "E3B", "n": "É3B", "titre": "Lésion ou protrusion visible", "but": "Le médecin cherche d'abord un cancer, puis une lésion virale, avant de retenir une cause hémorroïdaire ou séquellaire.", "entree": "q_cancer"},
+ {"id": "E3C", "n": "É3C", "titre": "Prurit isolé", "but": "Le médecin cherche une parasitose ou une dermatose avant de retenir un prurit idiopathique.", "entree": "q_oxyure"},
+ {"id": "E3D", "n": "É3D", "titre": "Écoulement ou ulcération", "but": "Le médecin cherche une infection sexuellement transmissible ou une fistule.", "entree": "q_ist"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence septique ou mécanique ne se dessine : le médecin classe maintenant la plainte.",
+ "E2>E3A": "La douleur domine : le médecin précise son rythme.",
+ "E2>E3B": "Une lésion ou une protrusion se voit à la marge : le médecin précise sa nature.",
+ "E2>E3C": "Le prurit est isolé, sans lésion ni écoulement : le médecin cherche sa cause.",
+ "E2>E3D": "Un écoulement ou une ulcération domine : le médecin cherche une infection ou une fistule.",
+ "E3A>E3B": "Aucun profil douloureux typique ne se confirme : le médecin cherche une lésion indurée.",
+}
+
+Q = {
+ # É1
+ "q_fournier": {"e": "E1", "q": "Le patient fébrile présente-t-il une rougeur périnéale qui s'étend vite, avec crépitation, nécrose ou douleur hors de proportion ?",
+   "pourquoi": "La gangrène de Fournier détruit les fascias du périnée en quelques heures et tue par choc septique.",
+   "comment": "Le médecin palpe le périnée à la recherche de crépitations, prend la pression, appelle le 144 et demande un débridement chirurgical dans l'heure.",
+   "oui": "dx:fournier", "non": "q_abces", "lo": "cellulite nécrosante", "ln": "pas de nécrose"},
+ "q_abces": {"e": "E1", "q": "Une tuméfaction de la marge anale est-elle rouge, chaude et douloureuse en continu, avec ou sans fièvre ?",
+   "pourquoi": "Une glande anale infectée forme un abcès qui fuse dans les espaces péri-anaux et doit être drainé le jour même.",
+   "comment": "Le médecin inspecte et palpe la marge, réalise un toucher rectal doux et cherche une douleur insomniante et lancinante.",
+   "oui": "dx:abces", "non": "q_prolapsus", "lo": "abcès", "ln": "pas de collection"},
+ "q_prolapsus": {"e": "E1", "q": "Un prolapsus circulaire, violacé et douloureux reste-t-il irréductible ?",
+   "pourquoi": "Le sphincter étrangle le tissu prolabé, qui se thrombose et se nécrose.",
+   "comment": "Le médecin inspecte la marge, n'essaie pas de réduire de force et demande un avis chirurgical urgent.",
+   "oui": "dx:prolapsus", "non": "q_ce", "lo": "prolapsus étranglé", "ln": "réductible ou absent"},
+ "q_ce": {"e": "E1", "q": "Un objet a-t-il été introduit dans le rectum et ne ressort-il pas ?",
+   "pourquoi": "Un corps étranger peut perforer le rectum ; une extraction forcée aggrave les lésions.",
+   "comment": "Le médecin interroge avec tact et dans le respect du secret, palpe l'abdomen, demande une radiographie et adresse à l'hôpital.",
+   "oui": "dx:ce", "non": "q_douleur", "lo": "corps étranger", "ln": "aucun"},
+ # É2
+ "q_douleur": {"e": "E2", "q": "La douleur anale domine-t-elle la plainte ?",
+   "pourquoi": "Une douleur anale relève de causes mécaniques ou vasculaires, qui se distinguent par leur rythme.",
+   "comment": "Le médecin fait décrire le début, la durée et le lien avec la défécation.",
+   "oui": "q_thrombose", "non": "q_lesion", "lo": "douleur", "ln": "pas de douleur"},
+ "q_lesion": {"e": "E2", "q": "Une lésion ou une protrusion est-elle visible ou palpable à la marge anale ?",
+   "pourquoi": "Une lésion visible se classe à l'inspection et ne doit jamais être attribuée aux hémorroïdes sans examen.",
+   "comment": "Le médecin inspecte la marge en déplissant les plis, fait pousser le patient et réalise un toucher rectal.",
+   "oui": "q_cancer", "non": "q_ecoul", "lo": "lésion visible", "ln": "marge normale"},
+ "q_ecoul": {"e": "E2", "q": "Le patient signale-t-il un écoulement de pus ou de glaires, ou une ulcération ?",
+   "pourquoi": "Un écoulement oriente vers une fistule ou une infection de la muqueuse rectale.",
+   "comment": "Le médecin interroge sur le linge souillé et les rapports anaux, puis cherche un orifice cutané.",
+   "oui": "q_ist", "non": "q_oxyure", "lo": "écoulement", "ln": "prurit seul"},
+ # É3A
+ "q_thrombose": {"e": "E3A", "q": "Une tuméfaction bleutée, ferme et douloureuse est-elle apparue brutalement à la marge ?",
+   "pourquoi": "Un caillot dans une veine hémorroïdaire externe distend la peau sensible de la marge.",
+   "comment": "Le médecin inspecte la marge et palpe une masse ferme et bleutée.",
+   "oui": "dx:thrombose", "non": "q_fissure", "lo": "nodule bleuté", "ln": "pas de nodule"},
+ "q_fissure": {"e": "E3A", "q": "La douleur survient-elle en coup de couteau à la défécation, puis persiste-t-elle pendant des minutes ou des heures ?",
+   "pourquoi": "La déchirure de l'anoderme déclenche un spasme du sphincter interne qui entretient la douleur et empêche la cicatrisation.",
+   "comment": "Le médecin déplisse doucement la marge et cherche une ulcération médiane postérieure, sans toucher rectal forcé.",
+   "oui": "dx:fissure", "non": "q_proctalgie", "lo": "rythme fissuraire", "ln": "rythme différent"},
+ "q_proctalgie": {"e": "E3A", "q": "La douleur rectale est-elle brève, paroxystique et nocturne, avec un examen normal ?",
+   "pourquoi": "Un spasme du releveur de l'anus provoque une douleur de quelques minutes qui disparaît sans séquelle.",
+   "comment": "Le médecin fait décrire la durée des crises et vérifie que l'inspection et le toucher rectal sont normaux.",
+   "oui": "dx:proctalgie", "non": "q_cancer", "lo": "crises brèves", "ln": "douleur durable"},
+ # É3B
+ "q_cancer": {"e": "E3B", "q": "La lésion est-elle indurée, ulcérée ou bourgeonnante, et persiste-t-elle ?",
+   "pourquoi": "Un carcinome épidermoïde anal se présente comme une lésion indurée qui ne cicatrise pas.",
+   "comment": "Le médecin palpe la lésion et les aines et adresse pour une anuscopie avec biopsie sous 7 à 10 jours.",
+   "oui": "dx:cancer", "non": "q_condylome", "lo": "lésion indurée", "ln": "lésion souple"},
+ "q_condylome": {"e": "E3B", "q": "La marge porte-t-elle des végétations papillomateuses ?",
+   "pourquoi": "Le papillomavirus provoque des condylomes et favorise les lésions précancéreuses du canal anal.",
+   "comment": "Le médecin examine le canal anal par anuscopie et propose un dépistage des autres IST.",
+   "oui": "dx:condylome", "non": "q_hemorroide", "lo": "végétations", "ln": "aucune végétation"},
+ "q_hemorroide": {"e": "E3B", "q": "Le patient saigne-t-il en rouge vif, sans douleur, en fin de selle, avec une protrusion qui se réduit ?",
+   "pourquoi": "Les coussinets hémorroïdaires internes saignent et prolabent lors des efforts de poussée.",
+   "comment": "Le médecin fait pousser le patient, réalise une anuscopie et vérifie l'âge et le transit avant d'attribuer le saignement.",
+   "oui": "dx:hemorroide", "non": "q_marisque", "lo": "saignement et prolapsus", "ln": "profil absent"},
+ "q_marisque": {"e": "E3B", "q": "La protrusion est-elle molle, indolore et cutanée, stable depuis longtemps ?",
+   "pourquoi": "Une marisque est le reliquat cutané d'une ancienne thrombose et ne demande aucun traitement sauf gêne.",
+   "comment": "Le médecin inspecte et palpe la protrusion et interroge sur une thrombose ancienne.",
+   "oui": "dx:marisque", "non": "imp:lesion", "lo": "marisque", "ln": "lésion atypique"},
+ # É3C
+ "q_oxyure": {"e": "E3C", "q": "Le prurit survient-il surtout la nuit chez un enfant ou dans son entourage ?",
+   "pourquoi": "La femelle d'oxyure pond ses œufs la nuit sur la marge anale et provoque un prurit nocturne.",
+   "comment": "Le médecin fait réaliser le test du scotch le matin avant la toilette.",
+   "oui": "dx:oxyure", "non": "q_dermatose", "lo": "prurit nocturne", "ln": "profil absent"},
+ "q_dermatose": {"e": "E3C", "q": "La marge porte-t-elle une plaque rouge bien limitée, ou le patient a-t-il un psoriasis ou un eczéma ailleurs ?",
+   "pourquoi": "Le psoriasis inversé et l'eczéma de contact touchent volontiers la région péri-anale.",
+   "comment": "Le médecin examine les plis, le cuir chevelu, les ongles et interroge sur les produits d'hygiène.",
+   "oui": "dx:dermatose", "non": "q_prurit", "lo": "dermatose", "ln": "peau normale"},
+ "q_prurit": {"e": "E3C", "q": "Le prurit s'accompagne-t-il de macération ou d'un suintement, sans lésion spécifique ?",
+   "pourquoi": "Un micro-suintement fécal irrite la peau de la marge et entretient le cycle prurit-grattage.",
+   "comment": "Le médecin interroge sur l'hygiène, les selles molles et les lingettes, et vérifie que la marge ne porte aucune lésion.",
+   "oui": "dx:prurit", "non": "imp:prurit", "lo": "macération", "ln": "aucune cause"},
+ # É3D
+ "q_ist": {"e": "E3D", "q": "Le patient présente-t-il des ulcérations anales ou une rectite aiguë, avec des rapports anaux réceptifs ?",
+   "pourquoi": "Gonocoque, chlamydia, syphilis et herpès infectent la muqueuse anale ; ils se traitent sans attendre.",
+   "comment": "Le médecin interroge sur les pratiques sexuelles, prélève des écouvillons pour PCR et demande une sérologie syphilis et VIH.",
+   "oui": "dx:ist", "non": "q_fistule", "lo": "IST probable", "ln": "pas d'exposition"},
+ "q_fistule": {"e": "E3D", "q": "Un écoulement chronique sort-il par un orifice cutané proche de l'anus ?",
+   "pourquoi": "Une fistule anale suit souvent un abcès drainé et peut révéler une maladie de Crohn.",
+   "comment": "Le médecin cherche un orifice cutané, palpe un cordon induré vers le canal et interroge sur la diarrhée et l'amaigrissement.",
+   "oui": "dx:fistule", "non": "imp:lesion", "lo": "orifice cutané", "ln": "aucun orifice"},
+}
+
+IMPASSES = {
+ "lesion": {"titre": "Aucune lésion typique ne se confirme", "texte": "Le médecin adresse le patient pour une anuscopie avec biopsie de toute lésion persistante et fixe un délai explicite de réévaluation."},
+ "prurit": {"titre": "Aucune cause de prurit ne se confirme", "texte": "Le médecin supprime les produits irritants, conseille une toilette à l'eau et réévalue à 4 semaines, puis demande une anuscopie si le prurit persiste."},
+}
+
+SORTIES = {
+ "hemorroide": [{"q": "Le patient a-t-il plus de 50 ans, une anémie ou un changement du transit ?", "vers": "q_cancer", "pourquoi": "Le médecin n'attribue jamais un saignement aux hémorroïdes sans coloscopie dans ce contexte."}],
+ "prurit": [{"q": "Une lésion persiste-t-elle après 4 semaines de soins ?", "vers": "q_cancer", "pourquoi": "Une lésion persistante impose une biopsie."}],
+ "fissure": [{"q": "La fissure est-elle latérale, multiple ou indolore ?", "vers": "q_ist", "pourquoi": "Une fissure atypique fait chercher une IST, une maladie de Crohn ou un cancer."}],
+ "proctalgie": [{"q": "La douleur devient-elle continue ou fébrile ?", "vers": "q_abces", "pourquoi": "Un abcès profond peut se cacher derrière une douleur rectale sans signe externe."}],
+}

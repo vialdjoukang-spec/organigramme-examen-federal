@@ -1,0 +1,116 @@
+SSP = (73, "S4.12")
+# Algorithme décisionnel du SSP S4.12 (symptômes liés à la ménopause) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord l'hémorragie avec choc, l'infarctus, la thrombose sous traitement hormonal, l'orage thyroïdien et la compression médullaire.", "entree": "q_choc"},
+ {"id": "E2", "n": "É2", "titre": "Classer la plainte selon le symptôme dominant", "but": "Le médecin range la plainte en saignement, bouffées et sueurs, fatigue et humeur, ou atteinte locale et osseuse, car chaque profil ouvre son propre étage.", "entree": "q_saignement"},
+ {"id": "E3A", "n": "É3A", "titre": "Saignement : cancer ou cycles anovulatoires", "but": "Le médecin sépare le saignement après la ménopause, suspect de cancer, des cycles irréguliers de la périménopause.", "entree": "q_postmeno"},
+ {"id": "E3B", "n": "É3B", "titre": "Bouffées et sueurs : ménopause ou mime", "but": "Le médecin cherche une hyperthyroïdie, des apnées du sommeil ou une insuffisance ovarienne précoce avant de retenir le climatère.", "entree": "q_thermo"},
+ {"id": "E3C", "n": "É3C", "titre": "Fatigue et humeur : thyroïde ou dépression", "but": "Le médecin exclut une hypothyroïdie avant de retenir une dépression périménopausique.", "entree": "q_frilosite"},
+ {"id": "E3D", "n": "É3D", "titre": "Os et muqueuses : fragilité ou atrophie", "but": "Le médecin cherche une fracture de fragilité, puis une atrophie génito-urinaire.", "entree": "q_fracture"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin identifie maintenant le symptôme qui domine la plainte.",
+ "E2>E3A": "La patiente saigne : le médecin écarte d'abord un cancer de l'endomètre.",
+ "E2>E3B": "Les bouffées et les sueurs dominent : le médecin cherche une cause qui imite la ménopause.",
+ "E2>E3C": "La fatigue ou l'humeur dominent : le médecin cherche une dysthyroïdie avant une dépression.",
+ "E2>E3D": "La plainte touche les os ou les muqueuses : le médecin cherche une ostéoporose ou une atrophie.",
+}
+
+Q = {
+ # É1
+ "q_choc": {"e": "E1", "q": "La patiente saigne-t-elle abondamment avec des caillots, une lipothymie ou une tachycardie ?",
+   "pourquoi": "Une hémorragie utérine massive conduit au choc ; elle impose remplissage, acide tranexamique et hémostase sans délai.",
+   "comment": "Le médecin mesure pression et fréquence cardiaque, estime le nombre de protections trempées par heure, pose deux voies veineuses et appelle le 144 en cas d'instabilité.",
+   "oui": "dx:hemorragie", "non": "q_idm", "lo": "hémorragie grave", "ln": "pas de choc"},
+ "q_idm": {"e": "E1", "q": "La patiente présente-t-elle une oppression thoracique, une dyspnée, une fatigue brutale ou une douleur épigastrique inhabituelles, ou une pression très élevée avec céphalée ?",
+   "pourquoi": "Après la ménopause, le risque coronarien augmente et l'infarctus de la femme se présente souvent de façon atypique.",
+   "comment": "Le médecin enregistre un ECG dans les 10 minutes, mesure la pression aux deux bras et dose la troponine.",
+   "oui": "dx:idm", "non": "q_tvp", "lo": "syndrome coronarien", "ln": "pas de signe cardiaque"},
+ "q_tvp": {"e": "E1", "q": "Sous traitement hormonal oral, la patiente a-t-elle un mollet gonflé et douloureux, une dyspnée brutale ou une douleur thoracique pleurale ?",
+   "pourquoi": "Les œstrogènes oraux augmentent la synthèse hépatique des facteurs de coagulation et donc le risque de thrombose.",
+   "comment": "Le médecin demande la date d'initiation du traitement, calcule le score de Wells et demande D-dimères, écho-Doppler ou angio-CT.",
+   "oui": "dx:tvp", "non": "q_orage", "lo": "thrombose", "ln": "pas de thrombose"},
+ "q_orage": {"e": "E1", "q": "La patiente a-t-elle une fièvre élevée, une tachycardie extrême, une agitation ou une confusion ?",
+   "pourquoi": "Une thyrotoxicose décompensée provoque défaillance cardiaque et hyperthermie, avec une mortalité élevée.",
+   "comment": "Le médecin mesure la température et la fréquence cardiaque, cherche un goitre et dose TSH et T4 libre en urgence.",
+   "oui": "dx:orage", "non": "q_vertebre", "lo": "orage thyroïdien", "ln": "pas de thyrotoxicose"},
+ "q_vertebre": {"e": "E1", "q": "Une douleur dorsale brutale après une chute ou un effort minime s'accompagne-t-elle d'une faiblesse des jambes ou de troubles sphinctériens ?",
+   "pourquoi": "Un tassement vertébral ostéoporotique peut reculer dans le canal et comprimer la moelle.",
+   "comment": "Le médecin percute les épineuses, teste la force et les réflexes des membres inférieurs et demande une IRM rachidienne en urgence.",
+   "oui": "dx:vertebre", "non": "q_saignement", "lo": "compression", "ln": "pas de déficit"},
+ # É2
+ "q_saignement": {"e": "E2", "q": "La plainte comporte-t-elle un saignement génital ?",
+   "pourquoi": "Un saignement à l'âge de la ménopause doit faire écarter un cancer avant toute autre explication.",
+   "comment": "Le médecin fait dater les dernières règles et décrit la quantité et le rythme du saignement.",
+   "oui": "q_postmeno", "non": "q_chaleur", "lo": "saignement", "ln": "pas de saignement"},
+ "q_chaleur": {"e": "E2", "q": "Des bouffées de chaleur, des sueurs ou des palpitations dominent-elles la plainte ?",
+   "pourquoi": "Les symptômes vasomoteurs signent la ménopause, mais une hyperthyroïdie ou des apnées du sommeil les imitent.",
+   "comment": "Le médecin fait décrire les bouffées, leur horaire et leur fréquence, et les sueurs nocturnes.",
+   "oui": "q_thermo", "non": "q_general", "lo": "vasomoteur", "ln": "autre plainte"},
+ "q_general": {"e": "E2", "q": "La fatigue, la tristesse ou la perte d'intérêt dominent-elles la plainte ?",
+   "pourquoi": "Une fatigue ou une humeur basse à cet âge relèvent souvent d'une hypothyroïdie ou d'une dépression, et pas seulement de la ménopause.",
+   "comment": "Le médecin pose deux questions de dépistage de la dépression et interroge sur le sommeil et l'énergie.",
+   "oui": "q_frilosite", "non": "q_fracture", "lo": "fatigue ou humeur", "ln": "os ou muqueuses"},
+ # É3A
+ "q_postmeno": {"e": "E3A", "q": "Le saignement survient-il après 12 mois sans règles ?",
+   "pourquoi": "Tout saignement post-ménopausique révèle un cancer de l'endomètre dans une part notable des cas.",
+   "comment": "Le médecin demande une échographie endovaginale qui mesure l'épaisseur de l'endomètre et une biopsie endométriale.",
+   "oui": "dx:endometre", "non": "q_perimeno", "lo": "post-ménopausique", "ln": "règles encore présentes"},
+ "q_perimeno": {"e": "E3A", "q": "Les cycles sont-ils devenus irréguliers et abondants, avec une bêta-hCG négative ?",
+   "pourquoi": "En périménopause, les cycles sans ovulation laissent l'endomètre s'épaissir sous les œstrogènes seuls, puis saigner de façon anarchique.",
+   "comment": "Le médecin fait un test de grossesse, dose l'hémoglobine et la ferritine et demande une échographie pelvienne.",
+   "oui": "dx:perimeno", "non": "imp:saignement", "lo": "anovulation", "ln": "aucun profil"},
+ # É3B
+ "q_thermo": {"e": "E3B", "q": "La patiente a-t-elle chaud en permanence, avec un amaigrissement malgré l'appétit et une tachycardie au repos ?",
+   "pourquoi": "L'hyperthyroïdie augmente le métabolisme de façon continue, alors que la bouffée climatérique dure quelques minutes.",
+   "comment": "Le médecin pèse la patiente, compte le pouls au repos, palpe la thyroïde et dose la TSH.",
+   "oui": "dx:hyperthyro", "non": "q_ronfle", "lo": "hyperthyroïdie", "ln": "chaleur intermittente"},
+ "q_ronfle": {"e": "E3B", "q": "Les sueurs nocturnes s'accompagnent-elles de ronflements, d'apnées observées, de nycturie ou de somnolence diurne ?",
+   "pourquoi": "La chute de la progestérone réduit la stimulation respiratoire et favorise les apnées obstructives après la ménopause.",
+   "comment": "Le médecin interroge le partenaire, calcule le score d'Epworth et demande une polygraphie ventilatoire.",
+   "oui": "dx:saos", "non": "q_age40", "lo": "apnées", "ln": "pas de ronflement"},
+ "q_age40": {"e": "E3B", "q": "Les bouffées et l'arrêt des règles surviennent-ils avant 40 ans, avec une FSH élevée ?",
+   "pourquoi": "Une insuffisance ovarienne prématurée prive la femme d'œstrogènes pendant des années et menace l'os et le cœur.",
+   "comment": "Le médecin exclut une grossesse, puis dose la FSH à deux reprises à quelques semaines d'intervalle avec l'œstradiol.",
+   "oui": "dx:iop", "non": "q_climat", "lo": "avant 40 ans", "ln": "âge habituel"},
+ "q_climat": {"e": "E3B", "q": "Les bouffées montent-elles du thorax vers le visage par épisodes de quelques minutes, à l'âge habituel de la ménopause ?",
+   "pourquoi": "La chute des œstrogènes dérègle le centre thermorégulateur hypothalamique, qui déclenche des vasodilatations brèves.",
+   "comment": "Le médecin fait décrire une bouffée et dater les dernières règles ; aucun dosage n'est utile après 45 ans.",
+   "oui": "dx:climat", "non": "imp:vasomoteur", "lo": "climatère", "ln": "aucun profil"},
+ # É3C
+ "q_frilosite": {"e": "E3C", "q": "La fatigue s'accompagne-t-elle de frilosité, de constipation, de peau sèche ou d'une prise de poids ?",
+   "pourquoi": "L'hypothyroïdie ralentit tout le métabolisme et imite la fatigue ou la dépression de la périménopause.",
+   "comment": "Le médecin palpe la thyroïde, recherche un ralentissement des réflexes et dose la TSH.",
+   "oui": "dx:hypothyro", "non": "q_humeur", "lo": "hypothyroïdie", "ln": "pas de ralentissement"},
+ "q_humeur": {"e": "E3C", "q": "Une humeur triste ou une perte d'intérêt durent-elles presque chaque jour depuis au moins deux semaines ?",
+   "pourquoi": "Les fluctuations hormonales de la périménopause favorisent un épisode dépressif, qui se traite comme tel.",
+   "comment": "Le médecin vérifie les critères de l'épisode dépressif, évalue le risque suicidaire et exclut une anémie et une dysthyroïdie.",
+   "oui": "dx:depression", "non": "imp:fatigue", "lo": "dépression", "ln": "aucun profil"},
+ # É3D
+ "q_fracture": {"e": "E3D", "q": "La patiente a-t-elle subi une fracture après une chute de sa hauteur, ou une densitométrie montre-t-elle un T-score inférieur à -2,5 ?",
+   "pourquoi": "La carence en œstrogènes accélère la résorption osseuse et expose aux fractures du poignet, du rachis et du col fémoral.",
+   "comment": "Le médecin recherche les fractures antérieures, mesure la taille, calcule le FRAX et demande une densitométrie.",
+   "oui": "dx:osteoporose", "non": "q_secheresse", "lo": "ostéoporose", "ln": "os solide"},
+ "q_secheresse": {"e": "E3D", "q": "La patiente souffre-t-elle de sécheresse vaginale, de douleur aux rapports ou de cystites à répétition ?",
+   "pourquoi": "La carence en œstrogènes amincit la muqueuse vulvo-vaginale et urétrale et modifie la flore vaginale.",
+   "comment": "Le médecin examine au spéculum une muqueuse pâle et fine et fait une culture d'urine en cas de cystite.",
+   "oui": "dx:sgum", "non": "imp:fatigue", "lo": "atrophie", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "saignement": {"titre": "Le saignement reste inexpliqué", "texte": "Le médecin demande une échographie endovaginale et une biopsie, ou une hystéroscopie, avant toute conclusion."},
+ "vasomoteur": {"titre": "Les bouffées restent inexpliquées", "texte": "Le médecin cherche une cause médicamenteuse, une infection ou un lymphome devant des sueurs nocturnes avec fièvre ou amaigrissement."},
+ "fatigue": {"titre": "Aucun profil ne se confirme", "texte": "Le médecin fait un bilan sanguin de base (formule sanguine, ferritine, TSH, glycémie) et revoit la patiente."},
+ "myelome": {"titre": "Une fracture pathologique doit être exclue", "texte": "Le médecin demande électrophorèse des protéines, calcémie et imagerie, car un myélome ou des métastases peuvent imiter l'ostéoporose."},
+ "lichen": {"titre": "Une dermatose vulvaire doit être exclue", "texte": "Le médecin adresse la patiente au gynécologue ou au dermatologue, car le lichen scléreux exige un dermocorticoïde fort et une surveillance."},
+}
+
+SORTIES = {
+ "climat": [{"q": "La chaleur persiste-t-elle entre les bouffées, avec un amaigrissement ?", "vers": "q_thermo", "pourquoi": "Une hyperthyroïdie doit être écartée avant de traiter le climatère."},
+            {"q": "Un saignement survient-il après l'arrêt des règles ?", "vers": "q_postmeno", "pourquoi": "Tout saignement post-ménopausique fait rechercher un cancer de l'endomètre."}],
+ "depression": [{"q": "La fatigue s'accompagne-t-elle de frilosité ou de pâleur ?", "vers": "q_frilosite", "pourquoi": "Le médecin exclut une hypothyroïdie et une anémie avant de traiter la dépression."}],
+ "osteoporose": [{"q": "La patiente a-t-elle des douleurs osseuses diffuses, une anémie ou une hypercalcémie ?", "vers": "imp:myelome", "pourquoi": "Une fracture vertébrale peut révéler un myélome ou des métastases."}],
+ "sgum": [{"q": "Un prurit intense avec des plaques blanches nacrées accompagne-t-il la sécheresse ?", "vers": "imp:lichen", "pourquoi": "Le lichen scléreux imite l'atrophie et se traite autrement."}],
+ "perimeno": [{"q": "Le saignement persiste-t-il malgré le traitement, ou l'endomètre est-il épaissi ?", "vers": "imp:saignement", "pourquoi": "Une hyperplasie ou un cancer de l'endomètre doivent être exclus par biopsie."}],
+}

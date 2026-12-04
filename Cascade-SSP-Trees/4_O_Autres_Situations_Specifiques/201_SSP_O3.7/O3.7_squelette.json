@@ -1,0 +1,550 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 201,
+  "code": "O3.7",
+  "titre": "Incontinence urinaire et fécale",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/4_O_Autres_Situations_Specifiques/201_SSP_O3.7/json_O3.7_à_Auditer",
+  "regle_or": "Le médecin exclut d'abord une queue de cheval, une rétention infectée, une crise d'épilepsie, un cancer de vessie et un prolapsus rectal étranglé, mesure le résidu post-mictionnel, cherche les causes transitoires par DIAPPERS, puis classe l'incontinence par mécanisme."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient perd-il involontairement des urines ou des selles ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O3.7 · Incontinence urinaire et fécale",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une incontinence traduit une faiblesse du plancher pelvien, une hyperactivité du détrusor, un obstacle, une atteinte neurologique ou une cause transitoire.",
+     "si": "Le patient perd des urines à l'effort, en urgence, en continu, ou perd des selles.",
+     "geste": "Le médecin fait préciser les circonstances, tient un calendrier mictionnel, mesure le résidu et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "La vessie, l'urètre, les sphincters, le plancher pelvien ou les nerfs sacrés sont en cause.",
+      "cascade": "La continence exige une pression urétrale supérieure à la pression vésicale.",
+      "consequence_cible": "Le type de fuite oriente vers le mécanisme."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une compression nerveuse, une rétention infectée, une crise ou une lésion organique menacent-elles le patient ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Selle · globe · fièvre · hématurie",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une incontinence aiguë avec lombosciatique et anesthésie en selle, un globe fébrile ou une hématurie imposent une prise en charge urgente.",
+     "si": "Le patient présente une lombalgie avec faiblesse des jambes, une fièvre, un globe, du sang dans les urines ou une masse anale.",
+     "geste": "Le médecin teste la sensibilité en selle et le tonus anal, palpe le globe, mesure le résidu, réalise la bandelette et recherche une morsure de langue.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une compression, une infection sous pression ou une tumeur atteignent les voies urinaires ou les nerfs.",
+      "cascade": "La rétention infecte le rein ou la compression lèse les racines sacrées.",
+      "consequence_cible": "Le sepsis, la paralysie sphinctérienne ou la progression tumorale menacent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une queue de cheval, un sepsis obstructif, une épilepsie, un cancer, un étranglement ou une rétention expliquent-ils l'incontinence ?",
+   "noeuds": [
+    {
+     "id": "queue",
+     "type": "rouge",
+     "label": "Syndrome de la queue de cheval",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un trouble sphinctérien aigu avec lombosciatalgie impose l'IRM lombaire en urgence absolue.",
+     "si": "Le patient souffre du dos, perd la sensibilité du périnée et urine ou défèque sans contrôle.",
+     "geste": "Le médecin alerte le 144, demande l'IRM et adresse en neurochirurgie pour décompression.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une hernie ou une masse comprime les racines S2 à S4.",
+      "cascade": "Les nerfs du détrusor et du sphincter cessent de conduire.",
+      "consequence_cible": "La rétention et l'incontinence deviennent définitives sans décompression rapide."
+     }
+    },
+    {
+     "id": "pna",
+     "type": "rouge",
+     "label": "Pyélonéphrite obstructive ou sepsis urinaire",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec rétention ou obstacle impose le drainage urinaire en urgence.",
+     "si": "Le patient fébrile présente un globe, une anurie ou une douleur lombaire.",
+     "geste": "Le médecin prélève hémocultures et ECBU, débute l'antibiothérapie IV dans l'heure et draine par sonde ou néphrostomie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'urine stagne sous pression.",
+      "cascade": "Les bactéries prolifèrent et refluent dans les veines.",
+      "consequence_cible": "Le choc septique s'installe."
+     }
+    },
+    {
+     "id": "epilepsie",
+     "type": "rouge",
+     "label": "Crise d'épilepsie inaugurale",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une perte d'urine avec morsure latérale de langue et confusion post-critique signe une crise épileptique.",
+     "si": "Le patient se réveille avec des draps mouillés, des courbatures, une céphalée et une confusion.",
+     "geste": "Le médecin dose glycémie et ionogramme, demande l'imagerie cérébrale et l'EEG et informe sur l'interdiction de conduire.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une décharge neuronale hypersynchrone envahit le cortex.",
+      "cascade": "Le sphincter se relâche pendant la phase clonique.",
+      "consequence_cible": "L'urine s'échappe et la confusion suit."
+     }
+    },
+    {
+     "id": "cancer",
+     "type": "rouge",
+     "label": "Cancer de la vessie",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une urgenturie avec hématurie chez un fumeur impose la cystoscopie.",
+     "si": "Le patient fumeur présente des urgences mictionnelles et du sang dans les urines.",
+     "geste": "Le médecin réalise l'ECBU et la cytologie et adresse en urologie pour cystoscopie.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cancérogènes du tabac se concentrent dans l'urine.",
+      "cascade": "Ils transforment l'urothélium.",
+      "consequence_cible": "La tumeur irrite le trigone et saigne."
+     }
+    },
+    {
+     "id": "prolapsus_rectal",
+     "type": "rouge",
+     "label": "Prolapsus rectal étranglé",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un prolapsus rectal extériorisé, noirâtre ou douloureux impose la chirurgie immédiate.",
+     "si": "Le patient présente une masse rectale extériorisée qui ne rentre plus et devient sombre.",
+     "geste": "Le médecin tente la réduction d'un prolapsus viable et adresse en chirurgie si la paroi se nécrose.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La paroi rectale entière s'invagine.",
+      "cascade": "Le sphincter étrangle le retour veineux.",
+      "consequence_cible": "La paroi s'œdématie puis se nécrose."
+     }
+    },
+    {
+     "id": "regorgement",
+     "type": "rouge",
+     "label": "Incontinence par regorgement",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des fuites continues avec résidu élevé signent une incontinence par regorgement.",
+     "si": "Le patient, souvent un homme avec HBP, perd des gouttes en permanence et urine mal.",
+     "geste": "Le médecin mesure le résidu, pose une sonde, dose la créatinine et traite ensuite l'obstacle.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un obstacle ou un détrusor faible empêchent la vidange.",
+      "cascade": "La vessie se distend jusqu'à déborder.",
+      "consequence_cible": "L'urine fuit et le rein souffre en amont."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Incontinence urinaire",
+   "question": "Une faiblesse du plancher, une hyperactivité du détrusor, une cause transitoire ou une atteinte neurologique expliquent-elles la fuite ?",
+   "noeuds": [
+    {
+     "id": "effort",
+     "type": "profil",
+     "label": "Incontinence urinaire d'effort",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une fuite à la toux, au rire ou à l'effort sans envie préalable signe une incontinence d'effort.",
+     "si": "La patiente perd des urines en toussant, en sautant ou en portant.",
+     "geste": "Le médecin prescrit physiothérapie périnéale, perte de poids et estriol si atrophie, puis pessaire ou bandelette.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le hamac sous-urétral perd sa fermeté.",
+      "cascade": "L'urètre ne se comprime plus lors de l'effort.",
+      "consequence_cible": "La pression abdominale dépasse la pression urétrale."
+     }
+    },
+    {
+     "id": "urgenturie",
+     "type": "profil",
+     "label": "Vessie hyperactive",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une envie soudaine impérieuse suivie de fuite signe une incontinence par urgenturie.",
+     "si": "Le patient doit courir aux toilettes et n'arrive pas à temps.",
+     "geste": "Le médecin exclut une hématurie, prescrit la rééducation vésicale, puis le mirabégron ou un antimuscarinique choisi selon l'âge.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le détrusor se contracte pendant le remplissage.",
+      "cascade": "L'acétylcholine stimule les récepteurs M3.",
+      "consequence_cible": "La vessie se vide sans contrôle."
+     }
+    },
+    {
+     "id": "mixte",
+     "type": "profil",
+     "label": "Incontinence urinaire mixte",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des fuites à l'effort et en urgence associent les deux mécanismes.",
+     "si": "La patiente fuit à la toux et aussi lors d'envies pressantes.",
+     "geste": "Le médecin traite d'abord la composante gênante par physiothérapie et rééducation, puis par médicament ou pessaire.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le plancher est faible et le détrusor hyperactif.",
+      "cascade": "L'urine entrant dans le col déclenche une contraction.",
+      "consequence_cible": "Les deux types de fuites coexistent."
+     }
+    },
+    {
+     "id": "transitoire",
+     "type": "profil",
+     "label": "Incontinence fonctionnelle ou transitoire",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une incontinence récente chez un sujet âgé fait rechercher une cause DIAPPERS.",
+     "si": "Le patient âgé devient incontinent après un nouveau diurétique, une infection, une constipation ou une confusion.",
+     "geste": "Le médecin passe en revue DIAPPERS, décale les diurétiques, traite la cystite et évacue un fécalome.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un médicament, une infection, un fécalome ou une immobilité perturbent la continence.",
+      "cascade": "Le patient ne perçoit plus ou n'atteint plus les toilettes à temps.",
+      "consequence_cible": "La fuite disparaît quand la cause est corrigée."
+     }
+    },
+    {
+     "id": "neuro",
+     "type": "profil",
+     "label": "Vessie neurologique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une incontinence chez un patient atteint de SEP, de lésion médullaire ou de neuropathie diabétique signe une vessie neurologique.",
+     "si": "Le patient neurologique présente urgences, rétention ou infections urinaires répétées.",
+     "geste": "Le médecin mesure le résidu, organise les autosondages, traite l'hyperactivité et surveille la dysréflexie autonome.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La commande nerveuse de la vessie est lésée.",
+      "cascade": "Le détrusor devient hyperactif, dyssynergique ou hypoactif.",
+      "consequence_cible": "Les infections et la dilatation des voies urinaires menacent le rein."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Incontinence fécale et troubles pelviens",
+   "question": "Un fécalome, une lésion sphinctérienne, un prolapsus ou une fistule expliquent-ils la fuite ?",
+   "noeuds": [
+    {
+     "id": "fecalome",
+     "type": "profil",
+     "label": "Fausse diarrhée sur fécalome",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une diarrhée chez un sujet âgé constipé fait rechercher un fécalome au toucher rectal.",
+     "si": "Le patient âgé constipé perd des selles liquides en continu.",
+     "geste": "Le médecin réalise le toucher rectal, évacue par lavement puis prévient la récidive par macrogol.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le fécalome distend le rectum.",
+      "cascade": "Le sphincter interne se relâche et la muqueuse sécrète.",
+      "consequence_cible": "Des selles liquides contournent la masse."
+     }
+    },
+    {
+     "id": "fecale",
+     "type": "profil",
+     "label": "Incontinence fécale sphinctérienne ou neuropathique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une perte de selles passive ou par impériosité traduit une lésion sphinctérienne ou nerveuse.",
+     "si": "Le patient, souvent après accouchement ou neuropathie, perd des selles ou des gaz.",
+     "geste": "Le médecin exclut un cancer colorectal devant des signes d'alarme, moule les selles par psyllium et prescrit la rééducation anorectale.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le sphincter interne ou externe est lésé ou dénervé.",
+      "cascade": "Le tonus de repos ou la retenue volontaire baissent.",
+      "consequence_cible": "Les selles fuient passivement ou en urgence."
+     }
+    },
+    {
+     "id": "prolapsus",
+     "type": "profil",
+     "label": "Prolapsus des organes pelviens",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une boule vaginale avec troubles urinaires ou rectaux signe un prolapsus pelvien.",
+     "si": "La patiente sent une boule vaginale, vide mal sa vessie ou doit pousser sur le périnée pour déféquer.",
+     "geste": "Le médecin traite une rétention aiguë, prescrit physiothérapie ou pessaire et adresse pour chirurgie si la gêne est sévère.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les ligaments et le releveur de l'anus se relâchent.",
+      "cascade": "Les organes descendent dans le vagin.",
+      "consequence_cible": "La vidange vésicale et rectale devient difficile."
+     }
+    },
+    {
+     "id": "fistule",
+     "type": "profil",
+     "label": "Fistule vésico-vaginale ou recto-vaginale",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une fuite d'urine ou de selles continue par le vagin après chirurgie ou radiothérapie signe une fistule.",
+     "si": "La patiente perd en permanence de l'urine ou des selles par le vagin.",
+     "geste": "Le médecin draine la vessie par sonde, recherche une récidive tumorale et adresse pour réparation chirurgicale.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une plaie opératoire ou l'irradiation nécrosent la paroi.",
+      "cascade": "Un trajet anormal s'ouvre entre deux organes.",
+      "consequence_cible": "L'urine ou les selles s'écoulent sans passer par le sphincter."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "fuite fécale"
+  },
+  {
+   "de": "queue",
+   "vers": "neuro",
+   "type": "transverse",
+   "label": "début aigu"
+  },
+  {
+   "de": "regorgement",
+   "vers": "pna",
+   "type": "retour",
+   "label": "fièvre"
+  },
+  {
+   "de": "epilepsie",
+   "vers": "transitoire",
+   "type": "transverse",
+   "label": "morsure de langue"
+  },
+  {
+   "de": "cancer",
+   "vers": "urgenturie",
+   "type": "transverse",
+   "label": "hématurie"
+  },
+  {
+   "de": "effort",
+   "vers": "mixte",
+   "type": "transverse",
+   "label": "urgences associées"
+  },
+  {
+   "de": "urgenturie",
+   "vers": "mixte",
+   "type": "transverse",
+   "label": "fuite à l'effort"
+  },
+  {
+   "de": "transitoire",
+   "vers": "fecalome",
+   "type": "transverse",
+   "label": "constipation"
+  },
+  {
+   "de": "neuro",
+   "vers": "regorgement",
+   "type": "transverse",
+   "label": "résidu élevé"
+  },
+  {
+   "de": "fecalome",
+   "vers": "fecale",
+   "type": "transverse",
+   "label": "toucher rectal"
+  },
+  {
+   "de": "prolapsus",
+   "vers": "prolapsus_rectal",
+   "type": "transverse",
+   "label": "extériorisation"
+  },
+  {
+   "de": "prolapsus",
+   "vers": "regorgement",
+   "type": "retour",
+   "label": "rétention"
+  },
+  {
+   "de": "fistule",
+   "vers": "effort",
+   "type": "transverse",
+   "label": "fuite continue"
+  }
+ ]
+}

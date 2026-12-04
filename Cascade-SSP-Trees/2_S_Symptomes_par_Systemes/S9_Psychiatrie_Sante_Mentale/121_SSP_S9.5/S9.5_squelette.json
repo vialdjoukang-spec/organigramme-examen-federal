@@ -1,0 +1,553 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 121,
+  "code": "S9.5",
+  "titre": "Modification de l'humeur",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/121_SSP_S9.5/json_S9.5_à_Auditer",
+  "regle_or": "Le médecin évalue d'abord le risque suicidaire, l'urgence et la dangerosité, hospitalise sans délai la dépression délirante, l'état mixte, la manie épuisée et la psychose puerpérale, puis cherche une bipolarité, une cause endocrinienne ou un médicament avant de prescrire un antidépresseur."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une humeur triste, exaltée, irritable ou instable.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.5 · Humeur",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une modification de l'humeur traduit une dépression, une bipolarité, une réaction à un stress, une cause hormonale ou un médicament.",
+     "si": "Le patient ou son entourage décrit une tristesse, une perte de plaisir, une exaltation, une irritabilité ou des variations d'humeur.",
+     "geste": "Le médecin précise la durée, le facteur déclenchant, les épisodes antérieurs d'exaltation, les traitements, la grossesse et le sommeil, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les circuits fronto-limbiques, les monoamines et l'axe du cortisol se dérèglent.",
+      "cascade": "L'amygdale s'emballe et le cortex préfrontal contrôle moins les émotions.",
+      "consequence_cible": "L'humeur, le sommeil, l'appétit et l'élan vital se modifient."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le risque suicidaire, l'urgence ou la dangerosité imposent-ils une hospitalisation immédiate ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Évaluation RUD · idées suicidaires · délire · agitation",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un plan suicidaire, un délire, un état mixte, une manie épuisée ou une psychose du post-partum imposent l'hospitalisation immédiate.",
+     "si": "Le patient exprime des idées de mort, un délire de culpabilité, une agitation avec désespoir, ou la mère a accouché récemment et délire.",
+     "geste": "Le médecin évalue le risque, l'urgence et la dangerosité, ne laisse pas le patient seul, retire les moyens létaux et recourt au PAFA si le patient refuse.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une crise suicidaire, un délire ou une activation bipolaire rompent le contrôle de soi.",
+      "cascade": "Le tunnel cognitif empêche le patient d'envisager un futur.",
+      "consequence_cible": "Le passage à l'acte suicidaire ou violent peut survenir à tout moment."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences psychiatriques",
+   "question": "Une crise suicidaire, un délire, un état mixte, une psychose puerpérale ou une manie épuisée menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "suicide",
+     "type": "rouge",
+     "label": "Dépression sévère avec risque suicidaire imminent",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un épisode dépressif sévère avec plan suicidaire impose la sécurisation et l'hospitalisation protégée.",
+     "si": "Le patient se dit sans issue, décrit un plan suicidaire et a accès à des moyens létaux.",
+     "geste": "Le médecin ne le laisse pas seul, retire les moyens létaux, hospitalise sous PAFA si nécessaire et débute un antidépresseur après sécurisation.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La sérotonine préfrontale s'effondre.",
+      "cascade": "Le cortex se déconnecte du système limbique et le tunnel cognitif s'installe.",
+      "consequence_cible": "Le patient ne voit plus d'autre issue que la mort."
+     }
+    },
+    {
+     "id": "delirante",
+     "type": "rouge",
+     "label": "Dépression avec caractéristiques psychotiques",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dépression avec délire de culpabilité, de ruine ou de damnation impose l'hospitalisation et fait discuter l'ECT.",
+     "si": "Le patient, souvent âgé, se croit coupable, ruiné ou damné, refuse parfois de manger ou devient stuporeux.",
+     "geste": "Le médecin hospitalise en urgence, associe antidépresseur et antipsychotique, propose l'ECT en cas de stupeur et exclut une cause organique par IRM et biologie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypercortisolémie stimule la voie dopaminergique mésolimbique.",
+      "cascade": "Le cortex préfrontal perd le contrôle du jugement de réalité.",
+      "consequence_cible": "Le délire expose au suicide altruiste et au refus alimentaire."
+     }
+    },
+    {
+     "id": "mixte",
+     "type": "rouge",
+     "label": "État mixte bipolaire",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dépression agitée avec accélération de la pensée, surtout sous antidépresseur, signe un état mixte à haut risque suicidaire.",
+     "si": "Le patient se sent désespéré mais agité, insomniaque, irritable, avec des pensées qui défilent.",
+     "geste": "Le médecin arrête immédiatement tout antidépresseur, hospitalise, calme l'agitation par antipsychotique atypique et débute un thymorégulateur.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les circuits limbiques du désespoir et de l'activation s'emballent en même temps.",
+      "cascade": "L'antidépresseur sans thymorégulateur amplifie l'activation.",
+      "consequence_cible": "L'énergie disponible rend le passage à l'acte impulsif et violent."
+     }
+    },
+    {
+     "id": "puerperale",
+     "type": "rouge",
+     "label": "Psychose du post-partum",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un délire, des hallucinations ou une confusion dans les deux semaines après l'accouchement imposent l'hospitalisation en unité mère-bébé.",
+     "si": "La mère, quelques jours après l'accouchement, devient confuse, délirante, insomniaque ou tient des propos étranges sur l'enfant.",
+     "geste": "Le médecin ne laisse jamais la mère seule avec le nouveau-né, hospitalise en unité mère-bébé et débute un antipsychotique puis le lithium.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les œstrogènes et la progestérone chutent après la délivrance.",
+      "cascade": "La privation de sommeil et l'hypersensibilité dopaminergique font éclore le délire.",
+      "consequence_cible": "L'infanticide et le suicide menacent la dyade."
+     }
+    },
+    {
+     "id": "manie",
+     "type": "rouge",
+     "label": "Manie aiguë avec épuisement somatique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une manie avec déshydratation, urines foncées ou oligurie impose la réanimation hydrique et la sédation.",
+     "si": "Le patient exalté ne dort plus, ne boit plus, s'agite sans arrêt et présente des urines foncées.",
+     "geste": "Le médecin perfuse le sérum physiologique, dose les CK et la créatinine, sédate par antipsychotique atypique et reporte le thymorégulateur après normalisation rénale.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'hyperdopaminergie supprime le sommeil, la soif et la fatigue.",
+      "cascade": "L'agitation incessante et la privation d'eau détruisent les muscles.",
+      "consequence_cible": "La rhabdomyolyse, l'insuffisance rénale aiguë et le collapsus surviennent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Causes organiques et médicamenteuses",
+   "question": "Une maladie endocrinienne ou un médicament expliquent-ils l'humeur ?",
+   "noeuds": [
+    {
+     "id": "hypothyr",
+     "type": "profil",
+     "label": "Hypothyroïdie primaire",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une humeur dépressive avec frilosité, prise de poids et ralentissement impose le dosage de la TSH.",
+     "si": "Le patient se sent triste, lent, fatigué, frileux et constipé.",
+     "geste": "Le médecin dose la TSH, substitue par lévothyroxine, contrôle la TSH six à huit semaines après chaque ajustement et traite le coma myxœdémateux en urgence.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les hormones thyroïdiennes manquent.",
+      "cascade": "Le métabolisme cellulaire et la neurotransmission monoaminergique ralentissent.",
+      "consequence_cible": "L'humeur, la pensée et le corps s'alourdissent."
+     }
+    },
+    {
+     "id": "cushing",
+     "type": "profil",
+     "label": "Syndrome de Cushing",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une humeur dépressive ou instable avec amyotrophie proximale, vergetures larges et ecchymoses évoque un hypercorticisme.",
+     "si": "Le patient présente une labilité de l'humeur, une prise de poids centrale, une peau fine et une faiblesse des cuisses.",
+     "geste": "Le médecin écarte d'abord une prise cachée de corticoïdes, confirme l'hypercortisolisme et adresse pour chirurgie ou décroissance des corticoïdes.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le cortisol s'élève de façon chronique.",
+      "cascade": "Il agresse l'hippocampe et le cortex préfrontal et dégrade les protéines.",
+      "consequence_cible": "Les troubles de l'humeur et l'amyotrophie s'installent."
+     }
+    },
+    {
+     "id": "iatrogene",
+     "type": "profil",
+     "label": "Dépression iatrogène",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dépression apparue après isotrétinoïne, interféron, corticoïdes ou bêtabloquants fait rechercher l'imputabilité.",
+     "si": "Le patient sans antécédent dépressif devient triste quelques semaines après le début d'un traitement.",
+     "geste": "Le médecin se concerte avec le prescripteur pour arrêter ou substituer la molécule et ajoute un antidépresseur si le traitement reste vital.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le médicament perturbe les monoamines ou l'axe du cortisol.",
+      "cascade": "L'interféron détourne le tryptophane vers la kynurénine.",
+      "consequence_cible": "La sérotonine baisse et la dépression apparaît."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Troubles bipolaires, hormonaux et saisonniers",
+   "question": "Une bipolarité, une période périnatale, le cycle menstruel ou la saison expliquent-ils l'humeur ?",
+   "noeuds": [
+    {
+     "id": "bipolaire",
+     "type": "profil",
+     "label": "Trouble bipolaire en phase dépressive",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dépression chez un patient qui a déjà vécu des périodes d'exaltation impose un thymorégulateur et proscrit l'antidépresseur seul.",
+     "si": "Le patient déprimé rapporte d'anciennes périodes de grande forme, des nuits courtes sans fatigue ou des dépenses excessives.",
+     "geste": "Le médecin recherche les épisodes d'exaltation, prescrit la quétiapine ou la lamotrigine et vérifie la contraception chez la femme.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les réseaux émotionnels alternent hypo-excitabilité et hyper-excitabilité.",
+      "cascade": "Les rythmes circadiens fragiles cèdent à la privation de sommeil.",
+      "consequence_cible": "Les épisodes dépressifs et maniaques se succèdent."
+     }
+    },
+    {
+     "id": "postpartum",
+     "type": "profil",
+     "label": "Baby blues ou dépression du post-partum",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une labilité brève entre J3 et J10 signe le baby blues ; une tristesse durable signe la dépression du post-partum.",
+     "si": "La mère pleure facilement après l'accouchement, se sent dépassée ou coupable de ne pas aimer son enfant.",
+     "geste": "Le médecin soutient et rassure dans le baby blues, prescrit la sertraline dans la dépression et hospitalise en unité mère-bébé si elle est sévère.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les hormones placentaires chutent après la délivrance.",
+      "cascade": "La privation de sommeil amplifie l'instabilité affective.",
+      "consequence_cible": "L'humeur devient labile ou durablement dépressive."
+     }
+    },
+    {
+     "id": "tdpm",
+     "type": "profil",
+     "label": "Trouble dysphorique prémenstruel",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une humeur irritable ou dépressive limitée à la phase lutéale signe le trouble dysphorique prémenstruel.",
+     "si": "La patiente devient triste, irritable ou anxieuse chaque mois quelques jours avant les règles, puis se sent bien après.",
+     "geste": "Le médecin fait tenir un calendrier, prescrit un ISRS ou une contraception orale en continu et recherche des idées suicidaires cycliques.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les hormones ovariennes restent normales.",
+      "cascade": "Le cerveau répond anormalement aux variations de progestérone et d'alloprégnanolone.",
+      "consequence_cible": "L'humeur s'effondre à chaque phase lutéale."
+     }
+    },
+    {
+     "id": "saisonnier",
+     "type": "profil",
+     "label": "Trouble affectif saisonnier",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une dépression qui revient chaque hiver avec hypersomnie et envie de sucre signe le trouble affectif saisonnier.",
+     "si": "Le patient déprime chaque automne ou hiver, dort davantage, mange plus de sucres et se rétablit au printemps.",
+     "geste": "Le médecin prescrit la luminothérapie matinale, puis un ISRS ou le bupropion, et arrête l'antidépresseur si une bipolarité apparaît.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La photopériode raccourcit en hiver.",
+      "cascade": "Le rythme circadien se décale et la sérotonine synaptique baisse.",
+      "consequence_cible": "L'humeur et l'énergie chutent jusqu'au retour de la lumière."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Dépressions unipolaires et réactionnelles",
+   "question": "Une dépression caractérisée, une réaction à un stress ou une dysthymie expliquent-elles l'humeur ?",
+   "noeuds": [
+    {
+     "id": "edc",
+     "type": "profil",
+     "label": "Épisode dépressif caractérisé léger à modéré",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une tristesse ou une anhédonie depuis au moins deux semaines avec retentissement signe un épisode dépressif caractérisé.",
+     "si": "Le patient se sent triste, ne prend plus plaisir à rien, dort mal, se fatigue et se dévalorise.",
+     "geste": "Le médecin mesure la sévérité par le PHQ-9, propose la psychothérapie, ajoute la sertraline ou l'escitalopram si l'épisode est modéré et réévalue à J7–J14.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les monoamines baissent et le cortisol s'élève de façon chronique.",
+      "cascade": "L'amygdale s'emballe et le cortex préfrontal faiblit.",
+      "consequence_cible": "L'humeur, le plaisir et l'énergie s'effondrent."
+     }
+    },
+    {
+     "id": "adaptation",
+     "type": "profil",
+     "label": "Trouble de l'adaptation, deuil ou réaction de stress",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une humeur dépressive apparue moins de trois mois après un stresseur daté, avec des moments de plaisir conservés, signe un trouble de l'adaptation.",
+     "si": "Le patient se sent triste et débordé depuis une séparation, un licenciement ou un décès.",
+     "geste": "Le médecin écoute, normalise la réaction, propose une psychothérapie brève et révise le diagnostic si un épisode dépressif s'installe.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un stresseur dépasse temporairement les capacités d'adaptation.",
+      "cascade": "Le contrôle préfrontal reste partiellement conservé.",
+      "consequence_cible": "La détresse fluctue et régresse avec le temps."
+     }
+    },
+    {
+     "id": "dysthymie",
+     "type": "profil",
+     "label": "Dysthymie et trouble dépressif persistant",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une humeur triste presque tous les jours depuis au moins deux ans signe la dysthymie.",
+     "si": "Le patient se décrit comme toujours triste ou pessimiste, avec une faible estime de soi et une fatigue chronique.",
+     "geste": "Le médecin associe un ISRS et une psychothérapie, puis passe à la venlafaxine en cas de double dépression ou d'échec.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une vulnérabilité tempéramentale dérègle durablement les monoamines.",
+      "cascade": "L'impuissance acquise et le retrait des activités entretiennent la tristesse.",
+      "consequence_cible": "L'humeur reste basse pendant des années."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'urgence immédiate"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "bilan organique normal"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucun épisode exalté"
+  },
+  {
+   "de": "delirante",
+   "vers": "suicide",
+   "type": "transverse",
+   "label": "délire"
+  },
+  {
+   "de": "mixte",
+   "vers": "manie",
+   "type": "transverse",
+   "label": "désespoir associé"
+  },
+  {
+   "de": "puerperale",
+   "vers": "postpartum",
+   "type": "transverse",
+   "label": "délire ou confusion"
+  },
+  {
+   "de": "bipolaire",
+   "vers": "mixte",
+   "type": "retour",
+   "label": "agitation sous antidépresseur"
+  },
+  {
+   "de": "edc",
+   "vers": "suicide",
+   "type": "retour",
+   "label": "plan suicidaire"
+  },
+  {
+   "de": "edc",
+   "vers": "bipolaire",
+   "type": "transverse",
+   "label": "épisodes exaltés"
+  },
+  {
+   "de": "edc",
+   "vers": "adaptation",
+   "type": "transverse",
+   "label": "stresseur daté"
+  },
+  {
+   "de": "edc",
+   "vers": "dysthymie",
+   "type": "transverse",
+   "label": "durée de deux ans"
+  },
+  {
+   "de": "hypothyr",
+   "vers": "edc",
+   "type": "transverse",
+   "label": "TSH élevée"
+  },
+  {
+   "de": "iatrogene",
+   "vers": "cushing",
+   "type": "transverse",
+   "label": "corticoïdes"
+  },
+  {
+   "de": "saisonnier",
+   "vers": "bipolaire",
+   "type": "transverse",
+   "label": "virage hypomane"
+  },
+  {
+   "de": "tdpm",
+   "vers": "edc",
+   "type": "transverse",
+   "label": "phase lutéale"
+  }
+ ]
+}

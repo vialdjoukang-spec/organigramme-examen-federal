@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel F1.7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 136,
+  "code": "F1.7",
+  "titre": "Bradycardie, tachycardie, pouls irrégulier",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/136_SSP_F1.7/json_F1.7_à_Auditer",
+  "regle_or": "Le médecin vérifie d'abord le pouls et la respiration, défibrille la fibrillation ventriculaire, choque toute tachycardie instable, traite l'hyperkaliémie et les torsades avant le laboratoire, enregistre un ECG 12 dérivations avant tout médicament, puis classe le rythme selon la fréquence, la régularité et la largeur des QRS."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le médecin constate un pouls lent, rapide ou irrégulier.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.7 · Rythme cardiaque",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un pouls anormal traduit une arythmie, une réaction de l'organisme ou un trouble de conduction.",
+     "si": "Le patient se plaint de palpitations, d'un malaise, d'une syncope, ou le médecin découvre un pouls anormal.",
+     "geste": "Le médecin mesure le pouls, la pression et la saturation, enregistre un ECG 12 dérivations et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le nœud sinusal, les oreillettes, le nœud auriculo-ventriculaire ou les ventricules dysfonctionnent.",
+      "cascade": "Le débit cardiaque dépend de la fréquence et de la synchronisation.",
+      "consequence_cible": "Une fréquence extrême ou une désynchronisation fait chuter le débit."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le rythme menace-t-il la vie par arrêt, instabilité ou trouble ionique ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Pouls · pression · conscience · ECG 12 dérivations",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un arrêt cardiaque impose la RCP et la défibrillation ; une tachycardie avec choc, œdème pulmonaire, angor ou confusion impose le choc électrique synchronisé.",
+     "si": "Le patient est inconscient sans respiration normale, ou présente une hypotension, une douleur thoracique, une dyspnée ou une confusion avec un rythme anormal.",
+     "geste": "Le médecin vérifie conscience et respiration en moins de dix secondes, débute la RCP, alerte le 144 et colle les électrodes du défibrillateur.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une fibrillation, une tachycardie ventriculaire, un bloc complet ou une hyperkaliémie font chuter le débit.",
+      "cascade": "Le cerveau et le cœur manquent de perfusion.",
+      "consequence_cible": "L'arrêt cardiaque survient en quelques minutes sans geste immédiat."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une fibrillation ventriculaire, une tachycardie ventriculaire, des torsades, une FA instable, un bloc complet ou une hyperkaliémie expliquent-ils le rythme ?",
+   "noeuds": [
+    {
+     "id": "fv",
+     "type": "rouge",
+     "label": "Fibrillation ventriculaire et arrêt cardiaque",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une personne inconsciente qui ne respire pas normalement impose la RCP et la défibrillation immédiate.",
+     "si": "Le patient s'effondre, ne répond pas et ne respire pas normalement, parfois avec des gasps.",
+     "geste": "Le médecin débute les compressions, alerte le 144 et défibrille dès que le défibrillateur est en place.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une ischémie ou une cicatrice déclenchent une activité ventriculaire chaotique.",
+      "cascade": "Les ventricules ne se contractent plus de façon coordonnée.",
+      "consequence_cible": "Le débit s'annule et le cerveau meurt en quelques minutes."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole ACLS d'urgence de la fibrillation ventriculaire, posologies suisses et réanimation post-ROSC",
+      "colonnes": [
+       "Phase de prise en charge",
+       "Intervention de 1re ligne (algorithme ACLS et posologies suisses)",
+       "Escalade et gestion des formes réfractaires",
+       "Pièges à bannir et objectifs chiffrés"
+      ],
+      "lignes": [
+       [
+        "Reconnaissance et RCP de base immédiate (0-2 min)",
+        "Devant toute inconscience sans respiration normale (gasps inclus), l'équipe appelle le 144, débute immédiatement le massage cardiaque (100-120/min, 5-6 cm, relâchement complet, 30:2) et pose le DAE.",
+        "Dès l'intubation trachéale, les compressions deviennent continues avec 10 ventilations/min sous contrôle EtCO2 (cible > 10-15 mmHg) et relais toutes les 2 min.",
+        "Il ne faut jamais perdre plus de 10 secondes à évaluer le patient ni interrompre les compressions thoraciques inutilement."
+       ],
+       [
+        "Défibrillation précoce (rythme choquable FV / TV sans pouls)",
+        "Le défibrillateur délivre immédiatement un choc asynchrone de 150 à 200 J en onde biphasique, suivi immédiatement de 2 minutes de RCP sans vérifier le pouls.",
+        "Si la FV persiste à l'analyse suivante, les chocs successifs sont délivrés toutes les 2 minutes (escalade jusqu'à 200-360 J selon appareil) avec recherche active des 4H/4T.",
+        "Le mode synchronisé est formellement proscrit en FV car il bloque la délivrance du choc en l'absence de QRS."
+       ],
+       [
+        "Pharmacologie ACLS après le 3e choc inefficace",
+        "L'équipe administre adrénaline 1 mg IV/IO (puis toutes les 3-5 min) et amiodarone 300 mg IV dilués dans 20 mL de G5 % en bolus lent.",
+        "Après le 5e choc si la FV reste réfractaire, une seconde dose d'amiodarone 150 mg IV (ou lidocaïne 1-1,5 mg/kg) est injectée ; une eCPR par ECMO est discutée en centre universitaire suisse.",
+        "L'amiodarone est remplacée par MgSO4 2 g IV si torsades de pointes ; le bicarbonate reste réservé à l'hyperkaliémie ou aux tricycliques."
+       ],
+       [
+        "Soins intensifs post-ROSC et prévention secondaire",
+        "L'équipe réalise un ECG 12 dérivations immédiat (coronarographie urgente si STEMI) et cible PAM >= 65 mmHg (noradrénaline), SpO2 94-98 %, PaCO2 35-45 mmHg et température <= 37,5 °C pendant >= 72 h.",
+        "La pronostication neurologique multimodale débute uniquement à >= 72 h sans sédation ; un DAI en prévention secondaire est implanté si la cause n'est pas aiguë et réversible.",
+        "L'hyperoxie prolongée, l'hypocapnie, la fièvre et toute limitation thérapeutique prématurée avant 72 h sont formellement proscrites."
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "tv",
+     "type": "rouge",
+     "label": "Tachycardie ventriculaire soutenue",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie à QRS larges avec instabilité impose le choc électrique synchronisé.",
+     "si": "Le patient présente des palpitations rapides avec malaise, hypotension, douleur thoracique ou confusion et des QRS larges.",
+     "geste": "Le médecin évalue la tolérance, choque en cas d'instabilité et traite par antiarythmique sous scope si le patient est stable.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une cicatrice d'infarctus crée un circuit de réentrée ventriculaire.",
+      "cascade": "Le ventricule bat vite sans laisser le temps au remplissage.",
+      "consequence_cible": "La TV dégénère en fibrillation ventriculaire."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole d'urgence de la TV soutenue, posologies suisses validées et prévention secondaire",
+      "colonnes": [
+       "Situation clinique",
+       "Intervention de première ligne (posologies suisses exactes)",
+       "Escalade thérapeutique et mesures associées",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "La TV soutenue est instable (PAS inférieure à 90 mmHg, OAP, angor sévère ou confusion).",
+        "L'équipe réalise immédiatement une cardioversion électrique externe synchronisée à 100 à 200 J biphasique sous sédation courte (étomidate, propofol ou midazolam associé au fentanyl).",
+        "En cas d'échec ou de récidive immédiate, l'amiodarone 300 mg IV sur 20 minutes est associée avant un nouveau choc synchronisé ; si la TV est sans pouls, la défibrillation est asynchrone.",
+        "L'oubli du mode synchronisé sur une TV avec pouls provoque un risque de FV immédiate ; le monitoring continu en USI est impératif."
+       ],
+       [
+        "La TV monomorphe soutenue reste hémodynamiquement stable.",
+        "L'équipe réalise une perfusion d'amiodarone 300 mg IV dilués dans du glucose 5 % sur 20 minutes puis 900 mg sur 24 heures (ou procaïnamide 10 mg/kg IV sur 20 minutes si la FEVG est conservée), ou propose un choc synchronisé électif.",
+        "La lidocaïne (1 à 1,5 mg/kg IV puis 1 à 4 mg par minute) constitue une alternative en cas d'ischémie aiguë ; la kaliémie est maintenue au-dessus de 4,0 à 4,5 mmol/L avec 2 g de sulfate de magnésium IV.",
+        "Le vérapamil, le diltiazem et l'adénosine sont formellement proscrits en cas de doute, car ils provoquent un risque de collapsus et de FV."
+       ],
+       [
+        "L'orage rythmique comprend au moins trois épisodes de TV ou chocs de DAI en 24 heures.",
+        "La réanimation associe sédation profonde (voire intubation), bêtabloquant IV non sélectif (propranolol ou esmolol), amiodarone IV et correction ionique stricte.",
+        "Une ablation urgente par radiofréquence du substrat de TV ou un bloc anesthésique du ganglion stellaire gauche est réalisée en centre tertiaire.",
+        "La revascularisation coronaire est urgente en cas d'ischémie active ; le patient reste en USI sous scope permanent."
+       ],
+       [
+        "La prévention secondaire chronique repose sur la prise en charge de la cardiopathie structurelle.",
+        "Le traitement associe un défibrillateur automatique implantable (DAI), un bêtabloquant optimal (bisoprolol, métoprolol ou carvédilol) et la thérapie complète de l'insuffisance cardiaque.",
+        "L'amiodarone orale (200 mg par jour) et surtout l'ablation par cathéter de la cicatrice sont ajoutées pour prévenir les récidives et les chocs de DAI.",
+        "Les antiarythmiques de classe Ic (flécaïnide) sont formellement contre-indiqués sur cardiopathie ischémique ; la TSH et le bilan hépatique sont contrôlés régulièrement sous amiodarone."
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "torsades",
+     "type": "rouge",
+     "label": "Torsades de pointes",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une tachycardie à QRS larges qui tourne autour de la ligne de base sur QT long impose le sulfate de magnésium.",
+     "si": "Le patient sous médicament allongeant le QT ou en hypokaliémie fait des syncopes répétées.",
+     "geste": "Le médecin injecte le sulfate de magnésium, corrige le potassium, arrête les médicaments en cause et défibrille une torsade sans pouls.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un QT long favorise des post-dépolarisations précoces.",
+      "cascade": "Elles déclenchent une tachycardie polymorphe.",
+      "consequence_cible": "Les torsades dégénèrent en fibrillation ventriculaire."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole d'urgence absolue des torsades de pointes, posologies suisses validées et contre-indications vitales",
+      "colonnes": [
+       "Présentation clinique",
+       "Traitement de 1re ligne immédiat (posologies suisses)",
+       "Escalade si récidives subintrantes ou bradycardie",
+       "Interdictions absolues et surveillance USI"
+      ],
+      "lignes": [
+       [
+        "Salves récidivantes spontanément résolutives (patient conscient entre accès)",
+        "L'équipe injecte immédiatement SULFATE DE MAGNÉSIUM 2 g IV en 1 à 2 minutes (dilués dans 10-20 mL de G5 %) même si la magnésémie est normale, arrête toutes les drogues CredibleMeds et corrige K+ > 4,5 mmol/L.",
+        "Si les salves récidivent après 5 à 10 min, un second bolus de MgSO4 2 g IV est suivi d'une perfusion continue de 0,5 à 2 g/h sous surveillance des réflexes.",
+        "L'amiodarone, le sotalol et le procaïnamide sont formellement proscrits ; le scope continu reste maintenu jusqu'à QTc < 500 ms."
+       ],
+       [
+        "Torsades soutenues mal tolérées ou dégénérescence en FV (arrêt circulatoire)",
+        "L'équipe délivre immédiatement une défibrillation électrique externe asynchrone à 150-200 J biphasique couplée à la RCP et injecte MgSO4 2 g IV en 1-2 minutes pour prévenir la récidive immédiate.",
+        "La recharge potassique agressive (cible K+ > 4,5 mmol/L) et la correction d'une hypocalcémie sont menées dès le retour en rythme sinusal.",
+        "Il ne faut pas tenter de choc synchronisé qui bloque la décharge ni injecter d'amiodarone après le 3e choc sur torsades prouvées."
+       ],
+       [
+        "Torsades acquises bradycardie-dépendantes ou pause-dépendantes réfractaires",
+        "L'équipe accélère activement la fréquence cardiaque à 90-110/min par entraînement électrosystolique temporaire (overdrive pacing) ou, en attente immédiate, par isoprénaline IV titrée (1 à 5 microgrammes/min).",
+        "Si un bloc auriculo-ventriculaire complet permanent est la cause sous-jacente, un stimulateur cardiaque définitif est implanté après stabilisation.",
+        "L'isoprénaline reste formellement contre-indiquée dans le QT long congénital (LQT1/LQT2) et en cas d'ischémie myocardique aiguë."
+       ],
+       [
+        "Prévention chronique après résolution de l'épisode aigu",
+        "Dans la forme acquise, le médicament causal est définitivement évité (carte CredibleMeds) avec contrôle ECG à 4-6 semaines ; dans la forme congénitale, le nadolol (40-80 mg/j) ou le propranolol est instauré.",
+        "Un défibrillateur automatique implantable (DAI) est indiqué uniquement si forme congénitale avec arrêt cardiaque ou récidive sous bêtabloquant.",
+        "Il ne faut pas implanter de DAI inutile sur une forme acquise purement réversible dont le QTc se normalise totalement."
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "fa_instable",
+     "type": "rouge",
+     "label": "FA rapide mal tolérée ou pré-excitée",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une FA rapide avec choc, œdème pulmonaire, angor ou confusion impose la cardioversion ; une FA à QRS larges irréguliers interdit tout bloqueur nodal.",
+     "si": "Le patient présente un pouls très rapide et irrégulier avec hypotension ou détresse, parfois des QRS larges et variables.",
+     "geste": "Le médecin réalise la cardioversion électrique synchronisée et proscrit adénosine, vérapamil, bêtabloquant et digoxine en cas de pré-excitation.",
+     "src": "DX.17",
+     "mecanisme": {
+      "declencheur": "Une FA rapide ou une voie accessoire transmettent trop d'influx aux ventricules.",
+      "cascade": "Le remplissage ventriculaire s'effondre.",
+      "consequence_cible": "La pré-excitation peut dégénérer en fibrillation ventriculaire."
+     }
+    },
+    {
+     "id": "bav3",
+     "type": "rouge",
+     "label": "Bloc auriculo-ventriculaire complet symptomatique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une bradycardie avec syncope à l'emporte-pièce et dissociation auriculo-ventriculaire impose l'entraînement électrosystolique.",
+     "si": "Le patient fait une syncope brutale sans prodrome, puis récupère avec une rougeur du visage ; le pouls est lent et régulier.",
+     "geste": "Le médecin enregistre l'ECG, administre l'atropine, pose un pacemaker externe et adresse pour implantation.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La conduction auriculo-ventriculaire s'interrompt.",
+      "cascade": "Un échappement ventriculaire lent prend le relais.",
+      "consequence_cible": "Le débit chute et l'asystolie menace."
+     },
+     "traitement": {
+      "titre": "Protocole d'urgence absolue et posologies suisses dans le bloc auriculo-ventriculaire complet (3e degré)",
+      "colonnes": [
+       "Situation électroclinique",
+       "Signes ECG et cliniques clés",
+       "Conduite thérapeutique immédiate et posologies suisses",
+       "Pièges critiques et contre-indications"
+      ],
+      "lignes": [
+       [
+        "BAV complet nodal (suprahisien) modérément symptomatique (ex infarctus inférieur, tonus vagal)",
+        "Ondes P et QRS réguliers totalement dissociés (fréquence P > QRS), QRS fins < 120 ms, FC 40 à 50/min, vertiges ou hypotension modérée",
+        "Monitoring continu, pose immédiate des patchs de pacing transcutané en veille, atropine 0,5 à 1 mg IV direct répétable toutes les 3 à 5 min (max 3 mg), coronarographie si STEMI inférieur",
+        "Ne pas négliger un infarctus inférieur aigu ni implanter un pacemaker définitif avant d'avoir évalué la réversibilité après revascularisation"
+       ],
+       [
+        "BAV complet infranodal (infrahisien) ou instable (Adams-Stokes, choc cardiogénique, pauses > 3 s)",
+        "Dissociation AV complète, QRS larges >= 120 ms, FC 20 à 40/min, PAS < 90 mmHg, OAP, syncope à l'emporte-pièce, ondes a canon",
+        "Pacing transcutané actif immédiat (cible 60 à 70/min, vérification manuelle obligatoire du pouls fémoral ou carotidien + analgosédation), adrénaline 2 à 10 µg/min IV ou isoprénaline 2 à 10 µg/min IV, sonde temporaire puis pacemaker définitif",
+        "Atropine inefficace voire nuisible dans le bloc infranodal à QRS larges ; ne pas confondre artefact électrique de pacing et capture mécanique réelle"
+       ],
+       [
+        "BAV complet sur hyperkaliémie menaçante ou intoxication médicamenteuse",
+        "QRS très larges, disparition des ondes P, ondes T amples pointues, ou FA avec QRS très lents parfaitement réguliers (digoxine)",
+        "Gluconate de calcium 10 % 10 à 20 mL IV en 2 à 5 min sans attendre le labo central, insuline 10 UI + glucose 25 g IV, salbutamol 10 à 20 mg nébulisé, hémodialyse si réfractaire ; antidotes (glucagon, insuline haute dose, Fab anti-digoxine, Tox Info Suisse 145)",
+        "Ne jamais attendre le laboratoire central pour injecter le calcium si signes ECG ; surveiller la glycémie horaire pendant 4 à 6 h"
+       ],
+       [
+        "BAV complet infectieux ou inflammatoire (sujet jeune ou fébrile en Suisse)",
+        "Dissociation AV fluctuante ou permanente avec fièvre, prothèse valvulaire, souffle neuf ou antécédent de morsure de tique / érythème migrant",
+        "Trois paires d'hémocultures et échocardiographie transœsophagienne urgente (abcès septal d'endocardite -> chirurgie) ; sérologie de Lyme et ceftriaxone 2 g/j IV 14 à 21 jours si cardite de Lyme",
+        "Ne jamais implanter un pacemaker définitif sur une cardite de Lyme réversible ou sur une endocardite active avant contrôle chirurgical"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "hyperk",
+     "type": "rouge",
+     "label": "Bradycardie sur hyperkaliémie ou intoxication",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une bradycardie avec QRS larges ou onde sinusoïdale impose le gluconate de calcium IV sans attendre le laboratoire.",
+     "si": "Le patient insuffisant rénal ou sous bêtabloquant, digoxine ou inhibiteur calcique présente une bradycardie et une faiblesse.",
+     "geste": "Le médecin injecte le gluconate de calcium, débute les mesures hypokaliémiantes, recherche une intoxication et traite par antidote si nécessaire.",
+     "src": "DX.18",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le potassium élevé dépolarise partiellement les cellules cardiaques.",
+      "cascade": "La conduction ralentit et les QRS s'élargissent.",
+      "consequence_cible": "L'onde sinusoïdale précède l'asystolie."
+     },
+     "traitement": {
+      "titre": "Protocole d'urgence en 3 temps de l'hyperkaliémie menaçante et antidotes cardiotoxiques en Suisse",
+      "colonnes": [
+       "Étape ou toxique",
+       "Indication immédiate",
+       "Posologie exacte et délai d'action (Suisse)",
+       "Surveillance et piège critique"
+      ],
+      "lignes": [
+       [
+        "Temps 1 : Protection myocardique (Gluconate de calcium 10 %)",
+        "QRS > 120 ms, disparition ondes P, onde sinusoïdale, bradycardie ou K+ > 6,5 mmol/L avec signes ECG",
+        "10 à 20 mL de gluconate de calcium 10 % IV lent en 2 à 5 min (effet en 1 à 3 min, durée 30 à 60 min ; répétable à 5 min si QRS restent larges)",
+        "NE JAMAIS attendre le labo central ; ne baisse pas la kaliémie ; préférer gluconate sur voie périphérique (évite nécrose du chlorure)"
+       ],
+       [
+        "Temps 2 : Transfert intracellulaire (Insuline-glucose + Salbutamol)",
+        "Toute hyperkaliémie sévère > 6,0 à 6,5 mmol/L ou signes ECG après calcium",
+        "Insuline rapide 10 UI + Glucose 50 % 25 g IV (en 15 à 30 min) + Salbutamol nébulisé 10 à 20 mg (+ NaHCO3 IV si acidose métabolique pH < 7,20)",
+        "Glycémie et kaliémie HORAIRES pendant 4 à 6 h (risque majeur d'hypoglycémie retardée chez l'insuffisant rénal)"
+       ],
+       [
+        "Temps 3 : Élimination définitive du potassium",
+        "Indispensable dès la première heure pour éviter le rebond hyperkaliémique à 2 à 4 h",
+        "Furosémide 40 à 120 mg IV si diurèse conservée, cyclosilicate de zirconium sodique (SZC 10 g 3x/j) ou patiromer, ou HÉMODIALYSE URGENTE si anurie/réfractaire",
+        "Arrêter immédiatement IEC, ARA2, spironolactone, AINS et tout apport potassique ; éviter Resonium (risque de nécrose colique)"
+       ],
+       [
+        "Intoxications cardiotoxiques (BB, IC, Digoxine) + Tox Info Suisse 145",
+        "Bradycardie sévère, BAV, choc cardiogénique ou arythmie sur surdosage volontaire ou accidentel",
+        "BB : Glucagon 3 à 5 mg IV puis 3 à 5 mg/h + insuline haute dose ; IC : Calcium IV + Insuline haute dose (1 UI/kg puis 0,5 à 2 UI/kg/h) ; Digoxine : Anticorps Fab (DigiFab)",
+        "Surveillance >= 24 h si forme à libération prolongée d'IC ; bicarbonate molaire si QRS larges sous propranolol ; ECMO-VA si choc réfractaire"
+       ]
+      ],
+      "fichier": "DX.18.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Tachycardies",
+   "question": "Une FA, un flutter, une réentrée, une pré-excitation, une réaction de l'organisme ou une hyperthyroïdie expliquent-ils le pouls rapide ?",
+   "noeuds": [
+    {
+     "id": "fa",
+     "type": "profil",
+     "label": "Fibrillation auriculaire",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un pouls irrégulièrement irrégulier sans ondes P signe une fibrillation auriculaire, dont le risque embolique impose le calcul du score CHA2DS2-VASc.",
+     "si": "Le patient présente des palpitations, une dyspnée d'effort ou une fatigue, parfois aucun symptôme.",
+     "geste": "Le médecin confirme à l'ECG, contrôle la fréquence, calcule le risque embolique et prescrit l'anticoagulation selon le score.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des foyers des veines pulmonaires déclenchent une activité auriculaire chaotique.",
+      "cascade": "Les oreillettes ne se contractent plus.",
+      "consequence_cible": "Le sang stagne dans l'auricule et forme des caillots."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique urgent, contrôle de fréquence, cardioversion et posologies suisses AIPS des AOD",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement suisse (AIPS)",
+       "Adaptations et escalade",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "Fibrillation auriculaire aiguë instable avec choc, œdème pulmonaire ou angor sévère",
+        "La cardioversion électrique synchronisée immédiate de 120 à 200 joules biphasiques sous brève sédation rétablit le rythme sinusal et associe une anticoagulation immédiate par héparine intraveineuse.",
+        "En cas d'échec du premier choc, le repositionnement antéro-postérieur des électrodes et l'amiodarone intraveineuse 300 mg sur 30 minutes améliorent la réduction rythmique.",
+        "L'équipe assure le monitorage ECG continu, vérifie la saturation en oxygène et maintient l'anticoagulation au moins 4 semaines après réduction."
+       ],
+       [
+        "Contrôle de fréquence aigu avec FEVG supérieure ou égale à 40 pour cent",
+        "Le traitement utilise le métoprolol 2,5 à 5 mg intraveineux lents renouvelables jusqu'à 15 mg, le bisoprolol 2,5 à 10 mg par jour par voie orale, ou le diltiazem et le vérapamil si le bêtabloquant reste contre-indiqué.",
+        "La cible de fréquence cardiaque de repos reste inférieure à 110 battements par minute et devient inférieure à 80 battements par minute si les symptômes persistent.",
+        "La pratique interdit l'association du diltiazem ou du vérapamil avec un bêtabloquant intraveineux en raison du risque de bloc auriculo-ventriculaire sévère et proscrit ces agents en cas de pré-excitation WPW."
+       ],
+       [
+        "Contrôle de fréquence avec insuffisance cardiaque et FEVG inférieure à 40 pour cent",
+        "La stratégie associe un bêtabloquant titré prudemment hors état de choc, la digoxine à dose de charge prudente de 0,25 mg suivie d'un entretien de 0,125 à 0,25 mg par jour, ou l'amiodarone intraveineuse en dernier recours.",
+        "En cas de surcharge volémique aiguë, le furosémide intraveineux réduit la congestion pulmonaire et améliore la tolérance hémodynamique et rythmique.",
+        "Le diltiazem et le vérapamil sont formellement contre-indiqués lorsque la FEVG est inférieure à 40 pour cent et le clinicien contrôle la kaliémie ainsi que la créatinine sous digoxine."
+       ],
+       [
+        "Anticoagulation orale chronique par AOD avec score CHA2DS2-VA supérieur ou égal à 2",
+        "L'apixaban 5 mg deux fois par jour, le rivaroxaban 20 mg une fois par jour avec un repas, l'édoxaban 60 mg une fois par jour et le dabigatran 150 mg deux fois par jour constituent les quatre choix de première intention.",
+        "Le médecin réduit l'apixaban à 2,5 mg deux fois par jour si au moins deux critères sont réunis (âge >= 80 ans, poids <= 60 kg, créatinine >= 133 micromoles par litre), le rivaroxaban à 15 mg si la clairance est de 15 à 49 mL par minute, l'édoxaban à 30 mg si la clairance est de 15 à 50 mL par minute ou le poids <= 60 kg, et le dabigatran à 110 mg deux fois par jour dès 80 ans.",
+        "Les AOD sont formellement contre-indiqués en cas de prothèse valvulaire mécanique, de rétrécissement mitral modéré à sévère ou de clairance rénale inférieure à 15 mL par minute (inférieure à 30 mL par minute pour le dabigatran)."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "flutter",
+     "type": "profil",
+     "label": "Flutter auriculaire typique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie régulière avec ondes en dents de scie signe un flutter.",
+     "si": "Le patient présente des palpitations régulières rapides, souvent autour d'une fréquence fixe.",
+     "geste": "Le médecin confirme à l'ECG, contrôle la fréquence, anticoagule comme dans la FA et adresse pour ablation.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un circuit de réentrée tourne autour de l'anneau tricuspide.",
+      "cascade": "L'oreillette bat très vite et le nœud filtre les influx.",
+      "consequence_cible": "Le flutter expose aux mêmes embolies que la FA."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique urgent du flutter auriculaire, cardioversion, ablation et posologies suisses AIPS",
+      "colonnes": [
+       "Situation clinique en flutter",
+       "Traitement de première ligne et posologies suisses (Swissmedic/AIPS)",
+       "Escalade et procédure curative",
+       "Contre-indications absolues et règles de sécurité"
+      ],
+      "lignes": [
+       [
+        "Un flutter mal toléré entraîne un état de choc, un œdème aigu pulmonaire, une ischémie angineuse ou une conduction 1:1 proche de 300/min.",
+        "La cardioversion électrique synchronisée urgente à faible énergie (50 à 100 J biphasiques sous brève sédation) restaure le rythme sinusal dans plus de 95 pour cent des épisodes et impose une héparinisation IV immédiate.",
+        "En cas d'échec du choc initial, l'urgentiste augmente l'énergie à 150 à 200 J avec palettes en position antéro-postérieure et corrige toute hypokaliémie concomitante.",
+        "Le médecin proscrit formellement tout antiarythmique de classe Ic générateur de conduction 1:1 et maintient une anticoagulation d'au moins 4 semaines après le choc."
+       ],
+       [
+        "Un patient hémodynamiquement stable souffrant de flutter auriculaire nécessite un contrôle aigu de la cadence ventriculaire.",
+        "Lorsque la FEVG reste supérieure ou égale à 40 pour cent, le praticien prescrit du métoprolol 2,5 à 5 mg IV lents, du bisoprolol 2,5 à 10 mg/j PO, du diltiazem ou du vérapamil ; si la FEVG descend sous 40 pour cent, il utilise un bêtabloquant titré avec prudence, de la digoxine ou de l'amiodarone IV.",
+        "Devant une fréquence difficile à freiner sur un flutter conduit en 2:1, le cardiologue propose rapidement une cardioversion protégée ou une ablation de l'isthme.",
+        "L'usage du diltiazem ou du vérapamil reste formellement interdit dès que la FEVG est inférieure à 40 pour cent, et la flécaïnide sans bloqueur nodal est absolument proscrite."
+       ],
+       [
+        "Le test diagnostique à l'adénosine IV est utile face à une tachycardie régulière douteuse proche de 150/min.",
+        "L'équipe réalise l'injection d'un bolus IV flash de 6 mg d'adénosine suivi d'un rinçage rapide sous tracé ECG 12 dérivations continu (puis 12 mg si nécessaire), ce qui provoque un bloc bref du nœud AV et révèle les ondes F.",
+        "L'enregistrement continu en DII, DIII, aVF et V1 montre clairement les ondes F régulières en dents de scie sans arrêter le circuit atrial.",
+        "L'administration d'adénosine dans le flutter reste formellement contre-indiquée chez le patient atteint d'asthme sévère, de bronchospasme actif ou de pré-excitation à QRS larges."
+       ],
+       [
+        "La prévention thromboembolique du flutter repose exactement sur les mêmes critères que la fibrillation auriculaire et impose une prescription dès un score CHA2DS2-VA supérieur ou égal à 2 (discutée dès 1).",
+        "Le prescripteur privilégie l'apixaban 5 mg 2 fois/j, le rivaroxaban 20 mg/j au cours d'un repas, l'édoxaban 60 mg/j ou le dabigatran 150 mg 2 fois/j, tout en ajustant les doses selon le DFG, l'âge et le poids selon les règles de l'AIPS.",
+        "Pour toute cardioversion ou ablation d'un flutter qui dure depuis plus de 48 heures, le clinicien garantit 3 semaines d'anticoagulation sans interruption ou obtient une ETO qui exclut un thrombus de l'auricule gauche.",
+        "Dans le flutter sur prothèse mécanique ou sur sténose mitrale modérée à sévère, les AOD restent interdits au profit d'un AVK, et l'aspirine seule est formellement exclue."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "bouveret",
+     "type": "profil",
+     "label": "Tachycardie par réentrée intranodale",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une tachycardie régulière à QRS fins, à début et fin brusques, chez un sujet jeune, signe une réentrée nodale.",
+     "si": "Le patient jeune ressent des palpitations rapides qui commencent et s'arrêtent d'un coup.",
+     "geste": "Le médecin vérifie la tolérance, réalise la manœuvre de Valsalva modifiée puis l'adénosine et adresse pour ablation en cas de récidives.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Deux voies de conduction coexistent dans le nœud.",
+      "cascade": "Un influx tourne en boucle entre elles.",
+      "consequence_cible": "La tachycardie dure jusqu'au blocage du circuit."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique urgent, posologies suisses exactes AIPS et escalade",
+      "colonnes": [
+       "Étape de prise en charge",
+       "Intervention et posologie suisse exacte (AIPS)",
+       "Conditions d'administration et escalade",
+       "Contre-indications absolues et vigilance"
+      ],
+      "lignes": [
+       [
+        "Patient instable avec choc, syncope, angor sévère ou OAP",
+        "Le clinicien réalise immédiatement une cardioversion électrique externe synchronisée à 50-100 J biphasique sous brève sédation-analgésie.",
+        "Le médecin augmente l'énergie par paliers (150 puis 200 J) lorsque le premier choc échoue à restaurer le rythme sinusal.",
+        "L'instabilité hémodynamique interdit tout délai médicamenteux et impose la synchronisation stricte sur l'onde R."
+       ],
+       [
+        "Patient stable en première ligne non pharmacologique",
+        "Le soignant guide une manœuvre de Valsalva modifiée comprenant une expiration de 15 secondes à 40 mmHg demi-assis suivie d'un décubitus dorsal avec jambes levées à 45 degrés pendant 15 secondes.",
+        "Un deuxième essai de Valsalva modifié ou un massage sino-carotidien unilatéral doux de 5 à 10 secondes reste possible après auscultation cervicale.",
+        "Un souffle carotidien ou un antécédent d'AVC ou d'AIT interdit formellement tout massage sino-carotidien."
+       ],
+       [
+        "Patient stable en première ligne pharmacologique",
+        "L'infirmier administre de l'adénosine (Krenosin) 6 mg en bolus IV ultra-rapide sur 2 secondes dans une grosse veine proximale avec rinçage immédiat de 20 mL de NaCl 0,9 %.",
+        "En cas d'échec après 1 à 2 minutes, le médecin prescrit une deuxième dose de 12 mg IV dans les mêmes conditions sous tracé ECG continu.",
+        "Un asthme sévère actif, un bronchospasme, une maladie du sinus ou un BAV 2-3 non appareillé interdisent formellement l'adénosine."
+       ],
+       [
+        "Alternative si asthme sévère ou échec d'adénosine",
+        "Le médecin administre du vérapamil 5 mg en injection IV lente sur 2 à 3 minutes, renouvelable une fois après 5 à 10 minutes jusqu'à 10 mg maximum.",
+        "Le métoprolol 5 mg IV lent (jusqu'à 15 mg maximum) constitue une autre option validée hors asthme et hors insuffisance cardiaque.",
+        "L'association vérapamil IV et bêtabloquant reste formellement interdite et le clinicien proscrit le vérapamil si les QRS sont larges ou la FEVG basse."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "wpw",
+     "type": "profil",
+     "label": "Syndrome de Wolff-Parkinson-White",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un PR court avec onde delta signe une pré-excitation, qui contre-indique les bloqueurs nodaux en cas de FA.",
+     "si": "Le patient présente des palpitations ou une syncope, et l'ECG de repos montre un PR court avec onde delta.",
+     "geste": "Le médecin enregistre l'ECG avant tout médicament et adresse en électrophysiologie pour ablation.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une voie accessoire relie l'oreillette au ventricule.",
+      "cascade": "Elle court-circuite le nœud auriculo-ventriculaire.",
+      "consequence_cible": "Une FA peut se transmettre très vite aux ventricules."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique urgent, posologies suisses exactes AIPS et interdictions absolues",
+      "colonnes": [
+       "Scénario clinique aigu ou chronique",
+       "Traitement et posologie suisse exacte (AIPS)",
+       "Escalade et précautions d'urgence",
+       "Contre-indications absolues (vitales)"
+      ],
+      "lignes": [
+       [
+        "FA pré-excitée instable (choc, syncope, OAP, angor)",
+        "Cardioversion électrique externe synchronisée immédiate à puissance maximale biphasique (150 à 200 J) sous brève sédation-analgésie",
+        "Répéter immédiatement le choc synchronisé si persistance et préparer la réanimation en cas de FV",
+        "Tout délai pharmacologique ou tout bloqueur nodal est formellement proscrit."
+       ],
+       [
+        "FA pré-excitée parfaitement stable (QRS larges irréguliers)",
+        "Cardioversion électrique synchronisée ou procaïnamide IV (20-50 mg/min jusqu'à 10-17 mg/kg) ou ibutilide 1 mg IV sur 10 minutes",
+        "Flécaïnide (Tambocor) 2 mg/kg IV sur >= 10 minutes (max 150 mg) uniquement sur cœur strictement sain",
+        "CONTRE-INDICATION ABSOLUE : adénosine, vérapamil, diltiazem, bêtabloquants, digoxine et amiodarone IV."
+       ],
+       [
+        "Tachycardie orthodromique régulière à QRS fins stable",
+        "Manœuvre de Valsalva modifiée avec élévation des jambes puis adénosine (Krenosin) 6 mg puis 12 mg IV en bolus ultra-rapide (2 secondes)",
+        "Maintenir obligatoirement un défibrillateur allumé au lit du patient (risque rare de FA induite)",
+        "Ne jamais administrer d'adénosine si asthme sévère actif ou si le rythme est irrégulier à QRS larges."
+       ],
+       [
+        "Traitement curatif définitif de référence",
+        "Ablation par cathéter de la voie accessoire par radiofréquence (ou cryoablation pour les faisceaux antéro-septaux proches du faisceau de His)",
+        "Taux de succès définitif > 95 % avec arrêt complet des antiarythmiques dès le lendemain sur cœur sain",
+        "Vérifier l'absence de grossesse avant fluoroscopie ; discuter aspirine 100 mg/j 4 semaines si voie gauche."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "sinusale",
+     "type": "profil",
+     "label": "Tachycardie sinusale réactionnelle",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie sinusale fait chercher la cause : fièvre, douleur, anémie, saignement, hypovolémie ou embolie.",
+     "si": "Le patient présente un pouls rapide régulier avec des ondes P normales, dans un contexte de fièvre, de saignement ou de douleur.",
+     "geste": "Le médecin recherche et traite la cause, sans freiner la fréquence par réflexe.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le système sympathique répond à un besoin accru de débit.",
+      "cascade": "Le nœud sinusal accélère.",
+      "consequence_cible": "La tachycardie compense jusqu'à épuisement."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique urgent, règle anti-bêtabloquant et posologies suisses AIPS",
+      "colonnes": [
+       "Cause ou situation clinique",
+       "Intervention prioritaire et posologies suisses (Swissmedic/AIPS)",
+       "Escalade et surveillance hémodynamique",
+       "Contre-indications absolues et pièges à éviter"
+      ],
+      "lignes": [
+       [
+        "Hypovolémie ou déshydratation aiguë",
+        "Le remplissage vasculaire utilise un soluté cristalloïde balancé Ringer-Lactate 500 mL intraveineux en 15 à 30 minutes et peut être répété selon la réponse de la fréquence cardiaque et de la pression artérielle.",
+        "En cas d'instabilité persistante ou d'indice de choc supérieur à 0,9, la surveillance monitorée continue vérifie la diurèse, les lactates et la tolérance pulmonaire.",
+        "La prescription d'un bêtabloquant ou d'un AINS est formellement interdite car elle supprime la compensation cardiaque et augmente le risque d'insuffisance rénale aiguë."
+       ],
+       [
+        "Fièvre élevée ou douleur aiguë",
+        "Le traitement de première ligne associe paracétamol 1 g toutes les 6 heures par voie orale ou intraveineuse (maximum 4 g par jour, réduit à 2 à 3 g par jour si le poids est inférieur à 50 kg) et hydratation.",
+        "Si la douleur aiguë est supérieure à 7 sur 10, une titration prudente de morphine intraveineuse de 2 à 3 mg toutes les 5 minutes (1 à 2 mg chez le sujet âgé) contrôle la décharge sympathique.",
+        "Les AINS tels que l'ibuprofène restent contre-indiqués en cas d'hypovolémie, de déshydratation, de sepsis ou d'insuffisance rénale aiguë."
+       ],
+       [
+        "Anémie aiguë ou carence martiale",
+        "La transfusion de culots érythrocytaires est indiquée si l'hémoglobine est inférieure à 70 g/L (ou 80 g/L en cas de coronaropathie), tandis que la carence martiale chronique nécessite du fer oral 80 à 100 mg un jour sur deux ou du carboxymaltose ferrique 500 à 1000 mg intraveineux.",
+        "L'exploration étiologique du saignement digestif ou gynécologique ainsi que le contrôle de l'hémoglobine et de la ferritine confirment la correction durable.",
+        "Le clinicien doit éviter de bloquer par bêtabloquant une tachycardie compensatrice d'anémie sévère avant la restauration du transport en oxygène."
+       ],
+       [
+        "Sepsis occulte ou embolie pulmonaire",
+        "Le sepsis impose des hémocultures et une antibiothérapie probabiliste intraveineuse dans l'heure avec remplissage cristalloïde, tandis que l'embolie pulmonaire impose une anticoagulation thérapeutique immédiate (HBPM, HNF ou AOD) et une oxygénothérapie cible supérieure à 94 pour cent.",
+        "En cas d'hypotension réfractaire au remplissage dans le sepsis, une perfusion continue de noradrénaline intraveineuse est initiée en soins intensifs.",
+        "Le médecin ne doit jamais retarder l'antibiothérapie ni l'anticoagulation en attribuant à tort une tachycardie persistante au stress ou à la fièvre."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "hyperthyr",
+     "type": "profil",
+     "label": "Tachycardie ou FA thyrotoxique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une tachycardie persistante avec perte de poids, tremblement et thermophobie impose le dosage de la TSH.",
+     "si": "Le patient présente une tachycardie ou une FA avec perte de poids et intolérance à la chaleur.",
+     "geste": "Le médecin dose la TSH et la T4 libre, prescrit un bêtabloquant et recherche une tempête thyroïdienne.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les hormones thyroïdiennes augmentent la sensibilité aux catécholamines.",
+      "cascade": "Le nœud sinusal accélère et les oreillettes deviennent excitables.",
+      "consequence_cible": "La FA et l'insuffisance cardiaque à haut débit apparaissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique urgent, posologies suisses exactes AIPS et tempête thyroïdienne",
+      "colonnes": [
+       "Situation clinique",
+       "Prescription de 1re ligne (posologies suisses AIPS)",
+       "Escalade et protocole de tempête thyroïdienne",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Contrôle adrénergique immédiat",
+        "Le propranolol est prescrit à raison de 40 à 80 mg par voie orale toutes les 6 heures dans les formes sévères, ce qui bloque les récepteurs bêta et réduit la conversion périphérique de la T4 en T3 active.",
+        "En crise thyréotoxique aux soins intensifs, le médecin prescrit le propranolol à 1 à 2 mg intraveineux lent répété ou utilise une perfusion titrée d'esmolol sous surveillance électrocardiographique continue.",
+        "Le propranolol reste formellement contre-indiqué en cas d'asthme bronchique actif ou de choc cardiogénique, ce qui oriente vers le diltiazem ou le vérapamil lorsque la fraction d'éjection ventriculaire gauche reste préservée."
+       ],
+       [
+        "Blocage de synthèse hormonale",
+        "Le carbimazole (Neo-Mercazole) est instauré à 40 à 60 mg par jour en phase d'attaque dans les formes sévères (20 à 40 mg par jour si forme modérée), puis une dégression à 10 à 30 mg par jour puis 5 à 10 mg par jour est poursuivie sur 12 à 18 mois.",
+        "Le propylthiouracile (Propycil) à 200 mg toutes les 4 heures constitue le choix prioritaire en crise thyréotoxique, et une posologie de 100 à 150 mg trois fois par jour est privilégiée au premier trimestre de grossesse.",
+        "Une numération formule sanguine urgente est imposée le jour même en cas de fièvre ou d'angine pour dépister une agranulocytose (risque de 0,2 à 0,5 %), et un bilan hépatique régulier protège contre l'hépatotoxicité du propylthiouracile."
+       ],
+       [
+        "Protocole de tempête thyroïdienne",
+        "L'hydrocortisone intraveineuse (Solu-Cortef) à 100 mg toutes les 8 heures réduit la conversion périphérique de la T4 en T3 active et traite une insuffisance surrénalienne relative liée au catabolisme accéléré du cortisol.",
+        "La solution iodée de Lugol à raison de 5 à 10 gouttes par voie orale toutes les 6 à 8 heures est administrée strictement 1 heure après la première dose d'antithyroïdien de synthèse afin de bloquer la libération hormonale.",
+        "L'administration de la solution de Lugol avant l'antithyroïdien de synthèse est formellement interdite car elle provoque une aggravation catastrophique par effet Jod-Basedow, et les salicylés restent proscrits."
+       ],
+       [
+        "Fibrillation auriculaire thyrotoxique",
+        "L'anticoagulation orale par anticoagulant oral direct (apixaban 5 mg deux fois par jour ou rivaroxaban 20 mg par jour avec le repas) est indiquée dès un score CHA2DS2-VA supérieur ou égal à 2.",
+        "La cardioversion électrique doit être différée jusqu'à l'obtention d'une euthyroïdie biologique stable car un retour spontané en rythme sinusal est observé dans environ 60 % des cas après normalisation hormonale.",
+        "Le suivi annuel du débit de filtration glomérulaire est obligatoire sous anticoagulant oral direct, et la surveillance étroite de l'INR reste impérative sous antivitamine K car l'hyperthyroïdie augmente la sensibilité aux coumariniques."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Bradycardies, conduction et palpitations sans tachycardie soutenue",
+   "question": "Un QT long, une maladie du sinus, un bloc partiel, une bradycardie physiologique, des extrasystoles ou un POTS expliquent-ils le rythme ?",
+   "noeuds": [
+    {
+     "id": "qtlong",
+     "type": "profil",
+     "label": "Syndrome du QT long",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un QTc très allongé ou une syncope à l'effort ou au bruit imposent le scope, l'ionogramme et la revue des médicaments.",
+     "si": "Le patient fait des syncopes à l'effort, à la natation ou au réveil brutal, ou prend un médicament allongeant le QT.",
+     "geste": "Le médecin mesure le QTc manuellement, dose potassium, magnésium et calcium, arrête les médicaments en cause et adresse en cardiologie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une mutation ou un médicament ralentissent la repolarisation.",
+      "cascade": "Le QT s'allonge.",
+      "consequence_cible": "Des torsades de pointes peuvent survenir."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique urgent du QT long critique, traitement chronique congénital et posologies suisses validées",
+      "colonnes": [
+       "Situation clinique",
+       "Intervention de première ligne (posologies suisses exactes)",
+       "Escalade thérapeutique et mesures associées",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Le QT long acquis critique présente un QTc >= 500 ms ou des extrasystoles R sur T.",
+        "Le médecin doit arrêter immédiatement tous les médicaments allongeant le QT après vérification CredibleMeds, utilise le MgSO4 2 g IV sur 10 à 15 minutes (1 à 2 minutes si torsades) et maintient une kaliémie supérieure à 4,0 à 4,5 mmol/L.",
+        "En cas de bradycardie ou de pauses déclenchant des salves, une perfusion d'isoprénaline ou un pacing temporaire permet d'accélérer la fréquence cardiaque vers 90 à 100/min.",
+        "L'amiodarone et le sotalol sont formellement proscrits ; le scope continu reste maintenu jusqu'au retour du QTc inférieur à 500 ms."
+       ],
+       [
+        "Le QT long congénital (LQT1, LQT2, LQT3) nécessite un traitement chronique de première intention.",
+        "Le traitement repose sur le nadolol 40 à 80 mg PO une fois par jour (enfant 1 à 1,5 mg/kg/j) ou le propranolol 80 à 160 mg/j répartis (enfant 2 à 4 mg/kg/j selon SwissPedDose).",
+        "Dans le génotype LQT3 confirmé, la mexilétine (150 à 200 mg PO deux à trois fois par jour en milieu spécialisé) complète le bêtabloquant et permet de raccourcir le QTc.",
+        "Le métoprolol et l'aténolol sont évités car ils restent moins protecteurs ; tout arrêt brutal du bêtabloquant est strictement interdit."
+       ],
+       [
+        "La prévention secondaire ou une syncope récidivante sous bêtabloquant optimal impose une escalade.",
+        "L'implantation d'un défibrillateur automatique implantable (DAI) est réalisée tout en maintenant impérativement le nadolol ou le propranolol.",
+        "En cas d'orages rythmiques ou d'intolérance sévère aux bêtabloquants, une dénervation sympathique cardiaque gauche est réalisée en centre tertiaire.",
+        "Les règles suisses d'aptitude à la conduite (OAC) imposent une suspension temporaire de 3 à 6 mois après syncope ou pose de DAI."
+       ],
+       [
+        "La grossesse et la période du post-partum présentent un haut risque dans le LQT2.",
+        "Le traitement par bêtabloquant non sélectif (propranolol ou nadolol) est maintenu sans interruption durant toute la grossesse et les 9 mois du post-partum.",
+        "Un accouchement encadré en maternité avec monitoring maternel et surveillance néonatale de la glycémie et de la fréquence cardiaque est réalisé.",
+        "L'arrêt du bêtabloquant après l'accouchement est formellement proscrit car le post-partum présente le pic de mort subite dans le LQT2."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "sinus_malade",
+     "type": "profil",
+     "label": "Dysfonction du nœud sinusal",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des pauses sinusales ou une alternance de bradycardie et de tachycardie signent une maladie du sinus.",
+     "si": "Le patient âgé présente des vertiges, des malaises ou des syncopes, avec des phases lentes et des phases rapides.",
+     "geste": "Le médecin enregistre un Holter, revoit les médicaments freinateurs et adresse pour pacemaker en cas de symptômes.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La fibrose atteint le nœud sinusal.",
+      "cascade": "Le nœud ne génère plus d'influx réguliers.",
+      "consequence_cible": "Des pauses alternent avec des passages en FA."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique urgent, posologies suisses exactes AIPS et stimulation définitive",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement et posologie suisse exacte (AIPS)",
+       "Escalade et conduite rythmologique",
+       "Contre-indications absolues et vigilance"
+      ],
+      "lignes": [
+       [
+        "Bradycardie ou pause aiguë instable",
+        "Le médecin impose un arrêt immédiat des bradycardisants puis prescrit atropine (Atropine Sintetica) 0,5 à 1,0 mg IV, renouvelable toutes les 3 à 5 minutes jusqu'à un maximum de 3 mg.",
+        "En cas d'échec de l'atropine, le réanimateur utilise une perfusion titrée d'isoprénaline (0,2 à 10 mg par 24 heures) ou réalise un pacing externe transcutané sous sédation.",
+        "La monographie suisse interdit toute dose inférieure à 0,5 mg d'atropine (risque de bradycardie paradoxale) et impose un arrêt de l'isoprénaline dès 130 battements par minute."
+       ],
+       [
+        "Salve de FA sans pacemaker",
+        "Le clinicien évite tout bolus freinateur massif, assure une surveillance scopée continue et réalise une cardioversion électrique synchronisée en cas d'instabilité hémodynamique.",
+        "L'implantation d'un pacemaker DDD lève le dilemme thérapeutique et autorise ensuite un contrôle sécurisé de la fréquence ventriculaire en FA.",
+        "Les monographies AIPS proscrivent formellement l'adénosine (Krenosin) et l'amiodarone (Cordarone) tant que le patient reste dépourvu de stimulateur cardiaque."
+       ],
+       [
+        "Maladie du sinus symptomatique intrinsèque",
+        "Le rythmologue réalise l'implantation d'un pacemaker double chambre DDD (ou DDDR si incompétence chronotrope) et prescrit une antibioprophylaxie unique par céfazoline 2 g IV.",
+        "La programmation privilégie la conduction AV intrinsèque afin de réduire la stimulation ventriculaire inutile et le risque d'insuffisance cardiaque.",
+        "Les recommandations interdisent d'implanter un pacemaker si la bradycardie reste asymptomatique ou correspond à une cause réversible non traitée."
+       ],
+       [
+        "Syndrome tachy-brady après pacemaker DDD",
+        "Le cardiologue prescrit un bêtabloquant cardiosélectif (métoprolol retard 50 à 100 mg par jour ou bisoprolol 2,5 à 5 mg par jour) et associe un AOD dès CHA2DS2-VA supérieur ou égal à 2 (apixaban 5 mg deux fois par jour ou rivaroxaban 20 mg une fois par jour au repas).",
+        "Le médecin vérifie et ajuste la posologie des AOD selon l'âge, le poids et le débit de filtration glomérulaire mesuré au moins annuellement.",
+        "Le praticien évite le relais lourd par héparine lors de la pose du boîtier afin de prévenir les hématomes de loge et les infections secondaires sur sonde."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "bav12",
+     "type": "profil",
+     "label": "Bloc auriculo-ventriculaire du premier ou du deuxième degré",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un PR qui s'allonge avant une onde P bloquée signe un Mobitz I ; des ondes P bloquées avec PR fixe signent un Mobitz II, qui menace d'évoluer.",
+     "si": "Le patient présente un pouls lent ou irrégulier, parfois sans symptôme.",
+     "geste": "Le médecin analyse le PR avant et après la pause, revoit les médicaments freinateurs et adresse pour pacemaker un Mobitz II.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La conduction auriculo-ventriculaire ralentit ou s'interrompt par moments.",
+      "cascade": "Certaines ondes P ne passent pas aux ventricules.",
+      "consequence_cible": "Un Mobitz II peut évoluer vers le bloc complet."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique urgent, posologies suisses exactes AIPS et cardite de Lyme",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement et posologie suisse exacte (AIPS)",
+       "Escalade et conduite rythmologique",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "BAV 2 nodal instable",
+        "Le médecin impose l'arrêt immédiat des médicaments freinateurs nodaux et prescrit de l'atropine injectable Atropine Sintetica à la dose de 0,5 à 1,0 mg par voie intraveineuse, renouvelable toutes les 3 à 5 minutes jusqu'à 3 mg maximum.",
+        "En cas d'échec ou de récidive hémodynamique, l'équipe instaure un pacing externe transcutané ou utilise une perfusion continue d'isoprénaline sous surveillance continue.",
+        "Le protocole interdit strictement toute dose inférieure à 0,5 mg chez l'adulte pour éviter une bradycardie paradoxale et proscrit formellement le magnésium intraveineux Magnesiocard."
+       ],
+       [
+        "BAV 2 Mobitz II infranodal",
+        "La prise en charge impose une hospitalisation immédiate sous scope continu avec patchs de pacing prêts et peut associer une perfusion d'isoprénaline Isuprel titrée entre 0,2 et 10 mg par 24 heures en cas d'instabilité.",
+        "Le rythmologue réalise l'implantation d'un stimulateur cardiaque définitif double chambre DDD sous antibioprophylaxie par céfazoline 2 g intraveineuse même chez le patient asymptomatique.",
+        "L'équipe interrompt immédiatement la perfusion d'isoprénaline dès que la fréquence cardiaque atteint 130 par minute et évite les injections répétées d'atropine sur un bloc infranodal."
+       ],
+       [
+        "Cardite de Lyme hospitalière",
+        "Le traitement hospitalier repose sur la ceftriaxone injectable à la dose de 2 g par voie intraveineuse une fois par jour pendant 14 à 21 jours sous télémétrie continue dès un BAV du 2e degré ou un PR supérieur ou égal à 300 millisecondes.",
+        "Un relais oral par doxycycline 100 mg deux fois par jour reste autorisé dès que l'intervalle PR descend durablement sous 300 millisecondes avant un test d'effort de sortie.",
+        "Le clinicien proscrit toute implantation prématurée d'un pacemaker définitif car le trouble conductif guérit dans plus de 90 pour cent des cas sous antibiothérapie adaptée."
+       ],
+       [
+        "BAV 1 ou Mobitz I",
+        "La forme nodale asymptomatique justifie une abstention thérapeutique complète, une réassurance structurée du patient et une révision systématique des médicaments bradycardisants.",
+        "Le médecin de famille assure un suivi périodique par électrocardiogramme au cabinet et sollicite un avis cardiologique uniquement si le PR dépasse 300 millisecondes avec symptômes.",
+        "Les recommandations suisses interdisent l'implantation d'un stimulateur cardiaque dans une forme nodale asymptomatique du sportif ou du sujet sain."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "brady_sinus",
+     "type": "profil",
+     "label": "Bradycardie sinusale physiologique ou iatrogène",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une bradycardie sinusale asymptomatique chez un sportif est physiologique ; sous freinateur symptomatique, elle est iatrogène.",
+     "si": "Le patient sportif a un pouls lent sans symptôme, ou le patient sous bêtabloquant se plaint de fatigue et de vertiges.",
+     "geste": "Le médecin vérifie la tolérance à l'effort, relit les médicaments et dose la TSH.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le tonus vagal ou un médicament freinent le nœud sinusal.",
+      "cascade": "La fréquence baisse.",
+      "consequence_cible": "Le débit reste suffisant chez le sportif mais chute chez le patient âgé."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique urgent de la bradycardie sinusale mal tolérée, antidotes et posologies suisses AIPS",
+      "colonnes": [
+       "Situation clinique aiguë",
+       "Traitement de première ligne et posologies suisses (Swissmedic/AIPS)",
+       "Escalade en cas de résistance",
+       "Contre-indications et règles de sécurité"
+      ],
+      "lignes": [
+       [
+        "Bradycardie sinusale mal tolérée",
+        "Devant une bradycardie sinusale hémodynamiquement instable, le clinicien prescrit un bolus intraveineux rapide de 0,5 à 1 mg d'atropine qui reste répétable toutes les 3 à 5 minutes jusqu'au plafond de 3 mg, et suspend aussitôt chaque agent bradycardisant.",
+        "Lorsque la bradycardie sinusale persiste malgré le maximum d'atropine, la prise en charge instaure une perfusion intraveineuse titrée d'isoprénaline (2 à 10 microgrammes/min) ou d'adrénaline (2 à 10 microgrammes/min) et associe un pacing externe transcutané.",
+        "Le protocole interdit toute dose d'atropine inférieure à 0,5 mg car elle provoque une bradycardie paradoxale, et rappelle que le cœur transplanté dénervé reste insensible à cet anticholinergique."
+       ],
+       [
+        "Syndrome BRASH ou hyperkaliémie menaçante",
+        "Dans le syndrome BRASH compliquant une bradycardie sinusale, le médecin utilise aussitôt 10 mL intraveineux lents de gluconate de calcium 10 pour cent qui protège la membrane cellulaire, puis associe 10 UI d'insuline rapide avec du glucose et du salbutamol nébulisé.",
+        "La réanimation médicale associe un remplissage cristalloïde mesuré, ajoute des catécholamines si le choc persiste et impose une épuration extrarénale devant une hyperkaliémie réfractaire.",
+        "L'équipe médicale corrige prioritairement la surcharge potassique et l'atteinte rénale aiguë, car une injection isolée d'atropine reste généralement insuffisante dans le cercle vicieux du syndrome BRASH."
+       ],
+       [
+        "Intoxication grave aux bêtabloquants",
+        "Après concertation urgente avec Tox Info Suisse (145) pour une bradycardie sinusale toxique aux bêtabloquants, le schéma recommandé privilégie 3 à 5 mg de glucagon en bolus intraveineux lent suivis d'une perfusion de 1 à 5 mg/h selon la réponse tensionnelle.",
+        "En milieu de soins intensifs, l'escalade thérapeutique repose sur la thérapie par insuline à haute dose euglycémique (1 UI/kg/h accompagnée de glucose intraveineux et d'un suivi potassique) et nécessite souvent des vasopresseurs.",
+        "La surveillance médicale contrôle étroitement la glycémie et la kaliémie en continu, et prévient les vomissements abondants que provoque fréquemment le glucagon."
+       ],
+       [
+        "Intoxication grave par inhibiteurs calciques",
+        "Lors d'une bradycardie sinusale secondaire à un surdosage d'inhibiteurs calciques, le protocole initial utilise 10 mL de chlorure de calcium 10 pour cent sur voie centrale ou 20 à 30 mL de gluconate de calcium 10 pour cent en intraveineux lent et associe une expansion volémique.",
+        "L'équipe de soins intensifs associe précocement la thérapie par insuline à haute dose euglycémique et utilise la noradrénaline ou l'adrénaline pour restaurer la perfusion viscérale.",
+        "La conduite clinique proscrit l'ajout de tout autre dépresseur myocardique et impose un dosage rapproché de la calcémie ionisée sous monitorage électrocardiographique."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "extrasystoles",
+     "type": "profil",
+     "label": "Extrasystoles bénignes",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des palpitations brèves au repos, avec sensation de pause et de coup fort, sans syncope à l'effort, signent des extrasystoles bénignes.",
+     "si": "Le patient ressent des ratés isolés au repos, souvent avec café, stress ou manque de sommeil.",
+     "geste": "Le médecin enregistre l'ECG, réalise un Holter si elles sont fréquentes, demande une échocardiographie et rassure en l'absence de cardiopathie.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un foyer ectopique se dépolarise trop tôt.",
+      "cascade": "Le battement suivant arrive après une pause compensatrice.",
+      "consequence_cible": "Le remplissage prolongé rend le battement suivant plus fort."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, correction électrolytique et posologies suisses AIPS",
+      "colonnes": [
+       "Profil clinique et charge",
+       "Intervention de première ligne",
+       "Escalade spécialisée et ablation",
+       "Contre-indications et sécurité"
+      ],
+      "lignes": [
+       [
+        "Les extrasystoles auriculaires ou ventriculaires bénignes restent peu symptomatiques avec une charge inférieure à cinq ou dix pour cent sur cœur sain.",
+        "La prise en charge repose uniquement sur la réassurance clinique, la suppression des excitants comme la caféine, les boissons énergisantes, le tabac et l'alcool, ainsi que la régularisation du sommeil sans antiarythmique.",
+        "En cas de carence biologique documentée, le médecin corrige l'hypokaliémie par chlorure de potassium oral pour atteindre quatre à quatre virgule cinq mmol/L et propose du magnésium à trois cents ou quatre cents mg par jour.",
+        "Les recommandations suisses interdisent formellement la prescription chronique d'amiodarone ou d'antiarythmiques de classe Ic pour de simples extrasystoles bénignes bien tolérées sur cœur structurellement sain."
+       ],
+       [
+        "Les extrasystoles bénignes deviennent très symptomatiques et altèrent nettement la qualité de vie malgré un cœur structurellement sain.",
+        "Le médecin propose un bêtabloquant cardiosélectif à faible dose selon les monographies AIPS, soit le bisoprolol un virgule vingt-cinq à cinq mg une fois par jour ou le métoprolol succinate vingt-cinq à cinquante mg une fois par jour.",
+        "En cas de contre-indication ou d'intolérance aux bêtabloquants sur cœur strictement sain avec fraction d'éjection normale, le praticien utilise le vérapamil à libération prolongée cent vingt à deux cent quarante mg par jour ou le diltiazem.",
+        "Les bêtabloquants restent contre-indiqués en cas de bradycardie sévère, de bloc auriculo-ventriculaire de haut degré ou d'asthme sévère non contrôlé, et la tolérance exige une réévaluation clinique après quatre à huit semaines."
+       ],
+       [
+        "Les extrasystoles ventriculaires monomorphes fréquentes restent réfractaires aux bêtabloquants bien conduits sur un cœur rigoureusement sain.",
+        "Le cardiologue peut prescrire la flécaïnide cinquante à cent mg deux fois par jour par voie orale uniquement après exclusion formelle de toute coronaropathie ischémique, fibrose myocardique ou dysfonction ventriculaire.",
+        "L'ablation par cathéter par radiofréquence du foyer ectopique, fréquemment localisé dans la chambre de chasse du ventricule droit, assure un taux de succès durable supérieur à quatre-vingts ou quatre-vingt-dix pour cent.",
+        "La flécaïnide reste formellement proscrite en cas de coronaropathie, de cicatrice d'infarctus, d'insuffisance cardiaque ou de bloc de branche majeur, et un électrocardiogramme contrôle l'absence d'élargissement du complexe QRS supérieur à vingt-cinq pour cent."
+       ],
+       [
+        "La charge en extrasystoles ventriculaires dépasse dix à quinze pour cent sur vingt-quatre heures ou provoque une cardiomyopathie rythmique.",
+        "Le cardiologue réalise une imagerie par résonance magnétique cardiaque pour rechercher une fibrose myocardique et associe le traitement standard de l'insuffisance cardiaque par bêtabloquant et inhibiteur de l'enzyme de conversion lorsque la fraction d'éjection diminue.",
+        "L'ablation par radiofréquence constitue le traitement curatif de référence afin de supprimer le foyer ectopique responsable de l'asynchronisme et de permettre la récupération complète de la fraction d'éjection ventriculaire gauche.",
+        "Le suivi cardiologique impose un contrôle échocardiographique de la fraction d'éjection tous les six à douze mois tant que la charge en extrasystoles ventriculaires reste supérieure à dix pour cent."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "pots",
+     "type": "profil",
+     "label": "Syndrome de tachycardie orthostatique posturale",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une accélération importante du pouls en position debout sans hypotension, chez une jeune femme, évoque un POTS.",
+     "si": "La jeune patiente ressent palpitations, fatigue et vertiges en se levant, qui cèdent en position couchée.",
+     "geste": "Le médecin réalise le test de Schellong, élimine les causes cardiaques et propose hydratation, sel et reconditionnement.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le retour veineux baisse en position debout.",
+      "cascade": "Le système sympathique accélère le cœur pour compenser.",
+      "consequence_cible": "Les symptômes d'intolérance orthostatique apparaissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique aigu, escalade chronique et posologies suisses validées du POTS",
+      "colonnes": [
+       "Phase et phénotype clinique",
+       "Intervention de 1re ligne (mesures volémiques et physiques)",
+       "Escalade pharmacologique de 2e ligne (posologies suisses)",
+       "Contre-indications et surveillance impérative"
+      ],
+      "lignes": [
+       [
+        "Accès aigu présyncopal ou palpitations sévères au lever",
+        "Le patient doit adopter immédiatement le décubitus dorsal avec surélévation des jambes, réalise des manœuvres de contre-pression (croisement des jambes) et utilise un bolus rapide de 500 mL d'eau fraîche.",
+        "Aucun traitement pharmacologique d'urgence ni antalgique systématique ne reste requis lorsque le rythme est sinusal et stable ; une réassurance calme est suffisante après récupération.",
+        "Un malaise survenant en décubitus ou en plein effort impose un ECG 12 dérivations urgent pour écarter une arythmie cardiaque maligne."
+       ],
+       [
+        "Traitement de fond de 1re ligne (tous phénotypes de POTS)",
+        "Le protocole associe une hydratation orale de 2,5 à 3 L/j, un apport sodé majoré de 6 à 10 g/j de NaCl, des bas de contention abdominaux (30-40 mmHg) et un réentraînement physique couché progressif.",
+        "Le programme non pharmacologique est maintenu pendant au moins 3 mois avant toute discussion médicamenteuse afin de corriger l'hypovolémie et le déconditionnement.",
+        "L'apport sodé élevé reste contre-indiqué en cas d'hypertension artérielle, d'insuffisance cardiaque ou d'insuffisance rénale ; la pression artérielle est contrôlée au suivi."
+       ],
+       [
+        "Forme réfractaire avec tachycardie gênante ou profil hyperadrénergique",
+        "Les mesures volémiques et le réentraînement au rameur ou en natation restent poursuivis en association avec l'éviction de la caféine et des stimulants.",
+        "Le propranolol à faible dose est débuté à 10 à 20 mg PO deux à trois fois par jour ; en cas d'asthme ou de pression artérielle basse, l'ivabradine est instaurée à 2,5 à 5 mg PO deux fois par jour (hors étiquette).",
+        "Le propranolol est contre-indiqué dans l'asthme sévère et les blocs auriculo-ventriculaires ; l'ivabradine impose une contraception fiable et reste interdite en grossesse."
+       ],
+       [
+        "Forme réfractaire avec hypovolémie marquée et pression artérielle basse",
+        "L'hydratation matinale précoce avant le lever et la surélévation de la tête du lit de 10 à 15 cm améliorent et renforcent la rétention hydrosodée nocturne.",
+        "La fludrocortisone est prescrite à 0,05 à 0,2 mg PO le matin (hors étiquette) afin d'augmenter la réabsorption rénale sodée et le volume plasmatique.",
+        "Ce traitement impose un contrôle de la kaliémie à 2 semaines puis semestriellement (risque d'hypokaliémie), ainsi que le suivi de la pression artérielle et des œdèmes."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "patient stable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de tachycardie"
+  },
+  {
+   "de": "tv",
+   "vers": "torsades",
+   "type": "transverse",
+   "label": "QT long"
+  },
+  {
+   "de": "fa",
+   "vers": "fa_instable",
+   "type": "retour",
+   "label": "mauvaise tolérance"
+  },
+  {
+   "de": "wpw",
+   "vers": "fa_instable",
+   "type": "retour",
+   "label": "QRS larges irréguliers"
+  },
+  {
+   "de": "bav12",
+   "vers": "bav3",
+   "type": "retour",
+   "label": "Mobitz II"
+  },
+  {
+   "de": "qtlong",
+   "vers": "torsades",
+   "type": "retour",
+   "label": "syncope"
+  },
+  {
+   "de": "brady_sinus",
+   "vers": "hyperk",
+   "type": "transverse",
+   "label": "QRS larges"
+  },
+  {
+   "de": "fa",
+   "vers": "flutter",
+   "type": "transverse",
+   "label": "régularité"
+  },
+  {
+   "de": "bouveret",
+   "vers": "wpw",
+   "type": "transverse",
+   "label": "onde delta"
+  },
+  {
+   "de": "sinusale",
+   "vers": "hyperthyr",
+   "type": "transverse",
+   "label": "TSH"
+  },
+  {
+   "de": "sinus_malade",
+   "vers": "fa",
+   "type": "transverse",
+   "label": "tachy-brady"
+  },
+  {
+   "de": "pots",
+   "vers": "sinusale",
+   "type": "transverse",
+   "label": "position"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+SSP = (179, "O1.6")
+# Algorithme décisionnel du SSP O1.6 (problèmes liés à l'allaitement).
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord le sepsis maternel et la déshydratation du nouveau-né.", "entree": "q_sepsis"},
+ {"id": "E2", "n": "É2", "titre": "Classer le problème selon son siège", "but": "Le médecin range le problème selon qu'il touche le sein avec fièvre, le sein sans fièvre, le mamelon, ou la production de lait et l'enfant.", "entree": "q_fievre_sein"},
+ {"id": "E3A", "n": "É3A", "titre": "Sein rouge ou fièvre maternelle", "but": "Le médecin cherche un abcès et un cancer inflammatoire avant de retenir une mastite.", "entree": "q_abces"},
+ {"id": "E3B", "n": "É3B", "titre": "Sein dur ou masse sans fièvre", "but": "Le médecin distingue un canal bouché, un engorgement et une galactocèle.", "entree": "q_canal"},
+ {"id": "E3C", "n": "É3C", "titre": "Douleur du mamelon", "but": "Le médecin cherche une mauvaise prise du sein, une candidose ou un vasospasme.", "entree": "q_biseau"},
+ {"id": "E3D", "n": "É3D", "titre": "Production de lait, enfant et contre-indications", "but": "Le médecin vérifie l'absence de contre-indication, puis cherche un Sheehan, une hypogalactie ou un ictère au lait de mère.", "entree": "q_ci"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe le problème selon son siège.",
+ "E2>E3A": "La mère a de la fièvre ou un placard rouge : le médecin cherche une collection ou un cancer avant de retenir une mastite.",
+ "E2>E3B": "Le sein est dur ou porte une zone douloureuse sans fièvre : le médecin cherche une cause mécanique.",
+ "E2>E3C": "La douleur siège au mamelon : le médecin observe la tétée et inspecte le mamelon.",
+ "E2>E3D": "Le sein va bien : le médecin examine la production de lait, l'enfant et les contre-indications.",
+}
+
+Q = {
+ # É1
+ "q_sepsis": {"e": "E1", "q": "La mère présente-t-elle une fièvre élevée avec frissons et au moins deux critères du qSOFA ?",
+   "pourquoi": "Une mastite ou une endométrite peuvent évoluer vers un sepsis maternel grave.",
+   "comment": "Le médecin mesure la fréquence respiratoire, la pression et l'état de conscience, examine les seins et l'utérus et alerte le 144 si le qSOFA atteint 2.",
+   "oui": "dx:sepsis", "non": "q_nne", "lo": "sepsis", "ln": "mère stable"},
+ "q_nne": {"e": "E1", "q": "Le nouveau-né est-il trop sage et a-t-il perdu plus de 10 % de son poids de naissance ?",
+   "pourquoi": "Une déshydratation hypernatrémique menace le cerveau du nouveau-né.",
+   "comment": "Le médecin pèse l'enfant nu, calcule la perte de poids, regarde la fontanelle et les muqueuses et dose le sodium.",
+   "oui": "dx:deshydratation", "non": "q_fievre_sein", "lo": "déshydratation", "ln": "poids rassurant"},
+ # É2
+ "q_fievre_sein": {"e": "E2", "q": "La mère a-t-elle de la fièvre ou un placard rouge sur le sein ?",
+   "pourquoi": "Un sein rouge et fébrile oriente vers une mastite, un abcès ou, s'il persiste, un cancer inflammatoire.",
+   "comment": "Le médecin prend la température et compare les deux seins après une vidange.",
+   "oui": "q_abces", "non": "q_masse", "lo": "sein inflammatoire", "ln": "sein non rouge"},
+ "q_masse": {"e": "E2", "q": "Le sein est-il dur et tendu, ou porte-t-il une zone douloureuse ou une masse sans fièvre ?",
+   "pourquoi": "Une stase de lait sans infection donne un engorgement, un canal bouché ou une galactocèle.",
+   "comment": "Le médecin palpe les deux seins et situe la zone douloureuse.",
+   "oui": "q_canal", "non": "q_mamelon", "lo": "sein dur ou masse", "ln": "sein souple"},
+ "q_mamelon": {"e": "E2", "q": "La douleur siège-t-elle au mamelon pendant ou après la tétée ?",
+   "pourquoi": "Une douleur du mamelon traduit le plus souvent une prise du sein trop superficielle.",
+   "comment": "Le médecin observe une tétée complète et inspecte le mamelon au retrait de la bouche.",
+   "oui": "q_biseau", "non": "q_ci", "lo": "douleur du mamelon", "ln": "pas de douleur"},
+ # É3A
+ "q_abces": {"e": "E3A", "q": "Une masse fluctuante et très douloureuse apparaît-elle, ou la mastite ne guérit-elle pas après 48 à 72 heures d'antibiotique ?",
+   "pourquoi": "Un abcès ne guérit pas sous antibiotique seul et demande un drainage.",
+   "comment": "Le médecin palpe à la recherche d'une fluctuation et demande l'échographie pour ponction ou drainage.",
+   "oui": "dx:abces", "non": "q_cancer", "lo": "abcès", "ln": "pas de collection"},
+ "q_cancer": {"e": "E3A", "q": "Le placard rouge persiste-t-il plus de 14 jours malgré l'antibiotique, avec une peau d'orange ?",
+   "pourquoi": "Un cancer inflammatoire du sein imite la mastite et retarde le diagnostic.",
+   "comment": "Le médecin inspecte la peau, palpe les aisselles et demande l'imagerie et la biopsie.",
+   "oui": "dx:cancer", "non": "q_mastite", "lo": "placard persistant", "ln": "placard récent"},
+ "q_mastite": {"e": "E3A", "q": "La fièvre est-elle apparue brutalement avec un placard rouge, chaud et douloureux en quartier ?",
+   "pourquoi": "Une mastite naît d'une stase de lait surinfectée ; la vidange régulière du sein la soigne.",
+   "comment": "Le médecin palpe le quadrant atteint, encourage la poursuite de l'allaitement et prescrit un antibiotique si les symptômes persistent.",
+   "oui": "dx:mastite", "non": "imp:sein_fievre", "lo": "mastite", "ln": "profil atypique"},
+ # É3B
+ "q_canal": {"e": "E3B", "q": "La douleur se limite-t-elle à une zone du sein chez une mère sans fièvre et en bon état ?",
+   "pourquoi": "Un canal lactophore bouché crée une stase locale qui peut évoluer vers la mastite.",
+   "comment": "Le médecin palpe la zone, cherche un point blanc sur le mamelon et conseille des tétées fréquentes dans plusieurs positions.",
+   "oui": "dx:canal", "non": "q_engorg", "lo": "canal bouché", "ln": "atteinte diffuse"},
+ "q_engorg": {"e": "E3B", "q": "Les deux seins sont-ils durs, tendus et douloureux pendant la montée laiteuse ?",
+   "pourquoi": "L'engorgement traduit une production qui dépasse la vidange pendant les premiers jours.",
+   "comment": "Le médecin palpe les deux seins, observe la tétée et conseille des tétées fréquentes et du froid entre les tétées.",
+   "oui": "dx:engorgement", "non": "q_galacto", "lo": "engorgement", "ln": "seins souples"},
+ "q_galacto": {"e": "E3B", "q": "Une masse indolente persiste-t-elle sans fièvre pendant l'allaitement ou après le sevrage ?",
+   "pourquoi": "Une galactocèle est un kyste de lait bénin que l'échographie confirme.",
+   "comment": "Le médecin palpe la masse et demande l'échographie, puis une ponction si nécessaire.",
+   "oui": "dx:galactocele", "non": "imp:masse", "lo": "galactocèle", "ln": "pas de masse"},
+ # É3C
+ "q_biseau": {"e": "E3C", "q": "Le mamelon sort-il déformé en biseau après la tétée, avec des crevasses ?",
+   "pourquoi": "Une prise du sein trop superficielle écrase le mamelon contre le palais.",
+   "comment": "Le médecin observe une tétée complète et corrige la position et la prise du sein.",
+   "oui": "dx:crevasses", "non": "q_candida", "lo": "prise superficielle", "ln": "mamelon rond"},
+ "q_candida": {"e": "E3C", "q": "La mère ressent-elle une brûlure en aiguilles après la tétée, avec un mamelon rose luisant et un muguet chez l'enfant ?",
+   "pourquoi": "Une candidose se transmet entre la bouche de l'enfant et le mamelon ; il faut traiter les deux.",
+   "comment": "Le médecin inspecte le mamelon et la bouche de l'enfant.",
+   "oui": "dx:candidose", "non": "q_blanchiment", "lo": "candidose", "ln": "pas de muguet"},
+ "q_blanchiment": {"e": "E3C", "q": "Le mamelon blanchit-il avec une douleur brûlante juste après la tétée ou au froid ?",
+   "pourquoi": "Un vasospasme du mamelon réduit le flux sanguin comme un phénomène de Raynaud.",
+   "comment": "Le médecin observe le mamelon au retrait et conseille de le réchauffer aussitôt.",
+   "oui": "dx:vasospasme", "non": "imp:mamelon", "lo": "vasospasme", "ln": "couleur normale"},
+ # É3D
+ "q_ci": {"e": "E3D", "q": "La mère prend-elle un médicament toxique pour l'enfant, porte-t-elle une infection transmissible par le lait, ou l'enfant a-t-il une galactosémie ?",
+   "pourquoi": "Ces situations rares contre-indiquent l'allaitement.",
+   "comment": "Le médecin relit l'ordonnance avec une source sur l'allaitement, vérifie les sérologies et le dépistage néonatal.",
+   "oui": "dx:ci", "non": "q_agalactie", "lo": "contre-indication", "ln": "aucune contre-indication"},
+ "q_agalactie": {"e": "E3D", "q": "La montée laiteuse a-t-elle manqué complètement après une hémorragie grave de l'accouchement ?",
+   "pourquoi": "Une nécrose de l'hypophyse supprime la prolactine et d'autres hormones vitales.",
+   "comment": "Le médecin dose prolactine, cortisol et T4 libre et cherche hypotension et hypoglycémie.",
+   "oui": "dx:sheehan", "non": "q_hypogal", "lo": "agalactie", "ln": "montée présente"},
+ "q_hypogal": {"e": "E3D", "q": "Le nourrisson prend-il mal du poids avec moins de 8 tétées par jour ?",
+   "pourquoi": "Des tétées trop rares ou inefficaces réduisent la stimulation et la production de lait.",
+   "comment": "Le médecin pèse l'enfant nu, calcule le gain de poids par jour et observe une tétée.",
+   "oui": "dx:hypogalactie", "non": "q_ictere", "lo": "prise de poids faible", "ln": "bonne croissance"},
+ "q_ictere": {"e": "E3D", "q": "Le nourrisson présente-t-il un ictère tardif isolé alors qu'il tète bien et prend du poids ?",
+   "pourquoi": "Un facteur du lait maternel freine la conjugaison de la bilirubine sans danger.",
+   "comment": "Le médecin vérifie la couleur des selles et des urines, pèse l'enfant et dose la bilirubine.",
+   "oui": "dx:ictere", "non": "imp:autre", "lo": "ictère au lait", "ln": "pas d'ictère"},
+}
+
+IMPASSES = {
+ "sein_fievre": {"titre": "Le sein rouge reste inexpliqué", "texte": "Le médecin demande l'échographie mammaire, cherche une endométrite ou une infection urinaire et réévalue à 48 heures."},
+ "masse": {"titre": "La masse reste inexpliquée", "texte": "Le médecin demande l'échographie et une biopsie si la masse persiste après la vidange du sein."},
+ "mamelon": {"titre": "La douleur du mamelon reste inexpliquée", "texte": "Le médecin cherche des vésicules d'herpès, un eczéma ou un frein de langue court chez l'enfant."},
+ "autre": {"titre": "Le problème reste inexpliqué", "texte": "Le médecin observe une tétée complète, pèse l'enfant et adresse à une consultante en lactation."},
+}
+
+SORTIES = {
+ "mastite": [{"q": "La mastite ne guérit-elle pas après 48 à 72 heures d'antibiotique ?", "vers": "q_abces", "pourquoi": "Un abcès doit être drainé."},
+             {"q": "Des frissons, une confusion ou une hypotension apparaissent-ils ?", "vers": "q_sepsis", "pourquoi": "La mastite peut évoluer vers le sepsis."}],
+ "engorgement": [{"q": "Une fièvre ou un placard rouge apparaissent-ils ?", "vers": "q_fievre_sein", "pourquoi": "L'engorgement peut se compliquer de mastite."}],
+ "canal": [{"q": "Une fièvre ou un placard rouge en quartier apparaissent-ils ?", "vers": "q_mastite", "pourquoi": "Le canal bouché évolue vers la mastite."}],
+ "galactocele": [{"q": "La masse devient-elle dure, irrégulière ou persiste-t-elle longtemps après le sevrage ?", "vers": "q_cancer", "pourquoi": "Une masse qui persiste impose d'écarter un cancer."}],
+ "ictere": [{"q": "L'enfant prend-il mal du poids ?", "vers": "q_hypogal", "pourquoi": "Un ictère avec mauvaise prise de poids traduit un apport de lait insuffisant."}],
+ "hypogalactie": [{"q": "Le nouveau-né devient-il trop sage ou perd-il beaucoup de poids ?", "vers": "q_nne", "pourquoi": "La déshydratation hypernatrémique menace."}],
+ "crevasses": [{"q": "Une brûlure en aiguilles persiste-t-elle après la correction de la prise du sein ?", "vers": "q_candida", "pourquoi": "Une candidose peut surinfecter les crevasses."}],
+}

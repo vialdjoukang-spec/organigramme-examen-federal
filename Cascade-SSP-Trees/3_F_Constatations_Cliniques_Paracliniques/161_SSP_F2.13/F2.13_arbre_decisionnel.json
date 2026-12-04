@@ -1,0 +1,606 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 161,
+  "code": "F2.13",
+  "titre": "Lipides sériques anormaux",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/161_SSP_F2.13/json_F2.13_à_Auditer",
+  "regle_or": "Le médecin traite en urgence une pancréatite sur triglycérides très élevés et un infarctus prématuré, exclut toujours l'hypothyroïdie, le syndrome néphrotique, la cholestase et les médicaments avant de conclure à une dyslipidémie primaire, et prélève le bilan lipidique dès l'admission d'un syndrome coronarien."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le bilan lipidique du patient montre un cholestérol ou des triglycérides anormaux.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F2.13 · Lipides anormaux",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une anomalie lipidique traduit une prédisposition génétique, un mode de vie, une maladie secondaire ou un médicament.",
+     "si": "Le bilan montre un LDL-cholestérol élevé, des triglycérides élevés, un HDL bas, une Lp(a) élevée ou un cholestérol très bas.",
+     "geste": "Le médecin confirme sur un second prélèvement, à jeun si les triglycérides sont élevés, cherche douleur abdominale, xanthomes et antécédents familiaux, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le foie produit trop de lipoprotéines, les récepteurs LDL manquent ou la lipoprotéine lipase ne dégrade plus les triglycérides.",
+      "cascade": "Les lipoprotéines s'accumulent dans le sang.",
+      "consequence_cible": "Le LDL forme l'athérome et les chylomicrons menacent le pancréas."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient présente-t-il une pancréatite, un syndrome coronarien, une thrombose ou une hyperviscosité ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Douleur · ECG · triglycérides · xanthomes",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur épigastrique avec triglycérides très élevés, une douleur thoracique, une thrombose ou une confusion avec plasma lactescent imposent la prise en charge immédiate.",
+     "si": "Le patient présente une douleur abdominale ou thoracique, une dyspnée, une confusion ou des xanthomes éruptifs.",
+     "geste": "Le médecin dose la lipase, enregistre l'ECG et la troponine, mesure les triglycérides et le sodium sur gazométrie, et cherche une thrombose.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Des chylomicrons en excès lèsent le pancréas, une plaque se rompt ou un syndrome néphrotique favorise la thrombose.",
+      "cascade": "Les acides gras libres détruisent les cellules ou un thrombus obstrue une artère ou une veine.",
+      "consequence_cible": "La pancréatite, l'infarctus ou l'embolie menacent la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une pancréatite, un infarctus prématuré, une thrombose néphrotique, une hyperviscosité ou une xanthomatose éruptive expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "pancreatite",
+     "type": "rouge",
+     "label": "Pancréatite aiguë hypertriglycéridémique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur épigastrique avec lipase élevée et triglycérides très élevés impose la réhydratation, le jeûne et l'insuline IV.",
+     "si": "Le patient présente une douleur épigastrique transfixiante avec vomissements et un plasma lactescent.",
+     "geste": "Le médecin réhydrate, met à jeun, calme la douleur, débute l'insuline IV avec glucose et discute la plasmaphérèse si la pancréatite est grave.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La lipase pancréatique hydrolyse les chylomicrons sur place.",
+      "cascade": "Les acides gras libres dépassent la capacité de l'albumine et détruisent les cellules.",
+      "consequence_cible": "Le pancréas s'enflamme et l'hypocalcémie signe la gravité."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence de la pancréatite aiguë hypertriglycéridémique",
+      "colonnes": [
+       "Volet",
+       "Intervention recommandée",
+       "Cible / Surveillance",
+       "Erreur à éviter"
+      ],
+      "lignes": [
+       [
+        "Réhydratation (WATERFALL)",
+        "Ringer-Lactate : bolus 10 mL/kg si hypovolémie puis 1,5 mL/kg/h",
+        "Diurèse > 0,5 mL/kg/h, Ht, réévaluation q12 h",
+        "NaCl 0,9 % massif (SDRA, acidose hyperchlorémique)"
+       ],
+       [
+        "Antalgie & Jeûne",
+        "Jeûne strict (NPO) initial + paracétamol + opioïdes IV titrés",
+        "EVA < 3–4 ; reprise orale pauvre en graisses dès J2–3 si possible",
+        "Éviter la morphine (mythe obsolète du sphincter d'Oddi)"
+       ],
+       [
+        "Insuline IV (1re ligne)",
+        "Insuline rapide 0,1 U/kg/h IV + Glucose 5–10 % + KCl",
+        "Glycémie 8–10 mmol/L (q1–2 h), K+ > 4 (q4–6 h), TG < 5,6 mmol/L",
+        "Héparine IV (rebond + hémorragie) ; oublier glucose/K+"
+       ],
+       [
+        "Plasmaphérèse (si grave)",
+        "Échange plasmatique (1–2 séances) avec albumine 5 % ± PFC",
+        "Baisse 60–80 % des TG par séance ; cible < 5,6 mmol/L",
+        "Retarder en cas de défaillance d'organe, grossesse ou FCS"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "idm",
+     "type": "rouge",
+     "label": "Infarctus du myocarde prématuré sur hypercholestérolémie familiale",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un infarctus chez un adulte jeune avec LDL élevé impose la reperfusion et le bilan lipidique dès l'admission.",
+     "si": "Le patient jeune présente une douleur thoracique avec un LDL très élevé ou des antécédents familiaux précoces.",
+     "geste": "Le médecin enregistre l'ECG en moins de 10 minutes, alerte le 144, prélève le bilan lipidique complet et la Lp(a) à l'admission et débute statine forte et ézétimibe.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une plaque riche en lipides se rompt.",
+      "cascade": "Un thrombus occlut la coronaire.",
+      "consequence_cible": "Le myocarde se nécrose et le LDL chute faussement après 24 heures."
+     },
+     "traitement": {
+      "titre": "Protocole lipidique 'Strike Early and Strong' post-SCA sur FH (GSLA / ESC)",
+      "colonnes": [
+       "Temporalité",
+       "Action lipidique clé",
+       "Objectif / Cible"
+      ],
+      "lignes": [
+       [
+        "Admission (< 24 h)",
+        "Prélever bilan lipidique complet + Lp(a) + TSH ; calculer score DLCN",
+        "Éviter le faux bas inflammatoire de J2–J4"
+       ],
+       [
+        "Hospitalisation (J0–J1)",
+        "Atorvastatine 80 mg (ou rosuvastatine 40 mg) + Ézétimibe 10 mg d'emblée",
+        "Baisse rapide ~65 % du LDL-C, stabilisation de plaque"
+       ],
+       [
+        "Contrôle à 4–6 semaines",
+        "Si LDL-C > 1,4 mmol/L (seuils OFSP) -> garantie LAMal pour anti-PCSK9 / inclisiran",
+        "LDL-C < 1,4 mmol/L ET −50 % (< 1,0 si récidive < 2 ans)"
+       ],
+       [
+        "Contrôle à 3–6 mois",
+        "Vérifier efficacité anti-PCSK9 (≥ 40 % baisse exigée OFSP) + test génétique + cascade familiale",
+        "Maintien durable sous cible et protection de la famille"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "nephrotique_tvp",
+     "type": "rouge",
+     "label": "Syndrome néphrotique compliqué de thrombose ou d'embolie",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une dyspnée, une douleur lombaire ou une jambe gonflée chez un néphrotique imposent l'imagerie vasculaire directe.",
+     "si": "Le patient néphrotique présente une dyspnée brutale, une douleur de flanc, une hématurie ou une jambe gonflée.",
+     "geste": "Le médecin demande l'angio-CT thoracique ou le Doppler, anticoagule et adresse en néphrologie.",
+     "src": "DX.16",
+     "mecanisme": {
+      "declencheur": "Le rein perd l'antithrombine et la protéine S.",
+      "cascade": "Le foie produit plus de fibrinogène.",
+      "consequence_cible": "Les thromboses veineuses rénales et les embolies pulmonaires surviennent."
+     }
+    },
+    {
+     "id": "hyperviscosite",
+     "type": "rouge",
+     "label": "Hypertriglycéridémie extrême avec hyperviscosité",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une confusion avec plasma lactescent et fausse hyponatrémie impose la baisse rapide des triglycérides.",
+     "si": "Le patient présente une confusion, une dyspnée ou des troubles visuels avec un sodium faussement bas.",
+     "geste": "Le médecin mesure le sodium sur gazométrie et l'osmolalité, ne corrige pas une fausse hyponatrémie et organise la baisse des triglycérides.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "Les chylomicrons occupent une grande part du plasma.",
+      "cascade": "Ils faussent la mesure du sodium et ralentissent le flux capillaire.",
+      "consequence_cible": "Le cerveau et la rétine souffrent d'hypoperfusion."
+     }
+    },
+    {
+     "id": "xanthomes",
+     "type": "rouge",
+     "label": "Xanthomatose éruptive avec lipémie rétinienne",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des xanthomes éruptifs avec douleur abdominale signent des triglycérides extrêmes et une pancréatite imminente.",
+     "si": "Le patient présente des papules jaunes sur les fesses et les coudes, une douleur abdominale et des vaisseaux rétiniens blanchâtres.",
+     "geste": "Le médecin dose triglycérides et lipase, examine le fond d'œil, met à jeun et organise la baisse urgente des triglycérides.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "Les chylomicrons fuient dans le derme.",
+      "cascade": "Les macrophages les captent et forment des xanthomes.",
+      "consequence_cible": "La pancréatite menace tant que les triglycérides restent extrêmes."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Hypertriglycéridémies",
+   "question": "Une hyperchylomicronémie familiale, un syndrome métabolique, l'alcool ou un médicament expliquent-ils les triglycérides élevés ?",
+   "noeuds": [
+    {
+     "id": "fcs",
+     "type": "profil",
+     "label": "Hyperchylomicronémie familiale",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des triglycérides extrêmes dès l'enfance avec pancréatites récidivantes font évoquer un déficit en LPL.",
+     "si": "Le patient jeune présente des pancréatites récidivantes et des triglycérides très élevés malgré un mode de vie sain.",
+     "geste": "Le médecin calcule le score FCS, demande le séquençage des gènes de la LPL et prescrit un régime très pauvre en graisses avec TCM.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "La lipoprotéine lipase manque ou ne fonctionne pas.",
+      "cascade": "Les chylomicrons persistent à jeun.",
+      "consequence_cible": "Les pancréatites récidivent."
+     }
+    },
+    {
+     "id": "mixte",
+     "type": "profil",
+     "label": "Dyslipidémie mixte du syndrome métabolique ou du diabète",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des triglycérides élevés avec HDL bas chez un patient à tour de taille élevé signent une dyslipidémie mixte.",
+     "si": "Le patient présente une obésité abdominale, une HTA, une glycémie élevée ou un diabète de type 2.",
+     "geste": "Le médecin compte les critères du syndrome métabolique, utilise le non-HDL ou l'ApoB et traite le mode de vie et le risque cardiovasculaire.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "L'insulinorésistance envoie un flux d'acides gras vers le foie.",
+      "cascade": "Le foie produit trop de VLDL et les LDL deviennent petites et denses.",
+      "consequence_cible": "L'athérome progresse plus vite."
+     }
+    },
+    {
+     "id": "alcool",
+     "type": "profil",
+     "label": "Hypertriglycéridémie secondaire à l'alcool ou à l'alimentation",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des triglycérides modérés chez un patient qui boit ou mange beaucoup de sucres baissent avec l'arrêt.",
+     "si": "Le patient consomme de l'alcool, des boissons sucrées ou du fructose en excès.",
+     "geste": "Le médecin contrôle à jeun après 48 à 72 heures sans alcool et conseille l'arrêt de l'alcool et des sucres rapides.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "L'alcool bloque l'oxydation des acides gras dans le foie.",
+      "cascade": "Le foie transforme les acides gras en triglycérides.",
+      "consequence_cible": "La stéatose et l'hypertriglycéridémie apparaissent."
+     }
+    },
+    {
+     "id": "medicament",
+     "type": "profil",
+     "label": "Dyslipidémie médicamenteuse",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dyslipidémie apparue après un antipsychotique, une isotrétinoïne, des œstrogènes oraux ou un immunosuppresseur impose la surveillance et le changement de traitement si possible.",
+     "si": "Le patient a débuté un antipsychotique atypique, une isotrétinoïne, des œstrogènes oraux ou un inhibiteur de mTOR.",
+     "geste": "Le médecin compare au bilan avant traitement, surveille lipides, glycémie et poids, et discute la voie transdermique ou une alternative.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le médicament augmente l'ApoC-III ou la production hépatique de VLDL.",
+      "cascade": "La lipoprotéine lipase fonctionne moins.",
+      "consequence_cible": "Les triglycérides montent, parfois jusqu'à la pancréatite."
+     },
+     "traitement": {
+      "titre": "Protocole de surveillance biologique selon les principaux médicaments inducteurs en Suisse",
+      "colonnes": [
+       "Traitement",
+       "Bilan initial (J0)",
+       "Rythme de contrôle",
+       "Seuil d'action clé"
+      ],
+      "lignes": [
+       [
+        "Antipsychotiques atypiques (SSPP)",
+        "Lipides, glycémie/HbA1c, poids, tour de taille, PA",
+        "M1, M3, puis au moins 1×/an",
+        "Prise de poids > 7 % ou TG/LDL hors cible -> switch / metformine / statine"
+       ],
+       [
+        "Isotrétinoïne (Compendium.ch)",
+        "Lipides à jeun + ALAT/ASAT (+ β-hCG chez femme)",
+        "M1, puis tous les 3 mois",
+        "TG 5–9 : réduire dose + MHD/fibrate ; TG ≥ 9–10 : ARRÊT immédiat"
+       ],
+       [
+        "Immunosuppresseurs (greffe STCS/KDIGO)",
+        "Lipides complets, HbA1c, créatinine/protéinurie",
+        "2–3 mois post-greffe/switch, puis 1×/an",
+        "Statine compatible quasi systématique (étude ALERT)"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Hypercholestérolémies primaires",
+   "question": "Une hypercholestérolémie familiale, une Lp(a) élevée ou une forme polygénique expliquent-elles le LDL élevé ?",
+   "noeuds": [
+    {
+     "id": "fh",
+     "type": "profil",
+     "label": "Hypercholestérolémie familiale hétérozygote",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un LDL très élevé avec xanthomes tendineux ou infarctus familial précoce signe une hypercholestérolémie familiale.",
+     "si": "Le patient présente un LDL très élevé, un arc cornéen jeune, des xanthomes tendineux ou des parents atteints d'infarctus précoces.",
+     "geste": "Le médecin calcule le score DLCN, exclut TSH, protéinurie et cholestase, traite intensivement et organise le dépistage familial.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "Le récepteur LDL, l'ApoB ou PCSK9 portent une mutation.",
+      "cascade": "Le foie capte mal les LDL dès la naissance.",
+      "consequence_cible": "Le cumul de cholestérol provoque un infarctus précoce."
+     }
+    },
+    {
+     "id": "lpa",
+     "type": "profil",
+     "label": "Lp(a) élevée génétique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une Lp(a) élevée augmente le risque cardiovasculaire indépendamment du LDL.",
+     "si": "Le patient présente des événements cardiovasculaires précoces malgré un LDL modéré, ou des antécédents familiaux.",
+     "geste": "Le médecin dose la Lp(a) une fois dans la vie en nmol/L, intensifie le contrôle des autres facteurs de risque et dépiste la famille.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Le gène LPA code une petite isoforme d'apo(a).",
+      "cascade": "Le foie sécrète beaucoup de Lp(a), riche en phospholipides oxydés.",
+      "consequence_cible": "L'athérome et la sténose aortique calcifiée progressent."
+     }
+    },
+    {
+     "id": "polygenique",
+     "type": "profil",
+     "label": "Hypercholestérolémie polygénique primaire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un LDL modérément élevé sans cause secondaire ni signe familial relève d'une forme polygénique.",
+     "si": "Le patient présente un LDL modérément élevé sans xanthome ni infarctus familial précoce.",
+     "geste": "Le médecin confirme sur un second prélèvement, exclut les causes secondaires, calcule le risque cardiovasculaire et traite selon ce risque.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Des variants communs et les graisses saturées freinent le récepteur LDL.",
+      "cascade": "Les LDL restent plus longtemps dans le sang.",
+      "consequence_cible": "Les LDL pénètrent l'intima et forment la plaque."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Causes secondaires et hypocholestérolémie",
+   "question": "Une hypothyroïdie, un syndrome néphrotique, une cholestase ou une maladie consumptive expliquent-ils l'anomalie ?",
+   "noeuds": [
+    {
+     "id": "nephrotique",
+     "type": "profil",
+     "label": "Hyperlipidémie du syndrome néphrotique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hyperlipidémie avec œdèmes et protéinurie massive signe un syndrome néphrotique.",
+     "si": "Le patient présente des œdèmes, des urines mousseuses et une albumine basse.",
+     "geste": "Le médecin mesure le rapport protéine sur créatinine urinaire et l'albumine, et adresse en néphrologie.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "Le rein perd l'albumine.",
+      "cascade": "Le foie surproduit lipoprotéines et PCSK9.",
+      "consequence_cible": "Le LDL et les triglycérides montent."
+     }
+    },
+    {
+     "id": "cholestase",
+     "type": "profil",
+     "label": "Cholestase chronique avec lipoprotéine X",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un cholestérol extrême avec phosphatases alcalines élevées et ApoB normale signe une lipoprotéine X.",
+     "si": "Le patient présente un prurit, un ictère ou une maladie biliaire chronique avec un cholestérol très élevé.",
+     "geste": "Le médecin dose PAL, GGT, bilirubine et ApoB, traite la cholestase et ne prescrit pas de statine pour cette fraction.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "Les lipides biliaires refluent dans le sang.",
+      "cascade": "Ils forment des vésicules sans ApoB.",
+      "consequence_cible": "Le cholestérol monte sans athérome mais avec xanthomes."
+     }
+    },
+    {
+     "id": "hypothyroidie",
+     "type": "profil",
+     "label": "Hyperlipidémie secondaire à une hypothyroïdie",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une hypercholestérolémie avec TSH élevée se corrige souvent sous lévothyroxine.",
+     "si": "Le patient présente fatigue, frilosité, prise de poids ou constipation.",
+     "geste": "Le médecin dose TSH et T4 libre, traite l'hypothyroïdie et contrôle le bilan lipidique ensuite.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "Le manque de T3 réduit la transcription du récepteur LDL.",
+      "cascade": "Le foie capte moins de LDL.",
+      "consequence_cible": "Le LDL monte et se corrige avec la lévothyroxine."
+     }
+    },
+    {
+     "id": "hypochol",
+     "type": "profil",
+     "label": "Hypocholestérolémie sévère secondaire",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un cholestérol très bas hors traitement fait chercher une dénutrition, une hyperthyroïdie ou un cancer.",
+     "si": "Le patient maigrit, présente une asthénie, des palpitations ou une maladie grave.",
+     "geste": "Le médecin vérifie l'absence de traitement hypolipémiant intensif, compare aux anciens bilans, dose TSH et cherche un cancer ou une malabsorption.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Une hyperthyroïdie multiplie les récepteurs LDL ou une tumeur consomme le LDL.",
+      "cascade": "Le LDL disparaît du sang.",
+      "consequence_cible": "Le cholestérol bas marque une maladie grave."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "LDL dominant"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "cause secondaire"
+  },
+  {
+   "de": "pancreatite",
+   "vers": "xanthomes",
+   "type": "transverse",
+   "label": "triglycérides"
+  },
+  {
+   "de": "hyperviscosite",
+   "vers": "pancreatite",
+   "type": "transverse",
+   "label": "douleur abdominale"
+  },
+  {
+   "de": "idm",
+   "vers": "fh",
+   "type": "transverse",
+   "label": "LDL très élevé"
+  },
+  {
+   "de": "nephrotique_tvp",
+   "vers": "nephrotique",
+   "type": "transverse",
+   "label": "thrombose"
+  },
+  {
+   "de": "fcs",
+   "vers": "pancreatite",
+   "type": "retour",
+   "label": "pancréatite"
+  },
+  {
+   "de": "mixte",
+   "vers": "alcool",
+   "type": "transverse",
+   "label": "alcool"
+  },
+  {
+   "de": "medicament",
+   "vers": "pancreatite",
+   "type": "retour",
+   "label": "triglycérides extrêmes"
+  },
+  {
+   "de": "fh",
+   "vers": "lpa",
+   "type": "transverse",
+   "label": "famille"
+  },
+  {
+   "de": "polygenique",
+   "vers": "fh",
+   "type": "transverse",
+   "label": "score DLCN"
+  },
+  {
+   "de": "cholestase",
+   "vers": "fh",
+   "type": "transverse",
+   "label": "ApoB"
+  },
+  {
+   "de": "hypothyroidie",
+   "vers": "polygenique",
+   "type": "transverse",
+   "label": "TSH"
+  },
+  {
+   "de": "nephrotique",
+   "vers": "nephrotique_tvp",
+   "type": "retour",
+   "label": "dyspnée"
+  }
+ ]
+}

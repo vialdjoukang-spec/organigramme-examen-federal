@@ -1,0 +1,118 @@
+SSP = (158, "F2.10")
+# Algorithme décisionnel du SSP F2.10 (histologie, cytologie et génétique moléculaire anormales).
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin repère d'abord les résultats qui tuent en heures : CIVD, microangiopathie, lyse tumorale, compression cave et rejet de greffon.", "entree": "q_lap"},
+ {"id": "E2", "n": "É2", "titre": "Classer le rapport selon sa nature", "but": "Le médecin range le rapport selon qu'il décrit un carcinome invasif, une cytologie, un variant génétique ou une lésion précancéreuse.", "entree": "q_invasif"},
+ {"id": "E3A", "n": "É3A", "titre": "Carcinome invasif sur biopsie", "but": "Le médecin identifie l'organe et confirme le carcinome par l'immunohistochimie avant le bilan d'extension.", "entree": "q_sein"},
+ {"id": "E3B", "n": "É3B", "titre": "Cytologie anormale", "but": "Le médecin oriente une cytologie urinaire, thyroïdienne ou cervicale vers l'examen qui la confirme.", "entree": "q_urine"},
+ {"id": "E3C", "n": "É3C", "titre": "Variant génétique : tumeur ou constitution", "but": "Le médecin distingue une mutation tumorale actionnable d'une prédisposition héréditaire, et n'agit pas sur un variant incertain.", "entree": "q_somatique"},
+ {"id": "E3D", "n": "É3D", "titre": "Lésion précancéreuse digestive", "but": "Le médecin fixe le traitement et la surveillance d'un Barrett, d'un polype ou d'une métaplasie gastrique.", "entree": "q_barrett"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucun résultat n'impose un traitement dans les heures : le médecin classe le rapport selon sa nature.",
+ "E2>E3A": "Le rapport décrit un carcinome invasif : le médecin identifie l'organe et confirme la lignée.",
+ "E2>E3B": "Le rapport est une cytologie : le médecin l'oriente vers l'examen qui la confirme.",
+ "E2>E3C": "Le rapport décrit un variant génétique : le médecin cherche s'il vient de la tumeur ou de la constitution.",
+ "E2>E3D": "Le rapport décrit une lésion digestive non invasive : le médecin fixe traitement et surveillance.",
+}
+
+Q = {
+ # É1
+ "q_lap": {"e": "E1", "q": "Le patient saigne-t-il des muqueuses ou de la peau, avec des promyélocytes anormaux ou un fibrinogène bas ?",
+   "pourquoi": "Une leucémie promyélocytaire déclenche une CIVD qui tue par hémorragie cérébrale ; l'ATRA part dès la suspicion.",
+   "comment": "Le médecin examine la bouche et la peau, dose plaquettes, fibrinogène et D-dimères et fait lire le frottis.",
+   "oui": "dx:lap", "non": "q_mat", "lo": "CIVD", "ln": "pas de saignement"},
+ "q_mat": {"e": "E1", "q": "Le frottis montre-t-il des schizocytes avec une thrombopénie et une hémolyse ?",
+   "pourquoi": "Une microangiopathie thrombotique détruit les hématies et ischémie le cerveau et le rein ; l'échange plasmatique ne doit pas attendre.",
+   "comment": "Le médecin dose LDH, haptoglobine et créatinine, calcule le score PLASMIC et prélève ADAMTS13 avant le plasma.",
+   "oui": "dx:mat", "non": "q_lyse", "lo": "schizocytes", "ln": "pas de schizocyte"},
+ "q_lyse": {"e": "E1", "q": "Un lymphome grossit-il en quelques jours, avec oligurie, potassium, phosphate ou acide urique élevés ?",
+   "pourquoi": "Un lymphome agressif se lyse spontanément ou sous traitement et provoque hyperkaliémie et insuffisance rénale.",
+   "comment": "Le médecin mesure la diurèse et dose potassium, phosphate, calcium, acide urique et créatinine.",
+   "oui": "dx:lymphome_agressif", "non": "q_cave", "lo": "lyse tumorale", "ln": "pas de lyse"},
+ "q_cave": {"e": "E1", "q": "Le patient présente-t-il un œdème du visage et du cou avec des veines thoraciques dilatées ?",
+   "pourquoi": "Une tumeur médiastinale, souvent un CBPC, comprime la veine cave supérieure et bloque le retour veineux de la tête.",
+   "comment": "Le médecin inspecte le visage, le cou et le thorax, puis demande le scanner thoracique et la preuve histologique par EBUS.",
+   "oui": "dx:cbpc", "non": "q_greffe", "lo": "syndrome cave", "ln": "pas de syndrome cave"},
+ "q_greffe": {"e": "E1", "q": "Le patient greffé présente-t-il une créatinine qui monte ou une biopsie de greffon anormale ?",
+   "pourquoi": "Un rejet aigu détruit le greffon en jours s'il n'est pas traité.",
+   "comment": "Le médecin vérifie la volémie, demande l'écho-Doppler, les taux d'immunosuppresseurs et contacte le centre de greffe.",
+   "oui": "dx:rejet", "non": "q_invasif", "lo": "greffon menacé", "ln": "pas de greffe"},
+ # É2
+ "q_invasif": {"e": "E2", "q": "Le rapport histologique décrit-il un carcinome invasif ?",
+   "pourquoi": "Un carcinome invasif a franchi la membrane basale et impose le bilan d'extension.",
+   "comment": "Le médecin lit le diagnostic, le grade et l'immunohistochimie, et vérifie que le rapport est définitif.",
+   "oui": "q_sein", "non": "q_cyto", "lo": "invasif", "ln": "non invasif"},
+ "q_cyto": {"e": "E2", "q": "Le rapport décrit-il une cytologie : frottis cervical, cytoponction ou cytologie urinaire ?",
+   "pourquoi": "Une cytologie oriente mais ne prouve pas l'invasion ; elle appelle un examen de confirmation.",
+   "comment": "Le médecin repère le type de prélèvement et la classe rendue (Bethesda, Paris, frottis).",
+   "oui": "q_urine", "non": "q_genetique", "lo": "cytologie", "ln": "autre rapport"},
+ "q_genetique": {"e": "E2", "q": "Le rapport décrit-il un variant génétique ou moléculaire ?",
+   "pourquoi": "Un variant tumoral guide le traitement, alors qu'un variant constitutionnel concerne aussi la famille.",
+   "comment": "Le médecin regarde le matériel analysé (tumeur ou sang) et la classe du variant.",
+   "oui": "q_somatique", "non": "q_barrett", "lo": "variant", "ln": "biopsie non invasive"},
+ # É3A
+ "q_sein": {"e": "E3A", "q": "Le carcinome provient-il d'une microbiopsie du sein ?",
+   "pourquoi": "Le carcinome mammaire se traite selon ER, PR, HER2 et Ki-67.",
+   "comment": "Le médecin vérifie la triple évaluation et demande l'immunohistochimie, avec une FISH si HER2 est équivoque.",
+   "oui": "dx:sein", "non": "q_prostate", "lo": "sein", "ln": "autre organe"},
+ "q_prostate": {"e": "E3A", "q": "Le carcinome provient-il de biopsies de la prostate ?",
+   "pourquoi": "Le score de Gleason et le groupe ISUP décident entre surveillance active et traitement.",
+   "comment": "Le médecin relit le groupe ISUP, le nombre de carottes positives, le PSA et l'IRM.",
+   "oui": "dx:prostate", "non": "q_carcinome", "lo": "prostate", "ln": "autre organe"},
+ "q_carcinome": {"e": "E3A", "q": "L'immunohistochimie confirme-t-elle un carcinome et exclut-elle un lymphome, un mélanome ou un sarcome ?",
+   "pourquoi": "Un lymphome ou un mélanome peu différenciés imitent un carcinome et se traitent tout autrement.",
+   "comment": "Le médecin vérifie les marqueurs (cytokératines, CD45, SOX10) et demande les compléments en attente.",
+   "oui": "dx:carcinome", "non": "imp:invasif", "lo": "carcinome confirmé", "ln": "lignée douteuse"},
+ # É3B
+ "q_urine": {"e": "E3B", "q": "La cytologie urinaire est-elle suspecte ou positive ?",
+   "pourquoi": "Une cytologie urinaire positive traduit un carcinome urothélial de haut grade, dont le CIS progresse vite.",
+   "comment": "Le médecin demande la cystoscopie et l'uro-CT.",
+   "oui": "dx:urothelial", "non": "q_thyroide", "lo": "urine suspecte", "ln": "autre cytologie"},
+ "q_thyroide": {"e": "E3B", "q": "La cytoponction thyroïdienne est-elle classée Bethesda IV, V ou VI ?",
+   "pourquoi": "Ces classes portent un risque de malignité qui justifie l'avis chirurgical.",
+   "comment": "Le médecin lit la classe Bethesda, palpe le cou et demande l'échographie des ganglions.",
+   "oui": "dx:thyroide", "non": "q_col", "lo": "Bethesda IV-VI", "ln": "autre cytologie"},
+ "q_col": {"e": "E3B", "q": "Le frottis cervical montre-t-il une lésion malpighienne, ou le test HPV est-il positif ?",
+   "pourquoi": "Une lésion de haut grade ou atypique impose la colposcopie, car elle progresse vers le carcinome.",
+   "comment": "Le médecin lit la classe du frottis et organise la colposcopie ou le triage HPV.",
+   "oui": "dx:col", "non": "imp:cytologie", "lo": "frottis anormal", "ln": "frottis non concerné"},
+ # É3C
+ "q_somatique": {"e": "E3C", "q": "Le variant vient-il de la tumeur et touche-t-il EGFR, BRAF ou ALK ?",
+   "pourquoi": "Une altération tumorale actionnable ouvre un traitement ciblé, sans conséquence pour la famille.",
+   "comment": "Le médecin vérifie que l'analyse porte sur le tissu tumoral et recherche des métastases cérébrales.",
+   "oui": "dx:moleculaire", "non": "q_acmg", "lo": "mutation tumorale", "ln": "variant constitutionnel"},
+ "q_acmg": {"e": "E3C", "q": "Le variant constitutionnel est-il classé pathogène ou probablement pathogène dans BRCA ou un gène MMR ?",
+   "pourquoi": "Seules les classes ACMG 4 et 5 justifient une conduite ; un variant de classe 3 ne change rien.",
+   "comment": "Le médecin lit la classe ACMG et adresse en conseil génétique.",
+   "oui": "dx:hereditaire", "non": "imp:vus", "lo": "classe 4 ou 5", "ln": "classe 3 ou moins"},
+ # É3D
+ "q_barrett": {"e": "E3D", "q": "La biopsie de l'œsophage montre-t-elle une dysplasie de haut grade sur Barrett ?",
+   "pourquoi": "Une dysplasie sévère sur Barrett progresse vers l'adénocarcinome et se traite par endoscopie.",
+   "comment": "Le médecin fait relire la biopsie par un second pathologiste et recherche une dysphagie ou un amaigrissement.",
+   "oui": "dx:barrett", "non": "q_polype", "lo": "Barrett dysplasique", "ln": "œsophage non concerné"},
+ "q_polype": {"e": "E3D", "q": "La coloscopie a-t-elle retiré un polype adénomateux ?",
+   "pourquoi": "Le grade de dysplasie, les marges et l'invasion décident de la surveillance ou d'une chirurgie.",
+   "comment": "Le médecin vérifie les critères du rapport et fixe la coloscopie de contrôle.",
+   "oui": "dx:polype", "non": "q_gastrite", "lo": "adénome", "ln": "côlon non concerné"},
+ "q_gastrite": {"e": "E3D", "q": "Les biopsies gastriques montrent-elles H. pylori ou une métaplasie intestinale ?",
+   "pourquoi": "H. pylori entretient la cascade qui mène de la gastrite au cancer gastrique.",
+   "comment": "Le médecin vérifie que les biopsies suivent le protocole de Sydney, éradique H. pylori et contrôle l'éradication.",
+   "oui": "dx:gastrite", "non": "imp:precancer", "lo": "gastrite à HP", "ln": "estomac non concerné"},
+}
+
+IMPASSES = {
+ "invasif": {"titre": "La lignée tumorale reste incertaine", "texte": "Le médecin demande les compléments d'immunohistochimie ou de biologie moléculaire, une seconde lecture et présente le dossier au tumor board."},
+ "cytologie": {"titre": "La cytologie ne trouve pas sa filière", "texte": "Le médecin confronte la cytologie à la clinique et à l'imagerie et demande une biopsie si la suspicion persiste."},
+ "vus": {"titre": "Le variant reste de signification inconnue", "texte": "Le médecin ne modifie aucune prise en charge, fonde la surveillance sur l'histoire familiale et demande une réévaluation ultérieure du variant."},
+ "precancer": {"titre": "La lésion ne correspond à aucun profil", "texte": "Le médecin vérifie la concordance avec l'endoscopie, demande une seconde lecture et répète la biopsie si la lésion reste suspecte."},
+}
+
+SORTIES = {
+ "gastrite": [{"q": "Le patient maigrit-il, présente-t-il une anémie ou une dysphagie ?", "vers": "q_carcinome", "pourquoi": "Des signes d'alarme font chercher un cancer gastrique invasif."}],
+ "polype": [{"q": "Le patient a-t-il un cancer colorectal jeune, ou plusieurs apparentés atteints ?", "vers": "q_acmg", "pourquoi": "Un syndrome de Lynch impose le conseil génétique."}],
+ "sein": [{"q": "La patiente est-elle jeune ou a-t-elle des apparentées atteintes d'un cancer du sein ou de l'ovaire ?", "vers": "q_acmg", "pourquoi": "Une mutation BRCA change le traitement et le dépistage familial."}],
+ "col": [{"q": "La biopsie dirigée montre-t-elle une invasion ?", "vers": "q_carcinome", "pourquoi": "Un carcinome invasif du col impose le bilan d'extension."}],
+ "barrett": [{"q": "Une dysphagie progressive ou un amaigrissement apparaissent-ils ?", "vers": "q_carcinome", "pourquoi": "Ces signes font craindre un adénocarcinome déjà invasif."}],
+}

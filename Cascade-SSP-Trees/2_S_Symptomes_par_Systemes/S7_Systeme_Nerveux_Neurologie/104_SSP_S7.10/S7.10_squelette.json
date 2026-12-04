@@ -1,0 +1,544 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 104,
+  "code": "S7.10",
+  "titre": "Secousses musculaires, fasciculations, convulsions, crise épileptique et état de mal épileptique",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/2_S_Symptomes_par_Systemes/S7_Systeme_Nerveux_Neurologie/104_SSP_S7.10/json_S7.10_à_Auditer",
+  "regle_or": "Le médecin déclenche le protocole chronométré d'état de mal dès cinq minutes de convulsion, mesure immédiatement la glycémie, donne le sulfate de magnésium à toute femme enceinte qui convulse et interroge le témoin pour distinguer crise, syncope et crise fonctionnelle."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente des secousses, des fasciculations ou une perte de connaissance avec mouvements.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S7.10 · Convulsions et secousses",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Les secousses peuvent traduire une crise épileptique, une syncope, une crise fonctionnelle ou une hyperexcitabilité nerveuse.",
+     "si": "Le patient a convulsé, a perdu connaissance avec secousses ou ressent des contractions musculaires visibles.",
+     "geste": "Le médecin vérifie les fonctions vitales, chronomètre la crise, interroge le témoin oculaire, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le cortex, le tronc cérébral, le motoneurone ou l'axone moteur déchargent anormalement.",
+      "cascade": "Une décharge hypersynchrone, une anoxie ou une hyperexcitabilité produisent les mouvements.",
+      "consequence_cible": "Le témoin et l'ECG séparent les grandes causes."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La crise dure-t-elle plus de cinq minutes ou survient-elle dans un contexte vital ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Chronomètre · glycémie · grossesse · fièvre · ECG",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une crise de plus de cinq minutes, une grossesse, une fièvre avec trouble de conscience ou un ECG anormal imposent l'urgence.",
+     "si": "Le patient convulse encore, reste inconscient, est enceinte, fébrile, intoxiqué ou alcoolique.",
+     "geste": "Le médecin libère les voies aériennes, mesure la glycémie, recherche une grossesse, réalise l'ECG et débute une benzodiazépine au-delà de cinq minutes.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une crise prolongée, un toxique, un trouble métabolique ou une lésion cérébrale entretiennent la décharge.",
+      "cascade": "Les récepteurs GABA-A s'internalisent au fil des minutes.",
+      "consequence_cible": "Les benzodiazépines perdent leur efficacité si l'on tarde."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un état de mal, une éclampsie, une infection, une hémorragie, un toxique, un trouble métabolique ou un sevrage expliquent-ils la crise ?",
+   "noeuds": [
+    {
+     "id": "eme",
+     "type": "rouge",
+     "label": "État de mal épileptique convulsif",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une convulsion de plus de cinq minutes impose le protocole chronométré d'état de mal.",
+     "si": "Le patient convulse sans reprendre conscience depuis plus de cinq minutes ou enchaîne les crises.",
+     "geste": "Le médecin stabilise, administre lorazépam puis lévétiracétam ou valproate IV, et intube sous anesthésie générale si l'état de mal est réfractaire.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La décharge se prolonge au-delà des mécanismes d'arrêt.",
+      "cascade": "Les récepteurs GABA-A s'internalisent et les récepteurs NMDA s'exposent.",
+      "consequence_cible": "L'excitotoxicité détruit les neurones."
+     }
+    },
+    {
+     "id": "eclampsie",
+     "type": "rouge",
+     "label": "Éclampsie",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Toute convulsion chez une femme enceinte de plus de 20 SA ou en post-partum relève du sulfate de magnésium.",
+     "si": "Une femme enceinte ou récemment accouchée convulse, souvent avec hypertension et céphalée.",
+     "geste": "Le médecin injecte le sulfate de magnésium, contrôle la pression par labétalol ou urapidil et organise l'extraction fœtale.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le placenta ischémique libère des facteurs anti-angiogéniques.",
+      "cascade": "L'endothélium dysfonctionne et la barrière hémato-encéphalique se rompt.",
+      "consequence_cible": "L'œdème cérébral postérieur déclenche les convulsions."
+     }
+    },
+    {
+     "id": "meningo",
+     "type": "rouge",
+     "label": "Convulsion fébrile complexe et méningo-encéphalite",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une convulsion fébrile focale, prolongée ou suivie d'un trouble de conscience prolongé impose de traiter une méningo-encéphalite.",
+     "si": "L'enfant fébrile convulse plus de quinze minutes, de façon focale, ou reste somnolent plus d'une heure.",
+     "geste": "Le médecin débute ceftriaxone, aciclovir et dexaméthasone IV, ajoute l'amoxicilline chez le petit nourrisson et réalise la ponction lombaire.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des bactéries ou un virus envahissent les méninges et le cortex.",
+      "cascade": "L'inflammation crée un œdème cérébral et irrite le cortex.",
+      "consequence_cible": "Les crises et le coma menacent."
+     }
+    },
+    {
+     "id": "hic",
+     "type": "rouge",
+     "label": "Crise sur hémorragie intracrânienne ou thrombose veineuse cérébrale",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une crise inaugurale avec céphalée ou déficit impose l'imagerie cérébrale urgente.",
+     "si": "Le patient sous anticoagulant ou la femme jeune présente une céphalée, un déficit et une crise.",
+     "geste": "Le médecin demande le scanner, antagonise l'anticoagulant, contrôle la pression et anticoagule une thrombose veineuse.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le sang ou la stase veineuse irritent le cortex.",
+      "cascade": "La thrombine, le fer et le glutamate abaissent le seuil épileptogène.",
+      "consequence_cible": "Les crises aggravent la lésion."
+     }
+    },
+    {
+     "id": "toxique",
+     "type": "rouge",
+     "label": "Intoxication proconvulsivante",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une crise avec QRS élargi ou contexte toxique impose l'ECG et l'antidote.",
+     "si": "Le patient a pris du tramadol, de la cocaïne, des tricycliques ou de l'isoniazide et convulse.",
+     "geste": "Le médecin administre lorazépam ou midazolam, donne le bicarbonate si le QRS s'élargit et la pyridoxine pour l'isoniazide.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le toxique abaisse le seuil convulsivant.",
+      "cascade": "L'acidose post-critique augmente la fraction libre cardiotoxique.",
+      "consequence_cible": "L'arythmie peut tuer après la crise."
+     }
+    },
+    {
+     "id": "metabolique",
+     "type": "rouge",
+     "label": "Crise provoquée métabolique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une crise avec hyponatrémie, hypoglycémie ou hypocalcémie relève de la correction du trouble.",
+     "si": "Le patient convulse dans un contexte de diurétique, de vomissements, de diabète traité ou d'insuffisance rénale.",
+     "geste": "Le médecin corrige l'hyponatrémie par NaCl 3 %, l'hypoglycémie par glucose avec thiamine et l'hypocalcémie par gluconate de calcium.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le sodium, le glucose ou le calcium varient trop vite.",
+      "cascade": "L'hyponatrémie aiguë crée un œdème cérébral.",
+      "consequence_cible": "La crise cesse avec la correction."
+     }
+    },
+    {
+     "id": "sevrage",
+     "type": "rouge",
+     "label": "Crise de sevrage alcoolique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une crise après l'arrêt brutal de l'alcool relève de la thiamine et des benzodiazépines.",
+     "si": "Le patient alcoolique arrête de boire, tremble, transpire et convulse.",
+     "geste": "Le médecin donne la thiamine avant le glucose, administre lorazépam puis oxazépam et surveille le delirium tremens.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'inhibition GABA-A chronique se lève brutalement.",
+      "cascade": "Les récepteurs NMDA surexprimés s'activent.",
+      "consequence_cible": "L'hyperactivité noradrénergique accompagne la crise."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Épilepsies et crises de l'enfant",
+   "question": "Une convulsion fébrile simple, un syndrome de West ou une épilepsie expliquent-ils la crise ?",
+   "noeuds": [
+    {
+     "id": "febrile",
+     "type": "profil",
+     "label": "Convulsion fébrile simple",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une crise généralisée brève chez un enfant de 6 mois à 5 ans fébrile, avec récupération complète, signe une convulsion fébrile simple.",
+     "si": "L'enfant convulse moins de quinze minutes au début d'une fièvre et récupère rapidement.",
+     "geste": "Le médecin place l'enfant en position latérale, donne le midazolam buccal au-delà de cinq minutes, ne prescrit aucun antiépileptique de fond et rassure.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La fièvre abaisse le seuil épileptogène du cerveau immature.",
+      "cascade": "L'interleukine 1 bêta potentialise l'excitation NMDA.",
+      "consequence_cible": "La crise cède sans séquelle."
+     }
+    },
+    {
+     "id": "west",
+     "type": "profil",
+     "label": "Spasmes infantiles (syndrome de West)",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des spasmes en salves avec régression psychomotrice chez un nourrisson signent un syndrome de West.",
+     "si": "Le nourrisson présente des salves de flexions brusques et perd son sourire social.",
+     "geste": "Le médecin demande l'EEG, recherche une sclérose tubéreuse, prescrit la vigabatrine ou la prednisolone forte dose.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une cause structurelle, génétique ou métabolique désorganise le cerveau.",
+      "cascade": "L'hypsarythmie perturbe le développement.",
+      "consequence_cible": "La régression psychomotrice s'installe."
+     }
+    },
+    {
+     "id": "generalisee",
+     "type": "profil",
+     "label": "Épilepsie généralisée idiopathique",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des crises généralisées, des myoclonies matinales ou des absences chez un sujet jeune signent une épilepsie généralisée.",
+     "si": "L'adolescent présente des secousses au réveil, des absences brèves ou une crise après une privation de sommeil.",
+     "geste": "Le médecin demande l'EEG, prescrit lévétiracétam ou lamotrigine et évite le valproate chez la femme en âge de procréer.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les boucles thalamo-corticales sont génétiquement hyperexcitables.",
+      "cascade": "Les canaux calciques T génèrent des pointes-ondes à 3 Hz.",
+      "consequence_cible": "Les décharges deviennent bilatérales et synchrones."
+     }
+    },
+    {
+     "id": "focale",
+     "type": "profil",
+     "label": "Épilepsie focale structurale",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une crise focale ou une crise inaugurale de l'adulte impose l'IRM à la recherche d'une lésion.",
+     "si": "Le patient présente une aura, des automatismes ou une crise qui se généralise secondairement.",
+     "geste": "Le médecin demande l'IRM et l'EEG, prescrit lamotrigine, lévétiracétam ou lacosamide et adresse en centre tertiaire si la résistance persiste.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une sclérose hippocampique, une tumeur ou une cicatrice crée un foyer.",
+      "cascade": "La réorganisation synaptique rend le cortex hyperexcitable.",
+      "consequence_cible": "La crise naît du foyer puis se propage."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Imitateurs et fasciculations",
+   "question": "Une syncope, une crise fonctionnelle ou une hyperexcitabilité motrice expliquent-elles les mouvements ?",
+   "noeuds": [
+    {
+     "id": "syncope",
+     "type": "profil",
+     "label": "Syncope convulsivante",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Quelques secousses brèves après une perte de connaissance avec pâleur et récupération rapide signent une syncope convulsivante.",
+     "si": "Le patient pâlit debout, perd connaissance et présente quelques secousses brèves et asynchrones.",
+     "geste": "Le médecin réalise l'ECG et le test de Schellong, met sous télémétrie en cas de bradyarythmie et corrige potassium et magnésium en cas de QT long.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le débit cérébral s'interrompt quelques secondes.",
+      "cascade": "L'anoxie de la formation réticulée libère des myoclonies.",
+      "consequence_cible": "Le patient récupère vite, sans confusion."
+     }
+    },
+    {
+     "id": "cpne",
+     "type": "profil",
+     "label": "Crises psychogènes non épileptiques",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des crises longues, yeux fermés, avec mouvements asynchrones et ondulants orientent vers une crise fonctionnelle.",
+     "si": "Le patient présente des crises fréquentes, prolongées, avec résistance à l'ouverture des yeux.",
+     "geste": "Le médecin exclut les urgences, évite benzodiazépines et antiépileptiques IV, confirme par vidéo-EEG et oriente vers la psychothérapie.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une réponse dissociative involontaire mobilise les circuits limbiques.",
+      "cascade": "Aucune décharge hypersynchrone ne survient.",
+      "consequence_cible": "Le rythme alpha persiste pendant la crise."
+     }
+    },
+    {
+     "id": "sla",
+     "type": "profil",
+     "label": "Fasciculations sur maladie du motoneurone",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Des fasciculations avec faiblesse, amyotrophie ou signes pyramidaux imposent l'ENMG pour une SLA.",
+     "si": "Le patient présente des fasciculations, des crampes et une fonte musculaire progressive.",
+     "geste": "Le médecin demande l'ENMG, prescrit le riluzole, met en route la VNI et adapte la nutrition.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les motoneurones dégénèrent par agrégats de TDP-43 et excitotoxicité.",
+      "cascade": "La dénervation active n'est que partiellement réinnervée.",
+      "consequence_cible": "Les fasciculations s'accompagnent de déficit."
+     }
+    },
+    {
+     "id": "benignes",
+     "type": "profil",
+     "label": "Fasciculations bénignes",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des fasciculations sans faiblesse, sans amyotrophie ni signe pyramidal signent un syndrome bénin.",
+     "si": "Le patient anxieux ressent des contractions des mollets ou des paupières, surtout après le café ou l'effort.",
+     "geste": "Le médecin rassure, conseille le sevrage de la caféine et corrige magnésium, calcium, potassium ou thyroïde.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les axones moteurs terminaux sont hyperexcitables.",
+      "cascade": "La caféine, le stress et la fatigue abaissent leur seuil.",
+      "consequence_cible": "Les fasciculations restent isolées et sans déficit."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "bilan urgent normal"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de décharge à l'EEG"
+  },
+  {
+   "de": "eme",
+   "vers": "cpne",
+   "type": "transverse",
+   "label": "yeux fermés"
+  },
+  {
+   "de": "meningo",
+   "vers": "febrile",
+   "type": "transverse",
+   "label": "critères de simplicité"
+  },
+  {
+   "de": "hic",
+   "vers": "focale",
+   "type": "transverse",
+   "label": "crise inaugurale"
+  },
+  {
+   "de": "toxique",
+   "vers": "metabolique",
+   "type": "transverse",
+   "label": "ECG et ionogramme"
+  },
+  {
+   "de": "sevrage",
+   "vers": "metabolique",
+   "type": "transverse",
+   "label": "glycémie"
+  },
+  {
+   "de": "eclampsie",
+   "vers": "hic",
+   "type": "transverse",
+   "label": "grossesse"
+  },
+  {
+   "de": "generalisee",
+   "vers": "eme",
+   "type": "retour",
+   "label": "plus de cinq minutes"
+  },
+  {
+   "de": "focale",
+   "vers": "generalisee",
+   "type": "transverse",
+   "label": "aura"
+  },
+  {
+   "de": "syncope",
+   "vers": "generalisee",
+   "type": "transverse",
+   "label": "récupération rapide"
+  },
+  {
+   "de": "sla",
+   "vers": "benignes",
+   "type": "transverse",
+   "label": "déficit moteur"
+  },
+  {
+   "de": "febrile",
+   "vers": "meningo",
+   "type": "retour",
+   "label": "somnolence prolongée"
+  }
+ ]
+}

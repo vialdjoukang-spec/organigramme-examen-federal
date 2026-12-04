@@ -1,0 +1,113 @@
+SSP = (87, "S6.2")
+# Algorithme décisionnel du SSP S6.2 (ecchymoses, hématomes, purpura) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord le purpura fulminans, l'hémorragie rétropéritonéale, la CIVD, le PTT et la leucémie aiguë.", "entree": "q_fulminans"},
+ {"id": "E2", "n": "É2", "titre": "Classer le saignement selon son mécanisme", "but": "Le médecin sépare le purpura vasculaire, le trouble de l'hémostase, le terrain à risque et la fragilité ou le traumatisme simple, car chaque mécanisme ouvre son propre étage.", "entree": "q_vasculaire"},
+ {"id": "E3A", "n": "É3A", "titre": "Trouble des plaquettes ou de la coagulation", "but": "Le médecin lit la numération, le frottis, le TP et le TCA pour identifier le défaut d'hémostase.", "entree": "q_pti"},
+ {"id": "E3B", "n": "É3B", "titre": "Terrain à risque : violence ou médicament", "but": "Le médecin cherche une maltraitance, puis un anticoagulant ou un antiagrégant.", "entree": "q_maltraite"},
+ {"id": "E3C", "n": "É3C", "titre": "Purpura vasculaire à plaquettes normales", "but": "Le médecin cherche une vascularite à IgA, une cryoglobulinémie ou un scorbut.", "entree": "q_iga"},
+ {"id": "E3D", "n": "É3D", "titre": "Fragilité cutanée ou traumatisme simple", "but": "Le médecin sépare la fragilité de la peau âgée de l'hématome traumatique ordinaire.", "entree": "q_bateman"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin cherche maintenant le mécanisme du saignement.",
+ "E2>E3A": "Le bilan d'hémostase est anormal ou les saignements sont familiaux : le médecin identifie le défaut.",
+ "E2>E3B": "Le bilan d'hémostase est normal chez un patient vulnérable ou traité : le médecin cherche une violence ou un médicament.",
+ "E2>E3D": "Le bilan d'hémostase est normal sans terrain à risque : le médecin cherche une fragilité cutanée ou un traumatisme simple.",
+ "E3B>E3D": "Ni violence ni médicament ne se confirment : le médecin cherche une fragilité cutanée ou un traumatisme simple.",
+ "E2>E3C": "Le purpura est vasculaire avec des plaquettes normales : le médecin cherche une vascularite ou une carence.",
+}
+
+Q = {
+ # É1
+ "q_fulminans": {"e": "E1", "q": "Le patient a-t-il de la fièvre avec un purpura qui s'étend ou des taches nécrotiques ?",
+   "pourquoi": "Un purpura fulminans méningococcique tue en quelques heures ; chaque minute sans antibiotique compte.",
+   "comment": "Le médecin entoure les taches au stylo, injecte la ceftriaxone immédiatement, avant tout prélèvement si nécessaire, et appelle le 144.",
+   "oui": "dx:fulminans", "non": "q_retro", "lo": "purpura fébrile", "ln": "apyrétique"},
+ "q_retro": {"e": "E1", "q": "Sous anticoagulant, une douleur du flanc, de l'aine ou de la paroi abdominale s'accompagne-t-elle d'une pâleur ou d'une hypotension ?",
+   "pourquoi": "Un hématome rétropéritonéal ou de la gaine des grands droits peut saigner abondamment sans saignement visible.",
+   "comment": "Le médecin mesure pression et pouls, dose l'hémoglobine, demande un scanner et antagonise l'anticoagulant.",
+   "oui": "dx:retroperit", "non": "q_civd", "lo": "hémorragie interne", "ln": "pas de chute"},
+ "q_civd": {"e": "E1", "q": "Le patient grave saigne-t-il aux points de ponction et aux muqueuses, avec des plaquettes et un fibrinogène bas et un TP allongé ?",
+   "pourquoi": "Une activation diffuse de la coagulation consomme plaquettes et facteurs et provoque à la fois thromboses et hémorragies.",
+   "comment": "Le médecin demande numération, TP, TCA, fibrinogène et D-dimères et cherche la cause (sepsis, cancer, obstétrique).",
+   "oui": "dx:civd", "non": "q_ptt", "lo": "CIVD", "ln": "coagulation conservée"},
+ "q_ptt": {"e": "E1", "q": "Une thrombopénie profonde s'accompagne-t-elle de schizocytes au frottis, avec une coagulation normale ?",
+   "pourquoi": "Un déficit en ADAMTS13 forme des microthrombus qui atteignent le cerveau et le rein ; sans échanges plasmatiques, la mortalité est élevée.",
+   "comment": "Le médecin demande frottis, LDH, haptoglobine, bilirubine et créatinine et adresse le patient en hématologie d'urgence.",
+   "oui": "dx:ptt", "non": "q_blastes", "lo": "microangiopathie", "ln": "pas de schizocyte"},
+ "q_blastes": {"e": "E1", "q": "La formule sanguine montre-t-elle des blastes ou plusieurs lignées basses ?",
+   "pourquoi": "Une leucémie aiguë envahit la moelle et supprime la production des plaquettes ; une forme promyélocytaire provoque une CIVD grave.",
+   "comment": "Le médecin demande une formule sanguine avec frottis et hospitalise le patient en hématologie.",
+   "oui": "dx:leucemie", "non": "q_vasculaire", "lo": "blastes", "ln": "frottis normal"},
+ # É2
+ "q_vasculaire": {"e": "E2", "q": "Le purpura prédomine-t-il aux jambes, infiltré au toucher ou centré sur les poils, avec des plaquettes normales ?",
+   "pourquoi": "Un purpura infiltré traduit une inflammation des petits vaisseaux, alors qu'un purpura plan avec plaquettes basses traduit une thrombopénie.",
+   "comment": "Le médecin passe le doigt sur les lésions, observe leur siège et contrôle la numération plaquettaire.",
+   "oui": "q_iga", "non": "q_bilan", "lo": "purpura vasculaire", "ln": "purpura plan ou ecchymoses"},
+ "q_bilan": {"e": "E2", "q": "La numération plaquettaire, le TP ou le TCA sont-ils anormaux sans anticoagulant, ou les saignements muqueux sont-ils familiaux ?",
+   "pourquoi": "Un bilan anormal ou une histoire familiale révèlent un défaut des plaquettes ou de la coagulation.",
+   "comment": "Le médecin demande numération, TP et TCA et interroge sur les saignements du patient et de sa famille.",
+   "oui": "q_pti", "non": "q_terrain", "lo": "hémostase anormale", "ln": "bilan normal"},
+ "q_terrain": {"e": "E2", "q": "Les ecchymoses concernent-elles un enfant, une personne dépendante ou un patient sous anticoagulant ou antiagrégant ?",
+   "pourquoi": "Chez une personne vulnérable, des ecchymoses inexpliquées font d'abord craindre une violence ; sous traitement, elles font craindre un surdosage.",
+   "comment": "Le médecin précise l'âge, l'autonomie, l'entourage et la liste des médicaments.",
+   "oui": "q_maltraite", "non": "q_bateman", "lo": "terrain à risque", "ln": "adulte autonome"},
+ # É3A
+ "q_pti": {"e": "E3A", "q": "La thrombopénie est-elle isolée, avec un frottis normal et sans autre maladie ?",
+   "pourquoi": "Des auto-anticorps détruisent les plaquettes ; le diagnostic se pose après exclusion des autres causes.",
+   "comment": "Le médecin vérifie le frottis, cherche des bulles hémorragiques buccales et dépiste VIH, hépatite C et médicaments en cause.",
+   "oui": "dx:pti", "non": "q_tca", "lo": "PTI", "ln": "plaquettes normales"},
+ "q_tca": {"e": "E3A", "q": "Le TCA est-il allongé de façon isolée chez un garçon qui a des hémarthroses ou des hématomes profonds ?",
+   "pourquoi": "Un déficit en facteur VIII ou IX, lié à l'X, empêche la coagulation et fait saigner les articulations.",
+   "comment": "Le médecin dose les facteurs VIII et IX et interroge sur la famille maternelle.",
+   "oui": "dx:hemophilie", "non": "q_muqueux", "lo": "hémophilie", "ln": "TCA normal"},
+ "q_muqueux": {"e": "E3A", "q": "Les saignements touchent-ils surtout les muqueuses, avec des épistaxis, des gingivorragies ou des règles abondantes dans la famille ?",
+   "pourquoi": "Un déficit en facteur von Willebrand gêne l'adhésion des plaquettes et fait saigner les muqueuses.",
+   "comment": "Le médecin calcule un score hémorragique et dose l'antigène et l'activité du facteur von Willebrand et le facteur VIII.",
+   "oui": "dx:vwf", "non": "imp:hemostase", "lo": "von Willebrand", "ln": "aucun profil"},
+ # É3B
+ "q_maltraite": {"e": "E3B", "q": "Les hématomes ont-ils des âges différents, siègent-ils dans des zones peu exposées, ou le récit ne correspond-il pas aux lésions chez un enfant ou une personne dépendante ?",
+   "pourquoi": "Des lésions répétées en zones protégées, mal expliquées, signent une maltraitance qui expose à de nouvelles violences.",
+   "comment": "Le médecin examine tout le corps, photographie et décrit les lésions, met la personne à l'abri et signale selon la procédure cantonale.",
+   "oui": "dx:maltraitance", "non": "q_anticoag", "lo": "maltraitance", "ln": "récit cohérent"},
+ "q_anticoag": {"e": "E3B", "q": "Le patient prend-il un anticoagulant ou un antiagrégant ?",
+   "pourquoi": "Ces médicaments démasquent les petits traumatismes et peuvent révéler un surdosage.",
+   "comment": "Le médecin relit le traitement, contrôle l'INR sous AVK et la fonction rénale sous anticoagulant oral direct.",
+   "oui": "dx:anticoag", "non": "q_bateman", "lo": "médicament", "ln": "aucun médicament"},
+ "q_bateman": {"e": "E3D", "q": "Une personne âgée a-t-elle des ecchymoses violacées des avant-bras et des mains, sur une peau fine, sans autre saignement ?",
+   "pourquoi": "Le soleil et l'âge fragilisent le collagène du derme ; les vaisseaux se rompent au moindre frottement.",
+   "comment": "Le médecin examine la peau et vérifie l'absence de saignement muqueux et une numération normale.",
+   "oui": "dx:bateman", "non": "q_choc", "lo": "Bateman", "ln": "autre siège"},
+ "q_choc": {"e": "E3D", "q": "L'hématome est-il apparu après un choc proportionné à sa taille ?",
+   "pourquoi": "Un hématome qui correspond au traumatisme ne révèle pas de trouble de l'hémostase.",
+   "comment": "Le médecin fait raconter le choc et vérifie que l'hématome reste stable.",
+   "oui": "dx:hematome", "non": "imp:hemostase", "lo": "traumatique", "ln": "aucun profil"},
+ # É3C
+ "q_iga": {"e": "E3C", "q": "Un enfant a-t-il un purpura des jambes et des fesses, avec des douleurs articulaires ou abdominales ?",
+   "pourquoi": "Des dépôts d'IgA enflamment les petits vaisseaux de la peau, de l'intestin, des articulations et du rein.",
+   "comment": "Le médecin examine les jambes, palpe l'abdomen et fait une bandelette urinaire et une mesure de pression.",
+   "oui": "dx:iga", "non": "q_cryo", "lo": "vascularite à IgA", "ln": "pas de signe associé"},
+ "q_cryo": {"e": "E3C", "q": "Un adulte a-t-il un purpura infiltré des jambes avec un complément bas, une hépatite C ou un nouveau médicament ?",
+   "pourquoi": "Des cryoglobulines ou un médicament déposent des complexes immuns dans les petits vaisseaux.",
+   "comment": "Le médecin relit les médicaments, dose complément et cryoglobulines, dépiste l'hépatite C et biopsie une lésion récente.",
+   "oui": "dx:cryo", "non": "q_scorbut", "lo": "vascularite", "ln": "complément normal"},
+ "q_scorbut": {"e": "E3C", "q": "Un patient dénutri a-t-il un purpura autour des poils, des cheveux en tire-bouchon ou des gencives qui saignent ?",
+   "pourquoi": "Sans vitamine C, le collagène des vaisseaux se forme mal et les capillaires se rompent.",
+   "comment": "Le médecin fait l'anamnèse alimentaire, examine les gencives et dose la vitamine C.",
+   "oui": "dx:scorbut", "non": "imp:hemostase", "lo": "scorbut", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "hemostase": {"titre": "Le saignement reste inexpliqué", "texte": "Le médecin complète le bilan (frottis, fibrinogène, facteurs, PFA ou temps de saignement, fonction hépatique) et adresse le patient en hématologie."},
+ "rein": {"titre": "Une atteinte rénale doit être surveillée", "texte": "Le médecin contrôle la pression, la créatinine et la protéinurie pendant plusieurs mois et adresse l'enfant au néphrologue si elles s'altèrent."},
+}
+
+SORTIES = {
+ "bateman": [{"q": "Des saignements apparaissent-ils aux gencives, dans les urines ou ailleurs qu'aux avant-bras ?", "vers": "q_bilan", "pourquoi": "Un trouble de l'hémostase doit être recherché."}],
+ "hematome": [{"q": "L'hématome est-il disproportionné au choc ou récidive-t-il ?", "vers": "q_bilan", "pourquoi": "Un trouble de l'hémostase doit être recherché."},
+              {"q": "Le récit change-t-il ou d'autres lésions d'âges différents apparaissent-elles ?", "vers": "q_maltraite", "pourquoi": "Une maltraitance doit être évaluée."}],
+ "iga": [{"q": "Une hématurie, une protéinurie ou une hypertension apparaissent-elles ?", "vers": "imp:rein", "pourquoi": "La vascularite à IgA peut atteindre le rein."}],
+ "pti": [{"q": "D'autres lignées baissent-elles, ou des adénopathies et une fièvre apparaissent-elles ?", "vers": "q_blastes", "pourquoi": "Une hémopathie peut se cacher derrière une thrombopénie apparemment isolée."}],
+ "anticoag": [{"q": "Une douleur du flanc, une pâleur ou une chute de pression apparaissent-elles ?", "vers": "q_retro", "pourquoi": "Une hémorragie interne doit être exclue."}],
+}

@@ -1,0 +1,485 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 177,
+  "code": "O1.4",
+  "titre": "Problèmes maternels pendant la grossesse : fièvre, œdème, hypertension, travail prématuré",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/4_O_Autres_Situations_Specifiques/177_SSP_O1.4/json_O1.4_à_Auditer",
+  "regle_or": "Le médecin mesure la pression artérielle, recherche protéinurie, céphalées, barre épigastrique et fièvre, alerte le 144 devant une éclampsie, une prééclampsie sévère, un HELLP ou une chorioamniotite, et examine au spéculum stérile sans toucher vaginal devant une rupture des membranes avant terme."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "La femme enceinte présente-t-elle une fièvre, des œdèmes, une hypertension ou des contractions ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O1.4 · Problèmes maternels de la grossesse",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une femme enceinte qui consulte pour fièvre, œdèmes, hypertension ou contractions peut présenter une complication qui menace la mère et le fœtus.",
+     "si": "La patiente enceinte signale des œdèmes, des céphalées, une fièvre, des contractions ou une perte de liquide.",
+     "geste": "Le médecin confirme le terme exact, mesure la pression au repos et la température, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le placenta, l'appareil urinaire, l'utérus ou le métabolisme maternel sont en cause.",
+      "cascade": "La grossesse modifie l'hémodynamique, l'immunité et le métabolisme.",
+      "consequence_cible": "Le terme et la pression orientent la décision."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La mère ou le fœtus sont-ils menacés par une hypertension sévère, une convulsion, une infection ou une rupture des membranes ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Pression · protéinurie · température · spéculum",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une pression d'au moins 160/110 mmHg, une convulsion, une fièvre sans foyer ou une perte de liquide imposent l'hospitalisation obstétricale.",
+     "si": "La patiente présente des céphalées, des phosphènes, une barre épigastrique, une fièvre, des frissons ou un écoulement de liquide.",
+     "geste": "Le médecin mesure la pression sur un bras adapté, recherche protéinurie, clonus et réflexes vifs, contrôle le rythme cardiaque fœtal et examine au spéculum stérile.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une maladie placentaire ou une infection atteignent la mère et l'unité fœto-placentaire.",
+      "cascade": "L'endothélium maternel se lèse ou l'infection gagne la cavité amniotique.",
+      "consequence_cible": "L'examen ciblé repère les urgences avant l'atteinte d'organe."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une éclampsie, une prééclampsie, un HELLP, une infection grave ou une rupture des membranes expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "eclampsie",
+     "type": "rouge",
+     "label": "Éclampsie",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une crise convulsive chez une femme enceinte impose le sulfate de magnésium et le 144.",
+     "si": "La patiente convulse, parfois après céphalées, phosphènes ou barre épigastrique, parfois sans aucun prodrome.",
+     "geste": "Le médecin protège les voies aériennes, administre le sulfate de magnésium, traite l'HTA sévère par labétalol ou nicardipine IV et organise l'extraction.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La prééclampsie lèse l'endothélium cérébral.",
+      "cascade": "La perte de l'autorégulation crée un œdème cérébral.",
+      "consequence_cible": "Les neurones déchargent et la crise survient."
+     }
+    },
+    {
+     "id": "preeclampsie",
+     "type": "rouge",
+     "label": "Prééclampsie",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une HTA après 20 SA avec protéinurie ou atteinte d'organe définit une prééclampsie ; une pression d'au moins 160/110 mmHg impose un traitement sans délai.",
+     "si": "La patiente présente une HTA, des œdèmes, des céphalées ou des troubles visuels, surtout si elle est primipare ou a des antécédents.",
+     "geste": "Le médecin confirme la pression à 15 minutes, dose protéinurie, plaquettes et transaminases et adresse en maternité.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "Le placenta s'implante mal et devient ischémique.",
+      "cascade": "Il libère des facteurs antiangiogéniques.",
+      "consequence_cible": "L'endothélium maternel se lèse et les organes souffrent."
+     }
+    },
+    {
+     "id": "hellp",
+     "type": "rouge",
+     "label": "Syndrome HELLP",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une douleur épigastrique en barre au troisième trimestre impose plaquettes, transaminases et LDH.",
+     "si": "La patiente présente une douleur épigastrique ou de l'hypocondre droit, des nausées et un malaise.",
+     "geste": "Le médecin palpe doucement l'hypocondre droit, demande le bilan HELLP et adresse en urgence en maternité.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "La microangiopathie de la prééclampsie atteint le foie.",
+      "cascade": "Les globules rouges s'hémolysent et les plaquettes se consomment.",
+      "consequence_cible": "L'hématome sous-capsulaire hépatique peut se rompre et la CIVD menace."
+     }
+    },
+    {
+     "id": "chorio",
+     "type": "rouge",
+     "label": "Chorioamniotite",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre après rupture des membranes avec tachycardie maternelle ou fœtale signe une infection intra-amniotique.",
+     "si": "La patiente fébrile a perdu les eaux depuis longtemps et présente des pertes malodorantes et des contractions.",
+     "geste": "Le médecin applique les critères de Gibbs, débute l'antibiothérapie et organise la naissance.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "Les germes vaginaux remontent après l'ouverture de l'œuf.",
+      "cascade": "Ils infectent le liquide, les membranes et le fœtus.",
+      "consequence_cible": "Le sepsis maternel et néonatal menace."
+     }
+    },
+    {
+     "id": "listeriose",
+     "type": "rouge",
+     "label": "Listériose materno-fœtale",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre sans foyer chez une femme enceinte fait traiter une listériose jusqu'à preuve du contraire.",
+     "si": "La patiente présente une fièvre isolée ou un syndrome pseudo-grippal, parfois après une gastro-entérite.",
+     "geste": "Le médecin interroge l'alimentation des deux derniers mois, prélève les hémocultures et débute l'antibiothérapie.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Listeria franchit la barrière intestinale.",
+      "cascade": "Elle infecte le placenta par voie sanguine.",
+      "consequence_cible": "Le fœtus s'infecte et la fausse couche ou la prématurité menacent."
+     }
+    },
+    {
+     "id": "pna",
+     "type": "rouge",
+     "label": "Pyélonéphrite aiguë gravidique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec frissons et douleur lombaire chez une femme enceinte impose l'hospitalisation.",
+     "si": "La patiente présente fièvre, frissons et douleur lombaire, souvent à droite, avec un Giordano positif.",
+     "geste": "Le médecin réalise culture d'urine et hémocultures, hospitalise et débute l'antibiothérapie IV.",
+     "src": "DX.14, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "La progestérone dilate les uretères.",
+      "cascade": "Les bactéries remontent jusqu'au rein.",
+      "consequence_cible": "L'endotoxine peut provoquer un œdème pulmonaire."
+     }
+    },
+    {
+     "id": "rpm",
+     "type": "rouge",
+     "label": "Rupture prématurée des membranes avant terme",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un écoulement brutal de liquide clair avant 37 SA impose l'examen au spéculum stérile sans toucher vaginal.",
+     "si": "La patiente perd brutalement un liquide clair, chaud et continu.",
+     "geste": "Le médecin note l'heure et la couleur du liquide, examine au spéculum et adresse en maternité.",
+     "src": "DX.16",
+     "mecanisme": {
+      "declencheur": "Les membranes se rompent avant le travail.",
+      "cascade": "La cavité amniotique s'ouvre vers le vagin.",
+      "consequence_cible": "L'infection et l'accouchement prématuré menacent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Hypertension, œdèmes et contractions",
+   "question": "Une hypertension, des œdèmes ou des contractions sans signe de gravité expliquent-ils la consultation ?",
+   "noeuds": [
+    {
+     "id": "htag",
+     "type": "profil",
+     "label": "Hypertension gestationnelle",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une HTA apparue après 20 SA sans protéinurie définit une hypertension gestationnelle.",
+     "si": "La patiente présente une pression élevée alors qu'elle était normale avant 20 SA.",
+     "geste": "Le médecin mesure la pression selon les règles, vérifie le terme et surveille l'apparition d'une prééclampsie.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "L'adaptation vasculaire de la grossesse échoue.",
+      "cascade": "Les résistances périphériques restent élevées.",
+      "consequence_cible": "La pression monte et peut évoluer vers une prééclampsie."
+     }
+    },
+    {
+     "id": "htac",
+     "type": "profil",
+     "label": "Hypertension chronique préexistante",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une HTA connue avant la grossesse ou avant 20 SA impose de remplacer tout IEC ou ARA2.",
+     "si": "La patiente hypertendue prend un traitement antihypertenseur.",
+     "geste": "Le médecin arrête IEC et ARA2, choisit un traitement compatible, recherche une HTA secondaire et surveille la prééclampsie.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "Une hypertension existe avant la grossesse.",
+      "cascade": "La grossesse ajoute une charge vasculaire.",
+      "consequence_cible": "Le risque de prééclampsie surajoutée augmente."
+     }
+    },
+    {
+     "id": "oedemes",
+     "type": "profil",
+     "label": "Œdèmes physiologiques de fin de grossesse",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des œdèmes vespéraux qui régressent la nuit, avec pression normale et sans céphalée, restent physiologiques.",
+     "si": "La patiente voit ses chevilles gonfler le soir et dégonfler au repos.",
+     "geste": "Le médecin vérifie la pression et l'absence de signes de prééclampsie, compare les mollets et rassure.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "L'utérus gravide comprime les veines pelviennes.",
+      "cascade": "La pression veineuse augmente dans les jambes.",
+      "consequence_cible": "L'eau passe dans les tissus en position debout."
+     }
+    },
+    {
+     "id": "map",
+     "type": "profil",
+     "label": "Menace d'accouchement prématuré",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des contractions régulières avec modification du col avant terme imposent l'hospitalisation.",
+     "si": "La patiente ressent des contractions régulières, parfois avec perte de liquide ou métrorragies.",
+     "geste": "Le médecin confirme le terme, examine dans l'ordre constantes, abdomen, spéculum, échographie placentaire puis col, et adresse en maternité.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Une infection, une distension ou un stress déclenchent l'activité utérine.",
+      "cascade": "Les prostaglandines rendent l'utérus contractile.",
+      "consequence_cible": "Le col se modifie et la naissance prématurée menace."
+     }
+    },
+    {
+     "id": "braxton",
+     "type": "profil",
+     "label": "Contractions irrégulières de faux travail",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des contractions irrégulières et peu douloureuses qui cèdent au repos traduisent un faux travail.",
+     "si": "La patiente ressent des tensions irrégulières qui s'arrêtent au repos et à l'hydratation.",
+     "geste": "Le médecin vérifie la pression, contrôle l'absence de modification du col et rassure.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "Le myomètre se contracte de façon désordonnée.",
+      "cascade": "Les contractions ne se coordonnent pas.",
+      "consequence_cible": "Le col ne se modifie pas."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Autres problèmes maternels",
+   "question": "Une infection urinaire basse, un trouble métabolique, une cholestase ou des vomissements expliquent-ils les symptômes ?",
+   "noeuds": [
+    {
+     "id": "cystite",
+     "type": "profil",
+     "label": "Infection urinaire basse gravidique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une bactériurie ou une cystite chez une femme enceinte apyrétique se traite toujours.",
+     "si": "La patiente présente des brûlures mictionnelles ou une bactériurie au dépistage, sans fièvre.",
+     "geste": "Le médecin confirme le terme, réalise la culture d'urine, choisit un antibiotique compatible et contrôle la stérilisation.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "La stase urinaire de la grossesse favorise les bactéries.",
+      "cascade": "Elles colonisent la vessie.",
+      "consequence_cible": "La bactériurie non traitée remonte vers le rein."
+     }
+    },
+    {
+     "id": "dg",
+     "type": "profil",
+     "label": "Diabète gestationnel",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un diabète gestationnel reste asymptomatique et se découvre par le dépistage.",
+     "si": "La patiente présente des facteurs de risque comme l'obésité, l'âge ou un antécédent de macrosomie.",
+     "geste": "Le médecin réalise le dépistage, met en place régime et autosurveillance et surveille la pression.",
+     "src": "DX.7, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Les hormones placentaires augmentent la résistance à l'insuline.",
+      "cascade": "Le pancréas maternel ne compense pas.",
+      "consequence_cible": "La glycémie monte et le fœtus grossit."
+     }
+    },
+    {
+     "id": "cholestase",
+     "type": "profil",
+     "label": "Cholestase intrahépatique gravidique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un prurit palmo-plantaire nocturne sans éruption au troisième trimestre fait doser les acides biliaires.",
+     "si": "La patiente se gratte la nuit, surtout aux paumes et aux plantes, sans éruption initiale.",
+     "geste": "Le médecin dose acides biliaires et transaminases et adresse en maternité pour surveillance fœtale.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Les œstrogènes freinent l'excrétion biliaire.",
+      "cascade": "Les acides biliaires s'accumulent dans le sang.",
+      "consequence_cible": "Le prurit apparaît et le fœtus est exposé."
+     }
+    },
+    {
+     "id": "hyperemese",
+     "type": "profil",
+     "label": "Hyperémèse gravidique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des vomissements incoercibles du premier trimestre avec perte de poids et déshydratation définissent une hyperémèse.",
+     "si": "La patiente vomit tout, perd du poids et urine peu.",
+     "geste": "Le médecin évalue la déshydratation, réhydrate, corrige les électrolytes et recherche une cause organique si le début est tardif.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "L'hCG élevée stimule les centres du vomissement.",
+      "cascade": "Les vomissements répétés vident l'eau et les électrolytes.",
+      "consequence_cible": "La déshydratation et la perte de poids s'installent."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas de gravité"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pression normale"
+  },
+  {
+   "de": "preeclampsie",
+   "vers": "eclampsie",
+   "type": "transverse",
+   "label": "convulsion"
+  },
+  {
+   "de": "preeclampsie",
+   "vers": "hellp",
+   "type": "transverse",
+   "label": "douleur épigastrique"
+  },
+  {
+   "de": "rpm",
+   "vers": "chorio",
+   "type": "transverse",
+   "label": "fièvre"
+  },
+  {
+   "de": "listeriose",
+   "vers": "pna",
+   "type": "transverse",
+   "label": "foyer urinaire"
+  },
+  {
+   "de": "htag",
+   "vers": "preeclampsie",
+   "type": "retour",
+   "label": "protéinurie"
+  },
+  {
+   "de": "htac",
+   "vers": "preeclampsie",
+   "type": "retour",
+   "label": "protéinurie surajoutée"
+  },
+  {
+   "de": "oedemes",
+   "vers": "preeclampsie",
+   "type": "retour",
+   "label": "céphalées"
+  },
+  {
+   "de": "map",
+   "vers": "rpm",
+   "type": "transverse",
+   "label": "perte de liquide"
+  },
+  {
+   "de": "braxton",
+   "vers": "map",
+   "type": "transverse",
+   "label": "col modifié"
+  },
+  {
+   "de": "cystite",
+   "vers": "pna",
+   "type": "retour",
+   "label": "fièvre"
+  },
+  {
+   "de": "hyperemese",
+   "vers": "hellp",
+   "type": "transverse",
+   "label": "terme"
+  },
+  {
+   "de": "cholestase",
+   "vers": "hellp",
+   "type": "transverse",
+   "label": "transaminases"
+  }
+ ]
+}

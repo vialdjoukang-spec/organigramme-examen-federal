@@ -1,0 +1,550 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 109,
+  "code": "S8.5",
+  "titre": "Noyade ou quasi-noyade",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/109_SSP_S8.5/json_S8.5_à_Auditer",
+  "regle_or": "Le médecin extrait la victime à l'horizontale en protégeant l'axe cervical après un plongeon, commence par cinq insufflations puis la RCP en cas d'arrêt, classe le patient selon Szpilman et recherche toujours la cause de la submersion."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient a été retiré de l'eau après une submersion.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S8.5 · Noyade",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "La noyade tue par hypoxie ; le cœur s'arrête après la respiration.",
+     "si": "Le patient a été sorti de l'eau, conscient ou non, toussant, dyspnéique ou en arrêt.",
+     "geste": "Le médecin précise la durée de submersion, la température et la qualité de l'eau, le plongeon et les gestes réalisés, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'eau inhalée envahit les alvéoles.",
+      "cascade": "Le surfactant se dilue et les alvéoles se collabent.",
+      "consequence_cible": "L'hypoxémie atteint le cerveau et le cœur."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La victime respire-t-elle et garde-t-elle un pouls ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Szpilman · pouls central · axe cervical",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une apnée, une absence de pouls, un œdème pulmonaire avec hypotension ou un déficit après plongeon imposent la réanimation immédiate.",
+     "si": "La victime est inconsciente, apnéique, sans pouls, crache une spume rosée ou ne bouge plus les membres après un plongeon.",
+     "geste": "Le médecin maintient l'axe tête-cou-tronc, palpe le pouls central, donne cinq insufflations puis la RCP et classe selon les six grades de Szpilman.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "L'hypoxie sidère les centres respiratoires puis le myocarde.",
+      "cascade": "Le pouls distingue l'apnée isolée de l'arrêt cardiaque.",
+      "consequence_cible": "La ventilation précoce sauve le cerveau."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales",
+   "question": "Un arrêt, une apnée, un œdème pulmonaire grave, une lésion cervicale ou un accident de plongée menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "acr",
+     "type": "rouge",
+     "label": "Arrêt cardiorespiratoire par noyade (grade 6)",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une victime inconsciente sans pouls central relève de la RCP modifiée commençant par cinq insufflations.",
+     "si": "La victime extraite ne respire pas et n'a pas de pouls, en asystolie ou en activité électrique sans pouls.",
+     "geste": "Le médecin donne cinq insufflations puis la RCP, appelle le 144 ou la Rega, poursuit la réanimation prolongée en eau glacée et organise les soins post-arrêt.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypoxie sévère précède l'arrêt cardiaque.",
+      "cascade": "Le myocarde passe par la bradycardie extrême puis l'asystolie.",
+      "consequence_cible": "Une fibrillation initiale suggère une cause cardiaque primaire."
+     }
+    },
+    {
+     "id": "apnee",
+     "type": "rouge",
+     "label": "Arrêt respiratoire isolé (grade 5)",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une victime apnéique avec pouls conservé relève de la ventilation seule.",
+     "si": "La victime ne respire pas ou fait des gasps, mais garde un pouls carotidien lent.",
+     "geste": "Le médecin ventile au masque, intube si la respiration ne reprend pas et prend en charge l'œdème pulmonaire en soins intensifs.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypoxie sidère les centres respiratoires.",
+      "cascade": "Le cœur continue de battre avec un sang désaturé.",
+      "consequence_cible": "Sans ventilation, l'arrêt cardiaque suit rapidement."
+     }
+    },
+    {
+     "id": "oapgrave",
+     "type": "rouge",
+     "label": "Œdème pulmonaire grave avec choc (grade 4)",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une spume rosée abondante avec crépitants diffus et hypotension signe un grade 4.",
+     "si": "La victime crache une mousse rosée, est cyanosée, hypotendue et épuisée.",
+     "geste": "Le médecin intube, ventile de façon protectrice selon le poids idéal, soutient l'hémodynamique et discute l'ECMO en cas d'hypoxémie réfractaire.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'eau inhalée lèse la membrane alvéolo-capillaire.",
+      "cascade": "Les alvéoles s'inondent et le surfactant disparaît.",
+      "consequence_cible": "L'hypoxémie et le choc s'auto-entretiennent."
+     }
+    },
+    {
+     "id": "cervical",
+     "type": "rouge",
+     "label": "Traumatisme cervical du plongeon",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une tétraparésie avec hypotension et bradycardie après un plongeon signe une lésion médullaire avec choc neurogène.",
+     "si": "La victime a plongé en eau peu profonde, flotte face contre l'eau et ne bouge plus les membres.",
+     "geste": "Le médecin extrait en maintenant l'axe tête-cou-tronc, maintient la pression moyenne cible et adresse pour décompression neurochirurgicale.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La tête heurte le fond.",
+      "cascade": "Le rachis cervical se fracture et comprime la moelle.",
+      "consequence_cible": "La tétraplégie et le choc neurogène s'installent."
+     }
+    },
+    {
+     "id": "plongee",
+     "type": "rouge",
+     "label": "Barotraumatisme pulmonaire ou embolie gazeuse de plongée",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un signe neurologique ou thoracique dans les minutes qui suivent une remontée de plongée impose l'oxygène et la recompression.",
+     "si": "Le plongeur présente après la remontée un déficit, une confusion, une douleur thoracique ou une dyspnée.",
+     "geste": "Le médecin donne l'oxygène pur, draine un pneumothorax si besoin et organise le transfert en caisson hyperbare.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le gaz pulmonaire se dilate à la remontée glotte fermée.",
+      "cascade": "Les alvéoles se rompent et le gaz passe dans les artères.",
+      "consequence_cible": "Les bulles obstruent les artères cérébrales."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Complications respiratoires, neurologiques et thermiques",
+   "question": "Un SDRA, une encéphalopathie, un œdème modéré, une pneumopathie ou une hypothermie compliquent-ils la noyade ?",
+   "noeuds": [
+    {
+     "id": "sdra",
+     "type": "profil",
+     "label": "SDRA post-noyade",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une hypoxémie avec opacités bilatérales sous PEEP signe un SDRA.",
+     "si": "Le patient ventilé reste hypoxémique avec des infiltrats bilatéraux.",
+     "geste": "Le médecin ventile avec un volume courant protecteur, surveille pression de plateau et pression motrice et recherche une surinfection.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'eau et le liquide gastrique lèsent les alvéoles.",
+      "cascade": "L'inflammation rend la membrane perméable.",
+      "consequence_cible": "Le poumon devient rigide et hypoxémique."
+     }
+    },
+    {
+     "id": "encephalo",
+     "type": "profil",
+     "label": "Encéphalopathie anoxo-ischémique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un coma après une submersion prolongée relève de la neuroprotection et d'un pronostic différé.",
+     "si": "Le patient reste comateux après la reprise d'une circulation spontanée.",
+     "geste": "Le médecin maintient oxygénation, capnie, glycémie et température, traite les convulsions et établit le pronostic après 72 heures sur plusieurs critères.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cerveau manque d'oxygène pendant la submersion.",
+      "cascade": "Les neurones meurent par anoxie puis par reperfusion.",
+      "consequence_cible": "Un Glasgow à 3 sous hypothermie ne prédit rien."
+     }
+    },
+    {
+     "id": "oapmodere",
+     "type": "profil",
+     "label": "Œdème pulmonaire modéré post-submersion (grade 3)",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une toux spumeuse avec crépitants diffus sans hypotension signe un grade 3.",
+     "si": "Le nageur fatigué ou victime d'une crampe tousse une mousse et manque d'air sans choc.",
+     "geste": "Le médecin donne l'oxygène à haut débit ou la VNI, intube si l'hypoxémie résiste et hospitalise en surveillance continue.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le choc thermique provoque des inspirations réflexes.",
+      "cascade": "L'eau inhalée inonde une partie des alvéoles.",
+      "consequence_cible": "L'hypoxémie reste corrigeable sans choc."
+     }
+    },
+    {
+     "id": "pneumopathie",
+     "type": "profil",
+     "label": "Pneumopathie d'inhalation post-noyade",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre et une toux qui apparaissent un à trois jours après une quasi-noyade signent une pneumopathie d'inhalation.",
+     "si": "Le patient sauvé d'une eau souillée développe secondairement fièvre, toux et expectorations.",
+     "geste": "Le médecin prélève puis débute pipéracilline-tazobactam ou céfépime avec métronidazole et escalade en cas de choc.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'eau souillée et le contenu gastrique apportent des germes.",
+      "cascade": "Les réflexes laryngés abolis laissent passer le liquide inhalé.",
+      "consequence_cible": "La pneumonie se déclare secondairement."
+     }
+    },
+    {
+     "id": "hypothermie",
+     "type": "profil",
+     "label": "Hypothermie modérée associée",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une victime froide, frissonnante ou confuse après une immersion relève du réchauffement et d'une manipulation horizontale.",
+     "si": "Le patient sort d'un lac froid ou d'une rivière glaciaire, frissonne ou devient confus.",
+     "geste": "Le médecin manipule horizontalement, retire les habits mouillés, réchauffe, contrôle la glycémie et alerte la Rega si la température chute davantage.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'eau froide et le vent retirent la chaleur.",
+      "cascade": "La température centrale baisse rapidement.",
+      "consequence_cible": "Le cœur froid devient irritable."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Causes de la submersion",
+   "question": "Une arythmie, une crise, une syncope d'apnée, une hydrocution ou un simple accident expliquent-ils la submersion ?",
+   "noeuds": [
+    {
+     "id": "qtlong",
+     "type": "profil",
+     "label": "Syncope cardiaque à l'eau froide (QT long)",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un bon nageur qui coule brusquement sans lutte fait rechercher un QT long.",
+     "si": "Le nageur coule sans lutte en entrant dans l'eau froide, avec antécédent de syncope à l'effort ou de mort subite familiale.",
+     "geste": "Le médecin défibrille une fibrillation, traite les torsades par magnésium, prescrit le nadolol et discute le défibrillateur implantable.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le froid et l'effort stimulent le système adrénergique.",
+      "cascade": "Le canal potassique muté prolonge la repolarisation.",
+      "consequence_cible": "Une torsade de pointes provoque la perte de connaissance."
+     }
+    },
+    {
+     "id": "comitiale",
+     "type": "profil",
+     "label": "Crise comitiale dans l'eau",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une morsure latérale de langue ou une confusion prolongée oriente vers une crise comitiale à l'origine de la submersion.",
+     "si": "Le patient épileptique ou non a convulsé dans l'eau et reste confus.",
+     "geste": "Le médecin traite une crise prolongée par benzodiazépine puis antiépileptique IV, adapte le traitement de fond et informe sur l'interdiction de conduire.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La crise abolit les réflexes glottiques.",
+      "cascade": "Le muscle et le cerveau consomment l'oxygène.",
+      "consequence_cible": "L'hypoxémie s'aggrave rapidement."
+     }
+    },
+    {
+     "id": "blackout",
+     "type": "profil",
+     "label": "Syncope d'apnée par hyperventilation",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une perte de connaissance silencieuse pendant une apnée précédée d'hyperventilation signe une syncope hypoxique.",
+     "si": "Le nageur hyperventile puis tente une longue apnée en piscine et perd connaissance sans lutter.",
+     "geste": "Le médecin ventile et réanime si besoin, donne l'oxygène, réalise l'ECG et surveille un QTc allongé.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hyperventilation abaisse le CO2.",
+      "cascade": "L'envie de respirer disparaît alors que l'oxygène baisse.",
+      "consequence_cible": "Le cerveau perd connaissance avant toute alarme."
+     }
+    },
+    {
+     "id": "hydrocution",
+     "type": "profil",
+     "label": "Hydrocution",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une perte de connaissance à l'entrée dans l'eau froide après soleil, repas ou alcool signe une hydrocution.",
+     "si": "Le baigneur entre brusquement dans l'eau froide, pâlit, voit noir et perd connaissance.",
+     "geste": "Le médecin sort la victime, la place en décubitus jambes surélevées, réchauffe et traite une inhalation secondaire.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le choc thermique déclenche un réflexe vagal.",
+      "cascade": "La fréquence cardiaque et la pression chutent.",
+      "consequence_cible": "La syncope provoque la submersion."
+     }
+    },
+    {
+     "id": "benigne",
+     "type": "profil",
+     "label": "Submersion bénigne sans inhalation (grades 1 et 2)",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une submersion brève avec toux immédiate sans perte de connaissance relève d'une surveillance de quelques heures.",
+     "si": "L'enfant ou l'adulte a bu la tasse, tousse, mais garde une auscultation normale ou quelques crépitants.",
+     "geste": "Le médecin réchauffe, donne l'oxygène si la saturation baisse et autorise le retour à domicile après une surveillance sans aggravation.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une petite quantité d'eau atteint le larynx.",
+      "cascade": "La toux protège les alvéoles.",
+      "consequence_cible": "Le poumon reste sain ou se rétablit vite."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "patient stabilisé"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "recherche de la cause"
+  },
+  {
+   "de": "apnee",
+   "vers": "acr",
+   "type": "transverse",
+   "label": "pouls central"
+  },
+  {
+   "de": "oapgrave",
+   "vers": "sdra",
+   "type": "suite",
+   "label": "hypoxémie persistante"
+  },
+  {
+   "de": "acr",
+   "vers": "encephalo",
+   "type": "suite",
+   "label": "après la reprise"
+  },
+  {
+   "de": "oapmodere",
+   "vers": "oapgrave",
+   "type": "retour",
+   "label": "hypotension"
+  },
+  {
+   "de": "pneumopathie",
+   "vers": "sdra",
+   "type": "transverse",
+   "label": "délai d'apparition"
+  },
+  {
+   "de": "hypothermie",
+   "vers": "acr",
+   "type": "retour",
+   "label": "bascule en arrêt"
+  },
+  {
+   "de": "qtlong",
+   "vers": "acr",
+   "type": "transverse",
+   "label": "fibrillation initiale"
+  },
+  {
+   "de": "comitiale",
+   "vers": "qtlong",
+   "type": "transverse",
+   "label": "morsure de langue"
+  },
+  {
+   "de": "blackout",
+   "vers": "qtlong",
+   "type": "transverse",
+   "label": "QTc"
+  },
+  {
+   "de": "hydrocution",
+   "vers": "qtlong",
+   "type": "transverse",
+   "label": "eau froide"
+  },
+  {
+   "de": "cervical",
+   "vers": "plongee",
+   "type": "transverse",
+   "label": "plongeon ou plongée"
+  },
+  {
+   "de": "benigne",
+   "vers": "oapmodere",
+   "type": "retour",
+   "label": "crépitants diffus"
+  }
+ ]
+}

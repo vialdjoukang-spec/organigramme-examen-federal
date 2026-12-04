@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel O3.7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 201,
+  "code": "O3.7",
+  "titre": "Incontinence urinaire et fécale",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/4_O_Autres_Situations_Specifiques/201_SSP_O3.7/json_O3.7_à_Auditer",
+  "regle_or": "Le médecin exclut d'abord une queue de cheval, une rétention infectée, une crise d'épilepsie, un cancer de vessie et un prolapsus rectal étranglé, mesure le résidu post-mictionnel, cherche les causes transitoires par DIAPPERS, puis classe l'incontinence par mécanisme."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient perd-il involontairement des urines ou des selles ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O3.7 · Incontinence urinaire et fécale",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une incontinence traduit une faiblesse du plancher pelvien, une hyperactivité du détrusor, un obstacle, une atteinte neurologique ou une cause transitoire.",
+     "si": "Le patient perd des urines à l'effort, en urgence, en continu, ou perd des selles.",
+     "geste": "Le médecin fait préciser les circonstances, tient un calendrier mictionnel, mesure le résidu et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "La vessie, l'urètre, les sphincters, le plancher pelvien ou les nerfs sacrés sont en cause.",
+      "cascade": "La continence exige une pression urétrale supérieure à la pression vésicale.",
+      "consequence_cible": "Le type de fuite oriente vers le mécanisme."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une compression nerveuse, une rétention infectée, une crise ou une lésion organique menacent-elles le patient ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Selle · globe · fièvre · hématurie",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une incontinence aiguë avec lombosciatique et anesthésie en selle, un globe fébrile ou une hématurie imposent une prise en charge urgente.",
+     "si": "Le patient présente une lombalgie avec faiblesse des jambes, une fièvre, un globe, du sang dans les urines ou une masse anale.",
+     "geste": "Le médecin teste la sensibilité en selle et le tonus anal, palpe le globe, mesure le résidu, réalise la bandelette et recherche une morsure de langue.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une compression, une infection sous pression ou une tumeur atteignent les voies urinaires ou les nerfs.",
+      "cascade": "La rétention infecte le rein ou la compression lèse les racines sacrées.",
+      "consequence_cible": "Le sepsis, la paralysie sphinctérienne ou la progression tumorale menacent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une queue de cheval, un sepsis obstructif, une épilepsie, un cancer, un étranglement ou une rétention expliquent-ils l'incontinence ?",
+   "noeuds": [
+    {
+     "id": "queue",
+     "type": "rouge",
+     "label": "Syndrome de la queue de cheval",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un trouble sphinctérien aigu avec lombosciatalgie impose l'IRM lombaire en urgence absolue.",
+     "si": "Le patient souffre du dos, perd la sensibilité du périnée et urine ou défèque sans contrôle.",
+     "geste": "Le médecin alerte le 144, demande l'IRM et adresse en neurochirurgie pour décompression.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une hernie ou une masse comprime les racines S2 à S4.",
+      "cascade": "Les nerfs du détrusor et du sphincter cessent de conduire.",
+      "consequence_cible": "La rétention et l'incontinence deviennent définitives sans décompression rapide."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (urgence immédiate, posologies suisses AIPS, escalade, durée et suivi) : Syndrome de la queue de cheval",
+      "colonnes": [
+       "Phase / Ligne thérapeutique",
+       "Mesures, molécules suisses (AIPS / Compendium.ch) et chirurgie",
+       "Critères d'initiation et d'escalade",
+       "Durée et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Urgence immédiate H0 — Réanimation, antalgie titrée et sondage",
+        "Voie veineuse périphérique fiable ; Ringer-Lactate 500 mL IV si PAS < 90 mmHg ; O2 titré cible SpO2 92–96 % ; paracétamol 1 g IV (Dafalgan, AIPS n° 46206) + titration morphine 2–3 mg IV/5 min si EVA >= 7 (Compendium.ch) ; sondage vésical doux immédiat",
+        "Dès l'arrivée aux urgences devant tout trouble sphinctérien aigu + lombosciatalgie avant et pour permettre l'IRM immobile.",
+        "Monitorage continu PA, FC, SpO2, conscience et diurèse > 0,5 mL/kg/h ; biologie SI à H2–H6.",
+        "Surveiller fréquence respiratoire sous morphine ; vérifier DFG, crase complète et allergies avant geste ou médication."
+       ],
+       [
+        "1re ligne étiologique urgente — Décompression < 24–48 h et traitements associés",
+        "Laminectomie neurochirurgicale décompressive urgente (< 24–48 h) avec discectomie/évacuation ; antibioprophylaxie céfazoline 2 g IV ; si métastase : dexaméthasone 10–16 mg IV puis 4 mg/6 h (Fortecortin, Compendium.ch) ; si hématome sous AVK/AOD : PPSB + vitamine K ou idarucizumab",
+        "Immédiatement après confirmation par IRM lombaire d'une compression massive des racines S2–S4.",
+        "Transfert au bloc opératoire dans les plus brefs délais (< 24–48 h) ; poursuite dexaméthasone 5–7 j si tumeur.",
+        "Éviter tout retard pour examen inutile (CT seul) ; vérifier la réversion complète de l'anticoagulation avant incision."
+       ],
+       [
+        "Postopératoire immédiat — Prophylaxie thromboembolique et relais adaptés",
+        "Énoxaparine 40 mg SC 1×/j si alitement dès accord neurochirurgical (Clexane, Compendium.ch) ; poursuite thérapie antalgique ou neuropathique adaptée au DFG et bilan hépatique selon Compendium.ch ; macrogol 1–2 sachets/j (Movicol, AIPS n° 53869)",
+        "Dès stabilisation de l'hémostase postopératoire et début de la réhabilitation précoce.",
+        "Durée d'alitement / mobilité réduite (7–14 j minimum) avec contrôle moteur et sphinctérien toutes les 4 h durant 48 h.",
+        "Adapter énoxaparine si DFGe < 30 mL/min (20 mg/j) ; éviter AINS en cas de risque hémorragique ou rénal."
+       ],
+       [
+        "2e/3e ligne chronique — Séquelles vésico-sphinctériennes et neuroréadaptation",
+        "Autosondages propres intermittents 4–6×/j (sondes hydrophiles LiMA) si vessie acontractile résiduelle ; rééducation pelvi-périnéale + biofeedback anorectal ; prégabaline 75–150 mg 2×/j PO si douleur neuropathique (Lyrica, Compendium.ch, adaptée au DFG)",
+        "En cas de persistance d'un résidu post-mictionnel > 100 mL après ablation de sonde ou de faiblesse sphinctérienne résiduelle.",
+        "Récupération évaluée sur 12 à 24 mois avec suivi neuro-urologique et bilan urodynamique à distance.",
+        "Éviter la sonde à demeure prolongée ; adapter la prégabaline à la clairance rénale et surveiller somnolence."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "pna",
+     "type": "rouge",
+     "label": "Pyélonéphrite obstructive ou sepsis urinaire",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec rétention ou obstacle impose le drainage urinaire en urgence.",
+     "si": "Le patient fébrile présente un globe, une anurie ou une douleur lombaire.",
+     "geste": "Le médecin prélève hémocultures et ECBU, débute l'antibiothérapie IV dans l'heure et draine par sonde ou néphrostomie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'urine stagne sous pression.",
+      "cascade": "Les bactéries prolifèrent et refluent dans les veines.",
+      "consequence_cible": "Le choc septique s'installe."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (Bundle 1 h, drainage d'urgence, posologies suisses AIPS, escalade et suivi) : Pyélonéphrite obstructive",
+      "colonnes": [
+       "Étape / Ligne thérapeutique",
+       "Molécules, solutés et gestes suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et désescalade",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Bundle 1 h — Hémocultures, remplissage et vasopresseurs",
+        "2 paires d'hémocultures + lactates + ECBU ; cristalloïdes équilibrés Ringer-Lactate 30 mL/kg IV sur 3 h ; noradrénaline IVSE 0,05–1 µg/kg/min si PAM < 65 mmHg ; paracétamol 1 g IV/6 h (Dafalgan, AIPS n° 46206, max 4 g/j)",
+        "Immédiatement dès l'admission devant tout sepsis urinaire, marbrures, lactates > 2 mmol/L ou hypotension.",
+        "Contrôle lactates à H2–H4 (objectif clairance > 10–20 %) et diurèse horaire > 0,5 mL/kg/h.",
+        "Surveiller tolérance pulmonaire au remplissage ; proscrire absolument tout AINS (risque d'insuffisance rénale anurique)."
+       ],
+       [
+        "Antibiothérapie IV probabiliste < 1 h (avant drainage)",
+        "Communautaire : ceftriaxone 2 g IV 1×/j (Rocephin, AIPS n° 44625) ± métronidazole 500 mg IV/8 h si foyer pelvien mixte ; Nosocomiale / sonde / choc : pipéracilline/tazobactam 4,5 g IV/6 h (AIPS n° 58151) ou méropénème 1 g IV/8 h si BLSE connu (± amikacine 15–20 mg/kg dose unique si choc grave)",
+        "Perfusée impérativement dans les 60 minutes suivant l'accueil immédiatement après le prélèvement des hémocultures.",
+        "Désescalade ciblée à 48–72 h selon antibiogramme ; durée totale 5–7 j après drainage efficace (10–14 j si prostatite ou abcès).",
+        "Adapter les doses de pipéracilline/tazobactam, méropénème et relais oral au DFGe ; vérifier allergies bêta-lactamines."
+       ],
+       [
+        "Drainage urinaire mécanique d'urgence (< 1–6 h)",
+        "Obstacle bas (globe / regorgement / sonde bouchée) : sondage Foley aseptique ou changement de sonde ou cathéter sus-pubien si prostatite/sténose ; Obstacle haut (calcul / compression) : montée de sonde urétérale double J ou néphrostomie percutanée",
+        "Dès confirmation d'un globe vésical ou d'une dilatation pyélocalicielle sur obstacle (aucun traitement médical seul ne suffit).",
+        "Maintien du drainage jusqu'à apyrexie durable et guérison septique complète.",
+        "Réaliser prélèvement d'urine pyélique lors de la néphrostomie/JJ ; surveiller syndrome de levée d'obstacle (> 200 mL/h)."
+       ],
+       [
+        "Traitement chronique définitif (après résolution septique à 3–6 semaines)",
+        "Calcul urétéral : urétéroscopie laser ou lithotritie ; HBP obstructive : tamsulosine 0,4 mg/j PO (Pradif T, AIPS n° 57160) ± dutastéride 0,5 mg/j (Avodart, AIPS n° 56106) ou RTUP ; vessie neurogène : autosondages intermittents",
+        "Indiqué dès stabilisation infectieuse et contrôle du foyer afin d'éviter la récidive fatale de pyélonéphrite.",
+        "Retrait définitif des sondes temporaires après levée anatomique de l'obstacle.",
+        "Vérifier absence d'infection active avant tout geste endoscopique définitif ; contrôle RPM et fonction rénale post-opératoire."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "epilepsie",
+     "type": "rouge",
+     "label": "Crise d'épilepsie inaugurale",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une perte d'urine avec morsure latérale de langue et confusion post-critique signe une crise épileptique.",
+     "si": "Le patient se réveille avec des draps mouillés, des courbatures, une céphalée et une confusion.",
+     "geste": "Le médecin dose glycémie et ionogramme, demande l'imagerie cérébrale et l'EEG et informe sur l'interdiction de conduire.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une décharge neuronale hypersynchrone envahit le cortex.",
+      "cascade": "Le sphincter se relâche pendant la phase clonique.",
+      "consequence_cible": "L'urine s'échappe et la confusion suit."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique suisse complet, posologies AIPS et escalade de la crise épileptique",
+      "colonnes": [
+       "Ligne et indication",
+       "Molécule et spécialité suisse",
+       "Posologie et voie exactes",
+       "Escalade et durée",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Mesures immédiates et cause métabolique",
+        "Oxygène, Position Latérale de Sécurité, Glucose 30–40 % + Thiamine IV (Compendium.ch)",
+        "O2 pour SpO2 >= 94 % ; si glycémie < 3 mmol/L : 30–40 mL glucose IV ; thiamine 100 mg IV si éthylisme",
+        "Contrôle glycémique à 15 min ; correction prudente de l'hyponatrémie aiguë (< 8 mmol/L par 24 h)",
+        "Ne rien mettre dans la bouche ; administrer thiamine avant ou avec le glucose chez le sujet dénutri ou éthylique"
+       ],
+       [
+        "1re ligne état de mal (> 5 min) avec abord veineux",
+        "Lorazépam (Temesta injectable, AIPS Swissmedic)",
+        "0,1 mg/kg IV lent (maximum 4 mg par dose, vitesse 2 mg/min)",
+        "Renouvelable 1 fois après 5 min si les convulsions persistent ; passer en 2e ligne à T+10 min",
+        "Monitorage SpO2, fréquence respiratoire et PA ; risque de sédation et dépression respiratoire ; garder antagoniste disponible"
+       ],
+       [
+        "1re ligne état de mal (> 5 min) sans abord veineux",
+        "Midazolam (Dormicum / Buccolam, Compendium.ch)",
+        "10 mg IM dans le deltoïde ou la cuisse (5 mg si poids < 40 kg) ou voie intranasale",
+        "Relais immédiat vers 2e ligne IV si persistance à 5–10 min après pose de voie veineuse",
+        "Surveillance cardiorespiratoire continue pendant au moins 4 heures ; ajustement chez le sujet âgé fragile"
+       ],
+       [
+        "2e ligne état de mal persistant (T+10 min)",
+        "Lévétiracétam (Keppra concentré IV, Compendium.ch)",
+        "60 mg/kg IV (maximum 4500 mg) dilués dans 100 mL NaCl 0,9 % perfusés sur 10 minutes",
+        "Si échec à T+30 min, passage en 3e ligne en soins intensifs sous sédation anesthésique",
+        "Très bonne tolérance hémodynamique, aucune interaction hépatique ; adapter la dose d'entretien si clairance < 50 mL/min"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "cancer",
+     "type": "rouge",
+     "label": "Cancer de la vessie",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une urgenturie avec hématurie chez un fumeur impose la cystoscopie.",
+     "si": "Le patient fumeur présente des urgences mictionnelles et du sang dans les urines.",
+     "geste": "Le médecin réalise l'ECBU et la cytologie et adresse en urologie pour cystoscopie.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cancérogènes du tabac se concentrent dans l'urine.",
+      "cascade": "Ils transforment l'urothélium.",
+      "consequence_cible": "La tumeur irrite le trigone et saigne."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (urgence caillotante < 24 h, RTUV, BCG/mitomycine, cystectomie et posologies suisses) : Cancer de la vessie",
+      "colonnes": [
+       "Ligne / Contexte clinique",
+       "Interventions, chirurgie et molécules suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Urgence < 24 h — Hématurie caillotante et tamponnade vésicale",
+        "Décaillotage manuel seringue de Guyon + irrigation vésicale continue par sonde 3 voies (20–24 Ch) au NaCl 0,9 % ; constantes vitales ; paracétamol 1 g PO/IV q6h max 4 g/j (Dafalgan, AIPS n° 46206) ; hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV ; néphrostomie si obstruction urétérale",
+        "Dès rétention sur caillots, anémie aiguë ou créatinine élevée sur envahissement trigonal (vérifier DFG, grossesse, allergies).",
+        "RTUV d'hémostase et diagnostique < 24–48 h ; réévaluation clinique et biologique SI (NFS, CRP, créatinine, électrolytes) à 24–72 h.",
+        "Éviter sonde 2 voies simple qui se bouche ; interrompre ou antagoniser anticoagulants si hémorragie grave après avis spécialisé."
+       ],
+       [
+        "1re ligne — Tumeur non infiltrante superficielle (Ta/T1/CIS) : RTUV + instillations",
+        "RTUV complète prélevant du détrusor (± re-RTUV à 2–6 sem si T1 ou haut grade) ; faible risque : mitomycine C 40 mg intravésicale < 24 h (Mitomycin, Compendium.ch) ; haut risque / CIS : instillations intravésicales de BCG (OncoTICE, Compendium.ch) 6 hebdo puis entretien 1–3 ans",
+        "Indiqué dès confirmation histologique d'une tumeur urothéliale n'infiltrant pas le muscle.",
+        "Ajustement et relais oral à 48–72 h post-RTUV ; entretien BCG sur 1 à 3 ans ; arrêt définitif du tabac.",
+        "Contre-indiquer BCG en cas d'hématurie active, infection urinaire aiguë, immunosuppression sévère ou traumatisme de sondage (risque BCGite)."
+       ],
+       [
+        "2e ligne — Tumeur infiltrant le muscle détrusor (T2–T4a N0 M0)",
+        "Chimiothérapie néoadjuvante à base de cisplatine (gemcitabine-cisplatine ou MVAC dose-dense × 3–4 cycles si DFGe >= 50–60 mL/min) puis cystectomie radicale avec curage pelvien et dérivation Bricker ou néovessie ; alternative : radio-chimiothérapie trimodale",
+        "Dès envahissement de la musculeuse détrusorienne confirmé à la RTUV sans métastase à distance.",
+        "Chimiothérapie sur 9–12 semaines suivie de chirurgie ; suivi postopératoire acide-base et créatinine.",
+        "Éviter cisplatine si DFGe < 50 mL/min, neuropathie sévère ou surdité (discuter cystectomie directe ou carboplatine/immunothérapie)."
+       ],
+       [
+        "3e ligne / Avancée — Maladie métastatique ou récidive BCG-réfractaire",
+        "Combinaison enfortumab vedotin + pembrolizumab (Compendium.ch) ou gemcitabine-platine + entretien avélumab ; ou cystectomie de sauvetage si CIS BCG-réfractaire",
+        "Escalade oncologique validée en tumor board uro-oncologique suisse devant métastases ou échec du BCG bien conduit.",
+        "Évaluation radiologique et tolérance toutes les 6–12 semaines en oncologie.",
+        "Surveiller toxicités immunomédiées (colite, pneumopathie, dysthyroïdie) et neuropathie périphérique sous enfortumab."
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "prolapsus_rectal",
+     "type": "rouge",
+     "label": "Prolapsus rectal étranglé",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un prolapsus rectal extériorisé, noirâtre ou douloureux impose la chirurgie immédiate.",
+     "si": "Le patient présente une masse rectale extériorisée qui ne rentre plus et devient sombre.",
+     "geste": "Le médecin tente la réduction d'un prolapsus viable et adresse en chirurgie si la paroi se nécrose.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La paroi rectale entière s'invagine.",
+      "cascade": "Le sphincter étrangle le retour veineux.",
+      "consequence_cible": "La paroi s'œdématie puis se nécrose."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (urgence < 24 h, sucre cristallisé, Altemeier, rectopexie et posologies suisses) : Prolapsus rectal étranglé",
+      "colonnes": [
+       "Ligne / Contexte clinique",
+       "Gestes, molécules suisses (AIPS / Compendium.ch) et chirurgie",
+       "Critères d'initiation et d'escalade",
+       "Durée et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Urgence immédiate — Prolapsus VIABLE sans nécrose ni défense",
+        "Sécurisation constantes ; paracétamol 1 g IV q6h max 4 g/j (Dafalgan, AIPS n° 46206) ; hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV ; application généreuse de sucre cristallisé (200–400 g × 20–45 min) + sédation/antalgie (midazolam/morphine titrée) + gel lidocaïne 2 % puis réduction manuelle douce",
+        "Absence complète de plaque noirâtre nécrotique, de fièvre septique et de défense abdominale ; vérifier DFG, grossesse et allergies.",
+        "Traitement < 24 h ; surveillance hospitalière 24–72 h et contrôle biologie SI (NFS, CRP, créatinine, électrolytes) et vitalité muqueuse.",
+        "Interrompre immédiatement et passer au bloc si douleur incoercible, saignement ou échec ; ajustement/relais oral à 48–72 h."
+       ],
+       [
+        "Urgence chirurgicale — Prolapsus NÉCROSÉ, perforation ou irréductible",
+        "Rectosigmoïdectomie périnéale d'Altemeier en urgence (résection du segment nécrosé + anastomose colo-anale) ou Hartmann si péritonite ; antibiothérapie IV ceftriaxone 2 g/j (Rocephin, AIPS n° 44625) + métronidazole 500 mg/8 h (ou pipéracilline/tazobactam) ; énoxaparine 40 mg/j SC post-op",
+        "Coloration noirâtre/nécrotique, fièvre, défense abdominale ou échec de réduction après osmothérapie au sucre.",
+        "Bloc opératoire immédiat ; surveillance SI à 24–72 h, anastomose et reprise de transit.",
+        "Ne JAMAIS tenter une réduction manuelle sur une paroi noirâtre nécrotique (risque de perforation et péritonite stercorale)."
+       ],
+       [
+        "Cure définitive programmée (2e temps après réduction)",
+        "Rectopexie ventrale laparoscopique / robot-assistée au promontoire (patient robuste) ; ou intervention périnéale de Delorme / Altemeier élective sous rachianesthésie (sujet âgé fragile) ; antibioprophylaxie céfazoline 2 g IV + métronidazole 500 mg IV",
+        "Programmée rapidement après fonte complète de l'œdème pariétal pour éviter un nouvel étranglement.",
+        "Hospitalisation courte 2–5 j ; prévention stricte des efforts de poussée pendant 6 semaines.",
+        "Exclure une néoplasie colique sous-jacente par coloscopie différée avant chirurgie élective chez le senior."
+       ],
+       [
+        "Prévention continue des récidives — Constipation chronique",
+        "Macrogol 3350 + électrolytes 1–2 sachets/j PO (Movicol, AIPS n° 53869) ; rééducation périnéale par biofeedback si incontinence fécale résiduelle post-cure",
+        "Dès la reprise du transit après réduction ou chirurgie et poursuivie au long cours.",
+        "Réévaluation clinique à 48–72 h puis contrôle régulier ciblant selles moulées Bristol 4.",
+        "Éviter opiacés constipants en relais (privilégier paracétamol) ; exclure occlusion avant macrogol."
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "regorgement",
+     "type": "rouge",
+     "label": "Incontinence par regorgement",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des fuites continues avec résidu élevé signent une incontinence par regorgement.",
+     "si": "Le patient, souvent un homme avec HBP, perd des gouttes en permanence et urine mal.",
+     "geste": "Le médecin mesure le résidu, pose une sonde, dose la créatinine et traite ensuite l'obstacle.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un obstacle ou un détrusor faible empêchent la vidange.",
+      "cascade": "La vessie se distend jusqu'à déborder.",
+      "consequence_cible": "L'urine fuit et le rein souffre en amont."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (urgence < 24 h, posologies suisses AIPS, escalade, durée et suivi) : Incontinence par regorgement",
+      "colonnes": [
+       "Ligne et contexte clinique",
+       "Molécules et interventions suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Urgence < 24 h — Drainage et stabilisation initiale",
+        "Sondage vésical aseptique (Foley silicone ou sonde béquillée) ou cathéter sus-pubien si échec/infection/créatinine très élevée ; constantes ; paracétamol 1 g PO/IV q6h max 4 g/j (Dafalgan, AIPS n° 46206) ; hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV",
+        "Dès confirmation d'un RPM > 300–500 mL ou d'un globe vésical ; hospitalisation immédiate si hydronéphrose, créatinine élevée ou fièvre.",
+        "Traitement < 24 h avec vérification DFG/allergies et contrôle biologique SI à 24–72 h.",
+        "Surveiller diurèse horaire (> 200 mL/h = syndrome de levée d'obstacle) ; proscrire AINS et anticholinergiques."
+       ],
+       [
+        "1re ligne chronique (HBP) — Détente du col vésical",
+        "Tamsulosine LP 0,4 mg PO 1×/j le matin après repas (Pradif T, AIPS n° 57160) ou alfuzosine LP 10 mg PO 1×/j le soir (Xatral Uno, AIPS n° 55188)",
+        "À initier d'emblée avant le retrait de sonde chez l'homme porteur d'une hypertrophie bénigne de la prostate non infectée.",
+        "Épreuve de retrait de sonde après 48–72 h ; relais et ajustement poursuivis au long cours si succès.",
+        "Vérifier pression artérielle (hypotension orthostatique) ; prévenir l'ophtalmologue avant chirurgie de cataracte ; contre-indication si insuffisance hépatique sévère."
+       ],
+       [
+        "2e ligne chronique (prostate > 30–40 mL) — Bithérapie réductrice",
+        "Ajout de finastéride 5 mg PO 1×/j (Proscar, AIPS n° 51774) ou dutastéride 0,5 mg PO 1×/j (Avodart, AIPS n° 56106) en association avec l'alpha-bloquant",
+        "Escalade chez les patients ayant une prostate volumineuse (> 30–40 mL) avec risque élevé de récidive rétentionnelle.",
+        "Efficacité structurelle évaluée à 3–6 mois ; traitement continu chronique.",
+        "Informer que le PSA baisse de 50 % après 6 mois ; effets sexuels possibles (baisse libido, troubles éjaculation)."
+       ],
+       [
+        "3e ligne chirurgicale (HBP) ou vessie acontractile",
+        "Résection transurétrale de prostate (RTUP) / énucléation laser si obstacle prostatique persistant ; autosondages propres intermittents (4–6×/j) si vessie neurogène ou acontractile diabétique",
+        "Échec du sevrage de sonde sous bithérapie, insuffisance rénale obstructive initiale, calculs ou infections répétées.",
+        "Contrôle post-opératoire créatinine et RPM ; enseignement ambulatoire durable des autosondages.",
+        "Éviter toute sonde à demeure chronique sauf patient grabataire non éligible ; arrêt des opiacés et anticholinergiques associés."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Incontinence urinaire",
+   "question": "Une faiblesse du plancher, une hyperactivité du détrusor, une cause transitoire ou une atteinte neurologique expliquent-elles la fuite ?",
+   "noeuds": [
+    {
+     "id": "effort",
+     "type": "profil",
+     "label": "Incontinence urinaire d'effort",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une fuite à la toux, au rire ou à l'effort sans envie préalable signe une incontinence d'effort.",
+     "si": "La patiente perd des urines en toussant, en sautant ou en portant.",
+     "geste": "Le médecin prescrit physiothérapie périnéale, perte de poids et estriol si atrophie, puis pessaire ou bandelette.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le hamac sous-urétral perd sa fermeté.",
+      "cascade": "L'urètre ne se comprime plus lors de l'effort.",
+      "consequence_cible": "La pression abdominale dépasse la pression urétrale."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Incontinence urinaire d'effort (femme)",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Intervention / Molécules suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et évaluation",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne universelle — Mesures conservatrices et rééducation",
+        "Physiothérapie périnéale avec biofeedback + perte de poids de 5–10 % + traitement constipation par macrogol 1–2 sachets/j (Movicol, AIPS n° 53869) ; paracétamol 1 g PO si douleur périnéale (Dafalgan, AIPS n° 46206, max 3–4 g/j) ; éviter antibiothérapie",
+        "À proposer d'emblée à toute femme sans drapeau rouge avant toute imagerie lourde ou chirurgie (Smarter Medicine Suisse).",
+        "Programme initial de 3 mois (9 à 18 séances encadrées) puis exercices d'entretien à domicile.",
+        "Réévaluation de la tolérance et de l'observance à 2–6 semaines, puis bilan symptomatique à 3 mois."
+       ],
+       [
+        "1re ligne associée — Atrophie urogénitale post-ménopausique",
+        "Estriol topique vaginal : Ovestin crème 0,5 mg/application (AIPS n° 32800) ou ovules 0,5 mg (AIPS n° 47183) 1×/j le soir × 2–3 sem puis 2×/sem en entretien",
+        "Indiqué dès signes cliniques d'atrophie vaginale, sécheresse urétrale ou port concomitant d'un pessaire.",
+        "Traitement local de fond prolongé à dose minimale efficace.",
+        "Exclure tout saignement utérin inexpliqué ou antécédent actif de cancer hormonodépendant ; réévaluer la trophicité muqueuse à 3–6 mois."
+       ],
+       [
+        "2e ligne non chirurgicale — Dispositif mécanique ou option pharmacologique spécialisée",
+        "Pessaire vaginal en silicone (anneau avec boule urétrale ou cube) sur mesure ; ou sur avis spécialisé si refus/contre-indication chirurgicale : duloxétine 20 mg 2×/j PO × 2 sem puis 40 mg 2×/j PO (génériques Compendium.ch)",
+        "Pessaire proposé en attente de chirurgie, lors d'efforts sportifs ou chez la femme âgée/comorbide ; duloxétine réservée aux échecs ou refus opératoires.",
+        "Port journalier ou intermittent lors du sport ; essai duloxétine réévalué à 4–8 semaines.",
+        "Nettoyage du pessaire et contrôle muqueux tous les 3–6 mois ; surveiller nausées, vertiges et risque d'arrêt brutal sous duloxétine."
+       ],
+       [
+        "3e ligne chirurgicale — Échec après 3 mois de rééducation bien conduite",
+        "Bandelette sous-urétrale sans tension TVT (voie rétropubienne) ou TOT (voie transobturatrice) ; antibioprophylaxie pré-incisionnelle céfazoline 2 g IV (3 g si >= 120 kg) ; alternatives : colposuspension de Burch, agents de comblement péri-urétraux ou sphincter artificiel",
+        "Escalade chirurgicale après échec documenté de 3 mois de physiothérapie et bilan urogynécologique spécialisé (urodynamique si forme complexe).",
+        "Intervention ambulatoire ou séjour court de 1–2 jours ; reprise progressive de l'activité après 4–6 semaines.",
+        "Vérifier l'absence de dysurie ou RPM > 50–100 mL en postopératoire précoce ; surveiller érosion vaginale ou urgenturie de novo."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "urgenturie",
+     "type": "profil",
+     "label": "Vessie hyperactive",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une envie soudaine impérieuse suivie de fuite signe une incontinence par urgenturie.",
+     "si": "Le patient doit courir aux toilettes et n'arrive pas à temps.",
+     "geste": "Le médecin exclut une hématurie, prescrit la rééducation vésicale, puis le mirabégron ou un antimuscarinique choisi selon l'âge.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le détrusor se contracte pendant le remplissage.",
+      "cascade": "L'acétylcholine stimule les récepteurs M3.",
+      "consequence_cible": "La vessie se vide sans contrôle."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Incontinence urinaire par urgenturie (vessie hyperactive)",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et relais",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne universelle — Mesures comportementales et hygiéniques",
+        "Rééducation comportementale vésicale + réduction caféine/thé/alcool + prise diurétiques (Lasix, AIPS n° 30629) le matin + estriol local si atrophie (Ovestin, AIPS n° 32800/47183) ; paracétamol 1 g PO si gêne (Dafalgan, AIPS n° 46206, max 3–4 g/j)",
+        "À initier systématiquement avant tout médicament oral après exclusion d'une infection et d'une rétention (Smarter Medicine Suisse).",
+        "Évaluation clinique à 4–8 semaines avant ajout pharmacologique si gêne persistante.",
+        "Éviter toute antibiothérapie sans cystite symptomatique ; sécuriser le parcours nocturne aux toilettes."
+       ],
+       [
+        "1re ligne pharmacologique (sujet âgé > 65–70 ans ou polymédicamenté)",
+        "Mirabégron 25 à 50 mg PO 1×/j le matin ou le soir (Betmiga, AIPS n° 62755) — agoniste bêta-3 sans AUCUN effet anticholinergique",
+        "Préféré en 1re intention chez le senior et en cas de fragilité cognitive après vérification d'un RPM < 100 mL.",
+        "Réévaluation à 2–6 semaines pour efficacité et tolérance ; maintien si réduction > 50 % des fuites.",
+        "Contre-indiqué si HTA sévère non contrôlée (>= 180/110 mmHg) ; réduire à 25 mg/j si DFGe 15–29 mL/min ; contrôler TA et RPM."
+       ],
+       [
+        "1re ou 2e ligne pharmacologique (sujet jeune sans contre-indication)",
+        "Chlorure de trospium 20 mg PO 2×/j à jeun (Spasmo-Urgenin Neo, AIPS n° 45669) ou solifénacine 5–10 mg PO 1×/j (Vesicare, AIPS n° 57203) ou fésotérodine 4–8 mg PO 1×/j (Toviaz, AIPS n° 58743)",
+        "Chez l'adulte jeune ou en relais/association au mirabégron en 2e ligne si réponse partielle à 8–12 semaines.",
+        "Titration progressive à 4 semaines si tolérance satisfaisante ; trospium utile si polymédication CYP450.",
+        "Contre-indiqué si rétention urinaire, glaucome à angle fermé non contrôlé ou myasthénie ; surveiller sécheresse buccale, constipation et RPM."
+       ],
+       [
+        "2e ligne combinée — Réponse partielle sous monothérapie orale bien tolérée",
+        "Association mirabégron 50 mg PO 1×/j (AIPS n° 62755) + solifénacine 5 mg PO 1×/j (AIPS n° 57203) ; chez l'homme avec HBP : tamsulosine 0,4 mg/j (AIPS n° 57160) + mirabégron 50 mg/j",
+        "Envisagée après 8 à 12 semaines de monothérapie bien tolérée mais insuffisante et avant tout geste invasif.",
+        "Contrôle strict à 4 semaines de la tolérance buccale, tensionnelle et du résidu post-mictionnel.",
+        "Vérifier l'absence de dysurie progressive, de constipation (macrogol Movicol AIPS n° 53869) et d'augmentation du RPM > 150 mL."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "mixte",
+     "type": "profil",
+     "label": "Incontinence urinaire mixte",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des fuites à l'effort et en urgence associent les deux mécanismes.",
+     "si": "La patiente fuit à la toux et aussi lors d'envies pressantes.",
+     "geste": "Le médecin traite d'abord la composante gênante par physiothérapie et rééducation, puis par médicament ou pessaire.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le plancher est faible et le détrusor hyperactif.",
+      "cascade": "L'urine entrant dans le col déclenche une contraction.",
+      "consequence_cible": "Les deux types de fuites coexistent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Incontinence urinaire mixte",
+      "colonnes": [
+       "Ligne / Priorité clinique",
+       "Molécules et interventions suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et réévaluation",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne combinée — Socle non pharmacologique et local",
+        "Physiothérapie périnéale (biofeedback + verrouillage knack) + rééducation vésicale + perte de poids 5–10 % + réduction caféine/boissons du soir + estriol topique vaginal (Ovestin 0,5 mg, AIPS n° 32800/47183) si atrophie ; paracétamol 1 g PO si besoin (Dafalgan, AIPS n° 46206, max 3–4 g/j)",
+        "À initier systématiquement pendant 3 mois après exclusion d'infection, hématurie et RPM élevé (Smarter Medicine Suisse).",
+        "Rééducation encadrée de 12 semaines (9 à 18 séances) avec évaluation précoce à 2–6 semaines.",
+        "Éviter toute antibiothérapie sur bactériurie asymptomatique ; sécuriser le trajet nocturne aux toilettes contre les chutes."
+       ],
+       [
+        "1re/2e ligne ciblée — Composante urgenturie prédominante (sujet mûr/âgé)",
+        "Mirabégron 25 à 50 mg PO 1×/j (Betmiga, AIPS n° 62755) — préféré en priorité sur l'urgenturie chez la femme >= 60–65 ans",
+        "En association immédiate ou après 4–6 semaines de rééducation si l'urgenturie reste la composante la plus gênante (RPM < 100 mL).",
+        "Contrôle à 2–6 semaines de l'efficacité, de la tolérance et de la pression artérielle.",
+        "Contre-indiqué si HTA >= 180/110 mmHg ; limiter à 25 mg/j si DFGe 15–29 mL/min ; contrôler le RPM."
+       ],
+       [
+        "2e ligne ciblée — Urgenturie chez la femme jeune ou échec du mirabégron",
+        "Chlorure de trospium 20 mg PO 2×/j à jeun (Spasmo-Urgenin Neo, AIPS n° 45669) ou solifénacine 5–10 mg PO 1×/j (Vesicare, AIPS n° 57203) ou fésotérodine 4–8 mg/j (Toviaz, AIPS n° 58743)",
+        "Escalade ou substitution si échec du mirabégron à 8–12 semaines ou chez la patiente < 60 ans sans contre-indication.",
+        "Réévaluation clinique à 4 semaines puis entretien si bonne réponse.",
+        "Vérifier l'absence de glaucome à angle fermé, myasthénie et surveiller le RPM ainsi que la constipation (macrogol Movicol AIPS n° 53869 si besoin)."
+       ],
+       [
+        "2e/3e ligne mécanique ou spécialisée — Persistance après contrôle de l'urgenturie",
+        "Pessaire vaginal en silicone à soutien urétral ; si échec conservateur : bilan urodynamique puis bandelette sous-urétrale TVT/TOT (si effort dominant persistant) ou toxine botulique A / neuromodulation sacrée (si urgenturie réfractaire)",
+        "Uniquement après bilan urodynamique spécialisé en cas d'échec complet du traitement conservateur à 3 mois.",
+        "Suivi urogynécologique spécialisé après contrôle postopératoire du RPM et de l'urgenturie.",
+        "Informer la patiente du risque de persistance ou d'aggravation d'urgenturie après bandelette (15–30 %)."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "transitoire",
+     "type": "profil",
+     "label": "Incontinence fonctionnelle ou transitoire",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une incontinence récente chez un sujet âgé fait rechercher une cause DIAPPERS.",
+     "si": "Le patient âgé devient incontinent après un nouveau diurétique, une infection, une constipation ou une confusion.",
+     "geste": "Le médecin passe en revue DIAPPERS, décale les diurétiques, traite la cystite et évacue un fécalome.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un médicament, une infection, un fécalome ou une immobilité perturbent la continence.",
+      "cascade": "Le patient ne perçoit plus ou n'atteint plus les toilettes à temps.",
+      "consequence_cible": "La fuite disparaît quand la cause est corrigée."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Incontinence fonctionnelle ou transitoire (DIAPPERS)",
+      "colonnes": [
+       "Ligne / Cible DIAPPERS",
+       "Intervention et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne universelle — Correction iatrogène, antalgie et soins locaux",
+        "Décaler furosémide 20–40 mg PO (Lasix, AIPS n° 30629) le matin (08 h) ; arrêter sédatifs/alphabloquants non vitaux ; paracétamol 1 g PO si arthrose (Dafalgan, AIPS n° 46206, max 3–4 g/j) ; pâte barrière oxyde de zinc sur dermite périnéale",
+        "Dès la consultation initiale en l'absence d'urgence vitale ; éviter toute antibiothérapie sur bactériurie asymptomatique (Smarter Medicine Suisse).",
+        "Réorganisation immédiate dès J0 ; réévaluation clinique programmée à 2–6 semaines.",
+        "Surveiller pression artérielle orthostatique, kaliémie et créatinine après ajustement diurétique ; proscrire les AINS chez le sujet âgé fragile."
+       ],
+       [
+        "1re ligne ciblée — Cystite symptomatique ou pyélonéphrite aiguë (I)",
+        "Cystite symptomatique : nitrofurantoïne 100 mg PO 2×/j × 5 j ou fosfomycine 3 g PO dose unique (Compendium.ch) ; si pyélonéphrite/sepsis : ceftriaxone 2 g IV 1×/j (Rocephin, AIPS n° 44625)",
+        "Uniquement si symptômes urinaires francs (brûlures, fièvre, délirium sans autre foyer) avec ECBU positif ; hospitalisation si sepsis.",
+        "Traitement court 5 j (cystite) ou désescalade à 48–72 h (pyélonéphrite).",
+        "Contre-indiquer nitrofurantoïne si DFGe < 30–45 mL/min ; vérifier fonction rénale et allergies bêta-lactamines."
+       ],
+       [
+        "1re ligne ciblée — Fécalome rectal (S) et atrophie vaginale (A)",
+        "Lavement huileux ou hyperosmotique + évacuation digitale douce puis macrogol 3350 1–2 sachets/j PO (Movicol, AIPS n° 53869) ; si atrophie : estriol vaginal 0,5 mg le soir × 2–3 sem puis 2×/sem (Ovestin, AIPS n° 32800 / 47183)",
+        "Dès confirmation d'un fécalome au toucher rectal ou d'une muqueuse vaginale atrophique douloureuse.",
+        "Évacuation à J0 puis prévention osmotique continue 1–3 mois ; entretien estriol prolongé.",
+        "Exclure défense abdominale ou perforation stercorale avant lavement ; proscrire estriol si saignement utérin inexpliqué ou cancer hormonodépendant."
+       ],
+       [
+        "2e/3e ligne — Décompensation métabolique (E) ou persistance après DIAPPERS",
+        "Réhydratation NaCl 0,9 % IV et correction diabète/hypercalcémie si polyurie ; après assainissement complet DIAPPERS sans succès à 4–6 sem : bilan spécialisé et éventuel mirabégron 25–50 mg/j PO (Betmiga, AIPS n° 62755)",
+        "Escalade en cas de polyurie hyperglycémique/hypercalcémique ou de persistance de fuites par urgenturie après levée des obstacles.",
+        "Suivi biologique rapproché (glycémie, calcémie, créatinine) puis évaluation de tolérance à 4 semaines si mirabégron.",
+        "Éviter absolument l'oxybutynine ou les anticholinergiques centraux chez le senior confus ou constipé ; vérifier PA sous mirabégron."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "neuro",
+     "type": "profil",
+     "label": "Vessie neurologique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une incontinence chez un patient atteint de SEP, de lésion médullaire ou de neuropathie diabétique signe une vessie neurologique.",
+     "si": "Le patient neurologique présente urgences, rétention ou infections urinaires répétées.",
+     "geste": "Le médecin mesure le résidu, organise les autosondages, traite l'hyperactivité et surveille la dysréflexie autonome.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La commande nerveuse de la vessie est lésée.",
+      "cascade": "Le détrusor devient hyperactif, dyssynergique ou hypoactif.",
+      "consequence_cible": "Les infections et la dilatation des voies urinaires menacent le rein."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Vessie neurologique",
+      "colonnes": [
+       "Ligne / Contexte clinique",
+       "Dispositifs, molécules et gestes suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Urgence — Pyélonéphrite fébrile ou dysréflexie autonome (> T6)",
+        "Drainage urinaire immédiat (sonde Foley ou cathéter sus-pubien) ; si sepsis/pyélonéphrite : ceftriaxone 2 g IV 1×/j (Rocephin, AIPS n° 44625) ou pipéracilline/tazobactam 4,5 g IV/6–8 h (AIPS n° 58151) ; si dysréflexie : asseoir + drainer + nifédipine/trinitrine si HTA maligne ; paracétamol 1 g PO/IV (Dafalgan, AIPS n° 46206, max 3–4 g/j)",
+        "Dès fièvre, frissons, hyperspasticité aiguë ou HTA maligne paroxystique sur lésion > T6.",
+        "Désescalade antibiotique à 48–72 h selon antibiogramme (7–14 j) ; contrôle immédiat de la PA après vidange.",
+        "Ne JAMAIS traiter par antibiotiques une bactériurie asymptomatique sous autosondages (Smarter Medicine Suisse)."
+       ],
+       [
+        "1re ligne chronique universelle — Vidange à basse pression",
+        "Autosondages propres intermittents (4 à 6 sondages/j avec sondes hydrophiles stériles LiMA) ; cible volume < 400 mL/sondage ; contrôle transit associé par macrogol 1–2 sachets/j (Movicol, AIPS n° 53869)",
+        "Gold standard dès la sortie du choc spinal ou devant tout résidu élevé / dyssynergie vésico-sphinctérienne.",
+        "Programme à vie réévalué à 2–6 semaines puis annuellement.",
+        "Éviter la sonde à demeure chronique et les poussées abdominales de Crédé sur vessie dyssynergique."
+       ],
+       [
+        "1re/2e ligne pharmacologique — Hyperactivité détrusorienne neurogène",
+        "Chlorure de trospium 20 mg PO 2×/j à jeun (Spasmo-Urgenin Neo, AIPS n° 45669) ou solifénacine 5–10 mg/j (Vesicare, AIPS n° 57203) ou fésotérodine 4–8 mg/j (Toviaz, AIPS n° 58743) ; alternative/association : mirabégron 25–50 mg/j PO (Betmiga, AIPS n° 62755)",
+        "En association avec les autosondages pour supprimer les contractions non inhibées et abaisser les pressions < 40 cmH2O.",
+        "Contrôle à 2–6 semaines de la tolérance, du RPM (si mictions spontanées) et des fuites inter-sondages.",
+        "Éviter oxybutynine orale si SEP ou troubles cognitifs ; vérifier absence de glaucome fermé, myasthénie ou HTA > 180/110 sous mirabégron."
+       ],
+       [
+        "2e/3e ligne spécialisée — Forme réfractaire ou hautes pressions persistantes",
+        "Injections intradétrusoriennes cystoscopiques de toxine botulique A 200 U (Botox, Compendium.ch) répétées tous les 6–9 mois ; en 3e ligne ultime : entérocystoplastie d'agrandissement iléal ou dérivation continente de Mitrofanoff / sphinctérotomie",
+        "Échec ou intolérance des anticholinergiques et mirabégron ou persistance de hautes pressions / reflux à la vidéo-urodynamique.",
+        "Efficacité de la toxine botulique sur 6–9 mois avec suivi vidéo-urodynamique et échographie rénale annuelle.",
+        "ECBU préalable et antibioprophylaxie ciblée avant geste cystoscopique ; informer du recours obligatoire aux autosondages si injections 200 U."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Incontinence fécale et troubles pelviens",
+   "question": "Un fécalome, une lésion sphinctérienne, un prolapsus ou une fistule expliquent-ils la fuite ?",
+   "noeuds": [
+    {
+     "id": "fecalome",
+     "type": "profil",
+     "label": "Fausse diarrhée sur fécalome",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une diarrhée chez un sujet âgé constipé fait rechercher un fécalome au toucher rectal.",
+     "si": "Le patient âgé constipé perd des selles liquides en continu.",
+     "geste": "Le médecin réalise le toucher rectal, évacue par lavement puis prévient la récidive par macrogol.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le fécalome distend le rectum.",
+      "cascade": "Le sphincter interne se relâche et la muqueuse sécrète.",
+      "consequence_cible": "Des selles liquides contournent la masse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Fécalome et fausse diarrhée",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécules et interventions suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne aiguë — Ramollissement et évacuation du fécalome bas",
+        "Lavement huileux tiède (100–150 mL) ou normacol / microlavement glycériné retenu 15–30 min puis évacuation manuelle digitale douce avec gel lubrifiant lidocaïne ; paracétamol 1 g PO si besoin (Dafalgan, AIPS n° 46206, max 3–4 g/j) ; jamais de lopéramide ni d'antibiotique superflu",
+        "Dès confirmation tactile d'un fécalome rectal non compliqué (abdomen souple, pas d'arrêt des gaz ni vomissement).",
+        "Geste unique ou fractionné sur 24–48 h jusqu'à vacuité rectale et arrêt des suintements.",
+        "Éviter lavements phosphatés si DFGe < 30 mL/min ou déshydratation ; interrompre si douleur intense, rectorragie ou malaise vagal."
+       ],
+       [
+        "1re/2e ligne — Impaction sigmoïdienne haute sans occlusion mécanique complète",
+        "Désimpaction orale par macrogol 3350 + électrolytes 4 à 8 sachets/j dissous dans 1 L d'eau sur 6 h (Movicol, AIPS n° 53869)",
+        "Lorsque le rectum est vide au toucher rectal mais qu'un fécalome sigmoïdien haut est confirmé sans vomissement ni iléus.",
+        "Protocole limité à 1 à 3 jours maximum jusqu'à reprise de selles molles homogènes.",
+        "Contre-indiqué formellement en cas de vomissements, défense abdominale, iléus complet ou perforation."
+       ],
+       [
+        "1re ligne d'entretien — Prévention des récidives et prophylaxie sous opiacés",
+        "Macrogol 3350 1 à 2 sachets/j PO le matin (Movicol, AIPS n° 53869) + hydratation 1,5 L/j + mobilisation précoce ; correction des agents constipants (fer, anticholinergiques)",
+        "À instaurer immédiatement dès l'évacuation du bouchon ou dès le jour J1 de tout traitement opioïde chronique.",
+        "Traitement de fond continu avec réévaluation clinique à 2–6 semaines et ajustement selon tableau des selles.",
+        "Maintenir cible Bristol 4 ; si diarrhée vraie sous macrogol, réduire à 0,5–1 sachet/j."
+       ],
+       [
+        "2e/3e ligne spécialisée — Résistance chronique sous opiacés ou urgence chirurgicale",
+        "Ajout de picosulfate de sodium 5–10 mg le soir (Laxoberon, Compendium.ch) ou suppositoire bisacodyl 10 mg le matin ou naloxégol 25 mg/j PO (Moventig, Compendium.ch) si constipation aux opioïdes ; chirurgie urgente si perforation stercorale",
+        "Escalade si constipation persistante > 3 jours sous macrogol optimal, ou urgence chirurgicale immédiate si péritonite stercorale.",
+        "Réévaluation sous 48–72 h lors de l'escalade ; suivi postopératoire hospitalier si complication.",
+        "Naloxégol contre-indiqué si occlusion intestinale connue ou suspectée ; éviter picosulfate si colite aiguë."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "fecale",
+     "type": "profil",
+     "label": "Incontinence fécale sphinctérienne ou neuropathique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une perte de selles passive ou par impériosité traduit une lésion sphinctérienne ou nerveuse.",
+     "si": "Le patient, souvent après accouchement ou neuropathie, perd des selles ou des gaz.",
+     "geste": "Le médecin exclut un cancer colorectal devant des signes d'alarme, moule les selles par psyllium et prescrit la rééducation anorectale.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le sphincter interne ou externe est lésé ou dénervé.",
+      "cascade": "Le tonus de repos ou la retenue volontaire baissent.",
+      "consequence_cible": "Les selles fuient passivement ou en urgence."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Incontinence fécale passive ou par impériosité",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécules et interventions suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne universelle — Moulage du transit et mesures hygiéniques",
+        "Psyllium / ispaghul 3,5 à 7 g PO 1–2×/j (Metamucil, Compendium.ch) avec hydratation modérée ; paracétamol 1 g PO si douleur périnéale (Dafalgan, AIPS n° 46206, max 3–4 g/j) ; pâte barrière oxyde de zinc 2–3×/j ; réassurance sans antibiothérapie (Smarter Medicine Suisse)",
+        "Dès le diagnostic positif après toucher rectal excluant un fécalome et endoscopie si drapeau rouge.",
+        "Titration progressive sur 2 semaines puis poursuite au long cours ; réévaluation à 2–6 semaines.",
+        "Éviter le psyllium en cas d'occlusion ou fécalome ; ajuster l'hydratation pour éviter les ballonnements ou l'impaction."
+       ],
+       [
+        "1re/2e ligne pharmacologique — Selles molles ou diarrhée chronique",
+        "Lopéramide 2 mg PO le matin ou 30 min avant sortie (Imodium, AIPS n° 40363 / 52975), titré de 2 à 8 mg/j ; si malabsorption biliaire post-cholécystectomie : colestyramine 4 g 1–2×/j PO (Quantalan, Compendium.ch)",
+        "Chez tout patient conservant des selles liquides ou pâteuses (Bristol 5–7) ou des fuites postprandiales malgré les mucilages.",
+        "Adaptation posologique dès J7–J14 puis contrôle à 2–6 semaines pour maintenir Bristol 4.",
+        "Contre-indiqué formellement devant fécalome, colite infectieuse invasive, rectorragies non explorées ou megacôlon toxique."
+       ],
+       [
+        "1re/2e ligne instrumentale et rééducative — Tonification et vidange",
+        "Physiothérapie pelvi-périnéale avec biofeedback anorectal (10–15 séances) ; suppositoires au glycérol ou bisacodyl 10 mg le matin si évacuation rectale incomplète ; tampons anaux obturateurs (LiMA)",
+        "Indiquée d'emblée chez tout patient motivé ayant un tonus sphinctérien résiduel ou une perte de sensibilité rectale.",
+        "Programme structuré sur 3 mois avec contrôle du score de Wexner.",
+        "Vérifier absence d'inversion de commande ou de prolapsus complet ; retirer tout tampon rectal toutes les 12 heures maximum."
+       ],
+       [
+        "2e/3e ligne spécialisée — Formes rebelles à 3–6 mois ou lésion neurogène",
+        "Irrigations transanales à l'eau tiède (système à ballonnet, LiMA) ; neuromodulation des racines sacrées (électrode S3 testée sur 14 jours puis implantée) ; sphinctérorraphie chirurgicale ou colostomie terminale ultime",
+        "Escalade après échec documenté du traitement médical optimal et du biofeedback bien suivi à 3–6 mois.",
+        "Phase test neuromodulation de 2 semaines (> 50 % réduction épisodes requis avant implantation définitive).",
+        "Surveiller infection de boîtier ou déplacement d'électrode ; la sphinctérorraphie reste limitée aux défects externes récents isolés."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "prolapsus",
+     "type": "profil",
+     "label": "Prolapsus des organes pelviens",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une boule vaginale avec troubles urinaires ou rectaux signe un prolapsus pelvien.",
+     "si": "La patiente sent une boule vaginale, vide mal sa vessie ou doit pousser sur le périnée pour déféquer.",
+     "geste": "Le médecin traite une rétention aiguë, prescrit physiothérapie ou pessaire et adresse pour chirurgie si la gêne est sévère.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les ligaments et le releveur de l'anus se relâchent.",
+      "cascade": "Les organes descendent dans le vagin.",
+      "consequence_cible": "La vidange vésicale et rectale devient difficile."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Prolapsus des organes pelviens",
+      "colonnes": [
+       "Ligne / Contexte clinique",
+       "Dispositifs, molécules et chirurgie suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Urgence / Aigu — Rétention aiguë d'urines sur cystocèle majeure",
+        "Sondage vésical évacuateur aseptique (lidocaïne gel 2 %, Compendium.ch) puis réduction manuelle douce du prolapsus et pose d'un pessaire en anneau ou cube ; paracétamol 1 g PO si besoin (Dafalgan, AIPS n° 46206, max 3–4 g/j)",
+        "Devant toute rétention aiguë ou hydronéphrose bilatérale sur prolapsus stade 3–4.",
+        "Contrôle immédiat du RPM après réduction ; échographie rénale de suivi si hydronéphrose.",
+        "Éviter antibiothérapie sans infection symptomatique (Smarter Medicine Suisse) ; traiter les ulcérations avant pessaire prolongé."
+       ],
+       [
+        "1re ligne — Stades 1–2 symptomatiques et atrophie muqueuse",
+        "Physiothérapie périnéale (biofeedback) + perte de poids + macrogol 1–2 sachets/j PO si constipation (Movicol, AIPS n° 53869) + estriol vaginal 0,5 mg/j le soir × 2–3 sem puis 2×/sem (Ovestin, AIPS n° 32800 / 47183)",
+        "Chez toute patiente présentant une gêne fonctionnelle légère à modérée sans extériorisation majeure.",
+        "Programme de rééducation de 3 mois ; réévaluation de la tolérance et de l'observance à 2–6 semaines.",
+        "Exclure cancer du sein ou endomètre actif et métrorragies inexpliquées avant estriol ; pas de traitement si prolapsus asymptomatique."
+       ],
+       [
+        "1re/2e ligne mécanique — Option conservatrice tous stades (surtout femme âgée)",
+        "Pessaire vaginal en silicone médical (anneau avec/sans membrane pour stades 2–3 ; cube à effet ventouse pour stades 3–4) associé à estriol topique Ovestin 0,5 mg 2×/sem si ménopause",
+        "En première intention chez la femme âgée, fragile, en attente de grossesse ou refusant la chirurgie.",
+        "Port quotidien continu (anneau) ou journalier avec retrait nocturne (cube) ; contrôle médical tous les 3–6 mois si non autonome.",
+        "Retirer immédiatement et traiter par estriol en cas de leucorrhées malodorantes, douleur ou ulcération vaginale ; vérifier miction après pose."
+       ],
+       [
+        "3e ligne chirurgicale — Gêne sévère après échec ou refus du pessaire",
+        "Promontofixation laparoscopique / robot-assistée (standard apical et antérieur) ; alternatives vaginales (suspension sacro-épineuse de Richter, colporraphie autologue) ou colpocleisis de Lefort chez la femme âgée très fragile ; prophylaxie céfazoline 2 g IV",
+        "Escalade chirurgicale après bilan urogynécologique spécialisé si persistance de symptômes invalidants sans projet de grossesse.",
+        "Éviction charges > 5 kg pendant 6 semaines ; contrôle cicatriciel et RPM postopératoire.",
+        "Informer du risque d'incontinence d'effort démasquée après chirurgie et des risques spécifiques des implants prothétiques."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "fistule",
+     "type": "profil",
+     "label": "Fistule vésico-vaginale ou recto-vaginale",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une fuite d'urine ou de selles continue par le vagin après chirurgie ou radiothérapie signe une fistule.",
+     "si": "La patiente perd en permanence de l'urine ou des selles par le vagin.",
+     "geste": "Le médecin draine la vessie par sonde, recherche une récidive tumorale et adresse pour réparation chirurgicale.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une plaie opératoire ou l'irradiation nécrosent la paroi.",
+      "cascade": "Un trajet anormal s'ouvre entre deux organes.",
+      "consequence_cible": "L'urine ou les selles s'écoulent sans passer par le sphincter."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Fistule vésico-vaginale ou recto-vaginale",
+      "colonnes": [
+       "Ligne / Phase clinique",
+       "Interventions et molécules suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë précoce — Petite fistule vésico-vaginale (< 3–5 mm) sans irradiation",
+        "Sondage vésical continu immédiat par sonde Foley silicone 16–18 Ch en drainage libre ± antispasmodique trospium 20 mg PO 2×/j (Spasmo-Urgenin Neo, AIPS n° 45669) ou solifénacine 5 mg/j (Vesicare, AIPS n° 57203) ; paracétamol 1 g PO si besoin (Dafalgan, AIPS n° 46206, max 3–4 g/j)",
+        "Dès découverte précoce (jours/semaines postopératoires) hors sepsis pelvien ni récidive tumorale ; éviter antibiothérapie sans infection fébrile (Smarter Medicine Suisse).",
+        "Drainage continu 2 à 4 semaines pour tenter une cicatrisation spontanée ; arrêt sonde si échec.",
+        "Contrôler la perméabilité constante de la sonde ; éviter les spasmes vésicaux ; pas d'œstrogènes si tumeur hormonodépendante active."
+       ],
+       [
+        "Phase d'attente et préparation tissulaire — Avant réparation chirurgicale différée",
+        "Estriol topique vaginal 0,5 mg le soir × 2–3 sem puis 2×/sem (Ovestin, AIPS n° 32800 / 47183) si ménopause hors contre-indication oncologique ; pâte barrière oxyde de zinc sur vulve ; macrogol 1–2 sachets/j si fistule recto-vaginale (Movicol, AIPS n° 53869) ; protections LiMA",
+        "Pendant les 6 à 12 semaines post-chirurgie (ou 3–6 mois post-radiothérapie) d'attente de disparition de l'inflammation.",
+        "Réévaluation clinique programmée à 2–6 semaines pour tolérance, observance et régression inflammatoire.",
+        "Retirer immédiatement tout pessaire ou corps étranger résiduel ; traiter un sepsis pelvien par drainage + ceftriaxone 2 g IV/j + métronidazole 500 mg IV/8 h."
+       ],
+       [
+        "2e ligne chirurgicale standard — Réparation différée hors terrain radique",
+        "Excision du trajet et fermeture étanche sans tension en plans décalés par voie vaginale (lambeau de Martius) ou abdominale laparoscopique/robot (O'Conor avec interposition épiploon) ; si recto-vaginale : lambeau d'avancement rectal ou réparation sphinctérienne ; prophylaxie céfazoline 2 g IV",
+        "Dès disparition complète de l'œdème et de la nécrose après échec du sondage continu ou fistule d'emblée large.",
+        "Sonde vésicale maintenue 10–14 jours postopératoires puis cystographie de contrôle ; abstinence vaginale 8–12 sem.",
+        "Vérifier distance aux méats urétéraux (sondes JJ peropératoires si proche) ; éviter toute suture sur tissu inflammatoire ou tumoral."
+       ],
+       [
+        "3e ligne complexe — Terrain post-radique ou échecs multiples",
+        "Interposition musculaire vascularisée (lambeau de gracilis ou grand droit), dérivation digestive de protection (colostomie temporaire) ou dérivation urinaire définitive type Bricker si destruction vésicale scléreuse",
+        "Fistule large post-radique hypoxique, récidive après réparation standard ou maladie de Crohn active non contrôlée.",
+        "Délai minimal 3–6 mois post-radiothérapie ou après contrôle complet de la maladie inflammatoire.",
+        "Biopsies systématiques des berges préalables pour exclure toute récidive cancéreuse."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "fuite fécale"
+  },
+  {
+   "de": "queue",
+   "vers": "neuro",
+   "type": "transverse",
+   "label": "début aigu"
+  },
+  {
+   "de": "regorgement",
+   "vers": "pna",
+   "type": "retour",
+   "label": "fièvre"
+  },
+  {
+   "de": "epilepsie",
+   "vers": "transitoire",
+   "type": "transverse",
+   "label": "morsure de langue"
+  },
+  {
+   "de": "cancer",
+   "vers": "urgenturie",
+   "type": "transverse",
+   "label": "hématurie"
+  },
+  {
+   "de": "effort",
+   "vers": "mixte",
+   "type": "transverse",
+   "label": "urgences associées"
+  },
+  {
+   "de": "urgenturie",
+   "vers": "mixte",
+   "type": "transverse",
+   "label": "fuite à l'effort"
+  },
+  {
+   "de": "transitoire",
+   "vers": "fecalome",
+   "type": "transverse",
+   "label": "constipation"
+  },
+  {
+   "de": "neuro",
+   "vers": "regorgement",
+   "type": "transverse",
+   "label": "résidu élevé"
+  },
+  {
+   "de": "fecalome",
+   "vers": "fecale",
+   "type": "transverse",
+   "label": "toucher rectal"
+  },
+  {
+   "de": "prolapsus",
+   "vers": "prolapsus_rectal",
+   "type": "transverse",
+   "label": "extériorisation"
+  },
+  {
+   "de": "prolapsus",
+   "vers": "regorgement",
+   "type": "retour",
+   "label": "rétention"
+  },
+  {
+   "de": "fistule",
+   "vers": "effort",
+   "type": "transverse",
+   "label": "fuite continue"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

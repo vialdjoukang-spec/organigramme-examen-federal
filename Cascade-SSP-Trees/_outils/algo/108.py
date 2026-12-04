@@ -1,0 +1,118 @@
+SSP = (108, "S8.4")
+# Algorithme décisionnel du SSP S8.4 (luxation articulaire) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale ou une menace du membre", "but": "Le médecin écarte d'abord une lésion du rachis, une compression des voies aériennes, une ischémie et une menace cutanée, car elles imposent un geste avant tout cliché.", "entree": "q_cervical"},
+ {"id": "E2", "n": "É2", "titre": "Classer la luxation selon l'articulation", "but": "Le médecin range la luxation selon la région atteinte, car chaque articulation a son mécanisme, sa déformation et sa réduction.", "entree": "q_epaule"},
+ {"id": "E3A", "n": "É3A", "titre": "Ceinture scapulaire : quel déplacement", "but": "Le médecin distingue une luxation postérieure souvent manquée, une luxation antérieure et une disjonction acromio-claviculaire.", "entree": "q_epaulepost"},
+ {"id": "E3B", "n": "É3B", "titre": "Membre inférieur : hanche ou rotule", "but": "Le médecin distingue une hanche native, une prothèse et une rotule luxées, car le délai de réduction diffère.", "entree": "q_hanche"},
+ {"id": "E3C", "n": "É3C", "titre": "Coude et avant-bras : adulte ou jeune enfant", "but": "Le médecin sépare la vraie luxation du coude de la pronation douloureuse du jeune enfant.", "entree": "q_coude"},
+ {"id": "E3D", "n": "É3D", "titre": "Mâchoire et doigts", "but": "Le médecin reconnaît les luxations des petites articulations, qui se réduisent souvent sur place.", "entree": "q_atm"},
+]
+
+PASSAGES = {
+ "E1>E2": "Le rachis, les voies aériennes, la circulation et la peau ne sont pas menacés : le médecin identifie maintenant l'articulation luxée.",
+ "E2>E3A": "La luxation touche la ceinture scapulaire : le médecin précise le sens du déplacement.",
+ "E2>E3B": "La luxation touche la hanche ou le genou : le médecin distingue la hanche native, la prothèse et la rotule.",
+ "E2>E3C": "La lésion touche le coude ou l'avant-bras : le médecin sépare l'adulte du jeune enfant.",
+ "E2>E3D": "La lésion touche une petite articulation : le médecin examine la mâchoire puis les doigts.",
+}
+
+Q = {
+ # É1
+ "q_cervical": {"e": "E1", "q": "Un déficit neurologique ou une douleur cervicale suit-il un traumatisme du cou ?",
+   "pourquoi": "Une luxation-fracture cervicale comprime la moelle, et une mobilisation brusque aggrave la lésion.",
+   "comment": "Le médecin immobilise le rachis, teste la force et la sensibilité des quatre membres et maintient la pression artérielle.",
+   "oui": "dx:cervical", "non": "q_thoracolombaire", "lo": "rachis cervical", "ln": "cou indemne"},
+ "q_thoracolombaire": {"e": "E1", "q": "Une faiblesse ou une perte de sensibilité des membres inférieurs suit-elle un traumatisme du dos ?",
+   "pourquoi": "Une luxation thoraco-lombaire instable comprime la moelle ou la queue de cheval, et la paraplégie peut progresser.",
+   "comment": "Le médecin maintient le patient à plat, palpe les épineuses, teste la force, la sensibilité et le tonus anal.",
+   "oui": "dx:thoracolombaire", "non": "q_sternoclav", "lo": "rachis dorsal", "ln": "dos indemne"},
+ "q_sternoclav": {"e": "E1", "q": "Un stridor, une dysphagie ou une turgescence jugulaire suit-il un choc sur l'épaule ?",
+   "pourquoi": "La clavicule luxée en arrière comprime la trachée, l'œsophage et les gros vaisseaux du médiastin.",
+   "comment": "Le médecin palpe l'articulation sterno-claviculaire, écoute la respiration et demande un angio-scanner.",
+   "oui": "dx:sternoclav", "non": "q_genou", "lo": "compression médiastinale", "ln": "pas de compression"},
+ "q_genou": {"e": "E1", "q": "Après une luxation du genou, le pied est-il froid, sans pouls, ou l'index de pression systolique est-il inférieur à 0,9 ?",
+   "pourquoi": "L'artère poplitée fixée derrière le genou se déchire lors de la luxation, et la jambe meurt en quelques heures.",
+   "comment": "Le médecin palpe les pouls pédieux et tibiaux postérieurs et mesure l'index de pression systolique avant et après réduction.",
+   "oui": "dx:genou", "non": "q_cheville", "lo": "ischémie", "ln": "pied perfusé"},
+ "q_cheville": {"e": "E1", "q": "Sur une cheville luxée, la peau est-elle blanche et tendue sur la saillie osseuse ?",
+   "pourquoi": "L'os luxé étire la peau, qui se nécrose rapidement et transforme la lésion en luxation ouverte.",
+   "comment": "Le médecin inspecte la peau, contrôle les pouls et réduit la cheville avant tout cliché.",
+   "oui": "dx:cheville", "non": "q_ouverte", "lo": "peau menacée", "ln": "peau saine"},
+ "q_ouverte": {"e": "E1", "q": "Une plaie communique-t-elle avec l'articulation luxée ?",
+   "pourquoi": "Une articulation ouverte s'infecte vite, et l'arthrite septique détruit le cartilage.",
+   "comment": "Le médecin inspecte la plaie, la couvre d'un pansement stérile, débute l'antibioprophylaxie et organise le lavage au bloc.",
+   "oui": "dx:ouverte", "non": "q_epaule", "lo": "luxation ouverte", "ln": "peau fermée"},
+ # É2
+ "q_epaule": {"e": "E2", "q": "La déformation siège-t-elle à l'épaule ou à la clavicule ?",
+   "pourquoi": "L'épaule est l'articulation qui se luxe le plus souvent, et le sens du déplacement change la réduction.",
+   "comment": "Le médecin compare les deux épaules et palpe la tête humérale, l'acromion et la clavicule.",
+   "oui": "q_epaulepost", "non": "q_inf", "lo": "épaule", "ln": "autre articulation"},
+ "q_inf": {"e": "E2", "q": "La déformation siège-t-elle à la hanche ou au genou ?",
+   "pourquoi": "Les luxations du membre inférieur menacent la tête fémorale ou l'appareil extenseur et exigent une réduction rapide.",
+   "comment": "Le médecin observe la longueur et la rotation du membre et palpe la rotule.",
+   "oui": "q_hanche", "non": "q_zonecoude", "lo": "membre inférieur", "ln": "autre siège"},
+ "q_zonecoude": {"e": "E2", "q": "La lésion siège-t-elle au coude ou à l'avant-bras ?",
+   "pourquoi": "Au coude, la vraie luxation menace l'artère humérale, alors que la subluxation de l'enfant reste bénigne.",
+   "comment": "Le médecin palpe le coude et compare les repères osseux avec l'autre côté.",
+   "oui": "q_coude", "non": "q_atm", "lo": "coude", "ln": "petite articulation"},
+ # É3A
+ "q_epaulepost": {"e": "E3A", "q": "L'épaule reste-t-elle bloquée en rotation interne après une crise convulsive ou une électrisation ?",
+   "pourquoi": "La contraction violente des rotateurs internes chasse la tête humérale en arrière, et la déformation reste discrète.",
+   "comment": "Le médecin teste la rotation externe passive et demande une radiographie avec un profil axillaire ou de Neer.",
+   "oui": "dx:epaulepost", "non": "q_epauleant", "lo": "luxation postérieure", "ln": "rotation libre"},
+ "q_epauleant": {"e": "E3A", "q": "L'épaule présente-t-elle un aspect en épaulette après une chute, bras en abduction et rotation externe ?",
+   "pourquoi": "La tête humérale sort en avant et en dedans, et le moignon de l'épaule perd sa rondeur.",
+   "comment": "Le médecin palpe le vide sous l'acromion, teste la sensibilité du moignon pour le nerf axillaire, puis réduit après radiographie.",
+   "oui": "dx:epaule", "non": "q_ac", "lo": "luxation antérieure", "ln": "pas d'épaulette"},
+ "q_ac": {"e": "E3A", "q": "La clavicule fait-elle saillie au-dessus de l'acromion après une chute sur le moignon de l'épaule ?",
+   "pourquoi": "Le choc direct rompt les ligaments acromio- et coraco-claviculaires, et la clavicule remonte.",
+   "comment": "Le médecin palpe l'articulation acromio-claviculaire, recherche le signe de la touche de piano et demande une radiographie comparative.",
+   "oui": "dx:ac", "non": "imp:epaule", "lo": "disjonction", "ln": "aucun profil"},
+ # É3B
+ "q_hanche": {"e": "E3B", "q": "La hanche native s'est-elle luxée lors d'un choc à haute énergie, membre raccourci et fixé ?",
+   "pourquoi": "La luxation déchire les vaisseaux qui nourrissent la tête fémorale, et chaque heure perdue augmente le risque de nécrose.",
+   "comment": "Le médecin observe la position du membre, teste le nerf sciatique et organise la réduction en moins de six heures.",
+   "oui": "dx:hanche", "non": "q_pth", "lo": "hanche native", "ln": "pas de haute énergie"},
+ "q_pth": {"e": "E3B", "q": "Le porteur d'une prothèse de hanche présente-t-il un membre raccourci et en rotation après une flexion profonde ?",
+   "pourquoi": "La flexion profonde fait sortir la tête prothétique du cotyle, sans traumatisme violent.",
+   "comment": "Le médecin observe la longueur et la rotation du membre, teste le nerf sciatique et demande une radiographie du bassin.",
+   "oui": "dx:pth", "non": "q_rotule", "lo": "prothèse luxée", "ln": "pas de prothèse"},
+ "q_rotule": {"e": "E3B", "q": "La rotule est-elle déplacée en dehors après une torsion du genou fléchi ?",
+   "pourquoi": "La contraction du quadriceps sur un genou fléchi en rotation chasse la rotule hors de la trochlée.",
+   "comment": "Le médecin palpe la rotule, la réduit en étendant le genou et recherche une fracture ostéochondrale à la radiographie.",
+   "oui": "dx:rotule", "non": "imp:inferieur", "lo": "rotule luxée", "ln": "aucun profil"},
+ # É3C
+ "q_coude": {"e": "E3C", "q": "Le coude est-il déformé et bloqué après une chute sur la main tendue ?",
+   "pourquoi": "Les os de l'avant-bras passent derrière l'humérus et peuvent étirer l'artère humérale et les nerfs.",
+   "comment": "Le médecin palpe le pouls radial, teste les nerfs médian, ulnaire et radial et demande une radiographie.",
+   "oui": "dx:coude", "non": "q_pronation", "lo": "coude luxé", "ln": "coude non déformé"},
+ "q_pronation": {"e": "E3C", "q": "Un jeune enfant garde-t-il le bras immobile en pronation après une traction par la main ?",
+   "pourquoi": "La traction fait glisser le ligament annulaire sur la tête radiale, sans fracture.",
+   "comment": "Le médecin vérifie l'absence de chute et de gonflement, puis réduit par supination et flexion ou par hyperpronation.",
+   "oui": "dx:pronation", "non": "imp:coude", "lo": "pronation douloureuse", "ln": "aucun profil"},
+ # É3D
+ "q_atm": {"e": "E3D", "q": "La bouche reste-t-elle bloquée ouverte après un bâillement ou une grande ouverture ?",
+   "pourquoi": "Le condyle mandibulaire passe en avant de l'éminence temporale et les muscles masticateurs le bloquent.",
+   "comment": "Le médecin palpe les fosses temporo-mandibulaires vides et réduit en appuyant sur les molaires vers le bas puis en arrière.",
+   "oui": "dx:atm", "non": "q_doigt", "lo": "mâchoire luxée", "ln": "bouche mobile"},
+ "q_doigt": {"e": "E3D", "q": "Un doigt est-il déformé au niveau d'une articulation interphalangienne après une hyperextension ?",
+   "pourquoi": "L'hyperextension arrache la plaque palmaire et la phalange se déplace en arrière.",
+   "comment": "Le médecin demande une radiographie, réduit sous bloc digital et teste la stabilité et la sensibilité.",
+   "oui": "dx:doigt", "non": "imp:petite", "lo": "doigt luxé", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "epaule": {"titre": "Aucun déplacement de l'épaule ne se confirme", "texte": "Le médecin demande une radiographie dans deux plans et recherche une fracture de la tête humérale ou de la clavicule."},
+ "inferieur": {"titre": "Aucune luxation du membre inférieur ne se confirme", "texte": "Le médecin recherche une fracture du col fémoral ou du plateau tibial par radiographie et teste le statut vasculo-nerveux."},
+ "coude": {"titre": "Aucun profil du coude ne se confirme", "texte": "Le médecin demande une radiographie du coude et recherche une fracture supracondylienne chez l'enfant."},
+ "petite": {"titre": "Aucune luxation ne se confirme", "texte": "Le médecin demande une radiographie de la région, recherche une fracture et revoit le patient."},
+}
+
+SORTIES = {
+ "epaule": [{"q": "La sensibilité du moignon de l'épaule ou le pouls radial manque-t-il après réduction ?", "vers": "imp:epaule", "pourquoi": "Une lésion du nerf axillaire ou de l'artère impose une imagerie et un avis spécialisé."}],
+ "pronation": [{"q": "L'enfant a-t-il chuté ou le coude gonfle-t-il ?", "vers": "imp:coude", "pourquoi": "Une chute ou un œdème font rechercher une fracture, que la manœuvre de réduction aggraverait."}],
+ "rotule": [{"q": "Le pied est-il froid ou sans pouls après la réduction ?", "vers": "q_genou", "pourquoi": "Une luxation du genou réduite spontanément peut se cacher derrière une luxation de rotule."}],
+ "ac": [{"q": "Le patient présente-t-il un stridor ou une dysphagie ?", "vers": "q_sternoclav", "pourquoi": "Le même choc peut luxer l'autre extrémité de la clavicule en arrière."}],
+ "doigt": [{"q": "Une plaie s'ouvre-t-elle en regard de l'articulation ?", "vers": "q_ouverte", "pourquoi": "Une plaie qui communique avec l'articulation impose le lavage et l'antibioprophylaxie."}],
+}

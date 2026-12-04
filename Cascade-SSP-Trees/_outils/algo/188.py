@@ -1,0 +1,118 @@
+SSP = (188, "O2.6")
+# Algorithme décisionnel du SSP O2.6 (problèmes d'alimentation de la petite enfance à l'adolescence).
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord le volvulus, l'anaphylaxie, l'erreur métabolique, le syndrome de renutrition et l'instabilité de l'anorexie, qui tuent en quelques heures.", "entree": "q_bilieux"},
+ {"id": "E2", "n": "É2", "titre": "Classer le problème selon l'âge et la plainte", "but": "Le médecin range l'enfant selon son âge, son rapport au poids et sa courbe, car chaque profil ouvre son propre étage.", "entree": "q_nourrisson"},
+ {"id": "E3A", "n": "É3A", "titre": "Nourrisson qui vomit ou régurgite", "but": "Le médecin sépare un obstacle, une allergie et un reflux physiologique par le type de rejet et la courbe.", "entree": "q_jet"},
+ {"id": "E3B", "n": "É3B", "titre": "Adolescent préoccupé par son poids", "but": "Le médecin distingue une anorexie mentale d'une boulimie par la restriction, les crises et les purges.", "entree": "q_anorexie"},
+ {"id": "E3C", "n": "É3C", "titre": "Enfant qui mange peu ou mal", "but": "Le médecin cherche une dysphagie, un pica ou un trouble restrictif avant de retenir une sélectivité physiologique.", "entree": "q_dysphagie"},
+ {"id": "E3D", "n": "É3D", "titre": "Excès pondéral", "but": "Le médecin cherche des crises de suralimentation, puis vérifie que la taille suit le poids avant de retenir une obésité commune.", "entree": "q_hyperphagie"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe maintenant le problème selon l'âge, le rapport au poids et la courbe.",
+ "E2>E3A": "Un nourrisson rejette ce qu'il boit : le médecin cherche un obstacle, une allergie ou un reflux.",
+ "E2>E3B": "Un adolescent modifie son alimentation par souci de poids : le médecin cherche une anorexie ou une boulimie.",
+ "E2>E3C": "L'enfant mange peu ou de façon étrange sans excès pondéral : le médecin cherche une cause mécanique, comportementale ou bénigne.",
+ "E2>E3D": "L'IMC dépasse le seuil d'obésité : le médecin cherche des crises et vérifie la courbe de taille.",
+}
+
+Q = {
+ # É1
+ "q_bilieux": {"e": "E1", "q": "L'enfant vomit-il du liquide vert, même avec un ventre plat et souple ?",
+   "pourquoi": "Un vomissement bilieux signe une occlusion sous l'ampoule de Vater ; un volvulus sur malrotation nécrose le grêle en quelques heures.",
+   "comment": "Le médecin regarde la couleur des vomissements, palpe l'abdomen et demande un transit ou une échographie avec avis chirurgical immédiat.",
+   "oui": "dx:volvulus", "non": "q_anaph", "lo": "vomissement vert", "ln": "pas de bile"},
+ "q_anaph": {"e": "E1", "q": "Un stridor, des sibilants, un angiœdème ou une hypotension apparaissent-ils dans les minutes ou les deux heures après un aliment ?",
+   "pourquoi": "Une dégranulation massive des mastocytes ferme les voies aériennes et effondre la pression ; seule l'adrénaline l'arrête.",
+   "comment": "Le médecin évalue l'ABCDE, injecte l'adrénaline intramusculaire et appelle le 144.",
+   "oui": "dx:anaphylaxie", "non": "q_eim", "lo": "anaphylaxie", "ln": "pas de réaction aiguë"},
+ "q_eim": {"e": "E1", "q": "Une hépatomégalie avec ictère, vomissements ou hypoglycémie apparaît-elle après le lait ou après l'introduction des fruits ?",
+   "pourquoi": "Un déficit enzymatique accumule du galactose ou du fructose-1-phosphate toxiques pour le foie et bloque la production de glucose.",
+   "comment": "Le médecin palpe le foie, mesure la glycémie, dose les tests hépatiques et suspend immédiatement l'aliment en cause.",
+   "oui": "dx:eim", "non": "q_renut", "lo": "foie atteint", "ln": "foie normal"},
+ "q_renut": {"e": "E1", "q": "L'enfant dénutri présente-t-il une tachycardie, des œdèmes ou une confusion dans les premiers jours de la renutrition ?",
+   "pourquoi": "L'insuline relancée fait entrer le phosphate, le potassium et le magnésium dans les cellules ; leur chute brutale menace le cœur.",
+   "comment": "Le médecin dose phosphate, potassium et magnésium, enregistre un ECG et ralentit la renutrition.",
+   "oui": "dx:refeeding", "non": "q_instable", "lo": "renutrition à risque", "ln": "pas de renutrition"},
+ "q_instable": {"e": "E1", "q": "L'adolescent qui maigrit a-t-il une fréquence cardiaque sous 45 par minute, une pression sous 80/50 mmHg ou une température sous 35,5 °C ?",
+   "pourquoi": "Une dénutrition sévère épuise le muscle cardiaque et les réserves thermiques ; ces seuils annoncent l'arythmie et imposent l'hospitalisation.",
+   "comment": "Le médecin mesure les constantes couché puis debout, la température, et enregistre un ECG avec dosage des électrolytes.",
+   "oui": "dx:bradycardie", "non": "q_nourrisson", "lo": "instable", "ln": "constantes sûres"},
+ # É2
+ "q_nourrisson": {"e": "E2", "q": "S'agit-il d'un nourrisson qui vomit ou régurgite ses repas ?",
+   "pourquoi": "Chez le nourrisson, le rejet des repas vient d'un obstacle, d'une allergie ou d'un reflux, avec des enjeux différents de ceux de l'enfant plus grand.",
+   "comment": "Le médecin fait décrire le rejet, sa force, son délai après la tétée et la courbe pondérale.",
+   "oui": "q_jet", "non": "q_tca", "lo": "nourrisson", "ln": "enfant ou adolescent"},
+ "q_tca": {"e": "E2", "q": "L'adolescent restreint-il son alimentation, fait-il des crises ou se fait-il vomir par souci de son poids ou de son apparence ?",
+   "pourquoi": "Une distorsion de l'image du corps définit les troubles des conduites alimentaires et change la prise en charge.",
+   "comment": "Le médecin prévoit un temps d'entretien confidentiel et interroge sur la peur de grossir, les crises et les purges.",
+   "oui": "q_anorexie", "non": "q_exces", "lo": "souci du poids", "ln": "pas de souci"},
+ "q_exces": {"e": "E2", "q": "L'IMC dépasse-t-il le seuil d'obésité sur les courbes suisses ?",
+   "pourquoi": "Un excès pondéral oriente vers un bilan différent de celui de l'enfant qui mange peu.",
+   "comment": "Le médecin pèse et mesure l'enfant et reporte l'IMC sur les courbes de Pédiatrie Suisse.",
+   "oui": "q_hyperphagie", "non": "q_dysphagie", "lo": "obésité", "ln": "IMC non excessif"},
+ # É3A
+ "q_jet": {"e": "E3A", "q": "Le nourrisson de quelques semaines vomit-il en jet, sans bile, peu après chaque tétée, et réclame-t-il à nouveau ?",
+   "pourquoi": "Un muscle pylorique hypertrophié ferme la sortie de l'estomac ; le lait reflue avec force et l'enfant se déshydrate.",
+   "comment": "Le médecin cherche la déshydratation, palpe l'olive pylorique, dose les gaz du sang et demande une échographie du pylore.",
+   "oui": "dx:pylore", "non": "q_lait", "lo": "vomissement en jet", "ln": "pas en jet"},
+ "q_lait": {"e": "E3A", "q": "Des symptômes digestifs ou cutanés, comme du sang dans les selles, de l'eczéma ou de l'urticaire, suivent-ils le lait de vache ?",
+   "pourquoi": "Une réaction immunitaire contre les protéines du lait enflamme l'intestin ou la peau, immédiatement ou en différé.",
+   "comment": "Le médecin chronomètre le délai entre biberon et symptômes, examine la peau et les selles, puis propose une éviction diagnostique.",
+   "oui": "dx:aplv", "non": "q_rgo", "lo": "lien au lait", "ln": "aucun lien"},
+ "q_rgo": {"e": "E3A", "q": "Le nourrisson régurgite-t-il passivement après les repas tout en restant content et en grandissant bien ?",
+   "pourquoi": "Un sphincter immature laisse refluer le lait ; une croissance normale prouve que le reflux reste physiologique.",
+   "comment": "Le médecin trace la courbe pondérale, quantifie les apports en ml par kg et par jour et cherche une suralimentation.",
+   "oui": "dx:rgo", "non": "imp:nourrisson", "lo": "reflux simple", "ln": "tableau atypique"},
+ # É3B
+ "q_anorexie": {"e": "E3B", "q": "L'adolescent restreint-il ses apports avec une peur intense de grossir et une perte de poids ?",
+   "pourquoi": "Une restriction volontaire dénutrit le cœur, l'os et le cerveau ; le diagnostic se pose après exclusion d'une maladie organique.",
+   "comment": "Le médecin trace la cinétique pondérale, mesure les constantes couché puis debout et cherche une diarrhée, une fièvre ou une polyurie qui orienterait ailleurs.",
+   "oui": "dx:anorexie", "non": "q_boulimie", "lo": "restriction", "ln": "pas de restriction"},
+ "q_boulimie": {"e": "E3B", "q": "L'adolescent fait-il des crises de suralimentation suivies de vomissements, de laxatifs ou de jeûne ?",
+   "pourquoi": "Les purges répétées vident le potassium et érodent les dents ; les crises s'accompagnent souvent d'impulsivité et de risque suicidaire.",
+   "comment": "Le médecin regarde la face palatine des incisives, palpe les parotides, cherche des callosités sur le dos de la main et dose la kaliémie.",
+   "oui": "dx:boulimie", "non": "imp:tca", "lo": "crises et purges", "ln": "pas de crises"},
+ # É3C
+ "q_dysphagie": {"e": "E3C", "q": "L'enfant tousse-t-il pendant les repas, mange-t-il très lentement ou fait-il des pneumopathies à répétition ?",
+   "pourquoi": "Un trouble neurologique de la déglutition laisse passer les aliments dans les voies aériennes, parfois sans toux.",
+   "comment": "Le médecin observe un repas, mesure sa durée, examine la sphère oro-faciale et demande une évaluation de la déglutition.",
+   "oui": "dx:dysphagie", "non": "q_pica", "lo": "fausses routes", "ln": "déglutition sûre"},
+ "q_pica": {"e": "E3C", "q": "L'enfant mange-t-il de la terre, de la peinture ou ses cheveux, ou régurgite-t-il pour remâcher ?",
+   "pourquoi": "Le pica expose au plomb et au trichobézoard, et il révèle souvent une carence en fer.",
+   "comment": "Le médecin demande l'âge du logement, cherche une alopécie et une masse épigastrique, et dose la ferritine et la plombémie.",
+   "oui": "dx:pica", "non": "q_arfid", "lo": "ingestion anormale", "ln": "pas de pica"},
+ "q_arfid": {"e": "E3C", "q": "L'enfant n'accepte-t-il que très peu d'aliments, sans désir de minceur, avec une courbe qui casse ou après une fausse route ?",
+   "pourquoi": "Un évitement par peur ou par dégoût sensoriel entraîne des carences et une dénutrition, sans distorsion de l'image du corps.",
+   "comment": "Le médecin compte les aliments acceptés, cherche l'événement déclenchant et reporte poids, taille et IMC sur les courbes.",
+   "oui": "dx:arfid", "non": "q_neophobie", "lo": "évitement sévère", "ln": "répertoire suffisant"},
+ "q_neophobie": {"e": "E3C", "q": "Le jeune enfant refuse-t-il les aliments nouveaux tout en grandissant normalement sur ses courbes ?",
+   "pourquoi": "La néophobie protège le jeune enfant des aliments inconnus ; une croissance normale prouve qu'elle reste physiologique.",
+   "comment": "Le médecin liste le répertoire alimentaire, repère le lait ou les jus en excès et trace la courbe.",
+   "oui": "dx:neophobie", "non": "imp:selectif", "lo": "sélectivité bénigne", "ln": "courbe anormale"},
+ # É3D
+ "q_hyperphagie": {"e": "E3D", "q": "L'enfant fait-il des crises où il mange beaucoup avec une perte de contrôle ?",
+   "pourquoi": "Une hyperphagie boulimique entretient l'obésité et relève d'une prise en charge psychologique propre.",
+   "comment": "Le médecin interroge en confidentialité sur les crises, la honte et les compensations, et explore l'humeur.",
+   "oui": "dx:boulimie", "non": "q_obesite", "lo": "crises", "ln": "pas de crises"},
+ "q_obesite": {"e": "E3D", "q": "La taille de l'enfant reste-t-elle normale ou avancée pendant que le poids augmente ?",
+   "pourquoi": "Un excès d'apports accélère aussi la croissance ; une taille qui ralentit avec un poids qui monte oriente vers une cause endocrinienne.",
+   "comment": "Le médecin trace ensemble la courbe de taille et la courbe d'IMC, recherche un rebond d'adiposité précoce et quantifie boissons sucrées, écrans et sommeil.",
+   "oui": "dx:obesite", "non": "imp:obesite", "lo": "taille normale", "ln": "taille ralentie"},
+}
+
+IMPASSES = {
+ "nourrisson": {"titre": "Le rejet du nourrisson reste atypique", "texte": "Le médecin pèse l'enfant chaque semaine, recherche une infection urinaire ou une cause neurologique et l'adresse en gastroentérologie pédiatrique si la courbe fléchit."},
+ "tca": {"titre": "Le trouble alimentaire reste inclassé", "texte": "Le médecin adresse l'adolescent à une consultation spécialisée des troubles alimentaires et surveille les constantes et le poids."},
+ "selectif": {"titre": "La difficulté alimentaire reste inexpliquée", "texte": "Le médecin recherche une maladie organique, une carence ou un trouble des interactions et adresse l'enfant à une consultation pluridisciplinaire de l'oralité."},
+ "obesite": {"titre": "L'obésité s'accompagne d'une taille qui ralentit", "texte": "Le médecin recherche un Cushing, une hypothyroïdie ou un syndrome génétique et adresse l'enfant en endocrinologie pédiatrique."},
+}
+
+SORTIES = {
+ "rgo": [{"q": "Les vomissements deviennent-ils verts ou en jet, ou la courbe pondérale casse-t-elle ?", "vers": "q_bilieux", "pourquoi": "Un reflux qui change de nature fait rechercher un obstacle chirurgical."}],
+ "neophobie": [{"q": "La courbe casse-t-elle ou le répertoire se réduit-il à très peu d'aliments ?", "vers": "q_arfid", "pourquoi": "Une sélectivité qui retentit sur la croissance n'est plus physiologique."}],
+ "obesite": [{"q": "La taille ralentit-elle pendant que le poids monte ?", "vers": "imp:obesite", "pourquoi": "Une cassure staturale fait rechercher une cause endocrinienne."}],
+ "anorexie": [{"q": "La fréquence cardiaque, la pression ou la température baissent-elles ?", "vers": "q_instable", "pourquoi": "Une instabilité somatique impose l'hospitalisation."}],
+ "aplv": [{"q": "Une gêne respiratoire ou un malaise apparaît-il quelques minutes après le lait ?", "vers": "q_anaph", "pourquoi": "Une allergie IgE médiée peut évoluer vers l'anaphylaxie."}],
+}

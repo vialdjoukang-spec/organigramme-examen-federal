@@ -1,0 +1,116 @@
+SSP = (106, "S8.2")
+# Algorithme décisionnel du SSP S8.2 (brûlures, lésions dues au froid) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin sécurise d'abord les voies aériennes, traite l'hypothermie, lave l'œil brûlé, puis évalue l'étendue, les loges et l'électrisation à haut voltage.", "entree": "q_inhal"},
+ {"id": "E2", "n": "É2", "titre": "Classer la lésion selon l'agent et la profondeur", "but": "Le médecin sépare le froid, l'agent chimique ou électrique, puis la brûlure thermique profonde de la brûlure superficielle.", "entree": "q_froid"},
+ {"id": "E3A", "n": "É3A", "titre": "Brûlure thermique profonde", "but": "Le médecin sépare le troisième degré du deuxième degré profond, qui relèvent tous deux du chirurgien.", "entree": "q_troisieme"},
+ {"id": "E3B", "n": "É3B", "titre": "Brûlure thermique superficielle", "but": "Le médecin sépare le deuxième degré superficiel, le coup de soleil et le premier degré.", "entree": "q_phlyct"},
+ {"id": "E3C", "n": "É3C", "titre": "Brûlure chimique ou électrique", "but": "Le médecin lave la brûlure chimique et surveille le cœur après une électrisation domestique.", "entree": "q_chimique"},
+ {"id": "E3D", "n": "É3D", "titre": "Lésion due au froid", "but": "Le médecin évalue la profondeur de la gelure après réchauffement et reconnaît le pied de tranchée.", "entree": "q_geluredeep"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe la lésion selon l'agent et la profondeur.",
+ "E2>E3A": "La brûlure thermique paraît profonde : le médecin précise son degré.",
+ "E2>E3B": "La brûlure thermique reste sensible et rouge : le médecin précise son degré.",
+ "E2>E3C": "Un produit chimique ou l'électricité a causé la lésion : le médecin adapte le lavage et la surveillance.",
+ "E2>E3D": "Le froid a causé la lésion : le médecin évalue la profondeur après réchauffement.",
+ "E3A>E3B": "La brûlure n'est pas profonde à l'examen : le médecin cherche un degré superficiel.",
+}
+
+Q = {
+ # É1
+ "q_inhal": {"e": "E1", "q": "Le patient a-t-il été exposé à un incendie en espace clos, avec voix rauque, suies dans la bouche, toux noirâtre ou stridor ?",
+   "pourquoi": "Les fumées chaudes brûlent le larynx, qui gonfle en quelques heures, et le monoxyde de carbone empoisonne l'oxygénation.",
+   "comment": "Le médecin examine la bouche et les narines, écoute la voix, donne l'oxygène à haut débit et appelle l'anesthésiste pour une intubation précoce ; il mesure la carboxyhémoglobine.",
+   "oui": "dx:inhalation", "non": "q_hypothermie", "lo": "inhalation", "ln": "voies aériennes libres"},
+ "q_hypothermie": {"e": "E1", "q": "La température centrale est-elle très basse chez un patient somnolent ou inconscient ?",
+   "pourquoi": "Le cœur froid devient instable et peut fibriller à la moindre mobilisation brusque.",
+   "comment": "Le médecin mesure la température centrale, mobilise le patient en douceur, l'isole du froid et appelle le 144 ; il discute l'ECMO en cas d'arrêt.",
+   "oui": "dx:hypothermie", "non": "q_oeil", "lo": "hypothermie", "ln": "température normale"},
+ "q_oeil": {"e": "E1", "q": "Un produit chimique a-t-il été projeté dans l'œil ?",
+   "pourquoi": "Une base pénètre la cornée en quelques minutes et peut rendre aveugle, et seul le lavage immédiat limite la lésion.",
+   "comment": "Le médecin lave l'œil abondamment sans attendre, contrôle le pH du cul-de-sac et adresse le patient en ophtalmologie.",
+   "oui": "dx:oeil", "non": "q_etendue", "lo": "projection oculaire", "ln": "œil indemne"},
+ "q_etendue": {"e": "E1", "q": "Les brûlures du deuxième et du troisième degré couvrent-elles plus de 20 % de la surface corporelle chez l'adulte ?",
+   "pourquoi": "Une brûlure étendue fait fuir le plasma et provoque un choc des brûlés dans les premières heures.",
+   "comment": "Le médecin calcule la surface par la règle des 9 ou la paume, sans compter le premier degré, débute le remplissage et organise le transfert en centre des brûlés.",
+   "oui": "dx:etendue", "non": "q_loges", "lo": "brûlure étendue", "ln": "brûlure limitée"},
+ "q_loges": {"e": "E1", "q": "Une brûlure profonde fait-elle le tour d'un membre ou du thorax, avec une loge tendue ou un pouls qui disparaît ?",
+   "pourquoi": "L'escarre rigide empêche l'œdème de s'étendre et comprime les vaisseaux ou gêne la respiration.",
+   "comment": "Le médecin palpe les loges, suit les pouls au Doppler et demande une escarrotomie si la circulation baisse.",
+   "oui": "dx:loges", "non": "q_hautvolt", "lo": "brûlure circulaire", "ln": "brûlure non circulaire"},
+ "q_hautvolt": {"e": "E1", "q": "Le patient a-t-il été électrisé par un courant de haute tension (plus de 1000 V) ?",
+   "pourquoi": "Le courant détruit les muscles en profondeur sous une peau peu atteinte et libère myoglobine et potassium.",
+   "comment": "Le médecin enregistre un ECG, dose CK, potassium et myoglobine et surveille les loges et la diurèse.",
+   "oui": "dx:hautvoltage", "non": "q_froid", "lo": "haute tension", "ln": "pas de haute tension"},
+ # É2
+ "q_froid": {"e": "E2", "q": "La lésion est-elle due au froid ?",
+   "pourquoi": "Le froid lèse les tissus par cristaux de glace et par ischémie, avec une conduite propre.",
+   "comment": "Le médecin fait préciser les conditions d'exposition et la durée.",
+   "oui": "q_geluredeep", "non": "q_agent", "lo": "froid", "ln": "chaleur ou agent"},
+ "q_agent": {"e": "E2", "q": "La brûlure est-elle due à un produit chimique ou à l'électricité ?",
+   "pourquoi": "Un produit chimique continue d'agir tant qu'il n'est pas lavé, et l'électricité peut troubler le rythme cardiaque.",
+   "comment": "Le médecin identifie le produit ou la source électrique.",
+   "oui": "q_chimique", "non": "q_profonde", "lo": "chimique ou électrique", "ln": "thermique"},
+ "q_profonde": {"e": "E2", "q": "La brûlure est-elle blanche, brune ou peu sensible à la piqûre ?",
+   "pourquoi": "Une brûlure qui a détruit les terminaisons nerveuses atteint le derme profond.",
+   "comment": "Le médecin teste la sensibilité à la piqûre et la recoloration à la vitropression.",
+   "oui": "q_troisieme", "non": "q_phlyct", "lo": "profonde", "ln": "superficielle"},
+ # É3A
+ "q_troisieme": {"e": "E3A", "q": "La brûlure est-elle cartonnée, blanche ou brune, et totalement insensible ?",
+   "pourquoi": "Le troisième degré détruit toute l'épaisseur de la peau et ne cicatrise pas sans greffe.",
+   "comment": "Le médecin palpe la consistance et teste la piqûre.",
+   "oui": "dx:troisieme", "non": "q_profond", "lo": "insensible", "ln": "sensibilité partielle"},
+ "q_profond": {"e": "E3A", "q": "Le fond est-il blanc-rosé, peu sensible, avec une recoloration lente à la vitropression ?",
+   "pourquoi": "Le deuxième degré profond détruit la plupart des annexes et cicatrise mal sans chirurgie.",
+   "comment": "Le médecin appuie sur la brûlure et observe le temps de recoloration.",
+   "oui": "dx:profond", "non": "q_phlyct", "lo": "recoloration lente", "ln": "recoloration rapide"},
+ # É3B
+ "q_phlyct": {"e": "E3B", "q": "Des cloques recouvrent-elles un derme rouge vif, sensible, qui blanchit et se recolore vite ?",
+   "pourquoi": "Le deuxième degré superficiel préserve les annexes, qui reconstruisent la peau en deux semaines.",
+   "comment": "Le médecin ouvre les cloques, teste la sensibilité et la recoloration et applique un pansement gras.",
+   "oui": "dx:superficiel", "non": "q_soleil", "lo": "phlyctènes", "ln": "pas de cloque"},
+ "q_soleil": {"e": "E3B", "q": "La rougeur est-elle limitée aux zones exposées après une exposition au soleil ?",
+   "pourquoi": "Les ultraviolets provoquent une inflammation de l'épiderme bien limitée aux zones découvertes.",
+   "comment": "Le médecin regarde les limites de la rougeur et recherche une fièvre ou des cloques étendues.",
+   "oui": "dx:soleil", "non": "q_premier", "lo": "zones exposées", "ln": "autre cause"},
+ "q_premier": {"e": "E3B", "q": "La peau est-elle rouge, sèche et douloureuse, sans cloque ?",
+   "pourquoi": "Le premier degré ne touche que l'épiderme et guérit sans cicatrice.",
+   "comment": "Le médecin refroidit la brûlure à l'eau tiède et vérifie l'absence de cloque.",
+   "oui": "dx:premier", "non": "imp:brulure", "lo": "érythème sec", "ln": "aucun profil"},
+ # É3C
+ "q_chimique": {"e": "E3C", "q": "Un acide ou une base ont-ils brûlé la peau ?",
+   "pourquoi": "Le produit continue de détruire les tissus tant qu'il reste au contact, et l'acide fluorhydrique chélate le calcium.",
+   "comment": "Le médecin retire les vêtements et lave abondamment ; devant une douleur disproportionnée après un antirouille, il suspecte l'acide fluorhydrique et dose le calcium.",
+   "oui": "dx:chimique", "non": "q_basvolt", "lo": "agent chimique", "ln": "électricité"},
+ "q_basvolt": {"e": "E3C", "q": "Après une électrisation domestique, le patient a-t-il perdu connaissance, ressenti une douleur thoracique ou présente-t-il un ECG anormal ?",
+   "pourquoi": "Le courant domestique traverse le cœur et peut provoquer un trouble du rythme.",
+   "comment": "Le médecin enregistre un ECG et surveille le rythme cardiaque si l'un de ces signes est présent.",
+   "oui": "dx:basvoltage", "non": "imp:brulure", "lo": "signe cardiaque", "ln": "aucun profil"},
+ # É3D
+ "q_geluredeep": {"e": "E3D", "q": "Après réchauffement, la zone reste-t-elle insensible, avec des cloques hémorragiques ?",
+   "pourquoi": "Une gelure profonde détruit les vaisseaux et les tissus sous la peau et expose à l'amputation.",
+   "comment": "Le médecin réchauffe dans un bain tiède, teste la sensibilité et adresse en centre spécialisé pour une scintigraphie.",
+   "oui": "dx:geluredeep", "non": "q_gelure", "lo": "gelure profonde", "ln": "sensibilité revenue"},
+ "q_gelure": {"e": "E3D", "q": "La zone engourdie devient-elle douloureuse au réchauffement, avec une rougeur ou des cloques claires ?",
+   "pourquoi": "Une gelure superficielle ne touche que la peau, qui se reconstruit.",
+   "comment": "Le médecin réchauffe dans un bain tiède, protège les cloques et prévient le regel.",
+   "oui": "dx:gelure", "non": "q_tranchee", "lo": "gelure superficielle", "ln": "pas de gelure"},
+ "q_tranchee": {"e": "E3D", "q": "Les pieds sont-ils restés longtemps dans des chaussures humides au froid, sans gel, puis sont-ils devenus rouges et douloureux ?",
+   "pourquoi": "Le froid humide prolongé provoque une ischémie et une atteinte nerveuse sans congélation.",
+   "comment": "Le médecin sèche et réchauffe les pieds, les surélève et surveille l'infection.",
+   "oui": "dx:tranchee", "non": "imp:brulure", "lo": "froid humide", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "brulure": {"titre": "La lésion reste mal classée", "texte": "Le médecin réévalue la profondeur après 48 à 72 heures, car une brûlure s'approfondit souvent, et adresse au centre des brûlés toute brûlure du visage, des mains, du périnée ou des articulations."},
+}
+
+SORTIES = {
+ "premier": [{"q": "Des cloques apparaissent-elles dans les heures qui suivent ?", "vers": "q_phlyct", "pourquoi": "La brûlure est alors au moins un deuxième degré."}],
+ "superficiel": [{"q": "La recoloration devient-elle lente lors du contrôle à 48 heures ?", "vers": "q_profond", "pourquoi": "Une brûlure peut s'approfondir et devenir chirurgicale."}],
+ "gelure": [{"q": "Le patient est-il somnolent, frissonne-t-il ou sa température centrale est-elle basse ?", "vers": "q_hypothermie", "pourquoi": "L'hypothermie se traite avant la gelure."}],
+ "chimique": [{"q": "Le produit a-t-il aussi atteint les yeux ?", "vers": "q_oeil", "pourquoi": "Le lavage oculaire passe avant tout."}],
+ "basvoltage": [{"q": "La tension dépassait-elle 1000 V ?", "vers": "q_hautvolt", "pourquoi": "Une électrisation à haute tension impose la recherche de rhabdomyolyse."}],
+}

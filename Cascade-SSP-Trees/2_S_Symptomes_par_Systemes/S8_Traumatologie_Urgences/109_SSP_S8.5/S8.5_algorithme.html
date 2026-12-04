@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme S8.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 109, "code": "S8.5", "titre": "Noyade ou quasi-noyade", "circuit": "MONOGRAPHIQUE", "source_dossier": "master/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/109_SSP_S8.5/json_S8.5_à_Auditer", "regle_or": "Le médecin extrait la victime à l'horizontale en protégeant l'axe cervical après un plongeon, commence par cinq insufflations puis la RCP en cas d'arrêt, classe le patient selon Szpilman et recherche toujours la cause de la submersion."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin vérifie d'abord le pouls, la respiration, la moelle, l'accident de plongée et le choc, car ces situations tuent en quelques minutes.", "entree": "q_pouls"}, {"id": "E2", "n": "É2", "titre": "Classer la victime selon l'atteinte dominante", "but": "Le médecin range la victime selon le cerveau, le poumon ou la cause de la submersion, car chaque atteinte ouvre son étage.", "entree": "q_coma"}, {"id": "E3A", "n": "É3A", "titre": "Atteinte respiratoire aiguë : grade de l'œdème", "but": "Le médecin gradue l'atteinte pulmonaire, car le grade décide de la ventilation et du lieu de soins.", "entree": "q_sdra"}, {"id": "E3B", "n": "É3B", "titre": "Cause de la submersion : pourquoi la victime a coulé", "but": "Le médecin recherche l'événement qui a fait couler la victime, car il peut récidiver et tuer hors de l'eau.", "entree": "q_qtlong"}, {"id": "E3C", "n": "É3C", "titre": "Cerveau et température", "but": "Le médecin distingue un coma anoxique d'une hypothermie qui ralentit la conscience.", "entree": "q_encephalo"}, {"id": "E3D", "n": "É3D", "titre": "Submersion brève : surveillance et complications retardées", "but": "Le médecin repère l'infection qui apparaît après coup, puis classe la submersion bénigne.", "entree": "q_retard"}], "passages": {"E1>E2": "La victime respire, a un pouls et ne montre ni lésion médullaire ni accident de plongée : le médecin cherche l'atteinte dominante.", "E2>E3A": "Des signes respiratoires dominent : le médecin gradue l'œdème pulmonaire.", "E2>E3B": "La victime a perdu connaissance sans lutter : le médecin cherche la cause qui l'a fait couler.", "E2>E3C": "La conscience ou la température restent anormales : le médecin distingue l'anoxie cérébrale de l'hypothermie.", "E2>E3D": "La submersion est brève et sans signe grave : le médecin recherche une complication retardée."}, "q": {"q_pouls": {"e": "E1", "q": "La victime est-elle inconsciente et sans pouls central ?", "pourquoi": "L'arrêt de la noyade est d'abord hypoxique : sans oxygène, le cœur s'arrête, et la réanimation commence par l'apport d'air.", "comment": "Le médecin palpe le pouls carotidien pendant dix secondes, appelle le 144 et débute la RCP par cinq insufflations.", "oui": "dx:acr", "non": "q_respire", "lo": "arrêt cardiaque", "ln": "pouls présent"}, "q_respire": {"e": "E1", "q": "La victime a-t-elle un pouls mais ne respire-t-elle pas ?", "pourquoi": "Une apnée avec pouls conservé précède de peu l'arrêt cardiaque, et la ventilation seule peut l'éviter.", "comment": "Le médecin libère les voies aériennes, observe le thorax et ventile au masque avec oxygène.", "oui": "dx:apnee", "non": "q_plongeon", "lo": "apnée", "ln": "respire"}, "q_plongeon": {"e": "E1", "q": "Une faiblesse des membres, une hypotension ou une bradycardie suit-elle un plongeon en eau peu profonde ?", "pourquoi": "Le choc de la tête contre le fond fracture le rachis cervical, et la lésion médullaire provoque un choc neurogène.", "comment": "Le médecin sort la victime de l'eau en bloc, immobilise le rachis et teste la force des quatre membres.", "oui": "dx:cervical", "non": "q_plongee", "lo": "lésion médullaire", "ln": "pas de plongeon"}, "q_plongee": {"e": "E1", "q": "Un signe neurologique ou thoracique apparaît-il dans les minutes qui suivent une remontée de plongée en bouteille ?", "pourquoi": "L'air comprimé qui se dilate à la remontée déchire les alvéoles et envoie des bulles dans les artères du cerveau.", "comment": "Le médecin interroge sur le profil de plongée, donne de l'oxygène pur et organise le transfert vers un caisson hyperbare.", "oui": "dx:plongee", "non": "q_choc", "lo": "accident de plongée", "ln": "pas de plongée"}, "q_choc": {"e": "E1", "q": "La victime crache-t-elle une spume rosée abondante, avec des crépitants diffus et une hypotension ?", "pourquoi": "L'eau inhalée détruit le surfactant et inonde les alvéoles, et l'hypoxie sévère s'accompagne d'un choc.", "comment": "Le médecin ausculte, mesure la saturation et la pression, donne de l'oxygène à haut débit et prépare une ventilation avec PEEP.", "oui": "dx:oapgrave", "non": "q_coma", "lo": "grade 4", "ln": "pas de choc"}, "q_coma": {"e": "E2", "q": "La victime reste-t-elle inconsciente, confuse ou froide après la sortie de l'eau ?", "pourquoi": "Une conscience altérée traduit l'anoxie cérébrale ou l'hypothermie, qui changent la réanimation.", "comment": "Le médecin évalue le score de Glasgow et mesure la température centrale.", "oui": "q_encephalo", "non": "q_poumon", "lo": "conscience altérée", "ln": "consciente"}, "q_poumon": {"e": "E2", "q": "La victime tousse-t-elle, présente-t-elle des crépitants ou une saturation basse ?", "pourquoi": "L'eau inhalée lèse les alvéoles, et l'intensité de l'atteinte fixe le grade de la noyade.", "comment": "Le médecin ausculte les deux champs, mesure la saturation et la fréquence respiratoire.", "oui": "q_sdra", "non": "q_cause", "lo": "atteinte respiratoire", "ln": "poumons libres"}, "q_cause": {"e": "E2", "q": "La victime a-t-elle perdu connaissance dans l'eau sans lutter ni appeler ?", "pourquoi": "Un malaise silencieux dans l'eau révèle une cause médicale de la submersion, qui doit être trouvée.", "comment": "Le médecin interroge les témoins sur le début de l'accident et sur ce que faisait la victime.", "oui": "q_qtlong", "non": "q_retard", "lo": "malaise silencieux", "ln": "accident simple"}, "q_sdra": {"e": "E3A", "q": "L'hypoxémie persiste-t-elle sous ventilation avec PEEP, avec des opacités bilatérales à la radiographie ?", "pourquoi": "La perte du surfactant et l'inflammation alvéolaire créent un SDRA, qui exige une ventilation protectrice.", "comment": "Le médecin mesure les gaz du sang sous PEEP et demande une radiographie du thorax.", "oui": "dx:sdra", "non": "q_oapmodere", "lo": "SDRA", "ln": "oxygénation correcte"}, "q_oapmodere": {"e": "E3A", "q": "La victime présente-t-elle une toux spumeuse et des crépitants diffus, avec une pression normale ?", "pourquoi": "L'œdème pulmonaire sans choc correspond au grade 3 et demande une oxygénation sous surveillance.", "comment": "Le médecin ausculte, mesure la pression et la saturation et hospitalise la victime sous oxygène.", "oui": "dx:oapmodere", "non": "imp:poumon", "lo": "grade 3", "ln": "aucun profil"}, "q_qtlong": {"e": "E3B", "q": "Un bon nageur a-t-il coulé brusquement sans lutte, ou a-t-il des syncopes à l'effort ou une mort subite dans sa famille ?", "pourquoi": "L'eau froide et la nage déclenchent une arythmie chez un porteur de QT long, qui coule sans se débattre.", "comment": "Le médecin enregistre un ECG et mesure le QT corrigé, puis interroge sur la famille.", "oui": "dx:qtlong", "non": "q_comitiale", "lo": "arythmie suspecte", "ln": "pas d'arythmie"}, "q_comitiale": {"e": "E3B", "q": "La victime présente-t-elle une morsure latérale de la langue ou une confusion prolongée ?", "pourquoi": "Une crise épileptique dans l'eau fait perdre le contrôle des voies aériennes, et la confusion post-critique dure.", "comment": "Le médecin inspecte la langue, recherche une épilepsie connue et demande un avis neurologique.", "oui": "dx:comitiale", "non": "q_blackout", "lo": "crise comitiale", "ln": "pas de crise"}, "q_blackout": {"e": "E3B", "q": "La perte de connaissance est-elle survenue pendant une apnée volontaire précédée d'une hyperventilation ?", "pourquoi": "L'hyperventilation abaisse le CO2 et retarde l'envie de respirer, si bien que l'oxygène s'épuise avant l'alarme.", "comment": "Le médecin interroge sur l'apnée, sa durée et les respirations rapides qui l'ont précédée.", "oui": "dx:blackout", "non": "q_hydrocution", "lo": "syncope d'apnée", "ln": "pas d'apnée"}, "q_hydrocution": {"e": "E3B", "q": "La perte de connaissance est-elle survenue à l'entrée dans l'eau froide, après le soleil, un repas ou de l'alcool ?", "pourquoi": "Le contraste thermique brutal déclenche un réflexe vagal et une syncope dès l'immersion.", "comment": "Le médecin interroge sur la température de l'eau, l'exposition au soleil, le repas et l'alcool.", "oui": "dx:hydrocution", "non": "imp:cause", "lo": "hydrocution", "ln": "aucune cause"}, "q_encephalo": {"e": "E3C", "q": "La victime reste-t-elle dans le coma après une submersion prolongée, alors que l'oxygénation est restaurée ?", "pourquoi": "L'anoxie prolongée tue les neurones, et le cerveau gonfle dans les heures qui suivent.", "comment": "Le médecin évalue le Glasgow et les pupilles, maintient une oxygénation et une température contrôlées et diffère le pronostic.", "oui": "dx:encephalo", "non": "q_hypothermie", "lo": "coma anoxique", "ln": "conscience revient"}, "q_hypothermie": {"e": "E3C", "q": "La victime est-elle froide, frissonnante ou confuse après l'immersion ?", "pourquoi": "L'eau refroidit le corps bien plus vite que l'air, et un cœur froid fait une arythmie à la moindre manipulation brusque.", "comment": "Le médecin mesure la température centrale, manipule la victime à l'horizontale et la réchauffe.", "oui": "dx:hypothermie", "non": "imp:cerveau", "lo": "hypothermie", "ln": "aucun profil"}, "q_retard": {"e": "E3D", "q": "Une fièvre et une toux sont-elles apparues un à trois jours après la submersion ?", "pourquoi": "L'eau inhalée apporte des germes et des particules qui infectent le poumon après un intervalle libre.", "comment": "Le médecin ausculte, prend la température et demande une radiographie du thorax et une CRP.", "oui": "dx:pneumopathie", "non": "q_benigne", "lo": "infection retardée", "ln": "pas de fièvre"}, "q_benigne": {"e": "E3D", "q": "La submersion a-t-elle été brève, avec une toux immédiate et sans perte de connaissance ?", "pourquoi": "Sans inhalation importante, le poumon reste sain, mais un œdème peut encore apparaître dans les heures suivantes.", "comment": "Le médecin ausculte, mesure la saturation et surveille la victime quelques heures.", "oui": "dx:benigne", "non": "imp:breve", "lo": "grades 1 et 2", "ln": "aucun profil"}}, "impasses": {"poumon": {"titre": "Aucun grade ne se confirme", "texte": "Le médecin garde la victime sous oxygène et surveillance, répète la saturation et l'auscultation et demande une radiographie du thorax."}, "cause": {"titre": "Aucune cause de submersion ne se confirme", "texte": "Le médecin enregistre un ECG, dose la glycémie et l'alcoolémie et recherche une intoxication ou un traumatisme."}, "cerveau": {"titre": "La conscience reste altérée sans cause claire", "texte": "Le médecin dose la glycémie, recherche une intoxication et demande un scanner cérébral."}, "breve": {"titre": "Le profil de la submersion reste flou", "texte": "Le médecin surveille la victime plusieurs heures avec saturation et auscultation répétées avant tout retour à domicile."}}, "sorties": {"benigne": [{"q": "Une toux, une dyspnée ou une baisse de saturation apparaissent-elles pendant la surveillance ?", "vers": "q_poumon", "pourquoi": "Un œdème pulmonaire peut apparaître après quelques heures : le médecin regrade la victime."}], "hydrocution": [{"q": "La victime a-t-elle déjà fait une syncope à l'effort ?", "vers": "q_qtlong", "pourquoi": "Une syncope à l'effort fait rechercher une arythmie héréditaire."}], "blackout": [{"q": "La syncope est-elle survenue sans hyperventilation préalable ?", "vers": "q_qtlong", "pourquoi": "Sans hyperventilation, une arythmie doit être écartée."}], "hypothermie": [{"q": "Le pouls central devient-il imperceptible ?", "vers": "q_pouls", "pourquoi": "Un cœur froid fait une fibrillation ventriculaire, et la réanimation se poursuit jusqu'au réchauffement."}]}, "dx": {"acr": {"id": "acr", "type": "rouge", "label": "Arrêt cardiorespiratoire par noyade (grade 6)", "dx": ["DX.11"], "urgence": "immédiat", "famille": "F8 · Ventilation et perfusion", "court": "Une victime inconsciente sans pouls central relève de la RCP modifiée commençant par cinq insufflations.", "si": "La victime extraite ne respire pas et n'a pas de pouls, en asystolie ou en activité électrique sans pouls.", "geste": "Le médecin donne cinq insufflations puis la RCP, appelle le 144 ou la Rega, poursuit la réanimation prolongée en eau glacée et organise les soins post-arrêt.", "src": "DX.11", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'hypoxie sévère précède l'arrêt cardiaque.", "cascade": "Le myocarde passe par la bradycardie extrême puis l'asystolie.", "consequence_cible": "Une fibrillation initiale suggère une cause cardiaque primaire."}, "traitement": {"titre": "Protocole thérapeutique complet de l'arrêt cardiorespiratoire par noyade (grade 6 de Szpilman, SRC / ERC)", "colonnes": ["Phase clinique", "Critères et rythme initial", "Protocole chiffré adulte / enfant et posologies suisses", "Interdictions absolues et surveillance"], "lignes": [["1re ligne immédiate : RCP modifiée noyade (secours de base)", "Victime extraite inconsciente, apnéique, sans pouls central (asystolie ou AESP fréquentes)", "Débuter par 5 ventilations de sauvetage initiales (1 s chacune) puis cycles 30:2 adulte (15:2 enfant à 2 sauveteurs) à 100–120 compressions/min ; sécher le thorax et poser le défibrillateur", "ZÉRO manœuvre de Heimlich ou compression abdominale ; ne pas perdre de temps à drainer l'eau des poumons"], ["2e ligne : réanimation avancée normothermique (T >= 30 °C)", "Persistance ACR sous BLS (SMUR / Rega 1414)", "Ventilation BAVU O2 100 % puis intubation précoce + sonde gastrique ; adrénaline 1 mg IV/IO (enfant SwissPedDose 10 µg/kg = 0,1 mL/kg à 1:10 000) toutes les 3–5 min ; si FV/TV après 3 chocs : amiodarone 300 mg IV (enfant 5 mg/kg)", "Vérifier température centrale œsophagienne ou épitympanique dédiée ; capnographie EtCO2 continue"], ["2e ligne modifiée : noyade en eau glacée (< 6 °C) / T < 30 °C", "Température centrale < 30 °C (surtout enfant ou immersion froide)", "Prolonger la RCP sans interruption (dispositif mécanique en hélicoptère Rega) vers centre ECMO (CHUV/HUG/Inselspital/USZ) ; ZÉRO adrénaline ni amiodarone < 30 °C ; max 3 chocs électriques si FV", "Reprendre adrénaline à intervalle doublé (6–10 min) seulement entre 30 et 35 °C ; ne pas déclarer le décès avant réchauffement"], ["3e ligne post-ROSC : soins intensifs et neuro-réanimation", "Retour à une circulation spontanée (ROSC)", "Ventilation protectrice (Vt 6 mL/kg poids idéal, Pplat < 30 cmH2O, PEEP 8–15 cmH2O), objectif SpO2 94–98 % ; noradrénaline 0,05–0,5 µg/kg/min (PAM >= 65–70 mmHg) ; contrôle ciblé de la température (normothermie stricte <= 37,5 °C ou 33–36 °C)", "Éviter hyperoxie sévère, hypocapnie et fièvre ; aucun pronostic neurologique définitif avant H72 hors sédation"]], "fichier": "DX.11.json"}}, "apnee": {"id": "apnee", "type": "rouge", "label": "Arrêt respiratoire isolé (grade 5)", "dx": ["DX.12"], "urgence": "immédiat", "famille": "F8 · Ventilation et perfusion", "court": "Une victime apnéique avec pouls conservé relève de la ventilation seule.", "si": "La victime ne respire pas ou fait des gasps, mais garde un pouls carotidien lent.", "geste": "Le médecin ventile au masque, intube si la respiration ne reprend pas et prend en charge l'œdème pulmonaire en soins intensifs.", "src": "DX.12", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'hypoxie sidère les centres respiratoires.", "cascade": "Le cœur continue de battre avec un sang désaturé.", "consequence_cible": "Sans ventilation, l'arrêt cardiaque suit rapidement."}, "traitement": {"titre": "Protocole thérapeutique complet de l'arrêt respiratoire isolé post-submersion (grade 5 de Szpilman)", "colonnes": ["Étape et palier clinique", "Critères d'évaluation", "Conduite et posologies chiffrées suisses", "Surveillance et pièges critiques"], "lignes": [["1re ligne immédiate : ventilation de sauvetage au bord de l'eau", "Victime inconsciente, apnée ou gasps, pouls carotidien palpable (bradycardie fréquente)", "5 insufflations initiales puis ventilation au BAVU sous O2 100 % (12–15 L/min) à 10–12 insufflations/min adulte (12–20/min enfant, 1 s/insufflation)", "Ne PAS faire de compressions thoraciques tant que le pouls central bat ; zéro manœuvre de Heimlich ; éviter hyperventilation"], ["2e ligne : sécurisation des voies aériennes si apnée persistante", "Absence de reprise ventilatoire spontanée en 2–3 min, GCS <= 8 ou spume abondante", "Intubation orotrachéale séquence rapide (étomidate 0,2–0,3 mg/kg IV ou kétamine 1–2 mg/kg IV + rocuronium 1–1,2 mg/kg IV ; enfant SwissPedDose), puis sonde gastrique", "Contrôle immédiat par capnographie EtCO2 et auscultation bilatérale ; surveiller disparition éventuelle du pouls (basculer en RCP grade 6)"], ["3e ligne aux soins intensifs : prise en charge du SDRA post-inhalation", "Persistance hypoxémie (PaO2/FiO2 < 300 mmHg), opacités alvéolaires bilatérales", "Ventilation protectrice (Vt 6 mL/kg poids idéal, Pplat < 30 cmH2O, PEEP 8–15 cmH2O) ; titration FiO2 pour SpO2 94–98 % ; décubitus ventral si PaO2/FiO2 < 150 mmHg", "Noradrénaline 0,05–0,5 µg/kg/min si hypotension ; zéro antibiothérapie systématique sauf eau souillée ou pneumopathie à J1–J3"], ["Relais et sevrage ventilatoire", "Amélioration hématose et éveil neurologique complet hors sédation", "Épreuve de ventilation spontanée puis extubation ; O2 nasal haut débit ou VNI transitoire si besoin ; paracétamol 1 g IV/PO toutes les 6 h si douleur", "Surveillance SpO2, température et état neurologique pendant 48–72 heures en soins intensifs"]], "fichier": "DX.12.json"}}, "oapgrave": {"id": "oapgrave", "type": "rouge", "label": "Œdème pulmonaire grave avec choc (grade 4)", "dx": ["DX.13"], "urgence": "immédiat", "famille": "F8 · Ventilation et perfusion", "court": "Une spume rosée abondante avec crépitants diffus et hypotension signe un grade 4.", "si": "La victime crache une mousse rosée, est cyanosée, hypotendue et épuisée.", "geste": "Le médecin intube, ventile de façon protectrice selon le poids idéal, soutient l'hémodynamique et discute l'ECMO en cas d'hypoxémie réfractaire.", "src": "DX.13", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'eau inhalée lèse la membrane alvéolo-capillaire.", "cascade": "Les alvéoles s'inondent et le surfactant disparaît.", "consequence_cible": "L'hypoxémie et le choc s'auto-entretiennent."}, "traitement": {"titre": "Protocole de médecine intensive dans l'œdème pulmonaire aigu grave avec choc (grade 4 de Szpilman)", "colonnes": ["Domaine critique", "Critères d'activation et seuils", "Prise en charge immédiate (Soins intensifs CHUV / USZ / HUG)", "Pièges critiques et contre-indications"], "lignes": [["Contrôle des voies aériennes", "OAP diffus + hypotension (PAS < 90 mmHg), spume rosée, épuisement ou Glasgow abaissé", "Intubation orotrachéale séquence rapide avec étomidate 0,3 mg/kg IV ou kétamine 1,5 mg/kg IV + rocuronium 1 mg/kg IV ; aspiration douce sans lavage pulmonaire", "NE PAS tenter de VNI prolongée si choc ou troubles de conscience ; éviter le propofol en bolus hypotenseur"], ["Ventilation mécanique protectrice", "Tout patient intubé en grade 4 (risque majeur de SDRA)", "Vt 6 mL/kg de poids idéal théorique, Pplat < 30 cmH2O, PEEP titrée 8–15 cmH2O, FiO2 pour SpO2 92–96 %", "JAMAIS de grand volume courant (10–12 mL/kg) ni d'hypercapnie ou hyperoxie prolongée extrême"], ["Hypoxémie réfractaire et ECMO VV", "PaO2/FiO2 < 150 puis < 80–100 malgré PEEP optimisée", "Décubitus ventral prolongé (16 h/j) + curarisation courte (cisatracurium) ; discussion rapide d'ECMO veino-veineuse si réfractaire", "Éliminer systématiquement un pneumothorax sous PEEP élevée avant de conclure à un SDRA réfractaire"], ["Soutien hémodynamique du choc", "PAS < 90 mmHg ou PAM < 65 mmHg, marbrures, lactates > 2–4 mmol/L", "Noradrénaline IV continue 0,05–0,5 microgramme/kg/min (cible PAM >= 65–70 mmHg) + bolus cristalloïdes prudents de 250–500 mL guidés par échocardiographie", "NE PAS inonder le poumon par remplissage massif aveugle ni prescrire de furosémide en phase de choc"]], "fichier": "DX.13.json"}}, "cervical": {"id": "cervical", "type": "rouge", "label": "Traumatisme cervical du plongeon", "dx": ["DX.6"], "urgence": "immédiat", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une tétraparésie avec hypotension et bradycardie après un plongeon signe une lésion médullaire avec choc neurogène.", "si": "La victime a plongé en eau peu profonde, flotte face contre l'eau et ne bouge plus les membres.", "geste": "Le médecin extrait en maintenant l'axe tête-cou-tronc, maintient la pression moyenne cible et adresse pour décompression neurochirurgicale.", "src": "DX.6", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La tête heurte le fond.", "cascade": "Le rachis cervical se fracture et comprime la moelle.", "consequence_cible": "La tétraplégie et le choc neurogène s'installent."}, "traitement": {"titre": "Protocole thérapeutique urgent et chirurgical du traumatisme cervical par plongeon (S12-9)", "colonnes": ["Phase de prise en charge", "Priorités cliniques et cibles hémodynamiques", "Traitements pharmacologiques et posologies suisses", "Restrictions critiques et contre-indications"], "lignes": [["Extraction aquatique et libération des voies aériennes", "Maintien strict axe tête-cou-tronc, subluxation mandibulaire sans hyperextension cervicale, priorité absolue à l'hypoxie", "Oxygène 100 pour cent au masque ou ventilation assistée immédiate si apnée C3–C5 ; intubation vidéolaryngoscopique sous MILS", "Proscrire formellement bascule de la tête en arrière, torsion cervicale ou manœuvre de Heimlich"], ["Choc neurogène (hypotension avec bradycardie)", "Maintenir PAM cible 85–90 mmHg pendant les 7 premiers jours pour préserver la perfusion médullaire", "Remplissage cristalloïde prudent NaCl 0,9 pour cent 500 mL titrés + Noradrénaline IVSE 0,05–0,5 microgramme/kg/min ; Atropine 0,5 mg IV si bradycardie symptomatique", "Éviter surcharge volémique massive (risque œdème pulmonaire post-submersion) ; jamais de bêtabloquant"], ["Antalgie préopératoire graduée et protection gastrique", "Réduire la douleur fracturaire cervicale (EVA H1–J7) tout en préservant l'hémostase péridurale urgente", "Paracétamol 1000 mg IV toutes les 6 h (max 4 g/j) ; si douleur sévère : Morphine titrée 2–3 mg IV toutes les 5 min ; Oméprazole 20–40 mg IV/j en soins intensifs", "AINS (ibuprofène, kétoprofène) STRICTEMENT CONTRE-INDIQUÉS en préopératoire (saignement péridural et toxicité rénale)"], ["Décompression chirurgicale et soins intensifs précoces", "Réduction, décompression et stabilisation neurochirurgicale urgente du foyer fracturaire ; prophylaxie TVP dès feu vert chirurgical", "Énoxaparine 40 mg SC/j dès validation de l'hémostase péridurale + bas de compression intermittents ; vérification DFG, allergies et grossesse", "Ne pas administrer de méthylprednisolone haute dose en routine (rapport bénéfice-risque défavorable)"]], "fichier": "DX.6.json"}}, "plongee": {"id": "plongee", "type": "rouge", "label": "Barotraumatisme pulmonaire ou embolie gazeuse de plongée", "dx": ["DX.10"], "urgence": "immédiat", "famille": "F8 · Ventilation et perfusion", "court": "Un signe neurologique ou thoracique dans les minutes qui suivent une remontée de plongée impose l'oxygène et la recompression.", "si": "Le plongeur présente après la remontée un déficit, une confusion, une douleur thoracique ou une dyspnée.", "geste": "Le médecin donne l'oxygène pur, draine un pneumothorax si besoin et organise le transfert en caisson hyperbare.", "src": "DX.10", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le gaz pulmonaire se dilate à la remontée glotte fermée.", "cascade": "Les alvéoles se rompent et le gaz passe dans les artères.", "consequence_cible": "Les bulles obstruent les artères cérébrales."}, "traitement": {"titre": "Protocole thérapeutique complet du barotraumatisme pulmonaire et de l'embolie gazeuse (Médecine hyperbare suisse)", "colonnes": ["Phase de prise en charge", "Critères et indication clinique", "Posologie, pression et escalade thérapeutique", "Restrictions critiques et surveillance"], "lignes": [["1re ligne immédiate au bord du lac / préhospitalier", "Tout symptôme neurologique, thoracique ou malaise < 10 min post-remontée en bouteille", "O2 normobare 100 % au masque haute concentration (12–15 L/min) ; décubitus dorsal strict horizontal ; cristalloïdes NaCl 0,9 % ou Ringer Lactate 500–1000 mL IV", "JAMAIS de position de Trendelenburg (aggrave l'œdème cérébral) ; zéro soluté glucosé ; vol héliporté Rega basse altitude (< 300 m AGL)"], ["Gestes de sauvetage pleuraux si détresse associée", "Pneumothorax clinique ou radiologique, surtout si compressif ou avant transport aérien / caisson", "Exsufflation urgente au 2e EIC médioclaviculaire ou 4e–5e EIC axillaire suivie d'un drain thoracique aspiratif ou valve unidirectionnelle de Heimlich", "Un pneumothorax non drainé contre-indique l'entrée en caisson ou risque un collapsus fatal à la décompression"], ["2e ligne de référence : recompression hyperbare d'urgence", "Toute embolie gazeuse artérielle (même transitoire) ou déficit neurologique post-plongée", "Transfert direct sans IRM préalable vers HUG Genève ou USZ Zurich : table US Navy 6 à 2,8 ATA (18 m) sous O2 100 % intermittent (durée 4 h 45, prolongeable)", "Idéalement débutée < 4–6 heures ; contrôle répété du score NIHSS et Glasgow pendant et après les paliers"], ["3e ligne et consolidation en soins intensifs hyperbares", "Déficits neurologiques résiduels après la 1re table ou œdème cérébral / convulsions", "Séances hyperbares supplémentaires (2,0–2,4 ATA O2 100 % 1–2 fois/j) ; si convulsions : midazolam 10 mg IM/IV ou lorazépam 0,1 mg/kg IV puis lévétiracétam 60 mg/kg IV", "Éviter anticoagulation et thrombolyse de routine ; prononcer une contre-indication définitive ou prolongée à la plongée en bouteille"]], "fichier": "DX.10.json"}}, "sdra": {"id": "sdra", "type": "profil", "label": "SDRA post-noyade", "dx": ["DX.14"], "urgence": "immédiat", "famille": "F8 · Ventilation et perfusion", "court": "Une hypoxémie avec opacités bilatérales sous PEEP signe un SDRA.", "si": "Le patient ventilé reste hypoxémique avec des infiltrats bilatéraux.", "geste": "Le médecin ventile avec un volume courant protecteur, surveille pression de plateau et pression motrice et recherche une surinfection.", "src": "DX.14", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'eau et le liquide gastrique lèsent les alvéoles.", "cascade": "L'inflammation rend la membrane perméable.", "consequence_cible": "Le poumon devient rigide et hypoxémique."}, "traitement": {"titre": "Protocole de réanimation respiratoire selon la sévérité de Berlin dans le SDRA post-noyade", "colonnes": ["Stade de Berlin (PEEP >= 5 cmH2O)", "Seuil PaO2/FiO2 et tableau", "Stratégie ventilatoire et adjuvante (SSMI / CHUV-USZ)", "Pièges critiques et contre-indications"], "lignes": [["SDRA léger", "200 < PaO2/FiO2 <= 300 mmHg sous PEEP >= 5 cmH2O", "O2 / VNI prudente si grade 3 conscient coopérant OU ventilation protectrice Vt 6 mL/kg poids idéal si déjà intubé, PEEP 5–10 cmH2O, bilan hydrique neutre", "Surveiller étroitement toute dégradation entre H4 et H24 ; zéro antibiothérapie sans preuve infectieuse"], ["SDRA modéré (PaO2/FiO2 100–200)", "100 < PaO2/FiO2 <= 200 mmHg sous PEEP >= 5 cmH2O", "Intubation + ventilation protectrice stricte Vt 6 mL/kg poids idéal, Pplat < 30 cmH2O, PEEP titrée 10–14 cmH2O ; décubitus ventral 16 h/j dès que PaO2/FiO2 < 150", "NE PAS utiliser un volume courant basé sur le poids réel obèse ; éviter la surcharge liquidienne"], ["SDRA sévère (PaO2/FiO2 <= 100)", "PaO2/FiO2 <= 100 mmHg sous PEEP >= 5 cmH2O", "Ventilation protectrice + décubitus ventral prolongé + curarisation continue <= 48 h par cisatracurium ; discuter ECMO VV si PaO2/FiO2 < 80 malgré DV", "Toujours écarter un pneumothorax ou cœur pulmonaire aigu à l'échographie devant toute aggravation"], ["Complication infectieuse secondaire", "Fièvre > 38,5 °C, expectorations purulentes, CRP/PCT en hausse à J2–J3", "Prélèvement bronchique + hémocultures puis pipéracilline-tazobactam 4,5 g IV 3–4×/j ou céfépime + métronidazole ciblant Aeromonas/Pseudomonas", "Ne pas confondre un infiltrat stérile initial de perte de surfactant avec une pneumopathie infectieuse précoce"]], "fichier": "DX.14.json"}}, "encephalo": {"id": "encephalo", "type": "profil", "label": "Encéphalopathie anoxo-ischémique", "dx": ["DX.15"], "urgence": "immédiat", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Un coma après une submersion prolongée relève de la neuroprotection et d'un pronostic différé.", "si": "Le patient reste comateux après la reprise d'une circulation spontanée.", "geste": "Le médecin maintient oxygénation, capnie, glycémie et température, traite les convulsions et établit le pronostic après 72 heures sur plusieurs critères.", "src": "DX.15", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le cerveau manque d'oxygène pendant la submersion.", "cascade": "Les neurones meurent par anoxie puis par reperfusion.", "consequence_cible": "Un Glasgow à 3 sous hypothermie ne prédit rien."}, "traitement": {"titre": "Protocole de neuroprotection aiguë et bilan pronostique multimodal dans l'encéphalopathie anoxo-ischémique post-noyade", "colonnes": ["Fenêtre temporelle", "Objectifs physiologiques et examens", "Conduite thérapeutique suisse (SSMI / ERC / ESICM)", "Pièges critiques et contre-indications"], "lignes": [["H0 à H72 : Neuroprotection et homéostasie stricte", "SpO2 94–98 %, PaCO2 35–45 mmHg, glycémie 4–10 mmol/L, PAM >= 65–70 mmHg, T <= 37,5 °C", "Contrôle ciblé de la température (zéro fièvre > 37,5 °C sur 72 h, paracétamol 1 g IV + refroidissement actif si besoin) ; noradrénaline si PAM basse ; insuline IV selon protocole glycémique", "Éviter hyperoxie prolongée inutile, hypocapnie excessive (< 30 mmHg) et tout pic fébrile"], ["H0 à H48 : Dépistage et traitement des crises comitiales", "Convulsions cliniques, myoclonies précoces ou coma inexpliqué", "EEG continu ou répété ; lévétiracétam 60 mg/kg IV (max 4500 mg) sur 10 min puis 500–1500 mg 2×/j PO/IV ; clonazépam 0,5–1 mg IV ou valproate (hors femme jeune) si myoclonies ; sédation si EME", "NE PAS traiter prophylactiquement sans anomalie clinique ou EEG ; éviter valproate chez la femme jeune"], ["H48 à H72 : Fenêtre d'élimination de la sédation", "Température >= 36 °C, arrêt sédation courte (propofol/rémifentanil préférés) et curares", "Attendre élimination complète avant évaluation clinique (plus longue si insuffisance rénale/hépatique ou midazolam) ; tester réponse motrice M1–M6 et réflexes photomoteurs/cornéens bilatéraux", "JAMAIS de conclusion pronostique définitive avant 72 heures complètes sans sédation"], ["H72 à J5 : Bilan pronostique multimodal obligatoire", "Au moins 2 critères concordants parmi clinique, EEG, PES, NSE et IRM", "PES médian (rechercher abolition bilatérale ondes N20 avec N9/N13 intactes), EEG continu, NSE à H48–H72 (> 60 microgrammes/L sans hémolyse), IRM cérébrale DWI/FLAIR à J3–J5", "Un critère isolé seul ne suffit jamais ; vérifier l'absence de lésion cervicale faussant N20"]], "fichier": "DX.15.json"}}, "oapmodere": {"id": "oapmodere", "type": "profil", "label": "Œdème pulmonaire modéré post-submersion (grade 3)", "dx": ["DX.2"], "urgence": "urgent", "famille": "F8 · Ventilation et perfusion", "court": "Une toux spumeuse avec crépitants diffus sans hypotension signe un grade 3.", "si": "Le nageur fatigué ou victime d'une crampe tousse une mousse et manque d'air sans choc.", "geste": "Le médecin donne l'oxygène à haut débit ou la VNI, intube si l'hypoxémie résiste et hospitalise en surveillance continue.", "src": "DX.2", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le choc thermique provoque des inspirations réflexes.", "cascade": "L'eau inhalée inonde une partie des alvéoles.", "consequence_cible": "L'hypoxémie reste corrigeable sans choc."}, "traitement": {"titre": "Protocole thérapeutique urgent de l'œdème pulmonaire post-submersion grade 3 (VNI/CPAP et sevrage)", "colonnes": ["Ligne et contexte clinique", "Stratégie ventilatoire et médicamenteuse", "Paramètres, posologies et seuils suisses", "Escalade, contre-indications et suivi"], "lignes": [["1re ligne immédiate : hypoxémie avec conscience préservée (GCS > 12, TA normale)", "Oxygénothérapie haut débit ou Ventilation Non Invasive (VNI/CPAP) au masque facial, position demi-assise, déshabillage et réchauffement doux", "PEEP 5 à 10 cmH2O (CPAP/VNI) ou O2 haut débit 30–60 L/min pour cible SpO2 94–98 % ; cristalloïdes tièdes uniquement si hypovolémie", "ZÉRO antibiothérapie prophylactique systématique, ZÉRO diurétique (furosémide), ZÉRO corticoïde"], ["2e ligne / Escalade si hypoxémie réfractaire ou épuisement", "Intubation orotrachéale en séquence rapide et ventilation mécanique protectrice en soins intensifs", "Indiquée si PaO2/FiO2 < 150–200 mmHg sous VNI, hypercapnie croissante, vomissements ou baisse TA (passage grade 4) ; volume courant 6 mL/kg poids idéal + PEEP titrée", "Vérifier pression de plateau <= 30 cmH2O et prévenir les vomissements sous masque"], ["Antibiotiques différés ou eau très souillée uniquement", "Uniquement si submersion avérée en eau très souillée (eaux usées/vase) ou surinfection prouvée à J2–J3 après prélèvements", "Pipéracilline-tazobactam 4,5 g IV toutes les 6–8 h ou céfépime 2 g IV toutes les 8 h + métronidazole 500 mg IV toutes les 8 h selon antibiogramme et DFG", "Vérifier allergies bêtalactamines, grossesse et DFG avant toute injection"], ["Surveillance hospitalière et résolution (24–72 heures)", "Hospitalisation 24–48 h en surveillance continue/soins intensifs, physiothérapie respiratoire douce après sevrage VNI", "Contrôle gazométrie à 1–2 h, SpO2 continue, température et CRP à J2–J3 ; sevrage O2 si SpO2 >= 94 % air ambiant", "Consignes écrites de reconsultation si fièvre > 38 °C, toux purulente ou dyspnée après sortie"]], "fichier": "DX.2.json"}}, "pneumopathie": {"id": "pneumopathie", "type": "profil", "label": "Pneumopathie d'inhalation post-noyade", "dx": ["DX.3"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Une fièvre et une toux qui apparaissent un à trois jours après une quasi-noyade signent une pneumopathie d'inhalation.", "si": "Le patient sauvé d'une eau souillée développe secondairement fièvre, toux et expectorations.", "geste": "Le médecin prélève puis débute pipéracilline-tazobactam ou céfépime avec métronidazole et escalade en cas de choc.", "src": "DX.3", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'eau souillée et le contenu gastrique apportent des germes.", "cascade": "Les réflexes laryngés abolis laissent passer le liquide inhalé.", "consequence_cible": "La pneumonie se déclare secondairement."}, "traitement": {"titre": "Protocole thérapeutique empirique IV et relais oral de la pneumopathie d'inhalation post-noyade", "colonnes": ["Ligne thérapeutique et spectre ciblé", "Molécules et voie d'administration", "Posologie adulte et pédiatrique suisse (Compendium / SwissPedDose)", "Relais, durée et précautions"], "lignes": [["1re ligne empirique IV (Option A) : BGN aquatiques (Aeromonas, Pseudomonas, Burkholderia) + anaérobies", "Pipéracilline-tazobactam en monothérapie IV après prélèvements microbiologiques", "Adulte : 4,5 g IV toutes les 6 à 8 heures ; enfant SwissPedDose : 100 mg/kg pipéracilline toutes les 8 heures (max 4,5 g/dose)", "Vérifier allergie pénicillines, grossesse et DFG ; relais oral guidé à 48–72 h pour 7 jours totaux"], ["1re ligne empirique IV (Option B) : BGN aquatiques + anaérobies digestifs", "Céfépime IV associé au Métronidazole IV", "Adulte : céfépime 2 g IV toutes les 8 heures + métronidazole 500 mg IV toutes les 8 heures ; enfant : céfépime 50 mg/kg/8 h + métronidazole 10 mg/kg/8 h", "Couverture complète Pseudomonas/Aeromonas/Burkholderia + anaérobies ; adapter céfépime si DFG < 60 millilitres par minute"], ["Escalade si choc septique, BLSE ou suspicion Burkholderia pseudomallei / allergie grave", "Méropénème IV (ou ciprofloxacine IV + clindamycine si allergie vraie sévère aux bêtalactamines)", "Adulte : méropénème 1 à 2 g IV toutes les 8 heures ; ou ciprofloxacine 400 mg IV toutes les 8–12 heures + clindamycine 600 mg IV toutes les 8 heures", "Concertation infectiologique systématique ; attention au risque de neurotoxicité et au QTc sous fluoroquinolone"], ["Relais oral guidé par l'antibiogramme dès apyrexie et amélioration", "Antibiotique oral ciblé selon sensibilité isolée (par exemple ciprofloxacine ou co-amoxicilline si flore sensible sans pyocyanique)", "Ciprofloxacine 500 à 750 mg PO toutes les 12 heures (si Pseudomonas/Aeromonas sensible) ou co-amoxicilline 875/125 mg PO toutes les 8 heures si flore sensible", "Durée totale de 7 jours (prolongée uniquement si abcès pulmonaire ou empyème pleural)"]], "fichier": "DX.3.json"}}, "hypothermie": {"id": "hypothermie", "type": "profil", "label": "Hypothermie modérée associée", "dx": ["DX.4"], "urgence": "urgent", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une victime froide, frissonnante ou confuse après une immersion relève du réchauffement et d'une manipulation horizontale.", "si": "Le patient sort d'un lac froid ou d'une rivière glaciaire, frissonne ou devient confus.", "geste": "Le médecin manipule horizontalement, retire les habits mouillés, réchauffe, contrôle la glycémie et alerte la Rega si la température chute davantage.", "src": "DX.4", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'eau froide et le vent retirent la chaleur.", "cascade": "La température centrale baisse rapidement.", "consequence_cible": "Le cœur froid devient irritable."}, "traitement": {"titre": "Protocole thérapeutique suisse d'urgence de l'hypothermie d'immersion (stades I et II)", "colonnes": ["Stade suisse et clinique", "Extraction et protection thermique", "Réchauffement actif et apports (posologies et seuils)", "Surveillance, pièges et critères de bascule"], "lignes": [["Stade I (32–35 °C) : patient conscient avec frissons intenses", "Extraction horizontale douce, déshabillage des habits mouillés, séchage par tamponnement, bonnet et couverture sèche coupe-vent", "Réchauffement passif + actif doux externe (couverture chauffante 40–43 °C), boissons chaudes sucrées PO (250–500 mL) si vigilance parfaite et absence de vomissements", "Surveiller SpO2 et auscultation (inhalation associée) ; sortie après 4–6 h si normothermie >= 36,5 °C et absence de comorbidité"], ["Stade II (28–32 °C) : obnubilé/confus sans frissons, bradycarde", "Manipulation strictement horizontale sans secousse, découpe douce des habits trempés, isolation coupe-vent intégrale (tête incluse)", "Réchauffement externe actif ciblé sur le TRONC (air chaud pulsé 40–43 °C, packs protégés thorax/aisselles/aines) ; cristalloïdes tièdes (Ringer Lactate ou NaCl 0,9 % à 38–42 °C, 250–500 mL IV titrés) si hypotension", "PROSCRIRE boissons orales, bains chauds, massage ou chauffage des membres (afterdrop) ; zéro atropine/pacemaker pour bradycardie"], ["Correction glycémique ou bronchospasme associé", "Contrôle glycémie capillaire immédiat systématique à l'accueil", "Si glycémie < 3,5–4 mmol/L : glucose 20–40 % 10–20 g IV titrés (enfant SwissPedDose 2–5 mL/kg G10 % IV) ; thiamine 100 mg IV si éthylisme/dénutrition", "Vérifier état de conscience après correction glycémique ; éviter hyperglycémie excessive"], ["Bascule critique vers stade III (< 28 °C) ou arythmie maligne", "Maintien horizontal strict, alerte Rega 1414 et préparation intubation douce si inconscient", "Transfert direct vers centre universitaire ECMO suisse (CHUV, HUG, Inselspital, USZ) si instabilité ou arrêt ; zéro adrénaline/amiodarone < 30 °C", "Hospitalisation obligatoire en monitoring continu jusqu'à normothermie stable (> 36 °C) pour tout stade II"]], "fichier": "DX.4.json"}}, "qtlong": {"id": "qtlong", "type": "profil", "label": "Syncope cardiaque à l'eau froide (QT long)", "dx": ["DX.7"], "urgence": "urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un bon nageur qui coule brusquement sans lutte fait rechercher un QT long.", "si": "Le nageur coule sans lutte en entrant dans l'eau froide, avec antécédent de syncope à l'effort ou de mort subite familiale.", "geste": "Le médecin défibrille une fibrillation, traite les torsades par magnésium, prescrit le nadolol et discute le défibrillateur implantable.", "src": "DX.7", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le froid et l'effort stimulent le système adrénergique.", "cascade": "Le canal potassique muté prolonge la repolarisation.", "consequence_cible": "Une torsade de pointes provoque la perte de connaissance."}, "traitement": {"titre": "Protocole thérapeutique aigu et chronique du syndrome du QT long déclenché par l'eau froide (I49-8)", "colonnes": ["Phase et situation clinique", "Intervention et posologies suisses exactes", "Objectifs et escalade rythmologique", "Contre-indications absolues et pièges"], "lignes": [["Arrêt cardiaque sur les lieux ou FV en salle de réanimation", "RCP immédiate (5 insufflations puis 30:2), défibrillation biphasique 150–200 J si FV/TV sans pouls ; cardioversion synchronisée 100–200 J si TV organisée avec instabilité hémodynamique", "Reprise d'activité circulatoire spontanée et transfert immédiat en soins intensifs cardiologiques", "Ne jamais interrompre le massage cardiaque avant restauration d'un pouls perfusant"], ["Torsades de pointes aiguës ou salves R sur T sur QTc allongé", "Sulfate de magnésium 2 g (8 mmol) IV lent sur 10–15 min (SwissPedDose enfant : 25–50 mg/kg IV, max 2 g) + KCl IV pour kaliémie cible 4,0–4,5 mmol/L", "Arrêt immédiat de tout médicament allongeant le QT ; si torsades bradycardie-dépendantes réfractaires : entraînement électrosystolique rapide à 90–110/min", "PROSCRIPTION ABSOLUE d'amiodarone et de flécaïnide (allongent le QT et déclenchent orages de torsades)"], ["Stabilisation après contrôle des torsades de pointes", "Bêtabloquant non sélectif protecteur : Nadolol 40–80 mg/j PO en 1 prise ou Propranolol 80–160 mg/j PO en 2–3 prises (enfant SwissPedDose 2–3 mg/kg/j)", "Vérification DFG, allergies, absence d'asthme sévère et contexte de grossesse ; maintien strict en soins intensifs sous télémétrie continue", "Éviter le métoprolol nettement moins protecteur ; rejeter tout collage hors sujet (pas d'adénosine, diltiazem ni AOD)"], ["Prévention secondaire au long cours et filière familiale", "Défibrillateur automatique implantable (DAI) si mort subite récupérée ou récidive sous bêtabloquant ; éviction stricte de la nage non surveillée et eau froide", "Bilan génétique moléculaire (KCNQ1, KCNH2, SCN5A, RYR2), dépistage familial en cascade et contrôle annuel créatinine/DFG et ECG", "Ne jamais interrompre brutalement le bêtabloquant ; proscrire à vie la liste CredibleMeds"]], "fichier": "DX.7.json"}}, "comitiale": {"id": "comitiale", "type": "profil", "label": "Crise comitiale dans l'eau", "dx": ["DX.9"], "urgence": "urgent", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une morsure latérale de langue ou une confusion prolongée oriente vers une crise comitiale à l'origine de la submersion.", "si": "Le patient épileptique ou non a convulsé dans l'eau et reste confus.", "geste": "Le médecin traite une crise prolongée par benzodiazépine puis antiépileptique IV, adapte le traitement de fond et informe sur l'interdiction de conduire.", "src": "DX.9", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La crise abolit les réflexes glottiques.", "cascade": "Le muscle et le cerveau consomment l'oxygène.", "consequence_cible": "L'hypoxémie s'aggrave rapidement."}, "traitement": {"titre": "Protocole thérapeutique complet de la crise comitiale dans l'eau et de l'état de mal (Compendium suisse)", "colonnes": ["Palier clinique", "Critères et indication", "Posologie chiffrée adulte / enfant et escalade", "Restrictions, toxicités et surveillance"], "lignes": [["1re ligne immédiate : sécurisation respiratoire et arrêt d'urgence", "Toute crise post-submersion > 5 minutes ou crises répétées sans reprise de conscience", "O2 haut débit ou CPAP (PEEP 5–10 cmH2O) si inhalation ; lorazépam 0,1 mg/kg IV (max 4 mg, renouvelable 1 fois à 5 min) ou midazolam 10 mg IM ou intranasal (SwissPedDose 0,15–0,2 mg/kg)", "Vérifier glycémie capillaire immédiate ; thiamine 100 mg IV avant glucose si éthylisme suspecté ; surveillance SpO2 et ventilation"], ["2e ligne IV (état de mal persistant à 10–15 min)", "Échec des benzodiazépines après 2 doses ou crise persistante", "Lévétiracétam 60 mg/kg IV (max 4500 mg) en perfusion sur 10 minutes ; alternative si épilepsie focale : lacosamide 200–400 mg IV sur 15 minutes", "ÉVITER FORMELLEMENT le valproate chez la femme jeune en âge de procréer (tératogénicité majeure) ; adapter le lévétiracétam si insuffisance rénale"], ["3e ligne (état de mal réfractaire > 30 min)", "Persistance clinique ou EEG malgré 1re et 2e lignes", "Intubation orotrachéale séquence rapide en médecine intensive et anesthésie générale par propofol (bolus 1–2 mg/kg puis 2–5 mg/kg/h) ou midazolam IV continu", "Monitorage EEG continu et surveillance hémodynamique par voie artérielle ; correction stricte de l'acidose et de l'hypoxémie"], ["Relais et traitement de fond chronique", "Épilepsie connue déséquilibrée ou crise inaugurale à haut risque de récidive", "Lévétiracétam 500–1500 mg 2 fois/jour PO ou lamotrigine en titration lente 25 mg/j puis augmentation paliers 25 mg/1–2 semaines jusqu'à 100–200 mg/j", "Proscrire le valproate chez la femme en âge de procréer ; surveillance éruption cutanée sous lamotrigine et humeur sous lévétiracétam"]], "fichier": "DX.9.json"}}, "blackout": {"id": "blackout", "type": "profil", "label": "Syncope d'apnée par hyperventilation", "dx": ["DX.5"], "urgence": "urgent", "famille": "F8 · Ventilation et perfusion", "court": "Une perte de connaissance silencieuse pendant une apnée précédée d'hyperventilation signe une syncope hypoxique.", "si": "Le nageur hyperventile puis tente une longue apnée en piscine et perd connaissance sans lutter.", "geste": "Le médecin ventile et réanime si besoin, donne l'oxygène, réalise l'ECG et surveille un QTc allongé.", "src": "DX.5", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'hyperventilation abaisse le CO2.", "cascade": "L'envie de respirer disparaît alors que l'oxygène baisse.", "consequence_cible": "Le cerveau perd connaissance avant toute alarme."}, "traitement": {"titre": "Protocole thérapeutique et de surveillance de la syncope en eau peu profonde (urgences et escalade)", "colonnes": ["Situation clinique et stade", "Mesures immédiates et posologies suisses", "Escalade thérapeutique et durée", "Critères de sortie et suivi"], "lignes": [["Extraction immédiate en arrêt respiratoire ou cardiorespiratoire", "Sortie horizontale de l'eau, 5 insufflations initiales de sauvetage puis RCP 30:2 et défibrillateur automatisé externe selon rythme", "Intubation orotrachéale si coma persistant, O2 FiO2 100 pour cent puis titration SpO2 94–98 pour cent, transfert soins intensifs", "Réévaluation neurologique et cardiaque complète, exclusion formelle d'un QT long ou traumatisme"], ["Reprise de conscience rapide, examen normal (Szpilman grade 0–1)", "Oxygénothérapie uniquement si SpO2 inférieure à 94 pour cent, réchauffement passif sec, hydratation orale 1,5 à 2 L/j", "Aucune antibiothérapie prophylactique ni corticoïde ; maintien sous scope et oxymétrie continue 6 heures minimum", "Sortie autorisée après 6 heures si asymptomatique, auscultation claire, ECG normal et consigne écrite"], ["Inhalation modérée d'eau (Szpilman grade 2–3, toux et râles)", "Oxygénothérapie masque 10–15 L/min pour SpO2 >= 94 pour cent ; hydratation NaCl 0,9 pour cent 500–1000 mL IV si besoin ; vérification DFG, allergies et grossesse", "Ventilation non invasive CPAP avec PEEP 5–10 cmH2O si hypoxémie réfractaire ; hospitalisation 24–48 heures en surveillance continue", "Réévaluation clinique et biologique (NFS, CRP, créatinine, électrolytes) à 24–72 heures ; traitement étiologique si surinfection documentée"], ["Doute rythmique ou QTc allongé à l'ECG de contrôle", "Monitorage télémétrique continu, correction électrolytique (kaliémie cible 4,0–4,5 mmol/L, magnésémie normale), arrêt de tout médicament allongeant le QT", "Avis cardiologique rythmologique urgent avant toute reprise d'activité ; bêtabloquant protecteur si LQT confirmé", "Bilan spécialisé (Holter, échocardiographie, épreuve d'effort, génétique familiale) et interdiction de nage non surveillée"]], "fichier": "DX.5.json"}}, "hydrocution": {"id": "hydrocution", "type": "profil", "label": "Hydrocution", "dx": ["DX.8"], "urgence": "urgent", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une perte de connaissance à l'entrée dans l'eau froide après soleil, repas ou alcool signe une hydrocution.", "si": "Le baigneur entre brusquement dans l'eau froide, pâlit, voit noir et perd connaissance.", "geste": "Le médecin sort la victime, la place en décubitus jambes surélevées, réchauffe et traite une inhalation secondaire.", "src": "DX.8", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le choc thermique déclenche un réflexe vagal.", "cascade": "La fréquence cardiaque et la pression chutent.", "consequence_cible": "La syncope provoque la submersion."}, "traitement": {"titre": "Protocole de prise en charge aiguë et de surveillance de l'hydrocution (T75-1)", "colonnes": ["Présentation clinique", "Mesures immédiates sur place et aux urgences", "Traitements et seuils de surveillance", "Critères de sortie ou d'escalade"], "lignes": [["Syncope vagale brève avec récupération rapide à l'extraction", "Sortie immédiate de l'eau, mise en décubitus dorsal jambes surélevées, retrait vêtements mouillés, séchage et réchauffement progressif", "ECG 12 dérivations (QTc Bazett), glycémie, oxymétrie continue ; hydratation orale 1,5–2 L/j si conscient ; aucun paracétamol systématique", "Surveillance 4–6 h aux urgences ; sortie avec consignes écrites 48 h si asymptomatique, ECG normal et SpO2 >= 95 pour cent"], ["Bradycardie vagale persistante ou hypotension prolongée", "Maintien strict en décubitus dorsal, réchauffement progressif doux, voie veineuse périphérique et monitorage scopé continu", "Remplissage prudent NaCl 0,9 pour cent 500–1000 mL IV ; Atropine 0,5 mg IV uniquement si bradycardie symptomatique réfractaire", "Écarter syndrome du QT long, BAV ou syndrome coronarien aigu déclenché par le froid"], ["Inhalation d'eau secondaire à la perte de connaissance", "Oxygénothérapie au masque titrée pour SpO2 >= 94 pour cent, radiographie thoracique ciblée, position demi-assise une fois conscience et TA stables", "VNI/CPAP (PEEP 5–10 cmH2O) si œdème pulmonaire grade 3 ; antibiothérapie uniquement si pneumopathie documentée à 24–72 h (vérifier DFG, allergies, grossesse)", "Hospitalisation 24–48 h en surveillance continue avec contrôle NFS, CRP, créatinine et électrolytes si évolution fébrile"], ["Submersion prolongée avec apnée ou arrêt cardiorespiratoire", "Extraction horizontale, appel 144 / Rega 1414, 5 insufflations initiales de sauvetage puis RCP 30:2 et DAE", "Intubation orotrachéale si coma, ventilation protectrice, réchauffement contrôlé si hypothermie associée", "Transfert immédiat en soins intensifs pour réanimation post-anoxique"]], "fichier": "DX.8.json"}}, "benigne": {"id": "benigne", "type": "profil", "label": "Submersion bénigne sans inhalation (grades 1 et 2)", "dx": ["DX.1"], "urgence": "semi-urgent", "famille": "F8 · Ventilation et perfusion", "court": "Une submersion brève avec toux immédiate sans perte de connaissance relève d'une surveillance de quelques heures.", "si": "L'enfant ou l'adulte a bu la tasse, tousse, mais garde une auscultation normale ou quelques crépitants.", "geste": "Le médecin réchauffe, donne l'oxygène si la saturation baisse et autorise le retour à domicile après une surveillance sans aggravation.", "src": "DX.1", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Une petite quantité d'eau atteint le larynx.", "cascade": "La toux protège les alvéoles.", "consequence_cible": "Le poumon reste sain ou se rétablit vite."}, "traitement": {"titre": "Protocole thérapeutique d'urgence, surveillance 4–6 heures et critères de sortie (grades 1–2)", "colonnes": ["Étape et situation clinique", "Conduite thérapeutique immédiate", "Posologies et seuils suisses", "Critères d'escalade ou de sortie"], "lignes": [["Accueil initial (grade 1 : toux + auscultation normale ; grade 2 : râles 1 champ)", "Retrait des vêtements mouillés, réchauffement passif par couverture sèche, position demi-assise, immobilisation cervicale si plongeon", "Surveillance continue SpO2, FR, FC, TA et température pendant 4 à 6 heures aux urgences", "Si polypnée > 25/min, altération conscience ou crépitants bilatéraux : bascule vers grade 3"], ["1re ligne si désaturation transitoire", "Oxygénothérapie nasale ou au masque simple uniquement si SpO2 < 94 % en air ambiant", "Oxygène 2 à 6 L/min titré pour objectif SpO2 94–98 % (enfant et adulte)", "Si besoin prolongé d'O2 ou SpO2 < 94 % persistante : radiographie thoracique, gazométrie et hospitalisation"], ["2e ligne symptomatique ciblée (si bronchospasme ou céphalée post-effort)", "Bronchodilatateur uniquement si sibilances bronchospastiques documentées ; antalgie ponctuelle si douleur pariétale/céphalée sans masquer fièvre", "Salbutamol 200 à 400 microgrammes inhalés (chambre d'inhalation) ; paracétamol 1 g PO adulte (15 mg/kg/dose enfant SwissPedDose, max 60 mg/kg/j)", "ZÉRO antibioprophylaxie systématique, ZÉRO furosémide, ZÉRO corticoïde systématique"], ["Décision de sortie sécurisée après 4–6 heures", "Validation médicale formelle des critères cumulatifs de retour à domicile et remise des consignes écrites", "Asymptomatique + auscultation pulmonaire claire + SpO2 >= 95 % en air ambiant", "Consignes écrites de reconsultation immédiate si fièvre, toux productive ou dyspnée dans les 48 heures"]], "fichier": "DX.1.json"}}}, "versions": ["D"]};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

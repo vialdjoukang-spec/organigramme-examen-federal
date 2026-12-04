@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel O1.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 179,
+  "code": "O1.6",
+  "titre": "Problèmes liés à l'allaitement",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/4_O_Autres_Situations_Specifiques/179_SSP_O1.6/json_O1.6_à_Auditer",
+  "regle_or": "Le médecin observe une tétée, palpe les deux seins, prend la température de la mère et pèse le nourrisson nu, recherche d'abord un sepsis maternel, une déshydratation du nouveau-né, un abcès et un cancer inflammatoire, puis corrige la cause mécanique ou la production lactée."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "La mère ou le nourrisson présentent-ils un problème lié à l'allaitement ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O1.6 · Problèmes de l'allaitement",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un problème d'allaitement touche le sein, la production lactée, le nourrisson ou une contre-indication.",
+     "si": "La mère se plaint d'un sein douloureux, d'un mamelon blessé, de peu de lait, ou le nourrisson prend mal du poids.",
+     "geste": "Le médecin observe une tétée complète, examine les deux seins et la bouche du nourrisson, pèse le nourrisson et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "La prise du sein, le drainage lacté, l'infection ou l'axe hormonal sont en cause.",
+      "cascade": "Le lait se forme sous prolactine et s'éjecte sous ocytocine.",
+      "consequence_cible": "Un drainage insuffisant ou un défaut de production perturbent l'allaitement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La mère ou le nourrisson sont-ils menacés par une infection grave ou une déshydratation ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Température · qSOFA · poids du nourrisson · sein",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre élevée avec qSOFA positif chez la mère ou une perte de poids importante avec léthargie chez le nourrisson imposent une prise en charge hospitalière.",
+     "si": "La mère a de la fièvre et des frissons, ou le nourrisson dort trop, réclame peu et a perdu du poids.",
+     "geste": "Le médecin mesure les constantes maternelles, distingue chaleur locale et fièvre systémique, recherche une fluctuation et calcule la perte de poids du nourrisson.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une infection mammaire ou utérine ou un défaut d'apport lacté menacent la mère ou l'enfant.",
+      "cascade": "Les germes diffusent dans le sang ou le nourrisson manque d'eau.",
+      "consequence_cible": "Le sepsis maternel et la déshydratation hypernatrémique peuvent tuer."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un sepsis, une déshydratation néonatale, une infection mammaire ou un cancer inflammatoire expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "sepsis",
+     "type": "rouge",
+     "label": "Sepsis maternel sur mastite ou endométrite",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre élevée avec frissons, malaise et qSOFA d'au moins 2 impose le 144.",
+     "si": "La mère présente une fièvre élevée, des frissons, une confusion, parfois une éruption et des vomissements.",
+     "geste": "Le médecin alerte le 144, prélève les hémocultures, remplit et débute l'antibiothérapie IV.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "Les germes du sein ou de l'utérus passent dans le sang.",
+      "cascade": "La réponse inflammatoire devient systémique.",
+      "consequence_cible": "Le choc septique ou toxique menace la mère."
+     }
+    },
+    {
+     "id": "deshydratation",
+     "type": "rouge",
+     "label": "Déshydratation hypernatrémique du nouveau-né",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Un nouveau-né trop sage qui a perdu plus de 10 % de son poids impose l'hospitalisation.",
+     "si": "Le nourrisson dort beaucoup, réclame peu, a les muqueuses sèches et la fontanelle déprimée.",
+     "geste": "Le médecin hospitalise le nouveau-né, dose la natrémie et corrige lentement la déshydratation.",
+     "src": "DX.13, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Le nourrisson reçoit trop peu de lait.",
+      "cascade": "Il perd plus d'eau que de sel et sa natrémie monte.",
+      "consequence_cible": "La thrombose cérébrale et les convulsions menacent."
+     }
+    },
+    {
+     "id": "abces",
+     "type": "rouge",
+     "label": "Abcès mammaire puerpéral",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une mastite qui ne guérit pas après 48 à 72 heures d'antibiotique fait rechercher un abcès.",
+     "si": "La mère ressent une douleur pulsatile et insomniante avec une masse fluctuante sous un placard rouge.",
+     "geste": "Le médecin demande l'échographie, organise la ponction ou le drainage et poursuit l'antibiothérapie.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Une mastite évolue vers la collection.",
+      "cascade": "Le pus s'enkyste dans le sein.",
+      "consequence_cible": "L'antibiotique seul ne pénètre pas la collection."
+     }
+    },
+    {
+     "id": "mastite",
+     "type": "rouge",
+     "label": "Mastite aiguë puerpérale",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre brutale avec placard rouge et chaud en quartier signe une mastite.",
+     "si": "La mère présente un syndrome pseudo-grippal et une douleur mammaire unilatérale rapide.",
+     "geste": "Le médecin fait poursuivre l'allaitement et la vidange du sein, prescrit antalgiques et antibiotique et réévalue à 48 heures.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "Le lait stagne et les germes entrent par une crevasse.",
+      "cascade": "L'inflammation puis l'infection gagnent le tissu mammaire.",
+      "consequence_cible": "Le sein s'enflamme et la fièvre monte."
+     }
+    },
+    {
+     "id": "cancer",
+     "type": "rouge",
+     "label": "Cancer du sein inflammatoire",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un placard rouge persistant plus de 14 jours malgré l'antibiotique impose l'imagerie et la biopsie.",
+     "si": "La mère présente un érythème diffus avec peau d'orange et induration, sans fièvre élevée.",
+     "geste": "Le médecin demande échographie, mammographie et biopsie et adresse en sénologie.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "Des cellules tumorales envahissent les lymphatiques du derme.",
+      "cascade": "Elles bloquent le drainage lymphatique.",
+      "consequence_cible": "La peau s'œdématie en peau d'orange."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Problèmes mammaires locaux",
+   "question": "Un défaut de drainage, une lésion du mamelon, une mycose ou un vasospasme expliquent-ils la douleur ?",
+   "noeuds": [
+    {
+     "id": "engorgement",
+     "type": "profil",
+     "label": "Engorgement mammaire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des seins durs, tendus et douloureux des deux côtés pendant la montée laiteuse signent un engorgement.",
+     "si": "La mère présente des seins tendus et œdématiés, après césarienne ou tétées difficiles.",
+     "geste": "Le médecin conseille des tétées fréquentes, la vidange douce et les antalgiques.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Le lait arrive massivement à la montée laiteuse.",
+      "cascade": "Le drainage reste insuffisant et l'œdème s'ajoute.",
+      "consequence_cible": "Les seins deviennent durs et le nourrisson prend mal le sein."
+     }
+    },
+    {
+     "id": "canal",
+     "type": "profil",
+     "label": "Canal lactophore bouché",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une zone douloureuse localisée sans fièvre chez une mère en bon état signe un canal bouché.",
+     "si": "La mère ressent une douleur localisée progressive, souvent après une compression par la lingerie ou le portage.",
+     "geste": "Le médecin supprime la compression, adapte les tétées et surveille l'évolution vers la mastite.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "Un canal se bouche.",
+      "cascade": "Le lait stagne en amont.",
+      "consequence_cible": "La zone se tend et peut s'enflammer."
+     }
+    },
+    {
+     "id": "galactocele",
+     "type": "profil",
+     "label": "Galactocèle",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une masse indolente sans fièvre pendant l'allaitement ou après le sevrage évoque une galactocèle.",
+     "si": "La mère découvre une masse mammaire sans fièvre ni douleur pulsatile.",
+     "geste": "Le médecin examine après vidange, demande l'échographie et ponctionne si nécessaire.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Un canal obstrué se dilate.",
+      "cascade": "Le lait s'accumule en kyste.",
+      "consequence_cible": "La masse persiste sans inflammation."
+     }
+    },
+    {
+     "id": "crevasses",
+     "type": "profil",
+     "label": "Crevasses et douleurs mamelonnaires",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un mamelon déformé en biseau après la tétée confirme une prise du sein trop superficielle.",
+     "si": "La mère a mal pendant la tétée et présente des fissures du mamelon.",
+     "geste": "Le médecin observe la tétée, corrige la position et la prise du sein et recherche une fièvre.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "Le nourrisson prend le sein trop superficiellement.",
+      "cascade": "Le mamelon frotte contre le palais dur.",
+      "consequence_cible": "La peau se fissure et peut s'infecter."
+     }
+    },
+    {
+     "id": "candidose",
+     "type": "profil",
+     "label": "Candidose mammaire et muguet",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une brûlure en aiguille après la tétée avec mamelon rose luisant et muguet du nourrisson évoque une candidose.",
+     "si": "La mère ressent une brûlure intense après la tétée et le moindre frottement devient insupportable.",
+     "geste": "Le médecin examine la bouche du nourrisson et traite la mère et l'enfant simultanément.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Candida colonise le mamelon et la bouche du nourrisson.",
+      "cascade": "La levure se transmet en boucle entre mère et enfant.",
+      "consequence_cible": "La douleur persiste tant qu'on ne traite pas les deux."
+     }
+    },
+    {
+     "id": "vasospasme",
+     "type": "profil",
+     "label": "Vasospasme du mamelon",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un blanchiment du mamelon avec douleur brûlante juste après la tétée ou au froid signe un vasospasme.",
+     "si": "La mère présente des doigts blancs au froid et une douleur qui suit la tétée.",
+     "geste": "Le médecin inspecte le mamelon au retrait, conseille la protection contre le froid et traite si la douleur persiste.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "Le froid ou la compression contractent les artérioles du mamelon.",
+      "cascade": "Le sang ne circule plus brièvement.",
+      "consequence_cible": "Le mamelon blanchit puis la reperfusion brûle."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Production lactée, nourrisson et contre-indications",
+   "question": "Une production insuffisante, une insuffisance hypophysaire, un ictère ou une contre-indication expliquent-ils le problème ?",
+   "noeuds": [
+    {
+     "id": "hypogalactie",
+     "type": "profil",
+     "label": "Insuffisance de production lactée",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un nourrisson qui prend mal du poids avec moins de 8 tétées par jour oriente vers une hypogalactie.",
+     "si": "La mère pense manquer de lait, les tétées sont espacées ou complétées tôt.",
+     "geste": "Le médecin pèse le nourrisson nu, observe une tétée, augmente la fréquence des tétées et recherche HPP, SOPK ou hypothyroïdie.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "Le sein est trop peu stimulé ou mal vidé.",
+      "cascade": "La sécrétion de prolactine et le rétrocontrôle local diminuent la production.",
+      "consequence_cible": "Le nourrisson reçoit trop peu de lait."
+     }
+    },
+    {
+     "id": "sheehan",
+     "type": "profil",
+     "label": "Syndrome de Sheehan",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une agalactie complète après une hémorragie du post-partum grave fait rechercher un hypopituitarisme.",
+     "si": "La mère n'a aucune montée laiteuse après une hémorragie avec collapsus ou transfusion.",
+     "geste": "Le médecin recherche l'hypotension orthostatique, dose les axes hypophysaires et substitue d'abord l'hydrocortisone.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypophyse grossie par la grossesse manque de sang lors de l'hémorragie.",
+      "cascade": "Elle se nécrose.",
+      "consequence_cible": "Les hormones hypophysaires manquent et la lactation ne démarre pas."
+     },
+     "traitement": {
+      "titre": "Protocole de substitution hormonale chronique et surveillance dans le syndrome de Sheehan",
+      "colonnes": [
+       "Axe déficitaire",
+       "Molécule (DCI)",
+       "Posologie initiale / d'entretien",
+       "Paramètre de surveillance",
+       "Règle / Précaution majeure"
+      ],
+      "lignes": [
+       [
+        "Corticotrope",
+        "Hydrocortisone",
+        "15–25 mg/j PO en 2–3 prises (ex. 10-5-5 mg)",
+        "Clinique (asthénie, TA, poids, ionogramme)",
+        "TOUJOURS débuter en 1er ; pas de fludrocortisone ; doubler si fièvre, IV/IM si vomissements"
+       ],
+       [
+        "Thyréotrope",
+        "Lévothyroxine sodique",
+        "Début 25–50 ug/j, puis 1.2–1.6 ug/kg/j PO le matin à jeun",
+        "T4 libre (cible : moitié supérieure de la norme)",
+        "Introduire APRÈS hydrocortisone ; ne JAMAIS ajuster sur la TSH"
+       ],
+       [
+        "Gonadotrope",
+        "Œstradiol + Progestatif",
+        "Œstradiol transdermique 50 ug/24h (ou PO 1–2 mg/j) + progestatif si utérus intact",
+        "Clinique, tolérance, densité osseuse",
+        "Poursuivre jusqu'à ~50 ans (protection osseuse et CV) ; PMA par gonadotrophines si désir de grossesse"
+       ],
+       [
+        "Somatotrope",
+        "Somatropine (GH)",
+        "0.2–0.4 mg/j SC selon tolérance",
+        "IGF-1 (cible : normale pour l'âge), qualité de vie",
+        "Optionnelle ; indication endocrinologique spécialisée et accord médecin-conseil LAMal"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "ictere",
+     "type": "profil",
+     "label": "Ictère au lait de mère",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un ictère tardif isolé chez un nourrisson qui tète bien et prend du poids relève du lait maternel.",
+     "si": "Le nourrisson tète 8 à 12 fois par jour, mouille ses couches, a des selles jaunes et des urines claires.",
+     "geste": "Le médecin vérifie l'absence de cholestase, dose la bilirubine et encourage l'allaitement.",
+     "src": "DX.7, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Des facteurs du lait maternel augmentent la réabsorption de la bilirubine.",
+      "cascade": "La bilirubine non conjuguée s'accumule.",
+      "consequence_cible": "L'ictère persiste sans danger s'il reste modéré."
+     }
+    },
+    {
+     "id": "ci",
+     "type": "profil",
+     "label": "Contre-indications à l'allaitement",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un médicament toxique, une infection transmissible ou une galactosémie peuvent contre-indiquer l'allaitement.",
+     "si": "La mère prend un médicament comme le lithium ou le méthotrexate, présente une sérologie positive ou des vésicules herpétiques.",
+     "geste": "Le médecin fait l'inventaire des médicaments, vérifie les sérologies, inspecte les mamelons et adapte ou suspend l'allaitement.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "Un médicament ou un virus passe dans le lait.",
+      "cascade": "Le nourrisson l'ingère.",
+      "consequence_cible": "Le nourrisson s'expose à une toxicité ou à une infection."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "apyrexie"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "sein normal"
+  },
+  {
+   "de": "mastite",
+   "vers": "abces",
+   "type": "transverse",
+   "label": "fluctuation"
+  },
+  {
+   "de": "mastite",
+   "vers": "cancer",
+   "type": "transverse",
+   "label": "échec antibiotique"
+  },
+  {
+   "de": "mastite",
+   "vers": "sepsis",
+   "type": "retour",
+   "label": "qSOFA positif"
+  },
+  {
+   "de": "canal",
+   "vers": "mastite",
+   "type": "retour",
+   "label": "fièvre"
+  },
+  {
+   "de": "engorgement",
+   "vers": "canal",
+   "type": "transverse",
+   "label": "bilatéral ou localisé"
+  },
+  {
+   "de": "galactocele",
+   "vers": "abces",
+   "type": "transverse",
+   "label": "fièvre"
+  },
+  {
+   "de": "crevasses",
+   "vers": "candidose",
+   "type": "transverse",
+   "label": "douleur après tétée"
+  },
+  {
+   "de": "candidose",
+   "vers": "vasospasme",
+   "type": "transverse",
+   "label": "blanchiment"
+  },
+  {
+   "de": "hypogalactie",
+   "vers": "deshydratation",
+   "type": "retour",
+   "label": "perte de poids"
+  },
+  {
+   "de": "hypogalactie",
+   "vers": "sheehan",
+   "type": "transverse",
+   "label": "agalactie totale"
+  },
+  {
+   "de": "ictere",
+   "vers": "hypogalactie",
+   "type": "transverse",
+   "label": "prise de poids"
+  },
+  {
+   "de": "crevasses",
+   "vers": "mastite",
+   "type": "suite",
+   "label": "porte d'entrée"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

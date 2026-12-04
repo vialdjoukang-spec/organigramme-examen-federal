@@ -1,0 +1,117 @@
+SSP = (124, "S9.8")
+# Algorithme décisionnel du SSP S9.8 (irritabilité, comportement agressif et violent) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin assure la sécurité, pratique la désescalade et mesure constantes et glycémie, puis élimine les cinq situations qui tuent le patient, l'équipe ou une victime.", "entree": "q_arme"},
+ {"id": "E2", "n": "É2", "titre": "Classer l'irritabilité", "but": "Le médecin cherche d'abord une cause métabolique, toxique ou neurologique, puis une irritabilité récente, avant d'attribuer la violence à la personnalité.", "entree": "q_toxmeta"},
+ {"id": "E3A", "n": "É3A", "titre": "Cause métabolique ou alcoolique", "but": "Le médecin corrige une hypoglycémie et reconnaît l'intoxication ou le sevrage alcoolique, sans oublier ce que l'alcool peut cacher.", "entree": "q_hypogly"},
+ {"id": "E3B", "n": "É3B", "titre": "Cause neurologique", "but": "Le médecin cherche une confusion ou une épilepsie derrière un comportement qui change brusquement.", "entree": "q_confusion"},
+ {"id": "E3C", "n": "É3C", "titre": "Irritabilité récente et durable", "but": "Le médecin cherche une dépression, un épuisement ou un rythme hormonal derrière une irritabilité nouvelle.", "entree": "q_depr"},
+ {"id": "E3D", "n": "É3D", "titre": "Irritabilité ancienne : personnalité ou impulsivité", "but": "Le médecin distingue la colère relationnelle, la violence froide et l'explosion impulsive.", "entree": "q_antisoc"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin cherche maintenant une cause somatique avant une cause psychique.",
+ "E2>E3A": "Les accès surviennent à jeun ou autour de l'alcool : le médecin cherche une hypoglycémie ou un problème d'alcool.",
+ "E2>E3B": "Le comportement change brusquement chez une personne âgée ou par accès stéréotypés : le médecin cherche une cause neurologique.",
+ "E2>E3C": "L'irritabilité est nouvelle et dure depuis des semaines : le médecin cherche une dépression, un épuisement ou un rythme hormonal.",
+ "E2>E3D": "L'irritabilité accompagne le patient depuis longtemps : le médecin cherche un trouble de la personnalité ou de l'impulsivité.",
+ "E3A>E2": "Aucune cause métabolique ni alcoolique ne se confirme : le médecin revient au moyeu.",
+ "E3B>E2": "Aucune cause neurologique ne se confirme : le médecin revient au moyeu.",
+}
+
+Q = {
+ # É1
+ "q_arme": {"e": "E1", "q": "Le patient porte-t-il une arme ou menace-t-il la vie de quelqu'un ?",
+   "pourquoi": "Une menace armée relève d'abord de la police, et aucune démarche médicale ne précède la neutralisation.",
+   "comment": "Le médecin quitte la pièce, évacue les autres, appelle le 117 et garde une issue libre.",
+   "oui": "dx:arme", "non": "q_stim", "lo": "arme ou menace", "ln": "pas d'arme"},
+ "q_stim": {"e": "E1", "q": "Le patient violent présente-t-il des sueurs, une mydriase, une tachycardie et une hypertension ?",
+   "pourquoi": "Un toxidrome sympathomimétique expose à l'hyperthermie, aux troubles du rythme et à la mort subite sous contention.",
+   "comment": "Le médecin examine les pupilles, mesure pouls, pression et température, et demande un dépistage toxicologique.",
+   "oui": "dx:stimulants", "non": "q_enceph", "lo": "toxidrome", "ln": "pas de toxidrome"},
+ "q_enceph": {"e": "E1", "q": "L'agressivité est-elle nouvelle chez un sujet sans passé psychiatrique, avec fièvre, confusion ou crises convulsives ?",
+   "pourquoi": "Une encéphalite limbique herpétique ou auto-immune change le comportement avant de détruire les lobes temporaux.",
+   "comment": "Le médecin mesure la température, teste l'orientation, débute l'aciclovir IV sans attendre et organise ponction lombaire et IRM.",
+   "oui": "dx:encephalite", "non": "q_psychose", "lo": "fièvre ou confusion", "ln": "ni fièvre ni confusion"},
+ "q_psychose": {"e": "E1", "q": "Le patient exprime-t-il un délire de persécution avec une cible désignée ou entend-il des voix qui lui ordonnent d'agir ?",
+   "pourquoi": "Un délire avec cible ou des hallucinations impératives annoncent un passage à l'acte hétéro-agressif.",
+   "comment": "Le médecin explore le délire sans le contredire, demande qui menace le patient et ce que disent les voix.",
+   "oui": "dx:psychose", "non": "q_victime", "lo": "délire avec cible", "ln": "pas de délire"},
+ "q_victime": {"e": "E1", "q": "Une personne du foyer a-t-elle subi une strangulation, des lésions répétées ou craint-elle de rentrer à la maison ?",
+   "pourquoi": "Une strangulation annonce un risque d'homicide, et la victime doit être protégée avant son retour.",
+   "comment": "Le médecin interroge la personne seule, examine le cou et documente les lésions, puis organise la mise à l'abri.",
+   "oui": "dx:victime", "non": "q_toxmeta", "lo": "victime en danger", "ln": "aucune victime"},
+ # É2
+ "q_toxmeta": {"e": "E2", "q": "Les accès surviennent-ils à jeun, avant les repas ou en lien avec l'alcool ?",
+   "pourquoi": "L'hypoglycémie et l'alcool modifient le comportement, et l'alcool masque d'autres causes.",
+   "comment": "Le médecin mesure la glycémie capillaire, sent l'haleine et demande le rythme des repas et des consommations.",
+   "oui": "q_hypogly", "non": "q_neuro", "lo": "jeûne ou alcool", "ln": "sans lien"},
+ "q_neuro": {"e": "E2", "q": "Le patient est-il âgé ou dément, ou les accès sont-ils brefs et stéréotypés ?",
+   "pourquoi": "Chez la personne âgée, un changement de comportement trahit une cause somatique ; des accès stéréotypés évoquent une épilepsie.",
+   "comment": "Le médecin fait décrire les accès par un témoin et teste l'attention et l'orientation.",
+   "oui": "q_confusion", "non": "q_recent", "lo": "âgé ou accès stéréotypés", "ln": "aucun"},
+ "q_recent": {"e": "E2", "q": "L'irritabilité est-elle apparue il y a quelques semaines ou mois chez une personne jusque-là calme ?",
+   "pourquoi": "Une irritabilité nouvelle et durable oriente vers une dépression ou un épuisement ; une irritabilité ancienne oriente vers la personnalité.",
+   "comment": "Le médecin interroge le patient et un proche sur son caractère habituel et la date du changement.",
+   "oui": "q_depr", "non": "q_antisoc", "lo": "récente", "ln": "ancienne"},
+ # É3A
+ "q_hypogly": {"e": "E3A", "q": "Les accès d'irritabilité surviennent-ils avant les repas avec sueurs et tremblements, et cèdent-ils au sucre ?",
+   "pourquoi": "La neuroglycopénie altère le contrôle du comportement ; des accès répétés à jeun font rechercher un insulinome.",
+   "comment": "Le médecin mesure la glycémie capillaire pendant un accès et la corrige avant de conclure à un trouble psychique.",
+   "oui": "dx:hypogly", "non": "q_alcool", "lo": "hypoglycémie", "ln": "glycémie normale"},
+ "q_alcool": {"e": "E3A", "q": "Le patient sent-il l'alcool, ou présente-t-il tremblements et sueurs à distance de sa dernière consommation ?",
+   "pourquoi": "L'intoxication désinhibe et le sevrage irrite, mais l'odeur d'alcool n'exclut ni hématome sous-dural ni hypoglycémie.",
+   "comment": "Le médecin mesure l'alcoolémie, recherche un traumatisme crânien, administre la thiamine avant tout glucose et cote le sevrage.",
+   "oui": "dx:alcool", "non": "q_neuro", "lo": "alcool", "ln": "pas d'alcool"},
+ # É3B
+ "q_confusion": {"e": "E3B", "q": "La personne âgée présente-t-elle une attention qui fluctue et un changement brutal de comportement ?",
+   "pourquoi": "Une confusion trahit une cause somatique (infection, rétention, médicament, douleur) qu'il faut traiter.",
+   "comment": "Le médecin teste l'attention, cherche une infection, un globe vésical, une douleur et relit les médicaments.",
+   "oui": "dx:confusion", "non": "q_epi", "lo": "confusion", "ln": "attention stable"},
+ "q_epi": {"e": "E3B", "q": "Les accès sont-ils brefs, avec automatismes de la bouche ou des mains et confusion après l'accès ?",
+   "pourquoi": "Une crise temporale peut produire une agressivité non dirigée, suivie d'une phase confuse.",
+   "comment": "Le médecin fait décrire l'accès par un témoin et demande un EEG.",
+   "oui": "dx:epilepsie", "non": "q_recent", "lo": "automatismes", "ln": "pas d'automatisme"},
+ # É3C
+ "q_depr": {"e": "E3C", "q": "L'irritabilité s'accompagne-t-elle de fatigue, de troubles du sommeil, de retrait ou de perte de plaisir ?",
+   "pourquoi": "Chez l'homme et l'adolescent, la dépression s'exprime souvent par l'irritabilité plutôt que par la tristesse.",
+   "comment": "Le médecin recherche les critères d'épisode dépressif et évalue le risque suicidaire.",
+   "oui": "dx:depression", "non": "q_burnout", "lo": "signes dépressifs", "ln": "pas de signe"},
+ "q_burnout": {"e": "E3C", "q": "L'irritabilité s'accompagne-t-elle d'une surcharge de travail, d'un manque de sommeil et d'un cynisme envers son activité ?",
+   "pourquoi": "La privation de sommeil et l'épuisement réduisent la tolérance à la frustration.",
+   "comment": "Le médecin interroge sur les horaires, le sommeil et le rapport au travail.",
+   "oui": "dx:burnout", "non": "q_tdpm", "lo": "épuisement", "ln": "pas de surcharge"},
+ "q_tdpm": {"e": "E3C", "q": "L'irritabilité se limite-t-elle à la semaine qui précède les règles, avec un intervalle libre ensuite ?",
+   "pourquoi": "Une sensibilité aux variations hormonales de la phase lutéale ou de la périménopause rythme l'irritabilité.",
+   "comment": "Le médecin fait tenir un calendrier quotidien des symptômes sur deux cycles.",
+   "oui": "dx:tdpm", "non": "imp:recent", "lo": "rythme menstruel", "ln": "sans rythme"},
+ # É3D
+ "q_antisoc": {"e": "E3D", "q": "La violence est-elle calculée et sans remords, avec des troubles des conduites avant 15 ans ?",
+   "pourquoi": "Une violence instrumentale sans culpabilité signe une personnalité antisociale, qui expose les autres.",
+   "comment": "Le médecin recherche des antécédents judiciaires, scolaires et de violence dans l'enfance.",
+   "oui": "dx:antisocial", "non": "q_border", "lo": "violence froide", "ln": "remords présents"},
+ "q_border": {"e": "E3D", "q": "Les colères naissent-elles d'une relation, avec sentiment de vide, peur d'abandon ou automutilations ?",
+   "pourquoi": "L'instabilité émotionnelle et relationnelle du trouble borderline déclenche des colères intenses et des gestes contre soi.",
+   "comment": "Le médecin fait décrire les déclencheurs, cherche des cicatrices et évalue le risque suicidaire.",
+   "oui": "dx:borderline", "non": "q_explosif", "lo": "colère relationnelle", "ln": "pas de lien relationnel"},
+ "q_explosif": {"e": "E3D", "q": "Les explosions sont-elles brèves, non préméditées, disproportionnées et suivies de remords ?",
+   "pourquoi": "Un défaut de contrôle des impulsions, sans autre trouble, signe le trouble explosif intermittent.",
+   "comment": "Le médecin fait décrire la fréquence des explosions, leur déclencheur et le vécu qui suit.",
+   "oui": "dx:explosif", "non": "imp:ancien", "lo": "explosions impulsives", "ln": "aucune explosion"},
+}
+
+IMPASSES = {
+ "recent": {"titre": "Aucune cause récente ne se confirme", "texte": "Le médecin recherche une consommation cachée, une hyperthyroïdie et une cause neurologique, puis revoit le patient avec un proche."},
+ "ancien": {"titre": "Aucun trouble de la personnalité ne se confirme", "texte": "Le médecin adresse le patient en psychiatrie pour une évaluation structurée et recherche un TDAH de l'adulte."},
+ "hsd": {"titre": "Un hématome sous-dural reste possible", "texte": "Le médecin demande un scanner cérébral sans attendre que l'ivresse se dissipe."},
+}
+
+SORTIES = {
+ "alcool": [{"q": "Le patient a-t-il chuté, se plaint-il de céphalée ou prend-il un anticoagulant ?", "vers": "imp:hsd", "pourquoi": "L'odeur d'alcool n'exclut jamais un hématome sous-dural."},
+            {"q": "La glycémie capillaire est-elle basse ?", "vers": "q_hypogly", "pourquoi": "L'alcool provoque des hypoglycémies qui aggravent le comportement."}],
+ "explosif": [{"q": "Les accès comportent-ils des automatismes suivis de confusion ?", "vers": "q_epi", "pourquoi": "Une épilepsie temporale peut imiter des explosions impulsives."}],
+ "confusion": [{"q": "Le patient a-t-il de la fièvre ou des crises convulsives ?", "vers": "q_enceph", "pourquoi": "Une encéphalite impose l'aciclovir immédiat."}],
+ "burnout": [{"q": "Le patient a-t-il perdu tout plaisir avec des idées de mort ?", "vers": "q_depr", "pourquoi": "Un épuisement évolue souvent vers une dépression."}],
+ "tdpm": [{"q": "L'irritabilité persiste-t-elle en dehors de la semaine prémenstruelle ?", "vers": "q_depr", "pourquoi": "Une dépression sous-jacente doit alors être recherchée."}],
+ "borderline": [{"q": "Le patient vit-il dans une relation où il subit des coups ou une strangulation ?", "vers": "q_victime", "pourquoi": "Une violence subie doit être recherchée et la victime protégée."}],
+}

@@ -1,0 +1,538 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 110,
+  "code": "S8.6",
+  "titre": "Lésion par corps étranger",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/110_SSP_S8.6/json_S8.6_à_Auditer",
+  "regle_or": "Le médecin désobstrue sans délai une asphyxie par corps étranger, fait extraire toute pile bouton œsophagienne ou nasale en moins de deux heures, protège sans toucher un œil à Seidel positif et ne laisse jamais plusieurs aimants avalés sans avis chirurgical."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient a inhalé, avalé, introduit ou reçu un corps étranger.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S8.6 · Corps étranger",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "La nature, le siège et l'ancienneté du corps étranger déterminent le danger.",
+     "si": "Le patient ou l'entourage décrit une inhalation, une ingestion, une introduction dans un orifice ou une pénétration dans la peau ou l'œil.",
+     "geste": "Le médecin précise l'objet, l'heure, le siège et les symptômes, recherche une pile bouton ou des aimants, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le corps étranger obstrue, brûle, perfore ou infecte les tissus.",
+      "cascade": "Une pile bouton produit de la soude ; un aimant pince les anses ; un objet pointu perfore.",
+      "consequence_cible": "Le délai d'extraction conditionne les séquelles."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le corps étranger menace-t-il la respiration, l'œsophage, l'œil ou le tube digestif ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Respiration · pile bouton · Seidel · aimants",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une asphyxie, une pile bouton, une plaie du globe, une perforation digestive ou un sachet de drogue rompu imposent l'urgence.",
+     "si": "Le patient s'étouffe, a avalé une pile, voit moins bien avec une pupille déformée, présente une contracture ou une agitation après ingestion de sachets.",
+     "geste": "Le médecin désobstrue immédiatement, demande la radiographie pour situer la pile ou les aimants, pose une coque oculaire et oriente vers l'endoscopie ou la chirurgie.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "L'obstruction, la brûlure électrolytique ou la perforation progressent en minutes ou en heures.",
+      "cascade": "La pile hydrolyse les tissus, l'aimant nécrose les anses accolées.",
+      "consequence_cible": "Un retard d'extraction provoque fistule, perforation ou cécité."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une asphyxie, une pile bouton œsophagienne, une plaie du globe, une perforation digestive ou une rupture de sachet menacent-elles la vie ou la fonction ?",
+   "noeuds": [
+    {
+     "id": "larynx",
+     "type": "rouge",
+     "label": "Corps étranger laryngo-trachéal aigu",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un syndrome de pénétration avec obstruction complète impose la désobstruction immédiate sans aucun examen.",
+     "si": "L'enfant s'étouffe brutalement en mangeant ou en jouant, ne peut plus parler ni tousser efficacement.",
+     "geste": "Le médecin encourage la toux, réalise les tapes dans le dos et les compressions, puis la réanimation et la bronchoscopie rigide si besoin.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le corps étranger bloque le larynx ou la trachée.",
+      "cascade": "L'anneau cricoïdien de l'enfant ne se dilate pas.",
+      "consequence_cible": "L'hypoxie conduit à la bradycardie puis à l'arrêt."
+     }
+    },
+    {
+     "id": "pile",
+     "type": "rouge",
+     "label": "Pile bouton bloquée dans l'œsophage",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une pile bouton œsophagienne impose l'endoscopie en moins de deux heures, quel que soit le jeûne.",
+     "si": "L'enfant a avalé une pile, bave, refuse de manger ou ne présente aucun symptôme.",
+     "geste": "Le médecin demande la radiographie, organise l'endoscopie urgente sous intubation et demande un angio-CT si l'extraction a duré plus de deux heures.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le pôle négatif hydrolyse les tissus humides en soude.",
+      "cascade": "La brûlure alcaline traverse la paroi œsophagienne.",
+      "consequence_cible": "La fistule aorto-œsophagienne peut survenir secondairement."
+     }
+    },
+    {
+     "id": "globe",
+     "type": "rouge",
+     "label": "Corps étranger intraoculaire pénétrant",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un signe de Seidel positif ou une pupille en goutte d'eau impose la coque rigide et l'ophtalmologue en urgence.",
+     "si": "Le patient a reçu un éclat de métal en martelant, voit moins bien et présente une pupille déformée.",
+     "geste": "Le médecin pose une coque sans appuyer, débute l'antibioprophylaxie IV, met à jeun, met à jour le tétanos et interdit toute IRM.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'éclat perfore le globe et inocule le vitré.",
+      "cascade": "Le fer libère des ions toxiques pour la rétine.",
+      "consequence_cible": "L'endophtalmie ou la sidérose détruisent l'œil."
+     }
+    },
+    {
+     "id": "perforation",
+     "type": "rouge",
+     "label": "Perforation digestive sur objet pointu ou aimants",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une contracture, un pneumopéritoine ou un emphysème cervical après ingestion imposent la chirurgie urgente.",
+     "si": "Le patient a avalé des aimants ou un objet pointu et présente douleur, fièvre ou choc.",
+     "geste": "Le médecin met à jeun, réanime, débute l'antibiothérapie IV large et adresse pour laparoscopie ou laparotomie.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des aimants s'attirent à travers deux anses ou un objet embroche la paroi.",
+      "cascade": "La paroi pincée se nécrose et se perfore.",
+      "consequence_cible": "La péritonite ou la médiastinite s'installent."
+     }
+    },
+    {
+     "id": "bodypacking",
+     "type": "rouge",
+     "label": "Body-packing avec rupture de sachet",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une agitation, une hyperthermie ou un coma chez un transporteur de sachets imposent l'urgence chirurgicale ou l'antidote.",
+     "si": "Le patient arrêté à la douane présente une agitation extrême, une douleur thoracique ou au contraire un coma avec myosis.",
+     "geste": "Le médecin adresse en laparotomie d'extrême urgence en cas de cocaïne, traite le coma de l'héroïne et surveille aux soins intensifs le transporteur asymptomatique.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un sachet se rompt dans le tube digestif.",
+      "cascade": "La cocaïne provoque un orage sympathomimétique, l'héroïne une dépression respiratoire.",
+      "consequence_cible": "L'arrêt cardiaque ou respiratoire menace."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Corps étrangers des voies aérodigestives",
+   "question": "Un corps étranger bronchique, œsophagien, digestif ou nasal explique-t-il les symptômes ?",
+   "noeuds": [
+    {
+     "id": "bronche",
+     "type": "profil",
+     "label": "Corps étranger bronchique méconnu",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une toux chronique, une pneumonie récidivante ou des sibilants unilatéraux font rechercher un corps étranger bronchique.",
+     "si": "Le jeune enfant tousse depuis des semaines ou refait des pneumonies du même côté après un étouffement oublié.",
+     "geste": "Le médecin demande la radiographie en inspiration et expiration et adresse pour bronchoscopie rigide.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le corps étranger obstrue partiellement une bronche.",
+      "cascade": "L'effet de valve piège l'air ou l'obstruction complète crée une atélectasie.",
+      "consequence_cible": "L'infection récidive en aval."
+     }
+    },
+    {
+     "id": "oesophage",
+     "type": "profil",
+     "label": "Impaction alimentaire œsophagienne",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une impossibilité d'avaler sa salive après un repas de viande signe une impaction œsophagienne.",
+     "si": "Le patient bave et ne peut plus rien avaler après une bouchée de viande.",
+     "geste": "Le médecin met à jeun, protège les voies aériennes en cas de stridor, adresse pour extraction endoscopique et fait biopsier l'œsophage.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le bol bloque sur une œsophagite à éosinophiles ou une sténose.",
+      "cascade": "La salive ne passe plus.",
+      "consequence_cible": "L'inhalation et la perforation menacent."
+     }
+    },
+    {
+     "id": "estomac",
+     "type": "profil",
+     "label": "Corps étranger gastrique ou intestinal avalé",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un objet mousse sous le diaphragme chez un patient sans symptôme relève d'une surveillance.",
+     "si": "L'enfant a avalé une pièce ou un petit objet et reste asymptomatique.",
+     "geste": "Le médecin situe l'objet, surveille à domicile un objet mousse et adresse pour retrait endoscopique un objet à risque ou plusieurs aimants.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'objet doit franchir le pylore et la valvule iléo-caecale.",
+      "cascade": "Les gros objets se bloquent à ces verrous.",
+      "consequence_cible": "Les objets mousses passent spontanément en quelques jours."
+     }
+    },
+    {
+     "id": "nez",
+     "type": "profil",
+     "label": "Corps étranger nasal de l'enfant",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rhinorrhée fétide unilatérale chez un enfant fait rechercher un corps étranger nasal.",
+     "si": "L'enfant présente un écoulement purulent et malodorant d'une seule narine.",
+     "geste": "Le médecin tente la technique du baiser maternel, puis l'extraction, et adresse en ORL immédiatement en cas de pile bouton.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'objet obstrue la fosse nasale.",
+      "cascade": "La stase muqueuse favorise la surinfection.",
+      "consequence_cible": "Une pile bouton perfore la cloison en quelques heures."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Corps étrangers superficiels et oubliés",
+   "question": "Un corps étranger de l'œil superficiel, de l'oreille, de la peau, du vagin ou un textile oublié expliquent-ils la plainte ?",
+   "noeuds": [
+    {
+     "id": "cornee",
+     "type": "profil",
+     "label": "Corps étranger cornéen superficiel",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une sensation de grain de sable après un meulage, avec acuité normale et Seidel négatif, signe un corps étranger superficiel.",
+     "si": "Le patient a travaillé sans lunettes, larmoie et ressent un grain de sable.",
+     "geste": "Le médecin instille l'anesthésique, retourne la paupière, retire le corps étranger et adresse en ophtalmologie en cas d'anneau de rouille.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un éclat se fiche dans l'épithélium cornéen.",
+      "cascade": "Le fer forme rapidement un anneau de rouille.",
+      "consequence_cible": "L'innervation trigéminée explique la douleur intense."
+     }
+    },
+    {
+     "id": "oreille",
+     "type": "profil",
+     "label": "Corps étranger du conduit auditif externe",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un objet visible dans le conduit relève d'une extraction douce, sauf pile bouton ou tympan perforé.",
+     "si": "L'enfant a introduit une perle ou une graine dans l'oreille, ou un insecte bourdonne dans le conduit.",
+     "geste": "Le médecin noie l'insecte dans l'huile si le tympan est intact, extrait l'objet et adresse en ORL une pile bouton ou un échec.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une graine gonfle à l'humidité et s'enclave.",
+      "cascade": "Une pile bouton provoque une nécrose alcaline.",
+      "consequence_cible": "Les tentatives répétées blessent le conduit."
+     }
+    },
+    {
+     "id": "echarde",
+     "type": "profil",
+     "label": "Écharde sous-cutanée",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une écharde superficielle sans signe d'infection profonde relève d'une extraction au cabinet.",
+     "si": "Le patient sent un éclat de bois, de verre ou de métal sous la peau.",
+     "geste": "Le médecin désinfecte, anesthésie, extrait complètement, vérifie le tétanos et adresse en chirurgie en cas d'atteinte tendineuse ou articulaire.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le bois déclenche une inflammation intense.",
+      "cascade": "Le verre et le métal restent inertes mais douloureux.",
+      "consequence_cible": "Un fragment organique oublié s'infecte."
+     }
+    },
+    {
+     "id": "hamecon",
+     "type": "profil",
+     "label": "Hameçon fiché dans les tissus mous",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un hameçon fiché dans la peau relève d'une extraction sous anesthésie locale, sauf à l'œil.",
+     "si": "Le pêcheur s'est planté un hameçon dans le doigt ou la main.",
+     "geste": "Le médecin anesthésie localement, extrait par une technique adaptée à l'ardillon, lave, vérifie le tétanos et demande l'ophtalmologue pour un hameçon palpébral.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'ardillon bloque l'hameçon dans le derme.",
+      "cascade": "Le retrait direct déchire les tissus.",
+      "consequence_cible": "Les nerfs et les gaines du doigt sont tout proches."
+     }
+    },
+    {
+     "id": "vagin",
+     "type": "profil",
+     "label": "Corps étranger vaginal de la petite fille",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des pertes vaginales malodorantes ou sanglantes chez une fillette font rechercher un corps étranger.",
+     "si": "La fillette présente des pertes fétides ou un saignement vaginal persistant.",
+     "geste": "Le médecin réalise un lavage doux au sérum physiologique, propose la vaginoscopie si besoin et évalue avec tact une suspicion d'abus.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La muqueuse sans œstrogènes est fine et fragile.",
+      "cascade": "Le corps étranger retenu s'infecte facilement.",
+      "consequence_cible": "Les pertes persistent jusqu'au retrait."
+     }
+    },
+    {
+     "id": "textilome",
+     "type": "profil",
+     "label": "Gossypibome ou textilome",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une masse, un abcès ou une fistule après une chirurgie font rechercher une compresse oubliée.",
+     "si": "Le patient opéré présente des mois plus tard une masse abdominale, une suppuration ou une occlusion.",
+     "geste": "Le médecin demande l'imagerie, traite un abcès par ceftriaxone et métronidazole et adresse pour exérèse chirurgicale.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un textile reste dans l'opéré.",
+      "cascade": "Il déclenche une réaction exsudative ou granulomateuse.",
+      "consequence_cible": "Un abcès ou une coque fibreuse se forme."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas de menace immédiate"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "siège superficiel"
+  },
+  {
+   "de": "larynx",
+   "vers": "bronche",
+   "type": "transverse",
+   "label": "obstruction partielle"
+  },
+  {
+   "de": "pile",
+   "vers": "oesophage",
+   "type": "transverse",
+   "label": "double halo"
+  },
+  {
+   "de": "pile",
+   "vers": "nez",
+   "type": "transverse",
+   "label": "pile bouton"
+  },
+  {
+   "de": "globe",
+   "vers": "cornee",
+   "type": "transverse",
+   "label": "Seidel"
+  },
+  {
+   "de": "perforation",
+   "vers": "estomac",
+   "type": "transverse",
+   "label": "aimants multiples"
+  },
+  {
+   "de": "bodypacking",
+   "vers": "perforation",
+   "type": "transverse",
+   "label": "sachets"
+  },
+  {
+   "de": "bronche",
+   "vers": "larynx",
+   "type": "retour",
+   "label": "asphyxie"
+  },
+  {
+   "de": "oesophage",
+   "vers": "perforation",
+   "type": "retour",
+   "label": "emphysème cervical"
+  },
+  {
+   "de": "estomac",
+   "vers": "perforation",
+   "type": "retour",
+   "label": "douleur abdominale"
+  },
+  {
+   "de": "oreille",
+   "vers": "pile",
+   "type": "transverse",
+   "label": "pile bouton"
+  },
+  {
+   "de": "echarde",
+   "vers": "hamecon",
+   "type": "transverse",
+   "label": "ardillon"
+  },
+  {
+   "de": "hamecon",
+   "vers": "globe",
+   "type": "retour",
+   "label": "hameçon palpébral"
+  }
+ ]
+}

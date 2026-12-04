@@ -1,0 +1,117 @@
+SSP = (117, "S9.1")
+# Algorithme décisionnel du SSP S9.1 (anxiété et panique) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale derrière l'angoisse", "but": "Le médecin écarte d'abord l'infarctus, l'embolie, l'hypoglycémie, le delirium tremens et le risque suicidaire, car l'angoisse les masque souvent.", "entree": "q_sca"},
+ {"id": "E2", "n": "É2", "titre": "Classer l'angoisse selon sa cause probable", "but": "Le médecin cherche une substance, puis un signe objectif du corps, puis classe l'angoisse psychique selon sa durée.", "entree": "q_substance"},
+ {"id": "E3A", "n": "É3A", "titre": "Substance ou médicament en cause", "but": "Le médecin distingue l'intoxication par stimulant, le syndrome sérotoninergique et le sevrage.", "entree": "q_stimulants"},
+ {"id": "E3B", "n": "É3B", "titre": "Cause somatique imitant l'angoisse", "but": "Le médecin recherche une arythmie, un bronchospasme, une sécrétion de catécholamines ou une hyperthyroïdie.", "entree": "q_tsv"},
+ {"id": "E3C", "n": "É3C", "titre": "Angoisse par crises ou réactionnelle", "but": "Le médecin distingue le trouble panique du trouble de l'adaptation.", "entree": "q_panique"},
+ {"id": "E3D", "n": "É3D", "titre": "Angoisse durable", "but": "Le médecin recherche une dépression avant de retenir un trouble anxieux généralisé.", "entree": "q_depression"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se cache derrière l'angoisse : le médecin cherche sa cause.",
+ "E2>E3A": "Une substance a été prise, arrêtée ou ajoutée : le médecin précise le mécanisme toxique.",
+ "E2>E3B": "Un signe objectif du corps accompagne l'angoisse : le médecin recherche une cause somatique.",
+ "E2>E3C": "Le bilan somatique est normal et l'angoisse survient par crises ou après un événement : le médecin pose le diagnostic psychique.",
+ "E2>E3D": "L'angoisse dure presque tous les jours depuis des semaines : le médecin recherche une dépression puis un trouble anxieux généralisé.",
+}
+
+Q = {
+ # É1
+ "q_sca": {"e": "E1", "q": "Le patient décrit-il une oppression thoracique, ou l'ECG montre-t-il une ischémie ?",
+   "pourquoi": "Un infarctus donne une peur de mourir et des sueurs que l'on prend à tort pour une crise d'angoisse.",
+   "comment": "Le médecin enregistre un ECG dans les dix minutes et dose la troponine.",
+   "oui": "dx:sca", "non": "q_ep", "lo": "ischémie", "ln": "ECG normal"},
+ "q_ep": {"e": "E1", "q": "Une dyspnée brutale avec tachycardie s'accompagne-t-elle d'un facteur de risque de thrombose ?",
+   "pourquoi": "L'embolie pulmonaire provoque une angoisse et une hyperventilation qui imitent la panique.",
+   "comment": "Le médecin mesure la saturation, calcule le score de Wells ou de Genève et dose les D-dimères si la probabilité est faible.",
+   "oui": "dx:ep", "non": "q_hypo", "lo": "embolie possible", "ln": "probabilité faible"},
+ "q_hypo": {"e": "E1", "q": "La glycémie capillaire est-elle basse chez un patient qui transpire et tremble ?",
+   "pourquoi": "L'hypoglycémie libère de l'adrénaline qui imite l'angoisse, puis prive le cerveau de glucose.",
+   "comment": "Le médecin mesure la glycémie capillaire et resucre selon la fiche.",
+   "oui": "dx:hypo", "non": "q_dt", "lo": "hypoglycémie", "ln": "glycémie normale"},
+ "q_dt": {"e": "E1", "q": "Le patient est-il confus, tremblant et fébrile quelques jours après l'arrêt de l'alcool ?",
+   "pourquoi": "Le delirium tremens associe une hyperexcitation du cerveau à une instabilité du cœur et de la température.",
+   "comment": "Le médecin demande l'heure du dernier verre, évalue la conscience et la température et hospitalise en soins continus.",
+   "oui": "dx:dt", "non": "q_suicide", "lo": "delirium tremens", "ln": "conscience claire"},
+ "q_suicide": {"e": "E1", "q": "Le patient a-t-il un plan suicidaire précis et accès à un moyen ?",
+   "pourquoi": "L'angoisse intense rétrécit les solutions perçues, et le passage à l'acte peut suivre de près.",
+   "comment": "Le médecin interroge directement sur les idées, le plan et les moyens, et ne laisse pas le patient seul.",
+   "oui": "dx:suicide", "non": "q_substance", "lo": "risque imminent", "ln": "pas de plan"},
+ # É2
+ "q_substance": {"e": "E2", "q": "Le patient a-t-il récemment pris, arrêté ou ajouté une substance ou un médicament ?",
+   "pourquoi": "Les stimulants, les sevrages et les interactions de médicaments provoquent une angoisse physique.",
+   "comment": "Le médecin interroge sur l'alcool, les benzodiazépines, la cocaïne, la caféine et les nouveaux médicaments.",
+   "oui": "q_stimulants", "non": "q_somatique", "lo": "substance", "ln": "aucune substance"},
+ "q_somatique": {"e": "E2", "q": "Un signe objectif accompagne-t-il l'angoisse : palpitations à début brusque, sibilants, hypertension en crise ou amaigrissement ?",
+   "pourquoi": "Un signe mesurable oriente vers une maladie du corps qui imite l'angoisse.",
+   "comment": "Le médecin ausculte, mesure la pression et le poids et enregistre un ECG.",
+   "oui": "q_tsv", "non": "q_permanente", "lo": "signe objectif", "ln": "examen normal"},
+ "q_permanente": {"e": "E2", "q": "L'angoisse est-elle présente presque tous les jours depuis plusieurs semaines ?",
+   "pourquoi": "Une angoisse durable oriente vers la dépression ou le trouble anxieux généralisé, et non vers les crises.",
+   "comment": "Le médecin fait décrire une journée type et la durée des troubles.",
+   "oui": "q_depression", "non": "q_panique", "lo": "angoisse durable", "ln": "crises ou réaction"},
+ # É3A
+ "q_stimulants": {"e": "E3A", "q": "Le patient a-t-il les pupilles dilatées, le cœur rapide et des sueurs après une prise de stimulant ?",
+   "pourquoi": "Les stimulants inondent les synapses de catécholamines.",
+   "comment": "Le médecin observe les pupilles, mesure la température, enregistre un ECG et interroge sur la cocaïne et les amphétamines.",
+   "oui": "dx:stimulants", "non": "q_serotonine", "lo": "sympathomimétique", "ln": "pas de stimulant"},
+ "q_serotonine": {"e": "E3A", "q": "Des secousses musculaires et des réflexes vifs sont-ils apparus après l'ajout d'un médicament sérotoninergique ?",
+   "pourquoi": "L'association de médicaments accumule la sérotonine, et l'hyperthermie peut suivre.",
+   "comment": "Le médecin recherche les co-prescriptions, teste les réflexes et le clonus et mesure la température.",
+   "oui": "dx:serotonine", "non": "q_sevrage", "lo": "syndrome sérotoninergique", "ln": "pas de myoclonies"},
+ "q_sevrage": {"e": "E3A", "q": "Le patient tremble-t-il et transpire-t-il quelques heures après l'arrêt de l'alcool ou d'une benzodiazépine ?",
+   "pourquoi": "L'arrêt d'un dépresseur laisse le cerveau en hyperexcitabilité.",
+   "comment": "Le médecin précise la substance, la dose et l'heure de la dernière prise et évalue la gravité par un score.",
+   "oui": "dx:sevrage", "non": "imp:substance", "lo": "sevrage", "ln": "aucun profil"},
+ # É3B
+ "q_tsv": {"e": "E3B", "q": "Les palpitations commencent-elles et s'arrêtent-elles d'un coup ?",
+   "pourquoi": "Un circuit de réentrée démarre et s'interrompt brutalement, alors que la panique monte et descend progressivement.",
+   "comment": "Le médecin fait mimer la cadence et enregistre un ECG pendant la crise.",
+   "oui": "dx:tsv", "non": "q_asthme", "lo": "début brusque", "ln": "début progressif"},
+ "q_asthme": {"e": "E3B", "q": "Entend-on des sibilants, avec un débit expiratoire de pointe abaissé ?",
+   "pourquoi": "Le bronchospasme provoque une dyspnée angoissante que l'on prend pour une panique.",
+   "comment": "Le médecin ausculte et mesure le débit expiratoire de pointe et la saturation.",
+   "oui": "dx:asthme", "non": "q_pheo", "lo": "bronchospasme", "ln": "auscultation normale"},
+ "q_pheo": {"e": "E3B", "q": "Les crises associent-elles céphalées, sueurs et palpitations avec une pression très élevée ?",
+   "pourquoi": "Une tumeur surrénalienne libère des catécholamines par bouffées.",
+   "comment": "Le médecin mesure la pression pendant la crise et dose les métanéphrines.",
+   "oui": "dx:pheo", "non": "q_thyroide", "lo": "crise adrénergique", "ln": "pression normale"},
+ "q_thyroide": {"e": "E3B", "q": "Le patient maigrit-il malgré l'appétit, avec un tremblement fin et une intolérance à la chaleur ?",
+   "pourquoi": "L'excès d'hormones thyroïdiennes accélère le métabolisme et sensibilise aux catécholamines.",
+   "comment": "Le médecin palpe la thyroïde, cherche une exophtalmie et dose la TSH.",
+   "oui": "dx:thyroide", "non": "imp:somatique", "lo": "hyperthyroïdie", "ln": "aucun profil"},
+ # É3C
+ "q_panique": {"e": "E3C", "q": "Les crises culminent-elles en quelques minutes, et le patient redoute-t-il d'en refaire ?",
+   "pourquoi": "Le système d'alarme se déclenche sans danger, et la peur de la crise suivante entretient le trouble.",
+   "comment": "Le médecin fait décrire la montée et la durée de la crise et recherche l'anxiété anticipatoire et l'évitement.",
+   "oui": "dx:panique", "non": "q_adaptation", "lo": "trouble panique", "ln": "pas de crises"},
+ "q_adaptation": {"e": "E3C", "q": "L'angoisse a-t-elle commencé dans les trois mois qui suivent un événement stressant identifié ?",
+   "pourquoi": "Un événement qui dépasse les capacités d'adaptation déclenche une anxiété réactionnelle.",
+   "comment": "Le médecin reconstitue la chronologie entre l'événement et les symptômes.",
+   "oui": "dx:adaptation", "non": "imp:psychique", "lo": "réaction à un stress", "ln": "aucun profil"},
+ # É3D
+ "q_depression": {"e": "E3D", "q": "Le patient est-il triste ou a-t-il perdu le plaisir depuis au moins deux semaines ?",
+   "pourquoi": "L'anxiété accompagne souvent une dépression, qui change le traitement et le risque suicidaire.",
+   "comment": "Le médecin recherche les critères de l'épisode dépressif et interroge sur le suicide.",
+   "oui": "dx:depression", "non": "q_tag", "lo": "épisode dépressif", "ln": "humeur conservée"},
+ "q_tag": {"e": "E3D", "q": "Le patient s'inquiète-t-il de nombreux sujets sans pouvoir se contrôler depuis au moins six mois ?",
+   "pourquoi": "L'attention fixée sur les menaces entretient la tension, la fatigue et l'insomnie.",
+   "comment": "Le médecin vérifie les critères, dont la durée et les symptômes de tension, et écarte une cause somatique.",
+   "oui": "dx:tag", "non": "imp:psychique", "lo": "TAG", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "substance": {"titre": "Le rôle de la substance reste incertain", "texte": "Le médecin demande un dépistage toxicologique, surveille les signes vitaux et revoit le patient."},
+ "somatique": {"titre": "Aucune cause somatique ne se confirme", "texte": "Le médecin complète le bilan par une formule sanguine, une TSH et un Holter, puis réévalue la piste psychique."},
+ "psychique": {"titre": "Aucun trouble psychique ne se confirme", "texte": "Le médecin revoit le patient, recherche un autre trouble anxieux ou un trouble de la personnalité et propose un avis psychiatrique."},
+}
+
+SORTIES = {
+ "panique": [{"q": "S'agit-il d'une première crise encore inexplorée ?", "vers": "q_sca", "pourquoi": "Le médecin écarte d'abord une cause cardiaque, pulmonaire ou métabolique."}],
+ "tag": [{"q": "Le patient a-t-il perdu le plaisir ou parle-t-il de mourir ?", "vers": "q_depression", "pourquoi": "Une dépression ou un risque suicidaire se cachent souvent derrière l'anxiété chronique."}],
+ "adaptation": [{"q": "Le patient exprime-t-il des idées de mort ?", "vers": "q_suicide", "pourquoi": "Un stresseur majeur peut provoquer une crise suicidaire."}],
+ "depression": [{"q": "Le patient a-t-il un plan suicidaire ?", "vers": "q_suicide", "pourquoi": "Le risque suicidaire impose une protection immédiate."}],
+ "sevrage": [{"q": "Le patient devient-il confus ou fébrile ?", "vers": "q_dt", "pourquoi": "Un sevrage alcoolique peut évoluer vers le delirium tremens."}],
+}

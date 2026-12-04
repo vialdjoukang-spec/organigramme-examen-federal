@@ -1,0 +1,115 @@
+SSP = (121, "S9.5")
+# Algorithme décisionnel du SSP S9.5 (modification de l'humeur) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin évalue le risque, l'urgence et la dangerosité, puis élimine les cinq tableaux qui imposent l'hospitalisation sans délai.", "entree": "q_suicide"},
+ {"id": "E2", "n": "É2", "titre": "Classer le trouble de l'humeur", "but": "Le médecin cherche d'abord une cause somatique ou médicamenteuse, puis un rythme biologique, avant de parler de dépression primaire.", "entree": "q_somat"},
+ {"id": "E3A", "n": "É3A", "titre": "Cause somatique ou médicamenteuse", "but": "Le médecin cherche une endocrinopathie ou un médicament qui explique l'humeur dépressive.", "entree": "q_hypothyr"},
+ {"id": "E3B", "n": "É3B", "titre": "Humeur rythmée par la grossesse, le cycle ou la saison", "but": "Le médecin rattache l'humeur à un moment biologique précis, car chaque rythme a son trouble.", "entree": "q_postpartum"},
+ {"id": "E3C", "n": "É3C", "titre": "Rechercher la bipolarité avant tout antidépresseur", "but": "Le médecin cherche une phase d'exaltation passée, car un antidépresseur seul déstabilise un bipolaire.", "entree": "q_virage"},
+ {"id": "E3D", "n": "É3D", "titre": "Dépression unipolaire : épisode, chronicité ou réaction", "but": "Le médecin mesure la durée, l'intensité et le lien avec un stresseur.", "entree": "q_edc"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin cherche maintenant une cause somatique, un rythme ou une bipolarité.",
+ "E2>E3A": "Des signes physiques nouveaux ou un médicament récent accompagnent l'humeur : le médecin cherche une cause organique.",
+ "E2>E3B": "L'humeur suit un moment biologique : le médecin précise lequel.",
+ "E2>E3C": "Aucune cause somatique ni aucun rythme ne se dégage : le médecin cherche une bipolarité avant de traiter.",
+ "E3A>E2": "Aucune cause somatique ne se confirme : le médecin revient au moyeu et cherche un rythme biologique.",
+ "E3B>E3C": "Aucun rythme ne se confirme : le médecin cherche une bipolarité.",
+ "E3C>E3D": "Le patient n'a jamais vécu d'exaltation : le médecin qualifie la dépression unipolaire.",
+}
+
+Q = {
+ # É1
+ "q_suicide": {"e": "E1", "q": "Le patient a-t-il des idées de suicide avec un plan, un moyen à disposition ou une intention déclarée ?",
+   "pourquoi": "Un plan et un moyen accessibles signent un risque imminent qui impose la sécurisation avant toute autre démarche.",
+   "comment": "Le médecin demande directement s'il pense à mourir, comment, quand et avec quoi, et recherche une tentative antérieure.",
+   "oui": "dx:suicide", "non": "q_puerp", "lo": "plan suicidaire", "ln": "pas de plan"},
+ "q_puerp": {"e": "E1", "q": "La patiente a-t-elle accouché depuis moins de deux semaines et présente-t-elle un délire, des hallucinations ou une confusion ?",
+   "pourquoi": "La psychose du post-partum expose au suicide et à l'infanticide et évolue en quelques heures.",
+   "comment": "Le médecin demande la date de l'accouchement, observe l'orientation et recherche des propos délirants sur l'enfant.",
+   "oui": "dx:puerperale", "non": "q_delire", "lo": "psychose post-partum", "ln": "non concerné"},
+ "q_delire": {"e": "E1", "q": "Le patient déprimé exprime-t-il des idées délirantes de culpabilité, de ruine ou de damnation ?",
+   "pourquoi": "La dépression délirante porte un risque de suicide altruiste et ne répond pas à l'antidépresseur seul.",
+   "comment": "Le médecin explore la conviction du patient sur ses fautes, ses biens ou son avenir, et vérifie si la critique manque.",
+   "oui": "dx:delirante", "non": "q_mixte", "lo": "délire congruent", "ln": "pas de délire"},
+ "q_mixte": {"e": "E1", "q": "La dépression s'accompagne-t-elle d'une agitation, d'une accélération de la pensée ou d'une irritabilité intense, surtout sous antidépresseur ?",
+   "pourquoi": "L'état mixte associe désespoir et énergie, ce qui rend le passage à l'acte suicidaire très probable.",
+   "comment": "Le médecin observe le débit verbal et l'agitation et demande si les pensées vont trop vite depuis le début du traitement.",
+   "oui": "dx:mixte", "non": "q_manie", "lo": "agitation mixte", "ln": "pas d'agitation"},
+ "q_manie": {"e": "E1", "q": "Le patient exalté ne dort plus, ne boit plus et présente des urines foncées ou rares ?",
+   "pourquoi": "La manie épuisée provoque déshydratation, rhabdomyolyse et insuffisance rénale aiguë.",
+   "comment": "Le médecin évalue l'hydratation, mesure les constantes et dose créatinine, CK et ionogramme.",
+   "oui": "dx:manie", "non": "q_somat", "lo": "manie épuisée", "ln": "pas d'épuisement"},
+ # É2
+ "q_somat": {"e": "E2", "q": "Des signes physiques nouveaux ou un médicament récemment introduit accompagnent-ils le changement d'humeur ?",
+   "pourquoi": "Une endocrinopathie ou un médicament provoquent une dépression qui guérit avec la cause.",
+   "comment": "Le médecin relit la liste des médicaments, interroge sur le poids, le froid et la peau, et prépare un bilan avec TSH.",
+   "oui": "q_hypothyr", "non": "q_rythme", "lo": "signes ou médicament", "ln": "aucun"},
+ "q_rythme": {"e": "E2", "q": "L'humeur suit-elle un moment biologique précis : accouchement récent, cycle menstruel ou saison ?",
+   "pourquoi": "Un rythme hormonal ou lumineux désigne un trouble spécifique qui a son propre traitement.",
+   "comment": "Le médecin date l'accouchement éventuel, relie les épisodes aux règles et aux saisons, et fait tenir un calendrier de l'humeur.",
+   "oui": "q_postpartum", "non": "q_virage", "lo": "humeur rythmée", "ln": "aucun rythme"},
+ # É3A
+ "q_hypothyr": {"e": "E3A", "q": "Le patient présente-t-il une frilosité, une prise de poids, une constipation ou un ralentissement ?",
+   "pourquoi": "Le manque d'hormones thyroïdiennes ralentit le métabolisme et le cerveau, ce qui imite une dépression.",
+   "comment": "Le médecin cherche une peau sèche, un réflexe achilléen lent et un goitre, puis dose la TSH.",
+   "oui": "dx:hypothyr", "non": "q_cushing", "lo": "signes hypothyroïdiens", "ln": "pas de signe"},
+ "q_cushing": {"e": "E3A", "q": "Le patient présente-t-il une faiblesse des muscles proximaux, des vergetures larges et pourpres ou des ecchymoses faciles ?",
+   "pourquoi": "L'excès de cortisol altère l'humeur et laisse des signes cutanés et musculaires spécifiques.",
+   "comment": "Le médecin fait se relever le patient d'une chaise sans les mains, inspecte l'abdomen et la peau, puis demande un dépistage d'hypercorticisme.",
+   "oui": "dx:cushing", "non": "q_iatro", "lo": "signes de Cushing", "ln": "pas de signe"},
+ "q_iatro": {"e": "E3A", "q": "L'humeur s'est-elle dégradée après l'introduction d'isotrétinoïne, d'interféron, de corticoïdes ou de bêtabloquants ?",
+   "pourquoi": "Plusieurs médicaments modifient la neurotransmission et provoquent une dépression qui régresse à l'arrêt.",
+   "comment": "Le médecin compare la date de début du médicament et celle des symptômes et recherche l'imputabilité.",
+   "oui": "dx:iatrogene", "non": "q_rythme", "lo": "médicament en cause", "ln": "aucun médicament"},
+ # É3B
+ "q_postpartum": {"e": "E3B", "q": "La patiente a-t-elle accouché dans les derniers mois ?",
+   "pourquoi": "La chute hormonale du post-partum donne un baby blues bref ou une dépression durable qu'il faut distinguer.",
+   "comment": "Le médecin demande la date de l'accouchement et la durée de la tristesse, et utilise l'échelle d'Édimbourg.",
+   "oui": "dx:postpartum", "non": "q_tdpm", "lo": "post-partum", "ln": "non concerné"},
+ "q_tdpm": {"e": "E3B", "q": "L'humeur irritable ou dépressive se limite-t-elle aux jours qui précèdent les règles et disparaît-elle après ?",
+   "pourquoi": "Une sensibilité anormale aux variations hormonales de la phase lutéale signe le trouble dysphorique prémenstruel.",
+   "comment": "Le médecin fait tenir un calendrier quotidien de l'humeur sur au moins deux cycles.",
+   "oui": "dx:tdpm", "non": "q_saison", "lo": "phase lutéale", "ln": "sans lien au cycle"},
+ "q_saison": {"e": "E3B", "q": "La dépression revient-elle chaque hiver avec hypersomnie et envie de sucre ?",
+   "pourquoi": "Le manque de lumière dérègle la mélatonine et la sérotonine, ce qui donne une dépression saisonnière atypique.",
+   "comment": "Le médecin demande si les épisodes passés suivaient les saisons et s'ils s'arrêtaient au printemps.",
+   "oui": "dx:saisonnier", "non": "q_virage", "lo": "rythme hivernal", "ln": "pas de saison"},
+ # É3C
+ "q_virage": {"e": "E3C", "q": "Un antidépresseur a-t-il déjà provoqué chez le patient une exaltation, une insomnie sans fatigue ou une agitation inhabituelle ?",
+   "pourquoi": "Un virage sous antidépresseur révèle une vulnérabilité bipolaire même sans manie spontanée.",
+   "comment": "Le médecin relit les traitements antérieurs et demande au patient et à un proche comment il a réagi à chacun.",
+   "oui": "dx:bipolaire", "non": "q_exalt", "lo": "virage antérieur", "ln": "aucun virage"},
+ "q_exalt": {"e": "E3C", "q": "Le patient a-t-il déjà vécu une période d'exaltation, de besoin de sommeil réduit ou de dépenses inhabituelles ?",
+   "pourquoi": "Une dépression bipolaire exige un thymorégulateur, car un antidépresseur seul peut provoquer un virage ou un état mixte.",
+   "comment": "Le médecin interroge le patient et un proche sur les phases d'énergie excessive et recherche un parent bipolaire.",
+   "oui": "dx:bipolaire", "non": "q_edc", "lo": "exaltation passée", "ln": "jamais d'exaltation"},
+ # É3D
+ "q_edc": {"e": "E3D", "q": "La tristesse ou la perte de plaisir dure-t-elle presque tous les jours depuis au moins deux semaines avec un retentissement sur la vie quotidienne ?",
+   "pourquoi": "Ces critères de durée et de retentissement définissent l'épisode dépressif caractérisé.",
+   "comment": "Le médecin recherche les symptômes dépressifs (sommeil, appétit, énergie, concentration, culpabilité) et mesure leur retentissement.",
+   "oui": "q_2ans", "non": "q_stress", "lo": "critères remplis", "ln": "critères absents"},
+ "q_2ans": {"e": "E3D", "q": "L'humeur triste dure-t-elle presque tous les jours depuis au moins deux ans ?",
+   "pourquoi": "Une dépression qui dure deux ans relève du trouble dépressif persistant, qui se traite plus longtemps.",
+   "comment": "Le médecin demande depuis quand le patient ne se souvient pas d'avoir été bien plus de deux mois de suite.",
+   "oui": "dx:dysthymie", "non": "dx:edc", "lo": "deux ans ou plus", "ln": "épisode récent"},
+ "q_stress": {"e": "E3D", "q": "L'humeur s'est-elle dégradée dans les trois mois après un stresseur précis, avec des moments de plaisir conservés ?",
+   "pourquoi": "Une réaction proportionnée à un événement, sans critères d'épisode caractérisé, signe un trouble de l'adaptation ou un deuil.",
+   "comment": "Le médecin date l'événement et le début des symptômes et vérifie que le patient éprouve encore du plaisir.",
+   "oui": "dx:adaptation", "non": "imp:humeur", "lo": "stresseur daté", "ln": "aucun stresseur"},
+}
+
+IMPASSES = {
+ "humeur": {"titre": "Aucun trouble de l'humeur ne se confirme", "texte": "Le médecin revoit le patient dans deux semaines, recherche une consommation de toxiques et un trouble anxieux, et réévalue le risque suicidaire à chaque visite."},
+}
+
+SORTIES = {
+ "edc": [{"q": "Le patient a-t-il vécu une période d'exaltation ou un virage sous antidépresseur ?", "vers": "q_exalt", "pourquoi": "Une bipolarité méconnue change le traitement."},
+         {"q": "Le patient s'agite-t-il ou pense-t-il plus vite depuis le début de l'antidépresseur ?", "vers": "q_mixte", "pourquoi": "Un état mixte sous antidépresseur expose au passage à l'acte."}],
+ "adaptation": [{"q": "Le patient évoque-t-il des idées de mort ou un plan ?", "vers": "q_suicide", "pourquoi": "Un trouble de l'adaptation peut porter un risque suicidaire réel."}],
+ "postpartum": [{"q": "La patiente présente-t-elle un délire, des hallucinations ou une confusion ?", "vers": "q_puerp", "pourquoi": "Une psychose du post-partum impose l'hospitalisation immédiate."}],
+ "dysthymie": [{"q": "Le patient se plaint-il de frilosité ou de prise de poids ?", "vers": "q_hypothyr", "pourquoi": "Une hypothyroïdie peut entretenir une humeur triste chronique."}],
+ "saisonnier": [{"q": "Le patient devient-il exalté au printemps ?", "vers": "q_exalt", "pourquoi": "Un rythme saisonnier avec virage printanier évoque une bipolarité."}],
+ "bipolaire": [{"q": "Le patient s'agite-t-il avec des pensées accélérées malgré l'humeur triste ?", "vers": "q_mixte", "pourquoi": "Un état mixte impose l'hospitalisation."}],
+}

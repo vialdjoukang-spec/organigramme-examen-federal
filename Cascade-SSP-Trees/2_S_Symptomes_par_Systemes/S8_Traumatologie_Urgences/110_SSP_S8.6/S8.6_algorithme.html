@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme S8.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 110, "code": "S8.6", "titre": "Lésion par corps étranger", "circuit": "MONOGRAPHIQUE", "source_dossier": "master/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/110_SSP_S8.6/json_S8.6_à_Auditer", "regle_or": "Le médecin désobstrue sans délai une asphyxie par corps étranger, fait extraire toute pile bouton œsophagienne ou nasale en moins de deux heures, protège sans toucher un œil à Seidel positif et ne laisse jamais plusieurs aimants avalés sans avis chirurgical."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin écarte d'abord l'asphyxie, la pile bouton, la perforation, la rupture de sachet et l'œil perforé, car chacune tue ou mutile en quelques heures.", "entree": "q_larynx"}, {"id": "E2", "n": "É2", "titre": "Classer le corps étranger selon sa voie d'entrée", "but": "Le médecin range le corps étranger selon la voie par laquelle il est entré, car chaque voie a ses pièges et son geste d'extraction.", "entree": "q_avale"}, {"id": "E3A", "n": "É3A", "titre": "Corps étranger avalé : œsophage ou estomac", "but": "Le médecin distingue un objet bloqué dans l'œsophage d'un objet qui a franchi le cardia.", "entree": "q_oesophage"}, {"id": "E3B", "n": "É3B", "titre": "Voies aériennes et ORL", "but": "Le médecin cherche un corps étranger bronchique méconnu, puis un objet du nez ou de l'oreille.", "entree": "q_bronche"}, {"id": "E3C", "n": "É3C", "titre": "Œil et peau", "but": "Le médecin juge la profondeur de l'objet et choisit l'extraction au cabinet ou l'avis spécialisé.", "entree": "q_cornee"}, {"id": "E3D", "n": "É3D", "titre": "Cavités et sites cachés", "but": "Le médecin pense au corps étranger devant des pertes chez une fillette ou une masse après une chirurgie.", "entree": "q_vagin"}], "passages": {"E1>E2": "Aucune menace vitale ne se dessine : le médecin identifie maintenant la voie d'entrée du corps étranger.", "E2>E3A": "L'objet a été avalé : le médecin le localise dans l'œsophage ou plus bas.", "E2>E3B": "L'objet a été inhalé ou introduit dans le nez ou l'oreille : le médecin le cherche dans les voies aériennes et ORL.", "E2>E3C": "L'objet est fiché dans l'œil ou dans la peau : le médecin juge sa profondeur.", "E2>E3D": "Aucune voie habituelle n'explique les symptômes : le médecin cherche un corps étranger caché dans une cavité ou après une chirurgie."}, "q": {"q_larynx": {"e": "E1", "q": "Le patient s'étouffe-t-il brutalement, sans pouvoir parler, tousser ni respirer ?", "pourquoi": "Un objet bloqué dans le larynx ou la trachée arrête toute ventilation, et l'hypoxie tue en quelques minutes.", "comment": "Le médecin applique sans aucun examen les tapes dans le dos puis les compressions abdominales, ou thoraciques chez le nourrisson, et appelle le 144.", "oui": "dx:larynx", "non": "q_pile", "lo": "obstruction complète", "ln": "respire"}, "q_pile": {"e": "E1", "q": "Une pile bouton a-t-elle pu être avalée ?", "pourquoi": "La pile produit un courant qui brûle la paroi de l'œsophage en quelques heures, jusqu'à la perforation de l'aorte.", "comment": "Le médecin demande une radiographie du cou au ventre, cherche le double contour de la pile et organise l'endoscopie en moins de deux heures, quel que soit le jeûne.", "oui": "dx:pile", "non": "q_perforation", "lo": "pile bouton", "ln": "pas de pile"}, "q_perforation": {"e": "E1", "q": "Après l'ingestion d'un objet pointu ou de plusieurs aimants, le ventre est-il contracturé, ou un emphysème du cou apparaît-il ?", "pourquoi": "Un objet pointu ou deux aimants qui s'attirent à travers deux anses percent la paroi digestive.", "comment": "Le médecin palpe l'abdomen et le cou, demande une radiographie à la recherche d'un pneumopéritoine et appelle le chirurgien.", "oui": "dx:perforation", "non": "q_bodypacking", "lo": "perforation", "ln": "ventre souple"}, "q_bodypacking": {"e": "E1", "q": "Un transporteur de sachets de drogue devient-il agité, hyperthermique ou comateux ?", "pourquoi": "Un sachet qui se rompt libère une dose massive de drogue dans l'intestin.", "comment": "Le médecin reconnaît un toxidrome, monitore le patient, donne l'antidote d'un opiacé et appelle le chirurgien pour une rupture de cocaïne.", "oui": "dx:bodypacking", "non": "q_globe", "lo": "sachet rompu", "ln": "pas de sachet"}, "q_globe": {"e": "E1", "q": "Le signe de Seidel est-il positif, ou la pupille prend-elle une forme de goutte d'eau ?", "pourquoi": "Une fuite d'humeur aqueuse ou une pupille déformée signent un globe perforé, et une pression sur l'œil ferait sortir son contenu.", "comment": "Le médecin instille de la fluorescéine, observe la pupille sans appuyer sur l'œil, pose une coque rigide et appelle l'ophtalmologue.", "oui": "dx:globe", "non": "q_avale", "lo": "globe perforé", "ln": "globe fermé"}, "q_avale": {"e": "E2", "q": "Le corps étranger a-t-il été avalé ?", "pourquoi": "Un objet avalé s'arrête aux rétrécissements de l'œsophage ou passe dans l'estomac, et sa position décide de l'endoscopie.", "comment": "Le médecin fait décrire l'objet, l'heure de l'ingestion et les symptômes, puis demande une radiographie si l'objet est radio-opaque.", "oui": "q_oesophage", "non": "q_orl", "lo": "avalé", "ln": "non avalé"}, "q_orl": {"e": "E2", "q": "Le corps étranger a-t-il pu être inhalé, ou introduit dans le nez ou dans l'oreille ?", "pourquoi": "Les voies aériennes et ORL cachent des objets qui provoquent une infection chronique d'un seul côté.", "comment": "Le médecin interroge sur un épisode d'étouffement, une odeur ou un écoulement unilatéral et examine le nez et les oreilles.", "oui": "q_bronche", "non": "q_cutane", "lo": "voies aériennes ou ORL", "ln": "autre voie"}, "q_cutane": {"e": "E2", "q": "L'objet est-il fiché dans l'œil ou dans la peau ?", "pourquoi": "La profondeur de l'objet décide de l'extraction au cabinet ou de l'avis spécialisé.", "comment": "Le médecin inspecte l'œil et la peau, recherche une plaie d'entrée et palpe autour de l'objet.", "oui": "q_cornee", "non": "q_vagin", "lo": "œil ou peau", "ln": "site caché"}, "q_oesophage": {"e": "E3A", "q": "Le patient est-il incapable d'avaler sa salive après un repas de viande ou après l'ingestion ?", "pourquoi": "Un bol alimentaire ou un objet bloqué dans l'œsophage empêche la salive de passer, et la paroi s'ulcère.", "comment": "Le médecin observe si le patient crache sa salive et organise l'endoscopie, qui recherche aussi une œsophagite à éosinophiles.", "oui": "dx:oesophage", "non": "q_estomac", "lo": "impaction", "ln": "avale"}, "q_estomac": {"e": "E3A", "q": "L'objet est-il mousse, situé sous le diaphragme, chez un patient sans symptôme ?", "pourquoi": "Un objet mousse qui a franchi le cardia traverse le plus souvent l'intestin seul.", "comment": "Le médecin localise l'objet à la radiographie, rassure et surveille les selles et l'apparition de douleurs.", "oui": "dx:estomac", "non": "imp:digestif", "lo": "surveillance", "ln": "aucun profil"}, "q_bronche": {"e": "E3B", "q": "Le patient présente-t-il une toux chronique, une pneumonie qui récidive au même endroit ou des sibilants d'un seul côté ?", "pourquoi": "Un objet bloqué dans une bronche passe inaperçu, puis il infecte le poumon en aval de façon répétée.", "comment": "Le médecin ausculte les deux champs, recherche un épisode d'étouffement oublié et demande une radiographie en inspiration et en expiration, puis une bronchoscopie.", "oui": "dx:bronche", "non": "q_nez", "lo": "objet bronchique", "ln": "poumons symétriques"}, "q_nez": {"e": "E3B", "q": "Un enfant présente-t-il une rhinorrhée fétide d'un seul côté ?", "pourquoi": "Un objet oublié dans une narine s'infecte et produit un écoulement fétide unilatéral.", "comment": "Le médecin examine la narine à la lumière et extrait l'objet par pression positive ou avec une pince.", "oui": "dx:nez", "non": "q_oreille", "lo": "objet nasal", "ln": "nez libre"}, "q_oreille": {"e": "E3B", "q": "Un objet est-il visible dans le conduit auditif externe ?", "pourquoi": "Un objet du conduit s'extrait doucement, sauf une pile bouton ou un tympan perforé, qui demandent l'ORL.", "comment": "Le médecin examine le conduit à l'otoscope, vérifie le tympan et extrait l'objet par lavage ou à la curette.", "oui": "dx:oreille", "non": "imp:orl", "lo": "objet auriculaire", "ln": "aucun profil"}, "q_cornee": {"e": "E3C", "q": "Le patient ressent-il un grain de sable dans l'œil après un meulage, avec une acuité normale et un Seidel négatif ?", "pourquoi": "Une particule projetée se fixe dans l'épithélium de la cornée sans traverser le globe.", "comment": "Le médecin mesure l'acuité, retourne la paupière, instille de la fluorescéine et retire la particule.", "oui": "dx:cornee", "non": "q_hamecon", "lo": "particule superficielle", "ln": "œil indemne"}, "q_hamecon": {"e": "E3C", "q": "Un hameçon est-il fiché dans la peau, hors de l'œil ?", "pourquoi": "L'ardillon de l'hameçon empêche de le retirer par simple traction.", "comment": "Le médecin anesthésie localement et retire l'hameçon par poussée et section ou par la technique du fil.", "oui": "dx:hamecon", "non": "q_echarde", "lo": "hameçon", "ln": "pas d'hameçon"}, "q_echarde": {"e": "E3C", "q": "Une écharde superficielle reste-t-elle sous la peau, sans signe d'infection profonde ?", "pourquoi": "Une écharde superficielle s'extrait au cabinet, alors qu'une infection profonde demande une exploration.", "comment": "Le médecin palpe le trajet, recherche une rougeur qui s'étend et extrait l'écharde sous anesthésie locale.", "oui": "dx:echarde", "non": "imp:peau", "lo": "écharde simple", "ln": "aucun profil"}, "q_vagin": {"e": "E3D", "q": "Une fillette présente-t-elle des pertes vaginales malodorantes ou sanglantes ?", "pourquoi": "Un objet introduit dans le vagin s'infecte et produit des pertes, et il peut aussi révéler un abus.", "comment": "Le médecin examine la vulve en position genu-pectorale, lave le vagin au sérum et pense à un abus sexuel.", "oui": "dx:vagin", "non": "q_textilome", "lo": "objet vaginal", "ln": "pas de pertes"}, "q_textilome": {"e": "E3D", "q": "Une masse, un abcès ou une fistule sont-ils apparus après une chirurgie ?", "pourquoi": "Une compresse oubliée provoque une réaction inflammatoire ou un abcès, parfois des années après.", "comment": "Le médecin relit le protocole opératoire et demande une imagerie qui montre le marqueur radio-opaque.", "oui": "dx:textilome", "non": "imp:cache", "lo": "compresse oubliée", "ln": "aucun profil"}}, "impasses": {"digestif": {"titre": "La position de l'objet reste incertaine", "texte": "Le médecin demande une radiographie ou un scanner et discute l'endoscopie avec le gastro-entérologue."}, "orl": {"titre": "Aucun corps étranger ORL ne se confirme", "texte": "Le médecin adresse le patient en ORL ou en pneumologie pour une endoscopie si le doute persiste."}, "peau": {"titre": "La profondeur de l'objet reste incertaine", "texte": "Le médecin demande une échographie ou une radiographie et adresse le patient au chirurgien."}, "cache": {"titre": "Aucun corps étranger caché ne se confirme", "texte": "Le médecin reprend l'anamnèse, recherche une autre cause des symptômes et demande une imagerie ciblée."}}, "sorties": {"estomac": [{"q": "Une douleur abdominale, des vomissements ou du sang dans les selles apparaissent-ils ?", "vers": "q_perforation", "pourquoi": "Un objet qui reste bloqué peut perforer ou obstruer l'intestin."}], "cornee": [{"q": "La particule a-t-elle été projetée à grande vitesse par un outil métallique ?", "vers": "q_globe", "pourquoi": "Une projection à grande vitesse peut perforer le globe malgré un examen rassurant."}], "oreille": [{"q": "L'objet est-il une pile bouton ?", "vers": "q_pile", "pourquoi": "Une pile bouton brûle les tissus et impose l'extraction urgente."}], "nez": [{"q": "L'objet est-il une pile bouton ou un aimant ?", "vers": "q_pile", "pourquoi": "Une pile ou des aimants nécrosent la cloison et imposent l'extraction urgente."}]}, "dx": {"larynx": {"id": "larynx", "type": "rouge", "label": "Corps étranger laryngo-trachéal aigu", "dx": ["DX.11"], "urgence": "immédiat", "famille": "F8 · Ventilation et perfusion", "court": "Un syndrome de pénétration avec obstruction complète impose la désobstruction immédiate sans aucun examen.", "si": "L'enfant s'étouffe brutalement en mangeant ou en jouant, ne peut plus parler ni tousser efficacement.", "geste": "Le médecin encourage la toux, réalise les tapes dans le dos et les compressions, puis la réanimation et la bronchoscopie rigide si besoin.", "src": "DX.11", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Le corps étranger bloque le larynx ou la trachée.", "cascade": "L'anneau cricoïdien de l'enfant ne se dilate pas.", "consequence_cible": "L'hypoxie conduit à la bradycardie puis à l'arrêt."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique suisse, désobstruction, posologies SwissPedDose et réanimation", "colonnes": ["Palier thérapeutique", "Posologie et gestes exacts (SwissPedDose / Compendium suisse)", "Indications, contre-indications et précautions", "Escalade et surveillance"], "lignes": [["1re ligne — Désobstruction immédiate et sécurisation des voies aériennes", "Toux efficace : encourager à tousser ; obstruction complète consciente : 5 claques dorsales + 5 Heimlich (> 1 an) ou 5 Mofenson thoraciques (< 1 an) ; inconscient : RCP immédiate + laryngoscopie / pince de Magill ; O2 titré cible SpO2 92–96 %", "Diagnostic CLINIQUE immédiat sans aucun examen retardant ; JAMAIS de Heimlich chez < 1 an (risque hépatique/splénique) ni de balayage digital aveugle", "Hospitalisation obligatoire >= 24 heures en pédiatrie ou soins intensifs après désobstruction"], ["2e ligne — Réanimation volémique et prévention de l'œdème sous-glottique", "Voie veineuse périphérique fiable ; Ringer-Lactate 10–20 mL/kg IV chez l'enfant (500 mL IV si PAS < 90 mmHg chez l'adulte) ; si œdème sous-glottique (stridor) : dexaméthasone 0,15–0,6 mg/kg PO/IV (max 10 mg) et adrénaline nébulisée 0,5 mg/kg (max 5 mg) selon SwissPedDose", "Adapter toutes les doses pédiatriques (< 3 ans) strictement au poids SwissPedDose ; surveiller le risque de rebond œdémateux pendant 4 heures après adrénaline", "Monitorage continu (PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h adulte ou > 1 mL/kg/h nourrisson) et radiographie thoracique"], ["3e ligne — Escalade ORL, antalgie sécurisée et relais hospitalier", "Bronchoscopie rigide sous AG si obstacle sous-glottique ou fragment bronchique résiduel ; paracétamol 15 mg/kg/prise (max 60 mg/kg/j) chez l'enfant selon SwissPedDose (1 g max 4 g/j chez adulte > 50 kg) ; morphine IV titrée (2–3 mg/5 min adulte ou 0,05 mg/kg enfant) uniquement voies aériennes sécurisées ; énoxaparine 40 mg/j SC uniquement chez adulte alité post-réanimation", "Adapter au DFG, au bilan hépatique et aux allergies selon Compendium suisse ; proscrire antibiotiques inutiles sans pneumopathie (Smarter Medicine)", "Réévaluation biologique en soins intensifs à H2–H6 (gaz du sang, lactates, NFS, créatinine, électrolytes) et sortie après 24 h sans stridor"]], "fichier": "DX.11.json"}}, "pile": {"id": "pile", "type": "rouge", "label": "Pile bouton bloquée dans l'œsophage", "dx": ["DX.12"], "urgence": "immédiat", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une pile bouton œsophagienne impose l'endoscopie en moins de deux heures, quel que soit le jeûne.", "si": "L'enfant a avalé une pile, bave, refuse de manger ou ne présente aucun symptôme.", "geste": "Le médecin demande la radiographie, organise l'endoscopie urgente sous intubation et demande un angio-CT si l'extraction a duré plus de deux heures.", "src": "DX.12", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Le pôle négatif hydrolyse les tissus humides en soude.", "cascade": "La brûlure alcaline traverse la paroi œsophagienne.", "consequence_cible": "La fistule aorto-œsophagienne peut survenir secondairement."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique suisse, EOGD < 2 h, protocole miel et posologies SwissPedDose", "colonnes": ["Palier thérapeutique", "Posologie et gestes exacts (SwissPedDose / Compendium suisse)", "Indications, contre-indications et précautions", "Escalade et surveillance"], "lignes": [["1re ligne — Préparation pré-bloc et extraction endoscopique < 2 h", "EOGD en URGENCE ABSOLUE (< 2 h) quel que soit le jeûne sous intubation rapide ; si enfant >= 1 an conscient sans signe de perforation : 10 mL de miel toutes les 10 minutes (max 6 doses) avant le bloc ; IPP IV (ésoméprazole/oméprazole 1 mg/kg/j selon SwissPedDose)", "CONTRE-INDICATION ABSOLUE du miel chez < 1 an (botulisme infantile) ; proscrire vomitifs et neutralisation artisanale ; ne jamais retarder le transfert pour le miel", "Inspection endoscopique des 4 quadrants post-retrait ; angio-CT thoracique si durée > 2 h"], ["2e ligne — Antalgie sécurisée SwissPedDose et support hydro-électrolytique", "Paracétamol selon SwissPedDose : 15 mg/kg/prise IV toutes les 6 h (max 60 mg/kg/j, jamais 1 g fixe chez < 50 kg ; adulte : 1 g max 4 g/j) ; perfusion équilibrée Ringer-Lactate ou glucosé isotonique pendant le jeûne ; morphine IV titrée 0,05 mg/kg (adulte 2–3 mg) si EVA >= 7", "Proscrire formellement tous les AINS (ibuprofène) par risque hémorragique digestif ; vérifier poids en kg, DFG, allergies et grossesse chez l'adolescente", "Hospitalisation en soins intensifs ou chirurgie pédiatrique si ulcération profonde ou circonférentielle"], ["3e ligne — Escalade anti-infectieuse et chirurgicale si nécrose sévère ou fistule", "Si perforation, médiastinite ou ulcère transmural profond : co-amoxicilline IV 100 mg/kg/j (adulte 1,2 g IV 3 fois/j) ou céfuroxime + métronidazole selon SwissPedDose ; jeûne strict et sonde nasogastrique sous contrôle visuel ; chirurgie cardiaque/pédiatrique si fistule", "Éviter toute antibiothérapie systématique sur simple brûlure superficielle sans perforation (Smarter Medicine Suisse)", "Contrôle endoscopique ou IRM thoracique différée et surveillance de la fièvre, dysphagie et hématémèse sentinelle jusqu'à 3–4 semaines"]], "fichier": "DX.12.json"}}, "globe": {"id": "globe", "type": "rouge", "label": "Corps étranger intraoculaire pénétrant", "dx": ["DX.13"], "urgence": "immédiat", "famille": "F5 · Immunité et inflammation", "court": "Un signe de Seidel positif ou une pupille en goutte d'eau impose la coque rigide et l'ophtalmologue en urgence.", "si": "Le patient a reçu un éclat de métal en martelant, voit moins bien et présente une pupille déformée.", "geste": "Le médecin pose une coque sans appuyer, débute l'antibioprophylaxie IV, met à jeun, met à jour le tétanos et interdit toute IRM.", "src": "DX.13", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'éclat perfore le globe et inocule le vitré.", "cascade": "Le fer libère des ions toxiques pour la rétine.", "consequence_cible": "L'endophtalmie ou la sidérose détruisent l'œil."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré d'urgence en plaie du globe oculaire (Compendium suisse & SwissPedDose)", "colonnes": ["Étape thérapeutique", "Molécule / Dispositif", "Posologie et voie validées en Suisse", "Sécurité et contre-indications"], "lignes": [["Protection mécanique et position", "Coque oculaire rigide protectrice + repos demi-assis à jeun", "Fixation stricte sur les rebords osseux orbitaire frontal et malaire ; zéro compresse sur les paupières", "Proscrire toute pression digitale, tonométrie, éversion palpébrale ou pommade ophtalmique"], ["Antibioprophylaxie IV urgente (couverture Bacillus cereus)", "Ciprofloxacine IV ou association Céfazoline + Vancomycine IV", "Ciprofloxacine 400 mg IV toutes les 12 h ; ou Céfazoline 2 g IV/8 h + Vancomycine 15 mg/kg IV/12 h (pédiatrie SwissPedDose, grossesse bêta-lactamines)", "Ne jamais attendre la vitrectomie pour injecter la première dose ; vérifier clairance rénale et allergie bêta-lactamines"], ["Antalgie multimodale et antiémétique IV", "Paracétamol IV + Ondansétron IV + Morphine IV si douleur sévère", "Paracétamol 1 g IV/6 h (max 4 g/j ; enfant 15 mg/kg/6 h SwissPedDose) + Ondansétron 4 mg IV (0,1 mg/kg enfant) + morphine titrée 2 mg IV si EVA >= 7", "Proscrire formellement tous les AINS (ibuprofène, kétorolac) par risque d'hémorragie choroïdienne opératoire"], ["Prophylaxie tétanos et chirurgie définitive", "Vaccin dTpa / immunoglobulines OFSP + fermeture et vitrectomie pars plana", "Selon schéma vaccinal OFSP (rappel +/- immunoglobulines 250 UI IM si plaie souillée non à jour) + vitrectomie et antibiothérapie intravitréenne", "Éviter toute attente injustifiée > 24 h ; ne jamais prescrire de collyre anesthésique d'oxybuprocaïne à domicile"]], "fichier": "DX.13.json"}}, "perforation": {"id": "perforation", "type": "rouge", "label": "Perforation digestive sur objet pointu ou aimants", "dx": ["DX.14"], "urgence": "immédiat", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une contracture, un pneumopéritoine ou un emphysème cervical après ingestion imposent la chirurgie urgente.", "si": "Le patient a avalé des aimants ou un objet pointu et présente douleur, fièvre ou choc.", "geste": "Le médecin met à jeun, réanime, débute l'antibiothérapie IV large et adresse pour laparoscopie ou laparotomie.", "src": "DX.14", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Des aimants s'attirent à travers deux anses ou un objet embroche la paroi.", "cascade": "La paroi pincée se nécrose et se perfore.", "consequence_cible": "La péritonite ou la médiastinite s'installent."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré d'urgence en perforation digestive (Compendium suisse & SwissPedDose)", "colonnes": ["Phase et objectif", "Thérapeutique et dispositif", "Posologie adulte et pédiatrique validée", "Précautions et contre-indications"], "lignes": [["Réanimation initiale et oxygénation", "Jeûne strict, 2 voies veineuses périphériques, cristalloïdes Ringer-Lactate + O2 titré", "Ringer-Lactate 500 mL IV en bolus si PAS < 90 mmHg (enfant 10–20 mL/kg SwissPedDose) ; O2 titré cible SpO2 92–96 %", "Proscrire tout lavage intestinal au PEG et toute alimentation orale ou boisson"], ["Antibiothérapie IV large spectre urgente", "Co-amoxicilline IV OU Ceftriaxone + Métronidazole IV OU Pipéracilline-Tazobactam IV", "Co-amoxicilline 2,2 g IV/8 h ; ou Ceftriaxone 2 g IV/24 h + Métronidazole 500 mg IV/8 h ; ou Pipéracilline-Tazobactam 4,5 g IV/6 h si choc/médiastinite (enfant SwissPedDose)", "Vérifier allergies aux bêta-lactamines et adapter au DFG et bilan hépatique selon Compendium suisse"], ["Antalgie IV sans masquer ni saigner", "Paracétamol IV + Morphine IV titrée", "Paracétamol 1 g IV/6 h (max 4 g/j ; enfant 15 mg/kg/6 h SwissPedDose) + Morphine 2–3 mg IV toutes les 5 min si EVA >= 7", "Proscrire les AINS en phase aiguë pré-opératoire et en cas de choc septique"], ["Chirurgie urgente et suite post-opératoire", "Laparoscopie ou laparotomie urgente + thromboprophylaxie post-opératoire", "Extraction complète, parage/résection des anses nécrosées et lavage ; puis énoxaparine 40 mg/j SC dès accord chirurgical hémostatique", "Vérifier tout le grêle et le côlon pour éviter tout aimant oublié ; réhabilitation précoce dès stabilité"]], "fichier": "DX.14.json"}}, "bodypacking": {"id": "bodypacking", "type": "rouge", "label": "Body-packing avec rupture de sachet", "dx": ["DX.15"], "urgence": "immédiat", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une agitation, une hyperthermie ou un coma chez un transporteur de sachets imposent l'urgence chirurgicale ou l'antidote.", "si": "Le patient arrêté à la douane présente une agitation extrême, une douleur thoracique ou au contraire un coma avec myosis.", "geste": "Le médecin adresse en laparotomie d'extrême urgence en cas de cocaïne, traite le coma de l'héroïne et surveille aux soins intensifs le transporteur asymptomatique.", "src": "DX.15", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Un sachet se rompt dans le tube digestif.", "cascade": "La cocaïne provoque un orage sympathomimétique, l'héroïne une dépression respiratoire.", "consequence_cible": "L'arrêt cardiaque ou respiratoire menace."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré selon le toxidrome et l'état clinique du body-packer (Compendium suisse & Tox Info 145)", "colonnes": ["Scénario clinique", "Action chirurgicale ou endoscopique", "Pharmacothérapie chiffrée validée", "Interdictions absolues"], "lignes": [["Rupture de sachet de COCAÏNE (orage sympathomimétique)", "Laparotomie D'EXTRÊME URGENCE immédiate (mortalité > 50 % sans extraction) ; zéro endoscopie", "Diazépam 5–10 mg IV ou midazolam titré toutes les 5 min ; phentolamine ou nitroglycérine IV si HTA réfractaire ; bicarbonate Na 8,4 % IV si QRS > 100 ms ; refroidissement si > 40 °C", "Bêtabloquants purs (propranolol, métoprolol) ; neuroleptiques isolés ; attente médicale ou PEG"], ["Rupture de sachet d'HÉROÏNE (coma, myosis, bradypnée)", "Surveillance chirurgicale immédiate : laparotomie si rechutes répétées sous antidote, occlusion ou multiples sachets instables", "O2 titré + ventilation BAVU si apnée ; Naloxone IV titrée 0,04–0,4 mg toutes les 2–3 min jusqu'à ventilation efficace puis relais continu USI", "Bolus massif brutal de naloxone provoquant vomissements d'inhalation ou sevrage ; sortie < 24–48 h"], ["Body-packer ASYMPTOMATIQUE sans occlusion ni fuite", "Aucune chirurgie ni endoscopie d'emblée ; bloc chirurgical prêt si complication secondaire", "Hospitalisation obligatoire en USI + lavage intestinal doux au PEG (polyéthylène glycol) 1–2 L/h jusqu'à 3 selles consécutives sans sachet + CT négatif", "Endoscopie digestive haute sur sachet intact ; toucher rectal brutal ; sortie sans CT de contrôle négatif"], ["Occlusion mécanique sur amas de sachets (vomissements, défense)", "Laparotomie urgente complète pour levée d'obstacle et extraction de tous les sachets", "Jeûne strict, 2 voies veineuses, Ringer-Lactate 500 mL IV si PAS < 90 mmHg, paracétamol 1 g IV + morphine IV si douleur sans AINS", "Poursuite ou initiation du lavage intestinal au PEG sur tube digestif occlus"]], "fichier": "DX.15.json"}}, "bronche": {"id": "bronche", "type": "profil", "label": "Corps étranger bronchique méconnu", "dx": ["DX.9"], "urgence": "urgent", "famille": "F8 · Ventilation et perfusion", "court": "Une toux chronique, une pneumonie récidivante ou des sibilants unilatéraux font rechercher un corps étranger bronchique.", "si": "Le jeune enfant tousse depuis des semaines ou refait des pneumonies du même côté après un étouffement oublié.", "geste": "Le médecin demande la radiographie en inspiration et expiration et adresse pour bronchoscopie rigide.", "src": "DX.9", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Le corps étranger obstrue partiellement une bronche.", "cascade": "L'effet de valve piège l'air ou l'obstruction complète crée une atélectasie.", "consequence_cible": "L'infection récidive en aval."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique suisse, posologies SwissPedDose, extraction et escalade", "colonnes": ["Palier thérapeutique", "Posologie et gestes exacts (SwissPedDose / Compendium suisse)", "Indications, contre-indications et précautions", "Escalade et surveillance"], "lignes": [["1re ligne — Sécurisation respiratoire et bronchoscopie rigide", "Extraction par bronchoscopie rigide sous anesthésie générale (gold standard pédiatrique) ; O2 titré pour cible SpO2 92–96 % ; hydratation adaptée (NaCl 0,9 % IV 20 mL/kg en bolus si hypovolémie ou perfusion d'entretien selon poids chez l'enfant, 500–1000 mL IV chez l'adulte)", "Proscrire les antitussifs opioïdes, manœuvres aveugles au doigt ou tapotements dorsaux hors asphyxie complète ; vérifier le poids en kg et l'heure du dernier repas", "Inspection bilatérale des bronches souches en fin de geste ; hospitalisation 24 heures post-bronchoscopie"], ["2e ligne — Antalgie, antipyrèse et antibiothérapie si surinfection", "Chez l'enfant (1–3 ans) selon SwissPedDose : paracétamol 15 mg/kg/prise PO/IV toutes les 6 heures (max 60 mg/kg/j, jamais 1 g fixe adulte) ; si pneumopathie associée : co-amoxicilline 80–90 mg/kg/j en 2–3 prises PO/IV (adulte : 875/125 mg PO ou 1,2 g IV 3 fois/j)", "Vérifier allergies aux bêta-lactamines, fonction rénale (DFG) et grossesse chez l'adulte ; éviter toute antibiothérapie inutile sans signe infectieux (Smarter Medicine Suisse)", "Relais oral et réévaluation clinique et biologique (NFS, CRP, créatinine, électrolytes) entre 24 et 72 heures"], ["3e ligne — Escalade anti-œdémateuse et prise en charge des séquelles", "Si œdème sous-glottique ou laryngé post-extraction : dexaméthasone 0,15 à 0,6 mg/kg PO/IV (max 10 mg) et aérosol d'adrénaline 0,5 mg/kg (max 5 mg) sous surveillance continue ; chirurgie thoracique exceptionnelle si bronchectasies détruites", "Surveillance stricte en soins intensifs pédiatriques en cas de stridor persistant post-extubation ou de saignement sur tissu de granulation", "Contrôle auscultatoire et radiographique avant sortie puis consultation pneumologue pédiatre et ORL à 2–6 semaines"]], "fichier": "DX.9.json"}}, "oesophage": {"id": "oesophage", "type": "profil", "label": "Impaction alimentaire œsophagienne", "dx": ["DX.5"], "urgence": "urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une impossibilité d'avaler sa salive après un repas de viande signe une impaction œsophagienne.", "si": "Le patient bave et ne peut plus rien avaler après une bouchée de viande.", "geste": "Le médecin met à jeun, protège les voies aériennes en cas de stridor, adresse pour extraction endoscopique et fait biopsier l'œsophage.", "src": "DX.5", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Le bol bloque sur une œsophagite à éosinophiles ou une sténose.", "cascade": "La salive ne passe plus.", "consequence_cible": "L'inhalation et la perforation menacent."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies Compendium suisse / SwissPedDose et escalade", "colonnes": ["Phase thérapeutique", "Modalités et posologies conformes au Compendium suisse et SwissPedDose", "Contre-indications et vérifications", "Escalade et réévaluation"], "lignes": [["Stabilisation initiale et antalgie (1re intention)", "Jeûne strict, position semi-assise, perfusion NaCl 0,9 % 500 à 1000 mL IV si déshydratation puis 1,5 à 2 L/j PO après levée ; paracétamol adulte > 50 kg : 1 g PO ou IV toutes les 6 heures (max 4 g/j) ; enfant SwissPedDose : 15 mg/kg/prise (max 60 mg/kg/j)", "Vérifier DFG, fonction hépatique (plafond 2 g/j si cirrhose ou clairance < 10 mL/min, CI si insuffisance hépatique grave), grossesse et allergies ; proscrire boissons gazeuses et glucagon en routine", "Si hypersialorrhée, objet pointu ou pile : endoscopie < 6 h (ou < 2 h pour pile) ; sinon < 24 h"], ["Levée endoscopique et traitement étiologique (2e intention)", "Extraction endoscopique à la pince, anse à filet ou capuchon, ou poussée douce prudente ; instauration < 24 h d'IPP (ésoméprazole 40 mg/j ou oméprazole 20–40 mg/j PO) si lésion peptique ou suspicion d'EoE", "Ne jamais pousser en force devant une sténose non franchie ou un objet tranchant ; éviter les AINS avant et juste après endoscopie sur muqueuse érodée", "Hospitaliser 24–48 h si ulcération profonde ou nécrose ; relayer par voie orale et ajuster à 48–72 h"], ["Traitement de fond de l'EoE et sténoses (3e intention)", "Biopsies œsophagiennes étagées différées (4–8 semaines) ; si EoE confirmée : IPP double dose ou budésonide orodispersible (Jorveza) 1 mg 2 fois par jour pendant 6 à 12 semaines selon Compendium suisse", "Surveiller l'apparition de candidose oropharyngée ou œsophagienne sous corticoïde topique dégluti et respecter l'absence de boisson pendant 30 minutes après la prise", "En cas d'anneau de Schatzki ou de sténose fibreuse persistante, programmer une dilatation endoscopique élective"]], "fichier": "DX.5.json"}}, "estomac": {"id": "estomac", "type": "profil", "label": "Corps étranger gastrique ou intestinal avalé", "dx": ["DX.6"], "urgence": "semi-urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Un objet mousse sous le diaphragme chez un patient sans symptôme relève d'une surveillance.", "si": "L'enfant a avalé une pièce ou un petit objet et reste asymptomatique.", "geste": "Le médecin situe l'objet, surveille à domicile un objet mousse et adresse pour retrait endoscopique un objet à risque ou plusieurs aimants.", "src": "DX.6", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "L'objet doit franchir le pylore et la valvule iléo-caecale.", "cascade": "Les gros objets se bloquent à ces verrous.", "consequence_cible": "Les objets mousses passent spontanément en quelques jours."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies pédiatriques SwissPedDose et escalade", "colonnes": ["Situation thérapeutique", "Modalités et posologies conformes à SwissPedDose et au Compendium suisse", "Contre-indications et proscriptions", "Escalade et critères de contrôle"], "lignes": [["Objet mousse bénin sous-diaphragmatique (1re intention)", "Surveillance ambulatoire à domicile 1 à 2 semaines avec alimentation normale riche en fibres, hydratation usuelle et inspection des selles ; si antalgie nécessaire chez l'enfant de 6 mois à 3 ans : paracétamol SwissPedDose 15 mg/kg/prise toutes les 6 heures (max 60 mg/kg/j) ; adulte > 50 kg : 500–1000 mg toutes les 6 heures (max 4 g/j)", "Proscrire formellement la posologie adulte de 1 g de paracétamol chez l'enfant de 6 mois à 3 ans ; éviter les AINS (ibuprofène) si risque de lésion muqueuse digestive ou attente d'endoscopie ; proscrire laxatifs et antibiothérapie de routine", "Contrôle radiographique hebdomadaire si objet absent des selles après 7 à 14 jours ; retour immédiat aux urgences si douleur, fièvre, vomissements ou méléna"], ["Objet gastrique à risque (2e intention endoscopique)", "Mise à jeun strict, perfusion d'entretien NaCl 0,9 % IV adaptée au poids pédiatrique ou 500–1000 mL chez l'adulte, puis endoscopie œso-gastro-duodénale urgente sous anesthésie générale avec surtube ou filet de récupération", "Ne jamais tenter d'extraction sans protection des voies aériennes chez le jeune enfant ; proscrire tout vomitif ou boisson gazeuse visant à faire remonter l'objet", "Surveillance clinique 24 à 48 heures après extraction d'un objet tranchant ou d'une pile bouton ayant érodé la muqueuse gastrique"], ["Aimants multiples post-pyloriques ou complication (3e intention chirurgicale)", "Hospitalisation en chirurgie pédiatrique ou viscérale, jeûne strict, voie veineuse, antibiothérapie IV adaptée uniquement si perforation confirmée et laparoscopie ou laparotomie d'extraction", "Ne jamais laisser repartir à domicile un enfant ayant ingéré plus d'un aimant tant que leur progression séparée ou leur élimination complète n'est pas prouvée", "Chirurgie urgente sans délai devant toute défense abdominale, pneumopéritoine ou absence de progression de deux aimants accolés sur clichés sériés"]], "fichier": "DX.6.json"}}, "nez": {"id": "nez", "type": "profil", "label": "Corps étranger nasal de l'enfant", "dx": ["DX.4"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Une rhinorrhée fétide unilatérale chez un enfant fait rechercher un corps étranger nasal.", "si": "L'enfant présente un écoulement purulent et malodorant d'une seule narine.", "geste": "Le médecin tente la technique du baiser maternel, puis l'extraction, et adresse en ORL immédiatement en cas de pile bouton.", "src": "DX.4", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "L'objet obstrue la fosse nasale.", "cascade": "La stase muqueuse favorise la surinfection.", "consequence_cible": "Une pile bouton perfore la cloison en quelques heures."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué du corps étranger nasal chez l'enfant", "colonnes": ["Étape et situation clinique", "Protocole thérapeutique et posologies pondérales (SwissPedDose et Compendium suisse)", "Contre-indications et précautions", "Surveillance et critères d'escalade"], "lignes": [["1re ligne extraction non invasive ou douce (enfant coopérant, hors pile)", "Technique du baiser maternel (mother kiss : occlusion narine libre + souffle buccal bref parental) en 1 à 3 essais ; si échec, xylométazoline 0,05 % 1 goutte ponctuelle si >= 2 ans puis retrait unique au crochet mousse (objet rond) ou pince alligator (mousse) sous contention douce ; si douleur : paracétamol SwissPedDose 15 mg/kg/prise PO/rectal toutes les 6 h (max 60 mg/kg/jour)", "SUPPRIMER toute posologie adulte fixe 1 g chez l'enfant ; pas de vasoconstricteur chez < 2 ans ; pas de pince plate sur perle sphérique ; pas d'antibiothérapie systématique (Smarter Medicine Suisse)", "Rhinoscopie de contrôle finale obligatoire vérifiant l'absence de second objet controlatéral et l'intégrité intacte du septum ; guérison immédiate"], ["2e ligne douleur inflammatoire ou échec au cabinet", "Ajout éventuel d'ibuprofène pédiatrique SwissPedDose (> 3 mois et > 5 kg) 10 mg/kg/prise PO toutes les 6–8 h (max 30 mg/kg/j) et sérum physiologique NaCl 0,9 % doux après extraction ; arrêt de toute tentative instrumentale après un échec et orientation rapide vers l'ORL", "Éviter ibuprofène si < 3 mois, < 5 kg ou déshydratation ; maintenir à jeun dès décision d'orientation vers le bloc ORL sous anesthésie générale", "Extraction spécialisée ORL sous sédation MEOPA, sonde à ballonnet de Katz ou anesthésie générale avec protection des voies aériennes"], ["3e ligne URGENCE ABSOLUE pile bouton ou nécrose septale", "Extraction ORL immédiate en urgence absolue (< 2–4 heures) sans délai ni irrigation préalable avant retrait ; nettoyage doux au NaCl 0,9 % après ablation ; si cellulite ou nécrose profonde, co-amoxicilline pédiatrique SwissPedDose 50–80 mg/kg/jour d'amoxicilline PO en 2–3 prises", "ZÉRO lavage aqueux avant extraction de pile bouton ; aucun retard pour examen superflu si pile confirmée ; vérifier absence d'autre pile digestive ou auriculaire", "Surveillance ORL spécialisée répétée durant plusieurs semaines à la recherche d'une perforation septale ou synéchie cicatricielle retardée"]], "fichier": "DX.4.json"}}, "cornee": {"id": "cornee", "type": "profil", "label": "Corps étranger cornéen superficiel", "dx": ["DX.1"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Une sensation de grain de sable après un meulage, avec acuité normale et Seidel négatif, signe un corps étranger superficiel.", "si": "Le patient a travaillé sans lunettes, larmoie et ressent un grain de sable.", "geste": "Le médecin instille l'anesthésique, retourne la paupière, retire le corps étranger et adresse en ophtalmologie en cas d'anneau de rouille.", "src": "DX.1", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Un éclat se fiche dans l'épithélium cornéen.", "cascade": "Le fer forme rapidement un anneau de rouille.", "consequence_cible": "L'innervation trigéminée explique la douleur intense."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué du corps étranger cornéen ou conjonctival superficiel", "colonnes": ["Étape et situation clinique", "Protocole pharmacologique et geste technique (Compendium suisse)", "Contre-indications et précautions", "Surveillance et critères d'escalade"], "lignes": [["1re ligne extraction ambulatoire au cabinet", "Instillation ponctuelle unique d'oxybuprocaïne 0,4 % unidose (1 à 2 gouttes en cabinet) ; extraction sous lampe à fente à l'aiguille fine 25G–27G tangentielle ou coton-tige humide après éversion palpébrale ; rinçage NaCl 0,9 % ; pommade tobramycine 3 mg/g (Tobrex) ou chloramphénicol 10 mg/g 3–4×/jour pendant 3–5 jours ; paracétamol 1 g PO toutes les 6 h (max 4 g/j adulte) si douleur", "INTERDICTION ABSOLUE de prescrire le collyre anesthésique à emporter ; proscrire tout corticoïde topique sur cornée ulcérée ; éviter chloramphénicol durant grossesse et allaitement ; ajuster paracétamol selon poids SwissPedDose chez l'enfant", "Mesure acuité visuelle avant et après geste ; contrôle fluorescéine post-retrait ; consultation à 24–48 h si axe visuel central atteint"], ["2e ligne anneau de rouille ou douleur ciliaire", "Orientation rapide vers l'ophtalmologue pour fraisage de l'anneau de rouille oxydatif à la fraise motorisée d'Algiers sous lampe à fente ; ajout éventuel d'ibuprofène 400 mg PO 3×/jour <= 3 jours chez l'adulte sans CI et gel de dexpanthénol 50 mg/g (Corneregel) le soir", "Éviter ibuprofène si insuffisance rénale, ulcère gastrique actif ou troisième trimestre de grossesse ; pas d'antibiothérapie orale ni de pansement occlusif systématique (Smarter Medicine Suisse)", "Réévaluation biomicroscopique à 24–48 h vérifiant la ré-épithélialisation complète attendue en 24–72 heures"], ["3e ligne drapeau rouge ou suspicion intraoculaire", "Arrêt immédiat de toute manœuvre, pose d'une coque oculaire rigide non compressive, bilan par scanner orbitaire sans contraste en coupes fines et transfert chirurgical ophtalmologique d'urgence", "JAMAIS d'IRM si corps étranger métallique suspecté ; aucune pression sur le globe ; pas d'échographie mode B sur globe ouvert", "Prise en charge hospitalière spécialisée, antibioprophylaxie et extraction chirurgicale selon protocole ophtalmologique"]], "fichier": "DX.1.json"}}, "oreille": {"id": "oreille", "type": "profil", "label": "Corps étranger du conduit auditif externe", "dx": ["DX.2"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Un objet visible dans le conduit relève d'une extraction douce, sauf pile bouton ou tympan perforé.", "si": "L'enfant a introduit une perle ou une graine dans l'oreille, ou un insecte bourdonne dans le conduit.", "geste": "Le médecin noie l'insecte dans l'huile si le tympan est intact, extrait l'objet et adresse en ORL une pile bouton ou un échec.", "src": "DX.2", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Une graine gonfle à l'humidité et s'enclave.", "cascade": "Une pile bouton provoque une nécrose alcaline.", "consequence_cible": "Les tentatives répétées blessent le conduit."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué du corps étranger du conduit auditif externe", "colonnes": ["Étape et situation clinique", "Protocole pharmacologique et geste technique (Compendium suisse et SwissPedDose)", "Contre-indications et précautions", "Surveillance et critères d'escalade"], "lignes": [["1re ligne extraction au cabinet (patient coopérant)", "Si insecte vivant et tympan intact : instiller huile minérale/végétale tiède ou lidocaïne 1–2 % sans adrénaline puis extraire ; si objet mou : pince alligator sous otoscopie ; si objet sphérique : crochet mousse ; antalgie adulte paracétamol 1 g PO toutes les 6 h (max 4 g/j) ; enfant SwissPedDose paracétamol 15 mg/kg/prise toutes les 6 h (max 60 mg/kg/j)", "ZÉRO lavage à l'eau si graine végétale, pile bouton ou doute sur l'intégrité tympanique ; ne jamais dépasser une tentative douce au cabinet ; jamais de dose adulte chez l'enfant de 2–6 ans", "Otoscopie de contrôle post-extraction obligatoire vérifiant tympan intact et absence de second objet ; pas d'antibiotique si conduit intact"], ["2e ligne lacération du conduit ou douleur inflammatoire", "Si érosion superficielle avec tympan vérifié intact : éviter eau dans l'oreille 72 h ; ibuprofène enfant (> 3 mois et > 5 kg) 10 mg/kg/prise toutes les 6–8 h (max 30 mg/kg/j selon SwissPedDose) ou adulte 400 mg 3×/j <= 3 jours ; si otite externe avérée ou doute tympanique : gouttes ciprofloxacine 2 mg/mL (Ciloxan) 2×/j pendant 5–7 jours", "Proscrire formellement les gouttes auriculaires contenant aminosides ototoxiques (néomycine, gentamicine) si tympan douteux ou perforé ; éviter ibuprofène si insuffisance rénale ou déshydratation", "Contrôle clinique à 48–72 h si douleur persistante, otorrhée ou terrain diabétique à risque d'otite nécrosante"], ["3e ligne urgence ORL ou bloc opératoire", "Si pile bouton CAE (< 2 h), échec de première tentative, enfant agité non coopérant ou perforation tympanique : transfert immédiat vers ORL pour extraction sous microscope binoculaire, sédation ou anesthésie générale ambulatoire", "Maintenir à jeun dès décision d'orientation au bloc ORL ; interdiction absolue d'irrigation aqueuse avant examen spécialisé", "Hospitalisation de jour post-anesthésie ou suivi ORL rapproché si brûlure caustique sur pile bouton ou brèche tympanique"]], "fichier": "DX.2.json"}}, "echarde": {"id": "echarde", "type": "profil", "label": "Écharde sous-cutanée", "dx": ["DX.3"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Une écharde superficielle sans signe d'infection profonde relève d'une extraction au cabinet.", "si": "Le patient sent un éclat de bois, de verre ou de métal sous la peau.", "geste": "Le médecin désinfecte, anesthésie, extrait complètement, vérifie le tétanos et adresse en chirurgie en cas d'atteinte tendineuse ou articulaire.", "src": "DX.3", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Le bois déclenche une inflammation intense.", "cascade": "Le verre et le métal restent inertes mais douloureux.", "consequence_cible": "Un fragment organique oublié s'infecte."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué de l'écharde ou corps étranger sous-cutané superficiel", "colonnes": ["Étape et situation clinique", "Protocole pharmacologique et geste technique (Compendium suisse et OFSP)", "Contre-indications et précautions", "Surveillance et critères d'escalade"], "lignes": [["1re ligne extraction ambulatoire au cabinet (plaie propre)", "Désinfection chlorhexidine aqueuse ; anesthésie locale lidocaïne 1 % (Rapidocain) sans adrénaline en infiltration ou bloc digital ; petite incision d'agrandissement au bistouri 11 si besoin ; extraction complète en un bloc ; lavage abondant NaCl 0,9 % ; laisser ouvert ou suture lâche si bois ; rappel tétanos dT/dTpa selon Plan OFSP ; paracétamol 1 g PO toutes les 6 h si douleur (max 3–4 g/j adulte ; 15 mg/kg/prise SwissPedDose enfant)", "Éviter adrénaline en bloc digital selon prudence classique si vasospasme à risque ; ne jamais sonder à l'aveugle ; PAS d'antibiothérapie orale si plaie propre retirée en entier (Smarter Medicine Suisse) ; éviter suture étanche sur bois ou souillure", "Contrôle clinique programmé à 48–72 h si bois ou épine végétale pour dépister un abcès résiduel ; retour urgent si douleur croissante"], ["2e ligne souillure majeure, morsure, épine profonde ou infection locale", "Extraction complète et drainage large laissés ouverts ; ajout co-amoxicilline 875/125 mg (1 g) PO 2–3×/jour pendant 5–7 jours chez l'adulte (ou 50–80 mg/kg/j d'amoxicilline selon SwissPedDose chez l'enfant) ; immunoglobulines antitétaniques humaines 250 UI IM en plus du vaccin si plaie à risque et < 3 doses ou statut inconnu", "Vérifier absence d'allergie pénicilline (sinon céfuroxime ou clindamycine) et fonction rénale ; jamais d'AINS prolongé si infection non drainée", "Réévaluation à 48 heures pour vérifier la régression de l'érythème, de la douleur et de l'œdème ; contrôle échographique si doute de fragment restant"], ["3e ligne atteinte tendineuse, articulaire, vasculaire ou échec > 30 min", "Arrêt immédiat de l'exploration au cabinet, pansement stérile protecteur, immobilisation antalgique sur attelle si main/pied et orientation urgente vers chirurgie de la main ou orthopédie pour extraction sous loupes/bloc opératoire", "Ne pas multiplier les tentatives destructrices au-delà de 20–30 minutes d'exploration ; maintenir à jeun si intervention imminente prévue", "Suivi chirurgical post-opératoire, rééducation fonctionnelle si atteinte tendineuse et déclaration LAA"]], "fichier": "DX.3.json"}}, "hamecon": {"id": "hamecon", "type": "profil", "label": "Hameçon fiché dans les tissus mous", "dx": ["DX.8"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Un hameçon fiché dans la peau relève d'une extraction sous anesthésie locale, sauf à l'œil.", "si": "Le pêcheur s'est planté un hameçon dans le doigt ou la main.", "geste": "Le médecin anesthésie localement, extrait par une technique adaptée à l'ardillon, lave, vérifie le tétanos et demande l'ophtalmologue pour un hameçon palpébral.", "src": "DX.8", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "L'ardillon bloque l'hameçon dans le derme.", "cascade": "Le retrait direct déchire les tissus.", "consequence_cible": "Les nerfs et les gaines du doigt sont tout proches."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, extraction, prophylaxie tétanos OFSP et antalgie", "colonnes": ["Étape de prise en charge", "Modalités techniques et posologies selon Compendium suisse et OFSP", "Contre-indications et précautions", "Surveillance et escalade"], "lignes": [["Anesthésie locale et extraction (1re intention)", "Lidocaïne 10 mg/mL (1 %) sans adrénaline en infiltration locale ou bloc digital (max 3–4,5 mg/kg chez l'enfant) ; technique advance-and-cut (pousser la pointe à travers la peau, couper ardillon/hampe, retirer) ou technique de la ficelle si superficiel", "Vérifier l'allergie aux anesthésiques amides et tester sensibilité/tendons avant injection ; protéger les yeux par lunettes lors de la section métallique ; ne jamais toucher si localisation oculaire/paupière", "Adresser en chirurgie de la main en cas d'échec après anesthésie ou d'atteinte noble découverte"], ["Soins locaux, prophylaxie tétanos et antalgie graduée", "Lavage abondant NaCl 0,9 %, soins locaux antiseptiques (chlorhexidine ou povidone iodée), plaie laissée ouverte ; rappel antitétanique OFSP (dT/dTpa + immunoglobulines si schéma incomplet) ; paracétamol 1 g 4 fois/j PO/IV (max 4 g/j adulte ; 15 mg/kg/prise SwissPedDose enfant) ; ibuprofène 400–600 mg 3 fois/j PO <= 5 j avec oméprazole 20 mg/j si risque gastrique ; morphine titrée 2–3 mg IV/5 min uniquement si douleur sévère hospitalière", "Contre-indication des AINS si clairance < 30 mL/min, ulcère actif, anticoagulation ou 3e trimestre de grossesse ; plafond paracétamol 2 g/j si cirrhose ou DFG < 10 mL/min ; pas d'antibiotique de routine si plaie propre", "Si plaie très souillée à haut risque : discuter co-amoxicilline 875/125 mg 2 fois/j PO ; contrôle EVA à H1 et J7"], ["Récupération et escalade infectieuse (3e intention)", "Soins locaux antiseptiques quotidiens 3–5 jours, mobilisation précoce douce dès J1 ; physiothérapie ciblée (2 séances/semaine) uniquement si raideur digitale après atteinte proche d'un tendon ou articulation", "Ne jamais suturer hermétiquement une plaie punctiforme souillée par appâts ou eau douce ; dépister toute toxicité rénale ou digestive sous AINS", "Contrôle clinique infectieux à 48–72 heures ; avis chirurgical immédiat devant signes de Kanavel, pus profond ou drapeau rouge neurologique"]], "fichier": "DX.8.json"}}, "vagin": {"id": "vagin", "type": "profil", "label": "Corps étranger vaginal de la petite fille", "dx": ["DX.7"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Des pertes vaginales malodorantes ou sanglantes chez une fillette font rechercher un corps étranger.", "si": "La fillette présente des pertes fétides ou un saignement vaginal persistant.", "geste": "Le médecin réalise un lavage doux au sérum physiologique, propose la vaginoscopie si besoin et évalue avec tact une suspicion d'abus.", "src": "DX.7", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "La muqueuse sans œstrogènes est fine et fragile.", "cascade": "Le corps étranger retenu s'infecte facilement.", "consequence_cible": "Les pertes persistent jusqu'au retrait."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies SwissPedDose et hygiène prépubère", "colonnes": ["Étape thérapeutique", "Modalités techniques et posologies pédiatriques SwissPedDose", "Contre-indications et proscriptions absolues", "Surveillance et critères d'escalade"], "lignes": [["Extraction douce et antalgie adaptée (1re intention)", "Lavage vaginal doux au sérum physiologique (NaCl 0,9 %) tiède par cathéter souple chez l'enfant coopérante ; si gêne ou douleur : paracétamol pédiatrique SwissPedDose 15 mg/kg/prise toutes les 6 heures PO (max 60 mg/kg/j) ou ibuprofène dès 6 mois 20 à 30 mg/kg/j en 3 prises", "Proscrire formellement tout examen invasif forcé, spéculum adulte ou toucher vaginal ; proscrire la dose adulte de paracétamol 1 g ; contre-indiquer paracétamol si insuffisance hépatique sévère et ibuprofène si varicelle, déshydratation ou clairance < 30 mL/min", "Arrêter immédiatement tout essai au cabinet dès les premiers pleurs ou résistance et adresser vers la vaginoscopie sous sédation"], ["Vaginoscopie en hôpital de jour (2e intention)", "Exploration endoscopique atraumatique sous anesthésie générale légère ou sédation en hôpital de jour pédiatrique/gynécologique avec extraction complète sous irrigation de NaCl 0,9 %", "Aucune antibiothérapie orale ni antifongique systématique après retrait complet d'un objet banal ; vérifier l'absence d'allergie au latex (matériel silicone)", "Sortie le jour même après reprise mictionnelle et alimentaire ; disparition attendue des pertes en 3 à 7 jours"], ["Soins locaux chroniques et situations compliquées (3e intention)", "Hygiène douce à l'eau tiède sans savon parfumé, séchage par tamponnement, vêtements en coton ; antibiothérapie orale ciblée uniquement si germe spécifique invasif (ex. amoxicilline 50 mg/kg/j selon SwissPedDose pour streptocoque A)", "Éviter bains moussants, lingettes alcoolisées, savons antiseptiques irritants et collants synthétiques serrés ; proscrire tout essuyage d'arrière en avant", "Réévaluation clinique si persistance des pertes au-delà de 7 à 10 jours ; activation immédiate équipe CAN et APEA si suspicion d'abus sexuel"]], "fichier": "DX.7.json"}}, "textilome": {"id": "textilome", "type": "profil", "label": "Gossypibome ou textilome", "dx": ["DX.10"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Une masse, un abcès ou une fistule après une chirurgie font rechercher une compresse oubliée.", "si": "Le patient opéré présente des mois plus tard une masse abdominale, une suppuration ou une occlusion.", "geste": "Le médecin demande l'imagerie, traite un abcès par ceftriaxone et métronidazole et adresse pour exérèse chirurgicale.", "src": "DX.10", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Un textile reste dans l'opéré.", "cascade": "Il déclenche une réaction exsudative ou granulomateuse.", "consequence_cible": "Un abcès ou une coque fibreuse se forme."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique suisse, exérèse chirurgicale, antalgie et prophylaxie", "colonnes": ["Palier thérapeutique", "Posologie et gestes exacts (Compendium suisse / AIPS)", "Indications, contre-indications et précautions", "Escalade et surveillance"], "lignes": [["1re ligne — Exérèse chirurgicale complète et antibioprophylaxie si forme aseptique", "Ablation chirurgicale complète par laparoscopie ou laparotomie ; si forme aseptique sans perforation : céfazoline 2 g IV (3 g si > 120 kg) en dose prophylactique pré-incision ; paracétamol 1 g 4 fois/j PO/IV (max 4 g/j chez adulte > 50 kg)", "Proscrire tout drainage isolé sans retrait du textile ; vérifier allergies aux bêta-lactamines et fonction hépatique", "Double comptage des compresses + checklist OMS en fin de geste ; suivi post-opératoire standard"], ["2e ligne — Antibiothérapie si abcès/sepsis et thromboprophylaxie", "Si sepsis ou abcès actif : ceftriaxone 2 g/j IV + métronidazole 500 mg 3 fois/j IV ou co-amoxicilline 1,2 g 3 fois/j IV (relais PO 875/125 mg) ; thromboprophylaxie par énoxaparine 40 mg (4000 UI)/j SC ; morphine titrée 2–3 mg IV/5 minutes si EVA >= 7", "Éviter toute antibiothérapie prolongée inutile hors infection prouvée (Smarter Medicine Suisse) ; adapter énoxaparine à 20 mg/j si DFG < 30 mL/min", "Réévaluation clinique, reprise du transit, NFS et CRP avant sortie puis contrôle à 2–6 semaines"], ["3e ligne — Escalade viscérale et gouvernance CIRS", "Si érosion intestinale ou occlusion : résection segmentaire et anastomose protégée ; déclaration obligatoire en événement indésirable grave (CIRS) et information transparente documentée du patient", "Vérifier absence d'allergie iodée avant scanner, absence de grossesse, et éviter AINS si risque hémorragique ou rénal", "Suivi chirurgical rapproché jusqu'à guérison définitive et médiation institutionnelle si demandée"]], "fichier": "DX.10.json"}}}, "versions": ["D"]};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

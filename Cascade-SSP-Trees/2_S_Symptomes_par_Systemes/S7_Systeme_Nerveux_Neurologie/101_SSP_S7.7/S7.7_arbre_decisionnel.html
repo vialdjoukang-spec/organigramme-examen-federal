@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S7.7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 101,
+  "code": "S7.7",
+  "titre": "Troubles cognitifs",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/2_S_Symptomes_par_Systemes/S7_Systeme_Nerveux_Neurologie/101_SSP_S7.7/json_S7.7_à_Auditer",
+  "regle_or": "Le médecin distingue d'abord un trouble aigu fluctuant d'un déclin chronique, traite sans délai le delirium, l'hypoglycémie et l'encéphalite, recherche systématiquement les causes curables et interroge toujours un proche."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient ou son entourage signale des troubles de la concentration, de la mémoire ou de la compréhension.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S7.7 · Troubles cognitifs",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "La cinétique d'installation oriente d'emblée entre confusion aiguë, déclin rapide et démence progressive.",
+     "si": "Le patient oublie, se perd, comprend mal ou perd son autonomie, et l'entourage s'en inquiète.",
+     "geste": "Le médecin réalise l'hétéro-anamnèse, évalue les activités instrumentales, précise la vitesse d'installation et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les réseaux attentionnels, l'hippocampe ou les cortex associatifs sont atteints.",
+      "cascade": "Une agression aiguë, une infection, un médicament ou une dégénérescence perturbent ces réseaux.",
+      "consequence_cible": "La vitesse d'installation sépare l'urgence de la maladie chronique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le trouble est-il aigu, fluctuant, fébrile ou accompagné d'un trouble de vigilance ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Cinétique · vigilance · glycémie · fièvre",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une confusion aiguë fluctuante, une fièvre ou une somnolence imposent la recherche immédiate d'une cause vitale.",
+     "si": "Le patient présente une inattention brutale, une vigilance fluctuante, une fièvre, un déficit focal ou une confusion qui ne s'éclaircit pas.",
+     "geste": "Le médecin mesure la glycémie capillaire, la natrémie et les signes vitaux, cherche un globe vésical ou un sepsis et demande l'imagerie si le patient est âgé ou anticoagulé.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Un sepsis, un trouble métabolique, une infection cérébrale ou une crise prolongée altèrent la conscience.",
+      "cascade": "Le cerveau en souffrance perd d'abord l'attention.",
+      "consequence_cible": "Un delirium hypoactif silencieux peut cacher une urgence vitale chez le sujet âgé."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences aiguës",
+   "question": "Un delirium, une encéphalopathie métabolique, une encéphalite, un état de mal non convulsif ou un ictus amnésique expliquent-ils le trouble ?",
+   "noeuds": [
+    {
+     "id": "delirium",
+     "type": "rouge",
+     "label": "Syndrome confusionnel aigu (delirium)",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une inattention brutale et fluctuante signe un delirium dont il faut traiter la cause.",
+     "si": "Le patient âgé devient confus en quelques heures ou jours, avec inversion du rythme veille-sommeil.",
+     "geste": "Le médecin traite le sepsis par le bundle d'une heure, vide un globe vésical, arrête les anticholinergiques et réserve l'halopéridol en micro-dose à l'agitation dangereuse.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un sepsis, un médicament ou une rétention agressent un cerveau fragile.",
+      "cascade": "Le déficit cholinergique et l'activation microgliale désorganisent les réseaux.",
+      "consequence_cible": "L'attention et la vigilance fluctuent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique étiologique urgent, bundle sepsis sélectif et contrôle de l'agitation",
+      "colonnes": [
+       "Situation clinique prouvée",
+       "Traitement étiologique et posologies suisses",
+       "Escalade et gestion des symptômes graves",
+       "Surveillance obligatoire",
+       "Contre-indications absolues"
+      ],
+      "lignes": [
+       [
+        "Delirium sur sepsis ou choc septique documenté UNIQUEMENT",
+        "Bundle 1 h : 2 paires d'hémocultures + lactates, cristalloïdes équilibrés Ringer-Lactate 30 mL/kg IV sur 3 h si hypoperfusion, antibiothérapie large spectre < 1 h (pipéracilline/tazobactam 4,5 g IV/6 h OU ceftriaxone 2 g/j IV + métronidazole 500 mg/8 h IV)",
+        "En cas de choc septique avec PAM < 65 mmHg malgré remplissage : noradrénaline IVSE 0,05 à 1 µg/kg/min ; désescalade antibiotique à 48–72 h selon antibiogramme pour 5–7 j et contrôle/drainage du foyer",
+        "Lactatémie à H2–H4 (clairance > 10–20 pour cent), diurèse horaire > 0,5 mL/kg/h, créatinine, procalcitonine et score CAM quotidien",
+        "Ne jamais déclencher ce bundle pour un globe vésical isolé, une bactériurie asymptomatique ou un delirium médicamenteux sans sepsis"
+       ],
+       [
+        "Delirium sur globe vésical ou cause médicamenteuse non septique",
+        "Sondage vésical évacuateur doux (globe) ; arrêt immédiat des anticholinergiques et réduction sécurisée des benzodiazépines ou opioïdes (iatrogénie) ; hydratation adaptée",
+        "Si hypertrophie bénigne prostatique révélée : introduction de tamsulosine 0,4 mg/j PO avant tentative de désondage à 48–72 h",
+        "Volume évacué, surveillance du syndrome de levée d'obstacle, ionogramme, score CAM et éviction de toute réintroduction sédative",
+        "Aucune antibiothérapie large spectre ni remplissage massif de choc septique ; éviter le maintien prolongé inutile de la sonde"
+       ],
+       [
+        "Agitation dangereuse menaçant la sécurité après échec non pharmacologique",
+        "Halopéridol 0,25 à 0,5 mg PO/IM ou rispéridone 0,25 à 0,5 mg PO en micro-dose ponctuelle sur la durée la plus courte possible",
+        "Réévaluation quotidienne pour arrêt dès retour au calme ; avis gériatrique ou psychiatrique si agitation réfractaire prolongée",
+        "Surveillance ECG (intervalle QTc), sédation, déglutition, signes extrapyramidaux et score CAM quotidien",
+        "FORMELLEMENT CONTRE-INDIQUÉS (halopéridol et rispéridone) en cas de syndrome parkinsonien ou de démence à corps de Lewy ; proscrire les benzodiazépines hors sevrage"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "metabolique",
+     "type": "rouge",
+     "label": "Encéphalopathie métabolique aiguë",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une confusion rapide avec somnolence fait doser immédiatement glucose, sodium, calcium et ammoniémie.",
+     "si": "Le patient présente une somnolence, des nausées, des crampes et une compréhension ralentie.",
+     "geste": "Le médecin donne la thiamine avant le glucose chez le dénutri, corrige l'hyponatrémie sévère par NaCl 3 % sans dépasser la limite de correction et traite l'hypercalcémie ou l'hyperammoniémie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le glucose, le sodium, le calcium ou l'ammoniac sortent de leurs limites.",
+      "cascade": "L'hyponatrémie aiguë crée un œdème cérébral osmotique.",
+      "consequence_cible": "Une correction trop rapide provoque une myélinolyse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique urgent, posologies suisses et plafonds de correction sécurisés",
+      "colonnes": [
+       "Encéphalopathie urgente",
+       "Traitement d'urgence et posologies suisses exactes",
+       "Escalade et traitement causal associé",
+       "Surveillance biologique obligatoire",
+       "Plafonds et contre-indications vitales"
+      ],
+      "lignes": [
+       [
+        "Hypoglycémie sévère",
+        "Thiamine 100–500 mg IV avant glucose si dénutri/alcoolique, puis glucose 40 pour cent 30–50 mL IV (ou 20 pour cent 100 mL) suivi de perfusion G10 pour cent",
+        "Glucagon 1 mg IM ou 3 mg nasal si absence immédiate de voie veineuse ; relais nutritionnel oral dès réveil",
+        "Glycémie capillaire toutes les 30–60 min puis 24–48 h en hospitalisation si sulfonylurée en cause",
+        "Ne jamais injecter de glucose avant la thiamine chez le sujet dénutri ou alcoolique ; éviter retour rapide à domicile sous sulfamide"
+       ],
+       [
+        "Hyponatrémie sévère symptomatique (< 120–125 mmol/L)",
+        "Bolus NaCl 3 pour cent 100 à 150 mL IV sur 20 minutes (répétable 1 à 2 fois pour viser +4 à +6 mmol/L initial)",
+        "Si surcorrection > 8 mmol/L/24 h ou polyurie aqueuse : freiner immédiatement par glucose 5 pour cent IV et desmopressine 2 µg IV",
+        "Ionogramme sanguin (Na+, K+) impérativement toutes les 4 à 6 heures et mesure horaire de la diurèse",
+        "PLAFOND STRICT <= 8 mmol/L/24 h (4–6 mmol/L/24 h si chronicité, dénutrition ou alcool) pour prévenir la myélinolyse centropontine"
+       ],
+       [
+        "Hypercalcémie aiguë sévère",
+        "Réhydratation intensive NaCl 0,9 pour cent 200–300 mL/h IV + calcitonine 4 UI/kg SC/IM toutes les 12 h (48 h) + zolédronate 4 mg IV sur 15 min",
+        "Si DFG < 30 mL/min : remplacer zolédronate par dénosumab 60–120 mg SC ou hémodialyse ; corticoïdes si lymphome ou sarcoïdose",
+        "Calcémie corrigée, créatininémie, phosphorémie et bilan hydrique quotidien (auscultation pulmonaire)",
+        "Zolédronate contre-indiqué si DFG < 30 mL/min ; pas de furosémide systématique avant restauration volémique complète"
+       ],
+       [
+        "Encéphalopathie hépatique hyperammoniémique",
+        "Lactulose 20–30 mL PO 3–4 fois/j (ou lavement 300 mL si coma) titré pour 2–3 selles molles/j + rifaximine 550 mg 2 fois/j PO",
+        "Correction facteur déclenchant : ponction d'ascite + céfotaxime/ceftriaxone si péritonite spontanée, hémostase si hémorragie, arrêt diurétiques",
+        "Stade West Haven quotidien, disparition astérixis, surveillance selles, kaliémie et natrémie",
+        "Proscrire restriction protéique stricte (maintenir 1,2–1,5 g/kg/j) et proscrire toute benzodiazépine"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "encephalite",
+     "type": "rouge",
+     "label": "Méningo-encéphalite aiguë infectieuse",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec confusion ou troubles du comportement impose l'aciclovir IV immédiat.",
+     "si": "Le patient présente fièvre, céphalée, confusion, troubles mnésiques ou hallucinations, parfois après une piqûre de tique.",
+     "geste": "Le médecin prélève les hémocultures, débute l'aciclovir IV, ajoute l'amoxicilline après 50 ans ou chez l'immunodéprimé et demande IRM et ponction lombaire.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un virus herpès, la listeria ou le virus FSME infectent le cerveau.",
+      "cascade": "L'inflammation nécrose les lobes temporaux.",
+      "consequence_cible": "La raideur méningée manque souvent et n'élimine rien."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence, posologies suisses et escalade de la méningo-encéphalite aiguë",
+      "colonnes": [
+       "Situation et suspicion étiologique",
+       "Traitement empirique ou ciblé immédiat",
+       "Adaptations rénales, pédiatriques (SwissPedDose) et durée",
+       "Surveillances et mesures réglementaires suisses"
+      ],
+      "lignes": [
+       [
+        "Toute suspicion d'encéphalite aiguë (dès l'accueil)",
+        "Hémocultures (2 paires) puis ACICLOVIR 10 mg/kg IV en 1 h toutes les 8 h immédiatement avant PCR/IRM + ceftriaxone 2 g IV/12 h si cause bactérienne non exclue",
+        "Enfant SwissPedDose : 10 à 20 mg/kg/8 h (20 mg/kg/8 h chez le nouveau-né) ; espacer à /12 h si DFG 25–50 mL/min et /24 h si DFG 10–25 mL/min",
+        "Hydratation IV généreuse pour prévenir cristallurie rénale ; contrôle quotidien créatinine et neurotoxicité"
+       ],
+       [
+        "Patient > 50 ans, grossesse ou immunodéprimé (risque Listeria monocytogenes)",
+        "Ajouter impérativement AMOXICILLINE 2 g IV toutes les 4 heures + gentamicine 5 mg/kg/j IV les 7 premiers jours si Listeria confirmée",
+        "Adapter gentamicine aux concentrations résiduelles et au DFG ; si allergie grave aux pénicillines : cotrimoxazole IV adapté",
+        "Durée totale 21 jours pour listériose neuroméningée ; déclaration obligatoire OFSP / médecin cantonal < 24 h"
+       ],
+       [
+        "Encéphalite herpétique confirmée (PCR HSV-1 positive)",
+        "Poursuivre aciclovir 10 mg/kg IV toutes les 8 h et stopper antibiothérapie empirique si bactériologie négative",
+        "14 jours chez l'immunocompétent, 21 jours chez le sujet immunodéprimé ou nouveau-né ; contrôle PCR LCR avant arrêt si immunodépression",
+        "Surveillance EEG, traitement antiépileptique par lévétiracétam si crise associée, réévaluation OAC conduite"
+       ],
+       [
+        "Méningo-encéphalite à tiques (FSME / TBE) confirmée",
+        "Soins de support intensifs (antalgie paracétamol, antipyrétiques, hydratation, surveillance bulbaire et respiratoire) ; stopper aciclovir et antibiotiques si PCR et cultures négatives",
+        "Aucune efficacité démontrée d'un antiviral spécifique ; éviter corticothérapie systématique de routine hors œdème compressif discuté",
+        "Déclaration obligatoire au médecin cantonal / OFSP < 24 h et programme neuroréadaptation si syndrome post-encéphalitique"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "emnc",
+     "type": "rouge",
+     "label": "État de mal épileptique non convulsif",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une confusion prolongée inexpliquée impose l'EEG urgent.",
+     "si": "Le patient reste confus plus d'une heure après une crise ou présente des clignements et automatismes discrets.",
+     "geste": "Le médecin demande l'EEG, administre une benzodiazépine puis un antiépileptique IV et traite la cause.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une décharge épileptique se prolonge sans convulsion.",
+      "cascade": "Elle bloque le fonctionnement cortical.",
+      "consequence_cible": "La confusion persiste et les neurones s'épuisent."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence, posologies suisses et escalade de l'état de mal épileptique non convulsif",
+      "colonnes": [
+       "Palier thérapeutique",
+       "Indication et délai d'activation",
+       "Molécule et posologie exacte (Compendium / SwissPedDose)",
+       "Précautions et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Confirmation diagnostique urgente et test EEG",
+        "Confusion prolongée inexpliquée, post-critique > 60 min ou coma post-sédation",
+        "EEG en urgence absolue +/- test thérapeutique lorazépam 1 à 2 mg IV lent sous tracé EEG continu",
+        "Monitorage SpO2, TA et FC ; ne pas attendre pour corriger une hypoglycémie (< 3,9 mmol/L)"
+       ],
+       [
+        "1re ligne : Benzodiazépine d'action rapide",
+        "Dès confirmation EEG ou forte suspicion clinique urgente",
+        "Lorazépam 0,1 mg/kg IV lent (max 4 mg/dose, répétable 1 fois après 5–10 min) OU Midazolam 10 mg IM adulte (0,2 mg/kg enfant SwissPedDose) si sans abord IV",
+        "Titration prudente chez le sujet âgé pour éviter dépression respiratoire et intubation inutile si absence de coma"
+       ],
+       [
+        "2e ligne : Antiépileptique IV non sédatif en charge",
+        "Immédiatement après la benzodiazépine ou si persistance électrique (dans les 10–30 min)",
+        "Privilégier LÉVÉTIRACÉTAM 60 mg/kg IV (max 4500 mg) sur 10–15 min ; alternatives : valproate 40 mg/kg IV (max 3000 mg) ou fosphénytoïne 20 mg PE/kg IV (max 1500 mg)",
+        "PROSCRIRE le valproate chez la femme en âge de procréer / enceinte, hépatopathie ou maladie mitochondriale ; monitorer ECG/TA sous fosphénytoïne"
+       ],
+       [
+        "Traitement étiologique simultané",
+        "Dès réception des premiers examens paracliniques",
+        "Arrêt céfépime/tramadol/quinolone si iatrogène, correction hyponatrémie, aciclovir/antibiotiques si encéphalite, reprise du traitement de fond",
+        "Adapter les doses de maintien des antiépileptiques au DFG et vérifier les taux plasmatiques initiaux"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "ictus",
+     "type": "rouge",
+     "label": "Ictus amnésique idiopathique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une amnésie antérograde pure avec questions répétées et examen normal signe un ictus amnésique.",
+     "si": "Le patient répète les mêmes questions, garde son identité et récupère en moins de 24 heures.",
+     "geste": "Le médecin confirme le tableau par un témoin, recherche un déficit focal ou une épilepsie et rassure en l'absence de signe atypique.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hippocampe dysfonctionne transitoirement.",
+      "cascade": "L'encodage de nouveaux souvenirs s'interrompt.",
+      "consequence_cible": "Une lacune amnésique persiste sur l'épisode."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique, conduite aux urgences et contre-indications de l'ictus amnésique idiopathique",
+      "colonnes": [
+       "Scénario clinique",
+       "Critères diagnostiques présents",
+       "Conduite et traitement exact",
+       "Traitements formellement proscrits ou réservés"
+      ],
+      "lignes": [
+       [
+        "Ictus amnésique idiopathique typique (Hodges & Warlow)",
+        "Amnésie antérograde pure 1–24 h, témoin fiable, identité intacte, examen neurologique STRICTEMENT normal",
+        "Surveillance rassurante au calme avec proche jusqu'à récupération complète (< 24 h), glycémie capillaire de sécurité, aucun médicament spécifique",
+        "PROSCRIRE altéplase (thrombolyse), thrombectomie, aspirine 100 mg/j, atorvastatine 80 mg/j, apixaban, labétalol et antiépileptiques"
+       ],
+       [
+        "Drapeau rouge atypique révélant un véritable AVC hippocampique / thalamique",
+        "Déficit focal associé : hémianopsie, aphasie, somnolence, troubles oculomoteurs, ataxie, durée > 24 h",
+        "Activation immédiate Stroke Center (< 4,5 h) : TDM cérébral immédiat ; si ischémique sans CI : altéplase 0,9 mg/kg (max 90 mg) et thrombectomie mécanique (< 6–24 h) avec PAS < 185/110 mmHg par labétalol 10–20 mg IV ; prévention secondaire aspirine + atorvastatine (ou apixaban 5 mg 2×/j si FA) ; si hémorragique : PAS < 140 mmHg et zéro thrombolyse",
+        "Ne jamais déclencher ce protocole vasculaire chez un patient présentant un ictus amnésique idiopathique pur"
+       ],
+       [
+        "Amnésie épileptique transitoire suspectée",
+        "Épisodes brefs (< 1 h), fréquents au réveil, récidivants, automatismes gestuels ou mâchonnements",
+        "Réalisation d'un EEG prolongé ou vidéo-EEG et avis neurologique spécialisé pour initiation antiépileptique ciblée (par exemple lamotrigine ou lévétiracétam) si confirmée",
+        "Interdiction réglementaire de conduire (OAC / Ligue Suisse contre l'Épilepsie) tant que l'épilepsie n'est pas contrôlée"
+       ],
+       [
+        "Amnésie aiguë d'origine métabolique ou toxique",
+        "Hypoglycémie capillaire, alcoolisation, benzodiazépines, zolpidem ou anticholinergiques",
+        "Resucrage IV immédiat (+ thiamine IV si alcool/dénutrition), arrêt du toxique et surveillance de récupération",
+        "Ne pas confondre avec un ictus idiopathique et éviter toute répétition toxique iatrogène"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Déclin rapide",
+   "question": "Une encéphalite auto-immune, une maladie à prions ou une infection chronique expliquent-elles un déclin en quelques semaines ?",
+   "noeuds": [
+    {
+     "id": "autoimmune",
+     "type": "profil",
+     "label": "Encéphalite auto-immune et maladie de Creutzfeldt-Jakob",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un déclin mnésique en quelques semaines avec crises ou troubles psychiatriques fait rechercher des anticorps anti-neuronaux.",
+     "si": "Le patient perd rapidement la mémoire, devient confus, présente des crises ou des mouvements anormaux.",
+     "geste": "Le médecin demande IRM, EEG et ponction lombaire, débute méthylprednisolone et immunoglobulines IV, et oriente vers les soins palliatifs en cas de prion.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des anticorps ciblent les récepteurs NMDA ou le complexe LGI1.",
+      "cascade": "Les récepteurs sont internalisés et le cortex devient hyperexcitable.",
+      "consequence_cible": "La forme auto-immune régresse sous traitement, le prion progresse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique urgent, escalade et soins palliatifs dans l'encéphalite auto-immune et la MCJ",
+      "colonnes": [
+       "Entité et phase thérapeutique",
+       "Traitement pharmacologique de première intention (posologies suisses)",
+       "Escalade de deuxième ligne et résection tumorale",
+       "Surveillance biologique et neurologique",
+       "Contre-indications et décisions médico-légales"
+      ],
+      "lignes": [
+       [
+        "Encéphalite auto-immune : 1re ligne urgente",
+        "Méthylprednisolone IV 1 g/j pendant 3 à 5 jours + immunoglobulines IV (IgIV) 0,4 g/kg/j pendant 5 jours (2 g/kg total) OU 5 à 7 séances d'échanges plasmatiques",
+        "Relais par prednisone orale 1 mg/kg/j en décroissance lente sur plusieurs mois ; exérèse chirurgicale urgente de tout tératome ovarien ou tumeur identifiée",
+        "Surveillance en neurologie ou réanimation (score de Glasgow, rythme cardiaque, ventilation, natrémie et tolérance rénale des IgIV)",
+        "Ne pas injecter les IgIV juste avant une plasmaphérèse ; ne pas administrer de neuroleptiques incisifs ; pas d'antibiothérapie de méningite si infection écartée"
+       ],
+       [
+        "Encéphalite auto-immune réfractaire : 2e ligne (< 10–14 jours sans réponse)",
+        "Rituximab 375 mg/m² IV par semaine pendant 4 semaines (ou 1 g IV à J1 et J15) OU cyclophosphamide 750 mg/m² IV mensuel",
+        "Association possible rituximab + cyclophosphamide dans les formes anti-NMDAR graves en réanimation ; entretien par azathioprine ou mycophénolate si rechute anti-LGI1",
+        "Bilan pré-immunosuppresseur complet (hépatites B/C, tuberculose, NFS), suivi des lymphocytes B CD19/CD20 et suivi oncologique répété à 6–12 mois",
+        "Cyclophosphamide formellement contre-indiqué pendant la grossesse ; préservation de fertilité obligatoire chez la femme jeune"
+       ],
+       [
+        "Crises dystoniques faciobrachiales et épilepsie symptomatique",
+        "Lévétiracétam 500 à 1 500 mg 2 fois/j PO/IV ou lacosamide 100 à 200 mg 2 fois/j",
+        "Réponse fréquemment partielle aux antiépileptiques seuls nécessitant l'association immédiate à l'immunothérapie étiologique",
+        "Monitorage EEG si suspicion d'état de mal infraclinique ; contrôle créatininémie pour lévétiracétam",
+        "Éviter les antiépileptiques fortement inducteurs enzymatiques si association future avec chimiothérapie oncologique"
+       ],
+       [
+        "Maladie de Creutzfeldt-Jakob (MCJ confirmée)",
+        "Soins palliatifs exclusifs : clonazépam 0,5 à 2 mg/j ou lévétiracétam pour myoclonies invalidantes, anxiolyse et antalgie de confort",
+        "Aucune immunothérapie ni chimiothérapie indiquée ; mobilisation de l'équipe mobile cantonale de soins palliatifs et révision des directives anticipées",
+        "Évaluation quotidienne du confort, prévention des fausses routes et accompagnement psychosocial de la famille",
+        "Déclaration obligatoire à l'OFSP en moins de 24 heures ; matériel invasif à usage unique ou inactivation prion selon Swissnoso"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "syphilis",
+     "type": "profil",
+     "label": "Neurosyphilis et encéphalopathie VIH",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des troubles cognitifs avec dysarthrie ou délire chez un patient exposé imposent les sérologies syphilis et VIH.",
+     "si": "Le patient présente troubles mnésiques, irritabilité, idées de grandeur ou tremblements.",
+     "geste": "Le médecin demande sérologies et ponction lombaire, traite par pénicilline G IV ou par antirétroviraux à bonne pénétration cérébrale.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un spirochète ou le VIH infectent le système nerveux.",
+      "cascade": "L'inflammation chronique lèse les vaisseaux et le parenchyme.",
+      "consequence_cible": "Le déclin cognitif devient en partie réversible sous traitement."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique étiologique et escalade dans la neurosyphilis et l'encéphalopathie VIH",
+      "colonnes": [
+       "Pathologie et situation clinique",
+       "Traitement de première intention et posologies suisses",
+       "Escalade, alternatives et durée",
+       "Vérifications préalables et contre-indications",
+       "Surveillance et critères d'efficacité"
+      ],
+      "lignes": [
+       [
+        "Neurosyphilis confirmée ou probable (adulte immunocompétent ou VIH)",
+        "Pénicilline G cristalline (benzylpénicilline sodique) 18 à 24 millions UI/j IV (3 à 4 millions UI IV toutes les 4 heures ou perfusion continue)",
+        "Durée stricte de 10 à 14 jours ; en deuxième intention hors grossesse si allergie IgE sévère : ceftriaxone 2 g/j IV pendant 10 à 14 jours",
+        "Vérifier allergies bêta-lactamines, débit de filtration glomérulaire et grossesse ; proscrire absolument la benzathine-pénicilline IM seule",
+        "Surveillance hospitalière de la réaction de Jarisch-Herxheimer dans les 24 heures, NFS/CRP/créatinine/électrolytes à 24–72 heures et PL à 6 mois"
+       ],
+       [
+        "Neurosyphilis chez la femme enceinte ou allergie grave à la pénicilline",
+        "Désensibilisation orale ou intraveineuse urgente à la pénicilline G en milieu hospitalier surveillé suivie de pénicilline G 18–24 millions UI/j IV",
+        "Aucune substitution par doxycycline ou macrolide autorisée pendant la grossesse en raison du risque fœtal et d'échec intrathécal",
+        "Monitorage cardiotocographique et surveillance allergologique continue lors de la désensibilisation",
+        "Contrôle sérologique VDRL maternel trimestriel et suivi néonatal infectiologique spécialisé"
+       ],
+       [
+        "Troubles neurocognitifs associés au VIH (HAND) ou échappement LCR",
+        "Trithérapie antirétrovirale à haute pénétration SNC : dolutégravir 50 mg/j PO + ténofovir alafénamide 25 mg/j + emtricitabine 200 mg/j PO",
+        "En cas de résistance ou échappement LCR : relais ou escalade avec darunavir 800 mg + ritonavir 100 mg/j ou zidovudine selon génotypage LCR",
+        "Vérifier génotype de résistance dans sang et LCR, clairance rénale, interactions médicamenteuses CYP3A4 et statut HLA-B*5701 si abacavir envisagé",
+        "Contrôle charge virale VIH plasmatique et rachidienne si évolution défavorable, CD4 et bilan rénal à 4–12 semaines"
+       ],
+       [
+        "Réaction inflammatoire de reconstitution immunitaire (IRIS cérébral) ou Jarisch-Herxheimer",
+        "Surveillance des constantes vitales, hydratation ciblée si fièvre ou hypotension, antipyrétique simple si inconfort fébrile majeur",
+        "En cas d'IRIS cérébral sévère avec œdème : corticothérapie par prednisone 0,5 à 1 mg/kg/j PO en concertation infectiologique",
+        "Ne jamais interrompre prématurément l'antibiothérapie ni la trithérapie sans avis spécialisé d'infectiologie",
+        "Réévaluation neurologique quotidienne, imagerie cérébrale de contrôle si déficit focal nouveau"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Causes curables",
+   "question": "Un médicament, un trouble métabolique chronique, une dépression, une apnée du sommeil ou un TDAH expliquent-ils la plainte ?",
+   "noeuds": [
+    {
+     "id": "iatrogene",
+     "type": "profil",
+     "label": "Troubles cognitifs iatrogènes ou métaboliques",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Toute plainte cognitive impose l'audit des médicaments anticholinergiques et sédatifs, de la TSH et de la vitamine B12.",
+     "si": "Le patient prend des benzodiazépines, de l'oxybutynine ou des antihistaminiques, ou présente une hypothyroïdie ou une carence.",
+     "geste": "Le médecin réduit par paliers les benzodiazépines, remplace l'oxybutynine et substitue la thyroxine ou la vitamine B12.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les anticholinergiques bloquent les récepteurs muscariniques centraux.",
+      "cascade": "Les benzodiazépines potentialisent le GABA et altèrent l'encodage.",
+      "consequence_cible": "Le trouble régresse à l'arrêt ou à la correction."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique complet de déprescription et correction métabolique selon le Compendium suisse",
+      "colonnes": [
+       "Situation clinique ciblée",
+       "Protocole et posologies suisses AIPS",
+       "Escalade et modalités de sevrage ou substitution",
+       "Surveillance biologique et clinique",
+       "Contre-indications et pièges à proscrire"
+      ],
+      "lignes": [
+       [
+        "Sevrage des benzodiazépines et Z-drugs chroniques",
+        "Réduction par paliers de 10 à 25 pour cent de la dose initiale de lorazépam, oxazépam, zolpidem ou zopiclone",
+        "Diminution toutes les 1 à 2 semaines (relais éventuel vers diazépam à faible dose équivalente si sevrage difficile) sur 4–12 semaines",
+        "Contrôle clinique toutes les 2 à 4 semaines pour rebond d'insomnie, anxiété, tremblements et réévaluation MoCA à 1–3 mois",
+        "Ne jamais interrompre brutalement une benzodiazépine prise au long cours (risque confusionnel et convulsif)"
+       ],
+       [
+        "Remplacement de l'oxybutynine dans l'hyperactivité vésicale",
+        "Arrêt de l'oxybutynine (ACB 3) et relais vers rééducation périnéale ou mirabégron 25 mg/j puis 50 mg/j PO",
+        "Débuter le mirabégron à 25 mg/j si DFG réduit ou sujet fragile avant éventuelle hausse à 50 mg/j après 4 semaines",
+        "Mesure de la pression artérielle avant et pendant traitement, résidu post-mictionnel et évaluation cognitive à 1 mois",
+        "Mirabégron contre-indiqué en cas d'hypertension artérielle sévère non contrôlée (>= 180/110 mmHg)"
+       ],
+       [
+        "Correction d'une hypothyroïdie du sujet âgé",
+        "Lévothyroxine 12,5 à 25 µg/j PO le matin à jeun 30 minutes avant petit-déjeuner (50 µg/j si adulte jeune sain)",
+        "Paliers lents d'augmentation de 12,5 à 25 µg toutes les 4 à 6 semaines jusqu'à normalisation de la TSH",
+        "Contrôle TSH et T4 libre toutes les 6 à 8 semaines pendant titration puis annuellement ; surveillance angor et rythme",
+        "Proscrire toute dose d'attaque élevée chez le sujet âgé ou coronarien (risque d'angor et fibrillation auriculaire)"
+       ],
+       [
+        "Substitution d'une carence en vitamine B12",
+        "Cyanocobalamine 1000 µg/j PO ou schéma IM 1000 µg/j pendant 7 jours puis 1 fois/semaine pendant 4 semaines puis 1 fois/mois",
+        "Voie IM obligatoire d'emblée en cas de signes neurologiques médullaires ou ataxie sévère ; voie orale possible si malabsorption simple",
+        "Contrôle NFS, réticulocytes et vitamine B12 à 2–3 mois et réévaluation cognitive MoCA/MMSE à 1–3 mois",
+        "Ne jamais administrer de l'acide folique seul avant d'avoir corrigé ou exclu une carence en B12 (risque aggravation médullaire)"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "depression",
+     "type": "profil",
+     "label": "Dépression du sujet âgé (pseudo-démence)",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une plainte mnésique bruyante avec détresse et rappel amélioré par indiçage oriente vers une dépression.",
+     "si": "Le patient se plaint beaucoup de sa mémoire, se sent triste, ralenti et répond souvent « je ne sais pas ».",
+     "geste": "Le médecin évalue la dépression et le risque suicidaire, prescrit sertraline ou escitalopram, ou mirtazapine en cas d'insomnie.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les boucles fronto-striatales fonctionnent mal.",
+      "cascade": "L'attention et la récupération se ralentissent alors que la trace reste encodée.",
+      "consequence_cible": "La mémoire revient quand l'humeur se corrige."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique pharmacologique sûr de la dépression du sujet âgé selon le Compendium suisse",
+      "colonnes": [
+       "Situation clinique",
+       "Molécule et posologie gériatrique AIPS",
+       "Escalade et durée du traitement",
+       "Surveillance obligatoire",
+       "Contre-indications et erreurs proscrites"
+      ],
+      "lignes": [
+       [
+        "Dépression modérée à sévère non psychotique en 1re ligne",
+        "Sertraline 25 mg/j PO le matin pendant 7 jours puis 50 mg/j (jusqu'à 100–150 mg/j)",
+        "Évaluer la réponse à 4–6 semaines ; si partielle, augmenter par paliers ou relayer vers un IRSN",
+        "Risque suicidaire à J7–J14 (levée d'inhibition), natrémie à S2–S4, tolérance digestive et hémorragique",
+        "Proscrire tout antipsychotique systématique (olanzapine, rispéridone, quétiapine, halopéridol) hors psychose avérée"
+       ],
+       [
+        "Alternative ISRS de 1re ligne avec vigilance QTc gériatrique",
+        "Escitalopram 5 mg/j PO le matin puis 10 mg/j maximum chez le sujet âgé de 65 ans ou plus",
+        "Maintien >= 6–12 mois après rémission complète avant décroissance très progressive",
+        "ECG préalable et contrôle QTc si facteur de risque, natrémie à S2–S4 et risque suicidaire à J7–J14",
+        "Ne jamais dépasser 10 mg/j après 65 ans (risque allongement QTc) ni associer aux inhibiteurs de la MAO"
+       ],
+       [
+        "Dépression avec insomnie sévère et perte d'appétit ou poids",
+        "Mirtazapine 15 mg/j PO au coucher puis 30 à 45 mg/j le soir si besoin",
+        "Effet rapide sur sommeil et appétit dès S1 ; évaluer réponse thymique complète à 4–6 semaines",
+        "Somnolence matinale, poids corporel, glycémie et risque suicidaire à J7–J14",
+        "Prudence en cas d'obésité sévère ou de chutes nocturnes ; éviter l'association aux benzodiazépines prolongées"
+       ],
+       [
+        "Dépression résistante après deux lignes bien conduites",
+        "Venlafaxine LP 37,5 mg/j puis 75–150 mg/j PO (ou avis spécialisé pour ECT si mélancolie grave)",
+        "Référer au psychiatre de l'âge avancé en cas d'échec ou de mélancolie avec refus alimentaire",
+        "Pression artérielle (risque HTA sous venlafaxine), natrémie, tolérance cardiaque et suicidalité",
+        "Éviter absolument les tricycliques (amitriptyline) et la paroxétine en raison de leur charge anticholinergique"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "saos",
+     "type": "profil",
+     "label": "Syndrome d'apnées obstructives du sommeil",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une baisse de concentration avec ronflement, apnées observées et somnolence diurne fait demander une polygraphie.",
+     "si": "Le patient ronfle, s'endort involontairement la journée et perd sa concentration au travail.",
+     "geste": "Le médecin interdit temporairement la conduite en cas de somnolence sévère, met en route la CPAP et encourage la perte de poids.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le pharynx s'affaisse pendant le sommeil.",
+      "cascade": "Les micro-éveils et l'hypoxémie intermittente fragmentent le sommeil.",
+      "consequence_cible": "Le cortex préfrontal fonctionne mal le jour."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique complet et sécuritaire du SAOS en Suisse",
+      "colonnes": [
+       "Situation clinique",
+       "Mesure de 1re intention et paramètres précis",
+       "Escalade et alternatives thérapeutiques",
+       "Surveillance et objectifs chiffrés",
+       "Contre-indications et erreurs proscrites"
+      ],
+      "lignes": [
+       [
+        "Somnolence sévère au volant (aigu)",
+        "Interdiction temporaire immédiate de conduire (OAC / SSMC) documentée au dossier + arrêt immédiat alcool vespéral et benzodiazépines",
+        "Appareillage prioritaire en centre du sommeil suisse avec test de maintien d'éveil (MWT) si conducteur professionnel",
+        "Contrôle à 2–4 semaines : Epworth <= 10, absence de somnolence diurne et observance CPAP >= 4 h/nuit >= 70 % des nuits",
+        "Ne jamais autoriser la reprise du volant avant efficacité documentée ni prescrire de somnifère sédatif"
+       ],
+       [
+        "SAOS modéré à sévère (IAH >= 15/h ou >= 5/h symptomatique)",
+        "Pression positive continue nocturne (CPAP / APAP 4–20 cmH2O) mise en route par la Ligue pulmonaire cantonale sous LAMal/LiMA",
+        "Si intolérance persistante malgré changement de masque, humidificateur et TCC : orthèse d'avancée mandibulaire (OAM) ou chirurgie ORL ciblée",
+        "Réévaluation programmée à 2–6 semaines : IAH résiduel < 5/h, fuites faibles, amélioration concentration et pression artérielle",
+        "Ne jamais remplacer la ventilation mécanique par des psychostimulants sans appareillage préalable"
+       ],
+       [
+        "SAOS léger ou positionnel",
+        "Perte de poids ciblée (-10 % réduit IAH d'environ 25–30 %), hygiène du sommeil, thérapie positionnelle anti-décubitus dorsal",
+        "Orthèse d'avancée mandibulaire sur mesure (avancée 50–75 % maximale) ou CPAP si troubles cognitifs marqués",
+        "Contrôle polygraphique sous OAM si indiquée, surveillance articulaire temporo-mandibulaire et poids trimestriel",
+        "Éviter l'orthèse en cas d'édentation majeure, maladie parodontale sévère ou trouble ATM aigu"
+       ],
+       [
+        "Obésité sévère ou comorbidité cardiovasculaire",
+        "Optimisation antihypertensive (IEC/sartan, inhibiteur calcique), statine selon risque et programme pondéral structuré",
+        "Agoniste GLP-1 (sémaglutide ou tirzépatide selon critères OFSP) ou chirurgie bariatrique si IMC >= 35–40 kg/m2",
+        "Mesure tensionnelle ambulatoire (MAPA) vérifiant restauration du profil nocturne et bilan métabolique semestriel",
+        "Ne jamais négliger la recherche de fibrillation auriculaire ou d'hypoventilation alvéolaire associée"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "tdah",
+     "type": "profil",
+     "label": "Trouble du déficit de l'attention avec ou sans hyperactivité",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des troubles attentionnels présents depuis l'enfance orientent vers un TDAH.",
+     "si": "Le patient décrit une distractibilité, une impulsivité et une désorganisation depuis avant douze ans.",
+     "geste": "Le médecin vérifie sommeil, audition et vision, propose la guidance parentale chez le jeune enfant et le méthylphénidate dès six ans ou chez l'adulte.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les réseaux dopaminergiques préfronto-striataux dysfonctionnent.",
+      "cascade": "Le réseau du mode par défaut se désactive mal.",
+      "consequence_cible": "Des décrochages attentionnels se répètent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique suisse du TDAH de l'enfant et de l'adulte (Compendium et SwissPedDose)",
+      "colonnes": [
+       "Population et ligne",
+       "Molécule et posologie suisse exacte",
+       "Escalade et règles LStup",
+       "Surveillance obligatoire",
+       "Contre-indications absolues"
+      ],
+      "lignes": [
+       [
+        "Enfant < 6 ans (1re ligne)",
+        "Aucune pharmacothérapie systématique : guidance parentale comportementale et aménagements préscolaires",
+        "Réévaluation pédopsychiatrique si persistance sévère à partir de l'âge de 6 ans",
+        "Suivi développemental, sommeil et soutien éducatif familial",
+        "Éviter les psychostimulants hors situation exceptionnelle spécialisée avant 6 ans"
+       ],
+       [
+        "Enfant >= 6 ans (1re intention)",
+        "Méthylphénidate selon SwissPedDose : LI 5 mg 1–2 fois/j (0,25 mg/kg/j puis jusqu'à 1 mg/kg/j, max 60 mg/j) ou Medikinet MR 10 mg/j / Concerta 18–54 mg/j le matin",
+        "Escalade si réponse insuffisante ou tolérance médiocre : lisdexamfétamine (Elvanse) 30 mg/j titrée à 50–70 mg/j le matin ; ordonnance LStup obligatoire",
+        "TA, FC, poids et taille sur courbe de croissance à 2–6 semaines puis tous les 3–6 mois",
+        "Cardiopathie sévère, QT long non exploré, HTA non contrôlée, glaucome, phéochromocytome, psychose active"
+       ],
+       [
+        "Adulte (1re intention)",
+        "Méthylphénidate LP : Concerta 18–54 voire 72 mg/j le matin ou Medikinet MR / Ritaline LA 10–80 mg/j selon Compendium suisse, ou Elvanse 30–70 mg/j",
+        "Ordonnance officielle à souche de stupéfiants LStup (validité 1 mois) ; attestation Schengen pour voyages à l'étranger",
+        "ECG préalable, contrôle TA, FC, poids, sommeil et dépistage anxiété ou mésusage",
+        "Hyperthyroïdie non traitée, arythmie grave, manie aiguë, IMAO récent (< 14 jours)"
+       ],
+       [
+        "2e intention non stimulante",
+        "Atomoxétine (enfant 0,5 puis 1,2 mg/kg/j, max 1,4 mg/kg/j ou 100 mg/j ; adulte 40 puis 80–100 mg/j) ou guanfacine LP (enfant 1–7 mg/j)",
+        "Indiquée en cas d'échec, tics sévères ou addiction active ; délai d'action progressif de 4 à 8 semaines",
+        "TA, FC (bradycardie/hypotension sous guanfacine ; TA/FC et idéation suicidaire sous atomoxétine)",
+        "Ne jamais interrompre brutalement la guanfacine (risque d'hypertension rebond)"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Troubles neurocognitifs dégénératifs et vasculaires",
+   "question": "Une maladie neurodégénérative ou vasculaire explique-t-elle un déclin progressif ?",
+   "noeuds": [
+    {
+     "id": "alzheimer",
+     "type": "profil",
+     "label": "Maladie d'Alzheimer",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un déclin amnésique progressif avec anosognosie signe le plus souvent une maladie d'Alzheimer.",
+     "si": "Le patient oublie les faits récents depuis des mois et minimise ses troubles alors que l'entourage s'alarme.",
+     "geste": "Le médecin réalise les tests cognitifs et l'imagerie, prescrit donépézil, rivastigmine ou galantamine, puis la mémantine au stade modéré à sévère.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les dépôts Aβ42 et la protéine Tau détruisent les neurones.",
+      "cascade": "L'hippocampe puis le cortex temporo-pariétal s'atrophient.",
+      "consequence_cible": "L'amnésie précède l'aphasie et l'apraxie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique pharmacologique de la maladie d'Alzheimer selon le Compendium suisse",
+      "colonnes": [
+       "Stade et indication clinique",
+       "Molécule et posologie suisse AIPS",
+       "Modalités de titration et d'escalade",
+       "Surveillance obligatoire",
+       "Contre-indications et précautions"
+      ],
+      "lignes": [
+       [
+        "Stade léger à modéré (MMSE 10–26) en 1re intention orale",
+        "Donépézil 5 mg/j PO le soir puis 10 mg/j PO le soir",
+        "Palier de 4 à 6 semaines à 5 mg/j avant d'augmenter à 10 mg/j si tolérance satisfaisante",
+        "Contrôle ECG avant initiation, fréquence cardiaque, poids et tolérance digestive à 4 semaines",
+        "Contre-indiqué en cas de bradycardie sévère, maladie du sinus ou bloc auriculo-ventriculaire avancé"
+       ],
+       [
+        "Stade léger à modéré avec intolérance digestive ou troubles de déglutition",
+        "Rivastigmine patch transdermique 4,6 mg/24 h puis 9,5 mg/24 h (ou gélules 1,5 à 6 mg 2 fois/j)",
+        "Appliquer 4,6 mg/24 h pendant au moins 4 semaines puis passer à 9,5 mg/24 h en alternant les sites cutanés",
+        "Inspecter la peau à chaque changement de timbre et retirer l'ancien patch avant d'en poser un nouveau",
+        "Éviter l'application sur peau irritée ; prudence en cas d'ulcère gastroduodénal actif ou d'asthme sévère"
+       ],
+       [
+        "Stade léger à modéré (alternative cholinergique)",
+        "Galantamine LP 8 mg/j PO le matin puis 16 à 24 mg/j PO",
+        "Augmentation par paliers mensuels de 8 mg selon réponse clinique et tolérance",
+        "Surveiller fonction rénale, transaminases, poids et signes vagotoniques",
+        "Contre-indiquée si débit de filtration glomérulaire inférieur à 9 mL/min ou insuffisance hépatique sévère"
+       ],
+       [
+        "Stade modéré à sévère (MMSE < 20) en monothérapie ou bithérapie",
+        "Mémantine 5 mg/j PO titrée jusqu'à 20 mg/j PO en une prise",
+        "Augmenter de 5 mg par semaine (5, 10, 15 puis 20 mg/j) ; escalade en bithérapie avec anticholinestérasique si progression",
+        "Contrôle créatininémie et réévaluation fonctionnelle globale après 3 à 6 mois",
+        "Réduire la dose maximale à 10 mg/j si clairance rénale comprise entre 5 et 29 mL/min"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "vasculaire",
+     "type": "profil",
+     "label": "Trouble neurocognitif vasculaire",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un déclin cognitif avec lésions vasculaires cérébrales et facteurs de risque oriente vers une démence vasculaire.",
+     "si": "Le patient hypertendu présente un ralentissement, des troubles exécutifs et parfois une aggravation par paliers.",
+     "geste": "Le médecin alerte le 144 en cas de nouveau déficit focal, contrôle la pression artérielle et prescrit l'antithrombotique adapté.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La microangiopathie ou les embolies infarcissent le cerveau.",
+      "cascade": "Les lacunes et la leucoaraïose déconnectent les circuits frontaux.",
+      "consequence_cible": "Le déclin progresse par à-coups."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique complet et prévention vasculaire secondaire selon le Compendium suisse",
+      "colonnes": [
+       "Cible thérapeutique",
+       "Stratégie et posologies suisses AIPS",
+       "Escalade et critères décisionnels",
+       "Surveillance et cibles chiffrées",
+       "Contre-indications et pièges à éviter"
+      ],
+      "lignes": [
+       [
+        "Poussée aiguë avec nouveau déficit focal",
+        "Code AVC immédiat vers Stroke Center : altéplase IV 0,9 mg/kg (< 4,5 h) ou thrombectomie (< 6 à 24 h) si ischémie",
+        "Labétalol 10 à 20 mg IV si PAS >= 185/110 mmHg avant thrombolyse ou cible PAS < 140 mmHg si hémorragie",
+        "Score NIHSS horaire, contrôle TDM/IRM et dépistage dysphagie avant toute prise orale",
+        "Ne jamais administrer aspirine ou anticoagulant avant imagerie excluant une hémorragie cérébrale"
+       ],
+       [
+        "Contrôle antihypertenseur chronique",
+        "Enalapril 5–20 mg/j ou valsartan 80–160 mg/j associés si besoin à amlodipine 5–10 mg/j ou indapamide 1,5 mg/j",
+        "Titration progressive sur plusieurs semaines ; ajouter deuxième puis troisième classe si PA non contrôlée",
+        "Cible PA < 130/80 mmHg (ou 130–139 mmHg si grand âge fragile), mesure couché-debout et créatinine/K+ à 2 semaines",
+        "Éviter les baisses brutales et l'hypotension orthostatique aggravant l'hypoperfusion sous-corticale"
+       ],
+       [
+        "Prévention antithrombotique non cardio-embolique",
+        "Acide acétylsalicylique 100 mg/j PO ou clopidogrel 75 mg/j PO après AVC ou athérosclérose symptomatique",
+        "Bithérapie aspirine 100 mg + clopidogrel 75 mg limitée à 21 jours après AVC mineur (NIHSS <= 3) puis monothérapie",
+        "Surveiller saignements digestifs, hématomes et observance quotidienne par pilulier supervisé",
+        "Proscrire l'aspirine systématique sur simple leucoaraïose asymptomatique ou en présence de microsaignements lobaires nombreux"
+       ],
+       [
+        "Prévention cardio-embolique (fibrillation auriculaire)",
+        "Apixaban 5 mg 2 fois/j PO (ou 2,5 mg 2 fois/j si critères de réduction) ou rivaroxaban 20 mg/j PO",
+        "Remplace l'antiagrégant dès confirmation de fibrillation auriculaire après délai post-AVC adapté",
+        "Contrôle DFG et hémoglobine tous les 6 à 12 mois ; éducation aux signes hémorragiques",
+        "Éviter si DFG < 15 mL/min ou hémorragie active ; prudence majeure si angiopathie amyloïde sévère"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "lewy",
+     "type": "profil",
+     "label": "Démence à corps de Lewy",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des fluctuations cognitives, des hallucinations visuelles et un parkinsonisme signent une démence à corps de Lewy.",
+     "si": "Le patient voit des personnes absentes, fluctue d'un jour à l'autre et présente rigidité et troubles du sommeil paradoxal.",
+     "geste": "Le médecin prescrit la rivastigmine, évite les neuroleptiques classiques, ajoute la lévodopa à faible dose et la mélatonine.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'alpha-synucléine forme des corps de Lewy corticaux.",
+      "cascade": "Le déficit cholinergique cortical devient majeur.",
+      "consequence_cible": "Les neuroleptiques provoquent des réactions graves."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique aigu et chronique de la démence à corps de Lewy",
+      "colonnes": [
+       "Cible clinique",
+       "Traitement de 1re intention et posologie suisse",
+       "Escalade thérapeutique et alternatives",
+       "Surveillance et objectifs cliniques",
+       "Contre-indications absolues et erreurs proscrites"
+      ],
+      "lignes": [
+       [
+        "Fluctuations cognitives et hallucinations visuelles",
+        "Rivastigmine orale 1,5 mg 2 fois/j titrée à 3–6 mg 2 fois/j ou patch 4,6 mg/24 h puis 9,5 mg/24 h selon Compendium suisse",
+        "En cas d'intolérance digestive ou d'échec, relais vers donépézil 5 mg/j puis 10 mg/j PO ou ajout de mémantine 5–20 mg/j",
+        "ECG préalable et suivi du pouls, du poids et du score MoCA tous les 3 à 6 mois",
+        "Ne jamais interrompre brutalement un anticholinestérasique efficace ni associer d'anticholinergique"
+       ],
+       [
+        "Psychose aiguë menaçante ou agitation sévère",
+        "Correction d'un facteur somatique (infection, globe vésical) et apaisement environnemental en 1re ligne sans médicament sédatif",
+        "Escalade ultime si danger grave par quétiapine 12,5–25 mg/j PO ou clozapine 6,25–25 mg/j sous NFS hebdomadaire",
+        "Surveillance étroite vigilance, rigidité musculaire, température et tension orthostatique",
+        "Proscription absolue de tout neuroleptique classique (halopéridol, rispéridone) exposant au coma et au décès"
+       ],
+       [
+        "Syndrome parkinsonien invalidant",
+        "Lévodopa avec carbidopa ou bensérazide à faible dose progressive (50/12,5 mg à 100/25 mg 2–3 fois/j PO)",
+        "Titration très lente à la dose minimale efficace en privilégiant l'autonomie de marche sans chercher la normalisation motrice complète",
+        "Contrôle de l'aggravation éventuelle des hallucinations et de la chute tensionnelle debout",
+        "Éviter agonistes dopaminergiques (pramipexole, ropinirole), anticholinergiques et IMAO-B"
+       ],
+       [
+        "Troubles du sommeil paradoxal et dysautonomie",
+        "Mélatonine à libération prolongée 2 à 5 mg PO le soir pour TCSP ; bas de compression et hydratation pour hypotension orthostatique",
+        "En 2e ligne pour TCSP sévère : clonazépam 0,25–0,5 mg le soir prudemment ; midodrine 2,5–10 mg 2–3 fois/j avant 18 h si hypotension réfractaire",
+        "Dépistage somnolence diurne, chutes nocturnes et hypertension en décubitus sous midodrine",
+        "Proscrire oxybutynine pour vessie hyperactive (préférer rééducation ou mirabégron)"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "dft",
+     "type": "profil",
+     "label": "Dégénérescence lobaire fronto-temporale",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un changement de personnalité avec désinhibition entre 50 et 65 ans oriente vers une démence fronto-temporale.",
+     "si": "Le patient perd l'empathie, se désinhibe, devient compulsif ou dépense sans contrôle, sans plainte mnésique.",
+     "geste": "Le médecin prescrit trazodone ou citalopram, protège les biens par l'APEA et recherche une atteinte motrice associée.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La protéine Tau ou TDP-43 s'accumule dans les lobes frontaux et temporaux.",
+      "cascade": "Le cortex orbitofrontal et l'insula s'atrophient.",
+      "consequence_cible": "Le contrôle social et l'empathie disparaissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique aigu et chronique de la dégénérescence lobaire fronto-temporale",
+      "colonnes": [
+       "Cible clinique",
+       "Mesure de 1re intention et posologie suisse",
+       "Escalade thérapeutique et adaptation",
+       "Surveillance et cibles cliniques",
+       "Traitements inutiles ou contre-indiqués"
+      ],
+      "lignes": [
+       [
+        "Désinhibition, compulsions et agitation comportementale",
+        "Trazodone 25–50 mg PO le soir titrée à 100–200 mg/j ou citalopram 10–20 mg/j PO le matin (ou sertraline 50–150 mg/j)",
+        "En cas de réponse partielle après 4–6 semaines, ajustement progressif de la posologie vers le palier maximal toléré ou relais entre ISRS et trazodone",
+        "Contrôle ECG du QTc (citalopram limité à 20 mg/j après 60 ans), natrémie à J14 et pression orthostatique",
+        "Proscrire donépézil, rivastigmine, galantamine et mémantine qui sont inefficaces voire aggravent l'agitation"
+       ],
+       [
+        "Agressivité dangereuse aiguë réfractaire",
+        "Désescalade environnementale, routine fixe et recherche d'une douleur ou infection cachée sans confrontation logique",
+        "Escalade exceptionnelle et brève si danger physique grave : quétiapine 12,5–25 mg/j PO (max 50 mg/j) sous réévaluation hebdomadaire",
+        "Dépistage immédiat de rigidité extrapyramidale, sédation ou malaise cardiovasculaire",
+        "Éviter neuroleptiques classiques et benzodiazépines prolongées majorant la désinhibition paradoxale"
+       ],
+       [
+        "Protection médico-légale et sécurité routière",
+        "Blocage bancaire conjoint, saisine précoce de l'APEA pour curatelle financière et suspension immédiate de conduite (OAC/SSMC)",
+        "Placement à des fins d'assistance (PAFA) uniquement en cas de mise en danger aiguë incontrôlable à domicile",
+        "Réévaluation semestrielle des mesures de curatelle et contrôle de l'absence de conduite clandestine",
+        "Ne jamais différer la protection financière en attendant un déclin du score MMSE"
+       ],
+       [
+        "Forme associée DFT-SLA avec atteinte bulbaire",
+        "Riluzole 50 mg 2 fois/j PO et adaptation précoce des textures alimentaires pour prévenir fausses routes",
+        "Orientation vers centre neuromusculaire suisse pour évaluation respiratoire (VNI) et gastrostomie discutée",
+        "Contrôle mensuel puis trimestriel des transaminases hépatiques, poids et capacité vitale",
+        "Éviter l'alimentation solide précipitée sans surveillance chez le sujet glouton dysphagique"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "vigilance normale"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "déclin lent"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "bilan curable normal"
+  },
+  {
+   "de": "delirium",
+   "vers": "metabolique",
+   "type": "transverse",
+   "label": "ionogramme"
+  },
+  {
+   "de": "encephalite",
+   "vers": "autoimmune",
+   "type": "transverse",
+   "label": "PCR négative"
+  },
+  {
+   "de": "emnc",
+   "vers": "delirium",
+   "type": "transverse",
+   "label": "EEG"
+  },
+  {
+   "de": "ictus",
+   "vers": "emnc",
+   "type": "transverse",
+   "label": "récidives brèves"
+  },
+  {
+   "de": "iatrogene",
+   "vers": "delirium",
+   "type": "retour",
+   "label": "confusion brutale"
+  },
+  {
+   "de": "depression",
+   "vers": "alzheimer",
+   "type": "transverse",
+   "label": "anosognosie"
+  },
+  {
+   "de": "lewy",
+   "vers": "delirium",
+   "type": "transverse",
+   "label": "fluctuations"
+  },
+  {
+   "de": "vasculaire",
+   "vers": "alzheimer",
+   "type": "transverse",
+   "label": "imagerie"
+  },
+  {
+   "de": "dft",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "apathie"
+  },
+  {
+   "de": "saos",
+   "vers": "tdah",
+   "type": "transverse",
+   "label": "somnolence"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

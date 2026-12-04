@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme S4.14</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 75, "code": "S4.14", "titre": "Incontinence urinaire et énurésie", "circuit": "MONOGRAPHIQUE", "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S4_Pelvis_Urogenital_Reproduction/75_SSP_S4.14/json_S4.14_à_Auditer", "regle_or": "Le médecin écarte d'abord la queue de cheval, la compression médullaire, l'acidocétose et la rétention obstructive, contrôle l'urgenturie avant toute chirurgie de l'effort, et rassure sans examens inutiles lorsqu'aucune urgence n'est présente."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord la compression de la queue de cheval ou de la moelle, l'acidocétose et le globe qui détruit les reins.", "entree": "q_queue"}, {"id": "E2", "n": "É2", "titre": "Classer les fuites selon leur mécanisme", "but": "Le médecin sépare l'enfant, les fuites par urgence, les fuites à l'effort et les autres fuites, car chaque mécanisme ouvre son propre étage.", "entree": "q_enfant"}, {"id": "E3A", "n": "É3A", "titre": "Fuites par urgence : infection, douleur ou hyperactivité", "but": "Le médecin écarte une cystite et une vessie douloureuse avant de retenir une hyperactivité vésicale.", "entree": "q_brulures"}, {"id": "E3B", "n": "É3B", "titre": "Fuites à l'effort : pures ou mixtes", "but": "Le médecin confirme la fuite à la toux et vérifie qu'aucune urgenturie ne s'y ajoute.", "entree": "q_toux"}, {"id": "E3C", "n": "É3C", "titre": "Fuites sans effort ni urgence : nerf, fistule ou fragilité", "but": "Le médecin cherche une maladie neurologique, une fistule ou une incontinence fonctionnelle du sujet âgé.", "entree": "q_neuro"}, {"id": "E3D", "n": "É3D", "titre": "Enfant : malformation ou énurésie", "but": "Le médecin sépare l'enfant mouillé en permanence de l'énurésie nocturne isolée.", "entree": "q_ectopique"}], "passages": {"E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe maintenant les fuites selon leur mécanisme.", "E2>E3A": "Les fuites suivent un besoin pressant : le médecin cherche une cystite, une vessie douloureuse ou une hyperactivité.", "E2>E3B": "Les fuites surviennent à l'effort : le médecin confirme le mécanisme et cherche une urgenturie associée.", "E2>E3C": "Les fuites ne suivent ni un effort ni une urgence : le médecin cherche une cause neurologique, une fistule ou une cause fonctionnelle.", "E2>E3D": "Le patient est un enfant : le médecin cherche une malformation avant de retenir une énurésie.", "E3B>E3C": "La toux ne provoque aucune fuite : le médecin cherche un autre mécanisme."}, "q": {"q_queue": {"e": "E1", "q": "L'incontinence ou la rétention s'accompagne-t-elle d'une anesthésie en selle, d'une lombalgie ou d'une sciatique bilatérale ?", "pourquoi": "Une compression des racines sacrées paralyse la vessie et le périnée ; la récupération dépend de la rapidité de la décompression.", "comment": "Le médecin teste la sensibilité du périnée et le tonus anal au toucher rectal, mesure le résidu et demande une IRM lombaire en urgence.", "oui": "dx:queue", "non": "q_medullaire", "lo": "queue de cheval", "ln": "périnée normal"}, "q_medullaire": {"e": "E1", "q": "Les troubles sphinctériens s'accompagnent-ils d'une faiblesse des jambes, de réflexes vifs ou d'un niveau sensitif ?", "pourquoi": "Une compression de la moelle par une tumeur ou un abcès provoque une paraplégie définitive si elle n'est pas levée.", "comment": "Le médecin teste la force, les réflexes et le signe de Babinski et cherche un niveau sensitif sur le tronc ; il demande une IRM médullaire en urgence.", "oui": "dx:medullaire", "non": "q_acido", "lo": "syndrome médullaire", "ln": "examen neurologique normal"}, "q_acido": {"e": "E1", "q": "Des fuites ou une énurésie récentes s'accompagnent-elles d'une soif intense, d'une polyurie ou d'un amaigrissement ?", "pourquoi": "Une hyperglycémie provoque une diurèse osmotique qui déborde la vessie ; chez l'enfant, elle révèle souvent un diabète en acidocétose.", "comment": "Le médecin mesure la glycémie capillaire et la cétonémie immédiatement.", "oui": "dx:acido", "non": "q_globe", "lo": "polyurie", "ln": "pas de polyurie"}, "q_globe": {"e": "E1", "q": "Des fuites goutte à goutte s'accompagnent-elles d'un globe vésical palpable ou d'un résidu élevé ?", "pourquoi": "Une vessie pleine qui déborde signe un obstacle ou une vessie qui ne se contracte plus, avec un risque d'atteinte rénale.", "comment": "Le médecin palpe et percute l'hypogastre et mesure le résidu au BladderScan après une miction.", "oui": "q_creat", "non": "q_enfant", "lo": "globe", "ln": "vessie vide"}, "q_creat": {"e": "E1", "q": "La créatinine est-elle élevée ?", "pourquoi": "Une pression vésicale chronique remonte vers les reins et les détruit ; la levée de l'obstacle expose ensuite à une polyurie dangereuse.", "comment": "Le médecin dose créatinine et électrolytes, pose une sonde et surveille la diurèse et le poids après la levée.", "oui": "dx:irobs", "non": "dx:regorgement", "lo": "rein atteint", "ln": "rein préservé"}, "q_enfant": {"e": "E2", "q": "Le patient est-il un enfant ?", "pourquoi": "Chez l'enfant, les fuites relèvent surtout de la maturation, d'une malformation ou d'une cause médicale révélée par une énurésie secondaire.", "comment": "Le médecin vérifie l'âge, l'acquisition de la propreté et la présence d'épisodes secs antérieurs.", "oui": "q_ectopique", "non": "q_urgence", "lo": "enfant", "ln": "adulte"}, "q_urgence": {"e": "E2", "q": "Les fuites suivent-elles un besoin pressant, impossible à retenir ?", "pourquoi": "Une contraction involontaire du détrusor provoque l'urgence ; elle se traite par médicaments et rééducation, non par chirurgie.", "comment": "Le médecin fait décrire la dernière fuite et demande un calendrier mictionnel sur trois jours.", "oui": "q_brulures", "non": "q_toux", "lo": "urgenturie", "ln": "sans urgence"}, "q_brulures": {"e": "E3A", "q": "L'urgenturie est-elle récente, avec des brûlures mictionnelles et une bandelette positive ?", "pourquoi": "Une cystite irrite la paroi vésicale et déclenche des urgences qui disparaissent après le traitement.", "comment": "Le médecin fait une bandelette urinaire et une culture d'urine avant l'antibiotique.", "oui": "dx:cystite", "non": "q_douleurvessie", "lo": "cystite", "ln": "urines stériles"}, "q_douleurvessie": {"e": "E3A", "q": "Une douleur vésicale qui augmente au remplissage et diminue après la miction accompagne-t-elle les envies, avec des urines stériles ?", "pourquoi": "Une vessie douloureuse chronique impose d'exclure un cancer in situ et relève d'un traitement spécifique.", "comment": "Le médecin vérifie plusieurs cultures stériles, cherche une hématurie et adresse la patiente pour une cystoscopie.", "oui": "dx:cystinterstitielle", "non": "q_aussieffort", "lo": "vessie douloureuse", "ln": "pas de douleur"}, "q_aussieffort": {"e": "E3A", "q": "Des fuites à la toux ou à l'effort s'ajoutent-elles aux fuites par urgence ?", "pourquoi": "Dans l'incontinence mixte, le contrôle de l'urgenturie précède toute chirurgie de l'effort, qui peut sinon aggraver l'urgence.", "comment": "Le médecin fait tousser la patiente vessie pleine et compte les deux types de fuites sur le calendrier mictionnel.", "oui": "dx:mixte", "non": "q_hyperactive", "lo": "mixte", "ln": "urgence pure"}, "q_hyperactive": {"e": "E3A", "q": "Les urgences s'accompagnent-elles d'une pollakiurie et d'une nycturie, avec un résidu faible ?", "pourquoi": "Une hyperactivité du détrusor provoque des mictions fréquentes de petit volume sans rétention.", "comment": "Le médecin mesure le résidu post-mictionnel et analyse le calendrier mictionnel.", "oui": "dx:urgenturie", "non": "imp:fuites", "lo": "hyperactivité", "ln": "aucun profil"}, "q_toux": {"e": "E3B", "q": "La toux ou l'effort, vessie pleine, provoquent-ils une fuite immédiate ?", "pourquoi": "Une fuite contemporaine de l'effort traduit une défaillance du soutien urétral ou du sphincter.", "comment": "Le médecin fait tousser la patiente debout vessie pleine et observe le méat.", "oui": "q_effortpur", "non": "q_neuro", "lo": "fuite à l'effort", "ln": "pas de fuite"}, "q_effortpur": {"e": "E3B", "q": "Les fuites surviennent-elles uniquement à l'effort, sans aucune urgence ?", "pourquoi": "Une incontinence d'effort pure relève d'abord de la rééducation périnéale, puis d'une chirurgie si elle échoue.", "comment": "Le médecin vérifie le calendrier mictionnel et l'absence de résidu.", "oui": "dx:effort", "non": "dx:mixte", "lo": "effort pur", "ln": "urgences associées"}, "q_neuro": {"e": "E3C", "q": "Le patient souffre-t-il d'une sclérose en plaques, d'une maladie de Parkinson, d'une lésion médullaire ou d'une neuropathie diabétique ?", "pourquoi": "Une atteinte des voies nerveuses de la miction désorganise la vessie et menace les reins si la pression reste élevée.", "comment": "Le médecin fait l'examen neurologique, mesure le résidu et adresse le patient pour un bilan urodynamique.", "oui": "dx:neurogene", "non": "q_fistule", "lo": "vessie neurologique", "ln": "pas de maladie neurologique"}, "q_fistule": {"e": "E3C", "q": "Les fuites sont-elles continues, jour et nuit, après une chirurgie pelvienne, une radiothérapie ou un accouchement difficile ?", "pourquoi": "Une communication entre la vessie et le vagin court-circuite le sphincter, ce qui donne des fuites permanentes.", "comment": "Le médecin examine le vagin au spéculum et fait un test au bleu de méthylène instillé dans la vessie.", "oui": "dx:fistule", "non": "q_age", "lo": "fistule", "ln": "fuites intermittentes"}, "q_age": {"e": "E3C", "q": "Le patient âgé a-t-il des troubles cognitifs, une mobilité réduite, un nouveau médicament ou une constipation ?", "pourquoi": "Chez le sujet âgé, la fuite vient souvent d'un obstacle à atteindre les toilettes ou d'une cause réversible.", "comment": "Le médecin révise les médicaments (diurétiques, sédatifs, anticholinergiques), fait un toucher rectal et évalue la marche et la cognition.", "oui": "dx:ageing", "non": "imp:fuites", "lo": "cause fonctionnelle", "ln": "aucun profil"}, "q_ectopique": {"e": "E3D", "q": "Une fille est-elle mouillée en permanence depuis la naissance, alors qu'elle urine aussi normalement ?", "pourquoi": "Un uretère qui s'abouche sous le sphincter ou dans le vagin laisse couler l'urine en continu malgré des mictions normales.", "comment": "Le médecin inspecte la vulve à la recherche d'un orifice anormal et demande une échographie rénale et une uro-IRM.", "oui": "dx:ectopique", "non": "q_enuresie", "lo": "fuites permanentes", "ln": "fuites nocturnes"}, "q_enuresie": {"e": "E3D", "q": "L'enfant mouille-t-il son lit la nuit depuis toujours, sans fuites diurnes ni période sèche antérieure ?", "pourquoi": "L'énurésie nocturne primaire isolée reflète un retard de maturation et guérit souvent avec l'âge.", "comment": "Le médecin vérifie l'absence de symptômes diurnes, de constipation et de ronflement, et fait une bandelette urinaire.", "oui": "dx:enuresie", "non": "imp:enfant", "lo": "énurésie primaire", "ln": "énurésie secondaire"}}, "impasses": {"fuites": {"titre": "Le mécanisme des fuites reste indéterminé", "texte": "Le médecin fait tenir un calendrier mictionnel, mesure le résidu et adresse le patient pour un bilan urodynamique."}, "enfant": {"titre": "L'énurésie reste inexpliquée", "texte": "Le médecin cherche une infection urinaire, une constipation, des apnées du sommeil ou un événement de vie, et adresse l'enfant au pédiatre."}, "hematurie": {"titre": "Une hématurie doit être explorée", "texte": "Le médecin adresse le patient à l'urologue pour une cystoscopie et une cytologie urinaire."}}, "sorties": {"urgenturie": [{"q": "Une hématurie ou des urgences récentes chez un fumeur accompagnent-elles les symptômes ?", "vers": "imp:hematurie", "pourquoi": "Un cancer de la vessie peut imiter une hyperactivité vésicale."}], "effort": [{"q": "Le résidu post-mictionnel est-il élevé ?", "vers": "q_globe", "pourquoi": "Des fuites à l'effort peuvent cacher un regorgement."}], "enuresie": [{"q": "L'énurésie est-elle apparue après une période sèche, avec soif ou polyurie ?", "vers": "q_acido", "pourquoi": "Une énurésie secondaire fait rechercher un diabète."}], "ageing": [{"q": "Un globe vésical est-il palpable ?", "vers": "q_globe", "pourquoi": "Une rétention avec regorgement est fréquente chez le sujet âgé."}], "cystite": [{"q": "Les urgences persistent-elles avec des urines devenues stériles ?", "vers": "q_douleurvessie", "pourquoi": "Le médecin cherche une vessie douloureuse ou une hyperactivité."}]}, "dx": {"queue": {"id": "queue", "type": "rouge", "label": "Syndrome de la queue de cheval", "dx": ["DX.11"], "urgence": "immédiat", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une rétention ou une incontinence avec anesthésie en selle et lombalgie impose l'IRM et la décompression immédiates.", "si": "Une lombosciatique s'accompagne d'une anesthésie en selle, d'une rétention ou d'une incontinence.", "geste": "Le médecin sonde la vessie, demande l'IRM lombaire et adresse pour décompression chirurgicale urgente.", "src": "DX.11", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Une hernie discale ou une tumeur comprime les racines lombo-sacrées.", "cascade": "La stase veineuse puis l'ischémie touchent les fibres parasympathiques S2 à S4.", "consequence_cible": "Le détrusor devient atone et le périnée insensible ; le retard rend les déficits définitifs."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Urgence Neurochirurgicale & Escalade", "colonnes": ["Phase et ligne thérapeutique", "Intervention ou molécule (Compendium.ch)", "Posologie chiffrée et rythme", "Surveillance, contre-indications et escalade"], "lignes": [["1re ligne — Mise en condition et décompression urgente (< 24 h)", "Voie veineuse, Ringer-Lactate, oxygénothérapie, sondage vésical et laminectomie ou discectomie", "Ringer-Lactate 500 mL IV si PAS < 90 mmHg ; O2 titré pour SpO2 92 à 96 % ; décompression chirurgicale < 24 h.", "Jeûne strict immédiat ; monitorage PA, FC, SpO2, conscience et diurèse > 0,5 mL/kg/h ; biologie H2 à H6."], ["1re ligne antalgique — Douleur sévère pré et postopératoire", "Paracétamol (Dafalgan) IV plus titration morphinique IV si EVA >= 7", "Paracétamol 1 g IV toutes les 6 h (maximum 4 g/j) plus morphine 2 à 3 mg IV toutes les 5 minutes si EVA >= 7.", "Surveiller fréquence respiratoire, sédation et prévention systématique de la constipation ; réduire si insuffisance hépatique."], ["2e ligne étiologique et postopératoire — Prévention thromboembolique et causes spécifiques", "Énoxaparine (Clexane) SC, réversion hémostatique si hématome ou dexaméthasone si tumeur", "Énoxaparine 40 mg/j SC si alitement dès accord chirurgical ; dexaméthasone 10 à 16 mg IV bolus puis 16 mg/j si tumeur.", "Adapter énoxaparine si DFG < 30 mL/min ; protéger estomac par oméprazole 20 à 40 mg/j sous corticoïdes prolongés."]], "fichier": "DX.11.json"}}, "medullaire": {"id": "medullaire", "type": "rouge", "label": "Compression médullaire", "dx": ["DX.15"], "urgence": "immédiat", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Des troubles sphinctériens avec syndrome pyramidal imposent l'IRM et la dexaméthasone.", "si": "Les troubles sphinctériens s'accompagnent de faiblesse des jambes, d'hyperréflexie et d'un signe de Babinski, souvent chez un patient cancéreux.", "geste": "Le médecin sonde, administre la dexaméthasone IV et adresse pour laminectomie ou radiothérapie urgente.", "src": "DX.15", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Une tumeur ou un hématome compriment la moelle.", "cascade": "L'œdème vasogénique précède l'ischémie.", "consequence_cible": "Le contrôle pontique de la miction se perd ; la dexaméthasone réduit l'œdème."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Décompression & Escalade", "colonnes": ["Phase et ligne de traitement", "Intervention ou molécule (Compendium.ch)", "Posologie chiffrée et rythme", "Surveillance, contre-indications et escalade"], "lignes": [["1re ligne immédiate — Sauvegarde vitale et antalgie d'urgence", "Voie veineuse, Ringer-Lactate, O2 titré, sondage vésical, paracétamol IV et morphine IV", "Ringer-Lactate 500 mL IV si PAS < 90 mmHg ; O2 SpO2 92 à 96 % ; paracétamol 1 g IV/6 h + morphine 2 à 3 mg IV/5 min si EVA >= 7.", "Monitorage continu PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h et biologie SI H2 à H6."], ["1re ligne anti-œdémateuse — Compression tumorale (hors infection ou lymphome)", "Dexaméthasone (Fortecortin / Mephameson) IV puis PO plus oméprazole ou pantoprazole", "Bolus initial 10 à 16 mg IV puis 16 mg/j (4 mg toutes les 6 h) avec IPP 20 à 40 mg/j puis décroissance sur 10 à 14 jours.", "Surveiller glycémies capillaires répétées et confusion cortico-induite ; proscrire si spondylodiscite."], ["2e ligne curative (< 24 h) et prévention thromboembolique", "Laminectomie avec stabilisation et/ou radiothérapie urgente puis énoxaparine (Clexane) SC", "Décompression < 24 h ; énoxaparine 40 mg/j SC si alitement dès accord neurochirurgical.", "Adapter énoxaparine et thérapies ciblées au DFG et bilan hépatique selon Compendium.ch ; suivre score ASIA."]], "fichier": "DX.15.json"}}, "acido": {"id": "acido", "type": "rouge", "label": "Acidocétose inaugurale", "dx": ["DX.13"], "urgence": "immédiat", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une énurésie secondaire avec soif et polyurie impose la glycémie capillaire immédiate.", "si": "Un enfant propre recommence à mouiller son lit, boit beaucoup et maigrit, parfois avec vomissements.", "geste": "Le médecin mesure glycémie et cétonémie, réhydrate prudemment et débute l'insuline IV avec potassium.", "src": "DX.13", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La glycémie dépasse le seuil rénal de 10 mmol/L.", "cascade": "Le glucose entraîne une diurèse osmotique et la lipolyse produit des cétones.", "consequence_cible": "La polyurie déborde la vessie la nuit ; l'acidose menace d'œdème cérébral."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré SwissPedDose, ISPAD & Escalade d'Urgence", "colonnes": ["Étape et ligne de traitement", "Soluté ou molécule (SwissPedDose / Compendium.ch)", "Posologie pédiatrique chiffrée", "Surveillance, contre-indications et escalade"], "lignes": [["1re heure — Réhydratation IV prudente avant insuline", "NaCl 0,9 % (bolus uniquement si choc hypovolémique)", "Sans choc : entretien + déficit 5 à 10 % sur 48 h ; si choc : bolus 10 à 20 mL/kg IV sur 15 à 30 minutes.", "Jamais de bolus massif systématique sans choc ; pesée exacte et bilan entrées/sorties horaire."], ["H1-H2 — Insulinothérapie continue et potassium", "Insuline rapide humaine IV (Actrapid) + chlorure de potassium KCl", "Insuline IV 0,05 à 0,1 UI/kg/h (0,05 si âge < 5 ans) + KCl 40 mmol/L dès diurèse et K+ < 5,5 mmol/L.", "Aucun bolus d'insuline ; différer l'insuline si K+ < 3,0 mmol/L ; scope ECG continu et ionogramme /2-4 h."], ["Entretien sous insuline IV — Prévention hypoglycémie et relais", "Ajout de glucose 5 à 10 % dans la perfusion ionique puis schéma basal-bolus SC", "Ajouter glucose dès glycémie < 14 à 17 mmol/L (baisse <= 5 mmol/L/h) ; relais SC après pH > 7,30 et cétones < 1 mmol/L.", "Proscrire bicarbonate de sodium en routine ; injecter l'insuline SC 15 à 60 minutes avant arrêt de la seringue IV."], ["Urgence absolue — Escalade devant œdème cérébral aigu", "Mannitol 20 % IV ou NaCl hypertonique 3 % IV (SwissPedDose)", "Mannitol 0,5 à 1 g/kg IV sur 15 à 20 minutes ou NaCl 3 % 2,5 à 5 mL/kg IV sur 10 à 15 minutes.", "Surélever la tête à 30 degrés, réduire les perfusions d'un tiers et transférer aux soins intensifs pédiatriques."]], "fichier": "DX.13.json"}}, "irobs": {"id": "irobs", "type": "rouge", "label": "Insuffisance rénale sur globe chronique", "dx": ["DX.14"], "urgence": "urgent", "famille": "F3 · Néphron et équilibre hydro-électrolytique", "court": "Des fuites goutte à goutte avec globe et créatinine élevée imposent le sondage et la surveillance de la levée d'obstacle.", "si": "Un homme âgé perd ses urines en continu, présente un globe indolore et une créatinine élevée.", "geste": "Le médecin draine la vessie, traite l'hyperkaliémie, compense la polyurie de levée d'obstacle et prescrit la tamsulosine.", "src": "DX.14", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le détrusor perd sa compliance.", "cascade": "L'hyperpression vésicale se transmet aux uretères et aux bassinets.", "consequence_cible": "La filtration chute ; la levée d'obstacle provoque ensuite une polyurie."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Drainage & Escalade", "colonnes": ["Phase et ligne de traitement", "Intervention ou molécule (Compendium.ch)", "Posologie chiffrée et rythme", "Surveillance, contre-indications et escalade"], "lignes": [["1re ligne urgente — Levée d'obstacle et sauvegarde cardio-métabolique", "Sondage vésical aseptique (ou cathéter sus-pubien) plus gluconate de calcium 10 % IV si hyperkaliémie ECG", "Sondage immédiat ; gluconate calcium 10 % 10 à 20 mL IV sur 2 à 5 min ; paracétamol 1 g PO/IV toutes les 6 h (max 4 g/j).", "Proscrire absolument AINS, iode IV, metformine, IEC/sartans et anticholinergiques en phase aiguë."], ["1re ligne post-sondage — Compensation du syndrome de levée d'obstacle", "NaCl 0,9 % IV ou solution isotonique adaptée plus hydratation orale si stable", "NaCl 0,9 % 500 à 1000 mL IV ou 50 à 75 % de l'excédent urinaire au-delà de 200 mL/h ; ou 1,5 à 2 L/j PO.", "Bilan entrées/sorties horaire, poids, ionogramme toutes les 6 à 12 h et bilan SI à 24 à 72 h."], ["2e ligne médicamenteuse — Relais et traitement urologique médical", "Tamsulosine (Pradif) 0,4 mg plus finastéride 5 mg si prostate > 40 g ; antibiothérapie si sepsis", "Tamsulosine 0,4 mg 1 fois/j PO le matin ; ceftriaxone 2 g/j IV si urosepsis avec relais oral à 48 à 72 h.", "Surveiller hypotension orthostatique sous tamsulosine ; prévenir ophtalmologue avant chirurgie cataracte."], ["3e ligne définitive — Désobstruction chirurgicale ou dérivation chronique", "Résection transurétrale de prostate (RTUP), énucléation laser ou auto-sondages intermittents", "Chirurgie programmée après stabilisation rénale ; ou 4 à 6 auto-sondages/j si détrusor acontractile.", "Si échec d'ablation de sonde et inopérabilité majeure : sonde à demeure ou cathéter sus-pubien suivi."]], "fichier": "DX.14.json"}}, "cystite": {"id": "cystite", "type": "profil", "label": "Cystite aiguë", "dx": ["DX.12"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Une urgenturie récente avec brûlures fait traiter une cystite avant tout autre diagnostic.", "si": "Des fuites par urgence apparaissent brutalement avec brûlures et pollakiurie.", "geste": "Le médecin prescrit fosfomycine ou nitrofurantoïne et recherche une pyélonéphrite en cas de fièvre.", "src": "DX.12", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Escherichia coli adhère à l'urothélium.", "cascade": "L'activation de TLR4 provoque œdème et inflammation.", "consequence_cible": "Le détrusor irrité se contracte et provoque l'urgence."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Antibiothérapie SSI & Escalade", "colonnes": ["Ligne thérapeutique", "Molécule suisse (Compendium.ch)", "Posologie chiffrée et durée", "Contre-indications, surveillance et escalade"], "lignes": [["1re ligne cystite simple — Option monodose", "Fosfomycine-trométamol (Monuril) sachets 3 g", "3 g PO en dose unique le soir au coucher vessie vide à jeun depuis deux à trois heures.", "Contre-indiquée si DFG < 10 mL/min ; inefficace dans pyélonéphrite ou prostatite."], ["1re ligne cystite simple — Option cinq jours", "Nitrofurantoïne retard (Uvamin retard) capsules 100 mg", "100 mg 2 fois/j PO pendant 5 jours pendant les repas avec hydratation 1,5 à 2 L/j.", "Proscrite si DFG < 30 mL/min, déficit en G6PD ou fin de grossesse ; antalgie par paracétamol 1 g PO."], ["2e ligne ou allergie — Alternative ciblée", "Sulfaméthoxazole-triméthoprime (Bactrim forte) 800/160 mg ou pivmécillinam", "800/160 mg 2 fois/j PO pendant 3 jours chez la femme si sensibilité attendue ; 7 jours chez l'homme.", "Vérifier absence de grossesse T1 ou proche terme et interactions avec antivitamines K et méthotrexate."], ["3e ligne — Échec à 48-72 h ou ascension fébrile (pyélonéphrite)", "ECBU obligatoire et escalade vers ceftriaxone IV ou ciprofloxacine PO selon gravité", "Ceftriaxone 2 g/j IV ou ciprofloxacine 500 mg 2 fois/j PO 7 jours (14 jours si prostatite) après ECBU.", "Réévaluer apyrexie à 48 à 72 h ; échographie réno-vésicale urgente si persistance pour exclure obstacle."]], "fichier": "DX.12.json"}}, "regorgement": {"id": "regorgement", "type": "profil", "label": "Incontinence par regorgement", "dx": ["DX.5"], "urgence": "semi-urgent", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Des fuites goutte à goutte avec résidu élevé signent un regorgement sur obstacle ou vessie atone.", "si": "Le patient perd des gouttes en permanence et sent sa vessie mal vidée.", "geste": "Le médecin sonde, arrête les anticholinergiques et prescrit la tamsulosine en attendant la désobstruction.", "src": "DX.5", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Un obstacle ou un détrusor faible empêchent la vidange.", "cascade": "La pression intravésicale finit par dépasser la résistance du sphincter.", "consequence_cible": "L'urine déborde goutte à goutte et la pression remonte vers les reins."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Drainage & Escalade", "colonnes": ["Phase de prise en charge", "Intervention ou molécule (Compendium.ch)", "Posologie chiffrée et durée exacte", "Surveillance, contre-indications et escalade"], "lignes": [["1re ligne urgente — Drainage et revue médicamenteuse", "Sondage vésical aseptique (ou cathéter sus-pubien si échec) + arrêt anticholinergiques + macrogol si fécalome", "Drainage continu avec mesure volume initial ; paracétamol 1 g/6-8 h PO/IV si gêne (max 4 g/j) ; macrogol 10-20 g/j si constipation.", "Éviter antibiothérapie systématique sans infection (Smarter Medicine) ; surveiller diurèse horaire et PA (syndrome levée d'obstacle)."], ["1re ligne pharmacologique (obstruction prostatique)", "Tamsulosine (Pradif T) ou alfuzosine (Xatral) en attente de sevrage", "Tamsulosine 0,4 mg 1 fois/j PO (ou alfuzosine 10 mg 1 fois/j au repas) avant tentative d'ablation de sonde à J3-J14.", "Surveiller hypotension orthostatique et prévenir l'ophtalmologue avant chirurgie de cataracte ; associer finastéride 5 mg/j si prostate > 40 mL."], ["Complications aiguës hospitalières (levée d'obstacle / sepsis)", "Cristalloïdes IV (NaCl 0,9 pour cent / Ringer-Lactate) ; ceftriaxone IV si pyélonéphrite obstructive", "Compensation IV adaptée au bilan entrées-sorties si diurèse > 200 mL/h ; ceftriaxone 2 g/j IV si sepsis après prélèvements.", "Surveiller ionogramme (K+, Na+) toutes les 6 à 12 h, poids quotidien et créatininémie."], ["2e ligne chronique définitive", "Chirurgie de désobstruction (RTUP / laser) si obstacle ; auto-sondages propres intermittents si vessie acontractile", "4 à 6 auto-sondages par jour avec sondes hydrophiles stériles ; sevrage complet de sonde après chirurgie.", "Bilan urodynamique préalable si doute sur contractilité détrusorienne ; ne pas traiter une bactériurie asymptomatique sous auto-sondages."]], "fichier": "DX.5.json"}}, "neurogene": {"id": "neurogene", "type": "profil", "label": "Vessie neurogène", "dx": ["DX.6"], "urgence": "semi-urgent", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une incontinence chez un patient atteint de SEP, de Parkinson ou de lésion médullaire impose un bilan urodynamique.", "si": "Le patient atteint d'une maladie neurologique perd ses urines ou vide mal sa vessie.", "geste": "Le médecin organise les auto-sondages, prescrit trospium ou mirabégron et adresse pour toxine botulique si nécessaire.", "src": "DX.6", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Une lésion supra-pontique ou médullaire interrompt la commande vésicale.", "cascade": "Le détrusor devient hyperactif, parfois dyssynergique avec le sphincter.", "consequence_cible": "Les pressions élevées menacent le haut appareil urinaire."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Toxine & Escalade Neuro-urologique", "colonnes": ["Ligne thérapeutique et indication", "Traitement ou dispositif (Compendium.ch)", "Posologie chiffrée et rythme", "Surveillance, contre-indications et escalade"], "lignes": [["1re ligne — Vidange vésicale sécurisée (toutes vessies rétentionnistes ou dyssynergiques)", "Auto-sondages propres intermittents par sondes hydrophiles pré-lubrifiées à usage unique (LiMA)", "4 à 6 sondages par jour en maintenant un volume unitaire inférieur à 400 mL ; apports hydriques 1,5 à 2 L/j.", "Éviter la sonde urétrale à demeure ; ne jamais traiter une bactériurie asymptomatique par antibiotiques."], ["1re ligne — Relaxation détrusorienne orale (hyperactivité neurogène)", "Chlorure de trospium (Spasmo-Urgenin Neo) ou solifénacine ou mirabégron (Betmiga)", "Trospium 20 mg 2 fois/j PO à jeun (ou 60 mg/j retard) ; solifénacine 5 à 10 mg/j PO ; mirabégron 50 mg/j PO.", "Réduire mirabégron à 25 mg/j si DFG 15-29 mL/min et proscrire si HTA >= 180/110 mmHg ; éviter anticholinergiques si démence."], ["2e ligne — Hyperactivité neurogène réfractaire ou intolérante au traitement oral", "Toxine botulique A (Botox) en injections intradétrusoriennes sous contrôle cystoscopique", "200 UI réparties en 30 injections intradétrusoriennes (à l'exclusion du trigone) répétées tous les 6 à 9 mois.", "Maîtrise préalable obligatoire des auto-sondages intermittents ; contrôle du résidu et surveillance échographique annuelle."], ["3e ligne et mesures associées — Vessie fibreuse ou décompensation aiguë", "Entérocystoplastie d'agrandissement iléale ou dérivation continente ; macrogol et paracétamol si gêne", "Macrogol 10 à 20 g/j PO contre la constipation ; paracétamol 1 g PO toutes les 6 h (maximum 3 à 4 g/j) si douleur sans urgence.", "Chirurgie reconstructrice réservée aux centres suisses de neuro-urologie ; antibiothérapie ciblée uniquement si infection symptomatique."]], "fichier": "DX.6.json"}}, "fistule": {"id": "fistule", "type": "profil", "label": "Fistule vésico-vaginale", "dx": ["DX.9"], "urgence": "semi-urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Des fuites continues après une hystérectomie font rechercher une fistule.", "si": "Une femme perd ses urines en continu, jour et nuit, quelques jours après une chirurgie pelvienne.", "geste": "Le médecin pose une sonde vésicale continue ou une sonde JJ et adresse pour réparation chirurgicale.", "src": "DX.9", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Une suture ou une diffusion thermique nécrosent la paroi.", "cascade": "L'escarre tombe et ouvre une communication.", "consequence_cible": "L'urine s'écoule en permanence vers le vagin sans contrôle sphinctérien."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Drainage & Périopératoire", "colonnes": ["Phase et indication clinique", "Traitement ou dispositif (Compendium.ch)", "Posologie chiffrée et durée", "Surveillance, contre-indications et escalade"], "lignes": [["1re ligne — Phase aiguë et attente opératoire", "Sondage vésical continu précoce (si < 5 mm récente) ou sonde JJ/néphrostomie (si urétérale) + solifénacine et soins barrières", "Drainage continu 14 à 21 j ; solifénacine 5 mg/j PO (ou mirabégron 50 mg/j) contre spasmes sur sonde ; paracétamol 1 g PO/6 h (max 4 g/j).", "Éviter antibioprophylaxie continue sans infection ; si fièvre ou pyélonéphrite sur sténose, drainer et traiter selon antibiogramme."], ["1re ligne préparatoire — Trophicité vaginale ménopausique", "Estriol intravaginal local (Oestro-Gynaedron) en préparation tissulaire", "Estriol 0,5 mg/j intravaginal durant 14 jours puis 2 fois par semaine pendant 4 à 6 semaines avant cure.", "Contre-indiqué si cancer du sein ou de l'endomètre actif ; améliore vascularisation et qualité de suture vaginale."], ["2e ligne curative — Cure chirurgicale reconstructrice", "Réparation vaginale (avec lambeau de Martius) ou abdominale/robotique (épiploon) sous antibioprophylaxie flash", "Céfazoline 2 g IV dose unique 30 à 60 minutes avant incision ; maintien sonde vésicale continue 10 à 14 jours postopératoires.", "Cystographie de contrôle obligatoire avant retrait de la sonde ; prolonger drainage 7 à 14 j si fuite résiduelle."]], "fichier": "DX.9.json"}}, "ectopique": {"id": "ectopique", "type": "profil", "label": "Uretère ectopique", "dx": ["DX.10"], "urgence": "semi-urgent", "famille": "F3 · Néphron et équilibre hydro-électrolytique", "court": "Une fille humide en permanence depuis la naissance malgré des mictions normales fait rechercher un uretère ectopique.", "si": "Une fillette présente une humidité continue jour et nuit avec des mictions par ailleurs normales.", "geste": "Le médecin demande l'imagerie et adresse en urologie pédiatrique pour héminéphrectomie ou réimplantation.", "src": "DX.10", "lignes": [0, 1, 3], "mecanisme": {"declencheur": "L'uretère du pôle supérieur migre trop bas selon la loi de Weigert-Meyer.", "cascade": "Son orifice s'ouvre sous le sphincter urétral.", "consequence_cible": "L'urine coule en permanence, sans contrôle possible."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré SwissPedDose, Chirurgie Pédiatrique & Escalade", "colonnes": ["Situation clinique pédiatrique", "Intervention ou molécule (Compendium.ch / SwissPedDose)", "Posologie chiffrée et durée", "Surveillance, contre-indications et escalade"], "lignes": [["1re ligne — Attente chirurgicale sans infection (pas d'urgence vitale)", "Soins cutanés barrières à l'oxyde de zinc et paracétamol si gêne ; zéro antibioprophylaxie systématique", "Paracétamol 15 mg/kg/prise PO toutes les 6 h (maximum 60 mg/kg/j ou palier adulte 1 g si > 50 kg, max 4 g/j).", "Éviter restriction hydrique et anticholinergiques ; demander prise en charge LAI pour code Q62.6."], ["1re ligne ciblée — Infections urinaires fébriles récidivantes en attente opératoire", "Antibioprophylaxie nocturne par triméthoprime-sulfaméthoxazole (Bactrim) ou nitrofurantoïne", "Triméthoprime-sulfaméthoxazole 2 mg/kg (en triméthoprime) 1 fois/j le soir (>= 6 semaines) ou nitrofurantoïne 1 à 2 mg/kg/j le soir (>= 3 mois).", "Uniquement si pyélonéphrites récidivantes ou reflux associé ; stopper dès correction chirurgicale."], ["Traitement curatif définitif — Chirurgie urologique pédiatrique", "Hémi-néphrectomie polaire supérieure (si DMSA < 10 pour cent) ou urétéro-urétérostomie / réimplantation + céfazoline flash et antalgie", "Céfazoline 30 mg/kg IV (max 2 g) pré-incision ; postopératoire paracétamol 15 mg/kg/6 h et ibuprofène 10 mg/kg/8 h <= 5 j avec macrogol 0,5-1 g/kg/j.", "Proscrire ibuprofène si déshydratation ou insuffisance rénale ; échographie rénale postopératoire et contrôle à 2 à 6 semaines."]], "fichier": "DX.10.json"}}, "effort": {"id": "effort", "type": "profil", "label": "Incontinence d'effort", "dx": ["DX.1"], "urgence": "chronique", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Des fuites à la toux et à l'effort relèvent d'abord de la rééducation périnéale.", "si": "Une femme perd ses urines en toussant, riant ou soulevant une charge.", "geste": "Le médecin prescrit la rééducation périnéale avec biofeedback, puis le pessaire ou la bandelette sous-urétrale.", "src": "DX.1", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le fascia endopelvien ou le sphincter strié s'affaiblissent.", "cascade": "L'urètre perd son appui lors des hausses de pression abdominale.", "consequence_cible": "La pression abdominale dépasse la résistance urétrale."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Rééducation & Escalade", "colonnes": ["Ligne thérapeutique et indication", "Intervention ou molécule (Compendium.ch)", "Posologie chiffrée et durée exacte", "Contre-indications, surveillance et escalade"], "lignes": [["1re ligne — Mesures générales, toux/constipation et trophicité", "Mesures hygiéno-diététiques, macrogol (Movicol) si constipation, œstriol vaginal (Ovestin) si ménopause", "Macrogol 10 à 20 g/j PO ; œstriol 0,5 mg vaginal 1 fois/j pendant 14 jours puis 2 fois/semaine ; paracétamol 1 g PO si besoin (max 3-4 g/j).", "Éviter antibiothérapie ou examen superflu (Smarter Medicine) ; surveiller tolérance digestive et saignement vaginal éventuel sous œstriol."], ["1re ligne curative — Rééducation pelvi-périnéale", "Physiothérapie périnéo-sphinctérienne supervisée avec biofeedback et verrouillage avant toux", "1 à 2 séances par semaine (série de 9 séances renouvelables) + exercices quotidiens durant au moins 3 mois.", "Amélioration attendue dans 60 à 70 pour cent des cas ; réévaluer le catalogue mictionnel et le testing d'Oxford à 6 et 12 semaines."], ["2e ligne non chirurgicale ou d'attente", "Pessaire vaginal anneau à bourrelet en silicone adapté ou duloxétine en option exceptionnelle", "Port journalier ou ciblé pendant le sport du pessaire ; duloxétine 40 mg 2 fois/j PO rarement proposée si refus chirurgical.", "Contrôler la muqueuse vaginale tous les 3 à 6 mois sous pessaire ; duloxétine souvent mal tolérée (nausées, insomnie) et contre-indiquée si IMAO ou hépatopathie."], ["3e ligne — Chirurgie prothétique ou spécialisée après échec >= 3 mois", "Bandelette sous-urétrale TVT ou TOT chez la femme ; agent comblant ou sphincter artificiel chez l'homme", "Intervention programmée après bilan urodynamique préopératoire avec antibioprophylaxie peropératoire céfazoline 2 g IV dose unique.", "Surveiller reprise mictionnelle et RPM postopératoire ; dépister rétention, hyperactivité vésicale de novo et érosion vaginale/urétrale."]], "fichier": "DX.1.json"}}, "urgenturie": {"id": "urgenturie", "type": "profil", "label": "Hyperactivité vésicale", "dx": ["DX.2"], "urgence": "chronique", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Des fuites par urgence relèvent de la rééducation, puis du mirabégron ou d'un antimuscarinique.", "si": "Le patient ressent des envies urgentes et perd ses urines avant d'atteindre les toilettes.", "geste": "Le médecin fait éviter caféine et alcool, prescrit la rééducation mictionnelle, puis le mirabégron, et exclut un carcinome in situ devant une hématurie.", "src": "Phase_A §4 ; DX.2", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le détrusor se contracte involontairement pendant le remplissage.", "cascade": "Le frein central se perd et le muscle devient hyperexcitable.", "consequence_cible": "L'urgence et la fuite surviennent pour de faibles volumes."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS & Escalade", "colonnes": ["Palier et indication clinique", "Molécule ou geste (Compendium.ch)", "Posologie chiffrée et durée", "Contre-indications, surveillance et escalade"], "lignes": [["1re ligne — Mesures aiguës et rééducation comportementale", "Éviction excitants (caféine, alcool, gazeux), reprogrammation mictionnelle et œstriol local (Ovestin) si ménopause", "Œstriol vaginal 0,5 mg/j pendant 14 jours puis 2 fois/semaine ; paracétamol 1 g PO si besoin (max 3-4 g/j).", "Éviter toute antibiothérapie ou examen superflu (Smarter Medicine) ; réévaluer le catalogue mictionnel à 4-6 semaines."], ["1re ligne médicamenteuse (sujet âgé ou risque cognitif)", "Mirabégron (Betmiga comprimés à libération prolongée)", "50 mg 1 fois/j PO (ou 25 mg/j si DFG 15-29 mL/min ou insuffisance hépatique modérée).", "Contre-indiqué si HTA >= 180/110 mmHg ; surveiller PA et RPM à 2-6 semaines."], ["1re ou 2e ligne antimuscarinique (adulte à faible résidu)", "Solifénacine (Vesicare) ou chlorure de trospium en alternative", "Solifénacine 5 mg 1 fois/j PO (augmentable à 10 mg/j si bonne tolérance ; max 5 mg/j si DFG < 30 mL/min).", "Proscrit si rétention urinaire ou glaucome à angle fermé ; stopper si confusion, chute ou constipation sévère."], ["3e ligne spécialisée réfractaire (> 12 semaines)", "Injections intradétrusoriennes de toxine botulique A ou neuromodulation sacrée / tibiale", "Toxine botulique A 100 UI réparties en 20 points cystoscopiques (répétition tous les 6-9 mois si besoin).", "Apprentissage préalable obligatoire des auto-sondages propres intermittents ; bilan urodynamique et cystoscopie préalables."]], "fichier": "DX.2.json"}}, "mixte": {"id": "mixte", "type": "profil", "label": "Incontinence mixte", "dx": ["DX.3"], "urgence": "chronique", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Dans l'incontinence mixte, le contrôle de l'urgenturie précède toute chirurgie de l'effort.", "si": "La patiente perd ses urines à la fois à l'effort et par urgence.", "geste": "Le médecin traite d'abord l'urgenturie par mirabégron et rééducation, puis propose une bandelette pour l'effort résiduel.", "src": "Phase_A §10 ; DX.3", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le soutien urétral cède et le détrusor devient hyperexcitable.", "cascade": "L'urine qui pénètre dans l'urètre à l'effort déclenche une contraction réflexe.", "consequence_cible": "Les deux mécanismes s'entretiennent."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS & Escalade Séquentielle", "colonnes": ["Étape et composante ciblée", "Intervention ou molécule (Compendium.ch)", "Posologie chiffrée et durée exacte", "Contre-indications, surveillance et escalade"], "lignes": [["1re ligne globale — Hygiène et trophicité ménopausique", "Éviction excitants, perte de poids, macrogol (Movicol), œstriol vaginal (Ovestin) et rééducation", "Macrogol 10-20 g/j PO ; œstriol 0,5 mg/j 14 j puis 2 fois/semaine ; paracétamol 1 g PO si besoin (max 3-4 g/j).", "Éviter antibiothérapie ou examen superflu (Smarter Medicine) ; réévaluation clinique à 2-6 semaines et catalogue à 6-12 semaines."], ["1re ligne médicamenteuse de l'urgenturie (sujet âgé ou risque)", "Mirabégron (Betmiga comprimés LP) en monothérapie séquentielle", "50 mg 1 fois/j PO (25 mg/j si DFG 15-29 mL/min) durant 6 à 12 semaines avant réévaluation.", "Contre-indiqué si HTA >= 180/110 mmHg ; surveiller PA et RPM à 2-6 semaines."], ["Alternative antimuscarinique (adulte à faible résidu)", "Solifénacine (Vesicare) ou chlorure de trospium à jeun", "Solifénacine 5 mg 1 fois/j PO (max 10 mg/j ; max 5 mg/j si DFG < 30 mL/min) ou trospium 20 mg 2 fois/j.", "Proscrit si RPM élevé ou glaucome fermé ; prévenir la constipation qui aggrave l'effort ; surveiller cognition."], ["2e-3e ligne après contrôle de l'urgenturie et bilan urodynamique", "Pessaire anneau, bandelette sous-urétrale TVT/TOT si effort résiduel ou toxine botulique A si urgenturie rebelle", "Céfazoline 2 g IV dose unique si chirurgie de bandelette ; toxine botulique 100 UI si hyperactivité réfractaire.", "Ne jamais poser de bandelette sans contrôle préalable de l'urgenturie et bilan urodynamique favorable."]], "fichier": "DX.3.json"}}, "ageing": {"id": "ageing", "type": "profil", "label": "Incontinence fonctionnelle du sujet âgé", "dx": ["DX.7"], "urgence": "chronique", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une incontinence chez le sujet âgé fait d'abord réviser les médicaments et rechercher un fécalome.", "si": "Une personne âgée perd ses urines faute d'atteindre les toilettes à temps, souvent sous diurétiques ou sédatifs.", "geste": "Le médecin révise les traitements selon STOPP-START, évacue un fécalome, adapte l'environnement et préfère le mirabégron aux anticholinergiques.", "src": "DX.7", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La lenteur motrice, les troubles cognitifs et les obstacles architecturaux retardent l'accès.", "cascade": "Les diurétiques augmentent le débit et les sédatifs émoussent la vigilance.", "consequence_cible": "Les fuites surviennent sans maladie vésicale propre."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Déprescription & Soins Aigus", "colonnes": ["Situation et priorité clinique", "Intervention ou molécule (Compendium.ch)", "Posologie chiffrée et rythme", "Surveillance, contre-indications et escalade"], "lignes": [["1re ligne — Déprescription et ajustement horaire (tous patients polymédiqués)", "Révision STOPP et START : furosémide (Lasix) le matin ; sevrage benzodiazépines et arrêt anticholinergiques", "Furosémide 20 à 40 mg PO administré à 7 heures (et deuxième prise éventuelle au plus tard à 14 heures).", "Surveiller poids, pression orthostatique et ionogramme ; sevrage lent sur 4 à 8 semaines pour éviter l'effet rebond."], ["1re ligne — Fécalome et prévention de la constipation gériatrique", "Évacuation rectale douce puis macrogol 3350/4000 (Movicol ou Transipeg)", "Lavement évacuateur doux ponctuel si fécalome bas puis macrogol 10 à 20 g/j PO dans un verre d'eau le matin.", "Contre-indiqué si occlusion mécanique ; vérifier disparition de l'impaction fécale et du résidu vésical."], ["2e ligne — Atrophie génito-urinaire et douleurs limitant la mobilité", "Estriol vaginal local (Oestro-Gynaedron crème ou ovules) et paracétamol si douleur arthrosique", "Estriol 0,5 mg/j intravaginal 2 semaines puis 2 fois/semaine ; paracétamol 1 g PO toutes les 6 à 8 h (maximum 3 g/j si < 50 kg).", "Éviter estriol si cancer hormono-dépendant actif ; ne jamais prescrire d'antibiotiques sur bactériurie asymptomatique."], ["3e ligne — Urgenturie organique persistante après correction DIAPPERS", "Mirabégron (Betmiga) sans charge anticholinergique cérébrale", "Mirabégron 25 mg/j PO (ou 50 mg/j si fonction rénale conservée et tolérance tensionnelle bonne).", "Contre-indiqué si HTA >= 180/110 mmHg ; réévaluer à 2 à 6 semaines et arrêter si inefficace à 8 semaines."]], "fichier": "DX.7.json"}}, "cystinterstitielle": {"id": "cystinterstitielle", "type": "profil", "label": "Syndrome de la vessie douloureuse", "dx": ["DX.8"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Une douleur vésicale avec envies fréquentes et urines stériles oriente vers une cystite interstitielle.", "si": "La patiente ressent une douleur au remplissage vésical, soulagée par la miction, avec ECBU répétés stériles.", "geste": "Le médecin exclut un carcinome chez le fumeur, prescrit amitriptyline ou hydroxyzine et adresse pour instillations.", "src": "DX.8", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La couche de glycosaminoglycanes urothéliale s'altère.", "cascade": "Le potassium urinaire traverse et active mastocytes et fibres C.", "consequence_cible": "L'inflammation neurogène fait souffrir au remplissage."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Instillations & Différentiel Infectieux", "colonnes": ["Ligne thérapeutique et indication", "Molécule ou acte (Compendium.ch)", "Posologie chiffrée et durée", "Surveillance, contre-indications et escalade"], "lignes": [["1re ligne — Poussée douloureuse stérile et mesures diététiques", "Paracétamol (Dafalgan) + éviction acides/épices/caféine et hydratation 1,5 à 2 L/j (zéro antibiotique)", "Paracétamol 1 g PO toutes les 6 h (maximum 3 à 4 g/j) ; proscrire fosfomycine, nitrofurantoïne, ceftriaxone ou ciprofloxacine hors infection vraie.", "Vérifier apyrexie et cultures négatives ; si fièvre vraie intercurrente, ECBU à 48 h, apyrexie à 48-72 h et écho/TDM si échec."], ["1re ligne de fond — Neuromodulation centrale et mastocytaire", "Amitriptyline (Saroten) ou hydroxyzine (Atarax)", "Amitriptyline débutée à 10 mg/j PO le soir et titrée jusqu'à 25 à 50 mg/j ; ou hydroxyzine 25 mg le soir.", "Contre-indiquée si glaucome à angle fermé, trouble de conduction ou rétention ; contrôler tolérance à 2 à 6 semaines."], ["2e ligne — Réparation urothéliale endovésicale (couche GAG)", "Instillations endovésicales d'acide hyaluronique + chondroïtine sulfate (Ialuril) ou pentosan polysulfate oral", "1 instillation intravésicale par semaine pendant 4 à 6 semaines puis mensuelle en entretien ; ou pentosan 100 mg 3 fois/j PO.", "Vérifier stérilité urinaire avant sondage ; bilan ophtalmologique annuel obligatoire sous pentosan (risque maculopathie)."], ["3e ligne — Forme ulcéreuse ou réfractaire en centre urologique", "Hydrodistension vésicale thérapeutique ou électrocoagulation des ulcères de Hunner ; toxine botulique A", "Électrocoagulation ciblée des ulcères sous anesthésie ; ou toxine botulique A 100 UI en 2e/3e ligne spécialisée.", "Éviter chirurgie mutilante sauf rétraction majeure ; réévaluer douleur et capacité fonctionnelle à 2 à 6 semaines."]], "fichier": "DX.8.json"}}, "enuresie": {"id": "enuresie", "type": "profil", "label": "Énurésie nocturne primaire", "dx": ["DX.4"], "urgence": "chronique", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une énurésie primaire isolée relève de l'alarme ou de la desmopressine ; une énurésie secondaire fait chercher une cause.", "si": "Un enfant de plus de 5 ans mouille son lit sans jamais avoir été sec, sans symptôme diurne.", "geste": "Le médecin rassure, organise la répartition des boissons et un calendrier, puis propose l'alarme ou la desmopressine.", "src": "DX.4", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le pic nocturne d'ADH manque et la vessie a une capacité réduite.", "cascade": "Le seuil d'éveil reste élevé.", "consequence_cible": "La vessie déborde pendant le sommeil sans que l'enfant ne s'éveille."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, SwissPedDose & Escalade", "colonnes": ["Ligne et profil clinique", "Intervention ou molécule (Compendium.ch)", "Posologie chiffrée et durée exacte", "Sécurité, contre-indications et escalade"], "lignes": [["1re ligne universelle — Hygiène et déculpabilisation", "Répartition des boissons, arrêt 1-2 h avant coucher, miction complète et correction constipation", "Macrogol 4000 pédiatrique 0,5 à 1 g/kg/j PO si fécalome/constipation ; paracétamol 15 mg/kg si douleur intercurrente (max 60 mg/kg/j).", "Éviter toute antibiothérapie ou examen superflu (Smarter Medicine) ; proscrire punitions et privation hydrique diurne."], ["1re ligne curative durable (dès 6-7 ans)", "Système d'alarme nocturne (détecteur d'humidité sur sous-vêtement)", "Utilisation quotidienne chaque nuit pendant 8 à 12 semaines jusqu'à 14 nuits sèches consécutives.", "Suivi calendrier soleils/nuages à 1-3 mois ; participation financière LAMal selon liste LiMA."], ["1re ligne polyurie nocturne ou camps scolaires", "Desmopressine lyophilisat sublingual (Minirin Melt 60, 120, 240 µg)", "120 µg SL le soir au coucher, augmentable à 240 µg après 1-2 semaines si besoin (SwissPedDose) ; pause 1 semaine tous les 3 mois.", "Arrêt strict des boissons 1 h avant et 8 h après la prise ; contre-indiquée si polydipsie, hyponatrémie, insuffisance cardiaque ou gastro-entérite."], ["2e-3e ligne spécialisée si échec à 3-6 mois", "Réévaluation uro-pédiatrique, recherche d'hyperactivité diurne occulte et traitement combiné", "Réévaluation du calendrier mictionnel et avis urologue pédiatre ; oxybutynine réservée aux formes non monosymptomatiques spécialisées.", "Proscrire l'imipramine en routine (cardiotoxicité fatale en surdosage) ; exclure toujours diabète si rechute."]], "fichier": "DX.4.json"}}}, "versions": ["D"]};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

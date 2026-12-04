@@ -1,0 +1,571 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 116,
+  "code": "S8.12",
+  "titre": "Lésions vasculaires",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/116_SSP_S8.12/json_S8.12_à_Auditer",
+  "regle_or": "Le médecin comprime tout saignement externe, recherche les signes durs de lésion artérielle et l'état de choc, envoie au bloc sans imagerie un patient instable et mesure l'index de pression systolique devant tout membre traumatisé."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient saigne, présente un hématome, un membre froid ou gonflé après un traumatisme ou un geste vasculaire.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S8.12 · Lésions vasculaires",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un traumatisme ou un geste invasif peuvent déchirer, thromboser ou disséquer une artère ou une veine.",
+     "si": "Le patient saigne, présente une masse qui bat, un membre froid ou un bras gonflé après un choc ou un cathétérisme.",
+     "geste": "Le médecin comprime tout saignement, contrôle les pouls et les signes vitaux, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le traumatisme rompt ou écrase la paroi du vaisseau.",
+      "cascade": "Le sang fuit, se collecte ou coagule dans la lumière.",
+      "consequence_cible": "L'hémorragie ou l'ischémie menacent la vie ou l'organe."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Un saignement ou une ischémie menacent-ils la vie ou le membre ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Compression · signes durs · choc · index de pression",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un saignement pulsatile, un hématome qui grossit, un pouls absent ou un état de choc imposent l'appel au 144 et le bloc sans imagerie si le patient reste instable.",
+     "si": "Le patient saigne en jet, a un membre froid sans pouls ou une pression basse.",
+     "geste": "Le médecin comprime, pose un garrot si besoin, transfuse, réalise une échographie eFAST et mesure l'index de pression systolique.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une brèche artérielle vide le volume circulant ou coupe l'apport de sang.",
+      "cascade": "Le choc ou l'ischémie progressent en minutes.",
+      "consequence_cible": "La mort ou l'amputation surviennent sans contrôle rapide."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une plaie des vaisseaux du cou, de l'aorte abdominale, une hémorragie pelvienne, une ischémie de membre, une embolie gazeuse ou une dissection cervicale menacent-elles la vie ?",
+   "noeuds": [
+    {
+     "id": "cou",
+     "type": "rouge",
+     "label": "Plaie des gros vaisseaux cervicaux",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un saignement pulsatile ou un hématome qui grossit dans le cou imposent la compression et le bloc.",
+     "si": "Le patient blessé au cou saigne abondamment ou présente un hématome qui comprime la trachée.",
+     "geste": "Le médecin comprime directement, sécurise les voies aériennes, place le patient tête basse pour une plaie veineuse et l'envoie au bloc.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La lame ouvre la carotide ou la jugulaire.",
+      "cascade": "Le sang fuit ou comprime la trachée, et une veine ouverte aspire l'air.",
+      "consequence_cible": "La mort survient par exsanguination, asphyxie ou embolie gazeuse."
+     }
+    },
+    {
+     "id": "aorteabd",
+     "type": "rouge",
+     "label": "Plaie de l'aorte abdominale ou de la veine cave",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une plaie abdominale ou lombaire avec choc impose le bloc sans imagerie.",
+     "si": "Le patient poignardé dans le ventre ou le dos est en choc avec un ventre qui se distend.",
+     "geste": "Le médecin pose deux voies veineuses, transfuse en hypotension permissive et envoie le patient directement au bloc.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La plaie ouvre l'aorte ou la veine cave.",
+      "cascade": "Le sang remplit le rétropéritoine ou la cavité abdominale.",
+      "consequence_cible": "Le choc devient irréversible en quelques minutes."
+     }
+    },
+    {
+     "id": "bassin",
+     "type": "rouge",
+     "label": "Hémorragie rétropéritonéale sur fracture du bassin",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un choc avec eFAST négatif et bassin instable signe une hémorragie pelvienne.",
+     "si": "Le patient a subi un écrasement ou une chute de haut et reste en choc sans sang dans l'abdomen.",
+     "geste": "Le médecin pose une ceinture pelvienne, transfuse, donne l'acide tranexamique selon la fiche et organise l'embolisation ou le packing.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La fracture du bassin déchire les plexus veineux et les artères iliaques.",
+      "cascade": "Le sang remplit l'espace rétropéritonéal.",
+      "consequence_cible": "Le choc hémorragique tue sans contrôle mécanique."
+     }
+    },
+    {
+     "id": "ischemie",
+     "type": "rouge",
+     "label": "Ischémie aiguë traumatique d'un membre",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un membre pâle, froid, sans pouls et paresthésique après un traumatisme impose la revascularisation.",
+     "si": "Le patient a un pied ou une main froide et sans pouls après une fracture ou une luxation.",
+     "geste": "Le médecin réaligne le membre, mesure l'index de pression, note l'heure et adresse au chirurgien vasculaire.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le traumatisme sectionne ou thrombose l'artère.",
+      "cascade": "Le muscle et le nerf manquent d'oxygène.",
+      "consequence_cible": "La nécrose s'installe en quelques heures."
+     }
+    },
+    {
+     "id": "embolie",
+     "type": "rouge",
+     "label": "Embolie gazeuse vasculaire traumatique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une chute brutale de la pression ou du CO2 expiré après une plaie veineuse ou pulmonaire signe une embolie gazeuse.",
+     "si": "Le patient blessé au cou ou au thorax s'effondre dès la ventilation en pression positive.",
+     "geste": "Le médecin occlut la plaie, place le patient en décubitus latéral gauche tête basse, donne de l'oxygène pur et discute l'oxygénothérapie hyperbare.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'air entre dans une veine ouverte ou passe du poumon vers les artères.",
+      "cascade": "Les bulles bloquent le cœur droit ou les artères cérébrales.",
+      "consequence_cible": "L'arrêt cardiaque ou l'AVC surviennent."
+     }
+    },
+    {
+     "id": "carotide",
+     "type": "rouge",
+     "label": "Dissection traumatique des artères carotides ou vertébrales",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un patient à haut risque selon les critères de Denver impose un angioscanner des troncs supra-aortiques.",
+     "si": "Le patient polytraumatisé présente une fracture de la base du crâne, un syndrome de Horner ou un déficit que l'imagerie cérébrale n'explique pas.",
+     "geste": "Le médecin recherche les critères de Denver, demande un angioscanner et discute un antithrombotique selon la fiche.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'étirement du cou déchire l'intima de l'artère.",
+      "cascade": "Un thrombus se forme sur la déchirure.",
+      "consequence_cible": "Un AVC survient parfois des heures plus tard."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Lésions artérielles sans choc",
+   "question": "Une lésion mésentérique, rénale, un spasme, un faux anévrisme ou une varice rompue expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "mesenterique",
+     "type": "profil",
+     "label": "Lésion des vaisseaux mésentériques",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une ecchymose de ceinture avec douleur abdominale qui s'aggrave fait rechercher une lésion mésentérique.",
+     "si": "Le patient ceinturé souffre de plus en plus du ventre après un choc frontal.",
+     "geste": "Le médecin réexamine l'abdomen, demande un scanner injecté et appelle le chirurgien.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La décélération arrache le mésentère et ses vaisseaux.",
+      "cascade": "L'intestin perd sa vascularisation.",
+      "consequence_cible": "La nécrose intestinale et la péritonite suivent."
+     }
+    },
+    {
+     "id": "renale",
+     "type": "profil",
+     "label": "Dissection ou anévrisme traumatique de l'artère rénale",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hématurie avec douleur du flanc après une décélération fait rechercher une lésion de l'artère rénale.",
+     "si": "Le patient souffre du flanc et urine du sang après un choc violent.",
+     "geste": "Le médecin demande un scanner injecté avec temps artériel et adresse au chirurgien ou au radiologue interventionnel.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La décélération étire le pédicule rénal.",
+      "cascade": "L'intima se déchire et l'artère se thrombose.",
+      "consequence_cible": "Le rein perd sa perfusion."
+     }
+    },
+    {
+     "id": "spasme",
+     "type": "profil",
+     "label": "Spasme artériel et contusion intimale non occlusive",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un index de pression inférieur à 0,9 qui persiste après réduction impose l'imagerie artérielle.",
+     "si": "Le patient a des pouls faibles après une fracture, alors que le membre reste chaud.",
+     "geste": "Le médecin réduit la fracture, mesure à nouveau l'index de pression et demande un angioscanner s'il reste bas.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le choc contusionne la paroi artérielle.",
+      "cascade": "La paroi se contracte ou l'intima se décolle sans boucher l'artère.",
+      "consequence_cible": "Une thrombose secondaire peut survenir."
+     }
+    },
+    {
+     "id": "fauxanev",
+     "type": "profil",
+     "label": "Faux anévrisme fémoral post-cathétérisme",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une masse battante avec souffle au point de ponction signe un faux anévrisme.",
+     "si": "Le patient présente une masse qui bat dans l'aine après une coronarographie.",
+     "geste": "Le médecin ausculte un souffle, demande un écho-Doppler et organise la compression guidée ou l'injection de thrombine.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le trou de ponction ne se ferme pas.",
+      "cascade": "Le sang s'écoule dans une poche reliée à l'artère.",
+      "consequence_cible": "La poche peut se rompre."
+     }
+    },
+    {
+     "id": "varice",
+     "type": "profil",
+     "label": "Rupture traumatique d'une varice",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une varice qui saigne se contrôle en couchant le patient et en surélevant la jambe.",
+     "si": "Le patient âgé saigne abondamment d'une varice de la jambe après un choc minime.",
+     "geste": "Le médecin allonge le patient, surélève la jambe et comprime directement.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La paroi amincie de la varice se rompt.",
+      "cascade": "La pression veineuse élevée en position debout entretient le saignement.",
+      "consequence_cible": "Le patient isolé peut faire un choc hémorragique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Lésions veineuses et lésions lentes",
+   "question": "Une thrombose veineuse, une fistule artério-veineuse, un syndrome du marteau hypothénarien ou un hématome de ponction expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "tvp",
+     "type": "profil",
+     "label": "Thrombose veineuse profonde post-traumatique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un mollet gonflé et douloureux après un traumatisme ou une immobilisation signe une thrombose veineuse.",
+     "si": "Le patient plâtré ou alité présente une jambe gonflée et douloureuse.",
+     "geste": "Le médecin évalue la probabilité clinique, demande un écho-Doppler et recherche une embolie pulmonaire.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le traumatisme lèse la veine et l'immobilisation ralentit le sang.",
+      "cascade": "Un caillot se forme dans la veine profonde.",
+      "consequence_cible": "Le caillot peut migrer vers le poumon."
+     }
+    },
+    {
+     "id": "sousclav",
+     "type": "profil",
+     "label": "Thrombose de la veine sous-clavière ou axillaire",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un bras gonflé et bleuté après un effort répété signe une thrombose sous-clavière.",
+     "si": "Le patient jeune et sportif présente un bras gonflé après des mouvements répétés au-dessus de la tête.",
+     "geste": "Le médecin demande un écho-Doppler, recherche une embolie pulmonaire et adresse au spécialiste.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La veine se comprime entre la clavicule et la première côte.",
+      "cascade": "Les microtraumatismes répétés lèsent la paroi.",
+      "consequence_cible": "Un caillot obstrue le retour veineux du bras."
+     }
+    },
+    {
+     "id": "fav",
+     "type": "profil",
+     "label": "Fistule artério-veineuse post-traumatique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un souffle continu sur une ancienne plaie signe une fistule artério-veineuse.",
+     "si": "Le patient présente un thrill et un souffle continu sur une cicatrice ancienne.",
+     "geste": "Le médecin ausculte la cicatrice, recherche une insuffisance cardiaque et demande un écho-Doppler.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une plaie a relié une artère et une veine voisines.",
+      "cascade": "Le sang artériel passe directement dans la veine.",
+      "consequence_cible": "Le cœur peut défaillir par haut débit."
+     }
+    },
+    {
+     "id": "marteau",
+     "type": "profil",
+     "label": "Syndrome du marteau hypothénarien",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des doigts blancs et douloureux chez un travailleur qui frappe avec la paume signent une lésion de l'artère ulnaire.",
+     "si": "Le patient qui utilise sa paume comme marteau présente des 4e et 5e doigts blancs et froids.",
+     "geste": "Le médecin réalise le test d'Allen, demande un écho-Doppler et adresse au spécialiste.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les chocs répétés frappent l'artère ulnaire contre l'os crochu.",
+      "cascade": "L'artère se dilate ou se thrombose.",
+      "consequence_cible": "Des emboles nécrosent les pulpes des doigts."
+     }
+    },
+    {
+     "id": "hematome",
+     "type": "profil",
+     "label": "Hématome au point de ponction artérielle",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un hématome stable au point de ponction se surveille, sauf s'il s'accompagne d'une douleur du flanc et d'une hypotension.",
+     "si": "Le patient présente une tuméfaction de l'aine après un cathétérisme.",
+     "geste": "Le médecin comprime le point de ponction, marque les limites et surveille l'hémoglobine.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le sang s'échappe autour du point de ponction.",
+      "cascade": "L'anticoagulant favorise l'extension de l'hématome.",
+      "consequence_cible": "Un saignement rétropéritonéal peut passer inaperçu."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "patient stable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "artère perméable"
+  },
+  {
+   "de": "cou",
+   "vers": "embolie",
+   "type": "transverse",
+   "label": "veine ouverte"
+  },
+  {
+   "de": "aorteabd",
+   "vers": "bassin",
+   "type": "transverse",
+   "label": "eFAST"
+  },
+  {
+   "de": "ischemie",
+   "vers": "spasme",
+   "type": "transverse",
+   "label": "index de pression"
+  },
+  {
+   "de": "carotide",
+   "vers": "cou",
+   "type": "transverse",
+   "label": "plaie pénétrante"
+  },
+  {
+   "de": "mesenterique",
+   "vers": "aorteabd",
+   "type": "retour",
+   "label": "choc"
+  },
+  {
+   "de": "renale",
+   "vers": "bassin",
+   "type": "transverse",
+   "label": "hématome rétropéritonéal"
+  },
+  {
+   "de": "fauxanev",
+   "vers": "hematome",
+   "type": "transverse",
+   "label": "masse battante"
+  },
+  {
+   "de": "hematome",
+   "vers": "bassin",
+   "type": "retour",
+   "label": "douleur du flanc et hypotension"
+  },
+  {
+   "de": "tvp",
+   "vers": "sousclav",
+   "type": "transverse",
+   "label": "membre atteint"
+  },
+  {
+   "de": "fav",
+   "vers": "fauxanev",
+   "type": "transverse",
+   "label": "souffle continu"
+  },
+  {
+   "de": "marteau",
+   "vers": "ischemie",
+   "type": "transverse",
+   "label": "doigts blancs"
+  },
+  {
+   "de": "varice",
+   "vers": "tvp",
+   "type": "transverse",
+   "label": "jambe gonflée"
+  }
+ ]
+}

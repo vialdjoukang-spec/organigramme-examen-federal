@@ -1,0 +1,582 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 134,
+  "code": "F1.5",
+  "titre": "Anomalies à la palpation",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/134_SSP_F1.5/json_F1.5_à_Auditer",
+  "regle_or": "Le médecin écarte d'abord l'abdomen aigu, la hernie étranglée, l'anévrisme aortique fissuré, l'ischémie aiguë, le globe vésical et la maladie de Horton, protège ensuite le parcours oncologique de toute masse suspecte, puis surveille les lésions bénignes."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le médecin palpe une masse, un organe trop gros, un pouls absent ou une défense.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.5 · Palpation",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une anomalie à la palpation traduit une urgence, une tumeur ou une lésion bénigne.",
+     "si": "Le médecin découvre une masse, une organomégalie, une défense abdominale, une artère indurée ou un pouls absent.",
+     "geste": "Le médecin précise le siège, la taille, la consistance, la mobilité et la douleur, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un organe, un ganglion, une paroi ou une artère se modifie.",
+      "cascade": "La palpation renseigne sur la consistance et la fixité.",
+      "consequence_cible": "Ces caractères séparent l'urgence, la tumeur et la lésion bénigne."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "L'anomalie palpée menace-t-elle la vie, un membre ou la vue ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Contracture · masse battante · hernie irréductible · pouls absent · globe · artère temporale",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une contracture abdominale, une masse battante douloureuse, une hernie irréductible ou un pouls aboli imposent la chirurgie ou la filière vasculaire immédiate.",
+     "si": "Le patient présente une douleur abdominale avec ventre de bois, une masse pulsatile avec hypotension, une hernie dure et douloureuse ou un membre froid.",
+     "geste": "Le médecin mesure les constantes, palpe les orifices herniaires, les pouls et l'aorte, et alerte le 144.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une perforation, une rupture vasculaire, un étranglement ou une occlusion artérielle menacent la vie.",
+      "cascade": "Chaque heure de retard aggrave la nécrose ou l'hémorragie.",
+      "consequence_cible": "Le diagnostic clinique précède l'imagerie dans ces urgences."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un abdomen chirurgical, une hernie étranglée, un anévrisme rompu, une ischémie, un globe ou une maladie de Horton expliquent-ils l'anomalie ?",
+   "noeuds": [
+    {
+     "id": "aaa",
+     "type": "rouge",
+     "label": "Anévrisme de l'aorte abdominale fissuré ou rompu",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur abdominale ou lombaire brutale avec hypotension après 60 ans signe un anévrisme rompu jusqu'à preuve du contraire.",
+     "si": "Le patient âgé présente une douleur lombaire brutale, un malaise et une masse battante.",
+     "geste": "Le médecin alerte le 144, maintient une hypotension permissive, prépare la transfusion et adresse au bloc vasculaire.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La paroi aortique dilatée se fissure.",
+      "cascade": "Le sang fuit dans le rétropéritoine.",
+      "consequence_cible": "Le choc hémorragique tue en quelques heures."
+     }
+    },
+    {
+     "id": "abdomen_aigu",
+     "type": "rouge",
+     "label": "Abdomen aigu chirurgical",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une contracture abdominale avec choc impose l'antibiothérapie et le bloc opératoire.",
+     "si": "Le patient présente une douleur abdominale intense avec un ventre dur comme du bois.",
+     "geste": "Le médecin pose une voie veineuse, débute les antibiotiques, demande un scanner si l'état le permet et appelle le chirurgien.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un organe creux se perfore ou s'infecte.",
+      "cascade": "Le péritoine s'enflamme et contracte la paroi par réflexe.",
+      "consequence_cible": "La péritonite évolue vers le choc septique."
+     }
+    },
+    {
+     "id": "etranglee",
+     "type": "rouge",
+     "label": "Hernie étranglée",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une hernie dure, douloureuse et irréductible avec vomissements impose la chirurgie sans réduction forcée tardive.",
+     "si": "Le patient présente une masse inguinale ou crurale tendue, douloureuse, qui ne rentre plus, avec nausées.",
+     "geste": "Le médecin ne force pas la réduction, met à jeun et adresse au chirurgien en urgence.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le collet serre l'anse herniée.",
+      "cascade": "Le retour veineux puis l'apport artériel s'arrêtent.",
+      "consequence_cible": "L'intestin nécrose et se perfore."
+     }
+    },
+    {
+     "id": "pouls",
+     "type": "rouge",
+     "label": "Abolition aiguë des pouls périphériques",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un pouls aboli brutalement avec membre froid impose l'héparine et la revascularisation.",
+     "si": "Le patient présente un membre douloureux, pâle et froid, sans pouls en aval.",
+     "geste": "Le médecin compare les pouls, recherche une dissection aortique, injecte l'héparine et adresse en chirurgie vasculaire.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un embole ou une thrombose occlut l'artère.",
+      "cascade": "Le muscle et le nerf manquent d'oxygène.",
+      "consequence_cible": "La nécrose devient irréversible en quelques heures."
+     }
+    },
+    {
+     "id": "globe",
+     "type": "rouge",
+     "label": "Globe vésical aigu",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une masse sus-pubienne mate et douloureuse avec impossibilité d'uriner signe une rétention aiguë.",
+     "si": "Le patient, souvent un homme âgé, ne peut plus uriner et présente une masse hypogastrique tendue.",
+     "geste": "Le médecin confirme au bladder-scan, draine par sonde ou cathéter sus-pubien et recherche une prostatite ou un médicament.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un obstacle ou une vessie paralysée bloquent la vidange.",
+      "cascade": "La vessie se distend.",
+      "consequence_cible": "La pression remonte vers les reins et l'agitation s'installe."
+     }
+    },
+    {
+     "id": "horton",
+     "type": "rouge",
+     "label": "Maladie de Horton",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une artère temporale indurée avec céphalée et troubles visuels après 50 ans impose les corticoïdes immédiats.",
+     "si": "Le patient âgé présente une céphalée temporale, une claudication de la mâchoire et une artère temporale dure ou sans pouls.",
+     "geste": "Le médecin dose CRP et VS, débute les corticoïdes sans attendre la biopsie et adresse en ophtalmologie en cas de trouble visuel.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une inflammation granulomateuse atteint les grosses artères.",
+      "cascade": "La paroi épaissie rétrécit la lumière.",
+      "consequence_cible": "L'occlusion de l'artère ophtalmique provoque une cécité définitive."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Masses suspectes de malignité",
+   "question": "Une adénopathie, un nodule du sein, un nodule testiculaire ou une masse des tissus mous évoquent-ils un cancer ?",
+   "noeuds": [
+    {
+     "id": "adeno_malin",
+     "type": "profil",
+     "label": "Adénopathie suspecte de malignité",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un ganglion dur, indolore, fixé ou qui persiste fait réaliser une biopsie-exérèse.",
+     "si": "Le patient présente un ganglion dur et indolore, parfois avec fièvre, sueurs nocturnes et amaigrissement.",
+     "geste": "Le médecin examine toutes les aires ganglionnaires, la rate et le foie et adresse pour biopsie-exérèse sans corticoïde préalable.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un lymphome naît dans le ganglion ou un cancer y métastase.",
+      "cascade": "Les cellules tumorales effacent l'architecture du ganglion.",
+      "consequence_cible": "Le ganglion devient dur, fixé et les symptômes généraux apparaissent."
+     }
+    },
+    {
+     "id": "sein_cancer",
+     "type": "profil",
+     "label": "Carcinome mammaire palpable",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un nodule du sein dur, irrégulier ou fixé impose la triple évaluation rapide.",
+     "si": "La patiente palpe un nodule dur, parfois avec rétraction de la peau ou du mamelon.",
+     "geste": "Le médecin prescrit mammographie et échographie mammaire et axillaire et une microbiopsie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un clone épithélial canalaire ou lobulaire prolifère.",
+      "cascade": "La tumeur infiltre le stroma et rétracte les ligaments.",
+      "consequence_cible": "Les ganglions axillaires et les métastases apparaissent."
+     }
+    },
+    {
+     "id": "testicule",
+     "type": "profil",
+     "label": "Tumeur testiculaire",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une masse intratesticulaire dure et indolore chez l'homme jeune est un cancer jusqu'à preuve du contraire.",
+     "si": "L'homme jeune palpe un nodule dur dans le testicule, sans douleur.",
+     "geste": "Le médecin demande une échographie scrotale et les marqueurs tumoraux et adresse en urologie sans biopsie à travers le scrotum.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une cellule germinale se transforme.",
+      "cascade": "La tumeur remplace le parenchyme testiculaire.",
+      "consequence_cible": "Elle métastase vers les ganglions rétropéritonéaux."
+     }
+    },
+    {
+     "id": "lipome",
+     "type": "profil",
+     "label": "Lipome et kyste synovial bénins",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une masse molle, mobile, superficielle et petite est bénigne ; une masse profonde, dure ou de plus de 5 cm impose l'IRM avant toute biopsie.",
+     "si": "Le patient palpe une masse molle sous la peau ou près d'une articulation, stable depuis longtemps.",
+     "geste": "Le médecin mesure la masse, vérifie sa profondeur et sa mobilité et demande une IRM devant un drapeau rouge de sarcome.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des adipocytes ou du liquide synovial s'accumulent.",
+      "cascade": "La masse reste encapsulée et superficielle.",
+      "consequence_cible": "Un sarcome méconnu se dissémine si la biopsie se fait mal."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Organomégalies et masses bénignes",
+   "question": "Un organe augmenté de volume ou une masse bénigne explique-t-il l'anomalie ?",
+   "noeuds": [
+    {
+     "id": "hepatomegalie",
+     "type": "profil",
+     "label": "Hépatomégalie",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un foie palpable sous le rebord costal fait rechercher une stéatose, une insuffisance cardiaque ou une hépatopathie.",
+     "si": "Le patient présente un foie débordant, ferme ou mou, parfois sensible.",
+     "geste": "Le médecin mesure la flèche hépatique, cherche une turgescence jugulaire et demande bilan hépatique et échographie.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les graisses, le sang veineux ou des cellules envahissent le foie.",
+      "cascade": "Le foie augmente de volume.",
+      "consequence_cible": "La palpation révèle un bord inférieur abaissé."
+     }
+    },
+    {
+     "id": "splenomegalie",
+     "type": "profil",
+     "label": "Splénomégalie",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rate palpable fait rechercher une hypertension portale, une hémopathie ou une infection.",
+     "si": "Le patient présente une masse de l'hypocondre gauche qui descend à l'inspiration.",
+     "geste": "Le médecin demande hémogramme, frottis et échographie et interdit le sport de contact en cas de mononucléose.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression portale, une infection ou une prolifération sanguine sollicitent la rate.",
+      "cascade": "La rate grossit et séquestre les cellules sanguines.",
+      "consequence_cible": "La rupture splénique et les cytopénies menacent."
+     }
+    },
+    {
+     "id": "goitre",
+     "type": "profil",
+     "label": "Goitre et nodule thyroïdien bénin",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une masse cervicale qui monte à la déglutition est thyroïdienne.",
+     "si": "Le patient présente une masse du cou antérieure, souvent indolore.",
+     "geste": "Le médecin fait avaler le patient, dose la TSH et demande une échographie thyroïdienne.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les thyrocytes prolifèrent en nodules.",
+      "cascade": "La glande augmente de volume.",
+      "consequence_cible": "Une compression ou un cancer doivent être exclus."
+     }
+    },
+    {
+     "id": "hbp",
+     "type": "profil",
+     "label": "Hypertrophie bénigne de la prostate",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une prostate augmentée, lisse et élastique au toucher rectal signe une hypertrophie bénigne.",
+     "si": "L'homme âgé se plaint de jet faible, de mictions nocturnes et d'urgences.",
+     "geste": "Le médecin réalise le toucher rectal, cote le score IPSS et dose la créatinine.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La zone de transition prostatique prolifère sous l'effet des androgènes.",
+      "cascade": "Elle comprime l'urètre.",
+      "consequence_cible": "La vidange vésicale devient incomplète jusqu'à la rétention."
+     }
+    },
+    {
+     "id": "hernie",
+     "type": "profil",
+     "label": "Hernie inguinale ou ombilicale réductible",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une masse inguinale ou ombilicale qui apparaît à la toux et rentre en position couchée est une hernie réductible.",
+     "si": "Le patient présente une voussure qui augmente debout ou à l'effort et disparaît couché.",
+     "geste": "Le médecin palpe en faisant tousser, vérifie la réductibilité et adresse pour cure élective.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La paroi abdominale présente un point faible.",
+      "cascade": "Le contenu abdominal s'y engage à l'effort.",
+      "consequence_cible": "L'étranglement peut survenir à tout moment."
+     }
+    },
+    {
+     "id": "adeno_benin",
+     "type": "profil",
+     "label": "Adénopathie réactionnelle bénigne",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un petit ganglion mou, mobile et sensible au contexte d'infection est réactionnel.",
+     "si": "Le patient présente un ganglion cervical ou inguinal mou et sensible après une infection.",
+     "geste": "Le médecin cherche la porte d'entrée et revoit le ganglion après quelques semaines.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des antigènes gagnent le ganglion par la lymphe.",
+      "cascade": "Les lymphocytes prolifèrent dans les centres germinatifs.",
+      "consequence_cible": "Le ganglion grossit puis régresse."
+     }
+    },
+    {
+     "id": "sein_benin",
+     "type": "profil",
+     "label": "Nodule mammaire bénin",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un nodule mobile, bien limité et élastique chez une femme jeune évoque un fibroadénome ou un kyste.",
+     "si": "La jeune femme palpe un nodule rond et mobile, parfois sensible avant les règles.",
+     "geste": "Le médecin réalise la triple évaluation avec échographie et microbiopsie au moindre doute.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le tissu glandulaire et le stroma prolifèrent ou un canal se dilate.",
+      "cascade": "Une masse bien limitée se forme.",
+      "consequence_cible": "La lésion reste bénigne mais la triple évaluation exclut un cancer."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de signe malin"
+  },
+  {
+   "de": "hernie",
+   "vers": "etranglee",
+   "type": "retour",
+   "label": "irréductible douloureuse"
+  },
+  {
+   "de": "hbp",
+   "vers": "globe",
+   "type": "retour",
+   "label": "rétention"
+  },
+  {
+   "de": "aaa",
+   "vers": "abdomen_aigu",
+   "type": "transverse",
+   "label": "masse battante"
+  },
+  {
+   "de": "pouls",
+   "vers": "aaa",
+   "type": "transverse",
+   "label": "douleur dorsale"
+  },
+  {
+   "de": "adeno_benin",
+   "vers": "adeno_malin",
+   "type": "transverse",
+   "label": "dur et fixé"
+  },
+  {
+   "de": "sein_benin",
+   "vers": "sein_cancer",
+   "type": "transverse",
+   "label": "dur et irrégulier"
+  },
+  {
+   "de": "lipome",
+   "vers": "adeno_malin",
+   "type": "transverse",
+   "label": "profondeur"
+  },
+  {
+   "de": "splenomegalie",
+   "vers": "adeno_malin",
+   "type": "transverse",
+   "label": "hémopathie"
+  },
+  {
+   "de": "hepatomegalie",
+   "vers": "splenomegalie",
+   "type": "transverse",
+   "label": "hypertension portale"
+  }
+ ]
+}

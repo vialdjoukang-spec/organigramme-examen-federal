@@ -1,0 +1,116 @@
+SSP = (129, "S9.13")
+# Algorithme décisionnel du SSP S9.13 (usage non médical de substances, addictions) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin libère les voies aériennes, puis reconnaît le toxique qui tue : opioïde, GHB, cocaïne, méthanol ou sevrage alcoolique.", "entree": "q_overdose"},
+ {"id": "E2", "n": "É2", "titre": "Classer la substance ou le comportement", "but": "Le médecin identifie le produit en cause, car chaque famille a son évaluation et son traitement.", "entree": "q_illicite"},
+ {"id": "E3A", "n": "É3A", "titre": "Opioïdes et stimulants illicites", "but": "Le médecin distingue la dépendance aux opioïdes, qui appelle la substitution, de l'usage de stimulants.", "entree": "q_opio"},
+ {"id": "E3B", "n": "É3B", "titre": "Alcool, cannabis et tabac", "but": "Le médecin mesure la consommation avec des outils simples et repère l'usage à risque ou la dépendance.", "entree": "q_alcool"},
+ {"id": "E3C", "n": "É3C", "titre": "Médicaments ou produits détournés", "but": "Le médecin cherche un mésusage caché de laxatifs, de benzodiazépines ou de stéroïdes.", "entree": "q_laxatifs"},
+ {"id": "E3D", "n": "É3D", "titre": "Gaz récréatifs et addiction sans substance", "but": "Le médecin reconnaît la myélopathie au protoxyde d'azote et le trouble du jeu.", "entree": "q_gaz"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence toxique ne se dessine : le médecin identifie maintenant la substance ou le comportement en cause, sans jugement.",
+ "E2>E3A": "Le patient consomme des opioïdes ou des stimulants illicites : le médecin précise lequel domine.",
+ "E2>E3B": "Le problème porte sur l'alcool, le cannabis ou le tabac : le médecin mesure la consommation.",
+ "E2>E3C": "Le patient détourne un médicament ou un produit : le médecin cherche lequel.",
+ "E2>E3D": "Aucune drogue classique ni aucun médicament ne se dessine : le médecin cherche un gaz récréatif ou une addiction sans substance.",
+ "E3A>E2": "Ni opioïde ni stimulant ne se confirme : le médecin revient au moyeu.",
+ "E3B>E2": "Ni alcool, ni cannabis, ni tabac ne se confirment : le médecin revient au moyeu.",
+ "E3C>E3D": "Aucun mésusage de produit ne se confirme : le médecin cherche un gaz ou une addiction sans substance.",
+}
+
+Q = {
+ # É1
+ "q_overdose": {"e": "E1", "q": "Le patient est-il dans un coma calme avec myosis serré et respiration lente ?",
+   "pourquoi": "Les opioïdes dépriment le centre respiratoire ; l'hypoxie tue en quelques minutes.",
+   "comment": "Le médecin libère les voies aériennes, ventile au ballon et titre la naloxone jusqu'à une respiration suffisante.",
+   "oui": "dx:overdose", "non": "q_ghb", "lo": "toxidrome opioïde", "ln": "pas de myosis"},
+ "q_ghb": {"e": "E1", "q": "Le patient est-il tombé brutalement dans le coma en milieu festif, avec un pouls lent ?",
+   "pourquoi": "Le GHB provoque un coma profond et bref sans antidote, et fait rechercher une soumission chimique.",
+   "comment": "Le médecin place le patient en position latérale, protège les voies aériennes, surveille le réveil et prélève sang et urines tôt.",
+   "oui": "dx:ghb", "non": "q_coc", "lo": "coma festif", "ln": "pas de coma"},
+ "q_coc": {"e": "E1", "q": "Le patient se plaint-il d'une douleur thoracique après une prise de cocaïne ?",
+   "pourquoi": "La cocaïne provoque vasospasme, infarctus et dissection aortique ; un antithrombotique tue en cas de dissection.",
+   "comment": "Le médecin enregistre un ECG, mesure la pression aux deux bras et demande un angio-CT avant tout antithrombotique ; il évite les bêtabloquants purs.",
+   "oui": "dx:cocaine_cv", "non": "q_methanol", "lo": "douleur après cocaïne", "ln": "pas de douleur"},
+ "q_methanol": {"e": "E1", "q": "Le patient a-t-il bu un alcool frelaté ou de l'antigel, avec troubles visuels ou respiration ample ?",
+   "pourquoi": "Le méthanol et l'éthylène glycol produisent des acides qui détruisent la rétine et les reins.",
+   "comment": "Le médecin calcule le trou osmolaire et le trou anionique sur la gazométrie et administre le fomépizole sans attendre le dosage.",
+   "oui": "dx:methanol", "non": "q_dt", "lo": "alcool frelaté", "ln": "pas d'exposition"},
+ "q_dt": {"e": "E1", "q": "Après l'arrêt de l'alcool, le patient tremble-t-il, est-il confus, halluciné, fébrile ou a-t-il convulsé ?",
+   "pourquoi": "Le sevrage libère une hyperactivité adrénergique et glutamatergique qui évolue vers le delirium tremens mortel.",
+   "comment": "Le médecin cote le sevrage, donne la thiamine avant tout glucose et traite par benzodiazépine sous surveillance.",
+   "oui": "dx:dt", "non": "q_illicite", "lo": "sevrage grave", "ln": "pas de sevrage"},
+ # É2
+ "q_illicite": {"e": "E2", "q": "Le patient consomme-t-il de l'héroïne, des opioïdes hors prescription, de la cocaïne ou des amphétamines ?",
+   "pourquoi": "Les drogues illicites dures exposent à l'overdose et aux complications cardiaques et infectieuses.",
+   "comment": "Le médecin interroge sans jugement sur les produits, les voies et la fréquence, et examine les points d'injection.",
+   "oui": "q_opio", "non": "q_courant", "lo": "drogue illicite", "ln": "aucune"},
+ "q_courant": {"e": "E2", "q": "La consommation porte-t-elle sur l'alcool, le cannabis ou le tabac ?",
+   "pourquoi": "Ces trois substances concentrent la plus grande part des usages à risque en médecine de premier recours.",
+   "comment": "Le médecin pose les questions de l'AUDIT-C et interroge sur le cannabis et le tabac.",
+   "oui": "q_alcool", "non": "q_medic", "lo": "alcool, cannabis, tabac", "ln": "aucun"},
+ "q_medic": {"e": "E2", "q": "Le patient détourne-t-il un médicament ou un produit pour se calmer, maigrir ou changer son corps ?",
+   "pourquoi": "Le mésusage de médicaments reste souvent caché et provoque des troubles ioniques ou hormonaux.",
+   "comment": "Le médecin relit les ordonnances renouvelées et interroge sur les produits achetés hors prescription.",
+   "oui": "q_laxatifs", "non": "q_gaz", "lo": "produit détourné", "ln": "aucun"},
+ # É3A
+ "q_opio": {"e": "E3A", "q": "Le patient souffre-t-il de manque à l'arrêt des opioïdes et perd-il le contrôle de sa consommation ?",
+   "pourquoi": "La dépendance aux opioïdes répond au traitement de substitution, qui réduit la mortalité.",
+   "comment": "Le médecin recherche les signes de manque, les critères de dépendance et les complications infectieuses.",
+   "oui": "dx:opioides", "non": "q_stim", "lo": "dépendance", "ln": "pas de manque"},
+ "q_stim": {"e": "E3A", "q": "Le patient consomme-t-il régulièrement cocaïne ou amphétamines, avec agitation ou effondrement dysphorique après la prise ?",
+   "pourquoi": "Les stimulants épuisent la dopamine et provoquent une descente dépressive qui entretient la consommation.",
+   "comment": "Le médecin précise la fréquence, recherche douleur thoracique et troubles psychiques et propose un suivi addictologique.",
+   "oui": "dx:stimulants", "non": "q_courant", "lo": "usage régulier", "ln": "usage absent"},
+ # É3B
+ "q_alcool": {"e": "E3B", "q": "Le score AUDIT-C est-il positif, ou la GGT et le volume globulaire moyen sont-ils élevés ?",
+   "pourquoi": "Ces repères simples dépistent une consommation d'alcool à risque ou une dépendance.",
+   "comment": "Le médecin calcule l'AUDIT-C, cherche des signes cliniques d'alcool et demande GGT et VGM.",
+   "oui": "dx:alcool", "non": "q_cannabis", "lo": "alcool à risque", "ln": "alcool modéré"},
+ "q_cannabis": {"e": "E3B", "q": "Le patient fume-t-il du cannabis chaque jour, avec apathie, baisse scolaire ou vomissements cycliques ?",
+   "pourquoi": "L'usage quotidien altère la motivation et la mémoire et peut provoquer un syndrome d'hyperémèse.",
+   "comment": "Le médecin précise la fréquence, recherche les douches chaudes qui soulagent les vomissements et les troubles psychotiques.",
+   "oui": "dx:cannabis", "non": "q_tabac", "lo": "usage quotidien", "ln": "usage absent"},
+ "q_tabac": {"e": "E3B", "q": "Le patient fume-t-il du tabac, avec une première cigarette peu après le réveil ?",
+   "pourquoi": "Un délai court avant la première cigarette signe une forte dépendance à la nicotine.",
+   "comment": "Le médecin calcule le score de Fagerström et propose une substitution combinée ou la varénicline.",
+   "oui": "dx:tabac", "non": "q_medic", "lo": "fumeur", "ln": "non-fumeur"},
+ # É3C
+ "q_laxatifs": {"e": "E3C", "q": "Le patient présente-t-il une hypokaliémie avec alcalose et pression normale, ou prend-il des laxatifs, des diurétiques ou des hormones thyroïdiennes sans indication ?",
+   "pourquoi": "Le mésusage caché de laxatifs ou de diurétiques pour maigrir vide le potassium et menace le cœur.",
+   "comment": "Le médecin dose potassium et chlore urinaire, recherche un trouble alimentaire et demande un dépistage urinaire de diurétiques.",
+   "oui": "dx:laxatifs", "non": "q_bzd", "lo": "mésusage caché", "ln": "aucun"},
+ "q_bzd": {"e": "E3C", "q": "Le patient renouvelle-t-il des benzodiazépines ou des somnifères depuis des mois ou des années ?",
+   "pourquoi": "L'usage prolongé crée une tolérance et une dépendance ; l'arrêt brutal provoque un sevrage dangereux.",
+   "comment": "Le médecin relit l'historique des ordonnances et planifie une décroissance progressive.",
+   "oui": "dx:bzd", "non": "q_steroides", "lo": "usage prolongé", "ln": "usage bref"},
+ "q_steroides": {"e": "E3C", "q": "Le patient a-t-il pris de la masse rapidement, avec acné, gynécomastie ou atrophie testiculaire ?",
+   "pourquoi": "Les stéroïdes anabolisants freinent l'axe gonadotrope et exposent aux complications cardiaques et hépatiques.",
+   "comment": "Le médecin examine la peau, les seins et les testicules et dose testostérone, LH, lipides et enzymes hépatiques.",
+   "oui": "dx:steroides", "non": "q_gaz", "lo": "signes anabolisants", "ln": "aucun signe"},
+ # É3D
+ "q_gaz": {"e": "E3D", "q": "Le jeune consommateur de protoxyde d'azote ou de solvants présente-t-il une ataxie ou des fourmillements des membres ?",
+   "pourquoi": "Le protoxyde d'azote inactive la vitamine B12 et provoque une myélopathie.",
+   "comment": "Le médecin recherche un trouble de la sensibilité profonde, dose la vitamine B12 et l'homocystéine et demande une IRM médullaire.",
+   "oui": "dx:gaz", "non": "q_jeu", "lo": "atteinte neurologique", "ln": "pas d'atteinte"},
+ "q_jeu": {"e": "E3D", "q": "Le patient perd-il des sommes croissantes, cherche-t-il à se refaire et ment-il à ses proches ?",
+   "pourquoi": "Le circuit de la récompense s'emballe sans substance et la perte de contrôle signe le trouble du jeu.",
+   "comment": "Le médecin interroge sur les pertes, les dettes et les mensonges et évalue le risque suicidaire.",
+   "oui": "dx:jeu", "non": "imp:addiction", "lo": "perte de contrôle", "ln": "contrôle conservé"},
+}
+
+IMPASSES = {
+ "addiction": {"titre": "Aucune addiction ne se confirme", "texte": "Le médecin revoit le patient, recherche un trouble psychique associé et propose un entretien motivationnel si la consommation inquiète."},
+ "alcool_confus": {"titre": "Une complication de l'alcool reste à exclure", "texte": "Le médecin recherche un hématome sous-dural, une infection, une hypoglycémie et une encéphalopathie de Wernicke, avec scanner et thiamine."},
+}
+
+SORTIES = {
+ "alcool": [{"q": "Le patient alcoolique est-il confus, fébrile ou ataxique ?", "vers": "imp:alcool_confus", "pourquoi": "Plusieurs complications graves se cachent derrière l'ivresse."},
+            {"q": "Le patient tremble-t-il ou hallucine-t-il depuis l'arrêt ?", "vers": "q_dt", "pourquoi": "Un sevrage grave impose l'hospitalisation."}],
+ "stimulants": [{"q": "Le patient ressent-il une douleur thoracique ?", "vers": "q_coc", "pourquoi": "Une dissection ou un infarctus doit être exclu."}],
+ "opioides": [{"q": "Le patient est-il somnolent avec un myosis serré ?", "vers": "q_overdose", "pourquoi": "Une overdose impose la naloxone."}],
+ "bzd": [{"q": "Le patient associe-t-il les benzodiazépines à des opioïdes ou à l'alcool, avec somnolence ?", "vers": "q_overdose", "pourquoi": "L'association déprime la respiration."}],
+ "tabac": [{"q": "Le score AUDIT-C est-il positif ?", "vers": "q_alcool", "pourquoi": "Le tabac s'associe souvent à une consommation d'alcool à risque."}],
+}

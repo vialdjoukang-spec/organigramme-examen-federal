@@ -1,0 +1,118 @@
+SSP = (105, "S8.1")
+# Algorithme décisionnel du SSP S8.1 (traumatismes abdominaux) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin conduit le bilan ABCDE avec eFAST : il envoie au bloc le patient instable qui saigne dans le ventre, cherche ailleurs le saignement si l'eFAST est négatif, puis écarte la péritonite et le syndrome du compartiment abdominal.", "entree": "q_instable"},
+ {"id": "E2", "n": "É2", "titre": "Classer le traumatisme chez le patient stable", "but": "Le médecin sépare la plaie pénétrante, l'atteinte urinaire, l'atteinte d'un organe plein et l'atteinte profonde ou pariétale.", "entree": "q_penetrant"},
+ {"id": "E3A", "n": "É3A", "titre": "Organes des hypochondres", "but": "Le médecin cherche une lésion de la rate, du foie ou du diaphragme.", "entree": "q_rate"},
+ {"id": "E3B", "n": "É3B", "titre": "Organes profonds", "but": "Le médecin cherche une lésion duodéno-pancréatique ou mésentérique, que l'eFAST ne voit pas.", "entree": "q_pancreas"},
+ {"id": "E3C", "n": "É3C", "titre": "Voies urinaires", "but": "Le médecin situe l'origine d'une hématurie : vessie extra- ou intrapéritonéale, puis rein.", "entree": "q_vextra"},
+ {"id": "E3D", "n": "É3D", "titre": "Plaie et paroi abdominale", "but": "Le médecin explore une plaie qui franchit le fascia, puis distingue l'hématome de la gaine de la contusion simple.", "entree": "q_plaie"},
+]
+
+PASSAGES = {
+ "E1>E2": "Le patient est stable et l'abdomen ne montre pas de péritonite : le médecin classe le traumatisme.",
+ "E2>E3A": "La douleur siège dans un hypochondre : le médecin cherche une lésion de la rate, du foie ou du diaphragme.",
+ "E2>E3B": "La douleur est centrale ou dorsale : le médecin cherche une lésion profonde.",
+ "E2>E3C": "Le patient saigne dans les urines : le médecin situe la lésion urinaire.",
+ "E2>E3D": "Une plaie traverse la paroi : le médecin vérifie si elle franchit le fascia.",
+ "E3A>E3B": "Aucun organe des hypochondres n'explique la douleur : le médecin cherche une lésion profonde.",
+ "E3B>E3D": "Aucune lésion profonde ne se confirme : le médecin examine la paroi.",
+}
+
+Q = {
+ # É1
+ "q_instable": {"e": "E1", "q": "Le patient est-il instable, avec hypotension, tachycardie ou extrémités froides malgré le remplissage initial ?",
+   "pourquoi": "Un saignement abdominal massif tue en quelques dizaines de minutes, et la chirurgie seule l'arrête.",
+   "comment": "Le médecin mesure pression, fréquence et remplissage capillaire, pose deux voies veineuses et commande le sang.",
+   "oui": "q_vasc", "non": "q_perito", "lo": "instable", "ln": "stable"},
+ "q_vasc": {"e": "E1", "q": "Le collapsus est-il immédiat et profond, ou les deux jambes sont-elles froides et sans pouls ?",
+   "pourquoi": "Une plaie de l'aorte ou de la veine cave saigne trop vite pour toute imagerie, et l'ischémie des deux jambes signe l'aorte.",
+   "comment": "Le médecin palpe les pouls fémoraux, compare la pression aux bras et envoie le patient directement au bloc.",
+   "oui": "dx:vasculaire", "non": "q_efast", "lo": "lésion vasculaire", "ln": "pouls présents"},
+ "q_efast": {"e": "E1", "q": "L'eFAST montre-t-il du liquide libre dans l'abdomen ?",
+   "pourquoi": "Chez le patient instable, du liquide libre signe un hémopéritoine, souvent splénique ou hépatique, qui impose le bloc sans scanner.",
+   "comment": "Le médecin explore à l'échographie les espaces de Morison, spléno-rénal et pelvien et le péricarde.",
+   "oui": "dx:choc", "non": "dx:retro", "lo": "eFAST positif", "ln": "eFAST négatif"},
+ "q_perito": {"e": "E1", "q": "L'abdomen présente-t-il une défense ou une contracture, ou l'imagerie montre-t-elle de l'air libre ?",
+   "pourquoi": "Une perforation d'organe creux répand le contenu digestif et provoque une péritonite.",
+   "comment": "Le médecin palpe l'abdomen à la recherche d'une défense et demande un scanner.",
+   "oui": "dx:perforation", "non": "q_sca", "lo": "péritonite", "ln": "abdomen souple"},
+ "q_sca": {"e": "E1", "q": "L'abdomen est-il tendu avec une pression intravésicale élevée et une défaillance d'organe (oligurie, hypoxie) ?",
+   "pourquoi": "Une pression abdominale élevée écrase les reins, les veines et le diaphragme.",
+   "comment": "Le médecin mesure la pression intravésicale par la sonde et surveille diurèse et ventilation.",
+   "oui": "dx:sca", "non": "q_penetrant", "lo": "hyperpression", "ln": "pression normale"},
+ # É2
+ "q_penetrant": {"e": "E2", "q": "Le patient présente-t-il une plaie qui traverse la paroi abdominale ?",
+   "pourquoi": "Une plaie pénétrante relève d'une exploration du trajet, une contusion d'une évaluation des organes.",
+   "comment": "Le médecin inspecte l'abdomen, le dos et les flancs, laisse en place tout objet planté et note la taille de la plaie.",
+   "oui": "q_plaie", "non": "q_hematurie", "lo": "plaie", "ln": "contusion"},
+ "q_hematurie": {"e": "E2", "q": "Le patient présente-t-il une hématurie ?",
+   "pourquoi": "Une hématurie après un traumatisme désigne une lésion du rein ou de la vessie.",
+   "comment": "Le médecin cherche du sang au méat avant tout sondage, puis fait une bandelette urinaire ; un sang au méat interdit le sondage à l'aveugle.",
+   "oui": "q_vextra", "non": "q_quadrant", "lo": "hématurie", "ln": "urines claires"},
+ "q_quadrant": {"e": "E2", "q": "La douleur siège-t-elle dans un hypochondre ou se projette-t-elle vers une épaule ?",
+   "pourquoi": "Le foie et la rate occupent les hypochondres, et le sang sous le diaphragme irradie à l'épaule.",
+   "comment": "Le médecin palpe les quatre quadrants et demande où la douleur irradie.",
+   "oui": "q_rate", "non": "q_pancreas", "lo": "hypochondre", "ln": "centre ou dos"},
+ # É3A
+ "q_rate": {"e": "E3A", "q": "La douleur siège-t-elle dans l'hypochondre gauche, avec une irradiation à l'épaule gauche ou des côtes basses fracturées ?",
+   "pourquoi": "La rate se rompt sous les côtes gauches et peut saigner en deux temps.",
+   "comment": "Le médecin palpe les côtes basses et demande un scanner avec injection.",
+   "oui": "dx:rate", "non": "q_foie", "lo": "hypochondre gauche", "ln": "côté gauche indemne"},
+ "q_foie": {"e": "E3A", "q": "La douleur siège-t-elle dans l'hypochondre droit, avec des transaminases élevées ?",
+   "pourquoi": "Le foie volumineux et fixé se lacère lors d'un choc ou d'une décélération.",
+   "comment": "Le médecin palpe l'hypochondre droit, dose les transaminases et demande un scanner avec injection.",
+   "oui": "dx:foie", "non": "q_diaph", "lo": "hypochondre droit", "ln": "côté droit indemne"},
+ "q_diaph": {"e": "E3A", "q": "Le patient est-il essoufflé, avec des bruits digestifs entendus dans l'hémithorax gauche ?",
+   "pourquoi": "Une rupture du diaphragme laisse monter les viscères dans le thorax.",
+   "comment": "Le médecin ausculte le thorax et demande une radiographie et un scanner thoracique.",
+   "oui": "dx:diaphragme", "non": "q_pancreas", "lo": "viscères thoraciques", "ln": "thorax normal"},
+ # É3B
+ "q_pancreas": {"e": "E3B", "q": "Un choc épigastrique (guidon, volant) s'accompagne-t-il d'une douleur dorsale et d'une lipase élevée ?",
+   "pourquoi": "Le pancréas et le duodénum sont écrasés contre la colonne et saignent ou fuient en arrière.",
+   "comment": "Le médecin recherche une ecchymose épigastrique, dose la lipase et demande un scanner répété si nécessaire.",
+   "oui": "dx:pancreas", "non": "q_mesentere", "lo": "atteinte pancréatique", "ln": "lipase normale"},
+ "q_mesentere": {"e": "E3B", "q": "Après une décélération, le patient présente-t-il une marque de ceinture, des rectorragies ou des lactates élevés ?",
+   "pourquoi": "La décélération arrache le mésentère et coupe la vascularisation de l'intestin.",
+   "comment": "Le médecin recherche une ecchymose de ceinture, dose les lactates et demande un scanner avec injection.",
+   "oui": "dx:mesentere", "non": "q_gaine", "lo": "ischémie suspecte", "ln": "pas d'ischémie"},
+ # É3C
+ "q_vextra": {"e": "E3C", "q": "L'hématurie accompagne-t-elle une fracture du bassin ?",
+   "pourquoi": "Les fragments osseux du bassin lacèrent la vessie sous le péritoine.",
+   "comment": "Le médecin palpe le bassin avec douceur, demande une radiographie du bassin et une cystographie au scanner.",
+   "oui": "dx:vessieextra", "non": "q_vintra", "lo": "bassin fracturé", "ln": "bassin intact"},
+ "q_vintra": {"e": "E3C", "q": "L'hématurie s'accompagne-t-elle d'une ascite ou d'une créatinine qui monte, après un choc sur une vessie pleine ?",
+   "pourquoi": "Une vessie pleine éclate dans le péritoine, et l'urine réabsorbée élève la créatinine.",
+   "comment": "Le médecin interroge sur la miction avant le choc, recherche une ascite à l'échographie et demande une cystographie.",
+   "oui": "dx:vessieintra", "non": "q_rein", "lo": "urine intrapéritonéale", "ln": "pas d'ascite"},
+ "q_rein": {"e": "E3C", "q": "L'hématurie suit-elle un choc lombaire ou une fracture des côtes basses ou des processus transverses ?",
+   "pourquoi": "Le rein est comprimé contre les côtes et la colonne et saigne dans les urines ou autour de lui.",
+   "comment": "Le médecin palpe les fosses lombaires et demande un scanner avec temps tardif excrétoire.",
+   "oui": "dx:rein", "non": "imp:urinaire", "lo": "choc lombaire", "ln": "aucun profil"},
+ # É3D
+ "q_plaie": {"e": "E3D", "q": "L'exploration montre-t-elle que la plaie franchit le fascia, sans lésion d'organe à l'imagerie ?",
+   "pourquoi": "Une plaie qui franchit le fascia peut léser un viscère, et un objet planté fait tampon jusqu'au bloc.",
+   "comment": "Le médecin explore la plaie sous anesthésie locale, laisse en place un objet planté et demande un scanner.",
+   "oui": "dx:plaie", "non": "q_gaine", "lo": "fascia franchi", "ln": "plaie superficielle"},
+ "q_gaine": {"e": "E3D", "q": "Une masse douloureuse de la paroi est-elle apparue sous anticoagulant, après un effort ou une toux ?",
+   "pourquoi": "Une artère épigastrique rompue saigne dans la gaine du muscle droit.",
+   "comment": "Le médecin fait contracter les abdominaux (signe de Fothergill) et demande une échographie de la paroi.",
+   "oui": "dx:gaine", "non": "q_contusion", "lo": "masse pariétale", "ln": "pas de masse"},
+ "q_contusion": {"e": "E3D", "q": "La douleur reste-t-elle limitée à la paroi, sans défense, sans marque de ceinture, avec des constantes normales ?",
+   "pourquoi": "Une contusion simple ne lèse que la paroi, mais une lésion profonde peut se révéler plus tard.",
+   "comment": "Le médecin palpe la paroi en contraction et en relâchement et réévalue le patient après quelques heures.",
+   "oui": "dx:contusion", "non": "imp:paroi", "lo": "paroi seule", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "urinaire": {"titre": "L'hématurie reste inexpliquée", "texte": "Le médecin demande un scanner avec temps excrétoire et une urétrographie en cas de sang au méat, et appelle l'urologue."},
+ "paroi": {"titre": "La douleur reste inexpliquée", "texte": "Le médecin garde le patient en observation, répète l'examen et l'hémoglobine et demande un scanner avec injection."},
+}
+
+SORTIES = {
+ "contusion": [{"q": "La douleur augmente-t-elle, ou une marque de ceinture apparaît-elle ?", "vers": "q_mesentere", "pourquoi": "Une lésion intestinale ou mésentérique peut se révéler en différé."}],
+ "rate": [{"q": "Le patient devient-il instable ?", "vers": "q_instable", "pourquoi": "Une rupture en deux temps impose le bloc."}],
+ "foie": [{"q": "Le patient devient-il instable ?", "vers": "q_instable", "pourquoi": "Un saignement hépatique actif impose l'embolisation ou le bloc."}],
+ "rein": [{"q": "Le patient devient-il instable ?", "vers": "q_instable", "pourquoi": "Un rein qui saigne activement impose l'embolisation ou la chirurgie."}],
+ "plaie": [{"q": "Une défense ou une instabilité apparaissent-elles ?", "vers": "q_instable", "pourquoi": "Une lésion viscérale méconnue impose la laparotomie."}],
+}

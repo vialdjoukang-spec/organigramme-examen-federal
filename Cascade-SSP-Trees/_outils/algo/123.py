@@ -1,0 +1,115 @@
+SSP = (123, "S9.7")
+# Algorithme décisionnel du SSP S9.7 (peur irrationnelle, peur de la maladie) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin contrôle constantes, saturation, glycémie et ECG, puis élimine la cause somatique masquée, le délire de fuite et le refus d'un soin vital.", "entree": "q_somat"},
+ {"id": "E2", "n": "É2", "titre": "Classer la peur", "but": "Le médecin distingue une crise aiguë, une peur centrée sur le corps, une obsession et une peur de situations, car chaque forme ouvre son étage.", "entree": "q_crise"},
+ {"id": "E3A", "n": "É3A", "titre": "Peur aiguë par crise", "but": "Le médecin distingue la panique avec hyperventilation de la réaction de stress après un traumatisme.", "entree": "q_trauma"},
+ {"id": "E3B", "n": "É3B", "titre": "Peur centrée sur la maladie", "but": "Le médecin mesure la critique conservée, la cible de la peur et la place des plaintes physiques.", "entree": "q_ekbom"},
+ {"id": "E3C", "n": "É3C", "titre": "Peur de situations ou d'objets", "but": "Le médecin identifie ce qui déclenche la peur et ce que le patient évite.", "entree": "q_separation"},
+ {"id": "E3D", "n": "É3D", "titre": "Obsessions et rituels", "but": "Le médecin distingue l'obsession de contamination de la préoccupation pour un défaut physique.", "entree": "q_toc"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe maintenant la forme de la peur.",
+ "E2>E3A": "La peur survient par crise brève ou après un traumatisme : le médecin précise le mécanisme de la crise.",
+ "E2>E3B": "La peur porte sur le corps ou une maladie : le médecin mesure la critique et la cible.",
+ "E2>E3C": "La peur naît d'une situation ou d'un objet : le médecin cherche le déclencheur et l'évitement.",
+ "E2>E3D": "Des pensées intrusives poussent à des rituels : le médecin précise leur thème.",
+}
+
+Q = {
+ # É1
+ "q_somat": {"e": "E1", "q": "La crise d'angoisse s'accompagne-t-elle de dyspnée, de douleur thoracique, de sibilances, d'urticaire ou de constantes anormales ?",
+   "pourquoi": "Une anaphylaxie, un syndrome coronarien, une embolie ou un asthme grave provoquent une angoisse intense qui masque la cause.",
+   "comment": "Le médecin mesure pouls, pression, saturation et glycémie, ausculte, inspecte la peau et enregistre un ECG avant de parler d'anxiété.",
+   "oui": "dx:somatique", "non": "q_persec", "lo": "signe somatique", "ln": "examen normal"},
+ "q_persec": {"e": "E1", "q": "Le patient est-il convaincu d'être poursuivi ou menacé, au point de fuir de façon dangereuse ?",
+   "pourquoi": "Un délire de persécution aigu pousse à la fuite ou à la défense et peut cacher une cause toxique ou organique.",
+   "comment": "Le médecin sécurise le lieu, explore la conviction sans la contredire et cherche fièvre, confusion ou toxique.",
+   "oui": "dx:persecution", "non": "q_refus", "lo": "délire de fuite", "ln": "pas de délire"},
+ "q_refus": {"e": "E1", "q": "La peur des aiguilles, du sang ou de l'hôpital fait-elle refuser au patient un soin vital ?",
+   "pourquoi": "Un refus dicté par la terreur met la vie en jeu et oblige à évaluer la capacité de discernement.",
+   "comment": "Le médecin apaise, explique, propose une anxiolyse et évalue si le patient comprend et pèse les conséquences de son refus.",
+   "oui": "dx:refus", "non": "q_crise", "lo": "refus vital", "ln": "soins acceptés"},
+ # É2
+ "q_crise": {"e": "E2", "q": "La peur survient-elle par crise brutale de quelques minutes ou juste après un événement traumatique ?",
+   "pourquoi": "Une crise brève relève de la panique ou du stress aigu ; une peur durable relève d'un trouble anxieux chronique.",
+   "comment": "Le médecin fait décrire le début, la durée et la fin de la dernière crise et recherche un événement précis.",
+   "oui": "q_trauma", "non": "q_maladie", "lo": "crise aiguë", "ln": "peur durable"},
+ "q_maladie": {"e": "E2", "q": "La peur porte-t-elle sur le corps, une maladie ou une infestation ?",
+   "pourquoi": "L'anxiété de santé forme une famille propre, où la présence ou non d'une critique sépare l'anxiété du délire.",
+   "comment": "Le médecin demande ce que le patient redoute exactement et combien d'examens il a déjà faits.",
+   "oui": "q_ekbom", "non": "q_obsession", "lo": "peur du corps", "ln": "autre peur"},
+ "q_obsession": {"e": "E2", "q": "Des pensées intrusives répétées poussent-elles le patient à laver, vérifier ou se scruter dans le miroir ?",
+   "pourquoi": "Une obsession suivie d'un rituel qui soulage relève du spectre obsessionnel et non d'une phobie.",
+   "comment": "Le médecin demande combien de temps les rituels prennent chaque jour et ce qui se passe s'il les empêche.",
+   "oui": "q_toc", "non": "q_separation", "lo": "rituels", "ln": "pas de rituel"},
+ # É3A
+ "q_trauma": {"e": "E3A", "q": "La peur a-t-elle débuté juste après un traumatisme, avec sidération, mutisme ou désorientation ?",
+   "pourquoi": "Le stress aigu sidère le patient, et une lésion somatique liée au traumatisme doit d'abord être exclue.",
+   "comment": "Le médecin examine les lésions, apaise sans débriefing forcé et oriente vers un suivi.",
+   "oui": "dx:terreur", "non": "q_tetanie", "lo": "après traumatisme", "ln": "pas de traumatisme"},
+ "q_tetanie": {"e": "E3A", "q": "La crise s'accompagne-t-elle de souffle rapide, de fourmillements autour de la bouche ou de contractures des mains ?",
+   "pourquoi": "L'hyperventilation provoque une alcalose qui abaisse le calcium ionisé et contracte les mains.",
+   "comment": "Le médecin observe la respiration, cherche le signe de Trousseau et guide une respiration abdominale lente.",
+   "oui": "dx:panique", "non": "imp:crise", "lo": "hyperventilation", "ln": "pas d'hyperventilation"},
+ # É3B
+ "q_ekbom": {"e": "E3B", "q": "Le patient est-il absolument convaincu d'être infesté par des parasites, sans aucun doute possible ?",
+   "pourquoi": "Une conviction inébranlable sans critique signe un trouble délirant somatique et non une anxiété de santé.",
+   "comment": "Le médecin écoute le récit, examine la peau et les échantillons apportés et teste si un doute est accessible.",
+   "oui": "dx:ekbom", "non": "q_multi", "lo": "conviction délirante", "ln": "doute présent"},
+ "q_multi": {"e": "E3B", "q": "Le patient se plaint-il de symptômes physiques multiples et persistants qui occupent sa pensée malgré des bilans négatifs ?",
+   "pourquoi": "Dans le trouble à symptomatologie somatique, le patient souffre de ses symptômes eux-mêmes et non de la crainte d'une maladie.",
+   "comment": "Le médecin recense les plaintes, les consultations et le temps consacré aux symptômes.",
+   "oui": "dx:somatisation", "non": "q_cible", "lo": "plaintes multiples", "ln": "peu de plaintes"},
+ "q_cible": {"e": "E3B", "q": "La peur vise-t-elle une maladie précise, comme le cancer, le cœur ou le VIH, avec des vérifications répétées ?",
+   "pourquoi": "Une peur ciblée avec vérifications signe une nosophobie, qui répond à l'exposition.",
+   "comment": "Le médecin demande quelle maladie le patient redoute et combien de fois il s'examine ou consulte.",
+   "oui": "dx:nosophobie", "non": "q_hypo", "lo": "maladie ciblée", "ln": "peur diffuse"},
+ "q_hypo": {"e": "E3B", "q": "Le patient craint-il d'avoir une maladie grave malgré des examens normaux, tout en admettant qu'il exagère peut-être ?",
+   "pourquoi": "La persistance du doute avec une critique accessible signe l'anxiété liée à la maladie.",
+   "comment": "Le médecin demande si le patient peut envisager qu'il n'est pas malade et quel effet ont les examens rassurants.",
+   "oui": "dx:hypocondrie", "non": "imp:sante", "lo": "critique conservée", "ln": "pas de peur durable"},
+ # É3C
+ "q_separation": {"e": "E3C", "q": "L'enfant se plaint-il de maux physiques les jours d'école, qui disparaissent le week-end ou près de ses parents ?",
+   "pourquoi": "La peur d'être séparé de la figure d'attachement s'exprime par le corps et suit le calendrier scolaire.",
+   "comment": "Le médecin demande aux parents le rythme des plaintes et le comportement au moment de la séparation.",
+   "oui": "dx:separation", "non": "q_agora", "lo": "jours d'école", "ln": "non concerné"},
+ "q_agora": {"e": "E3C", "q": "Le patient évite-t-il les transports, les foules ou les lieux d'où il serait difficile de s'échapper ?",
+   "pourquoi": "La crainte de ne pas pouvoir fuir ou être secouru signe l'agoraphobie, souvent après des attaques de panique.",
+   "comment": "Le médecin fait lister les lieux évités et demande si le patient sort seul.",
+   "oui": "dx:agoraphobie", "non": "q_sociale", "lo": "évitement des lieux", "ln": "pas d'évitement"},
+ "q_sociale": {"e": "E3C", "q": "Le patient redoute-t-il le jugement des autres, avec rougissement, tremblement ou blocage quand il parle ?",
+   "pourquoi": "La peur d'être évalué négativement signe l'anxiété sociale.",
+   "comment": "Le médecin demande quelles situations sociales le patient évite et ce qu'il craint qu'on pense de lui.",
+   "oui": "dx:sociale", "non": "q_phobie", "lo": "peur du jugement", "ln": "pas de peur sociale"},
+ "q_phobie": {"e": "E3C", "q": "Un objet ou une situation précise déclenche-t-il une peur immédiate et disproportionnée que le patient évite ?",
+   "pourquoi": "Une peur immédiate, ciblée et évitée signe une phobie spécifique, qui répond à l'exposition.",
+   "comment": "Le médecin fait nommer l'objet redouté et décrire la réaction quand il le rencontre.",
+   "oui": "dx:phobie", "non": "imp:situation", "lo": "objet précis", "ln": "aucun objet"},
+ # É3D
+ "q_toc": {"e": "E3D", "q": "Les obsessions de contamination ou de maladie entraînent-elles des lavages ou des vérifications de plus d'une heure par jour ?",
+   "pourquoi": "Des rituels qui prennent plus d'une heure par jour et soulagent l'angoisse signent un TOC.",
+   "comment": "Le médecin chiffre le temps des rituels et examine les mains à la recherche d'une irritation par les lavages.",
+   "oui": "dx:toc", "non": "q_bdd", "lo": "rituels longs", "ln": "rituels brefs"},
+ "q_bdd": {"e": "E3D", "q": "Le patient est-il préoccupé par un défaut physique minime ou invisible pour les autres ?",
+   "pourquoi": "Une préoccupation obsédante pour l'apparence signe la dysmorphophobie, qui expose au suicide et aux chirurgies répétées.",
+   "comment": "Le médecin demande quel défaut gêne le patient, combien de temps il se regarde et quels gestes il a déjà tentés.",
+   "oui": "dx:bdd", "non": "imp:obsession", "lo": "défaut imaginé", "ln": "pas de préoccupation"},
+}
+
+IMPASSES = {
+ "crise": {"titre": "La crise reste inexpliquée", "texte": "Le médecin recherche une hyperthyroïdie, un sevrage ou une prise de stimulants, puis revoit le patient après un ECG."},
+ "sante": {"titre": "Aucune anxiété de santé ne se confirme", "texte": "Le médecin reprend l'examen clinique complet et suit le patient sans multiplier les examens."},
+ "situation": {"titre": "Aucune peur ciblée ne se confirme", "texte": "Le médecin recherche une anxiété généralisée ou une dépression et propose une évaluation psychiatrique."},
+ "obsession": {"titre": "Aucun trouble obsessionnel ne se confirme", "texte": "Le médecin réévalue la peur avec une échelle structurée et adresse en psychiatrie si elle persiste."},
+}
+
+SORTIES = {
+ "panique": [{"q": "S'agit-il d'un premier épisode, avec douleur thoracique ou dyspnée qui persiste ?", "vers": "q_somat", "pourquoi": "Le médecin exclut d'abord une cause somatique grave."}],
+ "terreur": [{"q": "Le patient présente-t-il une douleur ou une lésion après le traumatisme ?", "vers": "q_somat", "pourquoi": "Une lésion somatique peut se cacher derrière la sidération."}],
+ "hypocondrie": [{"q": "La critique disparaît-elle, au point que le patient n'admet plus aucun doute ?", "vers": "q_ekbom", "pourquoi": "Une conviction sans critique fait passer au trouble délirant."}],
+ "agoraphobie": [{"q": "Le patient vit-il des crises brutales avec souffle rapide et fourmillements ?", "vers": "q_tetanie", "pourquoi": "Un trouble panique accompagne souvent l'agoraphobie."}],
+ "bdd": [{"q": "Le patient évoque-t-il des idées de mort à cause de son apparence ?", "vers": "imp:obsession", "pourquoi": "Le risque suicidaire de la dysmorphophobie impose une évaluation psychiatrique."}],
+ "nosophobie": [{"q": "Les vérifications prennent-elles plus d'une heure par jour ?", "vers": "q_toc", "pourquoi": "Des rituels longs font reconsidérer un TOC."}],
+}

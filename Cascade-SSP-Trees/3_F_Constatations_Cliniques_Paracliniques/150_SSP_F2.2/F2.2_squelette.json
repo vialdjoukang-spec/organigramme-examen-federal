@@ -1,0 +1,504 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 150,
+  "code": "F2.2",
+  "titre": "Enzymes cardiaques anormales",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/150_SSP_F2.2/json_F2.2_à_Auditer",
+  "regle_or": "Le médecin croise la clinique, l'ECG réalisé en moins de dix minutes et la cinétique de la troponine ultrasensible, alerte le 144 devant un STEMI et exclut cliniquement une dissection aortique et une hémorragie cérébrale avant tout antiagrégant ou anticoagulant."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le dosage de troponine, de CK ou de NT-proBNP du patient est anormal.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F2.2 · Enzymes cardiaques",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une troponine élevée traduit une lésion myocardique, ischémique ou non ; le NT-proBNP traduit l'étirement des parois.",
+     "si": "Le patient présente une troponine, des CK ou un NT-proBNP élevés, avec ou sans douleur thoracique.",
+     "geste": "Le médecin précise la douleur, la dyspnée, le contexte, réalise l'ECG et répète la troponine pour obtenir un delta, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une ischémie, une inflammation, un étirement, un traumatisme ou une infiltration lèsent les cardiomyocytes.",
+      "cascade": "Les cardiomyocytes lésés libèrent la troponine.",
+      "consequence_cible": "Le delta de troponine distingue lésion aiguë et élévation chronique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La troponine traduit-elle un infarctus aigu, une dissection, une embolie, un choc ou une atteinte cérébrale ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "ECG à 10 min · delta de troponine · PA aux deux bras",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un sus-décalage du ST impose le 144 et la reperfusion ; une douleur déchirante ou un déficit neurologique interdisent l'antithrombotique avant imagerie.",
+     "si": "La troponine s'élève avec douleur thoracique, sus-décalage du ST, choc, dyspnée brutale, asymétrie tensionnelle ou déficit neurologique.",
+     "geste": "Le médecin réalise l'ECG en moins de dix minutes, mesure la pression aux deux bras, répète la troponine et réalise l'échocardiographie au lit.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une occlusion coronaire, une dissection, une surcharge droite ou un orage catécholergique lèsent brutalement le myocarde.",
+      "cascade": "La nécrose progresse de l'endocarde vers l'épicarde.",
+      "consequence_cible": "Le temps de revascularisation conditionne la survie du muscle."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un STEMI, un NSTEMI, une dissection, une embolie, un choc septique ou une atteinte cérébrale expliquent-ils la troponine ?",
+   "noeuds": [
+    {
+     "id": "stemi",
+     "type": "rouge",
+     "label": "Infarctus avec sus-décalage du ST",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un sus-décalage du ST avec image en miroir impose le 144 et l'angioplastie primaire.",
+     "si": "Le patient ressent une douleur thoracique constrictive prolongée ; l'ECG montre un sus-décalage du ST.",
+     "geste": "Le médecin alerte le 144, administre les antithrombotiques après exclusion d'une dissection et organise l'angioplastie primaire.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Une plaque se rompt et un thrombus occlut la coronaire.",
+      "cascade": "La nécrose progresse de l'endocarde vers l'épicarde.",
+      "consequence_cible": "Chaque minute sans reperfusion détruit du muscle."
+     }
+    },
+    {
+     "id": "nstemi",
+     "type": "rouge",
+     "label": "Infarctus sans sus-décalage du ST",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur thoracique avec delta de troponine positif sans sus-décalage signe un NSTEMI.",
+     "si": "Le patient coronarien présente une douleur thoracique avec sous-décalage du ST ou ECG normal et troponine qui monte.",
+     "geste": "Le médecin administre les antithrombotiques, stratifie le risque et organise la coronarographie.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Un thrombus sub-occlusif se forme sur une plaque instable.",
+      "cascade": "Des micro-emboles atteignent la microcirculation.",
+      "consequence_cible": "Le sous-endocarde se nécrose."
+     }
+    },
+    {
+     "id": "dissection",
+     "type": "rouge",
+     "label": "Dissection aortique étendue aux coronaires",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un pseudo-STEMI inférieur avec douleur déchirante ou asymétrie tensionnelle impose l'angio-scanner et interdit l'antithrombotique.",
+     "si": "Le patient hypertendu présente une douleur thoracique dorsale déchirante et un sus-décalage inférieur.",
+     "geste": "Le médecin bloque les antithrombotiques, contrôle la pression, demande l'angio-scanner et alerte la chirurgie cardiaque.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "Le faux chenal progresse sous l'effet de la pression.",
+      "cascade": "Il comprime l'ostium coronaire droit.",
+      "consequence_cible": "Une ischémie inférieure s'ajoute à la dissection."
+     }
+    },
+    {
+     "id": "ep",
+     "type": "rouge",
+     "label": "Embolie pulmonaire à haut risque",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une troponine élevée avec dilatation du ventricule droit et dyspnée brutale signe une embolie grave.",
+     "si": "Le patient présente une dyspnée brutale, une tachycardie et parfois une hypotension.",
+     "geste": "Le médecin réalise l'échocardiographie au lit ou l'angio-scanner, anticoagule et thrombolyse si le patient est instable.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "La postcharge pulmonaire monte brutalement.",
+      "cascade": "Le ventricule droit se dilate et sa perfusion baisse.",
+      "consequence_cible": "Le ventricule droit s'ischémie et défaille."
+     }
+    },
+    {
+     "id": "sepsis",
+     "type": "rouge",
+     "label": "Cardiomyopathie septique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une troponine élevée avec hypokinésie diffuse dans un choc septique traduit une cardiomyopathie septique.",
+     "si": "Le patient fébrile en choc présente une troponine élevée et une fonction ventriculaire diminuée.",
+     "geste": "Le médecin traite le sepsis, administre les vasopresseurs et réalise l'échocardiographie.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "Les cytokines dépriment la contractilité.",
+      "cascade": "Les mitochondries entrent en hibernation.",
+      "consequence_cible": "La fonction se récupère en quelques jours si le patient survit."
+     }
+    },
+    {
+     "id": "neurogene",
+     "type": "rouge",
+     "label": "Sidération myocardique neurogène",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une troponine élevée avec trouble neurologique aigu impose d'abord le scanner cérébral sans injection.",
+     "si": "Le patient présente une céphalée brutale ou un déficit neurologique et une troponine élevée.",
+     "geste": "Le médecin demande le scanner cérébral avant tout antithrombotique et traite la cause neurologique.",
+     "src": "DX.16",
+     "mecanisme": {
+      "declencheur": "L'atteinte cérébrale déclenche un orage sympathique.",
+      "cascade": "La noradrénaline des nerfs cardiaques lèse les myocytes.",
+      "consequence_cible": "La nécrose en bandes de contraction apparaît."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Souffrances myocardiques aiguës non coronaires",
+   "question": "Un déséquilibre apports-besoins, une inflammation, un stress ou un traumatisme expliquent-ils la troponine ?",
+   "noeuds": [
+    {
+     "id": "type2",
+     "type": "profil",
+     "label": "Infarctus de type 2",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une troponine qui monte après une anémie, une tachycardie, une hypoxie ou une hypotension signe un infarctus de type 2.",
+     "si": "Le patient présente une hémorragie, un sepsis ou une tachyarythmie puis une élévation de troponine.",
+     "geste": "Le médecin corrige le facteur systémique et évite les antithrombotiques inutiles.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "Le myocarde extrait déjà presque tout l'oxygène au repos.",
+      "cascade": "Une hausse de demande ou une baisse d'apport dépasse la réserve coronaire.",
+      "consequence_cible": "Le sous-endocarde se nécrose sans thrombus."
+     }
+    },
+    {
+     "id": "hta",
+     "type": "profil",
+     "label": "Crise hypertensive avec souffrance myocardique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une troponine élevée avec pression très haute et souffrance d'organe impose la baisse tensionnelle contrôlée.",
+     "si": "Le patient présente une pression très élevée, une douleur thoracique ou une dyspnée.",
+     "geste": "Le médecin mesure la pression aux deux bras, réalise l'ECG et baisse la pression de façon contrôlée par voie IV.",
+     "src": "DX.17",
+     "mecanisme": {
+      "declencheur": "La postcharge extrême augmente la consommation d'oxygène.",
+      "cascade": "Le sous-endocarde se comprime.",
+      "consequence_cible": "Un infarctus de type 2 survient."
+     }
+    },
+    {
+     "id": "fa",
+     "type": "profil",
+     "label": "Fibrillation auriculaire rapide",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une troponine modérée avec FA rapide reflète souvent un déséquilibre, mais le médecin exclut un infarctus.",
+     "si": "Le patient ressent des palpitations irrégulières rapides avec dyspnée ou malaise.",
+     "geste": "Le médecin réalise l'ECG, ralentit la fréquence, évalue l'anticoagulation et répète la troponine.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "La fréquence rapide raccourcit la diastole.",
+      "cascade": "La perfusion sous-endocardique baisse.",
+      "consequence_cible": "La troponine monte modérément."
+     }
+    },
+    {
+     "id": "myocardite",
+     "type": "profil",
+     "label": "Myopéricardite aiguë",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur thoracique après une infection virale avec troponine élevée évoque une myopéricardite.",
+     "si": "Le patient jeune ressent une douleur thoracique positionnelle après un syndrome grippal.",
+     "geste": "Le médecin élimine un syndrome coronarien, demande l'échocardiographie et l'IRM cardiaque.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Le virus lyse les cardiomyocytes.",
+      "cascade": "La réaction immunitaire poursuit la destruction.",
+      "consequence_cible": "La troponine monte et la fonction peut baisser."
+     }
+    },
+    {
+     "id": "takotsubo",
+     "type": "profil",
+     "label": "Cardiomyopathie de stress",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une troponine modérée avec NT-proBNP très élevé après un stress évoque un Tako-Tsubo.",
+     "si": "Une femme âgée ressent une douleur thoracique après un choc émotionnel ou physique.",
+     "geste": "Le médecin réalise la coronarographie pour exclure une occlusion et surveille la récupération.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "L'adrénaline en excès sidère l'apex.",
+      "cascade": "Le microvasculaire se spasme.",
+      "consequence_cible": "L'apex ballonne puis récupère en quelques semaines."
+     }
+    },
+    {
+     "id": "contusion",
+     "type": "profil",
+     "label": "Contusion myocardique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une troponine élevée après un traumatisme thoracique fait surveiller le rythme.",
+     "si": "Le patient a subi un choc thoracique, par exemple contre le volant.",
+     "geste": "Le médecin exclut d'abord les lésions thoraciques vitales puis monitore le rythme.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "L'impact comprime le ventricule droit contre le rachis.",
+      "cascade": "Une hémorragie infiltre le myocarde et les voies de conduction.",
+      "consequence_cible": "Des arythmies et des blocs de branche apparaissent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Élévations chroniques ou extracardiaques",
+   "question": "Une insuffisance cardiaque, une cardiotoxicité, une amylose, une insuffisance rénale ou une rhabdomyolyse expliquent-elles le dosage ?",
+   "noeuds": [
+    {
+     "id": "ic",
+     "type": "profil",
+     "label": "Insuffisance cardiaque décompensée",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un NT-proBNP très élevé avec signes congestifs signe une insuffisance cardiaque.",
+     "si": "Le patient présente une dyspnée, des œdèmes et une prise de poids.",
+     "geste": "Le médecin ajuste le NT-proBNP à l'âge, réalise l'échocardiographie et traite la congestion.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "L'étirement des parois libère le BNP.",
+      "cascade": "La troponine s'élève par souffrance chronique.",
+      "consequence_cible": "La congestion et la mortalité augmentent."
+     }
+    },
+    {
+     "id": "cardiotox",
+     "type": "profil",
+     "label": "Cardiotoxicité médicamenteuse",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une troponine élevée sous anthracyclines, trastuzumab ou immunothérapie fait rechercher une cardiotoxicité.",
+     "si": "Le patient traité pour un cancer présente dyspnée, fatigue ou troponine élevée.",
+     "geste": "Le médecin réalise l'échocardiographie, exclut un SCA et une embolie et adresse en cardio-oncologie.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Les anthracyclines créent un stress oxydatif mitochondrial.",
+      "cascade": "Le trastuzumab bloque les voies réparatrices.",
+      "consequence_cible": "La fonction ventriculaire baisse."
+     }
+    },
+    {
+     "id": "amylose",
+     "type": "profil",
+     "label": "Amylose cardiaque",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une troponine chroniquement élevée avec parois épaisses et microvoltage évoque une amylose.",
+     "si": "Le patient âgé présente une insuffisance cardiaque, une hypotension et un syndrome du canal carpien.",
+     "geste": "Le médecin recherche une chaîne légère monoclonale et demande la scintigraphie.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "Des protéines amyloïdes infiltrent le myocarde.",
+      "cascade": "Le cœur devient rigide.",
+      "consequence_cible": "La dysfonction diastolique s'installe."
+     }
+    },
+    {
+     "id": "irc",
+     "type": "profil",
+     "label": "Élévation basale de l'insuffisance rénale",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une troponine stable chez un insuffisant rénal avancé reflète une élévation chronique.",
+     "si": "Le patient insuffisant rénal présente une troponine élevée sans variation ni douleur.",
+     "geste": "Le médecin compare l'ECG à un tracé ancien et dose la troponine en série.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "Le rein élimine moins les fragments de troponine.",
+      "cascade": "La cardiomyopathie urémique ajoute une souffrance chronique.",
+      "consequence_cible": "La troponine reste élevée de façon stable."
+     }
+    },
+    {
+     "id": "rhabdo",
+     "type": "profil",
+     "label": "Rhabdomyolyse",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des CK très élevées avec troponine I normale traduisent une rhabdomyolyse plutôt qu'un infarctus.",
+     "si": "Le patient présente des myalgies et des urines foncées après un effort, une chute ou un toxique.",
+     "geste": "Le médecin dose la troponine I, hydrate largement et surveille la kaliémie et la fonction rénale.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Les myocytes squelettiques épuisent leur ATP.",
+      "cascade": "Le calcium active les protéases.",
+      "consequence_cible": "La myoglobine menace le rein."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'occlusion coronaire"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "troponine stable"
+  },
+  {
+   "de": "stemi",
+   "vers": "dissection",
+   "type": "transverse",
+   "label": "douleur déchirante"
+  },
+  {
+   "de": "stemi",
+   "vers": "nstemi",
+   "type": "transverse",
+   "label": "sus-décalage"
+  },
+  {
+   "de": "nstemi",
+   "vers": "type2",
+   "type": "transverse",
+   "label": "facteur systémique"
+  },
+  {
+   "de": "ep",
+   "vers": "takotsubo",
+   "type": "transverse",
+   "label": "dilatation droite"
+  },
+  {
+   "de": "neurogene",
+   "vers": "takotsubo",
+   "type": "transverse",
+   "label": "atteinte cérébrale"
+  },
+  {
+   "de": "myocardite",
+   "vers": "stemi",
+   "type": "transverse",
+   "label": "topographie ECG"
+  },
+  {
+   "de": "takotsubo",
+   "vers": "stemi",
+   "type": "retour",
+   "label": "sus-décalage du ST"
+  },
+  {
+   "de": "irc",
+   "vers": "nstemi",
+   "type": "retour",
+   "label": "delta positif"
+  },
+  {
+   "de": "rhabdo",
+   "vers": "nstemi",
+   "type": "transverse",
+   "label": "troponine I"
+  },
+  {
+   "de": "amylose",
+   "vers": "ic",
+   "type": "transverse",
+   "label": "microvoltage"
+  },
+  {
+   "de": "sepsis",
+   "vers": "type2",
+   "type": "transverse",
+   "label": "hypokinésie diffuse"
+  },
+  {
+   "de": "hta",
+   "vers": "type2",
+   "type": "suite",
+   "label": "postcharge"
+  },
+  {
+   "de": "fa",
+   "vers": "type2",
+   "type": "suite",
+   "label": "tachycardie"
+  }
+ ]
+}

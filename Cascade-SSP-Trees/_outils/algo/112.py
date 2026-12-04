@@ -1,0 +1,118 @@
+SSP = (112, "S8.8")
+# Algorithme décisionnel du SSP S8.8 (traumatismes des extrémités) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale ou une menace du membre", "but": "Le médecin écarte d'abord l'amputation, l'écrasement, la fracture ouverte, l'embolie graisseuse, l'infection nécrosante et le syndrome des loges, car chacun tue ou coûte le membre.", "entree": "q_amputation"},
+ {"id": "E2", "n": "É2", "titre": "Classer le traumatisme selon la région", "but": "Le médecin range la lésion selon la région atteinte, car chaque région a ses fractures typiques et ses règles de radiographie.", "entree": "q_sup"},
+ {"id": "E3A", "n": "É3A", "titre": "Membre supérieur : poignet, main et clavicule", "but": "Le médecin distingue la fracture du radius, la fracture du scaphoïde souvent invisible et la fracture de la clavicule.", "entree": "q_radius"},
+ {"id": "E3B", "n": "É3B", "titre": "Cheville et mollet", "but": "Le médecin applique les critères d'Ottawa, recherche une rupture du tendon d'Achille, puis retient une entorse.", "entree": "q_malleole"},
+ {"id": "E3C", "n": "É3C", "titre": "Genou en torsion", "but": "Le médecin distingue la rupture du ligament croisé antérieur de la lésion méniscale.", "entree": "q_lca"},
+ {"id": "E3D", "n": "É3D", "titre": "Hanche du sujet âgé et douleur osseuse sans choc net", "but": "Le médecin recherche une fracture du col chez le sujet âgé, puis une fracture de fatigue chez le sportif.", "entree": "q_femur"},
+]
+
+PASSAGES = {
+ "E1>E2": "Le membre est perfusé, la peau est fermée et aucune complication générale ne se dessine : le médecin classe la lésion selon la région.",
+ "E2>E3A": "La lésion touche le membre supérieur : le médecin cherche la fracture typique de la chute sur la main ou l'épaule.",
+ "E2>E3B": "La lésion touche la cheville ou le mollet : le médecin décide de la radiographie et teste le tendon d'Achille.",
+ "E2>E3C": "Le genou a subi une torsion : le médecin distingue le ligament du ménisque.",
+ "E2>E3D": "La douleur siège à la hanche ou sur un os sans choc net : le médecin pense à l'âge et au surmenage.",
+}
+
+Q = {
+ # É1
+ "q_amputation": {"e": "E1", "q": "Un segment de membre est-il amputé ?",
+   "pourquoi": "Le segment amputé ne survit que quelques heures, et le moignon peut saigner abondamment.",
+   "comment": "Le médecin comprime le moignon, emballe le segment dans une compresse humide placée dans un sac sur de la glace sans contact direct et organise le transfert vers un centre de réimplantation.",
+   "oui": "dx:amputation", "non": "q_crush", "lo": "amputation", "ln": "membre entier"},
+ "q_crush": {"e": "E1", "q": "Un membre est-il resté coincé sous une charge pendant une longue durée ?",
+   "pourquoi": "Le dégagement libère dans le sang le potassium et la myoglobine du muscle écrasé, qui arrêtent le cœur et bloquent le rein.",
+   "comment": "Le médecin perfuse avant le dégagement, enregistre un ECG et surveille le potassium, les CK et la diurèse.",
+   "oui": "dx:crush", "non": "q_ouverte", "lo": "écrasement", "ln": "pas d'écrasement"},
+ "q_ouverte": {"e": "E1", "q": "Une plaie siège-t-elle en regard d'une fracture ?",
+   "pourquoi": "Toute plaie proche d'une fracture peut communiquer avec l'os, et l'ostéite s'installe si l'antibiotique tarde.",
+   "comment": "Le médecin couvre la plaie d'un pansement stérile, débute l'antibiotique en moins de trois heures, vérifie le tétanos et organise le parage au bloc.",
+   "oui": "dx:ouverte", "non": "q_embolie", "lo": "fracture ouverte", "ln": "peau fermée"},
+ "q_embolie": {"e": "E1", "q": "Une hypoxémie, une confusion ou un purpura apparaissent-ils un à trois jours après une fracture d'un os long ?",
+   "pourquoi": "Des gouttes de graisse de la moelle osseuse passent dans le sang et bouchent les capillaires du poumon, du cerveau et de la peau.",
+   "comment": "Le médecin mesure la saturation, examine la conscience, cherche un purpura des aisselles et des conjonctives et donne de l'oxygène.",
+   "oui": "dx:embolie", "non": "q_fasciite", "lo": "embolie graisseuse", "ln": "pas d'hypoxémie"},
+ "q_fasciite": {"e": "E1", "q": "Une douleur insomniante et disproportionnée s'accompagne-t-elle d'un œdème dur qui dépasse l'érythème ?",
+   "pourquoi": "L'infection progresse le long des fascias plus vite que la peau ne le montre.",
+   "comment": "Le médecin marque les limites de l'érythème, prend la température et appelle le chirurgien pour un débridement urgent.",
+   "oui": "dx:fasciite", "non": "q_loges", "lo": "infection nécrosante", "ln": "pas d'infection"},
+ "q_loges": {"e": "E1", "q": "La douleur est-elle disproportionnée, avec une loge tendue et une douleur à l'étirement passif ?",
+   "pourquoi": "La pression monte dans la loge fermée et écrase les capillaires, et le muscle meurt avant la perte du pouls.",
+   "comment": "Le médecin étire passivement les muscles de la loge, retire les plâtres et bandages serrés et appelle l'orthopédiste pour une fasciotomie.",
+   "oui": "dx:loges", "non": "q_sup", "lo": "loge tendue", "ln": "loge souple"},
+ # É2
+ "q_sup": {"e": "E2", "q": "La lésion touche-t-elle le poignet, la main ou la clavicule ?",
+   "pourquoi": "La chute sur la main tendue ou sur l'épaule produit des fractures typiques du membre supérieur.",
+   "comment": "Le médecin fait décrire la chute et palpe le poignet, la tabatière anatomique et la clavicule.",
+   "oui": "q_radius", "non": "q_cheville", "lo": "membre supérieur", "ln": "membre inférieur"},
+ "q_cheville": {"e": "E2", "q": "La lésion touche-t-elle la cheville ou le mollet ?",
+   "pourquoi": "L'inversion du pied et l'impulsion brutale lèsent la cheville et le tendon d'Achille.",
+   "comment": "Le médecin fait décrire le mécanisme et palpe les malléoles et le tendon d'Achille.",
+   "oui": "q_malleole", "non": "q_genou", "lo": "cheville", "ln": "autre siège"},
+ "q_genou": {"e": "E2", "q": "Le genou a-t-il subi une torsion, le pied fixé au sol ?",
+   "pourquoi": "La torsion en charge lèse les ligaments croisés et les ménisques.",
+   "comment": "Le médecin fait décrire le geste et recherche un épanchement du genou.",
+   "oui": "q_lca", "non": "q_femur", "lo": "torsion du genou", "ln": "hanche ou os long"},
+ # É3A
+ "q_radius": {"e": "E3A", "q": "Le poignet est-il déformé après une chute sur la paume de la main ?",
+   "pourquoi": "Le radius distal se fracture et se déplace, et l'œdème peut comprimer le nerf médian.",
+   "comment": "Le médecin teste la sensibilité de la pulpe de l'index, demande une radiographie et immobilise le poignet.",
+   "oui": "dx:radius", "non": "q_scaphoide", "lo": "radius", "ln": "poignet non déformé"},
+ "q_scaphoide": {"e": "E3A", "q": "La tabatière anatomique est-elle douloureuse après une chute sur la paume ?",
+   "pourquoi": "La fracture du scaphoïde reste souvent invisible au début, et sa mauvaise vascularisation expose à la nécrose.",
+   "comment": "Le médecin palpe la tabatière, demande des clichés dédiés et immobilise le poignet même si la radiographie est normale.",
+   "oui": "dx:scaphoide", "non": "q_clavicule", "lo": "scaphoïde", "ln": "tabatière indolore"},
+ "q_clavicule": {"e": "E3A", "q": "La clavicule est-elle douloureuse avec une saillie après une chute sur l'épaule ?",
+   "pourquoi": "Le choc transmis par l'épaule casse la clavicule à son tiers moyen.",
+   "comment": "Le médecin palpe la clavicule, vérifie la peau, le pouls radial et la sensibilité du bras et demande une radiographie.",
+   "oui": "dx:clavicule", "non": "imp:superieur", "lo": "clavicule", "ln": "aucun profil"},
+ # É3B
+ "q_malleole": {"e": "E3B", "q": "Le patient ne peut-il pas faire quatre pas, ou le bord postérieur d'une malléole est-il douloureux ?",
+   "pourquoi": "Les critères d'Ottawa repèrent les fractures de la cheville et évitent les radiographies inutiles.",
+   "comment": "Le médecin palpe le bord postérieur des malléoles, la base du cinquième métatarsien et le col de la fibula, puis demande une radiographie si un critère est présent.",
+   "oui": "dx:malleole", "non": "q_achille", "lo": "critère d'Ottawa", "ln": "Ottawa négatif"},
+ "q_achille": {"e": "E3B", "q": "Le patient a-t-il senti un coup de fouet au mollet, et le test de Thompson est-il positif ?",
+   "pourquoi": "Le tendon rompu ne transmet plus la contraction du mollet au pied.",
+   "comment": "Le médecin presse le mollet, patient à plat ventre : le pied ne bouge pas si le tendon est rompu.",
+   "oui": "dx:achille", "non": "q_entorse", "lo": "Achille rompu", "ln": "Thompson négatif"},
+ "q_entorse": {"e": "E3B", "q": "La douleur siège-t-elle sur la face latérale de la cheville après une inversion du pied ?",
+   "pourquoi": "L'inversion étire ou déchire les ligaments latéraux de la cheville.",
+   "comment": "Le médecin palpe les ligaments latéraux et apprécie l'œdème et l'ecchymose.",
+   "oui": "dx:entorse", "non": "imp:cheville", "lo": "entorse latérale", "ln": "aucun profil"},
+ # É3C
+ "q_lca": {"e": "E3C", "q": "Le patient a-t-il entendu un craquement, senti un déboîtement et vu le genou gonfler en quelques heures ?",
+   "pourquoi": "Le ligament croisé antérieur rompu saigne dans l'articulation et le tibia glisse en avant.",
+   "comment": "Le médecin réalise le test de Lachman et demande une IRM.",
+   "oui": "dx:lca", "non": "q_menisque", "lo": "LCA rompu", "ln": "pas de déboîtement"},
+ "q_menisque": {"e": "E3C", "q": "L'interligne du genou est-il douloureux, avec des tests méniscaux positifs ?",
+   "pourquoi": "La torsion en charge coince et déchire le ménisque entre le fémur et le tibia.",
+   "comment": "Le médecin palpe l'interligne et réalise les tests méniscaux, puis demande une IRM si un blocage apparaît.",
+   "oui": "dx:menisque", "non": "imp:genou", "lo": "ménisque", "ln": "aucun profil"},
+ # É3D
+ "q_femur": {"e": "E3D", "q": "Un sujet âgé ne se relève-t-il pas après une chute, le membre raccourci et en rotation externe ?",
+   "pourquoi": "L'os ostéoporotique se casse au col du fémur, et l'alitement prolongé expose à des complications graves.",
+   "comment": "Le médecin observe la longueur et la rotation du membre, demande une radiographie du bassin et organise une chirurgie rapide.",
+   "oui": "dx:femur", "non": "q_fatigue", "lo": "col du fémur", "ln": "membre en place"},
+ "q_fatigue": {"e": "E3D", "q": "Un coureur ou un marcheur présente-t-il une douleur osseuse localisée qui croît avec l'effort, sans choc net ?",
+   "pourquoi": "Des charges répétées dépassent la capacité de réparation de l'os, qui se fissure.",
+   "comment": "Le médecin palpe l'os, interroge sur l'entraînement et les règles et demande une IRM si la radiographie est normale.",
+   "oui": "dx:fatigue", "non": "imp:os", "lo": "fracture de fatigue", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "superieur": {"titre": "Aucun profil du membre supérieur ne se confirme", "texte": "Le médecin demande une radiographie de la région douloureuse, immobilise et revoit le patient après quelques jours."},
+ "cheville": {"titre": "Aucun profil de la cheville ne se confirme", "texte": "Le médecin recherche une lésion du pied ou du ligament tibio-fibulaire et revoit le patient."},
+ "genou": {"titre": "Aucun profil du genou ne se confirme", "texte": "Le médecin demande une radiographie du genou et revoit le patient quand l'œdème a diminué."},
+ "os": {"titre": "La douleur osseuse reste inexpliquée", "texte": "Le médecin demande une imagerie et recherche une fracture pathologique, une tumeur ou une infection."},
+}
+
+SORTIES = {
+ "entorse": [{"q": "Le col de la fibula ou la base du cinquième métatarsien sont-ils douloureux ?", "vers": "q_malleole", "pourquoi": "Une fracture associée se cache derrière une entorse : le médecin reprend les critères d'Ottawa."}],
+ "menisque": [{"q": "Le genou a-t-il gonflé en quelques heures ou s'est-il déboîté ?", "vers": "q_lca", "pourquoi": "Une hémarthrose rapide fait rechercher une rupture du ligament croisé antérieur."}],
+ "radius": [{"q": "La douleur devient-elle disproportionnée sous le plâtre ?", "vers": "q_loges", "pourquoi": "Un plâtre trop serré ou un œdème croissant peuvent créer un syndrome des loges."}],
+ "fatigue": [{"q": "La douleur siège-t-elle au col du fémur ou persiste-t-elle au repos ?", "vers": "q_femur", "pourquoi": "Une fracture de fatigue du col fémoral peut se déplacer et demande un avis orthopédique urgent."}],
+ "scaphoide": [{"q": "Le poignet est-il déformé ?", "vers": "q_radius", "pourquoi": "Une fracture du radius peut accompagner la fracture du scaphoïde."}],
+}

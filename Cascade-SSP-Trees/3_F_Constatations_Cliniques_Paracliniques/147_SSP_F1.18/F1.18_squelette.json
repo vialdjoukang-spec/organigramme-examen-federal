@@ -1,0 +1,498 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 147,
+  "code": "F1.18",
+  "titre": "Patient sans pouls, troubles et arrêt cardiorespiratoires",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/147_SSP_F1.18/json_F1.18_à_Auditer",
+  "regle_or": "Le médecin débute la réanimation cardio-pulmonaire dans les dix secondes devant un patient inconscient qui ne respire pas normalement, alerte le 144, pose le défibrillateur pour choquer sans délai un rythme choquable et recherche les causes réversibles devant un rythme non choquable."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient est inconscient, sans pouls ou ne respire pas normalement.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.18 · Arrêt cardiorespiratoire",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "L'arrêt cardiaque supprime le débit cérébral ; chaque minute sans massage réduit la survie.",
+     "si": "Le patient s'effondre, ne répond pas, ne respire pas ou gaspe.",
+     "geste": "Le médecin vérifie conscience et respiration en moins de dix secondes, alerte le 144, débute le massage et fait apporter le défibrillateur, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une arythmie, un obstacle mécanique, une hypoxie ou un trouble métabolique arrêtent la pompe cardiaque.",
+      "cascade": "Le cerveau épuise son ATP en quelques minutes.",
+      "consequence_cible": "La survie dépend de la rapidité du massage et du choc."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le rythme analysé est-il choquable, et quelle cause réversible faut-il traiter ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "RCP · DAE · rythme · 4H et 4T",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une FV ou une TV sans pouls impose le choc immédiat ; une asystolie ou une AESP imposent l'adrénaline et la recherche des 4H et 4T.",
+     "si": "Le défibrillateur analyse un rythme rapide à QRS larges, un tracé anarchique, un tracé plat ou une activité électrique organisée sans pouls.",
+     "geste": "Le médecin poursuit le massage, analyse le rythme, choque si nécessaire, vérifie câbles et dérivations devant un tracé plat et cherche hypoxie, hypovolémie, trouble du potassium, hypothermie, thrombose, tamponnade, toxique et pneumothorax.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une réentrée électrique, une dissociation électromécanique ou une asystolie empêchent l'éjection.",
+      "cascade": "Le rythme initial reflète la cause et la durée de l'arrêt.",
+      "consequence_cible": "Le pronostic est meilleur en FV témoignée défibrillée tôt."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Rythmes choquables",
+   "question": "Une fibrillation ou une tachycardie ventriculaire expliquent-elles l'arrêt ?",
+   "noeuds": [
+    {
+     "id": "fv",
+     "type": "rouge",
+     "label": "Fibrillation ventriculaire ischémique",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une FV chez un patient coronarien impose le choc immédiat puis la coronarographie après reprise d'activité.",
+     "si": "Le patient présente une douleur thoracique puis s'effondre ; le défibrillateur détecte une FV.",
+     "geste": "Le médecin choque sans délai, poursuit la RCP, administre adrénaline et amiodarone selon l'algorithme et organise la coronarographie après la reprise.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Une occlusion coronaire acidifie et dépolarise le myocarde.",
+      "cascade": "Les périodes réfractaires se dispersent et des micro-réentrées naissent.",
+      "consequence_cible": "Le cœur fibrille et ne pompe plus."
+     }
+    },
+    {
+     "id": "tv",
+     "type": "rouge",
+     "label": "Tachycardie ventriculaire sans pouls",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie à QRS larges sans pouls impose le choc asynchrone immédiat.",
+     "si": "Le patient porteur d'une cicatrice d'infarctus perd connaissance ; le moniteur montre une tachycardie régulière à QRS larges.",
+     "geste": "Le médecin choque sans attendre et poursuit l'algorithme des rythmes choquables.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "Une cicatrice fibreuse contient des couloirs de conduction lente.",
+      "cascade": "Une boucle de réentrée tourne très vite.",
+      "consequence_cible": "Le ventricule ne se remplit plus et le pouls disparaît."
+     }
+    },
+    {
+     "id": "commotio",
+     "type": "rouge",
+     "label": "Commotio cordis",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un effondrement juste après un choc précordial chez un jeune sportif impose le défibrillateur immédiat.",
+     "si": "Un jeune athlète reçoit une balle ou un coup sur le thorax et s'effondre aussitôt.",
+     "geste": "Le médecin débute la RCP et pose le défibrillateur sans chercher d'autre diagnostic.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "L'impact tombe dans la fenêtre vulnérable de la repolarisation.",
+      "cascade": "L'étirement ouvre des canaux potassiques mécanosensibles.",
+      "consequence_cible": "Un phénomène R sur T déclenche la FV."
+     }
+    },
+    {
+     "id": "canalopathie",
+     "type": "rouge",
+     "label": "Syndrome de Brugada ou QT long congénital",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une mort subite chez un jeune sans cardiopathie fait rechercher une canalopathie et un facteur déclenchant.",
+     "si": "Un sujet jeune fait une syncope ou un arrêt au repos, pendant la fièvre ou après un médicament, avec des antécédents familiaux de mort subite.",
+     "geste": "Le médecin réanime, analyse l'ECG après reprise, corrige les causes acquises et adresse en rythmologie pour défibrillateur implantable.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Une mutation altère un canal sodique ou potassique.",
+      "cascade": "La repolarisation devient hétérogène.",
+      "consequence_cible": "Une arythmie ventriculaire maligne survient."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · AESP obstructives et vasoplégiques",
+   "question": "Une embolie, une tamponnade, un pneumothorax, une dissection ou une anaphylaxie expliquent-ils l'activité sans pouls ?",
+   "noeuds": [
+    {
+     "id": "ep",
+     "type": "rouge",
+     "label": "Embolie pulmonaire massive",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une AESP avec turgescence jugulaire chez un patient à risque thrombotique fait évoquer une embolie massive et discuter la thrombolyse.",
+     "si": "Le patient alité ou opéré présente une dyspnée brutale puis un arrêt.",
+     "geste": "Le médecin poursuit la RCP, réalise l'échographie cardiaque et administre la thrombolyse en cas de suspicion forte.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "Un caillot obstrue l'artère pulmonaire.",
+      "cascade": "Le ventricule droit se dilate et comprime le gauche.",
+      "consequence_cible": "Le débit cardiaque s'effondre."
+     }
+    },
+    {
+     "id": "tamponnade",
+     "type": "rouge",
+     "label": "Tamponnade cardiaque",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une AESP avec jugulaires turgescentes et épanchement péricardique impose la péricardiocentèse.",
+     "si": "Le patient après un traumatisme, une chirurgie cardiaque ou un cancer présente un choc puis un arrêt.",
+     "geste": "Le médecin confirme l'épanchement à l'échographie et réalise la péricardiocentèse ou la thoracotomie.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Le liquide remplit le sac péricardique rigide.",
+      "cascade": "Les pressions diastoliques s'égalisent.",
+      "consequence_cible": "Les ventricules ne se remplissent plus."
+     }
+    },
+    {
+     "id": "pno",
+     "type": "rouge",
+     "label": "Pneumothorax sous tension",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une AESP avec tympanisme unilatéral et jugulaires turgescentes impose la décompression immédiate.",
+     "si": "Le patient traumatisé ou ventilé présente une asymétrie respiratoire puis un arrêt.",
+     "geste": "Le médecin décomprime à l'aiguille ou par thoracostomie puis pose un drain.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "Une valve unidirectionnelle piège l'air dans la plèvre.",
+      "cascade": "La pression pleurale comprime le poumon et le médiastin.",
+      "consequence_cible": "Le retour veineux s'effondre."
+     }
+    },
+    {
+     "id": "dissection",
+     "type": "rouge",
+     "label": "Dissection aortique de type A rompue",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un arrêt précédé d'une douleur thoracique déchirante fait évoquer une dissection rompue et interdit la thrombolyse.",
+     "si": "Le patient hypertendu ressent une douleur thoracique dorsale brutale puis s'effondre.",
+     "geste": "Le médecin poursuit la RCP, recherche une tamponnade à l'échographie et alerte la chirurgie cardiaque.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "La média se clive et crée un faux chenal.",
+      "cascade": "Le faux chenal se rompt dans le péricarde ou la plèvre.",
+      "consequence_cible": "La tamponnade ou l'hémorragie arrêtent le cœur."
+     }
+    },
+    {
+     "id": "anaphylaxie",
+     "type": "rouge",
+     "label": "Choc anaphylactique réfractaire",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un collapsus après exposition allergénique impose l'adrénaline et un remplissage massif.",
+     "si": "Le patient s'effondre après une piqûre, un aliment ou un médicament, avec parfois urticaire ou bronchospasme.",
+     "geste": "Le médecin administre l'adrénaline, remplit massivement et sécurise les voies aériennes.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "Les mastocytes libèrent histamine et médiateurs.",
+      "cascade": "La vasoplégie et la fuite capillaire vident les vaisseaux.",
+      "consequence_cible": "Le cœur ne reçoit plus de retour veineux."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Causes métaboliques, toxiques et environnementales",
+   "question": "Une hyperkaliémie, une intoxication, une hypothermie ou une asphyxie expliquent-elles l'arrêt ?",
+   "noeuds": [
+    {
+     "id": "hyperk",
+     "type": "rouge",
+     "label": "Hyperkaliémie sévère",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des ondes T pointues ou des QRS élargis chez un insuffisant rénal imposent le calcium IV immédiat.",
+     "si": "Le patient insuffisant rénal ou sous médicaments hyperkaliémiants présente une faiblesse puis une bradycardie extrême.",
+     "geste": "Le médecin injecte le gluconate de calcium, administre insuline-glucose et salbutamol, puis organise l'épuration du potassium.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le potassium dépolarise le potentiel de repos.",
+      "cascade": "Les canaux sodiques s'inactivent et la conduction ralentit.",
+      "consequence_cible": "Le cœur évolue vers une onde sinusoïdale puis l'arrêt."
+     }
+    },
+    {
+     "id": "cardiotropes",
+     "type": "rouge",
+     "label": "Intoxication aux cardiotropes",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un choc bradycarde après prise de bêtabloquants ou d'inhibiteurs calciques impose le traitement toxicologique spécifique.",
+     "si": "Le patient a ingéré des bêtabloquants ou des inhibiteurs calciques et présente bradycardie et hypotension.",
+     "geste": "Le médecin contacte Tox Info Suisse, administre le calcium, l'insuline à forte dose avec glucose et les catécholamines.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Le toxique abaisse le calcium intracellulaire cardiaque.",
+      "cascade": "La contractilité et la conduction s'effondrent.",
+      "consequence_cible": "Le choc évolue vers l'arrêt."
+     }
+    },
+    {
+     "id": "hypothermie",
+     "type": "rouge",
+     "label": "Hypothermie sévère accidentelle",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un arrêt chez un patient hypotherme impose une RCP prolongée et le réchauffement extracorporel.",
+     "si": "Le patient retrouvé dans la neige ou l'eau froide est sans pouls, très froid.",
+     "geste": "Le médecin mesure la température centrale, poursuit la RCP et adresse vers un centre de circulation extracorporelle.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "Le froid réduit la consommation d'oxygène cérébrale.",
+      "cascade": "Le myocarde devient irritable et réfractaire au pacing.",
+      "consequence_cible": "Le cerveau peut survivre à un arrêt prolongé."
+     }
+    },
+    {
+     "id": "noyade",
+     "type": "rouge",
+     "label": "Noyade ou asphyxie",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un arrêt par noyade ou obstruction impose les insufflations initiales et la désobstruction.",
+     "si": "Le patient est retiré de l'eau ou s'effondre en mangeant.",
+     "geste": "Le médecin désobstrue les voies aériennes, réalise les insufflations initiales puis la RCP.",
+     "src": "DX.16",
+     "mecanisme": {
+      "declencheur": "L'hypoxémie profonde précède l'arrêt.",
+      "cascade": "La bradycardie progressive évolue vers l'AESP.",
+      "consequence_cible": "L'asystolie termine la séquence."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Bradycardies extrêmes et rythmes terminaux",
+   "question": "Un bloc auriculo-ventriculaire, une AESP ou une asystolie expliquent-ils l'absence de pouls ?",
+   "noeuds": [
+    {
+     "id": "bav",
+     "type": "rouge",
+     "label": "Bloc auriculo-ventriculaire complet",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope avec bradycardie extrême et dissociation auriculo-ventriculaire impose l'atropine puis l'entraînement électrosystolique.",
+     "si": "Le patient âgé fait des syncopes, parfois convulsivantes, avec un pouls très lent.",
+     "geste": "Le médecin administre l'atropine, l'isoprénaline ou l'adrénaline et pose un entraînement électrosystolique.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "La conduction auriculo-ventriculaire s'interrompt.",
+      "cascade": "Un échappement lent prend le relais.",
+      "consequence_cible": "Le débit chute et la syncope survient."
+     }
+    },
+    {
+     "id": "aesp",
+     "type": "rouge",
+     "label": "Activité électrique sans pouls",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une activité électrique organisée sans pouls impose l'adrénaline et la recherche des causes réversibles.",
+     "si": "Le moniteur montre des complexes organisés mais aucun pouls n'est perçu.",
+     "geste": "Le médecin poursuit la RCP, administre l'adrénaline et réalise l'échographie pour rechercher une cause.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "L'acidose, l'hypoxie ou un obstacle découplent excitation et contraction.",
+      "cascade": "Le cœur se dépolarise sans éjecter.",
+      "consequence_cible": "L'arrêt persiste tant que la cause n'est pas traitée."
+     }
+    },
+    {
+     "id": "asystolie",
+     "type": "rouge",
+     "label": "Asystolie",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un tracé plat impose de vérifier câbles et dérivations puis de poursuivre RCP et adrénaline.",
+     "si": "Le patient retrouvé tardivement ou asphyxié présente un tracé plat.",
+     "geste": "Le médecin vérifie électrodes, gain et dérivation, poursuit la RCP et administre l'adrénaline.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "Les réserves d'ATP s'épuisent.",
+      "cascade": "Les gradients ioniques se perdent.",
+      "consequence_cible": "L'activité électrique cesse."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "rythme non choquable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "échographie normale"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucune cause trouvée"
+  },
+  {
+   "de": "fv",
+   "vers": "tv",
+   "type": "transverse",
+   "label": "aspect du tracé"
+  },
+  {
+   "de": "asystolie",
+   "vers": "fv",
+   "type": "retour",
+   "label": "FV fine"
+  },
+  {
+   "de": "aesp",
+   "vers": "tv",
+   "type": "transverse",
+   "label": "QRS larges rapides"
+  },
+  {
+   "de": "ep",
+   "vers": "tamponnade",
+   "type": "transverse",
+   "label": "épanchement"
+  },
+  {
+   "de": "tamponnade",
+   "vers": "pno",
+   "type": "transverse",
+   "label": "tympanisme"
+  },
+  {
+   "de": "dissection",
+   "vers": "tamponnade",
+   "type": "transverse",
+   "label": "douleur déchirante"
+  },
+  {
+   "de": "hyperk",
+   "vers": "cardiotropes",
+   "type": "transverse",
+   "label": "kaliémie"
+  },
+  {
+   "de": "bav",
+   "vers": "hyperk",
+   "type": "transverse",
+   "label": "ondes T"
+  },
+  {
+   "de": "noyade",
+   "vers": "asystolie",
+   "type": "suite",
+   "label": "hypoxie prolongée"
+  },
+  {
+   "de": "commotio",
+   "vers": "canalopathie",
+   "type": "transverse",
+   "label": "impact précordial"
+  },
+  {
+   "de": "hypothermie",
+   "vers": "bav",
+   "type": "transverse",
+   "label": "température centrale"
+  },
+  {
+   "de": "aesp",
+   "vers": "ep",
+   "type": "suite",
+   "label": "causes réversibles"
+  }
+ ]
+}

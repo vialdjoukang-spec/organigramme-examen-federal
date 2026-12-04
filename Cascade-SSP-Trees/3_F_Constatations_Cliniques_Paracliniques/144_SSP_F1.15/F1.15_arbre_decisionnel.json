@@ -1,0 +1,685 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 144,
+  "code": "F1.15",
+  "titre": "Altération ou perte de conscience, coma",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/144_SSP_F1.15/json_F1.15_à_Auditer",
+  "regle_or": "Le médecin protège d'abord les voies aériennes, mesure la glycémie capillaire, injecte la thiamine avant tout glucose chez l'éthylique ou le dénutri, cherche un signe d'engagement qui impose le scanner immédiat et n'attribue jamais un coma traumatique ou focal à l'alcool."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une altération de la conscience ou un coma.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.15 · Coma",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "La conscience dépend de la substance réticulée activatrice du tronc et des deux hémisphères.",
+     "si": "Le patient répond mal, ne s'éveille pas ou ne réagit qu'à la douleur.",
+     "geste": "Le médecin cote le Glasgow, examine pupilles, réflexes du tronc et signes focaux, cherche traumatisme, toxiques et fièvre, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une lésion du tronc, une atteinte bilatérale des hémisphères ou une souffrance métabolique diffuse dépriment l'éveil.",
+      "cascade": "Les signes focaux orientent vers une lésion structurelle ; un examen symétrique oriente vers une cause métabolique ou toxique.",
+      "consequence_cible": "Le retard au traitement aggrave les lésions cérébrales."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le coma menace-t-il immédiatement la ventilation ou traduit-il un engagement ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "ABC · glycémie · thiamine · Glasgow · pupilles",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un Glasgow inférieur ou égal à 8 impose la protection des voies aériennes ; une anisocorie ou une triade de Cushing imposent le scanner immédiat.",
+     "si": "Le patient ne protège plus ses voies aériennes, présente une anisocorie, une décérébration ou une bradycardie hypertensive.",
+     "geste": "Le médecin met en PLS ou intube, oxygène, mesure la glycémie capillaire, injecte la thiamine IV avant le glucose chez l'éthylique et alerte le 144.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une masse, un œdème ou une hypoxie compriment ou privent d'énergie le tronc cérébral.",
+      "cascade": "L'engagement comprime le III et le tronc.",
+      "consequence_cible": "L'inhalation, l'hypoxie et l'engagement tuent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences structurelles et infectieuses",
+   "question": "Une hémorragie, un hématome, une thrombose basilaire, un état de mal, une méningite ou une anoxie expliquent-ils le coma ?",
+   "noeuds": [
+    {
+     "id": "hemorragie",
+     "type": "rouge",
+     "label": "Hémorragie intracérébrale ou méningée",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un coma brutal avec céphalée ou déficit focal impose le scanner immédiat et la réversion des anticoagulants.",
+     "si": "Le patient hypertendu ou anticoagulé présente une céphalée brutale, des vomissements puis une baisse de vigilance.",
+     "geste": "Le médecin demande le scanner, renverse l'anticoagulant selon le test adapté, contrôle la pression artérielle et appelle le neurochirurgien.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le sang ajouté élève brutalement la pression intracrânienne.",
+      "cascade": "L'hématome s'étend souvent dans les premières heures.",
+      "consequence_cible": "La perfusion cérébrale s'effondre et l'engagement menace."
+     },
+     "traitement": {
+      "titre": "Protocoles suisses de réversion urgente des anticoagulants dans l'HIC / HSA",
+      "colonnes": [
+       "Anticoagulant en cause",
+       "Test biologique urgent",
+       "Antidote / Traitement de réversion immédiat",
+       "Piège thérapeutique à éviter"
+      ],
+      "lignes": [
+       [
+        "AVK (Marcoumar, Sintrom)",
+        "INR / TP (cible réversion INR < 1,3)",
+        "CCP 4 facteurs (25–50 UI/kg IV) + Vitamine K 10 mg IV lent",
+        "Ne jamais donner vitamine K seule (délai 12–24 h) ni attendre le PFC en 1re ligne"
+       ],
+       [
+        "Dabigatran (Pradaxa, anti-IIa)",
+        "Temps de thrombine dilué (dTT) / anti-IIa, aPTT",
+        "Idarucizumab (Praxbind) 5 g IV (2 × 2,5 g en bolus successifs)",
+        "Ne pas attendre le dosage spécifique si prise récente certaine et hémorragie vitale"
+       ],
+       [
+        "Anti-Xa oraux (Xarelto, Eliquis, Lixiana)",
+        "Activité anti-Xa calibrée spécifique",
+        "Andexanet alfa selon protocole Stroke Center (ou CCP 4 facteurs 50 UI/kg IV)",
+        "Le TP/INR standard ne reflète pas fiablement le taux d'apixaban ou rivaroxaban"
+       ],
+       [
+        "Héparine non fractionnée (HNF)",
+        "aPTT, anti-Xa",
+        "Sulfate de protamine IV (1 mg neutralise ~100 UI d'HNF administrées dans les 2–3 h)",
+        "Risque d'hypotension/réaction anaphylactoïde si injection rapide de protamine"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "hematome",
+     "type": "rouge",
+     "label": "Hématome sous-dural ou extradural aigu",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une dégradation du Glasgow après un traumatisme crânien, surtout après un intervalle lucide, impose le scanner et la neurochirurgie.",
+     "si": "Le patient a chuté, s'est réveillé puis s'aggrave, avec parfois une mydriase unilatérale.",
+     "geste": "Le médecin demande le scanner sans délai, renverse les anticoagulants et adresse en neurochirurgie pour évacuation.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "Une artère méningée ou une veine pont se rompt.",
+      "cascade": "Le sang s'accumule et la compensation intracrânienne s'épuise.",
+      "consequence_cible": "L'uncus s'engage et comprime le III et le tronc."
+     }
+    },
+    {
+     "id": "basilaire",
+     "type": "rouge",
+     "label": "Thrombose du tronc basilaire",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un coma précédé de vertiges, diplopie ou dysarthrie fluctuants impose l'angio-imagerie et la recanalisation.",
+     "si": "Le patient a présenté des vertiges, une diplopie ou une dysarthrie puis devient comateux ou tétraplégique.",
+     "geste": "Le médecin alerte le 144, demande l'angio-scanner et organise la thrombolyse ou la thrombectomie.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "Le tronc basilaire s'occlut.",
+      "cascade": "La substance réticulée ou le pied du pont s'ischémient.",
+      "consequence_cible": "Le coma ou le locked-in s'installent."
+     }
+    },
+    {
+     "id": "eme",
+     "type": "rouge",
+     "label": "État de mal épileptique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une crise qui dure plus de cinq minutes ou des crises sans réveil imposent les benzodiazépines puis un antiépileptique IV.",
+     "si": "Le patient convulse sans s'arrêter ou ne se réveille pas entre les crises, parfois sans mouvement visible.",
+     "geste": "Le médecin oxygène, mesure la glycémie, injecte la thiamine, administre le lorazépam IV puis le lévétiracétam ou le valproate et intube si la crise persiste.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les récepteurs GABA-A s'internalisent pendant la crise.",
+      "cascade": "Les récepteurs glutamatergiques augmentent et entretiennent la crise.",
+      "consequence_cible": "L'excitotoxicité tue les neurones."
+     },
+     "traitement": {
+      "titre": "Protocole chronométré en 3 paliers de l'état de mal épileptique en Suisse",
+      "colonnes": [
+       "Palier et fenêtre",
+       "Médicaments et posologies exactes",
+       "Voie alternative / Pédiatrie (SwissPedDose)",
+       "Pièges et précautions"
+      ],
+      "lignes": [
+       [
+        "Palier 0 (0–5 min : Stabilisation)",
+        "O2 haut débit, PLS/protection, glycémie capillaire, thiamine 100–300 mg IV si éthylique",
+        "Enfant : G10 % 2 mL/kg IV si hypoglycémie documentée",
+        "Ne jamais attendre un bilan sanguin ou un scanner pour traiter"
+       ],
+       [
+        "Palier 1 (5–10 min : BZD)",
+        "Lorazépam 0,1 mg/kg IV (max 4 mg/dose, 1× répétable à 5 min) ou clonazépam 1 mg IV",
+        "Sans voie IV : Midazolam 10 mg IM (>= 40 kg) ; enfant : midazolam 0,2–0,3 mg/kg buccal/nasal/IM",
+        "Ne pas sous-doser (internalisation GABA-A) ; surveiller dépression respiratoire"
+       ],
+       [
+        "Palier 2 (10–30 min : ESETT)",
+        "Lévétiracétam 60 mg/kg IV (max 4500 mg) OU Valproate 40 mg/kg IV (max 3000 mg) OU Fosphénytoïne 20 mg PE/kg IV",
+        "Enfant : mêmes doses en mg/kg sur 10–15 min (éviter valproate si < 2 ans / mitochondriopathie)",
+        "Éviter valproate chez femme jeune/enceinte ; scope ECG/PA sous fosphénytoïne"
+       ],
+       [
+        "Palier 3 (> 30 min : Réfractaire)",
+        "Intubation + Anesthésie continue : Propofol (1–2 mg/kg puis 2–5 mg/kg/h) ou Midazolam (0,2 mg/kg puis 0,1–2 mg/kg/h)",
+        "Soins intensifs avec monitoring EEG continu (cible arrêt des crises électriques / burst-suppression)",
+        "Maintenir antiépileptique de palier 2 ; surveiller PA (vasopresseurs) et risque de PRIS sous propofol"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "meningite",
+     "type": "rouge",
+     "label": "Méningite bactérienne ou encéphalite herpétique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un coma fébrile avec raideur méningée ou purpura impose les hémocultures et l'antibiothérapie sans délai.",
+     "si": "Le patient fébrile présente céphalée, raideur de nuque, confusion ou purpura.",
+     "geste": "Le médecin prélève les hémocultures, débute la dexaméthasone, la ceftriaxone et l'aciclovir, puis réalise la ponction lombaire si elle est possible.",
+     "src": "DX.17",
+     "mecanisme": {
+      "declencheur": "Les bactéries ou le virus enflamment les méninges et l'encéphale.",
+      "cascade": "L'œdème cérébral, l'hydrocéphalie et la vascularite apparaissent.",
+      "consequence_cible": "Le coma et le choc septique menacent la vie."
+     }
+    },
+    {
+     "id": "anoxie",
+     "type": "rouge",
+     "label": "Encéphalopathie post-arrêt cardiaque",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un coma après arrêt cardiaque impose la réanimation post-ressuscitation ciblée.",
+     "si": "Le patient reste comateux après la reprise d'une activité cardiaque.",
+     "geste": "Le médecin évite fièvre, hypotension, hypoxie et hyperoxie et organise la prise en charge en soins intensifs.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Le cerveau épuise son ATP en quelques minutes.",
+      "cascade": "La reperfusion produit un stress oxydatif et une inflammation.",
+      "consequence_cible": "Les neurones meurent par œdème et apoptose."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Urgences métaboliques et toxiques immédiates",
+   "question": "Une hypoglycémie, un CO, une hypercapnie, un syndrome malin ou un myxœdème expliquent-ils le coma ?",
+   "noeuds": [
+    {
+     "id": "hypoglycemie",
+     "type": "rouge",
+     "label": "Hypoglycémie sévère",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un coma avec glycémie basse impose le resucrage IV immédiat.",
+     "si": "Le patient diabétique traité ou dénutri devient confus, sudoral puis comateux.",
+     "geste": "Le médecin injecte du glucose IV après la thiamine chez le sujet à risque et surveille la glycémie, surtout sous sulfamide.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Le cerveau ne stocke presque pas de glycogène.",
+      "cascade": "La chute de glucose prive les neurones d'énergie.",
+      "consequence_cible": "Une hypoglycémie prolongée laisse des séquelles."
+     }
+    },
+    {
+     "id": "co",
+     "type": "rouge",
+     "label": "Intoxication au monoxyde de carbone",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un coma chez une personne trouvée dans un lieu clos avec chauffage impose l'oxygène à 100 % et la mesure de la carboxyhémoglobine.",
+     "si": "Le patient est trouvé inconscient dans une pièce close, parfois avec d'autres victimes.",
+     "geste": "Le médecin évacue, administre l'oxygène à 100 %, mesure la carboxyhémoglobine et discute l'oxygénothérapie hyperbare.",
+     "src": "DX.18",
+     "mecanisme": {
+      "declencheur": "Le CO se fixe sur l'hémoglobine bien plus fortement que l'oxygène.",
+      "cascade": "Il bloque aussi la cytochrome c oxydase.",
+      "consequence_cible": "Le cerveau et le cœur s'asphyxient malgré une saturation trompeuse."
+     }
+    },
+    {
+     "id": "hypercapnie",
+     "type": "rouge",
+     "label": "Narcose au CO2",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un coma chez un BPCO avec acidose respiratoire impose la ventilation non invasive ou l'intubation.",
+     "si": "Le patient BPCO devient somnolent, céphalalgique et présente un astérixis.",
+     "geste": "Le médecin mesure les gaz du sang, vise une saturation modérée et débute la ventilation non invasive.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "Le CO2 franchit la barrière hémato-encéphalique.",
+      "cascade": "Il acidifie les neurones et dilate les vaisseaux cérébraux.",
+      "consequence_cible": "La narcose et l'hypertension intracrânienne s'installent."
+     }
+    },
+    {
+     "id": "smn",
+     "type": "rouge",
+     "label": "Syndrome malin des neuroleptiques",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un coma avec hyperthermie et rigidité sous neuroleptique impose l'arrêt du médicament et les soins intensifs.",
+     "si": "Le patient sous neuroleptique présente une fièvre élevée, une rigidité, une instabilité tensionnelle et une confusion.",
+     "geste": "Le médecin arrête le neuroleptique, refroidit, hydrate, dose les CK et la kaliémie et hospitalise en soins intensifs.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "Le blocage dopaminergique rigidifie les muscles.",
+      "cascade": "Il dérègle aussi le centre thermorégulateur.",
+      "consequence_cible": "La rhabdomyolyse et l'insuffisance rénale menacent."
+     }
+    },
+    {
+     "id": "myxoedeme",
+     "type": "rouge",
+     "label": "Coma myxœdémateux",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un coma avec hypothermie, bradycardie et hypoventilation fait évoquer une hypothyroïdie décompensée.",
+     "si": "Le patient âgé hypothyroïdien devient somnolent, froid, bouffi et respire lentement.",
+     "geste": "Le médecin dose TSH, T4 et cortisol, réchauffe passivement et hospitalise en soins intensifs pour le traitement hormonal.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Le manque d'hormones thyroïdiennes ralentit tout le métabolisme.",
+      "cascade": "Les centres respiratoires perdent leur sensibilité au CO2.",
+      "consequence_cible": "L'hypothermie, l'hypercapnie et le choc s'installent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Encéphalopathies métaboliques et toxiques",
+   "question": "Un trouble ionique, une insuffisance hépatique, une carence, un toxique ou un sevrage expliquent-ils l'altération de la conscience ?",
+   "noeuds": [
+    {
+     "id": "ionique",
+     "type": "profil",
+     "label": "Encéphalopathie métabolique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une confusion ou un coma avec hyponatrémie, hypercalcémie ou urémie relève d'une correction prudente.",
+     "si": "Le patient présente nausées, confusion, convulsions ou somnolence avec un trouble ionique.",
+     "geste": "Le médecin dose sodium, calcium et créatinine, administre un bolus de NaCl hypertonique si l'hyponatrémie convulse et corrige lentement une hyponatrémie chronique.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "Une hyponatrémie aiguë fait entrer l'eau dans les astrocytes.",
+      "cascade": "Une correction trop rapide déshydrate les oligodendrocytes.",
+      "consequence_cible": "L'œdème cérébral ou la myélinolyse menacent."
+     }
+    },
+    {
+     "id": "hepatique",
+     "type": "profil",
+     "label": "Encéphalopathie hépatique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une confusion avec astérixis chez un cirrhotique fait rechercher un facteur déclenchant.",
+     "si": "Le patient cirrhotique devient ralenti, désorienté puis somnolent.",
+     "geste": "Le médecin recherche infection, hémorragie digestive et trouble ionique, administre le lactulose et intube si le Glasgow est inférieur ou égal à 8.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Le foie n'épure plus l'ammoniaque.",
+      "cascade": "Les astrocytes gonflent en accumulant la glutamine.",
+      "consequence_cible": "La conscience se déprime par stades."
+     }
+    },
+    {
+     "id": "wernicke",
+     "type": "profil",
+     "label": "Encéphalopathie de Gayet-Wernicke",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une confusion avec ataxie et trouble oculomoteur chez un éthylique ou un dénutri impose la thiamine IV à haute dose.",
+     "si": "Le patient alcoolique ou dénutri présente confusion, démarche instable et nystagmus ou ophtalmoplégie.",
+     "geste": "Le médecin injecte la thiamine IV à haute dose avant tout glucose puis relaie par voie orale.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les réserves de thiamine s'épuisent en quelques semaines.",
+      "cascade": "Le cycle de Krebs se bloque dans les neurones.",
+      "consequence_cible": "Les lésions deviennent irréversibles sans traitement."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique comparatif : prophylaxie vs traitement curatif (EFNS / Suisse)",
+      "colonnes": [
+       "Situation clinique",
+       "Posologie de thiamine IV",
+       "Co-interventions obligatoires",
+       "Erreur fatale à éviter"
+      ],
+      "lignes": [
+       [
+        "Prophylaxie (patient alcoolique/dénutri sans signe de Wernicke)",
+        "100 à 300 mg IV/j (ou IM) pendant 3 à 5 jours",
+        "Correction Mg2+, folates ; prévention sevrage (CIWA-Ar)",
+        "Perfuser G5 % ou G10 % avant d'avoir injecté la thiamine"
+       ],
+       [
+        "Suspicion ou diagnostic de Gayet-Wernicke avéré",
+        "500 mg IV (sur 30 min) 3x/jour pendant 2-3 j, puis 250 mg IV/j x 3-5 j",
+        "Magnésium IV (cofacteur !), hydratation NaCl 0,9 %, renutrition prudente",
+        "Donner de la thiamine par voie orale (inefficace en aigu !)"
+       ],
+       [
+        "Relais post-hospitalier",
+        "100 à 300 mg/j PO au long cours tant que facteur de risque actif",
+        "Multivitamines, suivi addictologique / nutritionnel",
+        "Laisser sortir sans suivi si signes mnésiques (dépister Korsakoff)"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "medicaments",
+     "type": "profil",
+     "label": "Intoxication médicamenteuse volontaire",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un coma calme après une prise médicamenteuse impose l'ECG et la surveillance respiratoire.",
+     "si": "Le patient est retrouvé somnolent avec des emballages vides ou une lettre.",
+     "geste": "Le médecin réalise l'ECG, cherche un QRS élargi, surveille la ventilation et contacte Tox Info Suisse.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "Les benzodiazépines hyperpolarisent les neurones.",
+      "cascade": "Les tricycliques bloquent les canaux sodiques cardiaques.",
+      "consequence_cible": "La dépression respiratoire et les arythmies menacent."
+     }
+    },
+    {
+     "id": "alcool",
+     "type": "profil",
+     "label": "Intoxication alcoolique aiguë",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un coma éthylique ne s'explique par l'alcool qu'après exclusion d'un traumatisme, d'une hypoglycémie et d'un signe focal.",
+     "si": "Le patient sent l'alcool, présente une somnolence profonde et vomit.",
+     "geste": "Le médecin protège les voies aériennes, corrige l'hypoglycémie après la thiamine et surveille jusqu'à récupération neurologique complète.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'alcool potentialise le GABA et bloque le NMDA.",
+      "cascade": "Le foie l'élimine lentement à vitesse constante.",
+      "consequence_cible": "La dépression respiratoire et l'inhalation menacent."
+     },
+     "traitement": {
+      "titre": "Protocole de stabilisation aiguë et erreurs à éviter",
+      "colonnes": [
+       "Paramètre / Voie",
+       "Objectif clinique",
+       "Intervention recommandée",
+       "Geste contre-indiqué ou inutile"
+      ],
+      "lignes": [
+       [
+        "Voies aériennes (Airway / Breathing)",
+        "Prévenir l'obstruction et l'inhalation gastrique",
+        "PLS si GCS > 8 et réflexes présents ; intubation si GCS <= 8 sans réflexes protecteurs",
+        "Laisser un patient somnolent en décubitus dorsal sans surveillance"
+       ],
+       [
+        "Métabolisme énergétique",
+        "Corriger l'hypoglycémie et protéger le cycle de Krebs",
+        "Thiamine 100-300 mg IV (ou 500 mg si Gayet-Wernicke) AVANT tout soluté glucosé",
+        "Perfuser G5 % ou G10 % sans thiamine préalable chez un alcoolique chronique"
+       ],
+       [
+        "Décontamination digestive",
+        "Éliminer ou bloquer le toxique",
+        "Aucune décontamination digestive (élimination hépatique spontanée ~0,15 g/L/h)",
+        "Charbon activé (n'adsorbe pas l'éthanol) et lavage gastrique (risque d'inhalation majeur)"
+       ],
+       [
+        "Critères de sortie",
+        "Sécurité neurologique complète à la sortie",
+        "Examen neurologique normal, lucidité complète et test de marche autonome normal",
+        "Laisser sortir un patient encore ataxique ou signer une décharge sans discernement (CC art. 16)"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "sevrage",
+     "type": "profil",
+     "label": "Delirium tremens",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une confusion agitée avec tremblement et hyperactivité adrénergique deux à trois jours après l'arrêt de l'alcool signe un sevrage sévère.",
+     "si": "Le patient alcoolique hospitalisé devient agité, halluciné, tremblant, en sueur et tachycarde.",
+     "geste": "Le médecin administre des benzodiazépines, la thiamine, hydrate et surveille en milieu hospitalier.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "L'alcoolisme chronique réduit les récepteurs GABA et augmente les récepteurs NMDA.",
+      "cascade": "L'arrêt brutal démasque une hyperexcitabilité glutamatergique.",
+      "consequence_cible": "Les convulsions et l'hyperthermie menacent la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Coma résolutif",
+   "question": "Le trouble de conscience suit-il une crise et s'améliore-t-il progressivement ?",
+   "noeuds": [
+    {
+     "id": "postcritique",
+     "type": "profil",
+     "label": "État post-critique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une somnolence qui s'améliore progressivement après une crise généralisée traduit un état post-critique.",
+     "si": "Le patient a convulsé, reste confus, puis récupère en moins d'une heure.",
+     "geste": "Le médecin surveille le réveil, mesure la glycémie et cherche la cause de la crise.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "L'inhibition neuronale suit la décharge épileptique.",
+      "cascade": "Le cerveau épuise ses réserves énergétiques.",
+      "consequence_cible": "La récupération est progressive et spontanée."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "imagerie et LCR normaux"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "glycémie et gaz normaux"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "crise récente"
+  },
+  {
+   "de": "hemorragie",
+   "vers": "hematome",
+   "type": "transverse",
+   "label": "traumatisme"
+  },
+  {
+   "de": "alcool",
+   "vers": "hematome",
+   "type": "retour",
+   "label": "plaie du scalp"
+  },
+  {
+   "de": "eme",
+   "vers": "postcritique",
+   "type": "transverse",
+   "label": "absence de réveil"
+  },
+  {
+   "de": "postcritique",
+   "vers": "eme",
+   "type": "retour",
+   "label": "coma persistant"
+  },
+  {
+   "de": "hypoglycemie",
+   "vers": "wernicke",
+   "type": "transverse",
+   "label": "éthylisme"
+  },
+  {
+   "de": "meningite",
+   "vers": "smn",
+   "type": "transverse",
+   "label": "rigidité"
+  },
+  {
+   "de": "co",
+   "vers": "anoxie",
+   "type": "transverse",
+   "label": "exposition au CO"
+  },
+  {
+   "de": "hepatique",
+   "vers": "hypercapnie",
+   "type": "transverse",
+   "label": "astérixis"
+  },
+  {
+   "de": "myxoedeme",
+   "vers": "hypercapnie",
+   "type": "transverse",
+   "label": "hypothermie"
+  },
+  {
+   "de": "sevrage",
+   "vers": "alcool",
+   "type": "transverse",
+   "label": "délai depuis l'arrêt"
+  },
+  {
+   "de": "basilaire",
+   "vers": "hemorragie",
+   "type": "transverse",
+   "label": "céphalée brutale"
+  }
+ ]
+}

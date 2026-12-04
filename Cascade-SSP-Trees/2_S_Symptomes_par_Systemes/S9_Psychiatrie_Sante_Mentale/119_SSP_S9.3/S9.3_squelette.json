@@ -1,0 +1,547 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 119,
+  "code": "S9.3",
+  "titre": "Modification du comportement",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/119_SSP_S9.3/json_S9.3_à_Auditer",
+  "regle_or": "Le médecin date d'abord le début du changement par les proches, écarte une cause neurologique ou somatique devant tout début brutal ou fluctuant, protège le patient et l'entourage, puis pose un diagnostic psychiatrique sur des critères positifs."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Les proches ou le patient signalent un changement de comportement inhabituel.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.3 · Modification du comportement",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un changement de comportement peut venir d'une lésion du cerveau, d'une maladie du corps, d'une substance ou d'un trouble psychiatrique.",
+     "si": "Les proches décrivent un patient agité, retiré, désinhibé, confus ou méconnaissable.",
+     "geste": "Le médecin interroge les proches sur le début et l'état antérieur, mesure les signes vitaux et la glycémie, examine la conscience, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une agression du cerveau ou un trouble psychique modifient la régulation du comportement.",
+      "cascade": "Les circuits frontaux et limbiques se dérèglent.",
+      "consequence_cible": "Le patient se met en danger ou met en danger les autres."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le changement est-il brutal, fluctuant ou dangereux ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Mode de début · vigilance · signes vitaux · danger",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un début brutal, une vigilance fluctuante, un signe neurologique, de la fièvre ou une mise en danger imposent la prise en charge immédiate.",
+     "si": "Le patient change en quelques minutes ou heures, s'endort et se réveille agité, présente un déficit ou menace autrui.",
+     "geste": "Le médecin évalue la vigilance et l'attention, réalise un examen neurologique, mesure la température et la glycémie, sécurise les lieux et appelle le 144 si besoin.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une atteinte aiguë perturbe l'éveil ou le contrôle du comportement.",
+      "cascade": "L'agitation et la désorganisation progressent.",
+      "consequence_cible": "Le risque vital touche le patient ou l'entourage."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un AVC ou une hémorragie méningée, un delirium, une catatonie, une manie ou une psychose aiguë expliquent-ils le changement ?",
+   "noeuds": [
+    {
+     "id": "avc",
+     "type": "rouge",
+     "label": "AVC frontal ou temporal, hémorragie méningée",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un changement de comportement brutal, à la minute, impose l'imagerie cérébrale en urgence.",
+     "si": "Le patient change soudain de comportement, avec parfois une céphalée violente ou un déficit discret.",
+     "geste": "Le médecin note l'heure de début, réalise un examen neurologique et demande un scanner cérébral en urgence.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un vaisseau se bouche ou se rompt dans le cerveau.",
+      "cascade": "Les régions frontales ou temporales perdent leur fonction.",
+      "consequence_cible": "Le comportement change sans déficit moteur évident."
+     }
+    },
+    {
+     "id": "delirium",
+     "type": "rouge",
+     "label": "Syndrome confusionnel aigu hyperactif",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une inattention de début aigu qui fluctue dans la journée signe un delirium.",
+     "si": "Le patient âgé s'agite la nuit, ne suit pas la conversation et alterne lucidité et confusion.",
+     "geste": "Le médecin applique le CAM, cherche la cause somatique ou médicamenteuse et traite cette cause.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une agression du corps perturbe la neurotransmission cérébrale.",
+      "cascade": "L'acétylcholine baisse et la dopamine prédomine.",
+      "consequence_cible": "La confusion augmente la mortalité."
+     }
+    },
+    {
+     "id": "catatonie",
+     "type": "rouge",
+     "label": "Catatonie aiguë",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un mutisme avec immobilité, refus de boire et postures figées signe une catatonie.",
+     "si": "Le patient reste figé, ne parle plus, ne boit plus et garde des postures imposées.",
+     "geste": "Le médecin recherche les signes de catatonie, réalise un test aux benzodiazépines selon la fiche et surveille la température et les CK.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un déséquilibre du GABA et du glutamate fige la motricité.",
+      "cascade": "Le patient cesse de boire et de manger.",
+      "consequence_cible": "La déshydratation et la forme maligne menacent la vie."
+     }
+    },
+    {
+     "id": "manie",
+     "type": "rouge",
+     "label": "Épisode maniaque aigu",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une euphorie ou une irritabilité avec réduction du besoin de sommeil et mise en danger signent une manie.",
+     "si": "Le patient ne dort plus, dépense sans compter, parle sans arrêt et prend des risques.",
+     "geste": "Le médecin écarte une intoxication et une cause organique, protège le patient et organise l'hospitalisation.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La régulation de l'humeur se dérègle.",
+      "cascade": "L'activité et l'énergie augmentent sans limite.",
+      "consequence_cible": "Le patient se ruine, s'épuise ou se blesse."
+     }
+    },
+    {
+     "id": "psychose",
+     "type": "rouge",
+     "label": "Épisode psychotique aigu",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des idées délirantes ou des hallucinations avec une vigilance claire signent une psychose aiguë.",
+     "si": "Le patient entend des voix, se sent persécuté et agit selon ses idées délirantes.",
+     "geste": "Le médecin vérifie que la vigilance est claire, écarte une substance, évalue le danger et organise la prise en charge.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La dopamine s'active à l'excès dans les voies limbiques.",
+      "cascade": "Les perceptions et les croyances se déforment.",
+      "consequence_cible": "Le patient peut agir dangereusement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Causes organiques et toxiques",
+   "question": "Une infection occulte, une encéphalopathie hépatique, un médicament, une substance ou une lésion cérébrale expliquent-ils le changement ?",
+   "noeuds": [
+    {
+     "id": "infection",
+     "type": "profil",
+     "label": "Infection somatique occulte du sujet âgé",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un changement de comportement chez un sujet âgé fait rechercher une infection urinaire, une pneumonie ou un fécalome.",
+     "si": "Le patient âgé devient agité ou apathique sans fièvre nette.",
+     "geste": "Le médecin examine les poumons et l'abdomen, recherche un globe vésical ou un fécalome et demande une analyse d'urine et une radiographie.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'infection libère des cytokines qui atteignent le cerveau.",
+      "cascade": "Le cerveau âgé décompense facilement.",
+      "consequence_cible": "Une confusion peut s'installer."
+     }
+    },
+    {
+     "id": "hepatique",
+     "type": "profil",
+     "label": "Encéphalopathie hépatique débutante",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une inversion du sommeil avec astérixis chez un cirrhotique signe une encéphalopathie hépatique.",
+     "si": "Le patient cirrhotique dort le jour, s'irrite et présente un tremblement des mains.",
+     "geste": "Le médecin recherche l'astérixis et un facteur déclenchant et écarte un hématome sous-dural et une hypoglycémie.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le foie n'élimine plus l'ammoniac.",
+      "cascade": "L'ammoniac perturbe les astrocytes.",
+      "consequence_cible": "La conscience baisse progressivement."
+     }
+    },
+    {
+     "id": "medicament",
+     "type": "profil",
+     "label": "Effet comportemental d'un médicament",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un changement de comportement après un corticoïde, le lévétiracétam ou un agoniste dopaminergique signe un effet indésirable.",
+     "si": "Le patient devient irritable, euphorique ou impulsif depuis un nouveau traitement.",
+     "geste": "Le médecin relit les médicaments, établit la chronologie et réduit ou remplace le produit.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le médicament modifie la dopamine, le GABA ou l'axe du stress.",
+      "cascade": "Le contrôle des impulsions et de l'humeur se dérègle.",
+      "consequence_cible": "Le comportement change tant que le médicament persiste."
+     }
+    },
+    {
+     "id": "substances",
+     "type": "profil",
+     "label": "Consommation de substances psychoactives",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un changement de fréquentations, une chute scolaire et une inversion du sommeil chez un adolescent font rechercher une consommation.",
+     "si": "L'adolescent change d'amis, abandonne l'école et vit la nuit.",
+     "geste": "Le médecin interroge seul l'adolescent avec un outil de dépistage et propose une prise en charge adaptée.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les substances agissent sur les circuits de la récompense.",
+      "cascade": "La motivation et le contrôle se dégradent.",
+      "consequence_cible": "La dépendance et les troubles psychiques s'installent."
+     }
+    },
+    {
+     "id": "lesion",
+     "type": "profil",
+     "label": "Tumeur frontale, maladie de Huntington ou de Wilson",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un trouble psychiatrique atypique ou résistant avant 45 ans impose de rechercher une cause neurologique.",
+     "si": "Le patient jeune change de caractère et présente des mouvements anormaux ou un trouble résistant.",
+     "geste": "Le médecin réalise un examen neurologique, recherche un anneau de Kayser-Fleischer et demande une IRM et un bilan du cuivre.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une tumeur, une maladie génétique ou un dépôt de cuivre lèsent les noyaux gris et le lobe frontal.",
+      "cascade": "Le comportement se dérègle avant les signes moteurs.",
+      "consequence_cible": "La maladie progresse sans traitement spécifique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Troubles psychiatriques et neurodéveloppementaux",
+   "question": "Un trouble bipolaire, une schizophrénie débutante, une dépression, un trouble neurocognitif ou un autisme expliquent-ils le changement ?",
+   "noeuds": [
+    {
+     "id": "bipolaire",
+     "type": "profil",
+     "label": "Trouble bipolaire en phase hypomaniaque",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une humeur haute pendant quelques jours avec moins de sommeil, sans mise en danger majeure, signe une hypomanie.",
+     "si": "Le patient dort peu, déborde d'idées et d'énergie et se montre plus familier.",
+     "geste": "Le médecin recherche des épisodes dépressifs antérieurs et un antidépresseur récent et adresse au psychiatre.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La régulation de l'humeur oscille entre deux pôles.",
+      "cascade": "Un antidépresseur peut déclencher le virage.",
+      "consequence_cible": "Une manie ou une dépression peuvent suivre."
+     }
+    },
+    {
+     "id": "schizo",
+     "type": "profil",
+     "label": "Schizophrénie débutante",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un repli progressif, une baisse des résultats et des idées bizarres chez un jeune signent peut-être une schizophrénie débutante.",
+     "si": "L'adolescent s'isole, néglige son hygiène et tient des propos étranges.",
+     "geste": "Le médecin recherche des signes psychotiques, une consommation de cannabis et adresse à un centre d'intervention précoce.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une vulnérabilité génétique et des facteurs déclenchants dérèglent la dopamine.",
+      "cascade": "Les fonctions cognitives et sociales déclinent.",
+      "consequence_cible": "Un premier épisode psychotique peut survenir."
+     }
+    },
+    {
+     "id": "depression",
+     "type": "profil",
+     "label": "Épisode dépressif caractérisé",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un retrait, une irritabilité ou une apathie depuis au moins deux semaines signent un épisode dépressif.",
+     "si": "Le patient abandonne ses loisirs, s'isole et s'irrite facilement.",
+     "geste": "Le médecin recherche les critères dépressifs et le risque suicidaire et propose un traitement.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le stress et la vulnérabilité dérèglent la sérotonine et le cortisol.",
+      "cascade": "L'énergie et le plaisir diminuent.",
+      "consequence_cible": "Le risque suicidaire augmente."
+     }
+    },
+    {
+     "id": "demence",
+     "type": "profil",
+     "label": "Trouble neurocognitif majeur",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un changement progressif du comportement avec déclin de l'autonomie chez un sujet âgé signe un trouble neurocognitif.",
+     "si": "Le patient âgé se désinhibe, devient apathique ou oublie, et ses proches ne le reconnaissent plus.",
+     "geste": "Le médecin interroge les proches, réalise un test cognitif et demande un bilan sanguin et une imagerie.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des lésions dégénératives touchent le cortex frontal ou temporal.",
+      "cascade": "Le contrôle du comportement et la mémoire déclinent.",
+      "consequence_cible": "L'autonomie se perd."
+     }
+    },
+    {
+     "id": "tsa",
+     "type": "profil",
+     "label": "Trouble du spectre de l'autisme",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un enfant qui ne pointe pas, regarde peu et tolère mal les changements fait évoquer un autisme.",
+     "si": "L'enfant parle peu, joue de façon répétitive et réagit fortement aux changements.",
+     "geste": "Le médecin applique un outil de dépistage et adresse à un centre spécialisé.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le développement des circuits sociaux du cerveau diffère.",
+      "cascade": "La communication et la flexibilité sont limitées.",
+      "consequence_cible": "Les changements de routine déclenchent des crises."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "vigilance claire et début progressif"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "bilan organique normal"
+  },
+  {
+   "de": "avc",
+   "vers": "delirium",
+   "type": "transverse",
+   "label": "début brutal ou fluctuant"
+  },
+  {
+   "de": "delirium",
+   "vers": "psychose",
+   "type": "transverse",
+   "label": "vigilance fluctuante"
+  },
+  {
+   "de": "catatonie",
+   "vers": "psychose",
+   "type": "transverse",
+   "label": "immobilité"
+  },
+  {
+   "de": "manie",
+   "vers": "bipolaire",
+   "type": "transverse",
+   "label": "mise en danger"
+  },
+  {
+   "de": "psychose",
+   "vers": "schizo",
+   "type": "transverse",
+   "label": "début aigu"
+  },
+  {
+   "de": "infection",
+   "vers": "delirium",
+   "type": "retour",
+   "label": "inattention"
+  },
+  {
+   "de": "hepatique",
+   "vers": "delirium",
+   "type": "retour",
+   "label": "astérixis"
+  },
+  {
+   "de": "medicament",
+   "vers": "manie",
+   "type": "transverse",
+   "label": "corticoïdes"
+  },
+  {
+   "de": "substances",
+   "vers": "psychose",
+   "type": "transverse",
+   "label": "cannabis"
+  },
+  {
+   "de": "lesion",
+   "vers": "schizo",
+   "type": "transverse",
+   "label": "âge et résistance"
+  },
+  {
+   "de": "depression",
+   "vers": "demence",
+   "type": "transverse",
+   "label": "plainte des proches"
+  },
+  {
+   "de": "tsa",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "âge de début"
+  }
+ ]
+}

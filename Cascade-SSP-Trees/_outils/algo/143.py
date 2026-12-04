@@ -1,0 +1,118 @@
+SSP = (143, "F1.14")
+# Algorithme décisionnel du SSP F1.14 (gangrène) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord le purpura fulminans, les infections nécrosantes et l'ischémie aiguë, qui tuent ou font perdre le membre en quelques heures.", "entree": "q_purpura"},
+ {"id": "E2", "n": "É2", "titre": "Classer la nécrose selon son contexte et les pouls", "but": "Le médecin cherche un contexte déclenchant, l'atteinte des doigts du sujet jeune, puis palpe les pouls, car chaque profil ouvre son propre étage.", "entree": "q_contexte"},
+ {"id": "E3A", "n": "É3A", "titre": "Contexte déclenchant : face, médicament ou froid", "but": "Le médecin reconnaît un noma, un ergotisme ou une gelure profonde.", "entree": "q_noma"},
+ {"id": "E3B", "n": "É3B", "titre": "Pouls abolis : artériopathie", "but": "Le médecin distingue le pied diabétique, l'ischémie critique chronique et l'artériolosclérose du sujet âgé.", "entree": "q_diabete"},
+ {"id": "E3C", "n": "É3C", "titre": "Pouls conservés : atteinte des petits vaisseaux", "but": "Le médecin cherche une vascularite, des emboles de cholestérol ou une calciphylaxie.", "entree": "q_vascularite"},
+ {"id": "E3D", "n": "É3D", "titre": "Nécrose des doigts du sujet jeune", "but": "Le médecin distingue une maladie de Buerger d'un Raynaud sévère sur sclérodermie.", "entree": "q_tabac"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe la nécrose selon son contexte et les pouls.",
+ "E2>E3A": "Un froid, un médicament ou une atteinte de la face d'un enfant précède la nécrose : le médecin identifie la cause déclenchante.",
+ "E2>E3B": "Les pouls du pied sont abolis : le médecin cherche une artériopathie chronique.",
+ "E2>E3C": "Les pouls restent palpables : le médecin cherche une atteinte des petits vaisseaux.",
+ "E2>E3D": "La nécrose touche les doigts d'un sujet jeune : le médecin cherche une maladie de Buerger ou une sclérodermie.",
+}
+
+Q = {
+ # É1
+ "q_purpura": {"e": "E1", "q": "Le patient fébrile présente-t-il un purpura qui s'étend et ne s'efface pas à la vitropression ?",
+   "pourquoi": "L'endotoxine méningococcique déclenche une coagulation intravasculaire et un choc ; chaque minute sans antibiotique augmente la mortalité.",
+   "comment": "Le médecin presse un verre sur les taches, injecte la ceftriaxone sans attendre aucun examen et appelle le 144.",
+   "oui": "dx:purpura", "non": "q_perinee", "lo": "purpura fébrile", "ln": "pas de purpura"},
+ "q_perinee": {"e": "E1", "q": "Le patient ressent-il une douleur atroce du périnée ou des organes génitaux, plus forte que ne le laisse prévoir l'aspect de la peau ?",
+   "pourquoi": "Une synergie de germes thrombose les artérioles du périnée et la nécrose s'étend sous la peau avant d'être visible.",
+   "comment": "Le médecin examine le périnée, cherche une crépitation et un diabète, et appelle le chirurgien pour un débridement immédiat.",
+   "oui": "dx:fournier", "non": "q_crepitation", "lo": "périnée", "ln": "périnée sain"},
+ "q_crepitation": {"e": "E1", "q": "Une douleur musculaire atroce avec crépitation est-elle apparue dans les heures qui suivent un traumatisme ou une chirurgie ?",
+   "pourquoi": "Clostridium germe dans les tissus privés d'oxygène, et sa toxine détruit les muscles et les globules rouges.",
+   "comment": "Le médecin palpe la crépitation, demande une radiographie qui montre du gaz et appelle le chirurgien.",
+   "oui": "dx:gazeuse", "non": "q_disproportion", "lo": "crépitation", "ln": "pas de gaz"},
+ "q_disproportion": {"e": "E1", "q": "Une douleur disproportionnée s'accompagne-t-elle d'une rougeur qui s'étend en quelques heures, de bulles ou d'une peau insensible ?",
+   "pourquoi": "L'infection file le long du fascia avant d'atteindre la peau ; le débridement dans les six heures sauve la vie.",
+   "comment": "Le médecin trace les limites au feutre, teste la sensibilité, appelle le chirurgien et débute les antibiotiques.",
+   "oui": "dx:fasciite", "non": "q_6p", "lo": "fasciite", "ln": "extension lente"},
+ "q_6p": {"e": "E1", "q": "Un membre est-il devenu brutalement froid, pâle et sans pouls, avec des fourmillements ou une faiblesse ?",
+   "pourquoi": "Les nerfs meurent après quelques heures d'ischémie et les muscles peu après ; un déficit moteur impose une revascularisation immédiate.",
+   "comment": "Le médecin compare les pouls et la température des deux membres, teste la sensibilité et la motricité, débute l'héparine et appelle le chirurgien vasculaire.",
+   "oui": "dx:ischemie", "non": "q_contexte", "lo": "ischémie aiguë", "ln": "membre perfusé"},
+ # É2
+ "q_contexte": {"e": "E2", "q": "La nécrose a-t-elle suivi un froid intense ou la prise d'un dérivé de l'ergot, ou touche-t-elle la joue d'un enfant dénutri ?",
+   "pourquoi": "Un facteur déclenchant identifié oriente vers un mécanisme propre, et son traitement diffère de celui d'une artériopathie.",
+   "comment": "Le médecin interroge sur l'exposition au froid, les médicaments contre la migraine et l'état nutritionnel.",
+   "oui": "q_noma", "non": "q_doigts", "lo": "contexte déclenchant", "ln": "aucun contexte"},
+ "q_doigts": {"e": "E2", "q": "La nécrose touche-t-elle les doigts ou les orteils d'un patient de moins de 50 ans ?",
+   "pourquoi": "Chez le sujet jeune, une nécrose digitale oriente vers une artériopathie inflammatoire ou un vasospasme plutôt que vers l'athérome.",
+   "comment": "Le médecin note l'âge, la localisation et le nombre de doigts atteints.",
+   "oui": "q_tabac", "non": "q_pouls", "lo": "sujet jeune", "ln": "sujet plus âgé"},
+ "q_pouls": {"e": "E2", "q": "Les pouls du pied sont-ils abolis du côté de la nécrose ?",
+   "pourquoi": "Des pouls abolis désignent une obstruction des grosses artères ; des pouls conservés orientent vers les petits vaisseaux.",
+   "comment": "Le médecin palpe les pouls pédieux et tibiaux postérieurs et mesure l'index de pression systolique.",
+   "oui": "q_diabete", "non": "q_vascularite", "lo": "pouls abolis", "ln": "pouls conservés"},
+ # É3A
+ "q_noma": {"e": "E3A", "q": "Un enfant dénutri présente-t-il un gonflement chaud de la joue avec une haleine putride ?",
+   "pourquoi": "La malnutrition et la rougeole affaiblissent la muqueuse buccale, et une synergie de germes nécrose la face en quelques jours.",
+   "comment": "Le médecin examine les gencives et la joue, débute les antibiotiques et la renutrition.",
+   "oui": "dx:noma", "non": "q_ergot", "lo": "noma", "ln": "face saine"},
+ "q_ergot": {"e": "E3A", "q": "Le patient prend-il un dérivé de l'ergot avec un antibiotique ou un antiviral qui bloque le CYP3A4 ?",
+   "pourquoi": "Le blocage du CYP3A4 supprime l'élimination de l'ergotamine, qui provoque un vasospasme prolongé.",
+   "comment": "Le médecin relit tous les médicaments, arrête l'ergotamine et cherche un déficit sensitivo-moteur distal.",
+   "oui": "dx:ergotisme", "non": "q_froid", "lo": "ergotisme", "ln": "pas d'ergot"},
+ "q_froid": {"e": "E3A", "q": "Les doigts ou les orteils nécrosés ont-ils été exposés à un froid intense ?",
+   "pourquoi": "Le gel forme des cristaux qui lysent les cellules, puis le dégel thrombose les petits vaisseaux.",
+   "comment": "Le médecin mesure d'abord la température centrale, réchauffe rapidement le membre dans l'eau tiède et protège les bulles.",
+   "oui": "dx:gelure", "non": "imp:contexte", "lo": "gelure", "ln": "pas de froid"},
+ # É3B
+ "q_diabete": {"e": "E3B", "q": "Le patient diabétique a-t-il perdu la sensibilité du pied ?",
+   "pourquoi": "La neuropathie supprime l'alerte douloureuse et l'artériopathie distale réduit la cicatrisation ; l'ostéite menace.",
+   "comment": "Le médecin teste le monofilament, cherche un contact osseux au stylet et mesure l'index de pression à l'orteil.",
+   "oui": "dx:pied_diab", "non": "q_decubitus", "lo": "pied diabétique", "ln": "pas de neuropathie"},
+ "q_decubitus": {"e": "E3B", "q": "Le patient souffre-t-il la nuit en position couchée, avec un soulagement jambe pendante ?",
+   "pourquoi": "Couché, le membre perd l'aide de la pesanteur et la pression distale tombe sous le seuil de viabilité.",
+   "comment": "Le médecin interroge sur le sommeil, mesure l'index de pression et demande un écho-Doppler artériel.",
+   "oui": "dx:aomi", "non": "q_talon", "lo": "douleur de décubitus", "ln": "pas de douleur nocturne"},
+ "q_talon": {"e": "E3B", "q": "Une plaque noire, sèche et bien limitée siège-t-elle au talon ou sur un orteil d'un patient âgé alité ?",
+   "pourquoi": "Les artérioles du sujet âgé perdent leur autorégulation ; la peau meurt quand la pression baisse et la nécrose se momifie.",
+   "comment": "Le médecin examine les points d'appui, vérifie que la nécrose reste sèche et organise la décharge.",
+   "oui": "dx:arteriolo", "non": "imp:macro", "lo": "nécrose sèche", "ln": "profil atypique"},
+ # É3C
+ "q_vascularite": {"e": "E3C", "q": "Le patient présente-t-il une fièvre, un amaigrissement, un purpura ou une faiblesse d'un nerf comme un pied tombant ?",
+   "pourquoi": "L'inflammation de la paroi des artères moyennes ou petites les obstrue et lèse les nerfs et le rein.",
+   "comment": "Le médecin cherche un steppage, analyse les urines, dose CRP, créatinine et ANCA et demande une biopsie.",
+   "oui": "dx:vascularite", "non": "q_coro", "lo": "vascularite", "ln": "pas de signe systémique"},
+ "q_coro": {"e": "E3C", "q": "Des orteils bleus et douloureux avec livédo sont-ils apparus après un cathétérisme artériel ou le début d'un anticoagulant ?",
+   "pourquoi": "Des cristaux de cholestérol se détachent des plaques et bouchent les petites artères, alors que les pouls restent palpables.",
+   "comment": "Le médecin palpe les pouls, cherche le livédo, dose la créatinine et les éosinophiles.",
+   "oui": "dx:emboles", "non": "q_dialyse", "lo": "emboles", "ln": "pas de cathétérisme"},
+ "q_dialyse": {"e": "E3C", "q": "Le patient dialysé présente-t-il des placards durs, violacés et très douloureux sur les cuisses ou l'abdomen ?",
+   "pourquoi": "Le calcium se dépose dans les petites artères de la peau, qui s'obstruent ; le sepsis des escarres tue souvent.",
+   "comment": "Le médecin dose calcium, phosphore et parathormone et adresse en néphrologie et en dermatologie.",
+   "oui": "dx:calciphylaxie", "non": "imp:micro", "lo": "calciphylaxie", "ln": "pas de dialyse"},
+ # É3D
+ "q_tabac": {"e": "E3D", "q": "Le patient jeune fume-t-il, avec des phlébites superficielles qui migrent ou une douleur de la plante en marchant ?",
+   "pourquoi": "Le tabac déclenche une inflammation des artères distales des quatre membres ; seul l'arrêt complet du tabac stoppe la maladie.",
+   "comment": "Le médecin interroge sur le tabac, palpe les pouls distaux, réalise le test d'Allen et demande une angiographie.",
+   "oui": "dx:buerger", "non": "q_sclero", "lo": "Buerger", "ln": "non-fumeur"},
+ "q_sclero": {"e": "E3D", "q": "Le patient présente-t-il un Raynaud avec des doigts boudinés, une peau épaissie ou des cicatrices en creux au bout des doigts ?",
+   "pourquoi": "La sclérodermie épaissit la paroi des artères digitales, qui ne se dilatent plus et laissent mourir la pulpe.",
+   "comment": "Le médecin examine la peau des doigts et du visage, réalise une capillaroscopie et dose les anticorps antinucléaires.",
+   "oui": "dx:raynaud", "non": "imp:digital", "lo": "sclérodermie", "ln": "pas de sclérodermie"},
+}
+
+IMPASSES = {
+ "contexte": {"titre": "Le contexte n'explique pas la nécrose", "texte": "Le médecin palpe les pouls, mesure l'index de pression et demande un écho-Doppler artériel."},
+ "macro": {"titre": "Aucune artériopathie typique ne se confirme", "texte": "Le médecin demande un angio-scanner et adresse le patient en angiologie pour discuter une revascularisation."},
+ "micro": {"titre": "Aucune atteinte des petits vaisseaux ne se confirme", "texte": "Le médecin recherche une thrombophilie, une cryoglobuline et une source embolique cardiaque."},
+ "digital": {"titre": "Aucune cause digitale ne se confirme", "texte": "Le médecin recherche une embolie d'origine cardiaque ou un syndrome du défilé, puis adresse en angiologie."},
+}
+
+SORTIES = {
+ "aomi": [{"q": "Une rougeur ascendante, du pus, une fièvre ou une crépitation apparaissent-ils ?", "vers": "q_crepitation", "pourquoi": "La gangrène sèche devient humide et infectée, ce qui impose une chirurgie urgente."}],
+ "pied_diab": [{"q": "Une rougeur qui s'étend, une fièvre ou une crépitation apparaissent-elles ?", "vers": "q_disproportion", "pourquoi": "Une infection nécrosante du pied diabétique impose le débridement immédiat."}],
+ "arteriolo": [{"q": "La plaque noire devient-elle humide, avec rougeur ou pus ?", "vers": "q_disproportion", "pourquoi": "La barrière protectrice cède et l'infection peut s'étendre."}],
+ "buerger": [{"q": "Le patient a-t-il plus de 50 ans avec des facteurs de risque vasculaire ?", "vers": "q_pouls", "pourquoi": "Le médecin écarte une artériopathie athéromateuse."}],
+ "calciphylaxie": [{"q": "Une fièvre ou des frissons apparaissent-ils ?", "vers": "q_disproportion", "pourquoi": "Le sepsis parti des escarres est la première cause de décès de la calciphylaxie."}],
+}

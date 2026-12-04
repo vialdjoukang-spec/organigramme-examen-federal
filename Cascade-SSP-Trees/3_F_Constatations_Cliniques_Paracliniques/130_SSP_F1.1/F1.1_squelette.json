@@ -1,0 +1,676 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 130,
+  "code": "F1.1",
+  "titre": "Pression artérielle anormale",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/130_SSP_F1.1/json_F1.1_à_Auditer",
+  "regle_or": "Le médecin écarte d'abord les états de choc, sépare ensuite l'urgence hypertensive avec atteinte d'organe de la simple poussée, protège la femme enceinte, puis confirme toute hypertension hors cabinet et recherche l'hyperaldostéronisme, la sténose rénale et le SAOS avant de la dire essentielle."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "La pression artérielle mesurée paraît trop haute ou trop basse.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.1 · Pression artérielle anormale",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une pression anormale traduit un choc, une urgence hypertensive, une hypertension secondaire, une hypertension essentielle ou une hypotension bénigne.",
+     "si": "Le médecin mesure une pression élevée ou basse, au cabinet, aux urgences ou chez une femme enceinte.",
+     "geste": "Le médecin répète la mesure aux deux bras, recherche les symptômes d'organe, la grossesse, les médicaments et l'orthostatisme, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le débit cardiaque, les résistances vasculaires ou la volémie se dérèglent.",
+      "cascade": "Le système sympathique et le SRAA tentent de compenser.",
+      "consequence_cible": "Les organes souffrent d'hypoperfusion ou de surpression."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Un choc ou une atteinte aiguë d'organe imposent-ils une action immédiate ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Signes de choc · atteinte d'organe · grossesse · asymétrie",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une hypotension avec signes d'hypoperfusion ou une pression d'au moins 180/110 mmHg avec atteinte d'organe imposent une prise en charge immédiate.",
+     "si": "Le patient présente marbrures, confusion, oligurie, douleur thoracique, déficit neurologique, dyspnée, convulsions ou une asymétrie tensionnelle.",
+     "geste": "Le médecin recherche les signes de choc, d'atteinte cérébrale, cardiaque, rénale et oculaire, mesure la pression aux deux bras et vérifie une grossesse de plus de 20 SA.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "La pression dépasse l'autorégulation ou s'effondre sous le seuil de perfusion.",
+      "cascade": "Les artérioles se rompent ou les tissus manquent d'oxygène.",
+      "consequence_cible": "Les organes nobles se détruisent en quelques heures."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · États de choc",
+   "question": "Une hémorragie, un sepsis, une anaphylaxie ou une défaillance cardiaque expliquent-ils l'hypotension ?",
+   "noeuds": [
+    {
+     "id": "hemorragique",
+     "type": "rouge",
+     "label": "Choc hémorragique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une hypotension avec tachycardie, pâleur et veines plates après un saignement signe un choc hémorragique.",
+     "si": "Le patient saigne ou a saigné, se présente pâle, froid, tachycarde et hypotendu.",
+     "geste": "Le médecin comprime ou pose un garrot, pose deux voies veineuses, lance la transfusion massive avec acide tranexamique et vise une hypotension permissive avant l'hémostase.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La perte sanguine réduit le retour veineux.",
+      "cascade": "Au-delà de 30 à 40 % de perte, la compensation s'épuise.",
+      "consequence_cible": "Le métabolisme anaérobie et la coagulopathie s'installent."
+     }
+    },
+    {
+     "id": "septique",
+     "type": "rouge",
+     "label": "Choc septique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une hypotension fébrile avec qSOFA d'au moins deux impose le bundle de la première heure.",
+     "si": "Le patient fébrile ou hypotherme devient confus, polypnéique et hypotendu.",
+     "geste": "Le médecin remplit, prélève les hémocultures, débute l'antibiothérapie IV avant 60 minutes, ajoute la noradrénaline pour une PAM d'au moins 65 mmHg et contrôle le foyer.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La réponse immunitaire dérégulée libère massivement le NO.",
+      "cascade": "Les vaisseaux se dilatent et le cœur se déprime.",
+      "consequence_cible": "La défaillance multiviscérale menace la vie."
+     }
+    },
+    {
+     "id": "anaphylactique",
+     "type": "rouge",
+     "label": "Choc anaphylactique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une hypotension avec urticaire, bronchospasme ou angio-œdème après une exposition signe l'anaphylaxie.",
+     "si": "Le patient présente brutalement une éruption, un gonflement, une gêne respiratoire et un malaise après un aliment, une piqûre ou un médicament.",
+     "geste": "Le médecin injecte l'adrénaline IM sans délai, allonge le patient, donne l'oxygène et le remplissage, puis les adjuvants.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les IgE activent les mastocytes.",
+      "cascade": "L'histamine et les leucotriènes dilatent les vaisseaux et créent une fuite capillaire.",
+      "consequence_cible": "Le collapsus et l'asphyxie surviennent en quelques minutes."
+     }
+    },
+    {
+     "id": "cardiogenique",
+     "type": "rouge",
+     "label": "Choc cardiogénique",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une hypotension avec congestion pulmonaire et jugulaires turgescentes signe un choc cardiogénique.",
+     "si": "Le patient, souvent après un infarctus, est froid, dyspnéique, hypotendu et oligurique.",
+     "geste": "Le médecin exclut une dissection, soutient par noradrénaline et dobutamine, traite la congestion et remplit prudemment un infarctus du ventricule droit.",
+     "src": "DX.18",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le débit cardiaque chute.",
+      "cascade": "La perfusion coronaire baisse et l'ischémie s'étend.",
+      "consequence_cible": "Le cercle vicieux mène à la défaillance multiviscérale."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Urgences hypertensives et gravidiques",
+   "question": "Une atteinte d'organe, une dissection ou une prééclampsie accompagnent-elles la pression élevée ?",
+   "noeuds": [
+    {
+     "id": "urgence_hta",
+     "type": "rouge",
+     "label": "Urgence hypertensive avec atteinte d'organe",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une pression très élevée avec encéphalopathie, œdème pulmonaire, AVC ou insuffisance rénale aiguë impose une baisse IV ciblée.",
+     "si": "Le patient hypertendu présente céphalées, confusion, troubles visuels, dyspnée ou déficit neurologique.",
+     "geste": "Le médecin baisse la PAM de 20 à 25 % en une à deux heures selon l'organe atteint, par voie IV, et proscrit la nifédipine sublinguale.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression dépasse l'autorégulation artériolaire.",
+      "cascade": "La barrière hémato-encéphalique se rompt et une microangiopathie s'installe.",
+      "consequence_cible": "Le cerveau, le cœur et le rein se lèsent."
+     }
+    },
+    {
+     "id": "dissection",
+     "type": "rouge",
+     "label": "Dissection aortique aiguë",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur thoracique déchirante avec asymétrie tensionnelle de plus de 20 mmHg impose l'angio-CT.",
+     "si": "Le patient ressent une douleur thoracique ou dorsale brutale, maximale d'emblée, avec des pouls asymétriques.",
+     "geste": "Le médecin calcule le score ADD-RS, contrôle d'abord la fréquence par esmolol puis la pression, et adresse en chirurgie cardiaque un type A.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une pression et une pente systolique élevées déchirent une média fragile.",
+      "cascade": "Le faux chenal comprime le vrai chenal.",
+      "consequence_cible": "La rupture, la tamponnade et l'ischémie d'organes menacent la vie."
+     }
+    },
+    {
+     "id": "eclampsie",
+     "type": "rouge",
+     "label": "Éclampsie et syndrome HELLP",
+     "dx": [
+      "DX.19"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Toute convulsion après 20 SA ou en post-partum est une éclampsie jusqu'à preuve du contraire.",
+     "si": "La femme enceinte convulse, présente des céphalées, des phosphènes, une douleur épigastrique ou une hémolyse.",
+     "geste": "Le médecin administre le sulfate de magnésium, contrôle la pression par labétalol IV, stabilise puis organise l'extraction fœtale.",
+     "src": "DX.19",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les artères spiralées se remodèlent mal.",
+      "cascade": "Le placenta ischémique libère des facteurs antiangiogéniques.",
+      "consequence_cible": "Le cerveau, le foie et la coagulation se lèsent."
+     }
+    },
+    {
+     "id": "preeclampsie",
+     "type": "profil",
+     "label": "HTA gravidique et prééclampsie modérée",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une pression d'au moins 140/90 mmHg après 20 SA, surtout avec protéinurie, signe une HTA gravidique ou une prééclampsie.",
+     "si": "La femme enceinte prend du poids rapidement, présente des œdèmes du visage ou des mains et une pression élevée.",
+     "geste": "Le médecin exclut IEC et ARA2, traite par labétalol ou nifédipine, maturé les poumons fœtaux avant 34 SA et surveille en post-partum.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'ischémie placentaire altère l'endothélium maternel.",
+      "cascade": "Les vaisseaux se contractent et fuient.",
+      "consequence_cible": "L'éclampsie menace si les signes neurologiques apparaissent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Hypertensions secondaires endocriniennes",
+   "question": "Une sécrétion hormonale anormale explique-t-elle l'hypertension ?",
+   "noeuds": [
+    {
+     "id": "pheo",
+     "type": "profil",
+     "label": "Phéochromocytome ou paragangliome",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des céphalées, des sueurs et des palpitations par crises avec HTA labile évoquent un phéochromocytome.",
+     "si": "Le patient présente des crises de céphalées, de sueurs et de palpitations avec des poussées tensionnelles.",
+     "geste": "Le médecin dose les métanéphrines, traite la crise par phentolamine, prépare par alphabloquant avant le bêtabloquant et adresse pour surrénalectomie.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La tumeur libère noradrénaline et adrénaline.",
+      "cascade": "La vasoconstriction alpha-1 réduit le volume plasmatique.",
+      "consequence_cible": "Les crises hypertensives et l'hypotension orthostatique alternent."
+     }
+    },
+    {
+     "id": "conn",
+     "type": "profil",
+     "label": "Hyperaldostéronisme primaire",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une HTA résistante, précoce ou avec hypokaliémie impose le dosage du rapport aldostérone sur rénine.",
+     "si": "Le patient hypertendu présente crampes, faiblesse musculaire ou polyurie, souvent avec une kaliémie normale.",
+     "geste": "Le médecin corrige l'hypokaliémie, prépare la fenêtre diagnostique, dose le rapport aldostérone sur rénine, traite par spironolactone ou adresse pour surrénalectomie.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La surrénale sécrète trop d'aldostérone.",
+      "cascade": "Le rein retient le sodium et perd le potassium.",
+      "consequence_cible": "L'hypertension et l'atteinte cardiaque s'installent."
+     }
+    },
+    {
+     "id": "cushing",
+     "type": "profil",
+     "label": "Syndrome de Cushing",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une HTA avec faciès lunaire, vergetures pourpres et amyotrophie proximale évoque un hypercorticisme.",
+     "si": "Le patient présente une prise de poids centrale, une peau fine, des ecchymoses et une faiblesse des cuisses.",
+     "geste": "Le médecin exclut une prise cachée de corticoïdes, confirme l'hypercortisolisme, traite l'HTA par spironolactone et adresse pour chirurgie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cortisol en excès agit sur le récepteur minéralocorticoïde.",
+      "cascade": "Le rein retient le sodium.",
+      "consequence_cible": "L'hypertension et le syndrome métabolique s'installent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Hypertensions secondaires rénales, vasculaires et respiratoires",
+   "question": "Une sténose rénale, une néphropathie, une coarctation ou des apnées expliquent-elles l'hypertension ?",
+   "noeuds": [
+    {
+     "id": "renovasc",
+     "type": "profil",
+     "label": "HTA rénovasculaire",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une HTA brutale ou résistante, un œdème pulmonaire flash ou une hausse de créatinine sous IEC évoquent une sténose de l'artère rénale.",
+     "si": "Le patient athéroscléreux ou la femme jeune présente une HTA sévère et parfois un souffle abdominal.",
+     "geste": "Le médecin arrête l'IEC si la créatinine augmente de plus de 30 %, prescrit le traitement médical optimal et adresse la dysplasie fibromusculaire pour angioplastie.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypoperfusion rénale active le SRAA.",
+      "cascade": "L'angiotensine II resserre l'artériole efférente.",
+      "consequence_cible": "La filtration dépend de l'angiotensine et chute sous IEC."
+     }
+    },
+    {
+     "id": "nephro",
+     "type": "profil",
+     "label": "HTA sur néphropathie parenchymateuse",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une HTA avec DFG abaissé ou protéinurie signe une néphropathie parenchymateuse.",
+     "si": "Le patient insuffisant rénal présente une HTA, des œdèmes ou une hyperkaliémie.",
+     "geste": "Le médecin titre un IEC ou un ARA2, ajoute un diurétique de l'anse en surcharge et traite l'hyperkaliémie menaçante.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La réduction néphronique gêne l'excrétion du sodium.",
+      "cascade": "Le SRAA intrarénal s'active.",
+      "consequence_cible": "La pression augmente et le rein se dégrade davantage."
+     }
+    },
+    {
+     "id": "coarctation",
+     "type": "profil",
+     "label": "Coarctation de l'aorte",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une HTA aux bras avec pouls fémoraux faibles ou retardés signe une coarctation.",
+     "si": "Le jeune adulte hypertendu présente des pouls fémoraux faibles et une pression plus basse aux jambes.",
+     "geste": "Le médecin palpe les pouls fémoraux, mesure la pression aux quatre membres et adresse pour stent ou chirurgie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'isthme aortique rétréci élève la pression en amont.",
+      "cascade": "Les artères intercostales dilatées contournent l'obstacle.",
+      "consequence_cible": "Le ventricule gauche s'épaissit."
+     }
+    },
+    {
+     "id": "saos",
+     "type": "profil",
+     "label": "Apnées obstructives du sommeil avec HTA",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une HTA avec ronflements, pauses respiratoires et somnolence diurne impose la recherche d'un SAOS.",
+     "si": "Le patient ronfle, le conjoint constate des pauses, il se réveille avec des céphalées et somnole le jour.",
+     "geste": "Le médecin mesure le score d'Epworth, interdit la conduite en cas de somnolence sévère et prescrit la CPAP.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les voies aériennes se ferment pendant le sommeil.",
+      "cascade": "Chaque apnée déclenche une décharge sympathique.",
+      "consequence_cible": "L'hypertension devient permanente."
+     }
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titre": "Branche 5 · Diagnostics de confirmation et hypotensions bénignes",
+   "question": "La mesure confirme-t-elle une HTA essentielle, une HTA blouse blanche ou une hypotension sans gravité ?",
+   "noeuds": [
+    {
+     "id": "essentielle",
+     "type": "profil",
+     "label": "Hypertension artérielle essentielle",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une HTA confirmée hors cabinet sans cause secondaire signe une HTA essentielle.",
+     "si": "Le patient présente une pression élevée confirmée par MAPA ou AMPA, sans signes de cause secondaire.",
+     "geste": "Le médecin confirme par MAPA ou AMPA, débute une bithérapie en comprimé unique, passe à la trithérapie puis ajoute la spironolactone en HTA résistante.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'endothélium manque de NO et le SRAA s'active.",
+      "cascade": "Le système sympathique et la courbe pression-natriurèse se dérèglent.",
+      "consequence_cible": "La pression reste élevée et lèse les organes."
+     }
+    },
+    {
+     "id": "blouse",
+     "type": "profil",
+     "label": "HTA blouse blanche",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une pression élevée au cabinet mais normale en MAPA ou en AMPA signe une HTA blouse blanche.",
+     "si": "Le patient présente des chiffres élevés chez le médecin et normaux à domicile.",
+     "geste": "Le médecin confirme par MAPA ou AMPA, ne traite pas à risque faible et désescalade un traitement prescrit à tort.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le stress de la consultation active le système sympathique.",
+      "cascade": "Les catécholamines élèvent transitoirement la pression.",
+      "consequence_cible": "La pression redevient normale hors du cabinet."
+     }
+    },
+    {
+     "id": "orthostatique",
+     "type": "profil",
+     "label": "Hypotension orthostatique neurogène ou médicamenteuse",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une chute de pression au lever avec malaise fait rechercher un médicament, une hypovolémie ou une dysautonomie.",
+     "si": "Le patient âgé ou parkinsonien se sent mal en se levant, voit trouble ou tombe.",
+     "geste": "Le médecin mesure la pression couché puis debout, déprescrit les médicaments hypotenseurs, conseille la contre-pression et prescrit midodrine ou fludrocortisone en cas d'échec.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le passage debout déplace le sang vers les jambes.",
+      "cascade": "Le baroréflexe défaillant n'accélère plus le cœur.",
+      "consequence_cible": "Le cerveau manque transitoirement de sang."
+     }
+    },
+    {
+     "id": "constitutionnelle",
+     "type": "profil",
+     "label": "Hypotension constitutionnelle ou vagale bénigne",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une pression basse ancienne depuis la jeunesse, sans symptôme grave, signe une hypotension constitutionnelle.",
+     "si": "La jeune femme présente depuis toujours une pression basse, une fatigue matinale et parfois des malaises vagaux avec prodromes.",
+     "geste": "Le médecin rassure, conseille hydratation et sel, enseigne les manœuvres de contre-pression et recherche une cause si l'hypotension est nouvelle.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le tonus vagal domine.",
+      "cascade": "Une stimulation vagale ralentit le cœur et dilate les vaisseaux.",
+      "consequence_cible": "Le malaise vagal survient avec des prodromes."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas de choc"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas d'atteinte d'organe"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "bilan hormonal normal"
+  },
+  {
+   "de": "@5",
+   "vers": "@6",
+   "type": "non",
+   "label": "bilan secondaire normal"
+  },
+  {
+   "de": "cardiogenique",
+   "vers": "dissection",
+   "type": "transverse",
+   "label": "asymétrie tensionnelle"
+  },
+  {
+   "de": "septique",
+   "vers": "anaphylactique",
+   "type": "transverse",
+   "label": "urticaire"
+  },
+  {
+   "de": "hemorragique",
+   "vers": "cardiogenique",
+   "type": "transverse",
+   "label": "jugulaires"
+  },
+  {
+   "de": "preeclampsie",
+   "vers": "eclampsie",
+   "type": "retour",
+   "label": "convulsions"
+  },
+  {
+   "de": "urgence_hta",
+   "vers": "pheo",
+   "type": "transverse",
+   "label": "crises adrénergiques"
+  },
+  {
+   "de": "conn",
+   "vers": "renovasc",
+   "type": "transverse",
+   "label": "rénine"
+  },
+  {
+   "de": "cushing",
+   "vers": "conn",
+   "type": "transverse",
+   "label": "hypokaliémie"
+  },
+  {
+   "de": "essentielle",
+   "vers": "blouse",
+   "type": "transverse",
+   "label": "MAPA"
+  },
+  {
+   "de": "essentielle",
+   "vers": "conn",
+   "type": "retour",
+   "label": "HTA résistante"
+  },
+  {
+   "de": "saos",
+   "vers": "essentielle",
+   "type": "transverse",
+   "label": "ronflements"
+  },
+  {
+   "de": "orthostatique",
+   "vers": "constitutionnelle",
+   "type": "transverse",
+   "label": "ancienneté"
+  },
+  {
+   "de": "orthostatique",
+   "vers": "hemorragique",
+   "type": "retour",
+   "label": "tachycardie et pâleur"
+  }
+ ]
+}

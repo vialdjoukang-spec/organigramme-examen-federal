@@ -1,0 +1,116 @@
+SSP = (70, "S4.9")
+# Algorithme décisionnel du SSP S4.9 (douleur, gonflement ou masse du scrotum) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord la nécrose périnéale, l'étranglement herniaire et la torsion du cordon, qui détruisent le patient ou le testicule en quelques heures.", "entree": "q_fournier"},
+ {"id": "E2", "n": "É2", "titre": "Classer la bourse selon son profil", "but": "Le médecin sépare la bourse aiguë fébrile, la bourse aiguë sans fièvre, la masse du testicule et la masse qui l'entoure, car chaque profil ouvre son propre étage.", "entree": "q_aigu"},
+ {"id": "E3A", "n": "É3A", "titre": "Bourse aiguë fébrile : quelle infection", "but": "Le médecin cherche un abcès, une orchite virale ou une orchi-épididymite bactérienne.", "entree": "q_abces"},
+ {"id": "E3B", "n": "É3B", "titre": "Bourse aiguë sans fièvre : trauma ou mime de torsion", "but": "Le médecin cherche une rupture traumatique, une vascularite ou une torsion d'hydatide.", "entree": "q_trauma"},
+ {"id": "E3C", "n": "É3C", "titre": "Masse du testicule : quel cancer", "but": "Le médecin confirme la masse solide, puis distingue la tumeur germinale du lymphome selon l'âge.", "entree": "q_solide"},
+ {"id": "E3D", "n": "É3D", "titre": "Masse autour du testicule : hernie, veines ou liquide", "but": "Le médecin identifie la masse paratesticulaire par la limite supérieure, la toux, la position et la transillumination.", "entree": "q_impulsive"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe maintenant la bourse selon son mode d'installation et son siège.",
+ "E2>E3A": "La bourse est aiguë et fébrile : le médecin cherche quelle infection l'explique.",
+ "E2>E3B": "La bourse est aiguë sans fièvre et la torsion est écartée : le médecin cherche un traumatisme ou un mime de torsion.",
+ "E2>E3C": "La masse fait corps avec le testicule : le médecin la tient pour un cancer jusqu'à preuve du contraire.",
+ "E2>E3D": "La masse se sépare du testicule : le médecin cherche une hernie, une varicocèle ou une collection liquidienne.",
+ "E3C>E3D": "L'échographie ne montre pas de masse solide intratesticulaire : le médecin cherche une cause paratesticulaire.",
+}
+
+Q = {
+ # É1
+ "q_fournier": {"e": "E1", "q": "Le patient présente-t-il une douleur périnéale disproportionnée avec placards violacés, crépitation sous-cutanée ou état septique ?",
+   "pourquoi": "Une fasciite nécrosante progresse le long des fascias en quelques heures et ne guérit que par un débridement chirurgical dans l'heure.",
+   "comment": "Le médecin inspecte le périnée et les bourses, palpe à la recherche d'une crépitation et mesure pression, fréquence et température ; il appelle le 144 si le patient est choqué.",
+   "oui": "dx:fournier", "non": "q_hernieE", "lo": "nécrose périnéale", "ln": "peau saine"},
+ "q_hernieE": {"e": "E1", "q": "Une masse scrotale douloureuse, sans limite supérieure palpable, est-elle devenue irréductible avec vomissements ou arrêt du transit ?",
+   "pourquoi": "Une anse étranglée dans le canal inguino-scrotal se nécrose en quelques heures et impose la chirurgie.",
+   "comment": "Le médecin cherche à pincer le cordon au-dessus de la masse, tente de la palper à la toux et ausculte l'abdomen.",
+   "oui": "dx:hernie", "non": "q_torsion", "lo": "hernie irréductible", "ln": "pas de hernie"},
+ "q_torsion": {"e": "E1", "q": "La douleur est-elle brutale, avec un testicule ascensionné ou horizontal et un réflexe crémastérien aboli ?",
+   "pourquoi": "La torsion du cordon coupe la vascularisation du testicule, qui ne se sauve que par une détorsion dans les 6 heures ; l'imagerie ne doit pas retarder le bloc.",
+   "comment": "Le médecin examine le patient debout puis couché, compare la position des deux testicules et frotte la face interne de la cuisse pour chercher le réflexe crémastérien.",
+   "oui": "dx:torsion", "non": "q_aigu", "lo": "torsion probable", "ln": "torsion peu probable"},
+ # É2
+ "q_aigu": {"e": "E2", "q": "La douleur ou le gonflement scrotal sont-ils apparus en quelques heures ou quelques jours ?",
+   "pourquoi": "Une bourse aiguë relève d'une cause inflammatoire, infectieuse ou traumatique, alors qu'une masse ancienne relève d'une tumeur ou d'une anomalie anatomique.",
+   "comment": "Le médecin fait dater le début des symptômes et demande si une masse était déjà connue auparavant.",
+   "oui": "q_fievre", "non": "q_testicule", "lo": "bourse aiguë", "ln": "masse ancienne"},
+ "q_fievre": {"e": "E2", "q": "Le patient a-t-il de la fièvre, des brûlures mictionnelles ou un écoulement urétral ?",
+   "pourquoi": "Une fièvre avec des signes urinaires ou urétraux oriente vers une infection ascendante plutôt que vers une cause mécanique.",
+   "comment": "Le médecin mesure la température, interroge sur les mictions et les rapports récents et examine le méat.",
+   "oui": "q_abces", "non": "q_trauma", "lo": "fébrile", "ln": "apyrétique"},
+ "q_testicule": {"e": "E2", "q": "La masse fait-elle corps avec le testicule, sans plan de clivage palpable ?",
+   "pourquoi": "Une masse intratesticulaire solide est un cancer jusqu'à preuve du contraire, alors qu'une masse paratesticulaire est presque toujours bénigne.",
+   "comment": "Le médecin palpe le testicule entre deux mains, cherche à séparer la masse de l'épididyme et éclaire la bourse avec une lampe.",
+   "oui": "q_solide", "non": "q_impulsive", "lo": "intratesticulaire", "ln": "paratesticulaire"},
+ # É3A
+ "q_abces": {"e": "E3A", "q": "La bourse reste-t-elle douloureuse et fébrile malgré plusieurs jours d'antibiotiques, ou devient-elle fluctuante ?",
+   "pourquoi": "Une orchi-épididymite qui ne répond pas au traitement peut se collecter en abcès, qui ne guérit que par drainage.",
+   "comment": "Le médecin reprend la date du début du traitement, palpe une fluctuation et demande une échographie scrotale.",
+   "oui": "dx:abces", "non": "q_parotide", "lo": "abcès probable", "ln": "pas de collection"},
+ "q_parotide": {"e": "E3A", "q": "Une parotidite a-t-elle précédé l'orchite de quelques jours chez un homme non vacciné contre les oreillons ?",
+   "pourquoi": "Le virus ourlien atteint le testicule après la parotide et menace la fertilité, sans relever d'antibiotiques.",
+   "comment": "Le médecin interroge sur un gonflement récent sous l'oreille, vérifie le carnet de vaccination ROR et cherche des cas dans l'entourage.",
+   "oui": "dx:ourlienne", "non": "q_urinaire", "lo": "oreillons", "ln": "pas de parotidite"},
+ "q_urinaire": {"e": "E3A", "q": "La douleur s'est-elle installée progressivement, centrée sur l'épididyme, avec une bandelette urinaire positive ?",
+   "pourquoi": "Une infection qui remonte de l'urètre ou de la vessie gagne la queue de l'épididyme puis le testicule, ce qui explique l'installation progressive.",
+   "comment": "Le médecin palpe l'épididyme, fait une bandelette urinaire et prélève urine et PCR urétrale avant la première dose d'antibiotique.",
+   "oui": "dx:orchiepid", "non": "imp:aigu", "lo": "orchi-épididymite", "ln": "infection non confirmée"},
+ # É3B
+ "q_trauma": {"e": "E3B", "q": "Un choc direct sur la bourse a-t-il précédé un hématome ou un testicule mal palpable ?",
+   "pourquoi": "Une rupture de l'albuginée laisse fuir la pulpe testiculaire et impose une exploration chirurgicale pour sauver la glande.",
+   "comment": "Le médecin fait raconter le traumatisme, inspecte l'hématome et demande une échographie qui recherche une interruption de l'albuginée.",
+   "oui": "dx:trauma", "non": "q_purpura", "lo": "traumatisme", "ln": "pas de traumatisme"},
+ "q_purpura": {"e": "E3B", "q": "L'enfant présente-t-il un purpura des membres inférieurs, des douleurs articulaires ou abdominales ?",
+   "pourquoi": "Une vascularite à IgA touche les enveloppes scrotales et imite une torsion ; elle peut aussi atteindre le rein.",
+   "comment": "Le médecin inspecte les jambes et les fesses, palpe l'abdomen et fait une bandelette urinaire à la recherche d'une hématurie.",
+   "oui": "dx:purpura", "non": "q_hydatide", "lo": "purpura", "ln": "pas de purpura"},
+ "q_hydatide": {"e": "E3B", "q": "Chez un garçon prépubère, la douleur se limite-t-elle au pôle supérieur du testicule, avec un point bleu et un réflexe crémastérien conservé ?",
+   "pourquoi": "La torsion d'un vestige embryonnaire ne menace pas le testicule, à condition d'avoir bien écarté la torsion du cordon.",
+   "comment": "Le médecin palpe le pôle supérieur, cherche un point bleu sous la peau tendue et contrôle le flux testiculaire au Doppler en cas de doute.",
+   "oui": "dx:hydatide", "non": "imp:aigu", "lo": "hydatide", "ln": "aucun profil"},
+ # É3C
+ "q_solide": {"e": "E3C", "q": "L'échographie confirme-t-elle une masse solide intratesticulaire ?",
+   "pourquoi": "Une hydrocèle réactionnelle ou une orchite peut masquer une tumeur ; seule l'échographie voit la masse à travers le liquide.",
+   "comment": "Le médecin demande une échographie scrotale bilatérale avec Doppler.",
+   "oui": "q_age60", "non": "q_impulsive", "lo": "masse solide", "ln": "pas de masse solide"},
+ "q_age60": {"e": "E3C", "q": "Le patient a-t-il plus de 60 ans ?",
+   "pourquoi": "Après 60 ans, une masse testiculaire correspond le plus souvent à un lymphome, alors que l'homme jeune développe une tumeur germinale.",
+   "comment": "Le médecin vérifie l'âge, cherche des signes généraux et palpe les aires ganglionnaires ; il dose les marqueurs tumoraux avant l'orchidectomie inguinale.",
+   "oui": "dx:lymphome", "non": "dx:germinale", "lo": "plus de 60 ans", "ln": "homme jeune"},
+ # É3D
+ "q_impulsive": {"e": "E3D", "q": "La masse s'étend-elle sans limite supérieure vers l'aine, avec une impulsion à la toux et une réduction en décubitus ?",
+   "pourquoi": "Une masse que le médecin ne peut pas dépasser par le haut provient de l'abdomen par le canal inguinal.",
+   "comment": "Le médecin cherche à pincer le cordon au-dessus de la masse, fait tousser le patient debout puis réduit doucement la masse couché.",
+   "oui": "dx:hernieR", "non": "q_varico", "lo": "hernie réductible", "ln": "limite supérieure nette"},
+ "q_varico": {"e": "E3D", "q": "La masse ressemble-t-elle à un paquet de vers au-dessus du testicule, qui grossit debout ou à la poussée et reste opaque à la lumière ?",
+   "pourquoi": "Le reflux dans les veines spermatiques dilate le plexus pampiniforme ; une forme droite ou non réductible peut révéler une masse rétropéritonéale.",
+   "comment": "Le médecin palpe le cordon debout, au repos puis pendant une manœuvre de Valsalva, puis vérifie que la masse se vide en décubitus.",
+   "oui": "dx:varicocele", "non": "q_entoure", "lo": "varicocèle", "ln": "pas de veines dilatées"},
+ "q_entoure": {"e": "E3D", "q": "La masse entoure-t-elle tout le testicule et s'éclaire-t-elle à la transillumination ?",
+   "pourquoi": "Du liquide accumulé dans la vaginale enveloppe le testicule et laisse passer la lumière.",
+   "comment": "Le médecin applique une lampe contre la bourse dans une pièce sombre et cherche à palper le testicule au travers.",
+   "oui": "dx:hydrocele", "non": "q_pole", "lo": "hydrocèle", "ln": "testicule libre"},
+ "q_pole": {"e": "E3D", "q": "Une petite masse ronde, séparée du testicule, se trouve-t-elle au-dessus de lui et s'éclaire-t-elle à la lumière ?",
+   "pourquoi": "Un kyste de la tête de l'épididyme reste distinct du testicule et contient un liquide clair.",
+   "comment": "Le médecin palpe la tête de l'épididyme, sépare la masse du testicule et la transillumine.",
+   "oui": "dx:spermatocele", "non": "imp:masse", "lo": "kyste épididymaire", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "aigu": {"titre": "Aucune cause de bourse aiguë ne se confirme", "texte": "Le médecin demande une échographie Doppler en urgence et adresse le patient à l'urologue, qui explore la bourse au moindre doute sur une torsion."},
+ "masse": {"titre": "Aucune masse paratesticulaire ne se confirme", "texte": "Le médecin demande une échographie scrotale et traite toute masse solide comme une tumeur jusqu'à l'avis urologique."},
+ "retro": {"titre": "Une masse rétropéritonéale doit être exclue", "texte": "Le médecin demande une échographie ou un scanner abdominal, car une tumeur rénale ou rétropéritonéale peut comprimer la veine spermatique."},
+}
+
+SORTIES = {
+ "orchiepid": [{"q": "La douleur a-t-elle débuté brutalement, sans fièvre ni signe urinaire ?", "vers": "q_torsion", "pourquoi": "Un début brutal apyrétique fait reconsidérer une torsion du cordon."},
+               {"q": "La bourse ne guérit-elle pas complètement après le traitement ?", "vers": "q_solide", "pourquoi": "Une tumeur germinale peut imiter une orchi-épididymite : le médecin demande une échographie de contrôle."}],
+ "hydatide": [{"q": "Le réflexe crémastérien est-il aboli ou le flux testiculaire diminué au Doppler ?", "vers": "q_torsion", "pourquoi": "Le médecin ne retient la torsion d'hydatide qu'après avoir écarté une torsion du cordon."}],
+ "purpura": [{"q": "Le testicule est-il ascensionné ou le flux absent au Doppler ?", "vers": "q_torsion", "pourquoi": "Une torsion associée reste possible malgré le purpura."}],
+ "hydrocele": [{"q": "Le patient est-il un homme jeune, ou le testicule reste-t-il impalpable au travers du liquide ?", "vers": "q_solide", "pourquoi": "Une hydrocèle réactionnelle peut masquer une tumeur germinale : le médecin demande une échographie."}],
+ "spermatocele": [{"q": "La masse est-elle dure, pierreuse et opaque à la lumière ?", "vers": "q_solide", "pourquoi": "Une masse solide fait rechercher une tumeur intratesticulaire."}],
+ "varicocele": [{"q": "La varicocèle est-elle droite isolée, ou ne se vide-t-elle pas en décubitus ?", "vers": "imp:retro", "pourquoi": "Une varicocèle atypique fait rechercher une compression rétropéritonéale."}],
+}

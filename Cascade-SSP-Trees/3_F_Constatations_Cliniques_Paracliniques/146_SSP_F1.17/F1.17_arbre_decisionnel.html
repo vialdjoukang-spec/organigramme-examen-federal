@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel F1.17</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 146,
+  "code": "F1.17",
+  "titre": "Pâleur",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/146_SSP_F1.17/json_F1.17_à_Auditer",
+  "regle_or": "Le médecin sépare d'abord la pâleur localisée d'un membre ischémique de la pâleur généralisée du choc, de l'hypoglycémie et de la grossesse extra-utérine, mesure la glycémie capillaire et vérifie les trois lignées de la formule sanguine devant toute anémie."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient paraît pâle.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.17 · Pâleur",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "La pâleur traduit une baisse de l'hémoglobine, une vasoconstriction cutanée ou un défaut de perfusion.",
+     "si": "Le patient ou l'entourage remarque un teint blanc, des conjonctives décolorées ou un membre blanc et froid.",
+     "geste": "Le médecin regarde conjonctives et plis palmaires, mesure pouls, pression et glycémie, précise la rapidité d'installation, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une hémorragie, une hémolyse, une insuffisance médullaire, une carence ou une vasoconstriction réduisent la coloration cutanée.",
+      "cascade": "La peau reçoit moins d'hémoglobine oxygénée.",
+      "consequence_cible": "La vitesse d'installation détermine la tolérance."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La pâleur traduit-elle un choc, une hypoglycémie, une ischémie de membre ou une hémolyse aiguë ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Pouls · pression · glycémie · bêta-hCG · membre",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une pâleur avec tachycardie et hypotension impose la réanimation ; une pâleur avec sueurs impose la glycémie ; un membre pâle et froid impose l'héparine.",
+     "si": "La pâleur s'accompagne de malaise, de sueurs, de tachycardie, d'hypotension, de douleur abdominale, d'urines foncées ou d'un membre froid.",
+     "geste": "Le médecin mesure glycémie capillaire, pression et fréquence cardiaque, demande bêta-hCG chez la femme jeune, hémoglobine et formule sanguine, et palpe les pouls.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une perte sanguine, une hémolyse, une hypoglycémie ou une occlusion artérielle surviennent brutalement.",
+      "cascade": "Le système sympathique vasoconstricte la peau.",
+      "consequence_cible": "L'organisme décompense brutalement si la cause persiste."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un choc hémorragique, une GEU, une crise drépanocytaire, une hypoglycémie, une ischémie ou une hémolyse massive expliquent-ils la pâleur ?",
+   "noeuds": [
+    {
+     "id": "choc",
+     "type": "rouge",
+     "label": "Choc hémorragique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une pâleur avec tachycardie, hypotension et marbrures impose la réanimation et l'arrêt du saignement.",
+     "si": "Le patient pâle, en sueurs et agité saigne visiblement ou présente un méléna ou un traumatisme.",
+     "geste": "Le médecin pose deux voies veineuses, administre des cristalloïdes en hypotension permissive, l'acide tranexamique, transfuse et antagonise les antithrombotiques.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La perte de volume réduit la précharge.",
+      "cascade": "La réponse sympathique vasoconstricte la peau.",
+      "consequence_cible": "L'acidose lactique traduit l'hypoxie cellulaire."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique aigu chiffré et réanimation hémostatique (Compendium suisse)",
+      "colonnes": [
+       "Intervention / Molécule",
+       "Posologie et objectif cible",
+       "Délai / Fenêtre critique",
+       "Vigilance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Cristalloïdes équilibrés (Ringer-Lactate/Acétate)",
+        "Bolus 250–500 mL réchauffés ; cible PAS 80–90 mmHg (hypotension permissive)",
+        "Immédiat en attendant le sang et l'hémostase",
+        "Éviter excès de NaCl 0,9 % ; si trauma crânien grave : maintenir PAM >= 80 mmHg"
+       ],
+       [
+        "Acide tranexamique (Cyklokapron)",
+        "1 g IV en 10 min puis 1 g IV en perfusion sur 8 h",
+        "Impérativement < 3 heures après traumatisme ou début",
+        "Perte d'efficacité/risque au-delà de 3 h en trauma ; adapter si IR sévère chronique"
+       ],
+       [
+        "Transfusion massive équilibrée + Fibrinogène",
+        "Ratio 1 CGR : 1 PFC : 1 plaquettes + Fibrinogène 2–4 g IV si < 1,5–2 g/L",
+        "Activation immédiate si classe III–IV ou score ABC >= 2",
+        "Associer réchauffement actif et gluconate/chlorure de calcium IV contre hypocalcémie"
+       ],
+       [
+        "Antagonisation antithrombotiques (CCP / Idarucizumab)",
+        "AVK : CCP 25–50 UI/kg + Vit K 10 mg IV ; Dabigatran : Idarucizumab 5 g IV",
+        "Extrême urgence dès identification d'un anticoagulant oral",
+        "Pour inhibiteurs Xa (apixaban/rivaroxaban) : andexanet alfa ou CCP haute dose selon protocole"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "geu",
+     "type": "rouge",
+     "label": "Grossesse extra-utérine rompue",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une pâleur avec douleur pelvienne et test de grossesse positif impose réanimation et chirurgie.",
+     "si": "Une femme jeune présente un malaise, une douleur abdominale basse et un retard de règles.",
+     "geste": "Le médecin réanime, transfuse si besoin, titre l'antalgie, injecte les immunoglobulines anti-D chez la femme rhésus négatif et adresse en chirurgie.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le trophoblaste érode la paroi tubaire mince.",
+      "cascade": "La trompe se rompt.",
+      "consequence_cible": "L'hémopéritoine provoque un choc hémorragique."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique chiffré aigu et postopératoire (Compendium suisse)",
+      "colonnes": [
+       "Phase et molécule",
+       "Posologie suisse",
+       "Indication précise",
+       "Contre-indications / Vigilance"
+      ],
+      "lignes": [
+       [
+        "Réanimation volémique (Ringer-Lactate + CGR)",
+        "Ringer-Lactate 500 mL IV si PAS < 90 mmHg + CGR selon choc/Hb + O2 SpO2 92–96 %",
+        "GEU rompue avec hypotension, pâleur ou choc hémorragique",
+        "Éviter l'excès dilutif de cristalloïdes seuls ; préférer CGR précoces"
+       ],
+       [
+        "Antalgie titrée (Paracétamol + Morphine)",
+        "Paracétamol 1 g IV/6 h + Morphine 2–3 mg IV/5 min si EVA >= 7",
+        "Douleur pelvienne aiguë sévère pré- et postopératoire",
+        "Proscrire formellement AINS (risque hémorragique et rénal)"
+       ],
+       [
+        "Immunoglobulines anti-D (Rhophylac)",
+        "300 µg (1500 UI) IV ou IM en dose unique dans les 72 h",
+        "Toute patiente Rhésus négatif (RAI anti-D négative) après GEU",
+        "Vérifier l'absence d'allergie aux Ig ; tracer dans le dossier"
+       ],
+       [
+        "Relais postopératoire (Énoxaparine + Fer)",
+        "Énoxaparine 40 mg/j SC si alitement + Fer oral (1 j/2) ou Ferinject IV",
+        "Prévention thromboembolique après hémostase et correction anémique",
+        "Ne débuter l'HBPM qu'après confirmation d'absence de saignement actif"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "drepano",
+     "type": "rouge",
+     "label": "Séquestration splénique ou crise aplasique drépanocytaire",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une pâleur brutale avec grosse rate chez un enfant drépanocytaire impose la transfusion urgente.",
+     "si": "L'enfant drépanocytaire devient pâle, abattu, avec une rate qui grossit rapidement ou sans réticulocytes.",
+     "geste": "Le médecin transfuse des culots phénotypés, administre la ceftriaxone en cas de fièvre et adresse en hématologie.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'HbS polymérise dans la rate acide et hypoxique.",
+      "cascade": "Les hématies se bloquent dans la pulpe rouge.",
+      "consequence_cible": "Le choc et l'anémie aiguë menacent la vie."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique chiffré aigu et de fond (Compendium suisse / SwissPedDose)",
+      "colonnes": [
+       "Traitement / Molécule",
+       "Posologie pédiatrique / adulte suisse",
+       "Objectif et durée",
+       "Contre-indications / Pièges"
+      ],
+      "lignes": [
+       [
+        "Culots globulaires phénotypés Rh-Kell déleucocytés",
+        "10–15 mL/kg sur 2–3 h (ou 5 mL/kg lent si Hb < 40 g/L chronique/aplasique)",
+        "Corriger choc et Hb +20–30 g/L sans dépasser 100–110 g/L",
+        "PIÈGE FATAL : surtransfuser > 110 g/L avant relargage splénique"
+       ],
+       [
+        "Ceftriaxone IV (si fièvre >= 38,5 °C)",
+        "50–100 mg/kg/j IV en 1×/j (max 2–4 g/j selon SwissPedDose)",
+        "Couvrir pneumocoque/Salmonella dans l'heure suivant l'admission",
+        "Contre-indiquée chez nouveau-né ictérique / co-administration calcium IV même ligne"
+       ],
+       [
+        "Pénicilline V orale (prophylaxie chronique)",
+        "125 mg 2×/j (< 3 ans) ou 250 mg 2×/j (>= 3 ans) PO en continu",
+        "Prévention sepsis à pneumocoque dès 2 mois jusqu'à >= 5 ans (ou à vie si splénectomie)",
+        "Vérifier observance parentale ; macrolide si allergie avérée aux pénicillines"
+       ],
+       [
+        "Hydroxycarbamide (Siklos) + Acide folique",
+        "15–30 mg/kg/j PO en 1×/j (titration hématologue) + Acide folique 1–5 mg/j",
+        "Augmenter HbF, réduire crises et syndromes thoraciques ; suivi NFS",
+        "Tératogène (contraception obligatoire) ; surveiller neutropénie/thrombopénie"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "hypoglycemie",
+     "type": "rouge",
+     "label": "Hypoglycémie sévère",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une pâleur avec sueurs et tremblements chez un diabétique traité impose la glycémie capillaire et le resucrage.",
+     "si": "Le patient diabétique devient pâle, sudoral, tremblant puis confus.",
+     "geste": "Le médecin donne des glucides oraux si le patient avale, du glucose IV ou du glucagon sinon, et l'octréotide sous sulfamide.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'insuline ou un sulfamide maintient une insulinémie inadaptée.",
+      "cascade": "La décharge adrénergique vasoconstricte la peau.",
+      "consequence_cible": "Le cerveau manque de glucose."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique chiffré suisse d'urgence (SSED / Compendium / SwissPedDose)",
+      "colonnes": [
+       "Situation clinique",
+       "Molécule / Substrat",
+       "Posologie exacte",
+       "Vigilance et suite"
+      ],
+      "lignes": [
+       [
+        "Patient conscient (déglutition sûre)",
+        "Glucides rapides oraux (« règle des 15 »)",
+        "15 g de glucose (3–4 sucres ou 150 mL jus/soda) PO ; répéter après 15 min si < 4,0 mmol/L",
+        "Puis collation lente si repas > 1 h ; glucose pur obligatoire si sous acarbose"
+       ],
+       [
+        "Trouble de conscience AVEC VVP",
+        "Glucose hypertonique IV (G30–40 % ou G10 %)",
+        "Adulte : 20–40 mL G30–40 % IV lent (ou 100–150 mL G10 %) ; Enfant : 2 mL/kg G10 % IV",
+        "Ajouter vitamine B1 100–300 mg IV si alcoolique/dénutri ; perfusion G5/G10 % si sulfonylurée"
+       ],
+       [
+        "Trouble de conscience SANS VVP",
+        "Glucagon IM/SC ou intranasal (Baqsimi)",
+        "Adulte/enfant >= 25 kg : 1 mg IM/SC ou 3 mg IN ; Enfant < 25 kg : 0,5 mg IM/SC",
+        "Inefficace si alcoolisme aigu/dénutrition ; placer en PLS ; relayer par repas dès réveil"
+       ],
+       [
+        "Hypoglycémie réfractaire sous sulfonylurée",
+        "Octréotide (Sandostatine) + Glucose IV",
+        "50 µg SC ou IV toutes les 6–8 h (en milieu hospitalier)",
+        "Hospitalisation 24–48 h avec contrôles glycémiques horaires et arrêt définitif de la sulfonylurée"
+       ]
+      ],
+      "fichier": "DX.17.json"
+     }
+    },
+    {
+     "id": "ischemie",
+     "type": "rouge",
+     "label": "Ischémie aiguë de membre",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un membre pâle, froid et sans pouls impose l'héparine IV et l'avis vasculaire urgent.",
+     "si": "Le patient ressent une douleur brutale d'un membre qui devient blanc, froid et engourdi.",
+     "geste": "Le médecin administre l'héparine non fractionnée IV, l'antalgie et adresse en chirurgie vasculaire.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un embole ou une thrombose occlut l'artère.",
+      "cascade": "Les capillaires se vident et les artérioles se spasment.",
+      "consequence_cible": "Les nerfs puis le muscle se nécrosent après quelques heures."
+     },
+     "traitement": {
+      "titre": "Protocole pharmacologique aigu et de prévention secondaire (Compendium suisse)",
+      "colonnes": [
+       "Molécule / Classe",
+       "Posologie suisse",
+       "Indication précise",
+       "Contre-indications / Vigilance"
+      ],
+      "lignes": [
+       [
+        "Héparine non fractionnée (Liquemin)",
+        "Bolus 5000 UI (70–100 UI/kg) IV puis 15–18 UI/kg/h IVSE (aPTT 1,5–2,5×)",
+        "Immédiatement dès diagnostic d'ischémie aiguë périphérique",
+        "CONTRE-INDICATION si TIH (donner argatroban) ou hémorragie vitale active"
+       ],
+       [
+        "Morphine IV + Paracétamol IV",
+        "Paracétamol 1 g IV/6 h + Morphine 2–3 mg IV/5 min si EVA >= 7",
+        "Douleur ischémique aiguë majeure avant/après geste",
+        "Surveiller fréquence respiratoire et éviter AINS en cas de rhabdomyolyse"
+       ],
+       [
+        "Apixaban / Rivaroxaban (ou AVK)",
+        "Ex. Apixaban 5 mg 2×/j PO (adapter si âge >= 80, poids <= 60, créat >= 133)",
+        "Prévention secondaire au long cours si fibrillation auriculaire emboligène",
+        "Proscrire AOD si valve mécanique (AVK obligatoire) ou DFG < 15 mL/min"
+       ],
+       [
+        "Aspirine 100 mg/j + Atorvastatine 40–80 mg/j",
+        "Aspirine 100 mg/j PO + Atorvastatine 40–80 mg/j PO (cible LDL < 1,4 mmol/L)",
+        "Thrombose sur athérosclérose / pontage / post-stenting périphérique",
+        "Vérifier tolérance gastrique et interactions CYP3A4 des statines"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "hemolyse_aigue",
+     "type": "rouge",
+     "label": "Hémolyse aiguë intravasculaire massive",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une pâleur avec urines foncées et ictère impose l'hyperhydratation et la recherche de la cause.",
+     "si": "Le patient présente brutalement une pâleur, des urines rouges ou noires, des lombalgies et un ictère.",
+     "geste": "Le médecin hyperhydrate, recherche un paludisme grave, une microangiopathie ou un toxique et traite la cause.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'haptoglobine se sature et l'hémoglobine libre circule.",
+      "cascade": "Elle capte le monoxyde d'azote et lèse les tubules rénaux.",
+      "consequence_cible": "L'insuffisance rénale aiguë menace."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique chiffré aigu et de consolidation (Compendium suisse)",
+      "colonnes": [
+       "Traitement / Mesure",
+       "Posologie et objectif suisse",
+       "Indication",
+       "Contre-indications / Vigilance"
+      ],
+      "lignes": [
+       [
+        "Hyperhydratation IV (NaCl 0,9 % ± bicarbonate)",
+        "1500–3000 mL/24 h (bolus 500–1000 mL initial) ; cible diurèse > 100–150 mL/h",
+        "Toute hémoglobinurie aiguë avec diurèse conservée",
+        "STOPPER et dialyser si anurie installée ou œdème pulmonaire"
+       ],
+       [
+        "Artésunate IV (paludisme grave)",
+        "2,4 mg/kg IV à H0, H12, H24 puis 1×/j (>= 24 h) puis relais oral Riamet",
+        "Paludisme grave à P. falciparum (OMS)",
+        "Surveiller NFS/LDH jusqu'à J28 (hémolyse retardée post-artésunate PADH)"
+       ],
+       [
+        "Échanges plasmatiques + Méthylprednisolone + Caplacizumab",
+        "1,5 vol plasmatique/j (PFC) + Méthylprednisolone 1 mg/kg/j + Caplacizumab 10 mg IV puis SC/j",
+        "Uniquement si MAT / PTT confirmé ou fortement suspecté",
+        "Contre-indication absolue à la transfusion plaquettaire hors hémorragie vitale"
+       ],
+       [
+        "Acide folique oral",
+        "5 mg/j PO pendant 4–8 semaines",
+        "Soutien de la régénération médullaire post-hémolytique",
+        "Ne pas prescrire de fer systématique (surcharge déjà libérée par hémolyse)"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Insuffisances médullaires et hémolyses",
+   "question": "Une leucémie, une aplasie, une myélodysplasie ou une hémolyse expliquent-elles l'anémie ?",
+   "noeuds": [
+    {
+     "id": "leucemie",
+     "type": "profil",
+     "label": "Leucémie aiguë",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une pâleur avec infections, saignements et blastes sur le frottis impose l'hématologie urgente.",
+     "si": "Le patient présente pâleur, fièvre, ecchymoses et gingivorragies.",
+     "geste": "Le médecin demande frottis et myélogramme, prévient le syndrome de lyse et adresse en hématologie pour induction.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les blastes envahissent la moelle.",
+      "cascade": "L'hématopoïèse normale s'effondre.",
+      "consequence_cible": "L'anémie, les infections et les hémorragies apparaissent."
+     },
+     "traitement": {
+      "titre": "Protocole pharmacologique chiffré selon Compendium suisse",
+      "colonnes": [
+       "Indication et contexte",
+       "Molécules et schéma standard",
+       "Posologie / cible clé",
+       "Vigilance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Suspicion de LAM3 promyélocytaire",
+        "Trétinoïne (ATRA / Vesanoid) PO + trioxyde d'arsenic (ATO) IV",
+        "ATRA 45 mg/m²/j PO en 2 prises immédiatement dès la suspicion",
+        "Surveiller syndrome de différenciation (dexaméthasone 10 mg IV/12 h) et QTc sous arsenic"
+       ],
+       [
+        "Syndrome de lyse tumorale avéré / haut risque",
+        "Rasburicase (Fasturtec) IV ou Allopurinol PO + hyperhydratation IV",
+        "Rasburicase 0,2 mg/kg/j IV sur 30 min (1–5 j) ; allopurinol 300 mg/j PO",
+        "Rasburicase STRICTEMENT contre-indiquée si déficit en G6PD (hémolyse mortelle)"
+       ],
+       [
+        "LAM sujet fit (< 65–70 ans)",
+        "Induction « 3+7 » : daunorubicine (ou idarubicine) + cytarabine ± midostaurine (si FLT3+)",
+        "Cytarabine 100–200 mg/m²/j IV continu J1–J7 + anthracycline J1–J3",
+        "Toxicité cardiaque cumulative des anthracyclines (FEVG) ; aplasie 3–4 semaines"
+       ],
+       [
+        "LAM sujet âgé / unfit (> 70 ans ou comorbidités)",
+        "Azacitidine SC + Vénétoclax (Venclyxto) PO",
+        "Vénétoclax titré sur J1–J3 (100 -> 200 -> 400 mg/j) + azacitidine 75 mg/m² × 7 j",
+        "Réduire drastiquement la dose de vénétoclax (jusqu'à 50–100 mg/j) si co-prescription de posaconazole !"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "aplasie",
+     "type": "profil",
+     "label": "Aplasie médullaire",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une pancytopénie sans blastes avec moelle pauvre fait évoquer une aplasie médullaire.",
+     "si": "Le patient présente pâleur, infections et saignements, sans adénopathie ni splénomégalie.",
+     "geste": "Le médecin demande la biopsie ostéo-médullaire, transfuse des produits irradiés et traite toute neutropénie fébrile.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des lymphocytes T détruisent les progéniteurs médullaires.",
+      "cascade": "La graisse remplace le tissu hématopoïétique.",
+      "consequence_cible": "Les trois lignées chutent."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique chiffré selon Compendium suisse",
+      "colonnes": [
+       "Situation thérapeutique",
+       "Traitement et posologie",
+       "Durée et cibles",
+       "Vigilance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Patient < 40 ans avec donneur familial HLA-identique",
+        "Allogreffe de moelle osseuse (conditionnement cyclophosphamide ± fludarabine + SAL)",
+        "Prophylaxie GVHD par ciclosporine + méthotrexate ; guérison 85–90 %",
+        "Produits sanguins irradiés à vie/prolongés ; jamais de sang de la fratrie avant greffe"
+       ],
+       [
+        "Patient > 40 ans ou sans donneur familial (1re ligne)",
+        "SAL de cheval (40 mg/kg/j IV × 4 j) + Ciclosporine PO + Eltrombopag 150 mg/j PO",
+        "Eltrombopag ~6 mois ; ciclosporine ≥ 12 mois puis décroissance très lente",
+        "Prémédication + prednisone 2–3 sem contre maladie sérique du SAL ; taux résiduel CsA 150–250 µg/L"
+       ],
+       [
+        "Support transfusionnel en phase critique",
+        "CGR et concentrés plaquettaires déleucocytés et IRRADIÉS",
+        "Seuils : Hb < 70–80 g/L ; plaquettes < 10 G/L (< 20 si fièvre, > 50 si saignement/BOM)",
+        "Prévention stricte GVHD transfusionnelle et limitation de l'allo-immunisation HLA"
+       ],
+       [
+        "Neutropénie fébrile aiguë",
+        "Pipéracilline-tazobactam 4,5 g IV/6–8 h (ou céfépime/méropénème) ± voriconazole si > 72–96 h",
+        "Début < 1 heure après hémocultures ; poursuite jusqu'à apyrexie et sortie d'aplasie",
+        "Éviter néphrotoxiques (aminosides) si associé à la ciclosporine autant que possible"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "smd",
+     "type": "profil",
+     "label": "Syndrome myélodysplasique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une anémie macrocytaire du sujet âgé sans carence fait rechercher une myélodysplasie.",
+     "si": "Le patient âgé présente une fatigue, une pâleur et parfois d'autres cytopénies.",
+     "geste": "Le médecin élimine carences, hypothyroïdie, alcool et médicaments et demande le myélogramme.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Un clone médullaire produit des cellules qui meurent avant de sortir.",
+      "cascade": "L'hématopoïèse devient inefficace.",
+      "consequence_cible": "Les cytopénies s'installent et l'évolution leucémique menace."
+     }
+    },
+    {
+     "id": "ahai",
+     "type": "profil",
+     "label": "Anémie hémolytique auto-immune ou héréditaire",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une anémie avec ictère, réticulocytes élevés et haptoglobine effondrée signe une hémolyse.",
+     "si": "Le patient présente pâleur, ictère, urines foncées et parfois splénomégalie.",
+     "geste": "Le médecin demande le Coombs et le frottis, débute la prednisone dans l'AHAI à anticorps chauds et l'acide folique.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des anticorps ou un défaut de membrane fragilisent les hématies.",
+      "cascade": "La rate ou le complément les détruisent.",
+      "consequence_cible": "L'anémie régénérative et l'ictère apparaissent."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique chiffré selon Compendium suisse",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement de 1re ligne et posologie",
+       "2e ligne / relais et accompagnement",
+       "Vigilance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "AHAI à anticorps chauds (aiguë ou chronique)",
+        "Prednisone 1 mg/kg/j PO (ou méthylprednisolone 1–2 mg/kg/j IV si grave) + acide folique 5 mg/j PO",
+        "Décroissance lente sur 4–6 mois ; si réfractaire/dépendant : rituximab 375 mg/m²/sem × 4",
+        "Vérifier sérologie VHB avant rituximab ; protection gastrique/osseuse si corticoïdes prolongés"
+       ],
+       [
+        "Maladie des agglutinines froides",
+        "Éviction stricte du froid + maintien à 37 °C + acide folique 5 mg/j",
+        "Si forme chronique sévère : rituximab (± bendamustine) ou inhibiteur C1s en hématologie",
+        "Corticoïdes peu efficaces ; toujours réchauffer perfusions et CGR à 37 °C"
+       ],
+       [
+        "Déficit en G6PD (crise ou prévention)",
+        "Arrêt immédiat de l'agent oxydant + hyperhydratation IV si hémoglobinurie + CGR uniquement si mal tolérée",
+        "Remise écrite de la liste officielle des substances interdites à vie",
+        "Proscrire sulfamidés/cotrimoxazole, dapsone, primaquine, rasburicase, bleu de méthylène, fèves"
+       ],
+       [
+        "Sphérocytose héréditaire",
+        "Acide folique 5 mg/j PO au long cours ; CGR si crise aplasique au Parvovirus B19",
+        "Splénectomie laparoscopique si formes sévères (après 5–6 ans)",
+        "Vaccination obligatoire ≥ 2 sem pré-opératoire (pneumocoque, méningocoques, Hib) + carte d'asplénie"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Anémies carentielles et chroniques",
+   "question": "Une carence, une inflammation ou une insuffisance rénale expliquent-elles l'anémie ?",
+   "noeuds": [
+    {
+     "id": "ferriprive",
+     "type": "profil",
+     "label": "Anémie ferriprive",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une anémie microcytaire avec ferritine basse impose de rechercher un saignement digestif ou gynécologique.",
+     "si": "Le patient pâle et fatigué présente des ongles cassants ou des règles abondantes.",
+     "geste": "Le médecin dose la ferritine, recherche la source du saignement et prescrit le fer.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Le manque de fer bloque la synthèse de l'hème.",
+      "cascade": "Les érythroblastes se divisent davantage.",
+      "consequence_cible": "Les hématies deviennent petites et pâles."
+     }
+    },
+    {
+     "id": "megaloblastique",
+     "type": "profil",
+     "label": "Anémie mégaloblastique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une anémie macrocytaire avec glossite et paresthésies fait doser la vitamine B12 et les folates.",
+     "si": "Le patient présente un teint jaune paille, une langue rouge et des troubles de l'équilibre.",
+     "geste": "Le médecin dose B12 et folates, administre la vitamine B12 IM s'il existe des signes neurologiques et corrige la cause.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le manque de B12 ou de folates bloque la synthèse de l'ADN.",
+      "cascade": "Les érythroblastes grandissent sans se diviser.",
+      "consequence_cible": "L'hématopoïèse devient inefficace et la moelle épinière souffre."
+     },
+     "traitement": {
+      "titre": "Protocoles suisses de substitution et surveillance de la réponse",
+      "colonnes": [
+       "Situation clinique",
+       "Schéma thérapeutique de référence",
+       "Suivi et vigilance spécifique"
+      ],
+      "lignes": [
+       [
+        "Carence B12 avec signes neurologiques ou malabsorption sévère (Biermer)",
+        "Cyanocobalamine / Hydroxocobalamine 1000 µg IM 1×/j ou 3×/sem pendant 1–2 sem, puis 1×/sem × 4 sem, puis 1000 µg IM / 1–3 mois À VIE",
+        "Kaliémie J3–J7 (si Hb très basse), rétic J7–J10, Hb + bilan martial à 4 sem ; suivi gastroscopique Biermer"
+       ],
+       [
+        "Carence B12 sans signe neuro ni urgence (malabsorption partielle, metformine, végan)",
+        "Vitamine B12 1000 à 2000 µg/jour PO (absorption passive ~1 % sans FI) ou schéma IM court puis relais oral",
+        "Contrôle Hb + B12/AMM à 4–8 semaines pour vérifier l'efficacité de la voie orale"
+       ],
+       [
+        "Carence pure en folates (B12 formellement exclue !)",
+        "Acide folique 1 à 5 mg/jour PO pendant 1 à 4 mois (+ correction cause / alcool / grossesse)",
+        "JAMAIS en monothérapie avant exclusion formelle d'un déficit en B12"
+       ],
+       [
+        "Anémie mégaloblastique profonde chronique (ex. Hb 50 g/L bien tolérée)",
+        "Traitement vitaminique IM immédiat sans transfusion massive",
+        "Éviter l'OAP de surcharge (TACO) ; si angor actif -> 1 seul culot très lent (3–4 h)"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "inflammatoire",
+     "type": "profil",
+     "label": "Anémie inflammatoire",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une anémie avec ferritine normale ou élevée et syndrome inflammatoire oriente vers une maladie chronique.",
+     "si": "Le patient atteint d'une maladie inflammatoire, d'une infection ou d'un cancer présente une anémie modérée.",
+     "geste": "Le médecin recherche le foyer inflammatoire, infectieux ou tumoral et traite la cause.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "L'inflammation stimule l'hepcidine.",
+      "cascade": "L'hepcidine bloque la ferroportine et séquestre le fer.",
+      "consequence_cible": "La moelle manque de fer disponible."
+     }
+    },
+    {
+     "id": "irc",
+     "type": "profil",
+     "label": "Anémie de l'insuffisance rénale chronique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une anémie normocytaire chez un insuffisant rénal relève de l'érythropoïétine après correction du fer.",
+     "si": "Le patient insuffisant rénal présente une pâleur et une fatigue.",
+     "geste": "Le médecin vérifie le fer, contrôle la pression artérielle et adresse en néphrologie pour l'érythropoïétine.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Le rein lésé produit moins d'érythropoïétine.",
+      "cascade": "La moelle reçoit moins de stimulation.",
+      "consequence_cible": "L'anémie s'aggrave avec la fonction rénale."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Pâleur sans anémie",
+   "question": "La pâleur traduit-elle une vasoconstriction, une hypothyroïdie ou une constitution ?",
+   "noeuds": [
+    {
+     "id": "pheo",
+     "type": "profil",
+     "label": "Phéochromocytome",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une pâleur paroxystique avec céphalées, sueurs et hypertension sévère fait doser les métanéphrines.",
+     "si": "Le patient présente des crises de pâleur froide, de palpitations, de sueurs et de céphalées.",
+     "geste": "Le médecin dose les métanéphrines, traite une crise par phentolamine ou nicardipine IV et prépare l'exérèse par alpha-bloquant puis bêta-bloquant.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La tumeur libère des catécholamines par décharges.",
+      "cascade": "La stimulation alpha-1 vasoconstricte la peau.",
+      "consequence_cible": "La crise hypertensive menace le cœur et le cerveau."
+     },
+     "traitement": {
+      "titre": "Protocole pharmacologique chiffré (urgence et préparation opératoire)",
+      "colonnes": [
+       "Phase clinique",
+       "Molécule et posologie suisse",
+       "Objectif et durée",
+       "Contre-indications et précautions"
+      ],
+      "lignes": [
+       [
+        "Crise hypertensive aiguë (USI)",
+        "Phentolamine IV (bolus 2–5 mg répétés ou perfusion) ou Nicardipine IV titrée",
+        "Réduction contrôlée et rapide de la PA sous monitoring invasif",
+        "JAMAIS de bêtabloquant avant alpha-blocage efficace ; éviter chute tensionnelle brutale"
+       ],
+       [
+        "Préparation préopératoire — Étape 1 (Alpha)",
+        "Doxazosine PO (2 à 16 mg/j) ou Phénoxybenzamine PO (10 mg × 2/j jusqu'à ~1 mg/kg/j)",
+        "Durée 10–14 jours avant chirurgie + eau (2–3 L/j) + régime riche en sel dès J2–J3",
+        "Surveiller hypotension orthostatique initiale ; expansion volémique obligatoire"
+       ],
+       [
+        "Préparation préopératoire — Étape 2 (Bêta)",
+        "Métoprolol, Bisoprolol ou Propranolol PO à faible dose (seulement si FC > 80–90/min)",
+        "Introduit UNIQUEMENT après ≥ 3–4 jours d'alpha-blocage bien établi (cible FC 60–80/min)",
+        "Contre-indiqué tant que l'alpha-blocage n'est pas effectif ; prudence si asthme"
+       ],
+       [
+        "Surveillance et post-exérèse bilatérale",
+        "Hydrocortisone + Fludrocortisone (uniquement si surrénalectomie bilatérale sans épargne)",
+        "Substitution minéralo- et glucocorticoïde à vie si asurrénalie bilatérale",
+        "Éducation carte d'insuffisance surrénalienne ; contrôle annuel métanéphrines à vie"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "hypothyroidie",
+     "type": "profil",
+     "label": "Hypothyroïdie chronique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une pâleur avec frilosité, peau sèche et bradycardie fait doser la TSH.",
+     "si": "Le patient présente un teint pâle, une prise de poids, une constipation et une frilosité.",
+     "geste": "Le médecin dose la TSH et débute la lévothyroxine à dose adaptée à l'âge et au cœur.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La thermogenèse baisse et la peau se vasoconstricte.",
+      "cascade": "Les glycosaminoglycanes s'accumulent dans le derme.",
+      "consequence_cible": "Le teint devient pâle et cireux."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique chiffré selon Compendium suisse",
+      "colonnes": [
+       "Profil clinique du patient",
+       "Molécule et posologie d'initiation",
+       "Adaptation, modalités et cible",
+       "Contre-indications et précautions"
+      ],
+      "lignes": [
+       [
+        "Adulte sain < 60–65 ans, hypothyroïdie avérée",
+        "Lévothyroxine PO ~1,6 µg/kg/j (75–125 µg/j d'emblée ou en 1 palier rapide)",
+        "Le matin à jeun 30–60 min avant repas ; contrôle TSH à 6–8 sem (cible 0,4–4,0 mU/L)",
+        "Écarter toute insuffisance surrénalienne concomitante ; espacer de 4 h fer/calcium/IPP"
+       ],
+       [
+        "Sujet âgé (> 70 ans) ou coronarien",
+        "Lévothyroxine PO 12,5 à 25 µg/j le matin à jeun",
+        "Paliers lents de +12,5 à +25 µg toutes les 4–6 semaines ; cible TSH plus souple (jusqu'à 4–6 mU/L si > 80 ans)",
+        "Surveiller apparition d'angor, palpitations ou fibrillation auriculaire à chaque palier"
+       ],
+       [
+        "Femme enceinte déjà substituée",
+        "Majoration immédiate de +25 à +30 % de la dose hebdomadaire dès test positif",
+        "Contrôle TSH toutes les 4 semaines aux T1–T2 (cible T1 < 2,5 mU/L)",
+        "Le fer et vitamines prénatales doivent être pris à distance (≥ 4 heures) de la lévothyroxine"
+       ],
+       [
+        "Coma myxœdémateux (USI)",
+        "Hydrocortisone 100 mg IV/8 h PUIS Lévothyroxine 200–400 µg IV dose de charge",
+        "Relais 50–100 µg/j IV jusqu'à reprise PO + réchauffement passif + antibiothérapie si doute septique",
+        "Ne jamais injecter la lévothyroxine avant l'hydrocortisone ; dose de charge réduite si coronarien"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "constitutionnelle",
+     "type": "profil",
+     "label": "Pâleur constitutionnelle",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une pâleur ancienne avec conjonctives roses et hémoglobine normale est constitutionnelle.",
+     "si": "Le patient a toujours eu le teint clair, sans fatigue ni saignement.",
+     "geste": "Le médecin vérifie l'hémoglobine, élimine hypothyroïdie et carence et rassure.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "Le phototype clair contient peu de mélanine.",
+      "cascade": "Les vaisseaux cutanés restent normaux.",
+      "consequence_cible": "La pâleur n'a aucune conséquence."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "état stable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "moelle normale"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "hémoglobine normale"
+  },
+  {
+   "de": "choc",
+   "vers": "geu",
+   "type": "transverse",
+   "label": "femme jeune"
+  },
+  {
+   "de": "hypoglycemie",
+   "vers": "pheo",
+   "type": "transverse",
+   "label": "glycémie normale"
+  },
+  {
+   "de": "hemolyse_aigue",
+   "vers": "ahai",
+   "type": "transverse",
+   "label": "vitesse d'installation"
+  },
+  {
+   "de": "drepano",
+   "vers": "ahai",
+   "type": "transverse",
+   "label": "drépanocytose connue"
+  },
+  {
+   "de": "leucemie",
+   "vers": "aplasie",
+   "type": "transverse",
+   "label": "blastes"
+  },
+  {
+   "de": "aplasie",
+   "vers": "smd",
+   "type": "transverse",
+   "label": "dysplasie"
+  },
+  {
+   "de": "ferriprive",
+   "vers": "inflammatoire",
+   "type": "transverse",
+   "label": "ferritine"
+  },
+  {
+   "de": "megaloblastique",
+   "vers": "smd",
+   "type": "transverse",
+   "label": "taux de B12"
+  },
+  {
+   "de": "ferriprive",
+   "vers": "choc",
+   "type": "retour",
+   "label": "saignement aigu"
+  },
+  {
+   "de": "hypothyroidie",
+   "vers": "megaloblastique",
+   "type": "transverse",
+   "label": "macrocytose"
+  },
+  {
+   "de": "constitutionnelle",
+   "vers": "ferriprive",
+   "type": "transverse",
+   "label": "conjonctives"
+  },
+  {
+   "de": "ischemie",
+   "vers": "choc",
+   "type": "transverse",
+   "label": "pâleur localisée"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

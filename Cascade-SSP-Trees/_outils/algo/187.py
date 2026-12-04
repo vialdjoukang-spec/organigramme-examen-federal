@@ -1,0 +1,117 @@
+SSP = (187, "O2.5")
+# Algorithme décisionnel du SSP O2.5 (retard du développement).
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord la décompensation métabolique, les spasmes infantiles, l'hypertension intracrânienne et la tumeur, qui détruisent le cerveau en quelques heures ou quelques jours.", "entree": "q_metab"},
+ {"id": "E2", "n": "É2", "titre": "Classer le retard : régression ou domaine atteint", "but": "Le médecin distingue d'abord une régression d'un retard, puis le domaine principalement touché, car chaque profil ouvre son propre étage.", "entree": "q_regression"},
+ {"id": "E3A", "n": "É3A", "titre": "Régression des acquis", "but": "Le médecin cherche un syndrome de Rett ou une aphasie épileptique quand l'enfant perd ce qu'il savait faire.", "entree": "q_rett"},
+ {"id": "E3B", "n": "É3B", "titre": "Retard moteur prédominant", "but": "Le médecin sépare une atteinte centrale, une myopathie et un retard moteur simple par l'examen neurologique et le signe de Gowers.", "entree": "q_pc"},
+ {"id": "E3C", "n": "É3C", "titre": "Retard de langage ou de communication", "but": "Le médecin écarte d'abord une surdité, puis un autisme, avant de retenir un trouble isolé du langage.", "entree": "q_surdite"},
+ {"id": "E3D", "n": "É3D", "titre": "Retard global de plusieurs domaines", "but": "Le médecin cherche une cause curable, puis une cause toxique prénatale, avant le bilan génétique d'un retard global.", "entree": "q_thyro"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence neurologique ou métabolique ne se dessine : le médecin distingue maintenant une régression d'un retard et repère le domaine atteint.",
+ "E2>E3A": "L'enfant a perdu des acquis : le médecin cherche une maladie évolutive précise derrière cette régression.",
+ "E2>E3B": "Le retard touche surtout la motricité : le médecin cherche une atteinte du cerveau ou du muscle.",
+ "E2>E3C": "Le retard touche surtout le langage : le médecin teste l'audition puis la communication sociale.",
+ "E2>E3D": "Le retard touche plusieurs domaines : le médecin cherche une cause curable avant le bilan étiologique.",
+}
+
+Q = {
+ # É1
+ "q_metab": {"e": "E1", "q": "Le nourrisson refuse-t-il de boire, vomit-il et devient-il somnolent après un jeûne, une fièvre ou une infection banale ?",
+   "pourquoi": "Une maladie métabolique héréditaire décompense lors d'un catabolisme ; l'ammoniac ou les acides organiques s'accumulent et lèsent le cerveau en quelques heures.",
+   "comment": "Le médecin mesure la glycémie capillaire, dose l'ammoniémie, les gaz du sang et les corps cétoniques, et recherche une consanguinité ou un décès inexpliqué dans la fratrie.",
+   "oui": "dx:metabolique", "non": "q_west", "lo": "décompensation", "ln": "pas de décompensation"},
+ "q_west": {"e": "E1", "q": "Le nourrisson fait-il des salves de contractions brèves au réveil, avec perte du sourire et du contact visuel ?",
+   "pourquoi": "Les spasmes infantiles s'accompagnent d'une hypsarythmie qui détruit les acquis ; chaque jour de retard au traitement aggrave le pronostic cognitif.",
+   "comment": "Le médecin fait décrire ou filmer les accès, examine la peau à la lampe de Wood et demande un EEG en urgence.",
+   "oui": "dx:west", "non": "q_htic", "lo": "spasmes", "ln": "pas de spasmes"},
+ "q_htic": {"e": "E1", "q": "Le périmètre crânien franchit-il deux couloirs vers le haut, avec une fontanelle bombée ou des vomissements matinaux ?",
+   "pourquoi": "Une hydrocéphalie évolutive écarte les sutures puis comprime le cerveau ; l'hypertension intracrânienne menace la vision et la vie.",
+   "comment": "Le médecin reporte le périmètre crânien sur la courbe du carnet, palpe la fontanelle chez l'enfant assis au calme et demande une imagerie en urgence.",
+   "oui": "dx:hydrocephalie", "non": "q_tumeur", "lo": "crâne qui grossit", "ln": "PC normal"},
+ "q_tumeur": {"e": "E1", "q": "L'enfant a-t-il des céphalées matinales avec vomissements, une ataxie, un strabisme aigu ou un torticolis persistant ?",
+   "pourquoi": "Une tumeur de la fosse postérieure bloque l'écoulement du liquide cérébrospinal et touche le cervelet ou le nerf abducens.",
+   "comment": "Le médecin examine la marche, la coordination et l'oculomotricité, regarde le fond d'œil et demande une IRM cérébrale et médullaire.",
+   "oui": "dx:tumeur", "non": "q_regression", "lo": "signes focaux", "ln": "aucun signe"},
+ # É2
+ "q_regression": {"e": "E2", "q": "L'enfant a-t-il perdu des acquis qu'il maîtrisait auparavant ?",
+   "pourquoi": "Une régression signe une maladie évolutive et non un simple retard ; elle change l'urgence et le bilan.",
+   "comment": "Le médecin date le dernier acquis sûr, compare avec le carnet de santé et demande les vidéos familiales.",
+   "oui": "q_rett", "non": "q_moteur", "lo": "régression", "ln": "simple retard"},
+ "q_moteur": {"e": "E2", "q": "Le retard touche-t-il surtout la motricité, par exemple une marche absente à 18 mois ?",
+   "pourquoi": "Un retard moteur prédominant oriente vers le cerveau moteur, la moelle ou le muscle plutôt que vers la cognition.",
+   "comment": "Le médecin date la station assise et la marche, en corrigeant l'âge pour la prématurité jusqu'à 24 mois.",
+   "oui": "q_pc", "non": "q_langage", "lo": "moteur", "ln": "autre domaine"},
+ "q_langage": {"e": "E2", "q": "Le retard touche-t-il surtout le langage ou la communication, avec une motricité normale ?",
+   "pourquoi": "Un retard de langage isolé oriente vers l'audition, la communication sociale ou un trouble spécifique du langage.",
+   "comment": "Le médecin compte les mots spontanés et teste la compréhension de consignes simples sans gestes.",
+   "oui": "q_surdite", "non": "q_thyro", "lo": "langage", "ln": "plusieurs domaines"},
+ # É3A
+ "q_rett": {"e": "E3A", "q": "Une fille perd-elle ses mots et l'usage volontaire des mains après un intervalle libre, avec des stéréotypies de lavage des mains ?",
+   "pourquoi": "Une mutation de MECP2 laisse un développement presque normal, puis fait régresser le langage et la préhension, souvent avec un ralentissement du périmètre crânien.",
+   "comment": "Le médecin observe les mains, suit la courbe du périmètre crânien et demande l'analyse du gène MECP2 ; chez un garçon, la réponse est non.",
+   "oui": "dx:rett", "non": "q_landau", "lo": "profil Rett", "ln": "pas de Rett"},
+ "q_landau": {"e": "E3A", "q": "L'enfant perd-il le langage après un développement normal, comme s'il devenait sourd, alors qu'il communique encore par gestes ?",
+   "pourquoi": "Une activité épileptique pendant le sommeil perturbe les aires du langage et produit une agnosie verbale auditive.",
+   "comment": "Le médecin vérifie l'audition, puis demande un EEG de sommeil en urgence.",
+   "oui": "dx:landau", "non": "imp:regression", "lo": "aphasie acquise", "ln": "autre régression"},
+ # É3B
+ "q_pc": {"e": "E3B", "q": "L'enfant présente-t-il une préférence manuelle précoce, une spasticité, des réflexes vifs ou un signe de Babinski ?",
+   "pourquoi": "Une lésion du cerveau immature, souvent périnatale, atteint la voie pyramidale et ne régresse pas.",
+   "comment": "Le médecin recherche la prématurité ou l'asphyxie périnatale, teste le tonus, les réflexes et le signe de Babinski et observe l'usage des deux mains.",
+   "oui": "dx:pc", "non": "q_gowers", "lo": "syndrome pyramidal", "ln": "pas de signe pyramidal"},
+ "q_gowers": {"e": "E3B", "q": "Le garçon se relève-t-il du sol en grimpant le long de ses jambes, ou tombe-t-il souvent ?",
+   "pourquoi": "Une faiblesse des muscles proximaux du bassin oblige l'enfant à s'aider des mains ; elle oriente vers une myopathie.",
+   "comment": "Le médecin fait asseoir l'enfant au sol et l'observe se relever, puis examine les mollets.",
+   "oui": "q_ck", "non": "q_simple", "lo": "Gowers positif", "ln": "Gowers négatif"},
+ "q_ck": {"e": "E3B", "q": "Les CK sont-elles très élevées ?",
+   "pourquoi": "Une absence de dystrophine fragilise la membrane musculaire, qui libère massivement les CK dès les premières années.",
+   "comment": "Le médecin dose les CK, puis adresse en neuropédiatrie pour l'analyse génétique.",
+   "oui": "dx:duchenne", "non": "q_simple", "lo": "CK élevées", "ln": "CK normales"},
+ "q_simple": {"e": "E3B", "q": "Le retard moteur reste-t-il isolé, avec un examen neurologique normal ?",
+   "pourquoi": "Un retard moteur isolé sans signe neurologique relève d'une variante lente ou d'un trouble de la coordination.",
+   "comment": "Le médecin vérifie le tonus, les réflexes, la force et la coordination, puis revoit l'enfant avec un bilan en physiothérapie ou en ergothérapie.",
+   "oui": "dx:moteur", "non": "imp:moteur", "lo": "isolé", "ln": "examen anormal"},
+ # É3C
+ "q_surdite": {"e": "E3C", "q": "L'audiométrie ou les otoémissions sont-elles anormales, ou l'otoscopie montre-t-elle un épanchement ?",
+   "pourquoi": "Un enfant qui entend mal ne peut pas apprendre la langue ; un dépistage néonatal normal n'exclut pas une surdité progressive.",
+   "comment": "Le médecin vérifie le dépistage néonatal, examine les tympans et demande une évaluation auditive objective.",
+   "oui": "dx:surdite", "non": "q_tsa", "lo": "audition anormale", "ln": "audition normale"},
+ "q_tsa": {"e": "E3C", "q": "L'enfant manque-t-il de réponse au prénom, de pointage pour partager ou de jeu symbolique ?",
+   "pourquoi": "Un autisme altère d'abord l'attention conjointe et la communication sociale, avant ou avec le langage.",
+   "comment": "Le médecin observe le regard, le sourire social et la réponse au prénom en consultation et utilise un questionnaire de dépistage.",
+   "oui": "dx:tsa", "non": "q_isole", "lo": "signes sociaux", "ln": "communication normale"},
+ "q_isole": {"e": "E3C", "q": "La communication non verbale est-elle normale, avec un retard limité à l'expression ou à la compréhension ?",
+   "pourquoi": "Un trouble développemental du langage épargne le regard, les gestes et le jeu ; il relève de la logopédie.",
+   "comment": "Le médecin observe le pointage, les gestes et le jeu, puis adresse l'enfant en logopédie.",
+   "oui": "dx:langage", "non": "imp:langage", "lo": "langage isolé", "ln": "tableau mixte"},
+ # É3D
+ "q_thyro": {"e": "E3D", "q": "Le résultat du Guthrie manque-t-il, ou l'enfant est-il somnolent, constipé, avec un ictère prolongé ?",
+   "pourquoi": "Une hypothyroïdie non traitée prive le cerveau en développement d'hormones thyroïdiennes ; le traitement précoce protège la cognition.",
+   "comment": "Le médecin vérifie le Guthrie, surtout chez l'enfant né hors de Suisse, et dose la TSH et la T4 libre.",
+   "oui": "dx:hypothyroidie", "non": "q_saf", "lo": "piste thyroïdienne", "ln": "Guthrie normal"},
+ "q_saf": {"e": "E3D", "q": "L'enfant présente-t-il des fentes palpébrales courtes, un philtrum lisse et une lèvre supérieure fine ?",
+   "pourquoi": "L'alcool traverse le placenta et perturbe la migration neuronale ; la triade faciale signe l'exposition prénatale.",
+   "comment": "Le médecin mesure les fentes palpébrales, cote le philtrum et interroge la mère sur l'alcool pendant la grossesse sans la culpabiliser.",
+   "oui": "dx:saf", "non": "q_global", "lo": "triade faciale", "ln": "pas de triade"},
+ "q_global": {"e": "E3D", "q": "Le retard touche-t-il durablement au moins deux domaines du développement ?",
+   "pourquoi": "Un retard global annonce souvent une déficience intellectuelle et impose une recherche génétique et métabolique.",
+   "comment": "Le médecin évalue la motricité, le langage, la cognition et la socialisation, mesure le PC des parents et dresse l'arbre généalogique sur trois générations.",
+   "oui": "dx:global", "non": "imp:global", "lo": "retard global", "ln": "retard partiel"},
+}
+
+IMPASSES = {
+ "regression": {"titre": "La régression reste inexpliquée", "texte": "Le médecin adresse l'enfant en neuropédiatrie en urgence pour un EEG, une IRM cérébrale et un bilan métabolique."},
+ "moteur": {"titre": "Le retard moteur ne correspond à aucun profil", "texte": "Le médecin adresse l'enfant en neuropédiatrie et demande les CK et une imagerie si l'examen reste anormal."},
+ "langage": {"titre": "Le retard de langage reste inclassé", "texte": "Le médecin répète l'évaluation auditive et l'observation sociale, puis adresse l'enfant à un centre spécialisé du développement."},
+ "global": {"titre": "Le profil du retard reste flou", "texte": "Le médecin réévalue l'enfant à court terme avec un bilan développemental standardisé et adresse en neuropédiatrie."},
+}
+
+SORTIES = {
+ "langage": [{"q": "L'enfant perd-il des mots qu'il possédait, ou réagit-il de moins en moins aux sons ?", "vers": "q_landau", "pourquoi": "Une perte du langage fait rechercher une aphasie épileptique ou une surdité progressive."}],
+ "moteur": [{"q": "L'enfant tombe-t-il de plus en plus ou se relève-t-il avec les mains ?", "vers": "q_gowers", "pourquoi": "Une aggravation fait reconsidérer une myopathie."}],
+ "global": [{"q": "L'enfant régresse-t-il pendant une fièvre ou un jeûne ?", "vers": "q_metab", "pourquoi": "Une régression lors d'un catabolisme fait rechercher une maladie métabolique."}],
+ "tsa": [{"q": "S'agit-il d'une fille qui perd l'usage des mains ou dont la croissance du crâne ralentit ?", "vers": "q_rett", "pourquoi": "Un tableau autistique chez une fille avec régression fait rechercher un Rett."}],
+}

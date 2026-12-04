@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S9.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 121,
+  "code": "S9.5",
+  "titre": "Modification de l'humeur",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/121_SSP_S9.5/json_S9.5_à_Auditer",
+  "regle_or": "Le médecin évalue d'abord le risque suicidaire, l'urgence et la dangerosité, hospitalise sans délai la dépression délirante, l'état mixte, la manie épuisée et la psychose puerpérale, puis cherche une bipolarité, une cause endocrinienne ou un médicament avant de prescrire un antidépresseur."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une humeur triste, exaltée, irritable ou instable.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.5 · Humeur",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une modification de l'humeur traduit une dépression, une bipolarité, une réaction à un stress, une cause hormonale ou un médicament.",
+     "si": "Le patient ou son entourage décrit une tristesse, une perte de plaisir, une exaltation, une irritabilité ou des variations d'humeur.",
+     "geste": "Le médecin précise la durée, le facteur déclenchant, les épisodes antérieurs d'exaltation, les traitements, la grossesse et le sommeil, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les circuits fronto-limbiques, les monoamines et l'axe du cortisol se dérèglent.",
+      "cascade": "L'amygdale s'emballe et le cortex préfrontal contrôle moins les émotions.",
+      "consequence_cible": "L'humeur, le sommeil, l'appétit et l'élan vital se modifient."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le risque suicidaire, l'urgence ou la dangerosité imposent-ils une hospitalisation immédiate ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Évaluation RUD · idées suicidaires · délire · agitation",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un plan suicidaire, un délire, un état mixte, une manie épuisée ou une psychose du post-partum imposent l'hospitalisation immédiate.",
+     "si": "Le patient exprime des idées de mort, un délire de culpabilité, une agitation avec désespoir, ou la mère a accouché récemment et délire.",
+     "geste": "Le médecin évalue le risque, l'urgence et la dangerosité, ne laisse pas le patient seul, retire les moyens létaux et recourt au PAFA si le patient refuse.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une crise suicidaire, un délire ou une activation bipolaire rompent le contrôle de soi.",
+      "cascade": "Le tunnel cognitif empêche le patient d'envisager un futur.",
+      "consequence_cible": "Le passage à l'acte suicidaire ou violent peut survenir à tout moment."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences psychiatriques",
+   "question": "Une crise suicidaire, un délire, un état mixte, une psychose puerpérale ou une manie épuisée menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "suicide",
+     "type": "rouge",
+     "label": "Dépression sévère avec risque suicidaire imminent",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un épisode dépressif sévère avec plan suicidaire impose la sécurisation et l'hospitalisation protégée.",
+     "si": "Le patient se dit sans issue, décrit un plan suicidaire et a accès à des moyens létaux.",
+     "geste": "Le médecin ne le laisse pas seul, retire les moyens létaux, hospitalise sous PAFA si nécessaire et débute un antidépresseur après sécurisation.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La sérotonine préfrontale s'effondre.",
+      "cascade": "Le cortex se déconnecte du système limbique et le tunnel cognitif s'installe.",
+      "consequence_cible": "Le patient ne voit plus d'autre issue que la mort."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique d'urgence suicidaire, psychotropes AIPS et surveillance J7–J14",
+      "colonnes": [
+       "Phase et situation clinique",
+       "Sécurisation et prescription de 1re ligne (AIPS)",
+       "Escalade thérapeutique hospitalière",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Sécurisation immédiate et agitation anxieuse extrême",
+        "Ne pas laisser seul, retrait moyens létaux, hospitalisation protégée (PAFA Code civil suisse article 426 si refus) ; lorazépam 1–2,5 mg PO ou IM",
+        "Si agitation psychomotrice extrême : ajouter olanzapine 5–10 mg PO/IM ou halopéridol 2,5–5 mg après vérification ECG du QTc",
+        "NE JAMAIS injecter olanzapine IM + benzodiazépine parentérale à < 2 h d'intervalle ; jamais de tricycliques en ambulatoire."
+       ],
+       [
+        "Traitement antidépresseur de fond (après bilan ECG / iono / TSH)",
+        "Sertraline 50–150 mg/j PO le matin (début 25–50 mg/j) ou escitalopram 10–20 mg/j PO le matin (plafond 10 mg/j si âge > 65 ans)",
+        "Venlafaxine retard 75–225 mg/j ou mirtazapine 15–45 mg/j au coucher si insomnie/anorexie sévère ; kétamine/eskétamine en centre spécialisé",
+        "SURVEILLANCE critique J7–J14 (levée d'inhibition motrice), QTc, natrémie (SIADH), poids et glycémie."
+       ],
+       [
+        "Mélancolie stuporeuse, refus alimentaire ou résistance critique",
+        "Électroconvulsivothérapie (ECT) en 1re intention sous anesthésie brève (rémission > 80 %) avec réhydratation IV adaptée",
+        "Poursuite du traitement de consolidation pharmacologique >= 6–12 mois après rémission complète (ou ECT d'entretien)",
+        "Ordonnances fractionnées hebdomadaires ou délivrance Spitex à la sortie ; jamais d'arrêt précoce avant 6–12 mois."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "delirante",
+     "type": "rouge",
+     "label": "Dépression avec caractéristiques psychotiques",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dépression avec délire de culpabilité, de ruine ou de damnation impose l'hospitalisation et fait discuter l'ECT.",
+     "si": "Le patient, souvent âgé, se croit coupable, ruiné ou damné, refuse parfois de manger ou devient stuporeux.",
+     "geste": "Le médecin hospitalise en urgence, associe antidépresseur et antipsychotique, propose l'ECT en cas de stupeur et exclut une cause organique par IRM et biologie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypercortisolémie stimule la voie dopaminergique mésolimbique.",
+      "cascade": "Le cortex préfrontal perd le contrôle du jugement de réalité.",
+      "consequence_cible": "Le délire expose au suicide altruiste et au refus alimentaire."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique d'urgence de la mélancolie délirante : bithérapie obligatoire et ECT",
+      "colonnes": [
+       "Situation clinique et priorité",
+       "Prescription de 1re ligne (AIPS / Swissmedic)",
+       "Escalade et indication d'ECT",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Forme aiguë sans stupeur ni refus alimentaire majeur",
+        "Hospitalisation psychiatrique urgente (PAFA Code civil article 426 si refus) + association OBLIGATOIRE antidépresseur (sertraline 50–150 mg/j ou escitalopram 10–20 mg/j ou venlafaxine 75–225 mg/j) + antipsychotique atypique (olanzapine 5–20 mg/j ou rispéridone 2–6 mg/j ou quétiapine 300–600 mg/j)",
+        "Si agitation sévère : lorazépam 1–2,5 mg PO/IM (+/- halopéridol 2,5–5 mg ou olanzapine 5–10 mg PO/IM) ; passage à l'ECT si réponse insuffisante",
+        "JAMAIS d'antidépresseur ni d'antipsychotique en monothérapie isolée ; jamais olanzapine IM + benzodiazépine parentérale simultanée (< 2 h)."
+       ],
+       [
+        "Stupeur mélancolique, refus alimentaire, déshydratation ou risque suicidaire/altruiste incoercible",
+        "Électroconvulsivothérapie (ECT) en 1re intention (6–12 séances, 2–3/semaine sous anesthésie brève, réponse > 80 %) + réhydratation IV (NaCl 0,9 %) + prophylaxie MTEV si alitement",
+        "Lorazépam 1–2 mg IV/IM en attente immédiate si catatonie stuporeuse ; relais post-ECT par antidépresseur +/- lithium pour éviter rechute",
+        "Vérifier absence d'hypertension intracrânienne à l'IRM/CT avant ECT ; protéger conjoint et enfants contre suicide altruiste."
+       ],
+       [
+        "Phase de consolidation post-rémission (6–12 mois)",
+        "Maintien de l'antidépresseur à dose pleine pendant >= 6–12 mois après rémission + maintien de l'antipsychotique 4–6 mois après disparition du délire avant décroissance lente",
+        "Psychothérapie TCC intensive une fois le délire amendé ; bilan métabolique et ECG réguliers",
+        "Surveillance J7–J14 (levée d'inhibition), QTc, poids, glycémie, lipides et natrémie (SIADH)."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "mixte",
+     "type": "rouge",
+     "label": "État mixte bipolaire",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dépression agitée avec accélération de la pensée, surtout sous antidépresseur, signe un état mixte à haut risque suicidaire.",
+     "si": "Le patient se sent désespéré mais agité, insomniaque, irritable, avec des pensées qui défilent.",
+     "geste": "Le médecin arrête immédiatement tout antidépresseur, hospitalise, calme l'agitation par antipsychotique atypique et débute un thymorégulateur.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les circuits limbiques du désespoir et de l'activation s'emballent en même temps.",
+      "cascade": "L'antidépresseur sans thymorégulateur amplifie l'activation.",
+      "consequence_cible": "L'énergie disponible rend le passage à l'acte impulsif et violent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré et escalade dans l'état mixte bipolaire (Compendium suisse & SwissPedDose)",
+      "colonnes": [
+       "Phase clinique",
+       "Traitement de 1re intention chiffré",
+       "Escalade / 2e intention",
+       "Contre-indications et sécurité suisse"
+      ],
+      "lignes": [
+       [
+        "Sécurisation d'urgence et arrêt activateur",
+        "ARRÊT immédiat de tout antidépresseur (sertraline, escitalopram, IRSN) + hospitalisation sécurisée (PAFA CC article 426 si refus)",
+        "Retrait des moyens létaux, surveillance visuelle constante et bilan pré-thymorégulateur",
+        "Monothérapie antidépressive formellement contre-indiquée (risque passage à l'acte et cycles rapides)"
+       ],
+       [
+        "Contrôle aigu de l'agitation, insomnie et impulsivité",
+        "Olanzapine 5–10 mg PO/IM (puis 10–20 mg/j) ou Quétiapine 300–800 mg/j ou Rispéridone 2–6 mg/j + Lorazépam 1–2,5 mg PO/IM",
+        "Aripiprazole 10–30 mg/j ; halopéridol 2,5–5 mg IM uniquement ponctuel si alternative absente",
+        "Vérifier QTc à l'ECG avant traitement ; surveiller akathisie, sédation et hypotension orthostatique"
+       ],
+       [
+        "Thymorégulation de fond et crise réfractaire",
+        "Lithium (cible 0,8–1,0 mmol/L aigu puis 0,6–0,8 mmol/L entretien) ou Valproate 20–30 mg/kg/j chez l'homme uniquement",
+        "Électroconvulsivothérapie (ECT) dès résistance ou urgence suicidaire extrême ; lamotrigine seulement en prévention dépressive tardive (titration lente)",
+        "Valproate strictement CI en grossesse ou âge de procréer ; proscrire AINS sous lithium ; posologie SwissPedDose si adolescent"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "puerperale",
+     "type": "rouge",
+     "label": "Psychose du post-partum",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un délire, des hallucinations ou une confusion dans les deux semaines après l'accouchement imposent l'hospitalisation en unité mère-bébé.",
+     "si": "La mère, quelques jours après l'accouchement, devient confuse, délirante, insomniaque ou tient des propos étranges sur l'enfant.",
+     "geste": "Le médecin ne laisse jamais la mère seule avec le nouveau-né, hospitalise en unité mère-bébé et débute un antipsychotique puis le lithium.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les œstrogènes et la progestérone chutent après la délivrance.",
+      "cascade": "La privation de sommeil et l'hypersensibilité dopaminergique font éclore le délire.",
+      "consequence_cible": "L'infanticide et le suicide menacent la dyade."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré et sécurité mère-enfant dans la psychose puerpérale (Compendium suisse & SwissPedDose)",
+      "colonnes": [
+       "Étape clinique",
+       "Traitement / Mesure de 1re intention chiffrée",
+       "Escalade / 2e intention",
+       "Sécurité mère-bébé et contre-indications suisses"
+      ],
+      "lignes": [
+       [
+        "Sécurisation immédiate de la dyade mère-enfant",
+        "Supervision continue 24/24 : ne JAMAIS laisser la mère seule avec le nouveau-né + hospitalisation urgente en unité mère-bébé sécurisée (PAFA CC article 426 si refus)",
+        "Confier temporairement le bébé au père ou à l'unité pédiatrique durant la phase confusionnelle aiguë",
+        "Zéro retour à domicile avant disparition du délire et restauration durable du sommeil"
+       ],
+       [
+        "Contrôle pharmacologique aigu",
+        "Antipsychotique atypique (Olanzapine 5–10 mg PO/IM puis 10–20 mg/j ou Quétiapine 300–600 mg/j ou Rispéridone 2–6 mg/j) + Lorazépam 1–2,5 mg PO/IM",
+        "Halopéridol 2,5–5 mg IM si agitation extrême sans alternative ; ECT en 1re ligne si catatonie, refus alimentaire ou résistance (> 80–90 % réponse)",
+        "Proscrire toute monothérapie antidépressive (sertraline/escitalopram seuls) et proscrire cabergoline pour couper la lactation"
+       ],
+       [
+        "Stabilisation thymique et allaitement",
+        "Lithium dès bilan rénal/TSH/ECG normal (cible 0,8–1,0 mmol/L aigu puis 0,6–0,8 mmol/L entretien pendant >= 1–2 ans)",
+        "Monothérapie quétiapine ou olanzapine encadrée si refus absolu du lithium ou projet précis d'allaitement",
+        "Valproate strictement CI en âge de procréer ; suspendre l'allaitement sous lithium (passage lacté 30–50 %)"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "manie",
+     "type": "rouge",
+     "label": "Manie aiguë avec épuisement somatique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une manie avec déshydratation, urines foncées ou oligurie impose la réanimation hydrique et la sédation.",
+     "si": "Le patient exalté ne dort plus, ne boit plus, s'agite sans arrêt et présente des urines foncées.",
+     "geste": "Le médecin perfuse le sérum physiologique, dose les CK et la créatinine, sédate par antipsychotique atypique et reporte le thymorégulateur après normalisation rénale.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'hyperdopaminergie supprime le sommeil, la soif et la fatigue.",
+      "cascade": "L'agitation incessante et la privation d'eau détruisent les muscles.",
+      "consequence_cible": "La rhabdomyolyse, l'insuffisance rénale aiguë et le collapsus surviennent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré médico-psychiatrique d'urgence dans la manie aiguë épuisée (Compendium suisse & SwissPedDose)",
+      "colonnes": [
+       "Étape d'urgence",
+       "Intervention / Molécule de 1re ligne",
+       "Posologie et objectifs chiffrés",
+       "Sécurité, relais et contre-indications suisses"
+      ],
+      "lignes": [
+       [
+        "Réanimation hydro-électrolytique urgente",
+        "Perfusion IV immédiate de sérum physiologique NaCl 0,9 % + correction troubles ioniques",
+        "500–1000 mL IV initial si hypovolémie puis 2–3 L/24 h selon CK et ionogramme (objectif diurèse > 0,5–1 mL/kg/h)",
+        "Proscrire absolument les AINS ; surveiller kaliémie et éviter correction trop rapide d'une dysnatrémie (> 8–10 mmol/L/24 h)"
+       ],
+       [
+        "Sédation aiguë et restauration du sommeil",
+        "Antipsychotique atypique (Olanzapine ou Rispéridone ou Quétiapine ou Aripiprazole) + Lorazépam",
+        "Olanzapine 5–10 mg PO/IM puis 10–20 mg/j ou Rispéridone 2–6 mg/j ou Quétiapine 400–800 mg/j + Lorazépam 1–2,5 mg PO/IM",
+        "Attendre 1–2 h entre olanzapine IM et BZD parentérale ; vérifier QTc avant ; éviter contention physique prolongée sans sédation"
+       ],
+       [
+        "Thymorégulation différée après normalisation rénale",
+        "Lithium (1re ligne dès DFG normal) ou Valproate de sodium (uniquement hors femme en âge de procréer)",
+        "Lithium ajusté sur lithémie à 12 h (cible 0,8–1,0 mmol/L aigu puis 0,6–0,8 mmol/L) ; Valproate 20–30 mg/kg/j ; ECT si forme furieuse résistante",
+        "Ne JAMAIS débuter le lithium sur déshydratation ou IRA ; valproate strictement CI en grossesse/âge procréer ; arrêt de tout antidépresseur"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Causes organiques et médicamenteuses",
+   "question": "Une maladie endocrinienne ou un médicament expliquent-ils l'humeur ?",
+   "noeuds": [
+    {
+     "id": "hypothyr",
+     "type": "profil",
+     "label": "Hypothyroïdie primaire",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une humeur dépressive avec frilosité, prise de poids et ralentissement impose le dosage de la TSH.",
+     "si": "Le patient se sent triste, lent, fatigué, frileux et constipé.",
+     "geste": "Le médecin dose la TSH, substitue par lévothyroxine, contrôle la TSH six à huit semaines après chaque ajustement et traite le coma myxœdémateux en urgence.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les hormones thyroïdiennes manquent.",
+      "cascade": "Le métabolisme cellulaire et la neurotransmission monoaminergique ralentissent.",
+      "consequence_cible": "L'humeur, la pensée et le corps s'alourdissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, posologies AIPS et sécurité de la substitution thyroïdienne",
+      "colonnes": [
+       "Situation clinique",
+       "Prescription de 1re ligne et posologies suisses (Swissmedic / AIPS)",
+       "Escalade, durée et relais thérapeutiques",
+       "Contre-indications, interactions et surveillance"
+      ],
+      "lignes": [
+       [
+        "Hypothyroïdie primaire ambulatoire (sujet âgé ou coronarien)",
+        "Lévothyroxine sodique PO 12,5 à 25 µg/j le matin à jeun (30 à 60 minutes avant le petit-déjeuner), même spécialité suisse maintenue.",
+        "Escalade très progressive par paliers de 12,5 à 25 µg toutes les 4 à 6 semaines ; traitement à vie dans Hashimoto ; contrôle TSH à 6-8 semaines après chaque ajustement.",
+        "ECG préalable obligatoire ; réduire la progression devant tout angor, dyspnée ou trouble du rythme ; espacer fer, calcium et antiacides de 4 heures."
+       ],
+       [
+        "Hypothyroïdie primaire ambulatoire (adulte sain)",
+        "Lévothyroxine sodique PO 1,6 µg/kg/j (50 à 100 µg/j en 1re ligne) le matin à jeun avec un grand verre d'eau.",
+        "Ajustement par paliers de 12,5 à 25 µg selon TSH à 6-8 semaines ; ajout éventuel d'un ISRS (sertraline 50 mg/j) uniquement si dépression persistante après 8-12 semaines d'euthyroïdie.",
+        "Proscrire tout arrêt brutal dans Hashimoto ; surveiller INR si AVK associé ; éviter changement non contrôlé de marque commerciale."
+       ],
+       [
+        "Coma myxœdémateux (urgence vitale absolue)",
+        "Hydrocortisone 100 mg IV en bolus puis 50 à 100 mg IV/8 h EN PRIORITÉ, associée à lévothyroxine IV 200 à 400 µg en charge puis 50 à 100 µg/j IV.",
+        "Admission immédiate en soins intensifs via 144 ; ventilation assistée si hypercapnie, antibiothérapie si sepsis, puis relais oral progressif dès stabilisation.",
+        "Ne jamais administrer de lévothyroxine IV sans couverture par hydrocortisone (risque d'insuffisance surrénalienne aiguë mortelle) ; éviter réchauffement actif rapide."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "cushing",
+     "type": "profil",
+     "label": "Syndrome de Cushing",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une humeur dépressive ou instable avec amyotrophie proximale, vergetures larges et ecchymoses évoque un hypercorticisme.",
+     "si": "Le patient présente une labilité de l'humeur, une prise de poids centrale, une peau fine et une faiblesse des cuisses.",
+     "geste": "Le médecin écarte d'abord une prise cachée de corticoïdes, confirme l'hypercortisolisme et adresse pour chirurgie ou décroissance des corticoïdes.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le cortisol s'élève de façon chronique.",
+      "cascade": "Il agresse l'hippocampe et le cortex préfrontal et dégrade les protéines.",
+      "consequence_cible": "Les troubles de l'humeur et l'amyotrophie s'installent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué du syndrome de Cushing et gestion péri-opératoire suisse",
+      "colonnes": [
+       "Situation clinique et priorité",
+       "Traitement étiologique et anticortisolique de 1re ligne (AIPS)",
+       "Correction métabolique, psychiatrique et escalade",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Syndrome de Cushing iatrogène exogène",
+        "Décroissance très progressive des corticoïdes en accord avec le prescripteur ; relais si besoin par traitement d'épargne cortisonique ou substitution inhalée si interaction CYP3A4 (béclométasone)",
+        "Si freinage corticotrope persistant au sevrage : relais par hydrocortisone 15–20 mg/j jusqu'à normalisation du test au Synacthène 250 µg",
+        "INTERDICTION formelle d'arrêt brutal (crise addisonienne) ; surveiller tension artérielle, glycémie et humeur."
+       ],
+       [
+        "Forme endogène non compliquée (préparation et chirurgie curative)",
+        "Chirurgie hypophysaire transsphénoïdale (maladie de Cushing) ou surrénalectomie unilatérale ; si attente ou hypercorticisme marqué : métyrapone 500–2000 mg/j ou osilodrostat 2 mg x 2/j PO",
+        "Prophylaxie MTEV péri-opératoire par énoxaparine 40 mg/j SC (prolongée 4 semaines post-opératoire) ; hydrocortisone 20–30 mg/j dès résection curative",
+        "Surveiller transaminases sous kétoconazole ; éducation stricte carte d'insuffisant surrénalien post-opératoire."
+       ],
+       [
+        "Urgence métabolique, infectieuse ou psychiatrique aiguë",
+        "Hospitalisation immédiate : KCl IV/PO + spironolactone 50–300 mg/j si hypokaliémie sévère ; insulinothérapie ; blocage stéroïdien rapide (métyrapone ou osilodrostat, kétoconazole)",
+        "Si dépression sévère ou psychose aiguë : sertraline 50–150 mg/j et/ou olanzapine 5–10 mg/j (ou quétiapine) ; avis psychiatrique urgent (PAFA article 426 CC si danger vital)",
+        "Dépister pneumocystose et sepsis même sans fièvre ; ne jamais compter sur un antidépresseur seul sans baisser le cortisol."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "iatrogene",
+     "type": "profil",
+     "label": "Dépression iatrogène",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dépression apparue après isotrétinoïne, interféron, corticoïdes ou bêtabloquants fait rechercher l'imputabilité.",
+     "si": "Le patient sans antécédent dépressif devient triste quelques semaines après le début d'un traitement.",
+     "geste": "Le médecin se concerte avec le prescripteur pour arrêter ou substituer la molécule et ajoute un antidépresseur si le traitement reste vital.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le médicament perturbe les monoamines ou l'axe du cortisol.",
+      "cascade": "L'interféron détourne le tryptophane vers la kynurénine.",
+      "consequence_cible": "La sérotonine baisse et la dépression apparaît."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué de la dépression iatrogène et escalade suisse",
+      "colonnes": [
+       "Situation clinique et priorité",
+       "Conduite thérapeutique de 1re ligne (AIPS)",
+       "Escalade ou adaptation si molécule indispensable",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Molécule causale non vitale ou substituable (sans danger suicidaire)",
+        "Concertation immédiate avec le prescripteur pour arrêt progressif ou substitution ciblée (propranolol vers bisoprolol ou aténolol ; méfloquine vers atovaquone-proguanil ; isotrétinoïne arrêtée)",
+        "Si symptômes persistants à S4–S6 malgré éviction complète et TSH normale : reclasser en dépression autonome et instaurer sertraline 50–150 mg/j",
+        "NE JAMAIS arrêter brutalement corticoïdes prolongés, antiépileptiques ni bêtabloquants chez coronarien ; suivi de l'humeur à 2–4 semaines."
+       ],
+       [
+        "Molécule causale vitale non substituable (interféron, corticoïdes indispensables)",
+        "Maintien du traitement vital à dose minimale efficace et introduction d'un ISRS sûr : sertraline 25–50 mg/j PO le matin puis 50–150 mg/j (ou escitalopram 10–20 mg/j si QTc normal)",
+        "Si réponse insuffisante à S4–S6 : optimiser sertraline jusqu'à 150–200 mg/j ou mirtazapine 15–30 mg le soir si anorexie/insomnie ; lorazépam 1–2,5 mg/j < 14 jours si angoisse sévère",
+        "ÉVITER fluoxétine et paroxétine sous tamoxifène (inhibition CYP2D6) ; maximum escitalopram 10 mg/j après 65 ans ; suivi J7–J14."
+       ],
+       [
+        "Forme sévère avec risque suicidaire aigu ou psychose cortico-induite",
+        "Suspension urgente du traitement non vital, sécurisation immédiate, retrait des moyens létaux et hospitalisation psychiatrique (PAFA Code civil suisse article 426 si refus) ; olanzapine 5–10 mg/j si psychose ou agitation",
+        "Électroconvulsivothérapie (ECT) ou bithérapie psychiatrique hospitalière en cas de dépression sévère réfractaire, stupeur ou refus alimentaire",
+        "NE JAMAIS prescrire un antidépresseur seul devant une manie ou état mixte cortico-induit ; déclarer à Swissmedic ElViS."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Troubles bipolaires, hormonaux et saisonniers",
+   "question": "Une bipolarité, une période périnatale, le cycle menstruel ou la saison expliquent-ils l'humeur ?",
+   "noeuds": [
+    {
+     "id": "bipolaire",
+     "type": "profil",
+     "label": "Trouble bipolaire en phase dépressive",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dépression chez un patient qui a déjà vécu des périodes d'exaltation impose un thymorégulateur et proscrit l'antidépresseur seul.",
+     "si": "Le patient déprimé rapporte d'anciennes périodes de grande forme, des nuits courtes sans fatigue ou des dépenses excessives.",
+     "geste": "Le médecin recherche les épisodes d'exaltation, prescrit la quétiapine ou la lamotrigine et vérifie la contraception chez la femme.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les réseaux émotionnels alternent hypo-excitabilité et hyper-excitabilité.",
+      "cascade": "Les rythmes circadiens fragiles cèdent à la privation de sommeil.",
+      "consequence_cible": "Les épisodes dépressifs et maniaques se succèdent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique de la dépression bipolaire et interdiction absolue des ISRS seuls (AIPS / Suisse)",
+      "colonnes": [
+       "Phase clinique et profil",
+       "Traitement de 1re ligne validé (posologies AIPS)",
+       "Escalade, bithérapie et gestion de l'agitation aiguë",
+       "Molécules proscrites et règles critiques de sécurité"
+      ],
+      "lignes": [
+       [
+        "Dépression bipolaire aiguë modérée à sévère (I ou II)",
+        "Quétiapine (Seroquel 54182) le soir : J1 50 mg, J2 100 mg, J3 200 mg, J4 300 mg/j (cible 300 mg/j, max 600 mg/j) OU Lithium (Lithiofor 38061) titré sur lithémie 0,6-1,0 mmol/L OU Lurasidone 20-120 mg/j avec repas >= 350 kcal",
+        "Si réponse insuffisante après 4-6 semaines : optimiser lithémie vers 0,8-1,0 mmol/L ou associer lamotrigine (titration lente 6 semaines) ou olanzapine-fluoxétine encadrée",
+        "PROSCRIRE FORMELLEMENT la monothérapie par ISRS (sertraline 50-150 mg/j ou escitalopram 10-20 mg/j seuls -> virage maniaque/mixte) et éviter rispéridone seule."
+       ],
+       [
+        "Dépression bipolaire légère à modérée ou prévention dépressive type II",
+        "Lamotrigine (Lamictal 52853) en titration lente sur 6 semaines : 25 mg/j S1-S2, 50 mg/j S3-S4, 100 mg/j S5, cible 200 mg/j dès S6 (ou divisée par 2 si valproate associé)",
+        "Associer au lithium ou à la quétiapine si antécédents maniaques sévères (type I) car la lamotrigine protège surtout le pôle dépressif",
+        "Ne jamais accélérer la titration (risque Stevens-Johnson) ; reprendre à 25 mg/j si arrêt > 5 jours ; stopper dès tout rash."
+       ],
+       [
+        "Agitation sévère, état mixte ou risque suicidaire aigu",
+        "Hospitalisation psychiatrique (volontaire ou PAFA CC article 426) + arrêt immédiat de tout ISRS + lorazépam 1 à 2,5 mg PO/IM en crise aiguë",
+        "Si agitation psychotique extrême aux urgences : olanzapine 5-10 mg PO/IM (59813) ou halopéridol 2,5-5 mg en relais court sous contrôle QTc",
+        "Ne jamais injecter olanzapine IM avec benzodiazépine parentérale simultanée ; ne jamais prescrire d'ISRS dans un état mixte."
+       ],
+       [
+        "Femme enceinte ou en âge de procréer",
+        "Contraception fiable vérifiée avant tout traitement ; privilégier lamotrigine, quétiapine ou lithium surveillé (hors 1er trimestre si évitable) en concertation psychiatre-obstétricien",
+        "Adaptation des doses pendant la grossesse et au post-partum immédiat (risque majeur de rechute post-natale)",
+        "VALPROATE (Depakine Chrono 47693) FORMELLEMENT CONTRE-INDIQUÉ pendant la grossesse et chez toute femme en âge de procréer hors programme strict."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "postpartum",
+     "type": "profil",
+     "label": "Baby blues ou dépression du post-partum",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une labilité brève entre J3 et J10 signe le baby blues ; une tristesse durable signe la dépression du post-partum.",
+     "si": "La mère pleure facilement après l'accouchement, se sent dépassée ou coupable de ne pas aimer son enfant.",
+     "geste": "Le médecin soutient et rassure dans le baby blues, prescrit la sertraline dans la dépression et hospitalise en unité mère-bébé si elle est sévère.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les hormones placentaires chutent après la délivrance.",
+      "cascade": "La privation de sommeil amplifie l'instabilité affective.",
+      "consequence_cible": "L'humeur devient labile ou durablement dépressive."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, posologies AIPS et sécurité de l'allaitement maternel",
+      "colonnes": [
+       "Tableau clinique périnatal",
+       "Prescription de 1re ligne et posologies suisses (Swissmedic / AIPS)",
+       "Escalade, durée et alternatives compatibles allaitement",
+       "Contre-indications et surveillance dyadique"
+      ],
+      "lignes": [
+       [
+        "Baby blues simple (J3-J10)",
+        "Aucun traitement psychotrope ; soutien immédiat, déculpabilisation et aide pratique à domicile pour préserver le sommeil maternel.",
+        "Réévaluation si persistance au-delà de J14 avec passation de l'échelle EPDS et dosage TSH.",
+        "Écarter paracétamol ou antibiotiques inutiles ; surveiller l'apparition de signes de psychose puerpérale."
+       ],
+       [
+        "Dépression du post-partum modérée à sévère (allaitement)",
+        "Sertraline en 1re intention : 25-50 mg/j PO le matin, titrée à 50-150 mg/j (passage lacté minimal, taux sériques infantiles quasi indétectables) + psychothérapie.",
+        "Maintien >= 6-12 mois après rémission ; alternative 2e ligne : citalopram 20-40 mg/j ou escitalopram 10-20 mg/j ; fer oral 80-100 mg/j si carence martiale.",
+        "Éviter la fluoxétine en 1re ligne durant l'allaitement (accumulation de norfluoxétine) ; suivi suicidaire J7-J14 et observation du nourrisson."
+       ],
+       [
+        "Dépression sévère ou psychose puerpérale",
+        "Hospitalisation urgente en unité mère-bébé ; si psychose : antipsychotique atypique (olanzapine 5-15 mg/j ou quétiapine 150-400 mg/j) sous supervision psychiatrique.",
+        "Ajout éventuel de lithium si trouble bipolaire confirmé ; protection continue du nourrisson et relais nutritionnel si lithium.",
+        "Le lithium contre-indique l'allaitement maternel (toxicité rénale et thyroïdienne néonatale) ; exclure toujours thrombose veineuse cérébrale."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "tdpm",
+     "type": "profil",
+     "label": "Trouble dysphorique prémenstruel",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une humeur irritable ou dépressive limitée à la phase lutéale signe le trouble dysphorique prémenstruel.",
+     "si": "La patiente devient triste, irritable ou anxieuse chaque mois quelques jours avant les règles, puis se sent bien après.",
+     "geste": "Le médecin fait tenir un calendrier, prescrit un ISRS ou une contraception orale en continu et recherche des idées suicidaires cycliques.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les hormones ovariennes restent normales.",
+      "cascade": "Le cerveau répond anormalement aux variations de progestérone et d'alloprégnanolone.",
+      "consequence_cible": "L'humeur s'effondre à chaque phase lutéale."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, posologies AIPS et sécurité du trouble dysphorique prémenstruel",
+      "colonnes": [
+       "Axe et ligne thérapeutique",
+       "Prescription et posologies suisses validées (Swissmedic / AIPS)",
+       "Schémas, durée et escalade",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne pharmacologique : ISRS en phase lutéale ou continu",
+        "Sertraline 50 à 100 mg/j PO le matin, escitalopram 10 à 20 mg/j PO le matin ou fluoxétine 20 mg/j PO le matin (action rapide en 24-48 h).",
+        "Schéma intermittent lutéal (J14 au 1er jour des règles) si cycles réguliers ou schéma continu quotidien ; réponse attendue d'environ 70 % dès 1-2 cycles.",
+        "Éviter antalgiques inutiles (paracétamol isolé) et antibiothérapies ; réévaluer risque suicidaire précoce et exclure bipolarité II."
+       ],
+       [
+        "1re ligne hormonale : contraception orale à la drospirénone",
+        "Éthinylestradiol 20 µg / drospirénone 3 mg PO en prise continue sans pause ou en schéma 24 jours actifs + 4 jours placebo.",
+        "À privilégier si désir contraceptif simultané ou échec/refus des ISRS ; l'administration continue supprime ovulation et chute lutéale.",
+        "CONTRE-INDIQUÉ si antécédent thromboembolique, migraine avec aura, tabagisme >= 15/j > 35 ans, HTA non contrôlée ou hyperkaliémie."
+       ],
+       [
+        "2e ligne et escalade spécialisée",
+        "Relais vers venlafaxine retard 37,5 à 75 mg/j PO le matin ou association ISRS + contraception continue drospirénone ; calcium 1 000-1 200 mg/j en appoint.",
+        "En ultime recours gynécologique spécialisé si forme sévère réfractaire : analogue GnRH + hormonothérapie substitutive d'add-back continue.",
+        "Vitamine B6 limitée <= 100 mg/j (risque de neuropathie sensitive) ; contrôle tensionnel à 3 mois sous drospirénone et suivi sur journal."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "saisonnier",
+     "type": "profil",
+     "label": "Trouble affectif saisonnier",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une dépression qui revient chaque hiver avec hypersomnie et envie de sucre signe le trouble affectif saisonnier.",
+     "si": "Le patient déprime chaque automne ou hiver, dort davantage, mange plus de sucres et se rétablit au printemps.",
+     "geste": "Le médecin prescrit la luminothérapie matinale, puis un ISRS ou le bupropion, et arrête l'antidépresseur si une bipolarité apparaît.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La photopériode raccourcit en hiver.",
+      "cascade": "Le rythme circadien se décale et la sérotonine synaptique baisse.",
+      "consequence_cible": "L'humeur et l'énergie chutent jusqu'au retour de la lumière."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet, posologies AIPS et escalade du trouble affectif saisonnier",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Prescription et posologies validées (Swissmedic / AIPS)",
+       "Durée, relais et escalade",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne chronobiologique",
+        "Luminothérapie 10 000 lux pendant 30 minutes chaque matin dès le réveil + marche extérieure matinale de 30 à 45 minutes et correction si carence en vitamine D (cholécalciférol 800 à 2 000 UI/j PO).",
+        "Efficacité évaluée dès 1 à 2 semaines ; poursuite continue jusqu'en avril puis reprise préventive dès octobre.",
+        "Avis ophtalmologique si rétinopathie ou glaucome ; proscrire les antipsychotiques d'agitation (halopéridol/olanzapine) hors tableau psychotique."
+       ],
+       [
+        "2e ligne ou forme sévère (ISRS)",
+        "Sertraline 50 mg/j PO le matin (augmenter par paliers jusqu'à 100-150 mg/j) ou escitalopram 10 mg/j PO le matin (max 20 mg/j avant 65 ans, max 10 mg/j après 65 ans).",
+        "En cas de réponse partielle à la luminothérapie après 3 à 4 semaines ou forme sévère d'emblée ; maintenir au moins 6 à 12 mois après rémission.",
+        "Réévaluation du risque suicidaire à J7-J14 (levée d'inhibition) ; vérifier ECG/QTc sous escitalopram et exclure toute bipolarité II."
+       ],
+       [
+        "Alternative ciblant l'hypersomnie",
+        "Bupropion à libération prolongée 150 mg/j PO le matin pendant 7 jours puis 300 mg/j PO le matin si toléré (validation spécifique préventive automnale).",
+        "À privilégier lorsque hypersomnie, ralentissement et prise de poids dominent le tableau ou en cas d'intolérance aux ISRS.",
+        "Contre-indiqué en cas d'épilepsie, de boulimie/anorexie mentale, de sevrage alcoolique ou de prise d'IMAO ; surveiller la pression artérielle."
+       ],
+       [
+        "Escalade si bipolarité II démasquée",
+        "Suspension immédiate de l'antidépresseur en monothérapie et orientation psychiatrique pour thymorégulateur (lithium, lamotrigine 100-200 mg/j ou quétiapine 150-300 mg/j).",
+        "La luminothérapie peut être reprise uniquement à dose faible (15 min ou en milieu de journée) sous couverture thymorégulatrice stable.",
+        "Surveiller signes de virage hypomaniaque (insomnie sans fatigue, logorrhée, agitation) ; proscrire le millepertuis en association avec ISRS."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Dépressions unipolaires et réactionnelles",
+   "question": "Une dépression caractérisée, une réaction à un stress ou une dysthymie expliquent-elles l'humeur ?",
+   "noeuds": [
+    {
+     "id": "edc",
+     "type": "profil",
+     "label": "Épisode dépressif caractérisé léger à modéré",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une tristesse ou une anhédonie depuis au moins deux semaines avec retentissement signe un épisode dépressif caractérisé.",
+     "si": "Le patient se sent triste, ne prend plus plaisir à rien, dort mal, se fatigue et se dévalorise.",
+     "geste": "Le médecin mesure la sévérité par le PHQ-9, propose la psychothérapie, ajoute la sertraline ou l'escitalopram si l'épisode est modéré et réévalue à J7–J14.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les monoamines baissent et le cortisol s'élève de façon chronique.",
+      "cascade": "L'amygdale s'emballe et le cortex préfrontal faiblit.",
+      "consequence_cible": "L'humeur, le plaisir et l'énergie s'effondrent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué de l'épisode dépressif léger à modéré (AIPS / Suisse)",
+      "colonnes": [
+       "Palier clinique et indication",
+       "Traitement de 1re ligne (posologies suisses AIPS)",
+       "Escalade 2e ligne et gestion des crises",
+       "Molécules proscrites et surveillance obligatoire"
+      ],
+      "lignes": [
+       [
+        "Épisode léger (F32.0, PHQ-9 5-9)",
+        "Psychothérapie TCC ou interpersonnelle seule (1 séance/semaine) plus activation comportementale et exercice aérobie 3 fois/semaine",
+        "Si absence de rémission après 4-8 semaines ou aggravation : introduire sertraline 50 mg/j ou escitalopram 10 mg/j",
+        "Éviter antidépresseur systématique d'emblée ; PROSCRIRE antipsychotique atypique en première intention."
+       ],
+       [
+        "Épisode modéré (F32.1, PHQ-9 10-19) — Option 1",
+        "Psychothérapie FSP plus Sertraline (Sertraline Spirig HC 57135 / Zoloft 52251) 50 mg/j PO matin ou soir (dose usuelle efficace 50-150 mg/j)",
+        "Si réponse insuffisante après 3-4 semaines : paliers <= 50 mg/semaine jusqu'à 150-200 mg/j max ; relais vers venlafaxine ER 75-225 mg/j si échec à S6",
+        "Délai d'action 2-4 semaines ; suivi obligatoire à J7-J14 (levée d'inhibition) ; maintien >= 6-12 mois après rémission."
+       ],
+       [
+        "Épisode modéré (F32.1) — Option 2",
+        "Psychothérapie FSP plus Escitalopram (Escitalopram-Mepha Teva 62608) 10 mg/j PO (5 mg/j initial et max 10 mg/j si >= 65 ans ou insuffisance hépatique)",
+        "Augmentation prudente à 20 mg/j maximum chez l'adulte jeune après 3-4 semaines si réponse partielle, ou relais mirtazapine 15-45 mg le soir si insomnie",
+        "ECG préalable si >= 65 ans ou cardiopathie (risque QTc) ; surveiller natrémie SIADH après 65 ans ; jamais 2 ISRS ensemble."
+       ],
+       [
+        "Agitation anxieuse sévère aiguë",
+        "Lorazépam 1 à 2,5 mg PO/IM ponctuel aux urgences ou en crise sévère (max 2-4 semaines, décroissance rapide)",
+        "En milieu hospitalier devant agitation psychotique extrême : halopéridol 2,5-5 mg ou olanzapine 5-10 mg PO/IM en urgence uniquement",
+        "Ne jamais maintenir de benzodiazépine au long cours (dépendance, chutes) ni d'antipsychotique atypique en entretien unipolaire simple."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "adaptation",
+     "type": "profil",
+     "label": "Trouble de l'adaptation, deuil ou réaction de stress",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une humeur dépressive apparue moins de trois mois après un stresseur daté, avec des moments de plaisir conservés, signe un trouble de l'adaptation.",
+     "si": "Le patient se sent triste et débordé depuis une séparation, un licenciement ou un décès.",
+     "geste": "Le médecin écoute, normalise la réaction, propose une psychothérapie brève et révise le diagnostic si un épisode dépressif s'installe.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un stresseur dépasse temporairement les capacités d'adaptation.",
+      "cascade": "Le contrôle préfrontal reste partiellement conservé.",
+      "consequence_cible": "La détresse fluctue et régresse avec le temps."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué du trouble de l'adaptation et prévention de la surmédication (Suisse)",
+      "colonnes": [
+       "Situation clinique",
+       "Conduite de 1re ligne (sans pharmacothérapie systématique)",
+       "Escalade conditionnelle (uniquement si complication avérée)",
+       "Traitements proscrits et règles Smarter Medicine"
+      ],
+      "lignes": [
+       [
+        "Trouble de l'adaptation simple (< 3-4 semaines)",
+        "Soutien empathique, écoute active, normalisation du processus de deuil/adaptation, hygiène de vie et arrêt de travail bref (3-14 jours max si nécessaire)",
+        "Réévaluation clinique programmée à 3-4 semaines avec score PHQ-9 comparatif",
+        "PROSCRIRE antidépresseur systématique, paracétamol injustifié ou antibiothérapie ; pas d'examen biologique inutile."
+       ],
+       [
+        "Détresse persistante sans critères d'EDC (S3-S8)",
+        "Psychothérapie brève structurée FSP (TCC de résolution de problèmes / gestion du stress ou IPT, 6-12 séances) remboursée LAMal (OPAS article 11b)",
+        "Orientation complémentaire vers groupes de deuil, médiation familiale ou services sociaux/ORP selon le stresseur",
+        "Maintenir l'abstention d'ISRS tant que le seuil d'épisode dépressif caractérisé n'est pas franchi."
+       ],
+       [
+        "Insomnie aiguë majeure des tout premiers jours",
+        "Régularisation des horaires de lever, exposition lumineuse matinale, respiration lente et éviction de l'alcool le soir",
+        "En tout dernier recours face à une privation totale de sommeil post-choc : benzodiazépine à demi-vie courte/intermédiaire (lorazépam 0,5-1 mg le soir) sur <= 3-5 jours maximum",
+        "PROSCRIRE benzodiazépine au long cours (entrave l'élaboration psychique du deuil et entraîne tolérance/dépendance)."
+       ],
+       [
+        "Basculement avéré vers épisode dépressif caractérisé",
+        "Révision formelle du diagnostic vers F32.1 ; maintien de la psychothérapie FSP et introduction d'un ISRS validé (sertraline 50 mg/j ou escitalopram 10 mg/j)",
+        "Bilan somatique ciblé (TSH, NFS, ferritine, métabolique) et consultation obligatoire de sécurité à J7-J14 après ISRS",
+        "Surveiller levée d'inhibition suicidaire et écarter toute bipolarité avant l'instauration de l'ISRS."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "dysthymie",
+     "type": "profil",
+     "label": "Dysthymie et trouble dépressif persistant",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une humeur triste presque tous les jours depuis au moins deux ans signe la dysthymie.",
+     "si": "Le patient se décrit comme toujours triste ou pessimiste, avec une faible estime de soi et une fatigue chronique.",
+     "geste": "Le médecin associe un ISRS et une psychothérapie, puis passe à la venlafaxine en cas de double dépression ou d'échec.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une vulnérabilité tempéramentale dérègle durablement les monoamines.",
+      "cascade": "L'impuissance acquise et le retrait des activités entretiennent la tristesse.",
+      "consequence_cible": "L'humeur reste basse pendant des années."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique combiné gradué de la dysthymie (AIPS / Suisse)",
+      "colonnes": [
+       "Ligne ou situation clinique",
+       "Traitement combiné de référence (posologies AIPS)",
+       "Escalade et adaptation selon comorbidités",
+       "Surveillance et contre-indications suisses"
+      ],
+      "lignes": [
+       [
+        "1re ligne combinée — Option A (ISRS + CBASP/TCC)",
+        "Sertraline (Zoloft 52251 / Sertraline Spirig HC 57135) 50 mg/j PO 1 fois par jour plus psychothérapie CBASP ou TCC FSP hebdomadaire",
+        "Paliers d'au plus 50 mg/semaine jusqu'à 100-200 mg/j max si réponse partielle à S6-S8 ; maintien >= 6-12 mois voire >= 2 ans",
+        "Suivi sécurité J7-J14 puis toutes les 2-6 semaines ; éviter en insuffisance hépatique sévère Child-Pugh C ; discussion grossesse."
+       ],
+       [
+        "1re ligne combinée — Option B (ISRS + CBASP/TCC)",
+        "Escitalopram (Escitalopram-Mepha Teva 62608) 10 mg/j PO 1 fois par jour (adulte < 65 ans) plus psychothérapie CBASP/TCC FSP",
+        "Max 20 mg/j adulte jeune ; chez >= 65 ans ou insuffisance hépatique : débuter à 5 mg/j et plafonner à 10 mg/j",
+        "ECG préalable si >= 65 ans ou cardiopathie (QTc) ; surveiller natrémie SIADH > 65 ans ; jamais 2 ISRS ensemble."
+       ],
+       [
+        "2e ligne ou double dépression majeure associée",
+        "Relais vers Venlafaxine LP (Efexor ER 54168) 75 mg/j PO au repas (indiquée dans l'épisode dépressif majeur greffé) plus psychothérapie intensive",
+        "Paliers de 75 mg toutes les >= 2 semaines jusqu'à 150-225 mg/j si réponse insuffisante ; réduire de 50 % si DFG < 30 mL/min",
+        "Surveiller pression artérielle >= 150 mg/j ; sevrage très progressif obligatoire ; vérifier RUD si double dépression."
+       ],
+       [
+        "Conduites proscrites dans la dysthymie",
+        "PROSCRIRE paracétamol 1 g ou antibiothérapie de confort, benzodiazépines chroniques, lithium ou quétiapine en 1re ligne simple",
+        "En cas d'agitation ou insomnie aiguë sur double dépression sévère : avis psychiatrique spécialisé rapide",
+        "Ne jamais additionner sertraline et escitalopram ; arrêter tout ISRS sans délai en cas de virage hypomaniaque."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'urgence immédiate"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "bilan organique normal"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucun épisode exalté"
+  },
+  {
+   "de": "delirante",
+   "vers": "suicide",
+   "type": "transverse",
+   "label": "délire"
+  },
+  {
+   "de": "mixte",
+   "vers": "manie",
+   "type": "transverse",
+   "label": "désespoir associé"
+  },
+  {
+   "de": "puerperale",
+   "vers": "postpartum",
+   "type": "transverse",
+   "label": "délire ou confusion"
+  },
+  {
+   "de": "bipolaire",
+   "vers": "mixte",
+   "type": "retour",
+   "label": "agitation sous antidépresseur"
+  },
+  {
+   "de": "edc",
+   "vers": "suicide",
+   "type": "retour",
+   "label": "plan suicidaire"
+  },
+  {
+   "de": "edc",
+   "vers": "bipolaire",
+   "type": "transverse",
+   "label": "épisodes exaltés"
+  },
+  {
+   "de": "edc",
+   "vers": "adaptation",
+   "type": "transverse",
+   "label": "stresseur daté"
+  },
+  {
+   "de": "edc",
+   "vers": "dysthymie",
+   "type": "transverse",
+   "label": "durée de deux ans"
+  },
+  {
+   "de": "hypothyr",
+   "vers": "edc",
+   "type": "transverse",
+   "label": "TSH élevée"
+  },
+  {
+   "de": "iatrogene",
+   "vers": "cushing",
+   "type": "transverse",
+   "label": "corticoïdes"
+  },
+  {
+   "de": "saisonnier",
+   "vers": "bipolaire",
+   "type": "transverse",
+   "label": "virage hypomane"
+  },
+  {
+   "de": "tdpm",
+   "vers": "edc",
+   "type": "transverse",
+   "label": "phase lutéale"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

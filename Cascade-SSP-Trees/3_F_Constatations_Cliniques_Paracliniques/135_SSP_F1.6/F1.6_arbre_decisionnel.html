@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel F1.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 135,
+  "code": "F1.6",
+  "titre": "Anomalies à la percussion",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/135_SSP_F1.6/json_F1.6_à_Auditer",
+  "regle_or": "Le médecin reconnaît d'abord à la percussion l'hémothorax massif, le pneumothorax, le pneumopéritoine, l'occlusion et le globe vésical, agit sans attendre l'imagerie quand le patient est instable, puis rattache la matité ou le tympanisme à l'organe qui l'explique."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le médecin perçoit une matité ou un tympanisme anormal à la percussion.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.6 · Percussion",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une matité traduit du liquide ou un tissu plein ; un tympanisme traduit de l'air.",
+     "si": "Le médecin découvre une zone mate, hypersonore ou tympanique au thorax ou à l'abdomen.",
+     "geste": "Le médecin précise le siège, la mobilité de la matité avec la position, le mode d'installation et les constantes, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Du liquide, un tissu plein ou de l'air remplacent le contenu normal.",
+      "cascade": "Le son change selon ce que la percussion fait vibrer.",
+      "consequence_cible": "Le siège et la mobilité du son orientent vers l'organe."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "L'anomalie de percussion s'accompagne-t-elle d'une détresse, d'un choc ou d'une douleur aiguë ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Détresse · choc · ventre tendu · globe",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une matité ou un tympanisme thoracique avec choc, un tympanisme abdominal douloureux ou une matité sus-pubienne avec rétention imposent un geste immédiat.",
+     "si": "Le patient présente une dyspnée brutale, une hypotension, une douleur abdominale aiguë ou une impossibilité d'uriner.",
+     "geste": "Le médecin mesure les constantes, la saturation, palpe l'abdomen et réalise une échographie au lit si elle est disponible.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Du sang, de l'air ou de l'urine s'accumulent brutalement.",
+      "cascade": "L'accumulation comprime un organe ou signe une perforation.",
+      "consequence_cible": "Le mode d'installation aigu sépare les urgences mécaniques des processus chroniques."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un hémothorax, un pneumothorax, un pneumopéritoine, une occlusion ou une rétention expliquent-ils l'anomalie ?",
+   "noeuds": [
+    {
+     "id": "hemothorax",
+     "type": "rouge",
+     "label": "Hémothorax massif traumatique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une matité thoracique franche avec choc après un traumatisme impose le drainage et la transfusion.",
+     "si": "Après un traumatisme thoracique, le patient présente une matité d'un hémithorax, une détresse et une hypotension.",
+     "geste": "Le médecin alerte le 144, pose deux voies veineuses, transfuse et organise le drainage thoracique et la chirurgie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un vaisseau intercostal, pulmonaire ou médiastinal saigne.",
+      "cascade": "Le sang remplit la plèvre et comprime le poumon.",
+      "consequence_cible": "Le choc hémorragique et l'hypoxie tuent rapidement."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique et posologies suisses exactes",
+      "colonnes": [
+       "Étape / Palier",
+       "Molécule / Mesure",
+       "Posologie et voie",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "Palier 1 : oxygénation et drainage",
+        "L'oxygène haut débit au masque à réservoir est associé à la pose d'un drain thoracique de gros calibre.",
+        "L'oxygène est administré à 12 à 15 L par minute pour maintenir une saturation supérieure à 94 % et la thoracostomie au doigt impose un drain de 28 à 32 French dans le 4e ou 5e espace intercostal entre ligne axillaire antérieure et moyenne sous aspiration à moins 15 ou moins 20 cmH2O.",
+        "L'équipe évalue le volume sanguin initial et contrôle le débit horaire. Le clampage du drain reste formellement proscrit car il provoque une compression médiastinale."
+       ],
+       [
+        "Palier 2 : antifibrinolyse précoce",
+        "L'acide tranexamique intraveineux correspond au protocole CRASH-2 et aux recommandations du Compendium suisse des médicaments.",
+        "La dose adulte est de 1 g IV sur 10 minutes dans les 3 premières heures puis 1 g IV sur 8 heures. Selon SwissPedDose, la dose pédiatrique est de 15 mg/kg IV (maximum 1 g) puis 2 mg/kg par heure.",
+        "Une perfusion rapide dans la première heure réduit fortement la mortalité. Une initiation au-delà de 3 heures augmente la mortalité hémorragique et reste interdite."
+       ],
+       [
+        "Palier 3 : réanimation hémostatique",
+        "Les produits sanguins labiles en ratio 1 pour 1 pour 1 sont associés à un remplissage limité par cristalloïdes balancés.",
+        "La transfusion précoce associe concentrés érythrocytaires, plasma frais congelé et plaquettes pour maintenir une pression systolique entre 80 et 90 mmHg avant hémostase. Le Ringer-Acétate reste limité à 500 ou 1000 mL.",
+        "Un traumatisme crânio-cérébral grave impose une pression systolique supérieure ou égale à 110 mmHg. Un excès de NaCl 0,9 % provoque une acidose hyperchlorémique et une dilution."
+       ],
+       [
+        "Palier 4 : correction de coagulopathie",
+        "Le concentré de fibrinogène humain et le gluconate de calcium 10 % traitent la coagulopathie traumatique.",
+        "Le fibrinogène humain est perfusé à 3 ou 4 g IV lent (50 mg/kg) si le taux reste inférieur à 1,5 ou 2,0 g/L. Le gluconate de calcium 10 % est administré à 1 ou 2 g IV lent sur 10 minutes.",
+        "La gazométrie contrôle un calcium ionisé supérieur à 0,9 ou 1,0 mmol/L. Le réchauffement actif des fluides et du patient maintient une température supérieure à 36 degrés Celsius."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "pnothorax",
+     "type": "rouge",
+     "label": "Pneumothorax spontané complet",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un tympanisme thoracique unilatéral brutal avec murmure aboli impose l'exsufflation en cas de mauvaise tolérance.",
+     "si": "Le patient, souvent jeune, longiligne et fumeur, ressent une douleur thoracique en coup de poignard et une dyspnée soudaine sans fièvre.",
+     "geste": "Le médecin percute et ausculte, mesure la saturation et exsuffle sans attendre la radiographie si le patient est en détresse.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une bulle sous-pleurale se rompt.",
+      "cascade": "L'air entre dans la plèvre et le poumon se rétracte.",
+      "consequence_cible": "Une valve peut faire monter la pression et comprimer le cœur."
+     },
+     "traitement": {
+      "titre": "Fenêtre Omniscient 1 : Protocoles chiffrés de décompression, d'exsufflation, de drainage et d'analgésie en Suisse",
+      "colonnes": [
+       "Palier et indication",
+       "Protocole thérapeutique chiffré",
+       "Référentiel suisse",
+       "Suivi et critères de sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne / Urgence vitale immédiate",
+        "La prise en charge technique et pharmacologique du pneumothorax spontané complet suit des protocoles précisément chiffrés garantissant une sécurité maximale. Devant un pneumothorax compressif instable, la décompression immédiate s'effectue sans imagerie par cathéter veineux de quatorze Gauge long de quatre virgule cinq à huit centimètres inséré perpendiculairement au bord supérieur de la côte inférieure au quatrième ou cinquième espace intercostal sur la ligne axillaire antérieure, ou au deuxième espace intercostal sur la ligne médioclaviculaire, immédiatement relayée par un drain thoracique de dix à quatorze French.",
+        "Compendium suisse des médicaments (AIPS) et sociétés savantes suisses",
+        "Contrôle des paramètres vitaux, fonction rénale et tolérance"
+       ],
+       [
+        "2e ligne / Protocole standard chiffré",
+        "Dans le pneumothorax spontané primaire symptomatique stable, l'exsufflation à l'aiguille utilise un cathéter de seize à dix-huit Gauge relié à un robinet trois voies et une seringue de cinquante millilitres, avec arrêt dès résistance, toux ou plafond de deux mille cinq cents millilitres aspirés. En cas d'échec ou d'indication directe de drainage, un drain fin dix à quatorze French est posé selon la technique de Seldinger dans le triangle de sécurité sous anesthésie locale généreuse de lidocaïne un pour cent sans dépasser quatre virgule cinq milligrammes par kilogramme, puis relié en siphonnage simple sous eau sans aspiration forte initiale ; une aspiration douce réglée à moins dix à moins vingt centimètres d'eau n'est instaurée qu'en cas de défaut de réexpansion après vingt-quatre à quarante-huit heures.",
+        "Compendium suisse des médicaments (AIPS) et sociétés savantes suisses",
+        "Contrôle des paramètres vitaux, fonction rénale et tolérance"
+       ],
+       [
+        "Escalade / Forme sévère ou compliquée",
+        "L'hémopneumothorax associé impose un calibre plus large de vingt-quatre à vingt-huit French. Dans le pneumothorax secondaire sur BPCO, l'oxygénothérapie est titrée pour maintenir une saturation pulsée strictement entre quatre-vingt-huit et quatre-vingt-douze pour cent.",
+        "Compendium suisse des médicaments (AIPS) et sociétés savantes suisses",
+        "Contrôle des paramètres vitaux, fonction rénale et tolérance"
+       ],
+       [
+        "Relais, durée et surveillance clinique",
+        "L'analgésie multimodale conforme au Compendium suisse des médicaments associe paracétamol un gramme toutes les six heures jusqu'à quatre grammes par jour, ibuprofène quatre cents milligrammes trois fois par jour en cure courte si fonction rénale et estomac sains, et morphine titrée par bolus intraveineux de deux à trois milligrammes lors du geste. Le retrait du drain s'effectue après vingt-quatre heures sans bullage et réexpansion radiologique confirmée, sans clampage routinier, tandis qu'une fuite persistant au-delà de trois à cinq jours conduit à une vidéothoracoscopie VATS.",
+        "Compendium suisse des médicaments (AIPS) et sociétés savantes suisses",
+        "Contrôle des paramètres vitaux, fonction rénale et tolérance"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "pneumoperitoine",
+     "type": "rouge",
+     "label": "Pneumopéritoine sur perforation",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "La disparition de la matité pré-hépatique avec douleur abdominale signe une perforation digestive.",
+     "si": "Le patient présente une douleur abdominale brutale, un ventre dur et une sonorité devant le foie.",
+     "geste": "Le médecin demande un scanner abdominal, débute les antibiotiques et appelle le chirurgien.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un ulcère ou un diverticule se perforent.",
+      "cascade": "L'air digestif monte sous la coupole diaphragmatique.",
+      "consequence_cible": "La péritonite s'installe et évolue vers le choc."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique et posologies suisses exactes",
+      "colonnes": [
+       "Étape / Palier",
+       "Molécule / Mesure",
+       "Posologie et voie",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "Stabilisation hémodynamique et décompression digestive",
+        "Cristalloïdes équilibrés, oxygène et sonde nasogastrique",
+        "Le médecin administre un remplissage par Ringer-acétate à 20 à 30 mL/kg par voie intraveineuse, maintient une pression artérielle moyenne supérieure à 65 mmHg et installe une sonde nasogastrique de 14 à 16 Charrière en aspiration douce avec supplémentation en chlorure de potassium 20 à 40 mmol par litre.",
+        "L'équipe contrôle la diurèse horaire supérieure à 0,5 mL/kg par heure, surveille les lactates artériels toutes les 2 à 4 heures, prévient la broncho-aspiration et évite la surcharge pulmonaire."
+       ],
+       [
+        "Analgésie multimodale intraveineuse sans anti-inflammatoires",
+        "Morphine intraveineuse et paracétamol intraveineux",
+        "Le clinicien réalise une titration de morphine de 2 à 3 mg par voie intraveineuse toutes les 5 à 10 minutes jusqu'à un score inférieur à 4 sur 10 et associe du paracétamol 1 g par voie intraveineuse toutes les 6 heures sans dépasser 4 g par jour.",
+        "La morphine soulage rapidement la douleur et améliore la tolérance du scanner sans masquer la défense péritonéale, tandis que le protocole interdit formellement les anti-inflammatoires non stéroïdiens."
+       ],
+       [
+        "Antibiothérapie probabiliste de péritonite communautaire",
+        "Ceftriaxone et métronidazole par voie intraveineuse",
+        "Le protocole suisse associe ceftriaxone 2 g par voie intraveineuse toutes les 24 heures et métronidazole 500 mg par voie intraveineuse toutes les 8 heures dans la première heure après prélèvement de deux paires d'hémocultures.",
+        "Cette association couvre les entérobactéries sensibles ainsi que Bacteroides fragilis et exige une adaptation secondaire selon les prélèvements péritonéaux peropératoires."
+       ],
+       [
+        "Antibiothérapie de péritonite sévère ou nosocomiale",
+        "Pipéracilline-tazobactam ou méropénème avec caspofungine ciblée",
+        "Le médecin prescrit pipéracilline-tazobactam 4,5 g par voie intraveineuse toutes les 6 heures en perfusion prolongée ou méropénème 1 g toutes les 8 heures si un portage de bactérie multirésistante existe, et ajoute caspofungine 70 mg puis 50 mg par jour en choc septique sus-mésocolique.",
+        "La fonction rénale guide l'ajustement posologique dès la deuxième dose et le chirurgien limite la durée totale à 4 jours après un contrôle complet de la source infectieuse."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "occlusion",
+     "type": "rouge",
+     "label": "Occlusion intestinale aiguë",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un tympanisme abdominal tendu avec vomissements et arrêt des gaz signe une occlusion ; une douleur devenue continue fait craindre une strangulation.",
+     "si": "Le patient présente un ventre distendu et tympanique, des vomissements et un arrêt des matières et des gaz.",
+     "geste": "Le médecin pose une sonde gastrique, réhydrate, demande un scanner et appelle le chirurgien.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une bride, une hernie ou une tumeur obstruent l'intestin.",
+      "cascade": "L'intestin en amont se distend de gaz et de liquide.",
+      "consequence_cible": "La strangulation nécrose l'anse et la perfore."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet de l'occlusion intestinale aiguë : réanimation parentérale, chirurgie urgente et traitement conservateur",
+      "colonnes": [
+       "Situation clinique et palier",
+       "Protocole thérapeutique chiffré (Compendium suisse des médicaments)",
+       "Indications chirurgicales ou endoscopiques",
+       "Surveillance et critères d'escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate qui concerne toute occlusion aiguë",
+        "L'équipe impose un jeûne strict absolu sans boisson ni médicament oral, pose une sonde nasogastrique 14-16 Fr en aspiration douce et perfuse du Ringer-Lactate IV 1000 à 2000 mL adapté à la diurèse avec KCl 20 à 40 mmol/L IV dès diurèse conservée, paracétamol 1 g IV toutes les 6 heures et ondansétron 4 mg IV toutes les 8 heures.",
+        "La situation impose un avis chirurgical viscéral immédiat dès l'admission avant même le résultat définitif du scanner.",
+        "L'équipe contrôle les constantes vitales chaque heure, maintient une diurèse cible >= 0,5 mL/kg/h et vérifie ionogramme, créatinine et lactates à 6 heures."
+       ],
+       [
+        "Urgence chirurgicale absolue (strangulation, ischémie, hernie étranglée, perforation, volvulus cæcal)",
+        "L'équipe administre une antibiothérapie IV large immédiate qui associe ceftriaxone 2 g IV toutes les 24 heures et métronidazole 500 mg IV toutes les 8 heures ou pipéracilline-tazobactam 4,5 g IV toutes les 6 à 8 heures, assure une correction volémique rapide et réalise une antagonisation des anticoagulants si nécessaire.",
+        "Le chirurgien réalise une laparotomie ou une cœlioscopie en extrême urgence en moins de 6 heures pour section de bride, cure herniaire, évaluation de viabilité et résection avec anastomose ou stomie si nécrose.",
+        "La prise en charge assure des soins continus ou intensifs postopératoires, surveille la CRP et la fièvre à J5-J7 pour détecter une fistule anastomotique et prescrit une prophylaxie par HBPM énoxaparine 40 mg SC par jour."
+       ],
+       [
+        "2e ligne conservatrice pour occlusion du grêle sur bride sans aucun signe de strangulation",
+        "L'équipe maintient le jeûne strict, la sonde nasogastrique et la réhydratation IV avec potassium, puis réalise un test thérapeutique à la gastrografine 50 à 100 mL par sonde nasogastrique clampée 2 heures avec contrôle radiologique à 8 à 24 heures.",
+        "Lorsque le contraste atteint le côlon avec reprise des gaz, l'équipe retire la sonde nasogastrique et reprend l'alimentation, alors qu'un échec à 24-48 heures ou l'apparition d'une défense ou d'une fièvre impose la chirurgie sans dépasser 72 heures.",
+        "La même équipe chirurgicale réalise une réévaluation abdominale obligatoire toutes les 4 à 6 heures pour détecter toute aggravation."
+       ],
+       [
+        "Situations spécifiques (volvulus sigmoïdien, cancer colique, occlusion maligne palliative)",
+        "Le volvulus sigmoïdien non nécrotique nécessite une décompression endoscopique avec sonde rectale de décompression puis une sigmoïdectomie élective, tandis que l'occlusion maligne inopérable associe dexaméthasone 8 à 16 mg/j IV ou SC, octréotide 300 à 600 µg/j SC et halopéridol 1 à 2 mg SC en proscrivant le métoclopramide.",
+        "Le cancer colique occlusif impose une résection ou intervention de Hartmann, une colostomie de décharge ou une prothèse colique métallique selon la résécabilité.",
+        "Le suivi programme une coloscopie différée à 6 à 8 semaines après une diverticulite sténosante et à 3 à 6 mois après une chirurgie colique urgente."
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "globe",
+     "type": "rouge",
+     "label": "Rétention aiguë d'urine",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une matité sus-pubienne convexe vers le haut avec impossibilité d'uriner signe un globe vésical.",
+     "si": "Le patient, souvent un homme âgé, ne peut plus uriner, s'agite et présente une masse sus-pubienne mate.",
+     "geste": "Le médecin vérifie fièvre et traumatisme périnéal, puis draine par sonde urétrale ou cathéter sus-pubien.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un obstacle prostatique ou une vessie paralysée bloquent la vidange.",
+      "cascade": "La vessie se distend.",
+      "consequence_cible": "La pression remonte vers les reins."
+     },
+     "traitement": {
+      "titre": "Fenêtre Omniscient 1 : Protocoles chiffrés de drainage vésical, gestion du syndrome de levée d'obstacle et pharmacologie urologique suisse",
+      "colonnes": [
+       "Palier et indication",
+       "Protocole thérapeutique chiffré",
+       "Référentiel suisse",
+       "Suivi et critères de sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne / Urgence vitale immédiate",
+        "La prise en charge thérapeutique immédiate de la rétention aiguë d'urine obéit à des protocoles chiffrés stricts validés en Suisse selon le Compendium suisse des médicaments et les recommandations urologiques européennes. En l'absence de fièvre ou d'urétrorragie traumatique, le sondage urétral stérile est réalisé après instillation intraurétrale de dix à quinze millilitres de gel de lidocaïne deux pour cent laissée en place trois à cinq minutes, avec une sonde de Foley en silicone seize à dix-huit French dont le ballonnet est gonflé à dix millilitres d'eau stérile uniquement après retour franc d'urines.",
+        "Compendium suisse des médicaments (AIPS) et sociétés savantes suisses",
+        "Contrôle des paramètres vitaux, fonction rénale et tolérance"
+       ],
+       [
+        "2e ligne / Protocole standard chiffré",
+        "En présence de fièvre évoquant une prostatite aiguë bactérienne ou d'urétrorragie post-traumatique, la sonde urétrale est formellement contre-indiquée et remplacée par un cathéter sus-pubien échoguidé posé deux centimètres au-dessus de la symphyse pubienne sous anesthésie locale à la lidocaïne un pour cent après vérification de l'hémostase. La vidange vésicale est complète et continue sans hydratation générique pré-drainage.",
+        "Compendium suisse des médicaments (AIPS) et sociétés savantes suisses",
+        "Contrôle des paramètres vitaux, fonction rénale et tolérance"
+       ],
+       [
+        "Escalade / Forme sévère ou compliquée",
+        "La surveillance horaire de la diurèse dépiste un syndrome de levée d'obstacle dès que le débit urinaire dépasse deux cents millilitres par heure pendant deux heures consécutives ou trois litres sur vingt-quatre heures ; ce syndrome est alors compensé par voie orale ou par perfusion intraveineuse de NaCl zéro virgule quarante-cinq pour cent ou zéro virgule neuf pour cent à hauteur de cinquante à soixante-quinze pour cent des pertes horaires avec contrôle de la créatinine, de la natrémie et de la kaliémie toutes les six heures. Chez l'homme apyrétique porteur d'une hyperplasie bénigne de la prostate, la tamsulosine zéro virgule quatre milligramme par jour ou l'alfuzosine dix milligrammes par jour est instaurée dès le drainage afin de doubler le succès de l'épreuve de désondage planifiée à trois à sept jours ; pour les prostates dépassant quarante grammes, l'ajout ultérieur de dutastéride zéro virgule cinq milligramme par jour ou de finastéride cinq milligrammes par jour divise par deux le risque de récidive.",
+        "Compendium suisse des médicaments (AIPS) et sociétés savantes suisses",
+        "Contrôle des paramètres vitaux, fonction rénale et tolérance"
+       ],
+       [
+        "Relais, durée et surveillance clinique",
+        "En cas de prostatite aiguë associée, la ceftriaxone deux grammes intraveineux par jour est débutée après hémocultures et ECBU puis relayée selon l'antibiogramme pour quatorze jours par ciprofloxacine cinq cents milligrammes deux fois par jour ou cotrimoxazole neuf cent soixante milligrammes deux fois par jour.",
+        "Compendium suisse des médicaments (AIPS) et sociétés savantes suisses",
+        "Contrôle des paramètres vitaux, fonction rénale et tolérance"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Anomalies thoraciques",
+   "question": "Un épanchement, une consolidation, une atélectasie, un emphysème ou un épanchement péricardique expliquent-ils la percussion thoracique ?",
+   "noeuds": [
+    {
+     "id": "epanchement",
+     "type": "profil",
+     "label": "Épanchement pleural liquidien",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une matité déclive, mobile, avec abolition des vibrations vocales signe un épanchement pleural.",
+     "si": "Le patient présente une dyspnée progressive et une matité des bases qui suit une courbe ascendante vers l'aisselle.",
+     "geste": "Le médecin confirme à l'échographie, ponctionne pour analyser le liquide et évacue en cas de dyspnée importante.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression hydrostatique monte ou la plèvre s'enflamme.",
+      "cascade": "Le liquide s'accumule dans la plèvre en position déclive.",
+      "consequence_cible": "Le poumon se comprime et la dyspnée apparaît."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de l'Épanchement Pleural Liquidien (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Situation & Ligne",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Objectifs, Escalade & Surveillance"
+      ],
+      "lignes": [
+       [
+        "La première ligne aiguë traite la dyspnée symptomatique sur épanchement pleural libre.",
+        "L'oxygénothérapie titrée maintient une SpO2 cible de 94 à 98 pour cent ou de 88 à 92 pour cent chez le patient BPCO. La ponction pleurale évacuatrice guidée par échographie utilise la lidocaïne à 1 pour cent et limite strictement le volume retiré entre 1 et 1,5 L par séance.",
+        "Cette approche réduit rapidement la dyspnée et prévient l'œdème pulmonaire de réexpansion a vacuo. Le clinicien doit interrompre immédiatement la ponction en cas de toux persistante ou d'oppression thoracique et contrôle les constantes vitales pendant 2 heures."
+       ],
+       [
+        "La première ligne infectieuse traite un empyème ou un épanchement parapneumonique compliqué à pH inférieur à 7,20.",
+        "L'équipe réalise en urgence la pose d'un drain thoracique de 12 à 14 French sous échographie avec des rinçages au NaCl 0,9 pour cent. L'antibiothérapie intraveineuse immédiate associe la co-amoxicilline 2,2 g toutes les 8 heures ou la ceftriaxone 2 g par jour avec le métronidazole 500 mg trois fois par jour.",
+        "Le drainage assure une évacuation complète du pus et contrôle le sepsis en 48 à 72 heures. Le relais oral prescrit la co-amoxicilline 875/125 mg trois fois par jour dès apyrexie et baisse de la CRP pour une durée totale de 2 à 4 semaines."
+       ],
+       [
+        "La deuxième ligne infectieuse traite un empyème cloisonné réfractaire au drainage simple.",
+        "Le protocole hospitalier utilise une instillation intrapleurale combinée qui associe altéplase 10 mg et dornase alfa 5 mg deux fois par jour pendant 3 jours par le drain thoracique. Chaque instillation impose un clampage du drain durant une heure afin de prolonger le contact enzymatique.",
+        "Cette bithérapie réduit les septations fibrineuses et améliore l'évacuation du pus pleural. En cas d'échec à 72 heures ou de coque fibreuse constituée, la troisième ligne impose une décortication par vidéothoracoscopie chirurgicale."
+       ],
+       [
+        "La première ligne des transsudats traite une insuffisance cardiaque décompensée ou un hydrothorax hépatique.",
+        "Le furosémide intraveineux à 40 à 80 mg suivi d'un relais oral associe le traitement déplétif à la quadrithérapie cardiaque optimisée. Dans la cirrhose, le schéma associe spironolactone 100 mg par jour, furosémide 40 mg par jour et régime sodé à 5 à 6 g par jour, tandis que le protocole interdit formellement le drain thoracique à demeure.",
+        "Le traitement étiologique assure la résorption progressive du transsudat et évite une ponction systématique lorsque le tableau reste bilatéral symétrique et apyrétique. L'escalade propose une ponction évacuatrice prudente, un TIPS ou un bilan de transplantation si un hydrothorax reste réfractaire."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "consolidation",
+     "type": "profil",
+     "label": "Consolidation pulmonaire",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une matité localisée fixe avec souffle tubaire et vibrations augmentées signe une condensation.",
+     "si": "Le patient fébrile présente une toux, une dyspnée et une matité localisée.",
+     "geste": "Le médecin ausculte, mesure la saturation, demande une radiographie et évalue la gravité.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les alvéoles se remplissent d'exsudat inflammatoire.",
+      "cascade": "Le poumon condensé transmet mieux les vibrations.",
+      "consequence_cible": "L'hypoxémie et le sepsis menacent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique suisse complet, antibiothérapie SSI et escalade",
+      "colonnes": [
+       "Situation clinique et niveau de gravité",
+       "Traitement de première intention (AIPS Swissmedic / SSI)",
+       "Alternative validée ou escalade thérapeutique",
+       "Mesures associées, durée et critères de suivi"
+      ],
+      "lignes": [
+       [
+        "La pneumonie communautaire ambulatoire sans comorbidité présente un score CRB-65 égal à 0 et une SpO2 >= 92 pour cent.",
+        "Le médecin prescrit amoxicilline 1 g par voie orale 3 fois par jour pendant 5 à 7 jours selon l'apyrexie et la stabilité clinique.",
+        "En cas d'allergie non sévère, le clinicien privilégie céfuroxime axétil 500 mg 2 fois par jour, et en cas d'allergie sévère prouvée il utilise doxycycline 100 mg 2 fois par jour ou lévofloxacine 500 mg 1 à 2 fois par jour.",
+        "La prise en charge associe une hydratation orale >= 1,5 L/j, du paracétamol 1 g jusqu'à 4 fois par jour (maximum 4 g/j), proscrit les AINS et impose une réévaluation clinique à 48 à 72 heures."
+       ],
+       [
+        "La pneumonie communautaire ambulatoire avec comorbidités concerne les patients atteints de BPCO, de diabète, d'alcoolisme ou âgés de 65 ans et plus.",
+        "Le praticien prescrit co-amoxicilline 1 g (875 mg d'amoxicilline et 125 mg d'acide clavulanique) par voie orale 3 fois par jour pendant 5 à 7 jours.",
+        "En cas de suspicion associée de germe atypique, le clinicien associe clarithromycine 500 mg 2 fois par jour par voie orale ou propose un relais par doxycycline selon la tolérance.",
+        "Le suivi comprend un contrôle clinique à 48 à 72 heures avec mesure de la SpO2 et de la fréquence respiratoire, favorise le sevrage tabagique et impose une radiographie thoracique de contrôle à 6 semaines dès 50 ans ou chez tout fumeur."
+       ],
+       [
+        "La pneumonie hospitalisée modérée à sévère présente un score CURB-65 >= 2 ou associe une suspicion de légionellose.",
+        "L'équipe hospitalière prescrit co-amoxicilline 1,2 g à 2,2 g par voie intraveineuse 3 fois par jour et associe clarithromycine 500 mg 2 fois par jour par voie orale ou intraveineuse.",
+        "En cas d'intolérance aux pénicillines, le clinicien utilise ceftriaxone 2 g 1 fois par jour par voie intraveineuse avec clarithromycine 500 mg 2 fois par jour, et ajoute hydrocortisone 200 mg/j par voie intraveineuse continue en soins intensifs si un choc septique survient.",
+        "Le protocole maintient une oxygénothérapie titrée pour SpO2 >= 92 pour cent (88 à 92 pour cent si BPCO hypercapnique), assure une prophylaxie thromboembolique par énoxaparine 40 mg/j SC et autorise un relais oral à J2 ou J3 selon les critères de Halm pour une durée totale de 5 à 7 jours (7 à 10 jours si légionellose sévère)."
+       ],
+       [
+        "La consolidation par infarctus pulmonaire résulte d'une embolie pulmonaire qui est confirmée à l'angio-TDM thoracique.",
+        "Le médecin instaure immédiatement une anticoagulation thérapeutique par apixaban 10 mg 2 fois par jour pendant 7 jours puis 5 mg 2 fois par jour, ou par rivaroxaban 15 mg 2 fois par jour pendant 21 jours puis 20 mg 1 fois par jour.",
+        "En cas d'insuffisance rénale sévère (DFG < 30 mL/min) ou d'instabilité hémodynamique, le clinicien utilise héparine non fractionnée IV ou énoxaparine 1 mg/kg 2 fois par jour SC, et propose une thrombolyse par altéplase si un choc obstructif apparaît.",
+        "La conduite thérapeutique proscrit toute antibiothérapie non justifiée, assure une antalgie par paracétamol 1 g 4 fois par jour, maintient l'anticoagulation au minimum 3 mois et réalise un bilan étiologique thromboembolique."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "atelectasie",
+     "type": "profil",
+     "label": "Atélectasie lobaire",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une matité avec vibrations abolies et médiastin attiré du côté atteint signe une atélectasie.",
+     "si": "Le patient présente une matité lobaire et une trachée déviée vers le côté mat, souvent après une chirurgie ou chez un fumeur.",
+     "geste": "Le médecin demande une radiographie et une bronchoscopie si un obstacle est suspecté, et fait réaliser une kinésithérapie respiratoire.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un bouchon ou une tumeur obstruent une bronche.",
+      "cascade": "L'air du lobe se résorbe.",
+      "consequence_cible": "Le lobe se rétracte et attire le médiastin."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique et posologies suisses exactes",
+      "colonnes": [
+       "Étape / Palier",
+       "Molécule / Mesure",
+       "Posologie et voie",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "Palier 1 : Oxygénation titrée",
+        "Oxygène médical titré",
+        "Le débit est de 1 à 6 L par minute par lunettes nasales ou 10 à 15 L par minute au masque haute concentration afin de maintenir une SpO2 entre 94 et 98 pour cent.",
+        "Le clinicien maintient une SpO2 entre 88 et 92 pour cent chez le patient BPCO hypercapnique et évite une FiO2 excessive qui provoque une résorption gazeuse alvéolaire."
+       ],
+       [
+        "Palier 2 : Réexpansion mécanique",
+        "Physiothérapie et spirométrie",
+        "Le programme comprend deux séances quotidiennes avec expiration lente prolongée, drainage autogène, toux dirigée et 10 inspirations horaires au spiromètre incitatif.",
+        "Le physiothérapeute contrôle la tolérance hémodynamique, la saturation pulsée et la douleur thoracique tout en assurant une mobilisation précoce hors du lit."
+       ],
+       [
+        "Palier 3 : Analgésie post-opératoire",
+        "Paracétamol en première ligne",
+        "La posologie est de 1000 mg toutes les 6 heures par voie orale ou intraveineuse chez un adulte de plus de 50 kg, avec un plafond strict de 4 g par 24 heures.",
+        "Le prescripteur réduit le plafond quotidien à 3 g en cas de dénutrition ou de cirrhose et limite les opioïdes qui diminuent le réflexe tussigène."
+       ],
+       [
+        "Palier 4 : Fluidification ciblée",
+        "Salbutamol et sérum hypertonique",
+        "Le traitement associe 2,5 à 5 mg de salbutamol nébulisé si un bronchospasme est présent, puis 4 mL de sérum salé hypertonique à 3 pour cent ou 600 mg d'acétylcystéine per os.",
+        "Le clinicien prescrit le bronchodilatateur avant la nébulisation hypertonique pour prévenir un bronchospasme et réserve l'acétylcystéine aux sécrétions épaisses après 2 ans."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "emphyseme",
+     "type": "profil",
+     "label": "Emphysème pulmonaire",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une hypersonorité thoracique bilatérale chronique chez un fumeur signe l'emphysème.",
+     "si": "Le patient fumeur présente une dyspnée d'effort, un thorax en tonneau et une hypersonorité des deux côtés.",
+     "geste": "Le médecin demande une spirométrie et propose l'arrêt du tabac.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les protéases détruisent les parois alvéolaires.",
+      "cascade": "L'air se piège dans des espaces élargis.",
+      "consequence_cible": "Le thorax se distend et la capacité d'échange baisse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique et posologies suisses exactes",
+      "colonnes": [
+       "Palier",
+       "Traitement",
+       "Posologie et voie",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "Sevrage et secours",
+        "Varénicline et salbutamol",
+        "La varénicline générique est prescrite à 0,5 mg par jour du jour 1 au jour 3, puis 0,5 mg deux fois par jour du jour 4 au jour 7, puis 1 mg deux fois par jour pendant 12 semaines par voie orale ; le salbutamol est inhalé à 100 à 200 microgrammes à la demande sans dépasser 800 microgrammes par jour.",
+        "L'arrêt complet du tabac constitue la seule mesure qui réduit le déclin annuel du VEMS ; le médecin recherche les nausées, les troubles du sommeil ou de l'humeur sous varénicline et limite la dose à 1 mg par jour si le débit de filtration glomérulaire est inférieur à 30 mL par minute."
+       ],
+       [
+        "Bronchodilatation de fond",
+        "Tiotropium ou LABA-LAMA",
+        "Le tiotropium est inhalé à 5 microgrammes en deux bouffées de 2,5 microgrammes une fois par jour via Respimat ou 18 microgrammes via HandiHaler ; la bithérapie fixe indacatérol 110 microgrammes et glycopyrronium 50 microgrammes est inhalée une fois par jour le matin.",
+        "La bithérapie LABA et LAMA réduit fortement l'hyperinflation dynamique et améliore la tolérance à l'effort ; le praticien vérifie la technique d'inhalation et recherche une sécheresse buccale, une rétention urinaire ou un glaucome à angle fermé."
+       ],
+       [
+        "Triple thérapie ciblée",
+        "LABA, LAMA et corticoïde",
+        "L'association fixe budésonide 160 microgrammes, glycopyrronium 7,2 microgrammes et formotérol 5 microgrammes comprend deux bouffées deux fois par jour ; le médecin proscrit strictement tout corticostéroïde inhalé en monothérapie dans l'emphysème.",
+        "La triple thérapie est réservée aux patients qui présentent des exacerbations répétées avec une éosinophilie sanguine supérieure ou égale à 300 cellules par microlitre ; le rinçage buccal prévient la candidose et le clinicien contrôle le risque de pneumonie."
+       ],
+       [
+        "Exacerbation aiguë",
+        "Bronchodilatateurs, prednisone et oxygène",
+        "Le salbutamol est inhalé par nébulisation à 2,5 à 5 mg avec ipratropium 500 microgrammes toutes les 20 minutes durant la première heure ; la prednisone est prescrite à 40 mg une fois par jour par voie orale pendant 5 jours sans décroissance et l'oxygène maintient une SpO2 entre 88 et 92 pour cent.",
+        "Le schéma court de 5 jours issu de l'essai suisse REDUCE évite l'hyperglycémie prolongée et la myopathie stéroïdienne ; une oxygénation excessive supérieure à 92 pour cent augmente l'hypercapnie par effet Haldane et levée de la vasoconstriction hypoxique."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "pericarde",
+     "type": "profil",
+     "label": "Épanchement péricardique abondant",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un élargissement de la matité cardiaque avec bruits assourdis fait rechercher un épanchement péricardique.",
+     "si": "Le patient présente une dyspnée, des bruits du cœur lointains et une matité cardiaque élargie.",
+     "geste": "Le médecin recherche pouls paradoxal, turgescence jugulaire et hypotension et demande une échocardiographie.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le liquide s'accumule lentement dans le péricarde.",
+      "cascade": "Le péricarde se distend progressivement.",
+      "consequence_cible": "La tamponnade survient quand la pression dépasse celle du remplissage."
+     },
+     "traitement": {
+      "titre": "Fenêtre Omniscient 1 : Protocole thérapeutique chiffré suisse, escalade et prise en charge étiologique de l'épanchement péricardique abondant chronique",
+      "colonnes": [
+       "Situation clinique et ligne",
+       "Intervention et posologies suisses AIPS",
+       "Escalade, durée et surveillance"
+      ],
+      "lignes": [
+       [
+        "La situation urgente de compression ou de pré-tamponnade présente un score ESC supérieur ou égal à 6",
+        "La péricardiocentèse échoguidée sous anesthésie locale utilise un cathéter souple intrapéricardique, limite l'évacuation initiale à 500 à 1000 mL durant la première heure pour prévenir le syndrome de décompression et associe une expansion volémique prudente par cristalloïdes de 250 à 500 mL uniquement si une hypotension est présente sans surcharge",
+        "Le maintien du drain en aspiration douce ou par gravité dure jusqu'à un débit inférieur à 25 à 30 mL sur 24 heures, impose un monitorage continu en soins continus durant 24 heures ainsi qu'une échocardiographie de contrôle avant ablation et proscrit strictement les diurétiques et les dérivés nitrés"
+       ],
+       [
+        "La première ligne médicale traite un épanchement inflammatoire chronique qui présente une CRP élevée ou un rehaussement à l'IRM",
+        "Le protocole associe ibuprofène 600 mg par voie orale 3 fois par jour avec ésoméprazole 20 à 40 mg par jour en gastroprotection et impose la colchicine 0,5 mg 2 fois par jour si le poids est supérieur ou égal à 70 kg ou 0,5 mg 1 fois par jour si le poids reste inférieur à 70 kg",
+        "Le traitement d'attaque est poursuivi 2 à 4 semaines jusqu'à normalisation de la CRP, puis la décroissance de l'ibuprofène procède par paliers de 200 à 400 mg toutes les 1 à 2 semaines tandis que la colchicine reste maintenue 3 à 6 mois ; la surveillance contrôle la créatinine, les transaminases et la formule sanguine"
+       ],
+       [
+        "La deuxième ligne est indiquée en cas de contre-indication aux AINS, d'échec thérapeutique ou de connectivite active",
+        "La prednisone par voie orale utilise une dose faible à modérée de 0,2 à 0,5 mg/kg par jour (généralement 15 à 30 mg par jour) en association avec la colchicine et nécessite une supplémentation vitamino-calcique ainsi qu'une prévention gastrique en cas de risque ulcéreux",
+        "Le maintien est poursuivi jusqu'à disparition des symptômes et normalisation durable de la CRP, puis une décroissance très lente de 2,5 à 5 mg toutes les 2 à 4 semaines prévient les rechutes cortico-dépendantes ; en troisième ligne réfractaire, une concertation spécialisée évalue l'anakinra ou l'azathioprine"
+       ],
+       [
+        "Le traitement étiologique spécifique traite les formes non inflammatoires liées à une hypothyroïdie ou à une urémie",
+        "Dans l'hypothyroïdie sévère, la lévothyroxine est débutée à 12,5 à 25 µg par jour chez le patient âgé ou coronarien (ou 50 µg chez le sujet jeune) puis augmente par paliers de 12,5 à 25 µg toutes les 4 à 6 semaines ; dans l'urémie, la prise en charge impose une intensification de l'hémodialyse sans héparine",
+        "Le contrôle de la TSH est réalisé toutes les 6 à 8 semaines jusqu'à euthyroïdie et l'échocardiographie pratiquée à 2 à 3 mois confirme la résorption progressive ; la péricardiocentèse de secours reste réservée à la compression ou à l'échec après 2 semaines de dialyse intensifiée"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Anomalies abdominales",
+   "question": "Une ascite, une organomégalie, une masse, un fécalome ou un météorisme expliquent-ils la percussion abdominale ?",
+   "noeuds": [
+    {
+     "id": "ascite",
+     "type": "profil",
+     "label": "Ascite cirrhotique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une matité des flancs qui se déplace avec la position signe une ascite.",
+     "si": "Le patient présente un ventre gonflé, une matité des flancs mobile et parfois des signes d'hépatopathie.",
+     "geste": "Le médecin réalise une ponction exploratrice avec comptage des neutrophiles et recherche la cause.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypertension portale et la rétention de sodium font fuir le liquide.",
+      "cascade": "Le liquide se déplace vers les parties déclives.",
+      "consequence_cible": "L'infection du liquide menace."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique et posologies suisses exactes",
+      "colonnes": [
+       "Étape / Palier",
+       "Molécule / Mesure",
+       "Posologie et voie",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "Palier 1 : ascite inaugurale",
+        "Le traitement associe une restriction sodée modérée et la spironolactone en monothérapie initiale.",
+        "Le régime apporte 80 à 120 mmol de sodium par jour (4,6 à 6,9 g de chlorure de sodium) et le médecin prescrit la spironolactone à 100 mg par voie orale le matin, puis augmente par paliers de 100 mg toutes les 72 heures à 7 jours jusqu'à 400 mg par jour.",
+        "Le médecin vérifie le poids quotidien (perte maximale de 0,5 kg par jour sans œdème ou de 1,0 kg par jour avec œdèmes), la créatinine, la natrémie et la kaliémie."
+       ],
+       [
+        "Palier 2 : ascite récidivante",
+        "Le clinicien associe la spironolactone et le furosémide selon le ratio pondéral classique.",
+        "Le schéma associe spironolactone 100 mg et furosémide 40 mg par voie orale en une prise matinale, puis le clinicien augmente les doses en parallèle jusqu'à un plafond de 400 mg de spironolactone et 160 mg de furosémide par jour.",
+        "Le clinicien évite les bolus intraveineux répétés de furosémide qui réduisent la filtration glomérulaire et surveille le risque d'encéphalopathie ou d'hyponatrémie."
+       ],
+       [
+        "Palier 3 : grade 3 tendue",
+        "Le médecin réalise une paracentèse évacuatrice de grand volume suivie d'une perfusion d'albumine humaine 20 %.",
+        "L'évacuation complète en une séance impose une perfusion intraveineuse d'albumine humaine 20 % à raison de 8 g par litre d'ascite retiré dès que le volume dépasse 5 litres.",
+        "Cette expansion prévient la dysfonction circulatoire post-paracentèse, maintient la pression artérielle et assure une perfusion rénale adéquate."
+       ],
+       [
+        "Urgence : péritonite bactérienne spontanée",
+        "La prise en charge associe une antibiothérapie intraveineuse probabiliste par ceftriaxone et le protocole albumine.",
+        "Le clinicien prescrit la ceftriaxone 2 g par voie intraveineuse toutes les 24 heures pendant 5 jours (ou pipéracilline-tazobactam 4,5 g toutes les 6 heures si nosocomiale) avec albumine humaine 20 % à 1,5 g/kg au jour 1 puis 1,0 g/kg au jour 3.",
+        "Une ponction de contrôle à 48 heures confirme une diminution des polynucléaires neutrophiles d'au moins 25 % et la prophylaxie secondaire repose sur la ciprofloxacine 500 mg par jour ou la norfloxacine 400 mg par jour."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "hsm",
+     "type": "profil",
+     "label": "Hépatosplénomégalie",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une flèche hépatique augmentée et une matité de l'espace de Traube signent une hépatosplénomégalie.",
+     "si": "Le patient présente une matité hépatique étendue et une matité de l'hypocondre gauche.",
+     "geste": "Le médecin confirme à l'échographie et demande hémogramme et bilan hépatique.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une congestion, une infiltration ou une hémopathie font grossir le foie et la rate.",
+      "cascade": "Les organes pleins remplacent les anses aérées.",
+      "consequence_cible": "La matité s'étend au-delà de ses limites."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique et posologies suisses exactes",
+      "colonnes": [
+       "Palier thérapeutique",
+       "Mesure ou molécule",
+       "Posologie et voie",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "Palier 1 — Sécurité immédiate",
+        "Le médecin assure la protection splénique et évite les médicaments hépatotoxiques",
+        "Le clinicien interdit les sports de contact durant 4 semaines en splénomégalie aiguë, proscrit les anti-inflammatoires non stéroïdiens et limite le paracétamol à 2 g par jour en cirrhose décompensée",
+        "La surveillance contrôle la pression artérielle, la fréquence cardiaque et toute douleur brutale de l'hypochondre gauche qui évoque une rupture splénique"
+       ],
+       [
+        "Palier 2 — Hypertension portale",
+        "Le carvédilol constitue le premier choix selon Baveno VII",
+        "Le traitement débute à 6,25 mg par jour par voie orale puis augmente à 12,5 mg par jour en une ou deux prises après trois jours selon la tolérance",
+        "Le praticien vérifie que la pression systolique reste supérieure à 90 mmHg et que la fréquence cardiaque demeure supérieure à 50 battements par minute sans asthme"
+       ],
+       [
+        "Palier 3 — Ascite cirrhotique",
+        "La spironolactone associée au furosémide respecte le ratio 100 pour 40",
+        "La spironolactone débute à 100 mg le matin par voie orale jusqu'à 400 mg par jour, complétée par furosémide 40 à 160 mg par jour si la perte pondérale reste insuffisante",
+        "Le suivi contrôle le poids quotidien, la kaliémie, la natrémie et la créatininémie tous les trois à sept jours afin de prévenir une insuffisance rénale aiguë"
+       ],
+       [
+        "Palier 4 — Sepsis ou PBS",
+        "La ceftriaxone intraveineuse est associée à l'albumine humaine en PBS",
+        "La ceftriaxone est administrée à 2 g une fois par jour par voie intraveineuse pendant cinq à sept jours, avec albumine humaine 1,5 g/kg au jour 1 puis 1 g/kg au jour 3",
+        "Le médecin réalise une ponction d'ascite de contrôle à 48 heures qui confirme une baisse des neutrophiles supérieure à 25 pour cent et évite le calcium intraveineux"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "masse",
+     "type": "profil",
+     "label": "Masse abdominale ou pelvienne volumineuse",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une matité fixe convexe vers le haut fait rechercher une grossesse, un globe ou une tumeur.",
+     "si": "La patiente présente une matité hypogastrique fixe qui ne bouge pas avec la position.",
+     "geste": "Le médecin réalise un test de grossesse, vérifie la vessie et demande une échographie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un utérus gravide, un kyste ou une tumeur occupent le pelvis.",
+      "cascade": "La masse refoule les anses vers le haut et les flancs.",
+      "consequence_cible": "La matité reste centrale et fixe."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique et posologies suisses exactes",
+      "colonnes": [
+       "Palier clinique",
+       "Molécule ou mesure",
+       "Posologie et voie",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "Palier 0 — Sécurisation",
+        "L'équipe pose un accès veineux périphérique, perfuse du Ringer acétate et réalise une échographie vésicale immédiate.",
+        "La perfusion assure 500 à 1000 mL de Ringer acétate intraveineux sur 30 à 60 minutes et corrige une hypotension artérielle.",
+        "Le médecin contrôle la pression artérielle, dose la bêta-hCG chez toute femme en âge de procréer et vérifie la diurèse après sondage d'un globe vésical."
+       ],
+       [
+        "Palier 1 — Antalgie simple",
+        "Le clinicien prescrit du paracétamol associé au métamizole sodique ou à un anti-inflammatoire non stéroïdien selon le terrain.",
+        "Le paracétamol est administré à 1000 mg toutes les 6 heures (maximum 4000 mg par jour) et le métamizole à 500 à 1000 mg jusqu'à 4 fois par jour par voie orale ou intraveineuse lente.",
+        "Le prescripteur réduit le paracétamol à 3000 mg par jour sous 50 kg, recherche tout signe d'agranulocytose sous métamizole et proscrit les anti-inflammatoires en cas de grossesse ou d'insuffisance rénale."
+       ],
+       [
+        "Palier 2 — Escalade aiguë",
+        "Le médecin utilise une titration de morphine intraveineuse associée à de l'ondansétron devant une douleur viscérale intense évocatrice de torsion.",
+        "La morphine est titrée par bolus de 2 à 3 mg intraveineux toutes les 5 à 10 minutes jusqu'à un score inférieur à 4, avec 4 mg d'ondansétron intraveineux contre les nausées.",
+        "Le soignant contrôle la fréquence respiratoire, la saturation en oxygène et la sédation toutes les 15 minutes et évite de retarder la chirurgie urgente."
+       ],
+       [
+        "Palier 3 — Thromboprophylaxie",
+        "Le praticien prescrit une héparine de bas poids moléculaire telle que l'énoxaparine devant une compression cave, une hospitalisation ou une tumeur maligne.",
+        "L'énoxaparine est injectée à 40 mg (4000 UI) une fois par jour par voie sous-cutanée et maintenue 28 jours après chirurgie oncologique abdominopelvienne.",
+        "Le médecin vérifie la créatinine et les plaquettes avant initiation, réduit la dose si la clairance descend sous 30 mL par minute et associe des bas de compression."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "fecalome",
+     "type": "profil",
+     "label": "Fécalome et constipation sévère",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une matité de la fosse iliaque gauche chez un patient constipé fait réaliser un toucher rectal.",
+     "si": "Le patient âgé présente une constipation, parfois une fausse diarrhée et une confusion.",
+     "geste": "Le médecin réalise le toucher rectal, relit les médicaments et recherche un cancer colorectal après 50 ans.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les selles stagnent et se déshydratent.",
+      "cascade": "Elles forment une masse dure dans le côlon.",
+      "consequence_cible": "La masse obstrue le côlon et provoque fausse diarrhée et rétention."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique et posologies suisses exactes",
+      "colonnes": [
+       "Étape / Palier",
+       "Molécule / Mesure",
+       "Posologie et voie",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "Étape 1 : Sécurisation initiale",
+        "L'examen clinique exclut une perforation ou une occlusion mécanique avant toute désimpaction.",
+        "Le médecin réalise un toucher rectal doux lubrifié et prescrit une créatinine plus un ionogramme chez le sujet âgé.",
+        "La fièvre, une défense abdominale ou une rectorragie abondante imposent un scanner urgent et interdisent les lavements."
+       ],
+       [
+        "Étape 2 : Désimpaction rectale basse",
+        "Le protocole utilise un suppositoire de glycérol, un suppositoire de bisacodyl 10 mg ou un lavement isotonique.",
+        "Le soignant utilise un suppositoire le matin ou réalise un lavement doux à l'eau tiède de 120 à 250 mL par voie rectale.",
+        "L'équipe évite les lavements hypertoniques aux phosphates chez les sujets âgés ou rénaux car ils provoquent une hypocalcémie aiguë."
+       ],
+       [
+        "Étape 3 : Lavement phosphaté sélectionné",
+        "Le lavement de phosphate monosodique et disodique (Practo-Clyss) reste réservé aux adultes robustes sans néphropathie.",
+        "Le soignant réalise lentement l'instillation rectale d'un flacon de 120 mL en décubitus latéral gauche pour un effet en 5 à 15 minutes.",
+        "Ce traitement est proscrit si le débit de filtration glomérulaire reste inférieur à 60 mL/min ou en cas d'insuffisance cardiaque."
+       ],
+       [
+        "Étape 4 : Extraction digitale manuelle",
+        "La fragmentation manuelle est indiquée lorsque le fécalome rectal pierreux reste bloqué malgré les mesures locales.",
+        "Le praticien utilise un gel de lidocaïne à 2 pour cent puis réalise une fragmentation prudente au doigt ganté lubrifié.",
+        "Le soignant contrôle le pouls et la pression artérielle car le geste peut provoquer une bradycardie vagale ou une plaie muqueuse."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "meteorisme",
+     "type": "profil",
+     "label": "Météorisme abdominal fonctionnel",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un tympanisme diffus sans douleur ni vomissement relève d'un météorisme fonctionnel.",
+     "si": "Le patient se plaint de ballonnements chroniques, sans perte de poids ni arrêt du transit.",
+     "geste": "Le médecin exclut les signes d'alarme et propose des mesures alimentaires.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La fermentation et la sensibilité viscérale augmentent.",
+      "cascade": "Les gaz se répartissent dans les anses.",
+      "consequence_cible": "Le ventre se distend sans obstacle."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Ce protocole thérapeutique établit les posologies suisses et l'escalade",
+      "colonnes": [
+       "Palier",
+       "Molécule ou mesure",
+       "Posologie et voie",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "Palier 1 : antiflatulent",
+        "Le siméticone constitue un tensioactif non absorbé qui réduit la tension superficielle des bulles intraluminales.",
+        "La posologie adulte suisse est de 80 à 240 mg par voie orale après chaque repas principal, sans dépasser 500 à 720 mg par jour.",
+        "Ce produit présente une tolérance excellente pendant la grossesse et évite toute interaction systémique hormis un espacement de 2 heures avec la lévothyroxine."
+       ],
+       [
+        "Palier 1 : menthe poivrée",
+        "L'huile essentielle de menthe poivrée en capsule gastrorésistante diminue le spasme colique et calme l'hypersensibilité viscérale.",
+        "L'adulte utilise 1 capsule de 187 mg par voie orale trois fois par jour, 30 à 60 minutes avant les repas, jusqu'à 2 capsules par prise.",
+        "Le patient doit avaler la capsule entière, éviter tout antiacide simultané et signaler un reflux gastro-œsophagien aggravé."
+       ],
+       [
+        "Palier 2 : antispasmodique musculotrope",
+        "La mébévérine retard assure une relaxation musculaire digestive sélective et évite tout effet anticholinergique systémique.",
+        "Selon le Compendium suisse des médicaments, la posologie adulte est de 200 mg par voie orale deux fois par jour, 20 minutes avant les repas.",
+        "Cette molécule reste autorisée lors d'un glaucome ou d'un adénome prostatique, mais elle demeure déconseillée pendant la grossesse."
+       ],
+       [
+        "Palier 2 : laxatif osmotique",
+        "Le macrogol 3350 ou 4000 améliore une constipation associée et réduit la stase fermentescible sans générer de gaz coliques.",
+        "La posologie adulte correspond à 1 à 2 sachets par jour dans un grand verre d'eau le matin selon l'échelle de Bristol.",
+        "Le clinicien proscrit formellement le lactulose et le son de blé brut qui augmentent la fermentation bactérienne et la distension."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "patient stable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "thorax normal"
+  },
+  {
+   "de": "hemothorax",
+   "vers": "epanchement",
+   "type": "transverse",
+   "label": "traumatisme"
+  },
+  {
+   "de": "pnothorax",
+   "vers": "emphyseme",
+   "type": "transverse",
+   "label": "unilatéral brutal"
+  },
+  {
+   "de": "epanchement",
+   "vers": "atelectasie",
+   "type": "transverse",
+   "label": "médiastin"
+  },
+  {
+   "de": "consolidation",
+   "vers": "atelectasie",
+   "type": "transverse",
+   "label": "souffle tubaire"
+  },
+  {
+   "de": "pericarde",
+   "vers": "hemothorax",
+   "type": "retour",
+   "label": "tamponnade"
+  },
+  {
+   "de": "ascite",
+   "vers": "masse",
+   "type": "transverse",
+   "label": "matité mobile"
+  },
+  {
+   "de": "meteorisme",
+   "vers": "occlusion",
+   "type": "retour",
+   "label": "vomissements"
+  },
+  {
+   "de": "fecalome",
+   "vers": "occlusion",
+   "type": "transverse",
+   "label": "arrêt du transit"
+  },
+  {
+   "de": "masse",
+   "vers": "globe",
+   "type": "transverse",
+   "label": "vessie pleine"
+  },
+  {
+   "de": "hsm",
+   "vers": "ascite",
+   "type": "transverse",
+   "label": "hypertension portale"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

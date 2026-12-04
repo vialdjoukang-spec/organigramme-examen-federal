@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel F2.25</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 173,
+  "code": "F2.25",
+  "titre": "Thrombopénie, thrombocytose",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/173_SSP_F2.25/json_F2.25_à_Auditer",
+  "regle_or": "Le médecin contrôle le frottis pour écarter les agrégats, recherche d'emblée une hémorragie intracrânienne, une TIH, un PTT, une CIVD, un HELLP ou une leucémie, puis classe la thrombopénie en périphérique, centrale ou constitutionnelle et la thrombocytose en réactive ou néoplasique."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "La numération plaquettaire du patient est-elle anormale ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F2.25 · Thrombopénie, thrombocytose",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un chiffre de plaquettes anormal traduit un artéfact, une destruction, une consommation, une séquestration, un défaut de production ou une prolifération.",
+     "si": "L'hémogramme montre des plaquettes basses ou élevées, avec ou sans saignement ni thrombose.",
+     "geste": "Le médecin vérifie le chiffre sur tube citraté et sur frottis, compare aux numérations antérieures et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "La moelle, la rate, le système immunitaire ou la coagulation modifient le nombre de plaquettes.",
+      "cascade": "La production, la consommation et la répartition des plaquettes se déséquilibrent.",
+      "consequence_cible": "Le contexte et le frottis orientent vers la cause."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une hémorragie grave, une microangiopathie, une TIH ou une thrombose menacent-elles le patient ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Purpura humide · neurologie · frottis · score 4T",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Des bulles hémorragiques buccales, une céphalée brutale, des schizocytes ou une thrombose sous héparine imposent une prise en charge immédiate.",
+     "si": "Le patient saigne des muqueuses, présente un déficit neurologique, une fièvre, une grossesse avancée ou reçoit de l'héparine.",
+     "geste": "Le médecin recherche le purpura humide, examine la neurologie, demande frottis, LDH, hémostase et calcule le score des 4 T sous héparine.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une thrombopénie profonde, une microangiopathie ou une activation de la coagulation menacent les organes.",
+      "cascade": "Les plaquettes manquent pour l'hémostase ou s'agrègent dans les vaisseaux.",
+      "consequence_cible": "Une thrombopénie très profonde expose à l'hémorragie intracrânienne et une microangiopathie à la défaillance multiviscérale."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une hémorragie, une microangiopathie, une TIH, une CIVD ou une hémopathie aiguë expliquent-elles le tableau ?",
+   "noeuds": [
+    {
+     "id": "hic",
+     "type": "rouge",
+     "label": "Hémorragie intracrânienne sur thrombopénie",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une céphalée brutale, des vomissements ou un déficit chez un thrombopénique imposent le 144 et le scanner cérébral.",
+     "si": "Le patient thrombopénique présente une céphalée inhabituelle, des vomissements ou un déficit focal, parfois après un traumatisme mineur.",
+     "geste": "Le médecin alerte le 144, surveille GCS et pupilles, demande le scanner cérébral et transfuse les plaquettes.",
+     "src": "DX.17",
+     "mecanisme": {
+      "declencheur": "Les plaquettes manquent pour colmater les petits vaisseaux cérébraux.",
+      "cascade": "Le sang s'épanche dans le parenchyme.",
+      "consequence_cible": "L'hématome comprime le cerveau."
+     }
+    },
+    {
+     "id": "tih",
+     "type": "rouge",
+     "label": "Thrombopénie induite par l'héparine",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une chute des plaquettes entre J5 et J14 d'héparine impose l'arrêt de toute héparine et un anticoagulant alternatif.",
+     "si": "Le patient sous héparine, parfois par rinçage de cathéter, voit ses plaquettes chuter et présente une thrombose ou une nécrose au point d'injection.",
+     "geste": "Le médecin calcule le score des 4 T, arrête toute héparine, prescrit un anticoagulant non héparinique et demande les anticorps anti-PF4.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "Des anticorps se forment contre le complexe héparine-PF4.",
+      "cascade": "Ils activent les plaquettes.",
+      "consequence_cible": "Les plaquettes se consomment et les thromboses surviennent."
+     }
+    },
+    {
+     "id": "ptt",
+     "type": "rouge",
+     "label": "Purpura thrombotique thrombocytopénique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une thrombopénie avec anémie hémolytique à schizocytes et troubles neurologiques fluctuants impose les échanges plasmatiques.",
+     "si": "Le patient présente un purpura, une confusion, un trouble du langage, des douleurs abdominales et un subictère.",
+     "geste": "Le médecin recherche les schizocytes, dose LDH et ADAMTS13 et adresse en urgence pour échanges plasmatiques.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "L'enzyme ADAMTS13 manque.",
+      "cascade": "Les multimères géants de von Willebrand agrègent les plaquettes.",
+      "consequence_cible": "Des microthrombi obstruent le cerveau, le rein et le cœur."
+     }
+    },
+    {
+     "id": "civd",
+     "type": "rouge",
+     "label": "Coagulation intravasculaire disséminée",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Des saignements en nappe aux points de ponction sur sepsis, polytraumatisme ou complication obstétricale signent une CIVD.",
+     "si": "Le patient en choc septique, polytraumatisé ou en accouchement compliqué saigne de partout.",
+     "geste": "Le médecin traite la cause, demande fibrinogène, D-dimères et TP et substitue selon le saignement.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "Une agression massive expose du facteur tissulaire.",
+      "cascade": "La coagulation s'active dans tout le réseau vasculaire.",
+      "consequence_cible": "Les facteurs et plaquettes se consomment, d'où thromboses et saignements."
+     }
+    },
+    {
+     "id": "hellp",
+     "type": "rouge",
+     "label": "Syndrome HELLP",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une douleur épigastrique en barre chez une femme enceinte au troisième trimestre impose plaquettes, transaminases et LDH.",
+     "si": "Une femme enceinte de plus de 20 SA ou accouchée depuis moins de 48 heures présente une douleur épigastrique et des nausées.",
+     "geste": "Le médecin alerte le 144, demande le bilan HELLP et adresse en maternité pour extraction fœtale.",
+     "src": "DX.16",
+     "mecanisme": {
+      "declencheur": "Le placenta dysfonctionnel lèse l'endothélium maternel.",
+      "cascade": "Une microangiopathie hémolyse les globules rouges et atteint le foie.",
+      "consequence_cible": "Les plaquettes se consomment et le foie peut se rompre."
+     }
+    },
+    {
+     "id": "thrombose_te",
+     "type": "rouge",
+     "label": "Thrombose aiguë sur thrombocytémie essentielle",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un déficit focal, une douleur thoracique ou abdominale aiguë avec plaquettes élevées impose la filière de revascularisation.",
+     "si": "Le patient porteur d'une thrombocytose présente un déficit, un angor ou une douleur abdominale aiguë.",
+     "geste": "Le médecin note l'heure de début, alerte le 144 et oriente vers la revascularisation du territoire touché.",
+     "src": "DX.18",
+     "mecanisme": {
+      "declencheur": "Les plaquettes clonales sont nombreuses et activées.",
+      "cascade": "Elles forment des thrombi artériels ou veineux, y compris splanchniques.",
+      "consequence_cible": "L'organe en aval s'ischémie."
+     }
+    },
+    {
+     "id": "leucemie",
+     "type": "rouge",
+     "label": "Syndrome myélodysplasique ou leucémie aiguë",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une thrombopénie avec anémie, fièvre et saignements muqueux fait suspecter une atteinte centrale.",
+     "si": "Le patient saigne des gencives, s'essouffle, se fatigue et fait des infections.",
+     "geste": "Le médecin demande frottis et hémogramme complet, transfuse devant des bulles buccales et adresse en hématologie pour myélogramme.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Un clone anormal envahit la moelle.",
+      "cascade": "Il empêche la production des trois lignées.",
+      "consequence_cible": "Les saignements, l'anémie et les infections s'installent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Thrombopénie périphérique acquise",
+   "question": "Une destruction immunologique, un médicament, un virus ou une séquestration expliquent-ils la thrombopénie ?",
+   "noeuds": [
+    {
+     "id": "pti",
+     "type": "profil",
+     "label": "Purpura thrombopénique immunologique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une thrombopénie isolée avec purpura qui ne s'efface pas, sans autre anomalie, oriente vers un PTI.",
+     "si": "Le patient présente pétéchies, ecchymoses, épistaxis ou gingivorragies, parfois après une infection ou une vaccination.",
+     "geste": "Le médecin vérifie que l'anomalie reste isolée, recherche VIH et VHC et adresse en hématologie pour corticoïdes ou IgIV si le saignement l'exige.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "Des autoanticorps se fixent sur les plaquettes.",
+      "cascade": "La rate détruit les plaquettes opsonisées.",
+      "consequence_cible": "Le chiffre chute et le purpura apparaît."
+     }
+    },
+    {
+     "id": "evans",
+     "type": "profil",
+     "label": "Syndrome d'Evans",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un purpura avec pâleur et subictère associe un PTI à une anémie hémolytique auto-immune.",
+     "si": "Le patient saigne, se fatigue et jaunit, parfois après un PTI ou une AHAI isolés.",
+     "geste": "Le médecin demande le test de Coombs, la LDH et l'haptoglobine et adresse en hématologie.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Des autoanticorps visent les plaquettes et les globules rouges.",
+      "cascade": "La rate détruit les deux lignées.",
+      "consequence_cible": "La thrombopénie et l'anémie hémolytique coexistent."
+     }
+    },
+    {
+     "id": "medicament",
+     "type": "profil",
+     "label": "Thrombopénie médicamenteuse ou alcoolique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une thrombopénie 5 à 14 jours après un nouveau médicament fait suspecter une cause médicamenteuse.",
+     "si": "Le patient a débuté un médicament, consomme de l'alcool, de la phytothérapie ou de l'eau tonique à la quinine.",
+     "geste": "Le médecin recense toute prise, y compris l'automédication, et arrête l'agent suspect.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "Le médicament induit des anticorps ou l'alcool freine la moelle.",
+      "cascade": "Les plaquettes se détruisent ou ne se forment plus.",
+      "consequence_cible": "Le chiffre remonte après l'arrêt de l'agent."
+     }
+    },
+    {
+     "id": "virus",
+     "type": "profil",
+     "label": "Thrombopénie virale aiguë",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une thrombopénie fébrile au retour de voyage ou après une exposition à risque fait rechercher dengue, VIH, VHC, EBV et CMV.",
+     "si": "Le patient revient de voyage depuis moins de 14 jours ou présente une conduite à risque.",
+     "geste": "Le médecin date le retour de voyage, demande les sérologies et la RT-PCR et recherche le purpura humide.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "Le virus active l'immunité ou infecte la moelle.",
+      "cascade": "Les plaquettes se détruisent ou se forment moins.",
+      "consequence_cible": "La thrombopénie se corrige souvent avec la guérison."
+     }
+    },
+    {
+     "id": "hypersplenisme",
+     "type": "profil",
+     "label": "Hypersplénisme sur cirrhose",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une thrombopénie avec splénomégalie et signes d'hypertension portale traduit une séquestration splénique.",
+     "si": "Le patient présente une cirrhose, une ascite ou une circulation collatérale.",
+     "geste": "Le médecin recherche la cause de la cirrhose et la décompensation, puis adresse en hépatologie.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "L'hypertension portale congestionne la rate.",
+      "cascade": "La grosse rate retient les plaquettes.",
+      "consequence_cible": "Le chiffre circulant baisse sans destruction réelle."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Thrombopénie bénigne, artéfactuelle ou constitutionnelle",
+   "question": "Un artéfact, une grossesse normale ou une cause héréditaire expliquent-ils un chiffre bas sans gravité ?",
+   "noeuds": [
+    {
+     "id": "edta",
+     "type": "profil",
+     "label": "Pseudo-thrombopénie à l'EDTA",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un chiffre très bas sans aucun saignement fait vérifier les agrégats sur frottis.",
+     "si": "Le patient ne saigne pas malgré un chiffre bas, et le laboratoire signale des amas.",
+     "geste": "Le médecin contrôle la numération sur tube citraté et rassure le patient.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Des anticorps dépendants de l'EDTA agglutinent les plaquettes in vitro.",
+      "cascade": "L'automate compte les amas comme une seule cellule.",
+      "consequence_cible": "Le chiffre affiché sous-estime le chiffre réel."
+     }
+    },
+    {
+     "id": "gestationnelle",
+     "type": "profil",
+     "label": "Thrombopénie gestationnelle",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une thrombopénie modérée au troisième trimestre chez une femme normotendue et asymptomatique traduit une thrombopénie gestationnelle.",
+     "si": "La patiente enceinte ne saigne pas, sa pression reste normale et ses plaquettes étaient normales avant la grossesse.",
+     "geste": "Le médecin vérifie les numérations antérieures, écarte HELLP et prééclampsie et surveille jusqu'après l'accouchement.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "Le volume plasmatique augmente pendant la grossesse.",
+      "cascade": "Les plaquettes se diluent et se consomment davantage dans le placenta.",
+      "consequence_cible": "Le chiffre se normalise après l'accouchement."
+     }
+    },
+    {
+     "id": "constitutionnelle",
+     "type": "profil",
+     "label": "Thrombopénie constitutionnelle héréditaire",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "chronique",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une thrombopénie connue depuis l'enfance, résistante aux corticoïdes, fait rechercher une forme héréditaire.",
+     "si": "Le patient présente une thrombopénie ancienne, des antécédents familiaux, parfois une surdité, une néphropathie ou une cataracte.",
+     "geste": "Le médecin retrace les anciennes numérations, dresse l'arbre généalogique et adresse en hématologie pour diagnostic génétique.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "Une mutation altère la formation ou la membrane des plaquettes.",
+      "cascade": "Les plaquettes sont peu nombreuses et souvent géantes.",
+      "consequence_cible": "Le saignement varie selon la fonction plaquettaire."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Thrombocytose",
+   "question": "Une réaction, une asplénie ou une néoplasie myéloproliférative expliquent-elles les plaquettes élevées ?",
+   "noeuds": [
+    {
+     "id": "reactive",
+     "type": "profil",
+     "label": "Thrombocytose réactive",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une thrombocytose avec inflammation, infection ou carence martiale traduit d'abord une réaction.",
+     "si": "Le patient présente une infection, une poussée inflammatoire, une chirurgie récente ou des saignements chroniques.",
+     "geste": "Le médecin dose CRP et ferritine, recherche une spoliation sanguine et contrôle après traitement de la cause.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "L'inflammation libère de l'interleukine 6.",
+      "cascade": "Le foie produit plus de thrombopoïétine.",
+      "consequence_cible": "La moelle augmente la production plaquettaire."
+     }
+    },
+    {
+     "id": "asplenie",
+     "type": "profil",
+     "label": "Thrombocytose post-splénectomie ou asplénie",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une thrombocytose chez un patient splénectomisé ou asplénique fonctionnel relève de l'absence de rate.",
+     "si": "Le patient porte une cicatrice abdominale ou souffre de drépanocytose ou de maladie cœliaque.",
+     "geste": "Le médecin recherche la splénectomie, vérifie les vaccinations et prévient les infections à germes encapsulés.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "La rate manque pour séquestrer les plaquettes.",
+      "cascade": "Les plaquettes restent dans la circulation.",
+      "consequence_cible": "Le chiffre reste durablement élevé."
+     }
+    },
+    {
+     "id": "te",
+     "type": "profil",
+     "label": "Thrombocytémie essentielle",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une thrombocytose persistante sans cause réactive avec érythromélalgie fait rechercher une mutation JAK2.",
+     "si": "Le patient présente des céphalées, des scotomes, des brûlures des extrémités ou aucun symptôme.",
+     "geste": "Le médecin écarte une cause réactive, recherche JAK2, CALR et MPL et adresse en hématologie.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "Une mutation active la signalisation de la thrombopoïétine.",
+      "cascade": "Les mégacaryocytes prolifèrent sans contrôle.",
+      "consequence_cible": "Les plaquettes s'accumulent et la thrombose menace."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas de signe vital"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de destruction"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "plaquettes élevées"
+  },
+  {
+   "de": "ptt",
+   "vers": "civd",
+   "type": "transverse",
+   "label": "hémostase normale"
+  },
+  {
+   "de": "hellp",
+   "vers": "ptt",
+   "type": "transverse",
+   "label": "grossesse"
+  },
+  {
+   "de": "tih",
+   "vers": "civd",
+   "type": "transverse",
+   "label": "héparine"
+  },
+  {
+   "de": "pti",
+   "vers": "evans",
+   "type": "transverse",
+   "label": "hémolyse"
+  },
+  {
+   "de": "pti",
+   "vers": "leucemie",
+   "type": "transverse",
+   "label": "autres lignées"
+  },
+  {
+   "de": "edta",
+   "vers": "pti",
+   "type": "transverse",
+   "label": "absence de saignement"
+  },
+  {
+   "de": "gestationnelle",
+   "vers": "hellp",
+   "type": "transverse",
+   "label": "pression artérielle"
+  },
+  {
+   "de": "pti",
+   "vers": "hic",
+   "type": "retour",
+   "label": "céphalée brutale"
+  },
+  {
+   "de": "te",
+   "vers": "thrombose_te",
+   "type": "retour",
+   "label": "déficit focal"
+  },
+  {
+   "de": "te",
+   "vers": "reactive",
+   "type": "transverse",
+   "label": "CRP et ferritine"
+  },
+  {
+   "de": "hypersplenisme",
+   "vers": "asplenie",
+   "type": "transverse",
+   "label": "rate"
+  },
+  {
+   "de": "constitutionnelle",
+   "vers": "pti",
+   "type": "transverse",
+   "label": "échec corticoïdes"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

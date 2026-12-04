@@ -1,0 +1,550 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 101,
+  "code": "S7.7",
+  "titre": "Troubles cognitifs",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/2_S_Symptomes_par_Systemes/S7_Systeme_Nerveux_Neurologie/101_SSP_S7.7/json_S7.7_à_Auditer",
+  "regle_or": "Le médecin distingue d'abord un trouble aigu fluctuant d'un déclin chronique, traite sans délai le delirium, l'hypoglycémie et l'encéphalite, recherche systématiquement les causes curables et interroge toujours un proche."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient ou son entourage signale des troubles de la concentration, de la mémoire ou de la compréhension.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S7.7 · Troubles cognitifs",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "La cinétique d'installation oriente d'emblée entre confusion aiguë, déclin rapide et démence progressive.",
+     "si": "Le patient oublie, se perd, comprend mal ou perd son autonomie, et l'entourage s'en inquiète.",
+     "geste": "Le médecin réalise l'hétéro-anamnèse, évalue les activités instrumentales, précise la vitesse d'installation et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les réseaux attentionnels, l'hippocampe ou les cortex associatifs sont atteints.",
+      "cascade": "Une agression aiguë, une infection, un médicament ou une dégénérescence perturbent ces réseaux.",
+      "consequence_cible": "La vitesse d'installation sépare l'urgence de la maladie chronique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le trouble est-il aigu, fluctuant, fébrile ou accompagné d'un trouble de vigilance ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Cinétique · vigilance · glycémie · fièvre",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une confusion aiguë fluctuante, une fièvre ou une somnolence imposent la recherche immédiate d'une cause vitale.",
+     "si": "Le patient présente une inattention brutale, une vigilance fluctuante, une fièvre, un déficit focal ou une confusion qui ne s'éclaircit pas.",
+     "geste": "Le médecin mesure la glycémie capillaire, la natrémie et les signes vitaux, cherche un globe vésical ou un sepsis et demande l'imagerie si le patient est âgé ou anticoagulé.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Un sepsis, un trouble métabolique, une infection cérébrale ou une crise prolongée altèrent la conscience.",
+      "cascade": "Le cerveau en souffrance perd d'abord l'attention.",
+      "consequence_cible": "Un delirium hypoactif silencieux peut cacher une urgence vitale chez le sujet âgé."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences aiguës",
+   "question": "Un delirium, une encéphalopathie métabolique, une encéphalite, un état de mal non convulsif ou un ictus amnésique expliquent-ils le trouble ?",
+   "noeuds": [
+    {
+     "id": "delirium",
+     "type": "rouge",
+     "label": "Syndrome confusionnel aigu (delirium)",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une inattention brutale et fluctuante signe un delirium dont il faut traiter la cause.",
+     "si": "Le patient âgé devient confus en quelques heures ou jours, avec inversion du rythme veille-sommeil.",
+     "geste": "Le médecin traite le sepsis par le bundle d'une heure, vide un globe vésical, arrête les anticholinergiques et réserve l'halopéridol en micro-dose à l'agitation dangereuse.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un sepsis, un médicament ou une rétention agressent un cerveau fragile.",
+      "cascade": "Le déficit cholinergique et l'activation microgliale désorganisent les réseaux.",
+      "consequence_cible": "L'attention et la vigilance fluctuent."
+     }
+    },
+    {
+     "id": "metabolique",
+     "type": "rouge",
+     "label": "Encéphalopathie métabolique aiguë",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une confusion rapide avec somnolence fait doser immédiatement glucose, sodium, calcium et ammoniémie.",
+     "si": "Le patient présente une somnolence, des nausées, des crampes et une compréhension ralentie.",
+     "geste": "Le médecin donne la thiamine avant le glucose chez le dénutri, corrige l'hyponatrémie sévère par NaCl 3 % sans dépasser la limite de correction et traite l'hypercalcémie ou l'hyperammoniémie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le glucose, le sodium, le calcium ou l'ammoniac sortent de leurs limites.",
+      "cascade": "L'hyponatrémie aiguë crée un œdème cérébral osmotique.",
+      "consequence_cible": "Une correction trop rapide provoque une myélinolyse."
+     }
+    },
+    {
+     "id": "encephalite",
+     "type": "rouge",
+     "label": "Méningo-encéphalite aiguë infectieuse",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec confusion ou troubles du comportement impose l'aciclovir IV immédiat.",
+     "si": "Le patient présente fièvre, céphalée, confusion, troubles mnésiques ou hallucinations, parfois après une piqûre de tique.",
+     "geste": "Le médecin prélève les hémocultures, débute l'aciclovir IV, ajoute l'amoxicilline après 50 ans ou chez l'immunodéprimé et demande IRM et ponction lombaire.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un virus herpès, la listeria ou le virus FSME infectent le cerveau.",
+      "cascade": "L'inflammation nécrose les lobes temporaux.",
+      "consequence_cible": "La raideur méningée manque souvent et n'élimine rien."
+     }
+    },
+    {
+     "id": "emnc",
+     "type": "rouge",
+     "label": "État de mal épileptique non convulsif",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une confusion prolongée inexpliquée impose l'EEG urgent.",
+     "si": "Le patient reste confus plus d'une heure après une crise ou présente des clignements et automatismes discrets.",
+     "geste": "Le médecin demande l'EEG, administre une benzodiazépine puis un antiépileptique IV et traite la cause.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une décharge épileptique se prolonge sans convulsion.",
+      "cascade": "Elle bloque le fonctionnement cortical.",
+      "consequence_cible": "La confusion persiste et les neurones s'épuisent."
+     }
+    },
+    {
+     "id": "ictus",
+     "type": "rouge",
+     "label": "Ictus amnésique idiopathique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une amnésie antérograde pure avec questions répétées et examen normal signe un ictus amnésique.",
+     "si": "Le patient répète les mêmes questions, garde son identité et récupère en moins de 24 heures.",
+     "geste": "Le médecin confirme le tableau par un témoin, recherche un déficit focal ou une épilepsie et rassure en l'absence de signe atypique.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hippocampe dysfonctionne transitoirement.",
+      "cascade": "L'encodage de nouveaux souvenirs s'interrompt.",
+      "consequence_cible": "Une lacune amnésique persiste sur l'épisode."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Déclin rapide",
+   "question": "Une encéphalite auto-immune, une maladie à prions ou une infection chronique expliquent-elles un déclin en quelques semaines ?",
+   "noeuds": [
+    {
+     "id": "autoimmune",
+     "type": "profil",
+     "label": "Encéphalite auto-immune et maladie de Creutzfeldt-Jakob",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un déclin mnésique en quelques semaines avec crises ou troubles psychiatriques fait rechercher des anticorps anti-neuronaux.",
+     "si": "Le patient perd rapidement la mémoire, devient confus, présente des crises ou des mouvements anormaux.",
+     "geste": "Le médecin demande IRM, EEG et ponction lombaire, débute méthylprednisolone et immunoglobulines IV, et oriente vers les soins palliatifs en cas de prion.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des anticorps ciblent les récepteurs NMDA ou le complexe LGI1.",
+      "cascade": "Les récepteurs sont internalisés et le cortex devient hyperexcitable.",
+      "consequence_cible": "La forme auto-immune régresse sous traitement, le prion progresse."
+     }
+    },
+    {
+     "id": "syphilis",
+     "type": "profil",
+     "label": "Neurosyphilis et encéphalopathie VIH",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des troubles cognitifs avec dysarthrie ou délire chez un patient exposé imposent les sérologies syphilis et VIH.",
+     "si": "Le patient présente troubles mnésiques, irritabilité, idées de grandeur ou tremblements.",
+     "geste": "Le médecin demande sérologies et ponction lombaire, traite par pénicilline G IV ou par antirétroviraux à bonne pénétration cérébrale.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un spirochète ou le VIH infectent le système nerveux.",
+      "cascade": "L'inflammation chronique lèse les vaisseaux et le parenchyme.",
+      "consequence_cible": "Le déclin cognitif devient en partie réversible sous traitement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Causes curables",
+   "question": "Un médicament, un trouble métabolique chronique, une dépression, une apnée du sommeil ou un TDAH expliquent-ils la plainte ?",
+   "noeuds": [
+    {
+     "id": "iatrogene",
+     "type": "profil",
+     "label": "Troubles cognitifs iatrogènes ou métaboliques",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Toute plainte cognitive impose l'audit des médicaments anticholinergiques et sédatifs, de la TSH et de la vitamine B12.",
+     "si": "Le patient prend des benzodiazépines, de l'oxybutynine ou des antihistaminiques, ou présente une hypothyroïdie ou une carence.",
+     "geste": "Le médecin réduit par paliers les benzodiazépines, remplace l'oxybutynine et substitue la thyroxine ou la vitamine B12.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les anticholinergiques bloquent les récepteurs muscariniques centraux.",
+      "cascade": "Les benzodiazépines potentialisent le GABA et altèrent l'encodage.",
+      "consequence_cible": "Le trouble régresse à l'arrêt ou à la correction."
+     }
+    },
+    {
+     "id": "depression",
+     "type": "profil",
+     "label": "Dépression du sujet âgé (pseudo-démence)",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une plainte mnésique bruyante avec détresse et rappel amélioré par indiçage oriente vers une dépression.",
+     "si": "Le patient se plaint beaucoup de sa mémoire, se sent triste, ralenti et répond souvent « je ne sais pas ».",
+     "geste": "Le médecin évalue la dépression et le risque suicidaire, prescrit sertraline ou escitalopram, ou mirtazapine en cas d'insomnie.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les boucles fronto-striatales fonctionnent mal.",
+      "cascade": "L'attention et la récupération se ralentissent alors que la trace reste encodée.",
+      "consequence_cible": "La mémoire revient quand l'humeur se corrige."
+     }
+    },
+    {
+     "id": "saos",
+     "type": "profil",
+     "label": "Syndrome d'apnées obstructives du sommeil",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une baisse de concentration avec ronflement, apnées observées et somnolence diurne fait demander une polygraphie.",
+     "si": "Le patient ronfle, s'endort involontairement la journée et perd sa concentration au travail.",
+     "geste": "Le médecin interdit temporairement la conduite en cas de somnolence sévère, met en route la CPAP et encourage la perte de poids.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le pharynx s'affaisse pendant le sommeil.",
+      "cascade": "Les micro-éveils et l'hypoxémie intermittente fragmentent le sommeil.",
+      "consequence_cible": "Le cortex préfrontal fonctionne mal le jour."
+     }
+    },
+    {
+     "id": "tdah",
+     "type": "profil",
+     "label": "Trouble du déficit de l'attention avec ou sans hyperactivité",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des troubles attentionnels présents depuis l'enfance orientent vers un TDAH.",
+     "si": "Le patient décrit une distractibilité, une impulsivité et une désorganisation depuis avant douze ans.",
+     "geste": "Le médecin vérifie sommeil, audition et vision, propose la guidance parentale chez le jeune enfant et le méthylphénidate dès six ans ou chez l'adulte.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les réseaux dopaminergiques préfronto-striataux dysfonctionnent.",
+      "cascade": "Le réseau du mode par défaut se désactive mal.",
+      "consequence_cible": "Des décrochages attentionnels se répètent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Troubles neurocognitifs dégénératifs et vasculaires",
+   "question": "Une maladie neurodégénérative ou vasculaire explique-t-elle un déclin progressif ?",
+   "noeuds": [
+    {
+     "id": "alzheimer",
+     "type": "profil",
+     "label": "Maladie d'Alzheimer",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un déclin amnésique progressif avec anosognosie signe le plus souvent une maladie d'Alzheimer.",
+     "si": "Le patient oublie les faits récents depuis des mois et minimise ses troubles alors que l'entourage s'alarme.",
+     "geste": "Le médecin réalise les tests cognitifs et l'imagerie, prescrit donépézil, rivastigmine ou galantamine, puis la mémantine au stade modéré à sévère.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les dépôts Aβ42 et la protéine Tau détruisent les neurones.",
+      "cascade": "L'hippocampe puis le cortex temporo-pariétal s'atrophient.",
+      "consequence_cible": "L'amnésie précède l'aphasie et l'apraxie."
+     }
+    },
+    {
+     "id": "vasculaire",
+     "type": "profil",
+     "label": "Trouble neurocognitif vasculaire",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un déclin cognitif avec lésions vasculaires cérébrales et facteurs de risque oriente vers une démence vasculaire.",
+     "si": "Le patient hypertendu présente un ralentissement, des troubles exécutifs et parfois une aggravation par paliers.",
+     "geste": "Le médecin alerte le 144 en cas de nouveau déficit focal, contrôle la pression artérielle et prescrit l'antithrombotique adapté.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La microangiopathie ou les embolies infarcissent le cerveau.",
+      "cascade": "Les lacunes et la leucoaraïose déconnectent les circuits frontaux.",
+      "consequence_cible": "Le déclin progresse par à-coups."
+     }
+    },
+    {
+     "id": "lewy",
+     "type": "profil",
+     "label": "Démence à corps de Lewy",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des fluctuations cognitives, des hallucinations visuelles et un parkinsonisme signent une démence à corps de Lewy.",
+     "si": "Le patient voit des personnes absentes, fluctue d'un jour à l'autre et présente rigidité et troubles du sommeil paradoxal.",
+     "geste": "Le médecin prescrit la rivastigmine, évite les neuroleptiques classiques, ajoute la lévodopa à faible dose et la mélatonine.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'alpha-synucléine forme des corps de Lewy corticaux.",
+      "cascade": "Le déficit cholinergique cortical devient majeur.",
+      "consequence_cible": "Les neuroleptiques provoquent des réactions graves."
+     }
+    },
+    {
+     "id": "dft",
+     "type": "profil",
+     "label": "Dégénérescence lobaire fronto-temporale",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un changement de personnalité avec désinhibition entre 50 et 65 ans oriente vers une démence fronto-temporale.",
+     "si": "Le patient perd l'empathie, se désinhibe, devient compulsif ou dépense sans contrôle, sans plainte mnésique.",
+     "geste": "Le médecin prescrit trazodone ou citalopram, protège les biens par l'APEA et recherche une atteinte motrice associée.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La protéine Tau ou TDP-43 s'accumule dans les lobes frontaux et temporaux.",
+      "cascade": "Le cortex orbitofrontal et l'insula s'atrophient.",
+      "consequence_cible": "Le contrôle social et l'empathie disparaissent."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "vigilance normale"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "déclin lent"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "bilan curable normal"
+  },
+  {
+   "de": "delirium",
+   "vers": "metabolique",
+   "type": "transverse",
+   "label": "ionogramme"
+  },
+  {
+   "de": "encephalite",
+   "vers": "autoimmune",
+   "type": "transverse",
+   "label": "PCR négative"
+  },
+  {
+   "de": "emnc",
+   "vers": "delirium",
+   "type": "transverse",
+   "label": "EEG"
+  },
+  {
+   "de": "ictus",
+   "vers": "emnc",
+   "type": "transverse",
+   "label": "récidives brèves"
+  },
+  {
+   "de": "iatrogene",
+   "vers": "delirium",
+   "type": "retour",
+   "label": "confusion brutale"
+  },
+  {
+   "de": "depression",
+   "vers": "alzheimer",
+   "type": "transverse",
+   "label": "anosognosie"
+  },
+  {
+   "de": "lewy",
+   "vers": "delirium",
+   "type": "transverse",
+   "label": "fluctuations"
+  },
+  {
+   "de": "vasculaire",
+   "vers": "alzheimer",
+   "type": "transverse",
+   "label": "imagerie"
+  },
+  {
+   "de": "dft",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "apathie"
+  },
+  {
+   "de": "saos",
+   "vers": "tdah",
+   "type": "transverse",
+   "label": "somnolence"
+  }
+ ]
+}

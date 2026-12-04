@@ -1,0 +1,115 @@
+SSP = (72, "S4.11")
+# Algorithme décisionnel du SSP S4.11 (gonflement ou douleur de l'aine) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord la rupture artérielle, la thrombose proximale, l'étranglement, l'arthrite septique et la torsion ectopique, qui tuent ou détruisent un organe en quelques heures.", "entree": "q_battante"},
+ {"id": "E2", "n": "É2", "titre": "Classer l'aine selon la masse palpée", "but": "Le médecin sépare la masse impulsive, le ganglion, l'autre masse et la douleur sans masse, car chaque profil ouvre son propre étage.", "entree": "q_masse"},
+ {"id": "E3A", "n": "É3A", "titre": "Masse impulsive à la toux : hernie ou varice", "but": "Le médecin situe la masse par rapport au ligament inguinal et cherche un thrill veineux.", "entree": "q_crurale"},
+ {"id": "E3B", "n": "É3B", "titre": "Ganglion inguinal : réactionnel ou malin", "but": "Le médecin juge la taille, la consistance et la mobilité du ganglion et cherche une porte d'entrée.", "entree": "q_dur"},
+ {"id": "E3C", "n": "É3C", "titre": "Autre masse : abcès profond ou kyste", "but": "Le médecin cherche un abcès venu du psoas ou un kyste du cordon chez l'enfant.", "entree": "q_psoas"},
+ {"id": "E3D", "n": "É3D", "titre": "Douleur sans masse : hanche ou tendon", "but": "Le médecin distingue une douleur articulaire de la hanche d'une douleur tendineuse du sportif.", "entree": "q_meca"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin palpe l'aine pour classer la masse ou la douleur.",
+ "E2>E3A": "La masse est impulsive à la toux : le médecin cherche quel orifice ou quelle veine elle emprunte.",
+ "E2>E3B": "La masse a l'aspect d'un ganglion : le médecin sépare un ganglion réactionnel d'un ganglion malin.",
+ "E2>E3C": "La masse n'est ni impulsive ni ganglionnaire : le médecin cherche un abcès profond ou un kyste.",
+ "E2>E3D": "Aucune masse n'est palpable : le médecin cherche une cause articulaire ou tendineuse.",
+}
+
+Q = {
+ # É1
+ "q_battante": {"e": "E1", "q": "La masse inguinale est-elle battante et expansive, avec un souffle ?",
+   "pourquoi": "Une masse battante est artérielle : une incision la ferait saigner massivement.",
+   "comment": "Le médecin pose deux doigts sur la masse pour sentir une expansion latérale, l'ausculte et recherche une ponction artérielle récente ou une injection de drogue.",
+   "oui": "q_rompu", "non": "q_tvp", "lo": "masse battante", "ln": "masse non battante"},
+ "q_rompu": {"e": "E1", "q": "La masse battante saigne-t-elle, grossit-elle vite ou s'accompagne-t-elle de fièvre ?",
+   "pourquoi": "Un faux anévrisme rompu ou infecté menace la vie par hémorragie ou par sepsis et impose une chirurgie vasculaire immédiate.",
+   "comment": "Le médecin comprime fermement en amont si elle saigne, mesure pression et température et appelle le 144 ; il n'incise jamais la masse.",
+   "oui": "dx:rupture", "non": "dx:pseudo", "lo": "rompu ou infecté", "ln": "stable"},
+ "q_tvp": {"e": "E1", "q": "Le membre inférieur entier est-il gonflé, douloureux et plus chaud depuis la racine de la cuisse ?",
+   "pourquoi": "Une thrombose ilio-fémorale expose à l'embolie pulmonaire et à l'ischémie veineuse du membre.",
+   "comment": "Le médecin mesure les circonférences des deux cuisses, calcule le score de Wells et demande un écho-Doppler veineux.",
+   "oui": "dx:tvp", "non": "q_etranglee", "lo": "membre gonflé", "ln": "membre normal"},
+ "q_etranglee": {"e": "E1", "q": "Une hernie connue ou une masse de l'aine est-elle devenue dure, douloureuse et irréductible ?",
+   "pourquoi": "Une anse prise dans l'orifice herniaire se nécrose en quelques heures ; une tentative de taxis peut réintégrer un intestin mort.",
+   "comment": "Le médecin palpe la masse sans forcer, cherche des vomissements et un arrêt du transit et demande l'avis chirurgical.",
+   "oui": "dx:etranglee", "non": "q_arthrite", "lo": "étranglement", "ln": "réductible ou absente"},
+ "q_arthrite": {"e": "E1", "q": "Une douleur inguinale fébrile s'accompagne-t-elle d'une hanche bloquée, qui refuse toute rotation ?",
+   "pourquoi": "Une infection articulaire détruit le cartilage de la hanche en quelques jours et exige ponction et lavage.",
+   "comment": "Le médecin mesure la température et mobilise doucement la hanche en rotation ; il demande CRP, hémocultures et ponction échoguidée.",
+   "oui": "dx:arthrite", "non": "q_torsion", "lo": "hanche septique", "ln": "hanche mobile"},
+ "q_torsion": {"e": "E1", "q": "Une masse inguinale douloureuse s'accompagne-t-elle d'un hémiscrotum vide du même côté ?",
+   "pourquoi": "Un testicule resté dans l'aine peut se tordre et se nécroser en quelques heures, comme un testicule en place.",
+   "comment": "Le médecin palpe systématiquement les deux bourses devant toute douleur de l'aine chez le garçon ou l'homme.",
+   "oui": "dx:torsion", "non": "q_masse", "lo": "hémiscrotum vide", "ln": "bourses pleines"},
+ # É2
+ "q_masse": {"e": "E2", "q": "Une masse est-elle palpable dans le pli de l'aine ?",
+   "pourquoi": "Une masse oriente vers une hernie, un ganglion ou une collection, alors qu'une douleur sans masse oriente vers la hanche ou les tendons.",
+   "comment": "Le médecin palpe les deux aines debout puis couché, en comparant les côtés.",
+   "oui": "q_impulsive", "non": "q_meca", "lo": "masse", "ln": "pas de masse"},
+ "q_impulsive": {"e": "E2", "q": "La masse grossit-elle ou bombe-t-elle à la toux, et diminue-t-elle en position couchée ?",
+   "pourquoi": "Une masse impulsive communique avec l'abdomen ou avec une veine, ce qui exclut un ganglion.",
+   "comment": "Le médecin fait tousser le patient debout, la main posée sur la masse, puis la palpe couché.",
+   "oui": "q_crurale", "non": "q_ganglion", "lo": "impulsive", "ln": "non impulsive"},
+ "q_ganglion": {"e": "E2", "q": "La masse est-elle ferme, arrondie et bien limitée comme un ganglion, parfois avec d'autres ganglions voisins ?",
+   "pourquoi": "Les ganglions inguinaux drainent le membre inférieur, le périnée et l'anus ; leur aspect oriente vers une infection ou un cancer.",
+   "comment": "Le médecin mesure la masse, apprécie sa consistance et sa mobilité et palpe les autres aires ganglionnaires.",
+   "oui": "q_dur", "non": "q_psoas", "lo": "ganglion", "ln": "autre masse"},
+ # É3A
+ "q_crurale": {"e": "E3A", "q": "La masse impulsive se situe-t-elle sous le ligament inguinal, en dedans des vaisseaux fémoraux ?",
+   "pourquoi": "Un orifice crural étroit étrangle souvent la hernie, qui doit donc être opérée rapidement.",
+   "comment": "Le médecin repère l'épine iliaque et le pubis, trace le ligament entre eux et situe la masse au-dessus ou en dessous.",
+   "oui": "q_thrill", "non": "q_inguinale", "lo": "sous le ligament", "ln": "au-dessus"},
+ "q_thrill": {"e": "E3A", "q": "La masse donne-t-elle un frémissement à la toux et s'accompagne-t-elle de varices sur la jambe ?",
+   "pourquoi": "Une dilatation de la crosse de la grande saphène imite une hernie crurale, mais transmet le reflux veineux sous les doigts.",
+   "comment": "Le médecin palpe la masse pendant la toux, inspecte la jambe debout et demande un écho-Doppler veineux.",
+   "oui": "dx:crosse", "non": "dx:crurale", "lo": "varice de crosse", "ln": "hernie crurale"},
+ "q_inguinale": {"e": "E3A", "q": "La masse se trouve-t-elle au-dessus du ligament inguinal et se réduit-elle complètement ?",
+   "pourquoi": "Une hernie inguinale traverse la paroi au-dessus du ligament et rentre dans l'abdomen à la pression douce.",
+   "comment": "Le médecin réduit la masse couché, puis place un doigt sur l'orifice inguinal et fait tousser le patient.",
+   "oui": "dx:inguinale", "non": "imp:masse", "lo": "hernie inguinale", "ln": "aucun profil"},
+ # É3B
+ "q_dur": {"e": "E3B", "q": "Le ganglion est-il dur, fixé, indolore et plus grand que 2 cm, et persiste-t-il ?",
+   "pourquoi": "Un ganglion dur et fixé traduit un envahissement par un lymphome ou par un cancer génital, anal ou cutané.",
+   "comment": "Le médecin mesure le ganglion, examine la peau des membres inférieurs, la région anale et génitale, et demande une biopsie s'il persiste.",
+   "oui": "dx:adenomal", "non": "q_reac", "lo": "ganglion suspect", "ln": "ganglion souple"},
+ "q_reac": {"e": "E3B", "q": "Le ganglion est-il sensible et mobile, avec une plaie du membre inférieur ou une lésion génitale ?",
+   "pourquoi": "Un ganglion réactionnel draine une infection voisine et régresse après son traitement.",
+   "comment": "Le médecin inspecte les pieds, les jambes et les organes génitaux et dépiste les infections sexuellement transmissibles.",
+   "oui": "dx:adenoreac", "non": "imp:ganglion", "lo": "réactionnel", "ln": "aucune porte d'entrée"},
+ # É3C
+ "q_psoas": {"e": "E3C", "q": "La masse s'accompagne-t-elle de fièvre et d'une douleur à l'extension de la hanche, avec une hanche maintenue fléchie ?",
+   "pourquoi": "Un abcès du psoas descend le long du muscle jusqu'à l'aine ; l'étirement du psoas réveille la douleur.",
+   "comment": "Le médecin étend passivement la hanche en décubitus latéral, vérifie que les rotations douces restent possibles et demande un scanner.",
+   "oui": "dx:psoas", "non": "q_kyste", "lo": "abcès du psoas", "ln": "pas de psoïtis"},
+ "q_kyste": {"e": "E3C", "q": "Chez un enfant, la masse est-elle ovale, indolore, mobile le long du cordon et transilluminable ?",
+   "pourquoi": "Un reliquat du canal péritonéo-vaginal piège du liquide le long du cordon.",
+   "comment": "Le médecin palpe le cordon au-dessus du testicule et éclaire la masse avec une lampe.",
+   "oui": "dx:kystecordon", "non": "imp:masse", "lo": "kyste du cordon", "ln": "aucun profil"},
+ # É3D
+ "q_meca": {"e": "E3D", "q": "La douleur augmente-t-elle à la marche, avec une raideur matinale brève et une rotation interne de hanche limitée ?",
+   "pourquoi": "L'usure du cartilage de la hanche projette sa douleur au pli de l'aine et limite d'abord la rotation interne.",
+   "comment": "Le médecin mobilise la hanche fléchie en rotation interne et demande une radiographie du bassin de face.",
+   "oui": "dx:coxarthrose", "non": "q_sport", "lo": "hanche arthrosique", "ln": "hanche libre"},
+ "q_sport": {"e": "E3D", "q": "La douleur survient-elle à l'effort sportif et se reproduit-elle à l'adduction contrariée de la cuisse ?",
+   "pourquoi": "Les tractions répétées des adducteurs sur le pubis enflamment leur insertion chez le sportif.",
+   "comment": "Le médecin fait serrer les genoux contre son poing et palpe l'insertion des adducteurs sur le pubis.",
+   "oui": "dx:adducteurs", "non": "imp:douleur", "lo": "pubalgie", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "masse": {"titre": "Aucune masse typique ne se confirme", "texte": "Le médecin demande une échographie de l'aine et n'incise aucune masse avant d'avoir exclu une origine vasculaire."},
+ "ganglion": {"titre": "Le ganglion reste inexpliqué", "texte": "Le médecin réévalue le ganglion après quelques semaines et demande une biopsie s'il persiste ou grossit."},
+ "douleur": {"titre": "Aucune cause de douleur ne se confirme", "texte": "Le médecin demande une IRM de la hanche et du bassin, car une fracture de fatigue ou une hernie occulte peuvent échapper à l'examen."},
+ "fatigue": {"titre": "Une fracture de fatigue doit être exclue", "texte": "Le médecin interdit l'appui sportif et demande une IRM du bassin, car une fracture de fatigue du col fémoral peut se déplacer."},
+}
+
+SORTIES = {
+ "adenoreac": [{"q": "Le ganglion persiste-t-il après le traitement de la porte d'entrée ou dépasse-t-il 2 cm ?", "vers": "q_dur", "pourquoi": "Un ganglion qui ne régresse pas fait rechercher un lymphome ou une métastase."},
+               {"q": "La masse bat-elle sous les doigts ?", "vers": "q_battante", "pourquoi": "Un faux anévrisme peut imiter une adénite : le médecin ne l'incise jamais."}],
+ "coxarthrose": [{"q": "La douleur est-elle fébrile ou brutale et nocturne ?", "vers": "q_arthrite", "pourquoi": "Le médecin exclut d'abord une arthrite septique ou une fracture du col."}],
+ "adducteurs": [{"q": "La douleur persiste-t-elle au repos ou la nuit ?", "vers": "imp:fatigue", "pourquoi": "Une fracture de fatigue du col fémoral ou du pubis imite la pubalgie."}],
+ "inguinale": [{"q": "La hernie devient-elle douloureuse et irréductible ?", "vers": "q_etranglee", "pourquoi": "Une hernie qui ne rentre plus peut s'étrangler."}],
+ "kystecordon": [{"q": "La masse est-elle dure, douloureuse et non transilluminable ?", "vers": "q_torsion", "pourquoi": "Chez l'enfant, une masse inguinale aiguë fait exclure une torsion ectopique ou une hernie étranglée."}],
+}

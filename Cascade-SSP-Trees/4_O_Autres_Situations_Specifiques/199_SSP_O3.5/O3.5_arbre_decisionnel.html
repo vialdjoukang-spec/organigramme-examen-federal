@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel O3.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 199,
+  "code": "O3.5",
+  "titre": "Escarres",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "master/4_O_Autres_Situations_Specifiques/199_SSP_O3.5/json_O3.5_à_Auditer",
+  "regle_or": "Le médecin décharge immédiatement la zone d'appui, exclut d'emblée fasciite nécrosante, sepsis, hémorragie et ischémie critique, sépare l'escarre d'un ulcère artériel, neuropathique, néoplasique ou inflammatoire, puis classe l'escarre par stade pour adapter les soins."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente-t-il une lésion cutanée sur un point d'appui ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O3.5 · Escarres",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une escarre traduit une ischémie tissulaire par pression, cisaillement et macération sur un point d'appui.",
+     "si": "Le patient alité ou immobile présente une rougeur, une phlyctène, une plaie ou une nécrose sur le sacrum, le talon ou un dispositif.",
+     "geste": "Le médecin décharge la zone, examine la plaie, teste le blanchiment à la pression et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "La pression écrase les capillaires entre l'os et la surface d'appui.",
+      "cascade": "Le tissu manque d'oxygène et se nécrose.",
+      "consequence_cible": "Le muscle profond meurt avant la peau."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une infection grave, une hémorragie, une ischémie critique ou une nécrose profonde menacent-elles le patient ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · lactates · extension · pouls distaux",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une extension rapide, un choc, des lactates élevés, un saignement actif ou un pied froid sans pouls imposent une prise en charge urgente.",
+     "si": "Le patient présente fièvre, frissons, hypotension, confusion, saignement de la plaie ou douleur ischémique de repos.",
+     "geste": "Le médecin mesure les constantes et les lactates, trace l'érythème au feutre, palpe les pouls et recherche un contact osseux.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Les germes ou l'ischémie gagnent les tissus profonds et la circulation.",
+      "cascade": "La nécrose s'étend sous une peau trompeuse.",
+      "consequence_cible": "Le sepsis, l'hémorragie ou l'amputation menacent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une fasciite, un sepsis, une hémorragie, une ostéomyélite ou une nécrose profonde expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "fasciite",
+     "type": "rouge",
+     "label": "Fasciite nécrosante ou gangrène de Fournier",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une extension en quelques heures avec choc et lactates élevés impose le débridement chirurgical en urgence absolue.",
+     "si": "La lésion périnéale ou fessière s'étend vite, devient très douloureuse, crépite et le patient s'effondre.",
+     "geste": "Le médecin alerte le 144, pose deux voies veineuses, débute l'antibiothérapie et adresse au bloc pour débridement large.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des germes aérobies et anaérobies agissent en synergie.",
+      "cascade": "Ils thrombosent les perforantes et détruisent le fascia.",
+      "consequence_cible": "La nécrose dépasse largement l'érythème visible."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Fasciite nécrosante (N49.8)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Intervention, chirurgie et molécules suisses (Compendium.ch / AIPS)",
+       "Critères d'initiation et d'escalade",
+       "Durée, relais et réhabilitation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Urgence vitale immédiate (< 1 h) — Réanimation, antalgie et antibiothérapie IV large spectre",
+        "2 VVP fiables + O2 titré (SpO2 cible 92–96 %) + Ringer-Lactate 500 mL IV si PAS < 90 mmHg (± noradrénaline IVSE si PAM < 65 mmHg) ; antalgie : paracétamol 1 g IV (Dafalgan, AIPS n° 46206) + morphine 2–3 mg IV/5 min si EVA >= 7 (Morphin HCl Bichsel, AIPS n° 53571) ; antibiothérapie IV < 1 h : pipéracilline/tazobactam 4,5 g IV/6 h (AIPS n° 58151) ou méropénème 1–2 g IV/8 h + clindamycine 600–900 mg IV/8 h antitoxinique + vancomycine 25 mg/kg charge puis 15–20 mg/kg IV (AIPS n° 57236) ou linézolide 600 mg IV/12 h",
+        "Dès suspicion clinique (douleur atroce, érythème extensif au feutre, bulles, crépitation, choc septique ou lactates > 2 mmol/L).",
+        "Bloc opératoire immédiat sans délai ; antibiothérapie ciblée à 48–72 h adaptée au DFG, au foie et aux cultures peropératoires (durée globale 10–14 j selon évolution).",
+        "Arrêter immédiatement metformine, AINS et SGLT2 ; vérifier allergies et ajuster vancomycine selon taux résiduels et DFG."
+       ],
+       [
+        "1re ligne chirurgicale absolue — Débridement large et reprises itératives second-look",
+        "Débridement chirurgical large en urgence absolue de tout fascia grisâtre décollé (« eau de vaisselle ») jusqu'en tissu sain qui saigne ; prélèvements profonds peropératoires ; plaie laissée largement ouverte ; reprises itératives programmées (second-look à 24 h) ; discussion précoce de colostomie de décharge si contamination fécale périnéale",
+        "Tout patient suspect ou confirmé de fasciite nécrosante (ne jamais attendre le scanner si instable ou franc).",
+        "Second-look obligatoire à 24 h puis toutes les 24–48 h jusqu'à absence totale d'extension nécrotique.",
+        "Interdiction formelle de refermer la plaie sous tension à la phase aiguë ; surveiller H2–H6 aux soins intensifs."
+       ],
+       [
+        "2e ligne subaiguë et chronique — VAC, greffes, thromboprophylaxie et réhabilitation précoce",
+        "Thérapie par pression négative (VAC) sur lit propre détergé ; greffes de peau mince ou lambeaux plastiques une fois l'infection contrôlée ; thromboprophylaxie par énoxaparine 40 mg/j SC si alitement (Clexane, AIPS n° 49456) dès contrôle hémostatique ; nutrition hyperprotidique précoce et réhabilitation précoce (mobilisation, physiothérapie)",
+        "Lit opératoire propre granuleux après second-look négatifs et apyrexie durable en soins intensifs / chirurgie.",
+        "VAC pendant 1–3 semaines puis couverture plastique ; rétablissement de continuité digestive différé après cicatrisation complète.",
+        "Contrôler DFG avant énoxaparine ; prévenir escarres secondaires d'alitement prolongé et poursuivre éducation glycémique."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "sepsis",
+     "type": "rouge",
+     "label": "Sepsis à point de départ d'escarre",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des lactates au-dessus de 2 mmol/L ou une instabilité hémodynamique imposent le bundle de la première heure.",
+     "si": "Le patient porteur d'une escarre devient fébrile, hypotendu et confus.",
+     "geste": "Le médecin remplit, prélève les hémocultures, débute l'antibiothérapie IV et contrôle le foyer par parage.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les germes de la nécrose passent dans le sang.",
+      "cascade": "Les cytokines provoquent vasoplégie et fuite capillaire.",
+      "consequence_cible": "Le choc septique s'installe."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Bactériémie et sepsis sur escarre (A41.5)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Molécules et interventions suisses (Compendium.ch / AIPS)",
+       "Critères d'initiation et d'escalade",
+       "Durée, relais et désescalade",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Bundle 1re heure (sepsis sur escarre)",
+        "Ringer-Lactate 30 mL/kg IV sur 3 h + Pipéracilline-tazobactam 4,5 g IV/6 h (ou Céfépime 2 g IV/8 h + Métronidazole 500 mg IV/8 h ; alternative Ceftriaxone 2 g/j + Métronidazole 500 mg/8 h)",
+        "Dès suspicion de sepsis (qSOFA >= 2 ou SOFA >= 2) après 2 paires d'hémocultures et lactates, délai < 1 h",
+        "Réévaluation et désescalade ciblée à 48–72 h selon antibiogramme ; durée totale 5–7 j si non compliqué et foyer contrôlé",
+        "Adapter au DFG dès J2 (dose de charge pleine à J1) ; vérifier allergie pénicillines ; surveiller surcharge volémique si IC"
+       ],
+       [
+        "2e ligne — Escalade choc septique, SARM ou BLSE",
+        "Noradrénaline IVSE 0,05–1 µg/kg/min (cible PAM >= 65 mmHg) + Méropénème 1 g IV/8 h + Vancomycine IV (charge 25–30 mg/kg puis 15–20 mg/kg/8–12 h)",
+        "Hypotension persistante malgré remplissage, lactates > 2–4 mmol/L, portage BLSE/SARM ou hospitalisation prolongée",
+        "Sevrage progressif de la noradrénaline selon PAM ; arrêt vancomycine à 48 h si hémocultures négatives pour SARM",
+        "Dosage résiduel vancomycine (cible 15–20 mg/L) ; surveiller néphrotoxicité (créatinine/j) et ischémie distale sous vasopresseurs"
+       ],
+       [
+        "3e ligne — Contrôle du foyer et bactériémie compliquée (S. aureus / ostéomyélite)",
+        "Parage chirurgical et drainage d'abcès profond au bloc + Flucloxacilline 2 g IV/4 h (si SASM) + Énoxaparine 40 mg/j SC",
+        "Nécrose humide extensive, abcès profond à l'IRM/CT, persistance de bactériémie à 48 h ou S. aureus positif",
+        "S. aureus non compliqué : 14 j IV ; endocardite ou ostéomyélite prouvée : 4–6 semaines avec relais oral guidé par infectiologue",
+        "Hémocultures de contrôle à 48–72 h obligatoires pour S. aureus ; ETT/ETO systématique ; bilan hépatique sous flucloxacilline"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "hemorragie",
+     "type": "rouge",
+     "label": "Hémorragie de plaie",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un saignement actif avec chute de l'hémoglobine ou instabilité impose l'hémostase et la transfusion.",
+     "si": "La plaie saigne abondamment, souvent sous anticoagulant ou antiagrégant.",
+     "geste": "Le médecin comprime, applique un pansement hémostatique, ligature un vaisseau pulsatile et transfuse si nécessaire.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'infection ou la nécrose érodent un vaisseau.",
+      "cascade": "Les anticoagulants empêchent le caillot.",
+      "consequence_cible": "Le saignement persiste et l'hémoglobine chute."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Hémorragie aiguë sur escarre (R58)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Interventions et molécules suisses (Compendium.ch / AIPS)",
+       "Critères d'initiation et d'escalade",
+       "Durée, relais et soins chroniques",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Hémostase locale immédiate (saignement en nappe)",
+        "Compression manuelle directe prolongée 10–15 min + pansement hémostatique Alginate de calcium pur (± compresse Acide tranexamique 500 mg local) + Paracétamol 1 g PO/IV/6 h (max 4 g/j) + hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV",
+        "Dès objectivation d'un saignement actif sur escarre ou tissu bourgeonnant",
+        "Laisser l'alginate en place 24–48 h puis retrait doux au sérum physiologique ; relais vers soins doux siliconés non traumatiques",
+        "Ne jamais relâcher la compression avant 10–15 min ; vérifier DFG, grossesse, allergies ; proscrire AINS"
+       ],
+       [
+        "2e ligne — Vaisseau artériolaire pulsatile ou échec compression",
+        "Suture hémostatique, ligature ou électrocoagulation chirurgicale + suspension temporaire de l'anticoagulant en cours",
+        "Saignement actif pulsatile artériolaire ou persistance du saignement après 15 min de compression + alginate",
+        "Réévaluation à 48–72 h pour reprise sécurisée de l'anticoagulation adaptée au risque thrombotique et rénal",
+        "Contrôle visuel rapproché du pansement et des constantes ; proscrire tout débridement mécanique agressif"
+       ],
+       [
+        "3e ligne — Instabilité hémodynamique, chute d'Hb ou surdosage grave",
+        "Transfusion CGR (seuil Hb < 70 g/L ou < 80–90 g/L si coronarien) + Vitamine K1 5–10 mg IV + CCP (si AVK) ou Idarucizumab 5 g IV (si dabigatran)",
+        "Instabilité hémodynamique, décompensation coronarienne, Hb effondrée ou hémorragie grave sous anticoagulant",
+        "Stabilisation hospitalière, supplémentation martiale si anémie résiduelle modérée, éducation aux drapeaux rouges",
+        "NFS, INR, CRP, créatinine et électrolytes à 24–72 h ; ECG et troponine si coronarien ; surveiller surcharge post-transfusion"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "osteomyelite",
+     "type": "rouge",
+     "label": "Ostéomyélite sur escarre",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un contact osseux avec fièvre et CRP élevée fait rechercher une ostéomyélite.",
+     "si": "L'escarre sacrée ou ischiatique expose l'os et le patient a de la fièvre.",
+     "geste": "Le médecin demande l'IRM et la biopsie osseuse, puis organise parage osseux et antibiothérapie ciblée.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les germes envahissent l'os par contiguïté.",
+      "cascade": "Les séquestres et le biofilm protègent les bactéries.",
+      "consequence_cible": "L'infection osseuse devient chronique."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Ostéomyélite sur escarre (M86.9)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Molécules et interventions suisses (Compendium.ch / AIPS)",
+       "Critères d'initiation et d'escalade",
+       "Durée, relais et chirurgie",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Patient stable sans sepsis (biopsie d'abord)",
+        "Paracétamol 1 g PO/IV/6 h (max 4 g/j), hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV, IRM + biopsie osseuse puis antibiothérapie ciblée",
+        "Escarre stade 4, contact osseux positif, apyrétique et hémodynamiquement stable",
+        "Antibiothérapie ciblée 4–6 semaines (Flucloxacilline 2 g IV/4 h puis relais PO ou Ciprofloxacine 500–750 mg/12 h PO selon germe)",
+        "Vérifier DFG, bilan hépatique, grossesse et allergies ; NFS, CRP, créatinine et électrolytes à 24–72 h puis 1x/semaine"
+       ],
+       [
+        "2e ligne — Sepsis associé ou abcès profond",
+        "Hémocultures puis Pipéracilline-tazobactam 4,5 g IV/6 h (ou Céfépime 2 g/8 h + Métronidazole 500 mg/8 h) ± Vancomycine IV",
+        "Fièvre mal tolérée, bactériémie associée, instabilité hémodynamique ou abcès pelvien/fessier profond",
+        "Drainage chirurgical urgent de l'abcès et désescalade ciblée à 48–72 h pour une durée totale de 4–6 semaines",
+        "Dosages résiduels vancomycine (15–20 mg/L) ; adapter bêta-lactamines au DFG ; surveiller fonction rénale"
+       ],
+       [
+        "3e ligne — Stratégie curative chirurgicale et biofilm",
+        "Parage osseux chirurgical + couverture par lambeau musculo-cutané + bithérapie orale anti-biofilm (ex. Lévofloxacine + Rifampicine si SASM) + Énoxaparine 40 mg/j SC",
+        "Patient opérable (Cierny-Mader A/B) avec os nécrotique et projet de guérison définitive",
+        "4–6 semaines d'antibiothérapie (discutée plus courte si résection osseuse complète saine) + alitement post-lambeau 4–6 semaines",
+        "Jamais de rifampicine en monothérapie ni sur plaie ouverte ; contrôler interactions enzymatiques et transaminases"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "stade4",
+     "type": "rouge",
+     "label": "Escarre stade 4",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une escarre qui expose l'os, le tendon ou le muscle impose le parage chirurgical et la recherche d'ostéite.",
+     "si": "La plaie profonde montre l'os ou le muscle et se décolle en périphérie.",
+     "geste": "Le médecin organise le parage, la décharge absolue, la renutrition et la pression négative sur lit propre.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La nécrose détruit tous les plans jusqu'à l'os.",
+      "cascade": "La destruction profonde dépasse la surface visible en cône inversé.",
+      "consequence_cible": "L'os s'expose et l'ostéomyélite menace."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Escarre stade 4 (L89.3)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Intervention, dispositifs et molécules suisses (Compendium.ch / AIPS)",
+       "Critères d'initiation et d'escalade",
+       "Durée et suivi thérapeutique",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne médico-chirurgicale — Parage chirurgical et antalgie multimodale graduée",
+        "Parage chirurgical complet des tissus nécrotiques + décharge absolue sur matelas à air alterné (LiMA) ; antalgie multimodale graduée : paracétamol 1 g 4×/j PO/IV (Dafalgan, AIPS n° 46206, max 4 g/j), ibuprofène 400–600 mg 3×/j PO (Brufen, AIPS n° 36222, <= 5 j avec oméprazole 20 mg/j si risque gastrique, hors IR/grossesse) ; si douleur sévère : morphine titrée 2–3 mg IV/5 min (Morphin HCl Bichsel, AIPS n° 53571) ; si migraine aiguë associée : sumatriptan 50–100 mg PO ou 6 mg SC",
+        "Dès diagnostic d'escarre stade 4 ; réaliser biopsie osseuse en zone saine après parage avant antibiothérapie chez le patient stable sans sepsis.",
+        "Réévaluation EVA douleur à H1 et J7 ; énoxaparine 40 mg/j SC (Clexane, AIPS n° 49456) pendant l'alitement si absence d'hémorragie.",
+        "Surveillance rénale et digestive stricte sous AINS, prévention du fécalome sous morphine (Movicol, AIPS n° 53869) et dépistage des drapeaux rouges neurologiques."
+       ],
+       [
+        "2e ligne infectieuse — Antibiothérapie ciblée sur ostéomyélite ou infection profonde documentée",
+        "Uniquement si infection profonde/ostéomyélite documentée (biopsie osseuse/IRM) ou sepsis : empirique IV initiale si sepsis par pipéracilline/tazobactam 4,5 g IV/6 h (AIPS n° 58151) + vancomycine IV (AIPS n° 57236) puis désescalade ciblée selon antibiogramme",
+        "Antibiothérapie IV immédiate si fièvre, frissons ou choc septique ; sinon attente des résultats de biopsie osseuse post-parage.",
+        "Durée prolongée de 4 à 6 semaines en cas d'ostéomyélite documentée avec relais oral biodisponible si germe sensible.",
+        "Ne jamais prescrire d'antibiotiques sur un simple écouvillon superficiel ; contrôler créatinine et taux résiduels de vancomycine."
+       ],
+       [
+        "2e ligne locale et nutritionnelle — VAC, renutrition hyperprotéique et comorbidités chroniques",
+        "Thérapie par pression négative (VAC) à 125 mmHg sur lit propre détergé + renutrition hyperprotéique 1,5 g/kg/j ; mobilisation précoce et physiothérapie ciblée ; si ostéoporose fracturaire associée : vitamine D3 800 UI/j (Vi-De 3, AIPS n° 70409) + calcium 1000 mg/j + acide zolédronique 5 mg IV/an ; si migraine comorbide >= 4 j/mois : prophylaxie par propranolol 40–160 mg/j ou topiramate",
+        "Après contrôle infectieux initial et validation vasculaire pour préparer le comblement ou la chirurgie reconstructrice.",
+        "VAC renouvelée 3×/semaine pendant 3–8 semaines ; suivi médico-chirurgical et nutritionnel rapproché hebdomadaire.",
+        "Vérifier calcémie et DFG >= 35 mL/min avant acide zolédronique ; proscrire bêta-bloquant si asthme ou hypotension sévère."
+       ],
+       [
+        "3e ligne reconstructrice — Chirurgie par lambeau chez patient sélectionné",
+        "Résection osseuse superficielle d'ostéite résiduelle et couverture par lambeau musculo-cutané fessier ou ischio-jambier (et colostomie temporaire si souillure fécale incontrôlable)",
+        "Escalade chez patient opérable après normalisation de l'albumine (> 30–35 g/L), sevrage tabagique strict et guérison infectieuse.",
+        "Décharge stricte post-opératoire 3–6 semaines puis remise en charge progressive par paliers sous contrôle cutané.",
+        "Risque élevé de récidive (> 30 %) ou de lâchage de suture en cas de reprise d'appui prématurée."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "dtpi",
+     "type": "rouge",
+     "label": "Lésion profonde des tissus",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une zone violacée sur peau intacte impose une décharge absolue immédiate.",
+     "si": "La peau sur le point d'appui devient violacée ou noire sans plaie ouverte.",
+     "geste": "Le médecin décharge absolument, surveille l'ouverture et recherche une collection par échographie.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La pression se concentre à l'interface os-muscle.",
+      "cascade": "Le muscle meurt de l'intérieur vers l'extérieur.",
+      "consequence_cible": "La peau peut s'effondrer en escarre stade 4."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Lésion profonde des tissus DTPI (L89.9)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Interventions et molécules suisses (Compendium.ch / AIPS)",
+       "Critères d'initiation et d'escalade",
+       "Durée, relais et évolution",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne — DTPI à peau intacte (urgence mécanique)",
+        "Décharge mécanique ABSOLUE immédiate (matelas à air motorisé, suspension talonnière), pansement hydrocellulaire siliconé atraumatique, Paracétamol 1 g PO/IV/6 h (max 4 g/j), hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV",
+        "Dès identification d'une tache violacée/bordeaux ou phlyctène sanglante post-pression prolongée",
+        "Maintien de la décharge stricte 2–3 semaines ; résorption possible sans ulcération ; ajustement antalgique à 48–72 h",
+        "Zéro massage, zéro ponction de phlyctène, zéro antibiotique sur peau intacte ; vérifier DFG, grossesse, allergies"
+       ],
+       [
+        "2e ligne — Ouverture cutanée avec nécrose avérée sans artériopathie",
+        "Équipe plaies et cicatrisation, débridement prudent autolytique (hydrogel) ou mécanique ciblé, pansements absorbants adaptés, Énoxaparine 40 mg/j SC si alitement",
+        "Effondrement cutané en stade 3–4 avec nécrose avérée et perfusion artérielle vérifiée (IPS > 0,8)",
+        "Soins de plaie prolongés jusqu'à bourgeonnement et épidermisation ; renutrition hyperprotidique 1,2–1,5 g/kg/j",
+        "Contre-indication absolue au débridement d'une plaque sèche talonnière si artériopathie sévère sans avis vasculaire"
+       ],
+       [
+        "3e ligne — Escalade collection profonde ou sepsis",
+        "Échographie des parties molles + Hémocultures (2 paires) + Antibiothérapie IV empirique (Pipéracilline-tazobactam 4,5 g IV/6 h) et avis chirurgical",
+        "Apparition de fièvre, érythème extensif, fluctuation abcédée à l'échographie ou instabilité hémodynamique",
+        "Drainage chirurgical si abcès collecté ; désescalade antibiotique à 48–72 h selon microbiologie profonde",
+        "NFS, CRP, créatinine et électrolytes à 24–72 h ; adapter posologies au DFG selon Compendium.ch"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Ulcères qui imitent l'escarre",
+   "question": "Une ischémie, une neuropathie, un cancer, une inflammation ou une macération expliquent-ils la lésion ?",
+   "noeuds": [
+    {
+     "id": "arteriel",
+     "type": "profil",
+     "label": "Ulcère artériel ou ischémique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une nécrose sèche du talon avec pouls absents impose la revascularisation avant tout débridement.",
+     "si": "Le patient présente une douleur de repos, un pied froid et une nécrose noire sèche.",
+     "geste": "Le médecin ne débride pas la nécrose sèche, protège la zone, mesure l'IPS et adresse en angiologie.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'artériopathie réduit la perfusion distale.",
+      "cascade": "Le moindre appui nécrose la peau.",
+      "consequence_cible": "La plaie ne cicatrise pas sans revascularisation."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Ulcère artériel / ischémique (I70.2)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Intervention, dispositifs et molécules suisses (Compendium.ch / AIPS)",
+       "Critères d'initiation et d'escalade",
+       "Durée et relais thérapeutique",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne urgente — Protection sèche sans débridement et bilan vasculaire immédiat",
+        "NE PAS DÉBRIDER la nécrose sèche non infectée avant revascularisation ; décharge talonnière stricte dans le vide par coussin sous le mollet + pansement sec protecteur ; avis angiologique ou de chirurgie vasculaire urgent (< 24 h) ; sécurisation des constantes vitales, antalgie ciblée par paracétamol 1 g PO/IV toutes les 6 h (Dafalgan, AIPS n° 46206, max 4 g/j), hydratation adaptée (1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV)",
+        "Dès découverte d'une nécrose sèche noire talonnière ou d'un ulcère distal avec pouls abolis ou IPS < 0,9.",
+        "Maintien du pansement sec intact jusqu'à revascularisation ; vérification systématique des contre-indications (DFG, grossesse, allergies).",
+        "Proscrire formellement curette, bistouri, hydrogel ramollissant, compression élastique et bouillottes chaudes."
+       ],
+       [
+        "2e ligne de revascularisation et prévention secondaire FRCV",
+        "Revascularisation par angioplastie transluminale percutanée (ballon/stent) ou pontage veineux/prothétique ; contrôle intensif des FRCV : Aspirin Cardio 100 mg/j PO (AIPS n° 51795) ou clopidogrel 75 mg/j PO (Plavix, AIPS n° 54509) + statine haute intensité (atorvastatine 40–80 mg/j ou rosuvastatine 20–40 mg/j) + sevrage tabagique total + équilibration diabétique",
+        "Dès confirmation anatomique par écho-Doppler + angio-CT / artériographie d'une lésion accessible en ischémie critique.",
+        "Relais oral ou ajustement posologique à 48–72 h selon évolution clinique et biologique ; éducation aux drapeaux rouges et prévention des récidives.",
+        "Hydratation et contrôle créatinine avant/après contraste iodé ; poursuivre antiagrégant et statine à vie."
+       ],
+       [
+        "2e ligne antalgique — Douleur ischémique de décubitus sévère",
+        "Position légèrement déclive sans surélever le pied + morphine titrée 2–3 mg IV/5 min si douleur aiguë sévère (Morphin HCl Bichsel, AIPS n° 53571) ou relais oral contrôlé associé au paracétamol 1 g 4×/j et macrogol (Movicol, AIPS n° 53869)",
+        "Si EVA douleur >= 7 au repos nocturne avant revascularisation malgré paracétamol.",
+        "Sevrage progressif de la morphine dès amélioration de la perfusion après angioplastie ou pontage.",
+        "Éviter les AINS néphrotoxiques (Brufen) en ischémie critique et chez le patient âgé hypovolémique."
+       ],
+       [
+        "3e ligne urgente — Nécrose humide infectée, lymphangite ou non-revascularisable",
+        "Si nécrose humide purulente ou lymphangite : 2 paires d'hémocultures + prélèvement profond puis antibiothérapie IV large spectre immédiate (pipéracilline/tazobactam 4,5 g IV/6 h AIPS n° 58151 ou ceftriaxone 2 g/j AIPS n° 44625 + métronidazole 500 mg/8 h) et drainage prudent + revascularisation urgente ; si non revascularisable : discussion iloprost IV ou amputation adaptée",
+        "Escalade immédiate dès humidification purulente, fièvre, lymphangite ou gangrène humide menaçant le membre et la vie.",
+        "Relais oral ciblé à 48–72 h sur antibiogramme pendant 10–14 jours (ou selon niveau d'amputation).",
+        "Surveillance quotidienne de l'extension/humidification de la nécrose et contrôle NFS, CRP, créatinine, électrolytes à 24–72 h."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "mpp",
+     "type": "profil",
+     "label": "Mal perforant plantaire",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un ulcère indolore sous une tête métatarsienne chez un diabétique signe un mal perforant plantaire.",
+     "si": "Le patient diabétique présente une plaie plantaire indolore entourée d'hyperkératose.",
+     "geste": "Le médecin teste le monofilament, recherche un contact osseux au stylet, débride l'hyperkératose et décharge le pied.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La neuropathie supprime la douleur d'alarme.",
+      "cascade": "Les déformations exposent les têtes métatarsiennes à la pression.",
+      "consequence_cible": "L'ulcère s'infecte et atteint l'os."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Mal perforant plantaire (E11.6)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Intervention, dispositifs et molécules suisses (Compendium.ch / AIPS)",
+       "Critères d'initiation et d'escalade",
+       "Durée, relais et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate — Débridement du cal, décharge stricte et soins locaux",
+        "Débridement mécanique régulier de l'hyperkératose périphérique après exclusion d'ischémie critique au Doppler ; décharge mécanique stricte continue par botte de décharge (contact total ou botte amovible verrouillée) ou chaussure de décharge Barouk ; pansement simple adapté non occlusif ; paracétamol 1 g PO si inconfort post-parage (Dafalgan, AIPS n° 46206)",
+        "Dès diagnostic d'un ulcère plantaire d'hyperpression sur neuropathie sensitive (monofilament 10 g aboli).",
+        "Cicatrisation attendue en 6–12 semaines si décharge strictement respectée ; contrôle hebdomadaire en consultation pied diabétique.",
+        "Ne jamais débrider agressivement en cas d'ischémie critique associée ; proscrire tout pas pieds nus et tout coricide chimique."
+       ],
+       [
+        "2e ligne infectieuse ou chronique — Antibiothérapie ciblée, chaussage sur mesure et réévaluation antidiabétique",
+        "Si infection légère (grade 2) : prélèvement profond post-débridement puis amoxicilline/clavulanate 1 g 3×/j PO × 7–14 j (si allergie pénicilline : clindamycine selon Compendium.ch et DFG) ; en phase chronique : chaussures orthopédiques sur mesure, podologie régulière prescrite (LAMal) et contrôle glycémique optimisé avec réévaluation du schéma antidiabétique (réduction de 10–20 % de l'insuline après hypoglycémie ou arrêt des sulfonylurées à risque au profit d'options sans hypoglycémie comme empagliflozine Jardiance AIPS n° 63227 si DFG compatible) et éducation autocontrôle",
+        "Signes cliniques d'infection locale ou nécessité de prévention secondaire à la cicatrisation.",
+        "Relais/ajustement posologique à 48–72 h sur culture profonde ; relais podologue et bottier orthopédiste au long cours.",
+        "Contrôler DFG, allergies et grossesse avant antibiotiques ; ne jamais prélever ni traiter par antibiotiques un ulcère propre non infecté."
+       ],
+       [
+        "Urgence métabolique — Protocole hypoglycémie aiguë chez le patient diabétique",
+        "Si patient conscient : 15 g de glucides rapides PO (3 morceaux de sucre ou 150 mL jus de fruit) ; si patient inconscient ou voie orale impossible : glucose 20–40 % 10–20 g IV lent ou glucagon 1 mg IM/SC ou 3 mg intranasal (Baqsimi selon Compendium.ch)",
+        "Dès glycémie capillaire < 3,9 mmol/L (ou < 3,0 mmol/L sévère) avec ou sans troubles de conscience.",
+        "Contrôle glycémique à 15 min puis toutes les 1–2 h ; surveillance hospitalière prolongée >= 24 h obligatoire si intoxication/surdosage aux sulfonylurées.",
+        "Ne jamais donner de boisson ou aliment solide per os si trouble de conscience ou risque d'inhalation ; adapter schéma antidiabétique ensuite."
+       ],
+       [
+        "3e ligne chirurgicale et septique — Phlegmon du pied, ostéite ou sepsis (grade 3–4)",
+        "Hospitalisation urgente + prélèvements profonds/hémocultures puis antibiothérapie IV large spectre (pipéracilline/tazobactam 4,5 g IV/6 h AIPS n° 58151 ± vancomycine 15–20 mg/kg IV AIPS n° 57236 si suspicion SARM) + drainage chirurgical d'abcès/phlegmon ou résection osseuse ; si ostéite chronique : antibiothérapie ciblée 4–6 semaines après biopsie osseuse",
+        "Contact osseux positif avec ostéite, pus profond dans les gaines, rougeur/chaleur extensive > 2 cm, sepsis ou gangrène humide.",
+        "Relais oral ciblé à 48–72 h ou après drainage selon antibiogramme ; durée 4–6 semaines si ostéite.",
+        "Écarter simultanément une ischémie critique nécessitant revascularisation rapide et un pied de Charcot aigu."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "marjolin",
+     "type": "profil",
+     "label": "Ulcère de Marjolin",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un bourgeon atypique ou une plaie chronique résistant à des soins bien conduits impose des biopsies multiples.",
+     "si": "L'escarre ancienne développe un bourgeon charnu qui grossit vite.",
+     "geste": "Le médecin réalise des biopsies des berges et du centre et adresse en oncologie.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'inflammation chronique induit des mutations.",
+      "cascade": "Un carcinome épidermoïde naît dans la cicatrice.",
+      "consequence_cible": "La tumeur échappe longtemps à la surveillance immunitaire."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Ulcère de Marjolin (C44.5)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Intervention, chirurgie et molécules suisses (Compendium.ch / AIPS)",
+       "Critères d'initiation et d'escalade",
+       "Durée, relais et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne urgente — Stabilisation, biopsies multiples et exérèse chirurgicale large oncologique",
+        "Biopsies multiples urgentes des berges et du centre ; sécurisation des constantes vitales, antalgie par paracétamol 1 g PO/IV toutes les 6 h max 4 g/j (Dafalgan, AIPS n° 46206), hydratation adaptée (1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV), traitement étiologique (< 24 h) avec contrôle contre-indications (DFG, grossesse, allergies) ; exérèse chirurgicale large oncologique R0 (marges 1–2 cm) avec curage si atteinte ganglionnaire",
+        "Dès suspicion clinique (bourgeon atypique, saignement, odeur, résistance aux soins) puis confirmation histologique de carcinome épidermoïde.",
+        "Réévaluation clinique et biologique SI (NFS, CRP, créatinine, électrolytes) à 24–72 h ; relais oral antalgique et ajustement à 48–72 h.",
+        "Ne jamais reconstruire par lambeau avant confirmation R0 ; contrôler fonction rénale avant tout scanner injecté ; éviter les AINS si hémorragie."
+       ],
+       [
+        "2e ligne reconstructrice et adjuvante — Reconstruction plastique, radiothérapie et suivi",
+        "Suivi oncologique rapproché et reconstruction par lambeau musculo-cutané ou greffe si possible après marges saines R0 ; prophylaxie thromboembolique péri-opératoire par énoxaparine 40 mg/j SC si alitement (Clexane, AIPS n° 49456) ; radiothérapie adjuvante sur discussion RCP si tumeur > 5 cm, périnerveux ou N+ ; éducation drapeaux rouges et prévention des récidives",
+        "Après exérèse complète à marges saines ou facteurs de haut risque histologique en concertation multidisciplinaire.",
+        "Suivi tous les 3 mois pendant 2 ans puis tous les 6 mois jusqu'à 5 ans par dermatologue, chirurgien plasticien et oncologue.",
+        "Vérifier DFG avant énoxaparine ; surveiller tout nouveau nodule ou fissure sur lambeau cicatriciel."
+       ],
+       [
+        "3e ligne systémique ou palliative — Formes inopérables, métastatiques ou hémorragiques",
+        "Immunothérapie anti-PD-1 en 1re intention oncologique (cémiplimab 350 mg IV toutes les 3 semaines selon Compendium.ch) ou chimiothérapie platine après bilan RCP ; si hémorragie tumorale active : alginate de calcium hémostatique ; si douleur sévère : morphine HCl 2–3 mg IV/5 min titrée (Morphin HCl Bichsel, AIPS n° 53571) ou relais oral ; gel métronidazole contre odeurs tumorales",
+        "Envahissement pelvien ou osseux inopérable, métastases pulmonaires ou ganglionnaires non résécables, ou saignement aigu.",
+        "Réponse évaluée toutes les 9–12 semaines par imagerie CT/PET-CT ; soins palliatifs précoces de confort si besoin.",
+        "Dépister toxicités immuno-médiées sous anti-PD-1 (thyroïde, colite, pneumonite) et vérifier contre-indications auto-immunes."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "pyoderma",
+     "type": "profil",
+     "label": "Pyoderma gangrenosum",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un ulcère qui s'aggrave après chaque parage fait suspecter un pyoderma gangrenosum et interdit le débridement.",
+     "si": "L'ulcère douloureux à bords violacés s'étend après chaque geste.",
+     "geste": "Le médecin arrête le débridement, débute la corticothérapie systémique et adresse en dermatologie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des neutrophiles infiltrent la peau sans infection.",
+      "cascade": "Ils libèrent des protéases et des cytokines.",
+      "consequence_cible": "Chaque traumatisme aggrave la lésion par pathergie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Pyoderma gangrenosum (L88)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Intervention, molécules suisses (Compendium.ch / AIPS) et soins locaux",
+       "Critères d'initiation et d'escalade",
+       "Durée, relais et décroissance",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Mesure urgente absolue + 1re ligne systémique — Corticothérapie forte dose et arrêt du parage",
+        "CONTRE-INDICATION FORMELLE AU DÉBRIDEMENT CHIRURGICAL en phase active ; prednisone forte dose 0,5–1 mg/kg/j PO le matin (Prednison Streuli, AIPS n° 22418) ou méthylprednisolone IV si forme fulminante ; pansements doux non adhérents siliconés sans traumatisme ; antalgie par paracétamol 1 g/6 h (Dafalgan, AIPS n° 46206) ± morphine titrée (Morphin HCl Bichsel, AIPS n° 53571) ; protection osseuse Calcimagon-D3 (AIPS n° 53810)",
+        "Dès biopsie des berges prélevée et infection profonde nécrosante raisonnablement écartée.",
+        "Attente d'aplatissement des bords et disparition de la douleur en 2–7 j ; décroissance lente sur plusieurs semaines/mois.",
+        "Vérifier tuberculose (Quantiféron), sérologies B/C/VIH, glycémie et PA ; proscrire AINS si MICI suspectée."
+       ],
+       [
+        "2e ligne d'escalade ou épargne — Biothérapie anti-TNF (infliximab) et immunosuppresseurs",
+        "Infliximab 5 mg/kg IV (semaines 0, 2, 6 puis toutes les 8 semaines selon Compendium.ch), particulièrement si MICI ou forme réfractaire ; OU ciclosporine 3–5 mg/kg/j PO en alternative ; relais d'entretien possible par méthotrexate, azathioprine ou mycophénolate ; traitement complet de la maladie associée (MICI, polyarthrite rhumatoïde, hémopathie)",
+        "Absence d'amélioration franche en 7–14 j sous prednisone seule, forme extensive/mutilante d'emblée ou association à une MICI active.",
+        "Cicatrisation lente sur 2–6 mois avec cicatrices cribriformes ; relais oral et ajustement selon évolution clinique.",
+        "Contrôle strict créatinine et PA sous ciclosporine ; exclusion préalable de tuberculose et sepsis avant infliximab."
+       ],
+       [
+        "Option topique ciblée — Petites lésions débutantes ou péristomiales",
+        "Dermocorticoïde de classe très forte (clobétasol 0,05 %) ou tacrolimus pommade 0,1 % appliqué délicatement sur la bordure active + adaptation non traumatique du socle de stomie",
+        "Petits ulcères uniques superficiels (< 2–3 cm) sans progression nécrotique rapide ni atteinte profonde.",
+        "Réévaluation dermatologique à 7–14 j ; basculer en traitement systémique dès la moindre extension.",
+        "Interdiction absolue de toute greffe ou suture tant que la bordure reste violacée et inflammatoire."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "dai",
+     "type": "profil",
+     "label": "Dermite associée à l'incontinence",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rougeur aux bords irréguliers dans la zone de contact des excrétas signe une dermite d'incontinence.",
+     "si": "Le patient incontinent présente une rougeur du siège sans saillie osseuse en cause.",
+     "geste": "Le médecin prescrit un nettoyage doux et une crème barrière et traite une surinfection candidosique.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'ammoniaque urinaire élève le pH cutané.",
+      "cascade": "Les enzymes fécales digèrent la barrière épidermique.",
+      "consequence_cible": "La peau macère et s'érode."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Dermite associée à l'incontinence (L24.9)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Intervention, dispositifs et molécules suisses (Compendium.ch / AIPS)",
+       "Critères d'initiation et d'escalade",
+       "Durée et suivi thérapeutique",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Soins barrières doux et gestion de l'incontinence (DAI simple)",
+        "Nettoyage doux sans savon alcalin (syndet pH 5–5,5 ou eau tiède), séchage par tamponnement sans frotter, crème barrière fine oxyde de zinc (Oxyplastine) ou film transparent diméthicone/acrylique sans alcool ; changes fréquents avec protections respirantes et prise en charge médicale de l'incontinence (correction fécalome par Movicol AIPS n° 53869 ou diarrhée)",
+        "Dès constatation d'un érythème brillant ou d'érosions superficielles en zone d'exposition aux excrétas.",
+        "Guérison rapide attendue en quelques jours (3–7 j) ; maintien quotidien des soins barrières tant que l'incontinence persiste.",
+        "Proscrire savons alcalins, lingettes parfumées alcoolisées et pansements hydrocolloïdes épais sur plis souillés ; inspecter à chaque change."
+       ],
+       [
+        "2e ligne ciblée — Surinfection candidosique satellite ou dermatite eczématiforme persistante",
+        "Si pustules satellites candidosiques : antifongique topique miconazole ou éconazole crème 2×/j ; si dermatite eczématiforme inflammatoire non infectée persistante après exclusion mycologique : dermatocorticoïde adapté à la zone (mométasone 0,1 % ou bétaméthasone crème 1×/j × 7–14 j puis décroissance) + émollients quotidiens et photoprotection SPF 50+ sur zones exposées",
+        "Dès apparition de pustules périphériques satellites ou persistance inflammatoire eczémateuse non infectieuse.",
+        "Antifongique pendant 7–14 j ; dermocorticoïde court 7–14 j suivi d'une décroissance progressive vers émollients seuls.",
+        "Contre-indication absolue aux dermocorticoïdes sur candidose active ou infection bactérienne cutanée non traitée."
+       ],
+       [
+        "3e ligne différentielle — Complications infectieuses ou allergiques périnéales associées",
+        "Si érysipèle/cellulite bactérienne : amoxicilline 1 g 3×/j PO ou amoxicilline/clavulanate 1 g 3×/j PO (ou céfazoline 2 g IV/8 h si hospitalisé) × 7–10 j ; si zona (< 72 h ou ophtalmique) : valaciclovir 1 g 3×/j PO × 7 j ; si urticaire aiguë allergique : cétirizine 10–20 mg/j PO ; paracétamol 500–1000 mg PO si douleur (Dafalgan, AIPS n° 46206)",
+        "Dès fièvre, placard rouge chaud extensif délimité au feutre, vésicules zostériennes en bande ou papules urticariennes prurigineuses.",
+        "Réévaluation obligatoire à 48 h (contour au feutre de l'érythème infectieux) ; durée antivirale/antibiotique de 7 à 10 jours.",
+        "Vérifier fonction rénale avant valaciclovir et céfazoline ; rechercher immédiatement une atteinte cornéenne si zona ophtalmique."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Escarres par stade",
+   "question": "Quel stade et quel mécanisme décrivent l'escarre ?",
+   "noeuds": [
+    {
+     "id": "stade3",
+     "type": "profil",
+     "label": "Escarre stade 3",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une perte tissulaire jusqu'à l'hypoderme sans os visible définit un stade 3.",
+     "si": "La plaie creuse expose la graisse et se décolle parfois en tunnel.",
+     "geste": "Le médecin décharge sur matelas à air, déterge, renourrit et discute la pression négative.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les vaisseaux perforants s'occluent sous la pression.",
+      "cascade": "Le derme et l'hypoderme se nécrosent.",
+      "consequence_cible": "Les tunnels et l'infection compliquent la plaie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Escarre stade 3 (L89.2)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Intervention, dispositifs et molécules suisses (Compendium.ch / LiMA)",
+       "Critères d'initiation et d'escalade",
+       "Durée et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Décharge absolue, détersion douce et comblement en milieu humide",
+        "Décharge absolue sur matelas à air alterné motorisé (LiMA) et retournements toutes les 2–3 h ; détersion/débridement mécanique doux des tissus nécrotiques ou fibrineux après NaCl 0,9 % et Emla 5 % topique (AIPS n° 46850) ; comblement sans tasser par mèches alginates de calcium ou hydrofibres + pansement secondaire hydrocellulaire ; paracétamol 1 g PO si besoin avant soin (Dafalgan, AIPS n° 46206, max 3–4 g/j)",
+        "Dès diagnostic d'ulcère hypodermique propre ou fibrineux après vérification artérielle (écho-Doppler si talon) ; éviter toute antibiothérapie superflue (Smarter Medicine Suisse).",
+        "Réfection tous les 2–3 jours selon exsudat ; suivi hebdomadaire photographique et métrique ; réévaluation à 2–6 semaines.",
+        "Ne jamais débrider une nécrose sèche du talon chez un artériopathe avant revascularisation ; compter les mèches retirées."
+       ],
+       [
+        "1re ligne associée — Renutrition ciblée et traitement de fond de l'alitement",
+        "Apport protéique 1,2–1,5 g/kg/j avec compléments nutritionnels oraux hyperprotidiques + correction des carences documentées en zinc et vitamine C ; macrogol 1–2 sachets/j (Movicol, AIPS n° 53869) ; énoxaparine 40 mg/j SC si alitement prolongé (Clexane, AIPS n° 49456)",
+        "Chez tout patient avec albumine, préalbumine ou score MNA abaissés ou immobilisation prolongée.",
+        "Supplémentation poursuivie 6–12 semaines jusqu'à normalisation de la préalbumine et réduction cavitaire nette.",
+        "Interpréter albumine et ferritine avec la CRP ; réduire énoxaparine à 20 mg/j si DFG < 30 mL/min."
+       ],
+       [
+        "2e ligne d'escalade — Cavité propre exsudative stagnante et thérapie par pression négative (VAC)",
+        "Thérapie par pression négative (VAC) à 100–125 mmHg en mode continu ou intermittent sur lit détergé propre avec interface non adhérente sur les tunnels mesurés ; relais morphine orale ou titrée IV (Morphin HCl Bichsel, AIPS n° 53571) si douleur sévère à la détersion",
+        "Escalade si perte hypodermique profonde > 2 cm, exsudat abondant ou réduction de surface < 20 % après 2–4 semaines de soins modernes bien conduits.",
+        "Changement des mousses VAC 2 à 3 fois par semaine pendant 2 à 6 semaines avec contrôle photographique hebdomadaire.",
+        "VAC contre-indiquée sur nécrose non détergée, ischémie critique non revascularisée ou ostéomyélite non traitée."
+       ],
+       [
+        "3e ligne urgente — Complication infectieuse profonde (cellulite, abcès, passage stade 4)",
+        "Si érythème > 2 cm, pus, odeur nauséabonde ou fièvre : hémocultures (2 paires) + prélèvement tissulaire profond après parage puis antibiothérapie empirique ciblée (pipéracilline/tazobactam 4,5 g IV/6 h AIPS n° 58151 ou ceftriaxone 2 g/j Rocephin AIPS n° 44625 + métronidazole 500 mg/8 h) et drainage chirurgical d'un tunnel abcédé",
+        "Dès apparition de fièvre, sepsis, fluctuation sous-cutanée ou contact osseux positif indiquant l'évolution vers stade 4 / ostéite.",
+        "Désescalade selon antibiogramme à 48–72 h pour 10–14 j si cellulite profonde (ou 4–6 sem si ostéite documentée).",
+        "Surveiller fonction rénale sous antibiotiques et exclure systématiquement une fasciite nécrosante si douleur atroce ou extension rapide."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "stade2",
+     "type": "profil",
+     "label": "Escarre stade 2",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une phlyctène séreuse ou une désépidermisation superficielle définit un stade 2.",
+     "si": "Le patient présente une bulle claire ou une érosion sur un point d'appui.",
+     "geste": "Le médecin décharge, protège par un pansement adapté et optimise la nutrition ; une phlyctène noirâtre fait suspecter une lésion profonde.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La friction clive la jonction dermo-épidermique.",
+      "cascade": "Une phlyctène séreuse se forme.",
+      "consequence_cible": "L'érosion superficielle cicatrise si la pression cesse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Escarre stade 2 (L89.1)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Intervention, dispositifs et molécules suisses (Compendium.ch / LiMA)",
+       "Critères d'initiation et d'escalade",
+       "Durée et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate — Décharge stricte et soins de base en milieu humide",
+        "Décharge stricte du point d'appui toutes les 2–3 h, matelas à air alterné ou mousse haute spécification (LiMA), talons suspendus dans le vide ; nettoyage doux au NaCl 0,9 % sans antiseptiques cytotoxiques ; pansement hydrocolloïde, interface grasse neutre ou hydrocellulaire siliconé ; paracétamol 500–1000 mg PO toutes les 6 h avant soin (Dafalgan, AIPS n° 46206, max 4 g/j)",
+        "Dès identification d'une phlyctène séreuse intacte ou rompue ou d'une érosion dermique rouge-rosée sur zone d'appui.",
+        "Réévaluation de la plaie tous les 2–3 jours ; cicatrisation attendue en 1–3 semaines sous décharge et nutrition adaptée.",
+        "Interdire formellement gaze sèche, polyvidone iodée prolongée, alcool et prélèvement bactériologique de surface systématique."
+       ],
+       [
+        "1re ligne associée — Optimisation nutritionnelle et contrôle de l'humidité",
+        "Apport protéique 1,2–1,5 g/kg/j et 30–35 kcal/kg/j avec compléments nutritionnels oraux hyperprotidiques (1–2 flacons/j entre les repas) ; crème barrière oxyde de zinc ou diméthicone sur la peau périlésionnelle exposée aux excrétas ; énoxaparine 40 mg/j SC si alitement médical prolongé (Clexane, AIPS n° 49456)",
+        "En présence d'un score MNA bas, d'une albumine < 35 g/L, d'une incontinence urinaire/fécale ou d'un alitement complet.",
+        "Supplémentation maintenue 4–8 semaines selon évolution pondérale et préalbumine ; contrôle macrogol 1–2 sachets/j si constipation (Movicol, AIPS n° 53869).",
+        "Vérifier l'absence de décollement du pansement par les selles ; adapter énoxaparine à 20 mg/j si DFG < 30 mL/min."
+       ],
+       [
+        "2e ligne d'escalade — Douleur aiguë au pansement ou exsudat abondant / colonisation critique",
+        "Crème lidocaïne/prilocaïne 5 % (Emla, AIPS n° 46850) sous film occlusif 30–45 min avant soin douloureux ou antalgique palier 2 bref ; passage d'un hydrocolloïde vers un pansement hydrocellulaire très absorbant ou alginate/hydrofibre mince si exsudat abondant ; pansement à l'argent ou PHMB limité à 14 jours uniquement si signes locaux de colonisation critique",
+        "Escalade si douleur sévère à la réfection, macération des berges sous hydrocolloïde ou stagnation cicatricielle à 10–14 jours.",
+        "Réévaluation rapprochée toutes les 48 h ; arrêt impératif des pansements à l'argent dès la propreté du lit obtenue.",
+        "Éviter l'ibuprofène (Brufen, AIPS n° 36222) chez le sujet âgé dénutri ou insuffisant rénal ; contrôler tolérance cutanée."
+       ],
+       [
+        "3e ligne urgente — Complication infectieuse, progression stade 3 ou phlyctène hématique noirâtre",
+        "Si érysipèle/cellulite périlésionnelle > 2 cm avec fièvre : hémocultures + prélèvement profond puis antibiothérapie systémique ciblée (ex. amoxicilline/clavulanate 1 g 3×/j PO/IV ou ceftriaxone 2 g/j IV Rocephin, AIPS n° 44625 selon gravité) ; si phlyctène hématique noirâtre : suspicion de lésion profonde des tissus (DTPI), avis spécialisé SAfW et bilan Doppler artériel",
+        "Dès apparition de pus franc, fièvre, érythème extensif, fibrine/graisse hypodermique (stade 3) ou teinte violacée/noirâtre.",
+        "Contrôle clinique à 24–48 h, adaptation antibiotique sur antibiogramme pendant 7–10 jours et relais hydrofibres ou VAC si creusement.",
+        "Ne jamais percer ou débrider une phlyctène hématique talonnière avant exclusion d'une artériopathie oblitérante sévère."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "stade1",
+     "type": "profil",
+     "label": "Escarre stade 1",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un érythème persistant qui ne blanchit pas à la pression définit un stade 1.",
+     "si": "Le patient alité présente une rougeur fixe sur un point d'appui.",
+     "geste": "Le médecin change la position toutes les 2 à 3 heures, protège la peau et réévalue.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression bloque la microcirculation.",
+      "cascade": "Le tissu s'ischémie sans perte de substance.",
+      "consequence_cible": "La rougeur fixe annonce une perte tissulaire si la pression persiste."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Escarre stade 1 (L89.0)",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Mesures, dispositifs et molécules suisses (Compendium.ch / LiMA)",
+       "Critères d'initiation et d'escalade",
+       "Durée et évaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate — Décharge mécanique absolue",
+        "Changement de position toutes les 2–3 h (décubitus latéral à 30°), tête de lit <= 30°, talons déchargés dans le vide sur coussin sous les mollets, matelas à air alterné ou mousse viscoélastique (LiMA)",
+        "Dès constatation d'un érythème persistant à la vitropression ou d'un score de Braden < 18.",
+        "Application continue immédiate ; guérison complète attendue en 48–72 h sous décharge stricte.",
+        "Interdire formellement tout massage cutané et toute bouée circulaire gonflable."
+       ],
+       [
+        "1re ligne associée — Protection locale, hydratation et nutrition",
+        "Pansement hydrocolloïde fin, film polyuréthane transparent ou mousse siliconée mince ; hydratation cutanée par émollient neutre ; crème barrière oxyde de zinc si humidité ; apport protéique 1,2–1,5 g/kg/j et 30–35 kcal/kg/j (CNO hyperprotidiques si MNA bas)",
+        "En parallèle de la décharge pour réduire la friction et corriger la dénutrition protéique (albumine/préalbumine basses).",
+        "Film ou hydrocolloïde laissé en place 3–5 jours si transparent ; supplémentation nutritionnelle poursuivie 4–8 semaines si dénutrition.",
+        "Retrait doux sans arrachement épidermique ; pas d'antiseptiques cytotoxiques ni d'antibiotiques."
+       ],
+       [
+        "2e ligne symptomatique — Douleur localisée et terrain à risque thrombotique",
+        "Paracétamol 500–1000 mg PO toutes les 6 h (Dafalgan, AIPS n° 46206, max 4 g/j ou 2 g/j si poids < 50 kg / hépatopathie) ; énoxaparine 40 mg/j SC si alitement médical ou chirurgical prolongé (Clexane, AIPS n° 49456) ; macrogol 1–2 sachets/j (Movicol, AIPS n° 53869)",
+        "Si douleur ou brûlure localisée sur point d'appui gênant le sommeil ; prophylaxie TVP selon score de risque d'alitement.",
+        "Durée brève le temps de la décharge efficace ; réévaluation clinique à 48–72 h et à 2–6 semaines.",
+        "Éviter les AINS (Brufen) chez le sujet âgé déshydraté ou insuffisant rénal ; adapter énoxaparine si DFG < 30 mL/min."
+       ],
+       [
+        "3e ligne d'escalade — Non-résolution ou apparition de drapeaux rouges",
+        "Passage en soins de stade 2 (NaCl 0,9 % + interface/hydrocellulaire) ou prise en charge urgente de lésion profonde (DTPI) si teinte violacée ou phlyctène sanglante ; bilan vasculaire (IPS/Doppler) si siège talonier persistant",
+        "Escalade immédiate si persistance > 72 h, apparition de phlyctène ou de zone violacée profonde.",
+        "Inspection biquotidienne renforcée et coordination infirmière spécialiste plaies SAfW / Spitex.",
+        "Ne jamais débrider une phlyctène hématique ou une plaque violacée talonnière sans bilan artériel."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "dispositif",
+     "type": "profil",
+     "label": "Escarre liée à un dispositif médical",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une lésion qui reproduit la forme d'une sonde, d'un masque ou d'un plâtre signe une escarre de dispositif.",
+     "si": "Le patient porte une sonde, un masque de VNI ou un plâtre et se plaint d'une douleur focale.",
+     "geste": "Le médecin repositionne ou retire le dispositif et fenêtre le plâtre dès la plainte.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le matériel appuie sur des zones sans graisse protectrice.",
+      "cascade": "Le cisaillement et la chaleur humide aggravent la pression.",
+      "consequence_cible": "La peau se nécrose selon la forme du dispositif."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Escarre sur dispositifs médicaux (L89.9)",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Intervention, dispositifs et molécules suisses (Compendium.ch / AIPS)",
+       "Critères d'initiation et d'escalade",
+       "Durée, suivi et réévaluation",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate — Levée de contrainte, interface mousse préventive et réassurance",
+        "Repositionnement ou retrait dès que possible du dispositif (sonde, masque, lunettes O2, collier, bas) ; interposition d'interface mousse polyuréthane fine ou coussinet silicone préventif (Mepilex Lite, Allevyn Thin) ; rassurer le patient hors urgence vitale ; antalgie par paracétamol 1 g PO au besoin, max 3–4 g/j (Dafalgan, AIPS n° 46206) ; éviter antibiothérapie ou examen superflu (Smarter Medicine Suisse)",
+        "Dès découverte d'un érythème fixe, d'une empreinte cutanée ou muqueuse ou d'une gêne sous matériel.",
+        "Contrôle biquotidien des points de contact ; cicatrisation rapide en quelques jours dès la levée de la pression.",
+        "Vérifier fonction hépatique avant doses maximales de paracétamol ; proscrire compresses épaisses sous masque VNI."
+       ],
+       [
+        "Urgence orthopédique — Douleur focalisée sous plâtre ou attelle rigide",
+        "Ouverture immédiate en bivalve ou fenêtrage large du plâtre dès plainte de douleur localisée persistante ; inspection visuelle complète du tégument ; pansement hydrocellulaire fin adapté sous attelle échancrée sans appui sur les malléoles ou le talon",
+        "Toute douleur focalisée persistante, brûlure fixe, paresthésie, tache humide ou odeur sous plâtre.",
+        "Contrôle visuel immédiat puis réévaluation de tolérance à 24–48 h et réajustement orthopédique.",
+        "Contre-indication absolue de calmer une douleur localisée sous plâtre par opioïdes sans inspecter la peau."
+       ],
+       [
+        "2e ligne de suivi — Pansement adapté, protocole de surveillance et hygiène de cicatrisation",
+        "Pansement adapté à l'exsudat (hydrocellulaire silicone doux si érosion cutanée, gel hydratant neutre si érosion muqueuse narinaire) + protocole écrit et horodaté de surveillance des dispositifs + mesures hygiéno-diététiques (hydratation 1,5–2 L/j, protéines 1,2–1,5 g/kg/j, arrêt du tabac) + fixation souple sans traction de la sonde urinaire sur la cuisse",
+        "Poursuite systématique dès plaie constituée ou maintien obligatoire d'un dispositif (VNI chronique, SNG, sonde).",
+        "Contrôle biquotidien des points de contact ; réévaluation programmée à 2–6 semaines (tolérance/observance).",
+        "Coordination interprofessionnelle au cabinet et hôpital (médecin, infirmière plaies, orthopédiste, Spitex / LiMA)."
+       ],
+       [
+        "3e ligne spécialisée — Complication infectieuse ou mutilante (chondrite, fistule urétrale)",
+        "Si cellulite ou chondrite nasale/auriculaire : prélèvement profond puis traitement ciblé selon Compendium.ch (par exemple amoxicilline/clavulanate 1 g 3×/j PO ou IV, ou ciprofloxacine / céfazoline selon antibiogramme et DFG) + avis ORL ; si fistule urétrale ou hypospadias sur sonde : retrait/relais cathéter sus-pubien après avis urologique urgent",
+        "Érythème chaud extensif fébrile, douleur cartilagineuse exquise du pavillon ou du nez, ou fuite urinaire ventrale sur sonde.",
+        "Durée antibiothérapie ciblée 7–14 j (chondrite) ; avis spécialisé ORL, chirurgie plastique ou urologie dans les 24 h.",
+        "Contrôler DFG, allergies et grossesse avant tout antibiotique ; ne jamais retarder un drainage si collection purulente."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas de signe vital"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "point d'appui"
+  },
+  {
+   "de": "fasciite",
+   "vers": "sepsis",
+   "type": "transverse",
+   "label": "extension rapide"
+  },
+  {
+   "de": "stade4",
+   "vers": "osteomyelite",
+   "type": "transverse",
+   "label": "contact osseux"
+  },
+  {
+   "de": "dtpi",
+   "vers": "stade4",
+   "type": "suite",
+   "label": "effondrement cutané"
+  },
+  {
+   "de": "hemorragie",
+   "vers": "arteriel",
+   "type": "transverse",
+   "label": "vaisseau érodé"
+  },
+  {
+   "de": "arteriel",
+   "vers": "stade1",
+   "type": "transverse",
+   "label": "pouls absents"
+  },
+  {
+   "de": "mpp",
+   "vers": "osteomyelite",
+   "type": "retour",
+   "label": "stylet osseux"
+  },
+  {
+   "de": "pyoderma",
+   "vers": "stade3",
+   "type": "transverse",
+   "label": "pathergie"
+  },
+  {
+   "de": "marjolin",
+   "vers": "stade4",
+   "type": "transverse",
+   "label": "plaie chronique"
+  },
+  {
+   "de": "dai",
+   "vers": "stade2",
+   "type": "transverse",
+   "label": "topographie"
+  },
+  {
+   "de": "stade3",
+   "vers": "sepsis",
+   "type": "retour",
+   "label": "fièvre"
+  },
+  {
+   "de": "stade2",
+   "vers": "dtpi",
+   "type": "retour",
+   "label": "phlyctène noire"
+  },
+  {
+   "de": "stade1",
+   "vers": "stade2",
+   "type": "suite",
+   "label": "pression persistante"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

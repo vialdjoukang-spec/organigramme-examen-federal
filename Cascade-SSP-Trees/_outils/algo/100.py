@@ -1,0 +1,116 @@
+SSP = (100, "S7.6")
+# Algorithme décisionnel du SSP S7.6 (céphalées) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une céphalée secondaire grave", "but": "Le médecin parcourt les drapeaux rouges SNOOP4 et élimine d'abord l'hémorragie, la méningite, le glaucome aigu, le Horton, la dissection et la thrombose veineuse.", "entree": "q_tonnerre"},
+ {"id": "E2", "n": "É2", "titre": "Classer la céphalée selon son profil temporel", "but": "Le médecin sépare la céphalée récente et progressive, les crises courtes de la face, les crises récurrentes et la céphalée chronique quotidienne.", "entree": "q_recente"},
+ {"id": "E3A", "n": "É3A", "titre": "Céphalée récente et progressive", "but": "Le médecin cherche une hypertension intracrânienne ou une fuite de LCR.", "entree": "q_tumeur"},
+ {"id": "E3B", "n": "É3B", "titre": "Crises brèves et unilatérales de la face", "but": "Le médecin sépare l'algie vasculaire de la névralgie du trijumeau.", "entree": "q_avf"},
+ {"id": "E3C", "n": "É3C", "titre": "Crises récurrentes de céphalée", "but": "Le médecin sépare la migraine de la céphalée de tension.", "entree": "q_migraine"},
+ {"id": "E3D", "n": "É3D", "titre": "Céphalée chronique quotidienne", "but": "Le médecin dépiste l'abus médicamenteux avant de chercher une cause cervicale ou sinusienne.", "entree": "q_cam"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucun drapeau rouge ne se confirme : le médecin classe la céphalée selon son profil temporel.",
+ "E2>E3A": "La céphalée est récente et s'aggrave : le médecin cherche une cause intracrânienne.",
+ "E2>E3B": "Les crises sont brèves, unilatérales et faciales : le médecin sépare algie vasculaire et névralgie.",
+ "E2>E3C": "Les crises reviennent avec des intervalles libres : le médecin sépare migraine et céphalée de tension.",
+ "E2>E3D": "La céphalée est presque quotidienne : le médecin cherche d'abord un abus médicamenteux.",
+}
+
+Q = {
+ # É1
+ "q_tonnerre": {"e": "E1", "q": "La céphalée a-t-elle atteint son maximum en moins d'une minute ?",
+   "pourquoi": "Une céphalée en coup de tonnerre est une hémorragie sous-arachnoïdienne jusqu'à preuve du contraire, et un resaignement tue.",
+   "comment": "Le médecin demande un scanner cérébral sans injection puis, s'il est normal, une ponction lombaire.",
+   "oui": "dx:hsa", "non": "q_meningite", "lo": "coup de tonnerre", "ln": "début progressif"},
+ "q_meningite": {"e": "E1", "q": "La céphalée s'accompagne-t-elle de fièvre et de raideur de nuque ?",
+   "pourquoi": "Une méningite bactérienne tue en quelques heures, et la dexaméthasone avec l'antibiotique ne doivent pas attendre.",
+   "comment": "Le médecin cherche la raideur de nuque et un purpura, prélève des hémocultures et donne dexaméthasone et antibiotique sans attendre la ponction.",
+   "oui": "dx:meningite", "non": "q_hip", "lo": "syndrome méningé", "ln": "nuque souple"},
+ "q_hip": {"e": "E1", "q": "La céphalée aiguë s'accompagne-t-elle de vomissements, d'un déficit focal qui s'aggrave et d'une pression artérielle très élevée ?",
+   "pourquoi": "Un hématome intracérébral grossit dans les premières heures et comprime le cerveau.",
+   "comment": "Le médecin mesure la pression, recherche un déficit et appelle le 144 pour un scanner en urgence.",
+   "oui": "dx:hip", "non": "q_glaucome", "lo": "déficit focal", "ln": "examen normal"},
+ "q_glaucome": {"e": "E1", "q": "La douleur autour d'un œil s'accompagne-t-elle d'un œil rouge, d'une vision floue et d'une pupille semi-dilatée qui réagit mal ?",
+   "pourquoi": "La fermeture de l'angle fait monter la pression oculaire et détruit le nerf optique en quelques heures.",
+   "comment": "Le médecin regarde la pupille, palpe le globe à travers la paupière et adresse le patient en ophtalmologie en urgence.",
+   "oui": "dx:glaucome", "non": "q_horton", "lo": "œil rouge dur", "ln": "œil normal"},
+ "q_horton": {"e": "E1", "q": "Une céphalée nouvelle après 50 ans s'accompagne-t-elle d'une douleur à la mastication, d'une artère temporale sensible ou d'une VS élevée ?",
+   "pourquoi": "L'artérite inflammatoire peut occlure l'artère ophtalmique et rendre aveugle sans prévenir.",
+   "comment": "Le médecin palpe les artères temporales, dose VS et CRP et débute la prednisone sans attendre l'échographie ou la biopsie.",
+   "oui": "dx:horton", "non": "q_dissection", "lo": "signes d'artérite", "ln": "pas d'artérite"},
+ "q_dissection": {"e": "E1", "q": "Une douleur unilatérale du cou ou de la tête s'accompagne-t-elle d'un ptosis et d'un myosis du même côté ?",
+   "pourquoi": "Une dissection carotidienne lèse les fibres sympathiques et expose à un AVC dans les jours qui suivent.",
+   "comment": "Le médecin compare les pupilles et les paupières, recherche un traumatisme cervical et demande une angio-IRM.",
+   "oui": "dx:dissection", "non": "q_tvc", "lo": "Horner douloureux", "ln": "pas de Horner"},
+ "q_tvc": {"e": "E1", "q": "Une céphalée d'hypertension intracrânienne survient-elle en post-partum, sous contraception estroprogestative ou chez une patiente à risque de thrombose ?",
+   "pourquoi": "La thrombose d'un sinus veineux bloque le drainage du cerveau et peut provoquer infarctus veineux et crises.",
+   "comment": "Le médecin recherche un œdème papillaire et demande une IRM avec veinographie.",
+   "oui": "dx:tvc", "non": "q_recente", "lo": "contexte thrombotique", "ln": "pas de contexte"},
+ # É2
+ "q_recente": {"e": "E2", "q": "La céphalée est-elle nouvelle ou s'aggrave-t-elle progressivement depuis quelques semaines ?",
+   "pourquoi": "Une céphalée récente et progressive fait suspecter une cause secondaire, alors qu'une céphalée ancienne et stable relève d'une céphalée primaire.",
+   "comment": "Le médecin date la première céphalée et compare l'intensité actuelle aux semaines précédentes.",
+   "oui": "q_tumeur", "non": "q_crises", "lo": "récente", "ln": "ancienne"},
+ "q_crises": {"e": "E2", "q": "La douleur survient-elle par crises séparées par des intervalles libres ?",
+   "pourquoi": "Les céphalées primaires épisodiques se distinguent de la céphalée chronique quotidienne, souvent entretenue par les antalgiques.",
+   "comment": "Le médecin fait tenir un agenda des céphalées et compte les jours douloureux par mois.",
+   "oui": "q_bref", "non": "q_cam", "lo": "crises", "ln": "presque quotidienne"},
+ "q_bref": {"e": "E2", "q": "Les crises sont-elles strictement unilatérales sur l'orbite ou la face, et durent-elles de quelques secondes à quelques heures ?",
+   "pourquoi": "Les douleurs trigémino-autonomiques et les névralgies ont une durée et un siège très stéréotypés.",
+   "comment": "Le médecin fait préciser la durée exacte d'une crise et son côté.",
+   "oui": "q_avf", "non": "q_migraine", "lo": "face, crises brèves", "ln": "tête, crises longues"},
+ # É3A
+ "q_tumeur": {"e": "E3A", "q": "La céphalée est-elle plus forte au réveil, avec vomissements, crise épileptique ou changement de comportement ?",
+   "pourquoi": "Une masse intracrânienne augmente la pression la nuit, en position couchée.",
+   "comment": "Le médecin examine le fond d'œil, recherche un déficit et demande une IRM cérébrale.",
+   "oui": "dx:tumeur", "non": "q_htii", "lo": "signes d'HTIC", "ln": "pas de signe"},
+ "q_htii": {"e": "E3A", "q": "Une femme jeune en surpoids a-t-elle un œdème papillaire avec un examen neurologique normal ?",
+   "pourquoi": "Une pression du LCR élevée sans masse menace la vision par atteinte du nerf optique.",
+   "comment": "Le médecin examine le fond d'œil, demande une IRM avec veinographie pour exclure une thrombose, puis une ponction lombaire avec pression d'ouverture.",
+   "oui": "dx:htii", "non": "q_postpl", "lo": "œdème papillaire", "ln": "fond d'œil normal"},
+ "q_postpl": {"e": "E3A", "q": "La céphalée apparaît-elle debout et disparaît-elle couché, après une ponction lombaire ou une péridurale ?",
+   "pourquoi": "Une fuite de LCR par la brèche fait descendre le cerveau en position debout et tire sur les méninges.",
+   "comment": "Le médecin vérifie le geste récent et le caractère orthostatique et propose repos et blood patch si la douleur persiste.",
+   "oui": "dx:postpl", "non": "imp:recente", "lo": "orthostatique", "ln": "aucun profil"},
+ # É3B
+ "q_avf": {"e": "E3B", "q": "Des crises orbitaires atroces reviennent-elles à heure fixe, avec larmoiement, rhinorrhée ou ptosis du même côté ?",
+   "pourquoi": "Une activation hypothalamique et trigémino-autonome provoque des crises périodiques avec signes végétatifs.",
+   "comment": "Le médecin fait décrire l'agitation pendant la crise et les signes végétatifs et traite par oxygène à haut débit.",
+   "oui": "dx:avf", "non": "q_trijumeau", "lo": "crises orbitaires", "ln": "pas de signe végétatif"},
+ "q_trijumeau": {"e": "E3B", "q": "Des décharges électriques de quelques secondes sont-elles déclenchées par le toucher, la mastication ou le brossage des dents ?",
+   "pourquoi": "Un conflit vasculo-nerveux démyélinise le trijumeau, qui décharge au moindre contact.",
+   "comment": "Le médecin repère la zone gâchette et teste la sensibilité de la face.",
+   "oui": "dx:trijumeau", "non": "imp:primaire", "lo": "zone gâchette", "ln": "aucun profil"},
+ # É3C
+ "q_migraine": {"e": "E3C", "q": "Les crises sont-elles pulsatiles, aggravées par l'effort, avec nausées, photophobie ou aura ?",
+   "pourquoi": "L'activation du système trigémino-vasculaire produit une douleur pulsatile et une hypersensibilité sensorielle.",
+   "comment": "Le médecin fait décrire une crise type, recherche une aura et applique les critères de l'ICHD-3.",
+   "oui": "dx:migraine", "non": "q_tension", "lo": "critères migraineux", "ln": "pas de critère"},
+ "q_tension": {"e": "E3C", "q": "La céphalée est-elle bilatérale, en étau, non pulsatile et non aggravée par l'effort ?",
+   "pourquoi": "Une sensibilisation des muscles péricrâniens donne une douleur de pression sans signes migraineux.",
+   "comment": "Le médecin palpe les muscles péricrâniens et recherche un stress ou une posture prolongée.",
+   "oui": "dx:tension", "non": "imp:primaire", "lo": "céphalée en étau", "ln": "aucun profil"},
+ # É3D
+ "q_cam": {"e": "E3D", "q": "Le patient prend-il des antalgiques simples au moins 15 jours par mois, ou des triptans ou des associations au moins 10 jours par mois, depuis plus de trois mois ?",
+   "pourquoi": "La prise répétée d'antalgiques entretient la céphalée et la rend quotidienne.",
+   "comment": "Le médecin fait compter les jours de prise dans l'agenda et organise le sevrage.",
+   "oui": "dx:cam", "non": "q_cervico", "lo": "abus d'antalgiques", "ln": "prise modérée"},
+ "q_cervico": {"e": "E3D", "q": "La douleur part-elle de la nuque et augmente-t-elle avec les mouvements du cou, ou s'accompagne-t-elle d'une rhinorrhée purulente ?",
+   "pourquoi": "Une source cervicale ou sinusienne projette sa douleur dans la tête par des voies nerveuses communes.",
+   "comment": "Le médecin mobilise le rachis cervical et palpe les sinus.",
+   "oui": "dx:cervico", "non": "imp:primaire", "lo": "source cervicale", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "recente": {"titre": "La céphalée récente reste inexpliquée", "texte": "Le médecin demande une IRM cérébrale avec veinographie et un fond d'œil, car une céphalée nouvelle reste secondaire jusqu'à preuve du contraire."},
+ "primaire": {"titre": "Aucune céphalée primaire ne se confirme", "texte": "Le médecin fait tenir un agenda des céphalées pendant un mois et adresse le patient en neurologie."},
+}
+
+SORTIES = {
+ "migraine": [{"q": "La céphalée a-t-elle changé de caractère, ou une aura dure-t-elle plus d'une heure ?", "vers": "q_tonnerre", "pourquoi": "Une céphalée inhabituelle chez un migraineux impose de repasser par les drapeaux rouges."}],
+ "tension": [{"q": "Le patient a-t-il plus de 50 ans avec une céphalée récente ?", "vers": "q_horton", "pourquoi": "Le médecin exclut un Horton avant de conclure à une céphalée de tension."}],
+ "cam": [{"q": "La céphalée est-elle plus forte au réveil avec vomissements ?", "vers": "q_tumeur", "pourquoi": "Une hypertension intracrânienne peut se cacher derrière une prise excessive d'antalgiques."}],
+ "htii": [{"q": "La veinographie n'a-t-elle pas encore exclu une thrombose ?", "vers": "q_tvc", "pourquoi": "L'hypertension idiopathique ne se pose qu'après exclusion d'une thrombose veineuse."}],
+ "cervico": [{"q": "Un ptosis et un myosis sont-ils apparus du côté douloureux ?", "vers": "q_dissection", "pourquoi": "Une cervicalgie avec Horner signe une dissection jusqu'à preuve du contraire."}],
+}
