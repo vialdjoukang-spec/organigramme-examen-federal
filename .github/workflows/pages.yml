@@ -9,7 +9,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ["QCMs_A_K'_Menus_Long_Chatgpt/index.html", app_v2.html, progres.html, 'assets/**', 'tools/coordination/**', .github/workflows/pages.yml, 'Claude/_reference/**', 'Claude/_polices/**', 'Claude/_progression/donnees/**', outils/receptacle.py, outils/publier_cours.py, 'Claude/LOT_*/audits/contre_audit.audit.json', 'jeu-revision/**', 'reseau/**', 'Cascade-SSP-Trees/**']
+    paths: ["QCMs_A_K'_Menus_Long_Chatgpt/index.html", app_v2.html, progres.html, 'assets/**', 'tools/coordination/**', .github/workflows/pages.yml, 'Claude/_reference/**', 'Claude/_polices/**', 'Claude/_progression/donnees/**', outils/receptacle.py, outils/publier_cours.py, 'Claude/LOT_*/audits/contre_audit.audit.json', 'jeu-revision/**', 'reseau/**', 'Cascade-SSP-Trees/**', 'Clinical_Skills_CS_by_Gemini_Extrem_Training/**', 'QCM_Espace_IA/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,6 +57,11 @@ jobs:
           # Réseau des plateformes (barre commune + lanceur) et cascades SSP (décision de Vial, 2026-12-04)
           cp -r reseau _site/reseau
           python3 reseau/veille_officielle.py --sortie _site/reseau/veilles.json || true
+          CS=Clinical_Skills_CS_by_Gemini_Extrem_Training; mkdir -p _site/clinical-skills/data
+          cp -r "$CS/app" "$CS/captures_cs" _site/clinical-skills/ && cp "$CS"/PROJET_CS_EXTREM_TRAINING_VIAL.* _site/clinical-skills/ 2>/dev/null || true
+          find "$CS/data" -maxdepth 1 -type f ! -name '*.log' ! -name '*.jsonl' -exec cp {} _site/clinical-skills/data/ \;
+          for d in atlas_shards atlas_shards_js status_media; do [ -d "$CS/data/$d" ] && cp -r "$CS/data/$d" _site/clinical-skills/data/; done
+          sed -i 's#</body>#<script src="../../reseau/barre-commune.js" defer></script></body>#' _site/clinical-skills/app/index.html
           mkdir -p _site/cascades && cp -r Cascade-SSP-Trees/. _site/cascades/ && rm -rf _site/cascades/_outils _site/cascades/_pilotes
           # Jeu INTERNAT, catalogue joueur et veille (données fraîches depuis veille-etat).
           if [ -d jeu-revision ]; then cp -a jeu-revision _site/jeu-revision; fi

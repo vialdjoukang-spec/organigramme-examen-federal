@@ -53,13 +53,15 @@ const bulle = $("#bulle");
 document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
 document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 350) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
 const AIDE = {
- ssp: "Les 248 SSP : cascades décisionnelles (algorithme oui/non, survol sémiologique, renvoi au cours), application d'organisation et banque QCM.",
+ ssp: "Les 248 SSP : cascades décisionnelles (algorithme oui/non, survol sémiologique, renvoi au cours), Clinical Skills (ECOS, 5 onglets) et organigramme.",
+ qcm: "QCMs classés par producteur (Anthropic, Gemini, xAI) : filtre par catégorie G/S/F/O et par format ; la correction s'ouvre après votre réponse.",
  pentade: "Sciences fondamentales : anatomie, physiologie, sémiologie, physiopathologie. Le jeu est en construction ; le plan de conception est publié.",
  paraclinique: "Choisir, lire et interpréter l'examen ; la Biologie donne le bilan de chaque pathologie.",
  pharmacologie: "Pharmacologie systémique, base AIPS suisse conservée. Les pages sont en construction ; le plan est publié.",
  transversal: "Disciplines transversales (droit, éthique, épidémiologie, urgences…) : leçons auditées, chacune partant d'un cas suisse.",
  jeu45: "MedSuisse Arena 45 : arènes de révision par spécialité."};
 const ALIM = {
+ qcm: "Déposer un lot JSON (clé « items ») dans QCM_Espace_IA/<producteur>/ puis lancer reseau/construire_espace_qcm.py : l'espace se met à jour.",
  ssp: "Déposer une fiche auditée dans 1_Master…/<SSP>/json_*audité*/ : la cascade est reconstruite et contrôlée (0 écart) avant publication.",
  transversal: "Déposer une leçon (statut « AUDITÉ ») dans conception/donnees/tetrade/transversales/lecons/<lettre>/ du dépôt Jeux_45_Spec : la page se reconstruit seule à la publication.",
  paraclinique: "Déposer les fiches dans projets/lots/2_Paraclinique/ (Jeux_45_Spec) : la Biologie se reconstruit à la publication.",

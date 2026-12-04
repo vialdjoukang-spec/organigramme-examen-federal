@@ -14,9 +14,10 @@ CIBLE = DEPOTS["organigramme-examen-federal"] / "Plateforme_Lecture_Révision"
 DOMAINES = [
  ("01_Sciences_fondamentales_Pentade", "🧬", [("Jeux_45_Spec", "projets/lots/1_Tetrade_Fondation"), ("Jeux_45_Spec", "conception/donnees/tetrade")], ["transversales"]),
  ("02_Pharmacologie_systemique", "💊", [("Jeux_45_Spec", "conception/donnees/pharmaco"), ("Jeux_45_Spec", "conception/prototypes/pharmaco-reseau"), ("Jeux_45_Spec", "pipeline_pharmaco_gemini")], []),
- ("03_Cours_SSP_Examen", "🩺", [("organigramme-examen-federal", "1_Master_EFMH_Situations_Starting_Point"), ("organigramme-examen-federal", "Cascade-SSP-Trees")], ["_outils", "_pilotes", "concordance"]),
+ ("03_Cours_SSP_Examen", "🩺", [("organigramme-examen-federal", "1_Master_EFMH_Situations_Starting_Point"), ("organigramme-examen-federal", "Cascade-SSP-Trees"), ("organigramme-examen-federal", "Clinical_Skills_CS_by_Gemini_Extrem_Training")], ["_outils", "_pilotes", "concordance", "staging_cs"]),
  ("04_Paraclinique", "🔬", [("Jeux_45_Spec", "projets/lots/2_Paraclinique"), ("Jeux_45_Spec", "conception/donnees/paraclinique")], []),
  ("05_Sciences_transversales", "⚖️", [("Jeux_45_Spec", "projets/lots/3_Transversal_Discip"), ("Jeux_45_Spec", "conception/donnees/tetrade/transversales")], []),
+ ("07_Espace_QCMs", "📝", [("organigramme-examen-federal", "QCM_Espace_IA"), ("organigramme-examen-federal", "reseau/qcm"), ("Jeux_45_Spec", "pipeline_qcm_gemini/sorties_claude"), ("Jeux_45_Spec", "pipeline_qcm_gemini/sorties_valides")], []),
  ("06_Jeu_45_Spec", "🎮", [("Jeux_45_Spec", "projets/lots/4_Jeux_45_Spec"), ("Jeux_45_Spec", "content")], []),
 ]
 lien = lambda d, r: f"https://github.com/vialdjoukang-spec/{d}/blob/main/{urllib.parse.quote(r)}"

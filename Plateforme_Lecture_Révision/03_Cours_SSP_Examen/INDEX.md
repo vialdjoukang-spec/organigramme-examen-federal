@@ -1,4 +1,4 @@
-# 🩺 Cours SSP Examen — tous les JSON (1959)
+# 🩺 Cours SSP Examen — tous les JSON (1998)
 
 Les fichiers restent dans leur dépôt d'origine ; chaque ligne ouvre le dossier sur GitHub. La liste complète, fichier par fichier, est dans `INDEX.json`.
 
@@ -417,3 +417,7 @@ Les fichiers restent dans leur dépôt d'origine ; chaque ligne ouvre le dossier
 | organigramme-examen-federal | [Cascade-SSP-Trees/4_O_Autres_Situations_Specifiques/234_SSP_O7.12](https://github.com/vialdjoukang-spec/organigramme-examen-federal/tree/main/Cascade-SSP-Trees/4_O_Autres_Situations_Specifiques/234_SSP_O7.12) | 2 |
 | organigramme-examen-federal | [Cascade-SSP-Trees/4_O_Autres_Situations_Specifiques/248_SSP_O7.26](https://github.com/vialdjoukang-spec/organigramme-examen-federal/tree/main/Cascade-SSP-Trees/4_O_Autres_Situations_Specifiques/248_SSP_O7.26) | 2 |
 | organigramme-examen-federal | [Cascade-SSP-Trees/_coordination_audit](https://github.com/vialdjoukang-spec/organigramme-examen-federal/tree/main/Cascade-SSP-Trees/_coordination_audit) | 1 |
+| organigramme-examen-federal | [Clinical_Skills_CS_by_Gemini_Extrem_Training/captures_cs](https://github.com/vialdjoukang-spec/organigramme-examen-federal/tree/main/Clinical_Skills_CS_by_Gemini_Extrem_Training/captures_cs) | 1 |
+| organigramme-examen-federal | [Clinical_Skills_CS_by_Gemini_Extrem_Training/data](https://github.com/vialdjoukang-spec/organigramme-examen-federal/tree/main/Clinical_Skills_CS_by_Gemini_Extrem_Training/data) | 7 |
+| organigramme-examen-federal | [Clinical_Skills_CS_by_Gemini_Extrem_Training/data/atlas_shards](https://github.com/vialdjoukang-spec/organigramme-examen-federal/tree/main/Clinical_Skills_CS_by_Gemini_Extrem_Training/data/atlas_shards) | 12 |
+| organigramme-examen-federal | [Clinical_Skills_CS_by_Gemini_Extrem_Training/data/staging_cs2](https://github.com/vialdjoukang-spec/organigramme-examen-federal/tree/main/Clinical_Skills_CS_by_Gemini_Extrem_Training/data/staging_cs2) | 19 |

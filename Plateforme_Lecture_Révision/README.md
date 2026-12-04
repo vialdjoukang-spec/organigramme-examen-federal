@@ -11,10 +11,27 @@ Chaque sous-dossier de ce dossier correspond à un onglet, dans l'ordre de la ba
 |---|---|
 | [01_Sciences_fondamentales_Pentade](01_Sciences_fondamentales_Pentade/INDEX.md) | 607 |
 | [02_Pharmacologie_systemique](02_Pharmacologie_systemique/INDEX.md) | 49 |
-| [03_Cours_SSP_Examen](03_Cours_SSP_Examen/INDEX.md) | 1 959 |
+| [03_Cours_SSP_Examen](03_Cours_SSP_Examen/INDEX.md) — fiches, cascades et Clinical Skills | 1 998 |
 | [04_Paraclinique](04_Paraclinique/INDEX.md) | 1 843 |
 | [05_Sciences_transversales](05_Sciences_transversales/INDEX.md) | 704 |
 | [06_Jeu_45_Spec](06_Jeu_45_Spec/INDEX.md) | 4 973 |
+| [07_Espace_QCMs](07_Espace_QCMs/INDEX.md) — Anthropic, Gemini, xAI | 1 123 |
+
+## 0 bis. Ce qui manque à chaque plateforme pour être opérationnelle (4 décembre 2026, 22 h)
+Une plateforme est **opérationnelle** quand sa page s'ouvre en ligne, que son contenu est complet pour le périmètre de l'examen, qu'il est audité sur sources suisses et qu'un dépôt de JSON la met à jour seul.
+
+| Plateforme | En ligne | Ce qui manque |
+|---|---|---|
+| 🧬 Pentade | plan seulement | Le jeu n'existe pas encore ; les lots `1_Tetrade_Fondation` attendent un moteur de rendu. |
+| 💊 Pharmacologie | squelette (1 350 nœuds) | Environ 1 180 nœuds restent « à produire » ; chaque nom et chaque dose doivent être vérifiés dans l'AIPS. |
+| 🩺 Cours SSP | cascades 67 SSP · Clinical Skills · organigramme | Audit du SSP 013 et des SSP 147–248 (Orcha_2), puis leurs cascades ; lien cascade → page de cours ; Clinical Skills : contre-audit médical (voir plus bas). |
+| 📝 Espace QCMs | oui (Anthropic 113, Gemini 1 525, xAI 0) | xAI n'a livré aucun QCM (son dossier `Production_XAi` contient de la paraclinique) ; contre-audit des items Gemini « en attente » ; Anthropic : 113 items seulement. |
+| 🔬 Paraclinique | oui | Vérifier la couverture des 248 SSP et l'alimentation automatique de la Biologie. |
+| ⚖️ Transversal | oui | 228 leçons auditées sur 456. |
+| 🎮 Jeu 45 Spec | oui | Jauge à 53 % ; arènes manquantes. |
+
+**Clinical Skills** (copié du PC le 4.12, 167 fichiers, journaux exclus car ils contenaient des chemins personnels) : 5 onglets, 0 erreur console, 0 ressource cassée. Défauts relevés : les fiches Atlas citent « Compendium CH » comme source (règle : AIPS Swissmedic seulement) ; le compteur annonce 3 823 pathologies et le README 3 731 ; des fiches Atlas associent un SSP et un code CIM sans rapport (ex. SSP 204 « Promotion d'un mode de vie sain » ↔ I21.9).
+**Arène QCM 2027** (`qcm-arene-2027`, 102 527 items) : ses questions sont produites par gabarit, sans vignette clinique ; elle n'entre pas dans l'Espace QCMs.
 
 ## 1. Le but
 La plateforme réunit en un seul réseau tout ce que Vial lit et révise : les cours SSP et leurs cascades décisionnelles, les sciences fondamentales, la paraclinique, la pharmacologie, les sciences transversales et le jeu des 45 spécialités. Chaque page porte la même barre de navigation, si bien qu'on passe d'une plateforme à l'autre sans chercher.

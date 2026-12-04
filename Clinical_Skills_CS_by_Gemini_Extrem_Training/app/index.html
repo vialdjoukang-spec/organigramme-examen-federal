@@ -4,109 +4,132 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Clinical Skills CS by Gemini — Extrem Training (Dr Vial)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <script src="../data/cs_bundle.js" onerror="window.CS_BUNDLE=null"></script>
   <style>
     :root {
-      --bg: #ffffff; --surface: #f8fafc; --ink: #0b1220; --muted: #475569;
-      --line: #cbd5e1; --crimson: #b91c1c; --crimson-soft: #fef2f2;
+      --bg: #f4f8fc; --surface: #ffffff; --surface-alt: #f8fafc; --ink: #1b2430; --muted: #5a6778;
+      --line: #dbe3ec; --crimson: #b91c1c; --crimson-soft: #fef2f2;
+      --bleu: #1d4ed8; --bleu-soft: #e8efff; --emeraude: #0f766e; --emeraude-soft: #e6f6f3;
+      --ambre: #b45309; --ambre-soft: #fdf3e4; --violet: #7c3aed; --violet-soft: #f2ecff;
+      --txt: 'Atkinson Hyperlegible', system-ui, sans-serif;
+      --titre: 'Fraunces', Georgia, serif;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.48; }
+    body { margin: 0; font-family: var(--txt); background: var(--bg); color: var(--ink); font-size: 14.5px; line-height: 1.56; }
+    h1, h2, h3, h4 { font-family: var(--titre); }
     header {
-      background: var(--ink); color: #fff; border-bottom: 4px solid var(--crimson);
-      padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff;
+      border-bottom: 4px solid var(--crimson); box-shadow: 0 4px 18px rgba(15,23,42,.16);
+      padding: 10px 22px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
     }
-    .brand h1 { margin: 0; font-size: 1.2rem; letter-spacing: -.01em; }
-    .brand small { color: #cbd5e1; }
+    .brand h1 { margin: 0; font-size: 1.22rem; letter-spacing: -.01em; }
+    .brand small { color: #cbd5e1; font-size: .78rem; }
     .nav { display: flex; gap: 6px; flex-wrap: wrap; }
     .nav button {
-      background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
-      padding: 8px 13px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: .85rem;
+      background: rgba(255,255,255,.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,.16);
+      padding: 7px 13px; border-radius: 9px; cursor: pointer; font-family: var(--txt); font-weight: 700; font-size: .84rem; transition: .15s;
     }
-    .nav button.active { background: var(--crimson); border-color: #fca5a5; color: #fff; }
+    .nav button:hover { background: rgba(255,255,255,.16); }
+    .nav button.active { background: var(--crimson); border-color: #fca5a5; color: #fff; box-shadow: 0 2px 10px rgba(185,28,28,.4); }
     .chrono {
-      display: flex; align-items: center; gap: 8px; background: #162033; padding: 6px 12px; border-radius: 8px; border: 1px solid #334155;
+      display: flex; align-items: center; gap: 8px; background: rgba(15,23,42,.75); padding: 6px 12px; border-radius: 10px; border: 1px solid #334155;
     }
-    .clock { font-family: Consolas, monospace; font-size: 1.4rem; font-weight: 900; min-width: 68px; text-align: center; }
-    .p-tag { font-size: .72rem; font-weight: 800; padding: 3px 8px; border-radius: 4px; background: #334155; text-transform: uppercase; }
+    .clock { font-family: Consolas, monospace; font-size: 1.38rem; font-weight: 700; min-width: 68px; text-align: center; }
+    .p-tag { font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #334155; text-transform: uppercase; letter-spacing: .04em; }
     .p-tag.crit { background: var(--crimson); }
-    button.btn { background: var(--ink); color: #fff; border: none; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-weight: 700; font-size: .84rem; }
-    button.btn-red { background: var(--crimson); color: #fff; border: none; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-weight: 700; font-size: .84rem; }
-    button.btn-sec { background: #e2e8f0; color: var(--ink); border: none; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-weight: 700; font-size: .84rem; }
-    .wrap { max-width: 1380px; margin: 0 auto; padding: 20px 24px; }
+    button.btn { background: var(--ink); color: #fff; border: none; border-radius: 8px; padding: 7px 13px; cursor: pointer; font-family: var(--txt); font-weight: 700; font-size: .84rem; transition: .12s; }
+    button.btn:hover { opacity: .92; }
+    button.btn-red { background: var(--crimson); color: #fff; border: none; border-radius: 8px; padding: 7px 13px; cursor: pointer; font-family: var(--txt); font-weight: 700; font-size: .84rem; box-shadow: 0 2px 6px rgba(185,28,28,.22); }
+    button.btn-sec { background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 13px; cursor: pointer; font-family: var(--txt); font-weight: 700; font-size: .84rem; }
+    button.btn-sec:hover { background: #f1f5f9; }
+    .wrap { max-width: 1460px; margin: 0 auto; padding: 18px 24px 50px; }
     .hidden { display: none !important; }
-    .spotlight { border-left: 6px solid var(--crimson); padding-left: 12px; margin: 14px 0 10px; }
-    .spotlight h2 { margin: 0; font-size: 1.35rem; font-weight: 900; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+    .spotlight {
+      background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--crimson);
+      border-radius: 14px; padding: 12px 16px; margin: 0 0 14px; box-shadow: 0 2px 10px rgba(15,23,42,.04);
+    }
+    .spotlight h2 { margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--ink); }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 15px 17px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(15,23,42,.03);
+    }
     .card-red { background: var(--crimson-soft); border: 1px solid #fecaca; border-left: 5px solid var(--crimson); }
-    .badge-stat { display: inline-block; background: var(--crimson); color: #fff; font-size: .72rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; letter-spacing: .04em; text-transform: uppercase; }
-    .badge-sys { display: inline-block; background: var(--ink); color: #fff; font-size: .72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
-    .sys-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
-    .sys-pills button { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; cursor: pointer; font-weight: 700; font-size: .8rem; }
-    .sys-pills button.active { background: var(--crimson); color: #fff; border-color: var(--crimson); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .kpi { border: 1.5px solid var(--ink); border-radius: 8px; padding: 12px; background: #fff; }
-    .kpi strong { font-size: 1.5rem; color: var(--crimson); display: block; }
-    .bar-bg { background: #e2e8f0; height: 9px; border-radius: 999px; overflow: hidden; margin-top: 4px; }
-    .bar-fg { background: var(--crimson); height: 100%; }
-    .sim-grid { display: grid; grid-template-columns: 310px 1fr; gap: 16px; }
-    aside { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--surface); max-height: 78vh; overflow-y: auto; }
-    .st-btn { width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 9px; margin-bottom: 6px; cursor: pointer; }
-    .st-btn.active { border: 2px solid var(--crimson); }
+    .card-blue { background: var(--bleu-soft); border: 1px solid #bfdbfe; border-left: 5px solid var(--bleu); }
+    .card-green { background: var(--emeraude-soft); border: 1px solid #99f6e4; border-left: 5px solid var(--emeraude); }
+    .badge-stat { display: inline-block; background: var(--crimson); color: #fff; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; letter-spacing: .04em; text-transform: uppercase; }
+    .badge-sys { display: inline-block; background: var(--ink); color: #fff; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    .kpi {
+      border: 1px solid var(--line); border-top: 5px solid var(--kc, var(--crimson));
+      border-radius: 14px; padding: 14px 16px; background: #fff; box-shadow: 0 2px 10px rgba(15,23,42,.04);
+    }
+    .kpi strong { font-family: var(--titre); font-size: 1.65rem; color: var(--kc, var(--crimson)); display: block; line-height: 1.15; margin-bottom: 3px; }
+    .kpi span { font-size: .82rem; color: var(--muted); }
+    .bar-bg { background: #e5eaf0; height: 9px; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar-fg { background: linear-gradient(90deg, var(--bleu), var(--emeraude)); height: 100%; border-radius: 999px; }
+    .sim-grid { display: grid; grid-template-columns: 310px 1fr; gap: 16px; align-items: start; }
+    aside { border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: #fff; max-height: 80vh; overflow-y: auto; box-shadow: 0 2px 10px rgba(15,23,42,.04); }
+    .st-btn { width: 100%; text-align: left; background: var(--surface-alt); border: 1px solid var(--line); border-left: 4px solid #cbd5e1; border-radius: 10px; padding: 9px 11px; margin-bottom: 6px; cursor: pointer; transition: .12s; }
+    .st-btn:hover { background: #eef5fc; border-color: var(--bleu); }
+    .st-btn.active { background: #fff5f5; border-color: var(--crimson); border-left-color: var(--crimson); }
     .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .tabs button { background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 7px 11px; cursor: pointer; font-weight: 700; }
-    .tabs button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .chk-row { display: flex; gap: 10px; align-items: flex-start; padding: 7px 9px; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 5px; }
+    .tabs button { background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 9px; padding: 7px 13px; cursor: pointer; font-family: var(--txt); font-weight: 700; font-size: .84rem; }
+    .tabs button.active { background: var(--bleu); color: #fff; border-color: transparent; }
+    .chk-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 11px; background: #fff; border: 1px solid var(--line); border-radius: 9px; margin-bottom: 6px; }
     .chk-row input { transform: scale(1.2); margin-top: 3px; }
-    .lock-box { border: 2px dashed var(--crimson); background: var(--crimson-soft); padding: 24px; border-radius: 10px; text-align: center; }
-    table { width: 100%; border-collapse: collapse; font-size: .88rem; margin: 8px 0; }
-    th { background: var(--ink); color: #fff; text-align: left; padding: 7px 9px; }
-    td { border: 1px solid var(--line); padding: 7px 9px; vertical-align: top; }
-    pre { background: #0b1220; color: #f8fafc; padding: 10px; border-radius: 6px; white-space: pre-wrap; font-size: .82rem; }
+    .lock-box { border: 2px dashed var(--crimson); background: var(--crimson-soft); padding: 26px; border-radius: 14px; text-align: center; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: .88rem; margin: 8px 0 14px; }
+    th { background: #f8fafc; color: var(--muted); text-align: left; padding: 8px 11px; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--line); }
+    td { border-top: 1px solid #eef2f6; padding: 8px 11px; vertical-align: middle; }
+    tr:hover td { background: #f7faff; }
+    pre { background: #0f172a; color: #f8fafc; padding: 12px; border-radius: 10px; white-space: pre-wrap; font-size: .82rem; }
     /* Atlas 3D & Obsidian A-S-M */
-    .atlas-shell { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
-    .atlas-side { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 84vh; }
-    .atlas-search { width: 100%; padding: 9px 11px; border: 1.5px solid var(--ink); border-radius: 6px; font-size: .9rem; font-weight: 600; }
-    .sort-icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-    .sort-icons button { display: flex; align-items: center; justify-content: center; gap: 5px; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 7px 6px; cursor: pointer; font-weight: 700; font-size: .78rem; color: var(--ink); }
-    .sort-icons button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .atlas-list { overflow-y: auto; flex: 1; min-height: 320px; padding-right: 3px; }
-    .atlas-item { width: 100%; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; transition: .12s; }
-    .atlas-item:hover { border-color: var(--ink); }
+    .atlas-shell { display: grid; grid-template-columns: 350px 1fr; gap: 16px; align-items: start; }
+    .atlas-side { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 84vh; box-shadow: 0 2px 10px rgba(15,23,42,.04); }
+    .atlas-search { width: 100%; padding: 9px 12px; border: 1.5px solid var(--bleu); border-radius: 9px; font-family: var(--txt); font-size: .9rem; font-weight: 700; }
+    .sort-icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .sort-icons button { display: flex; align-items: center; justify-content: center; gap: 5px; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 7px 6px; cursor: pointer; font-weight: 700; font-size: .78rem; color: var(--ink); }
+    .sort-icons button.active { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+    .atlas-list { overflow-y: auto; flex: 1; min-height: 320px; padding-right: 4px; }
+    .atlas-item { width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-left: 4px solid #cbd5e1; border-radius: 9px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; transition: .12s; }
+    .atlas-item:hover { border-color: var(--bleu); background: #f8fafc; }
     .atlas-item.active { border-color: var(--crimson); border-left-color: var(--crimson); background: var(--crimson-soft); }
-    .atlas-item.known { border-left-color: #15803d; }
-    .atlas-top-grid { display: grid; grid-template-columns: 310px 1fr; gap: 14px; margin-bottom: 14px; }
-    .human3d-card { background: #0b1220; color: #fff; border-radius: 10px; padding: 12px; border: 2px solid var(--ink); position: relative; }
-    #human3dBox { width: 100%; height: 360px; border-radius: 8px; background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0b1220 75%); cursor: grab; display: block; }
-    .zone-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-    .zone-pills button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 4px; padding: 4px 7px; font-size: .72rem; font-weight: 700; cursor: pointer; }
+    .atlas-item.known { border-left-color: #16a34a; }
+    .atlas-top-grid { display: grid; grid-template-columns: 320px 1fr; gap: 14px; margin-bottom: 14px; }
+    .human3d-card { background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 14px; padding: 12px; border: 1px solid #334155; box-shadow: 0 6px 20px rgba(15,23,42,.18); }
+    .zone-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .zone-pills button { background: rgba(255,255,255,.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,.16); border-radius: 6px; padding: 4px 8px; font-size: .72rem; font-weight: 700; cursor: pointer; }
     .zone-pills button.active { background: var(--crimson); border-color: #fca5a5; color: #fff; }
     .obsidian-board {
       position: relative; background-color: #ffffff;
       background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 18px 18px;
-      border: 1.5px solid var(--ink); border-radius: 10px; padding: 16px; overflow: auto;
+      border: 1px solid var(--line); border-radius: 14px; padding: 18px; overflow: auto; box-shadow: 0 4px 16px rgba(15,23,42,.05);
     }
     .obs-flow { display: flex; flex-wrap: nowrap; gap: 14px; align-items: stretch; min-width: 780px; }
-    .obs-arrow { display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 900; color: var(--crimson); min-width: 24px; }
+    .obs-arrow { display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 900; color: var(--bleu); min-width: 24px; }
     .obs-node {
-      flex: 1; background: #fff; border: 1.5px solid var(--ink); border-radius: 9px; padding: 12px;
-      box-shadow: 0 3px 0 #0b1220; display: flex; flex-direction: column; gap: 8px;
+      flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+      box-shadow: 0 4px 14px rgba(15,23,42,.05); display: flex; flex-direction: column; gap: 9px;
     }
-    .obs-node.node-a { border-top: 5px solid #0b1220; }
-    .obs-node.node-s { border-top: 5px solid var(--crimson); }
-    .obs-node.node-m { border-top: 5px solid #15803d; }
-    .obs-node h4 { margin: 0; font-size: .95rem; text-transform: uppercase; letter-spacing: .03em; display: flex; justify-content: space-between; align-items: center; }
-    .iw-word { border-bottom: 2px dotted var(--crimson); cursor: pointer; font-weight: 700; color: var(--crimson); position: relative; }
+    .obs-node.node-a { border-top: 5px solid var(--emeraude); }
+    .obs-node.node-s { border-top: 5px solid var(--bleu); }
+    .obs-node.node-m { border-top: 5px solid var(--crimson); }
+    .obs-node h4 { margin: 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
+    .iw-word { border-bottom: 2px dotted var(--bleu); cursor: pointer; font-weight: 700; color: var(--bleu); position: relative; }
     .iw-word:hover::after {
       content: attr(data-tip); position: absolute; left: 0; bottom: 125%; width: 260px; z-index: 40;
-      background: #0b1220; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: .76rem; font-weight: 500;
+      background: #0f172a; color: #fff; padding: 8px 10px; border-radius: 8px; font-size: .76rem; font-weight: 500;
       box-shadow: 0 6px 18px rgba(0,0,0,.25); pointer-events: none; line-height: 1.35;
     }
-    .modal-bg { position: fixed; inset: 0; background: rgba(11,18,32,.65); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
-    .modal-box { background: #fff; border: 2px solid var(--ink); border-top: 6px solid var(--crimson); border-radius: 10px; max-width: 620px; width: 100%; padding: 20px; max-height: 82vh; overflow-y: auto; }
-    @media (max-width: 1020px) { .atlas-shell, .atlas-top-grid { grid-template-columns: 1fr; } .obs-flow { flex-direction: column; min-width: 0; } .obs-arrow { transform: rotate(90deg); } }
-    @media (max-width: 900px) { .sim-grid { grid-template-columns: 1fr; } }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.6); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal-box { background: #fff; border: 1px solid var(--line); border-top: 6px solid var(--crimson); border-radius: 14px; max-width: 640px; width: 100%; padding: 22px; max-height: 82vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+    @media (max-width: 1100px) { .grid-4 { grid-template-columns: 1fr 1fr; } .atlas-shell, .atlas-top-grid { grid-template-columns: 1fr; } .obs-flow { flex-direction: column; min-width: 0; } .obs-arrow { transform: rotate(90deg); } }
+    @media (max-width: 900px) { .sim-grid, .grid-4 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -312,10 +335,10 @@ function renderCoach() {
       <div style="display:flex;gap:6px;"><button class="btn-red" onclick="switchView('epreuves')">Voir les Épreuves (#1..#${eps.length})</button><a href="../captures_cs/catalogue_captures_cs.html" target="_blank" style="text-decoration:none;"><button class="btn-sec" type="button">Captures PNG</button></a></div>
     </div>
     <div class="grid-4">
-      <div class="kpi"><strong>${passedEps} / ${fullEps}</strong><span>Épreuves Blanches (12 postes) complétées</span></div>
-      <div class="kpi"><strong>${fullEps} / ${cibleEp.toLocaleString("fr-CH")}</strong><span>Épreuves produites (${st.total} stations)</span></div>
-      <div class="kpi"><strong>${st.avg} %</strong><span>Score moyen pondéré IML (Cible ≥ 75 %)</span></div>
-      <div class="kpi"><strong>${st.psyDrift}</strong><span>Alertes dépassement chrono 13:00</span></div>
+      <div class="kpi" style="--kc:#0f766e;"><strong>${passedEps} / ${fullEps}</strong><span>Épreuves Blanches (12 stations) complétées</span></div>
+      <div class="kpi" style="--kc:#1d4ed8;"><strong>${fullEps} / ${cibleEp.toLocaleString("fr-CH")}</strong><span>Épreuves produites (${st.total} stations · 0 faille)</span></div>
+      <div class="kpi" style="--kc:#b45309;"><strong>${st.avg} %</strong><span>Score moyen pondéré IML (Cible ≥ 75 %)</span></div>
+      <div class="kpi" style="--kc:#b91c1c;"><strong>${st.psyDrift}</strong><span>Alertes dépassement chrono 13:00</span></div>
     </div>
     <div class="card card-red">
       <strong>Conseil prescriptif immédiat :</strong> ${esc(rec)} · <em>${esc(pv.regle_chronometre_vial)}</em>
@@ -553,10 +576,26 @@ window.renderActiveStation = tab => {
 
   document.getElementById("simDetail").innerHTML = `
     ${epBanner}
-    <div class="spotlight"><h2>${isUnlocked ? `${esc(blindStationLabel(st))} · ${esc(st.titre)}` : esc(blindStationLabel(st))}</h2><small>${isUnlocked ? `${esc(st.specialite)} · ${esc(st.ssp_code)} · Correction débloquée` : `Mode Exercice Aveugle Strict — Discipline, Diagnostic &amp; Correction révélés uniquement à la fin de l'exercice`}</small></div>
+    <div class="spotlight" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <h2>${isUnlocked ? `${esc(blindStationLabel(st))} · ${esc(st.titre)}` : esc(blindStationLabel(st))}</h2>
+        <small>${isUnlocked ? `${esc(st.specialite)} · ${esc(st.ssp_code)} · Correction débloquée` : `Mode Exercice Aveugle Strict — Discipline, Diagnostic &amp; Correction révélés uniquement à la fin de l'exercice`}</small>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-sec" onclick="stepStation(-1)">← Station précédente</button>
+        <button class="btn-sec" onclick="stepStation(1)">Station suivante →</button>
+      </div>
+    </div>
     <div class="tabs">
       ${[["porte","Consigne Porte"],["sp","Patient Standardisé"],["status","Status & Labo"],["grille", isUnlocked ? "Solution & Grille IML" : "Diagnostic & Grille (Verrouillés)"],["ia","Prompts 4 IA (Mode Aveugle)"]].map(([k,l])=>`<button class="${tab===k?'active':''}" onclick="renderActiveStation('${k}')">${l}</button>`).join("")}
     </div>${body}`;
+};
+window.stepStation = dir => {
+  const sts = STATIONS?.stations || [];
+  if (!sts.length || !ACTIVE) return;
+  const i = sts.findIndex(x => x.id === ACTIVE.id);
+  const nxt = sts[(i + dir + sts.length) % sts.length];
+  if (nxt) selectSt(nxt.id);
 };
 
 window.togChk = (id, v) => { if (v) checked.add(id); else checked.delete(id); renderActiveStation("grille"); };
@@ -628,18 +667,44 @@ function highlightInteractive(text, infobulles) {
   return out;
 }
 
+function loadAtlasShardJsonp(sysKey) {
+  return new Promise((resolve, reject) => {
+    window.__atlasWaiters = window.__atlasWaiters || {};
+    window.__atlasWaiters[sysKey] = window.__atlasWaiters[sysKey] || [];
+    window.__atlasWaiters[sysKey].push(resolve);
+    window.CS_ATLAS_SHARD_RECU = (k, d) => {
+      const map = {};
+      (d.items || []).forEach(x => { map[x.id] = x; });
+      ATLAS_SHARDS[k] = map;
+      const ws = (window.__atlasWaiters || {})[k] || [];
+      delete window.__atlasWaiters[k];
+      ws.forEach(fn => fn(map));
+    };
+    const sc = document.createElement("script");
+    sc.src = `../data/atlas_shards_js/shard_${sysKey}.js`;
+    sc.onerror = () => reject(new Error("Shard Atlas introuvable: " + sc.src));
+    document.head.appendChild(sc);
+  });
+}
+
 async function ensureAtlasLoaded() {
   const sec = document.getElementById("v-atlas");
   if (!ATLAS_INDEX) {
-    sec.innerHTML = `<div class="card">Chargement de la matrice complète (3 731+ diagnostics PROFILES/SSP)...</div>`;
-    const [rIdx, rMed, rEnr] = await Promise.all([
-      fetch("../data/atlas_asm_index.json"),
-      fetch("../data/status_media_manifest.json").catch(() => null),
-      fetch("../data/atlas_iml_enriched.json").catch(() => null),
-    ]);
-    ATLAS_INDEX = await rIdx.json();
-    if (rMed && rMed.ok) ATLAS_MEDIA = (await rMed.json()).maneuvers || {};
-    if (rEnr && rEnr.ok) ATLAS_ENRICHED = (await rEnr.json()).enriched || {};
+    sec.innerHTML = `<div class="card">Chargement de la matrice complète (3 823+ diagnostics PROFILES/SSP)...</div>`;
+    if (window.CS_BUNDLE?.atlas_index) {
+      ATLAS_INDEX = window.CS_BUNDLE.atlas_index;
+      ATLAS_MEDIA = window.CS_BUNDLE.atlas_media?.maneuvers || {};
+      ATLAS_ENRICHED = window.CS_BUNDLE.atlas_enriched?.enriched || {};
+    } else {
+      const [rIdx, rMed, rEnr] = await Promise.all([
+        fetch("../data/atlas_asm_index.json"),
+        fetch("../data/status_media_manifest.json").catch(() => null),
+        fetch("../data/atlas_iml_enriched.json").catch(() => null),
+      ]);
+      ATLAS_INDEX = await rIdx.json();
+      if (rMed && rMed.ok) ATLAS_MEDIA = (await rMed.json()).maneuvers || {};
+      if (rEnr && rEnr.ok) ATLAS_ENRICHED = (await rEnr.json()).enriched || {};
+    }
     await renderAtlasShell();
   }
 }
@@ -754,17 +819,34 @@ function renderAtlasList() {
   }).join("") + (filtered.length > 140 ? `<p style="text-align:center;font-size:.75rem;color:var(--muted);">Affichage des 140 premiers sur ${filtered.length} — affinez via la recherche ou le modèle 3D.</p>` : "");
 }
 
+window.stepAtlas = dir => {
+  const arr = getFilteredAtlas();
+  if (!arr.length) return;
+  const idx = arr.findIndex(x => x.id === atlasActiveId);
+  const nxt = arr[(Math.max(0, idx) + dir + arr.length) % arr.length];
+  if (nxt) selectAtlasDiag(nxt.id);
+};
+
 async function selectAtlasDiag(uid) {
   atlasActiveId = uid;
   const meta = ATLAS_INDEX.items.find(x => x.id === uid);
   if (!meta) return;
   renderAtlasList();
   if (!ATLAS_SHARDS[meta.systeme]) {
-    const r = await fetch(`../data/atlas_shards/shard_${meta.systeme}.json`);
-    const d = await r.json();
-    const map = {};
-    (d.items || []).forEach(x => { map[x.id] = x; });
-    ATLAS_SHARDS[meta.systeme] = map;
+    if (location.protocol === "file:") {
+      await loadAtlasShardJsonp(meta.systeme);
+    } else {
+      try {
+        const r = await fetch(`../data/atlas_shards/shard_${meta.systeme}.json`);
+        if (!r.ok) throw new Error("HTTP");
+        const d = await r.json();
+        const map = {};
+        (d.items || []).forEach(x => { map[x.id] = x; });
+        ATLAS_SHARDS[meta.systeme] = map;
+      } catch (_) {
+        await loadAtlasShardJsonp(meta.systeme);
+      }
+    }
   }
   const it = ATLAS_SHARDS[meta.systeme][uid];
   if (!it) return;
@@ -775,18 +857,22 @@ async function selectAtlasDiag(uid) {
   document.getElementById("atlasSummaryCard").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
       <div>
-        <span class="badge-sys">${esc(it.systeme_label)}</span>
+        <span class="badge-sys" style="background:var(--bleu);">${esc(it.systeme_label)}</span>
         <span class="badge-sys" style="background:#475569;">${esc(it.topo_label)}</span>
         ${it.top_stat_ch ? '<span class="badge-stat">TOP STAT CH</span>' : ''}
         <h3 style="margin:6px 0 4px;">${esc(it.titre)}</h3>
         <small style="color:var(--muted);">SSP ${it.ssp_num} (${esc(it.ssp_code)} — ${esc(it.ssp_nom)}) · CIM-10 : <strong>${esc(it.cim||'—')}</strong> · Urgence : <strong>${esc(it.urgence)}</strong></small>
       </div>
-      <button class="${isK?'btn-sec':'btn-red'}" onclick="toggleAtlasKnown('${esc(uid)}')">${isK ? '✅ Marqué Connu (cliquer pour réviser)' : '☆ Marquer comme Connu'}</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-sec" onclick="stepAtlas(-1)">← Précédente</button>
+        <button class="btn-sec" onclick="stepAtlas(1)">Suivante →</button>
+        <button class="${isK?'btn-sec':'btn-red'}" onclick="toggleAtlasKnown('${esc(uid)}')">${isK ? '✅ Marqué Connu' : '☆ Marquer Connu'}</button>
+      </div>
     </div>
     <hr style="border:none;border-top:1px solid var(--line);margin:10px 0;">
     <p style="margin:4px 0;font-size:.86rem;"><strong>Mots &amp; concepts interactifs (survol = infobulle · clic = fenêtre détaillée) :</strong></p>
     <div style="display:flex;flex-wrap:wrap;gap:6px;">
-      ${(it.infobulles||[]).map(inf=>`<button class="btn-sec" style="font-size:.76rem;padding:4px 8px;border:1px solid var(--crimson);color:var(--crimson);background:#fff;" onclick='openAtlasModal(${JSON.stringify(inf.terme)}, ${JSON.stringify(inf.contexte||"")}, ${JSON.stringify(inf.explication||"")})'>💡 ${esc(inf.terme)}</button>`).join("")}
+      ${(it.infobulles||[]).map(inf=>`<button class="btn-sec" style="font-size:.76rem;padding:4px 9px;border:1px solid var(--bleu);color:var(--bleu);background:#f8fbff;" onclick='openAtlasModal(${JSON.stringify(inf.terme)}, ${JSON.stringify(inf.contexte||"")}, ${JSON.stringify(inf.explication||"")})'>💡 ${esc(inf.terme)}</button>`).join("")}
     </div>
     <p style="margin:10px 0 0;font-size:.76rem;color:var(--muted);"><strong>Sources Suisses :</strong> ${(it.sources_suisses||[]).map(esc).join(" | ") || "Référentiel PROFILES / Compendium CH"}</p>`;
 
@@ -799,39 +885,39 @@ async function selectAtlasDiag(uid) {
     : `<p>${highlightInteractive(it.S.status_cible, it.infobulles)}</p>`;
 
   const mediaHtml = med
-    ? `<div style="margin-top:6px;border:1px solid var(--line);border-radius:6px;padding:6px;background:#f8fafc;text-align:center;">
-         <img src="${esc(med.gif || med.png)}" alt="${esc(med.title)}" style="max-width:100%;max-height:175px;border-radius:4px;object-fit:contain;">
-         <div style="font-size:.72rem;color:var(--muted);margin-top:3px;"><strong>Technique IML :</strong> ${esc(med.title)}</div>
+    ? `<div style="margin-top:6px;border:1px solid var(--line);border-radius:9px;padding:8px;background:#f8fafc;text-align:center;">
+         <img src="${esc(med.gif || med.png)}" alt="${esc(med.title)}" style="max-width:100%;max-height:175px;border-radius:6px;object-fit:contain;">
+         <div style="font-size:.72rem;color:var(--muted);margin-top:4px;"><strong>Technique IML :</strong> ${esc(med.title)}</div>
        </div>`
-    : `<div class="card" style="margin:0;padding:8px;font-size:.78rem;"><strong>Technique clé :</strong> ${esc(it.S.technique_cle)}</div>`;
+    : `<div class="card card-blue" style="margin:0;padding:8px;font-size:.78rem;"><strong>Technique clé :</strong> ${esc(it.S.technique_cle)}</div>`;
 
   const annonceTxt = enr?.annonce_iml_verbatim || it.M.annonce_iml;
 
   document.getElementById("obsidianCanvas").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong style="font-size:.9rem;">🕸️ Graphe Décisionnel Obsidian A → S → M (Ciblé Examen Fédéral IML)</strong>
+      <strong style="font-size:.94rem;">🕸️ Graphe Décisionnel Obsidian A → S → M (Ciblé Examen Fédéral IML)</strong>
       <small style="color:var(--muted);">Niveau requis : 1er jour d'assistanat CH</small>
     </div>
     <div class="obs-flow">
       <div class="obs-node node-a">
-        <h4><span>A · Anamnèse Ciblée</span><span class="badge-sys">00:00–04:30</span></h4>
+        <h4><span>A · Anamnèse Ciblée</span><span class="badge-sys" style="background:var(--emeraude);">00:00–04:30</span></h4>
         <div style="font-size:.84rem;">${qHtml}</div>
         <div class="card card-red" style="padding:8px;margin:0;font-size:.8rem;"><strong>Red Flags :</strong> ${esc(it.A.drapeaux_rouges)}</div>
       </div>
       <div class="obs-arrow">➜</div>
       <div class="obs-node node-s">
-        <h4><span>S · Status &amp; Geste Verbalisé</span><span class="badge-stat">04:30–08:30</span></h4>
+        <h4><span>S · Status &amp; Geste Verbalisé</span><span class="badge-sys" style="background:var(--bleu);">04:30–08:30</span></h4>
         <div style="font-size:.84rem;">${sGestes}</div>
-        <div style="background:#fef2f2;border-left:4px solid var(--crimson);padding:7px;font-size:.8rem;"><strong>Dire au patient :</strong> <em>${esc(it.S.verbalisation_iml)}</em></div>
+        <div class="card card-blue" style="padding:8px;margin:0;font-size:.8rem;"><strong>Dire au patient :</strong> <em>${esc(it.S.verbalisation_iml)}</em></div>
         ${mediaHtml}
       </div>
       <div class="obs-arrow">➜</div>
       <div class="obs-node node-m">
-        <h4><span>M · Management &amp; Annonce IML</span><span class="badge-sys" style="background:#15803d;">08:30–13:00</span></h4>
+        <h4><span>M · Management &amp; Annonce IML</span><span class="badge-stat">08:30–13:00</span></h4>
         <div style="font-size:.83rem;"><strong>Hypothèse &amp; DD :</strong> ${highlightInteractive(it.M.hypothese_dd, it.infobulles)}</div>
         <div style="font-size:.83rem;"><strong>Bilan confirmation :</strong> ${highlightInteractive(it.M.bilan_confirmation, it.infobulles)}</div>
         <div style="font-size:.83rem;"><strong>Suite / PEC Suisse :</strong> ${esc(it.M.conduite_suite)}</div>
-        <div style="background:#f0fdf4;border-left:4px solid #15803d;padding:7px;font-size:.8rem;"><strong>Annonce exacte attendue (IML) :</strong> <em>${esc(annonceTxt)}</em></div>
+        <div class="card card-green" style="padding:8px;margin:0;font-size:.8rem;"><strong>Annonce exacte attendue (IML) :</strong> <em>${esc(annonceTxt)}</em></div>
       </div>
     </div>`;
 }
@@ -843,14 +929,32 @@ function initHuman3D() {
 let SKILLS_CS = null;
 async function init() {
   try {
-    const [rSt, rSoc, rSk] = await Promise.all([
-      fetch("../data/stations_master.json"),
-      fetch("../data/socle_vial_suisse.json"),
-      fetch("../data/skills_cs_manifest.json").catch(() => null),
-    ]);
-    STATIONS = await rSt.json();
-    SOCLE = await rSoc.json();
-    if (rSk && rSk.ok) SKILLS_CS = await rSk.json();
+    if (window.CS_BUNDLE && (location.protocol === "file:" || true)) {
+      // Sur file://, cs_bundle.js charge immédiatement sans CORS ; en http:// fetch reste dispo si cs_bundle absent
+      if (location.protocol === "file:") {
+        STATIONS = window.CS_BUNDLE.stations;
+        SOCLE = window.CS_BUNDLE.socle;
+        SKILLS_CS = window.CS_BUNDLE.skills;
+      } else {
+        const [rSt, rSoc, rSk] = await Promise.all([
+          fetch("../data/stations_master.json"),
+          fetch("../data/socle_vial_suisse.json"),
+          fetch("../data/skills_cs_manifest.json").catch(() => null),
+        ]);
+        STATIONS = await rSt.json();
+        SOCLE = await rSoc.json();
+        if (rSk && rSk.ok) SKILLS_CS = await rSk.json();
+      }
+    } else {
+      const [rSt, rSoc, rSk] = await Promise.all([
+        fetch("../data/stations_master.json"),
+        fetch("../data/socle_vial_suisse.json"),
+        fetch("../data/skills_cs_manifest.json").catch(() => null),
+      ]);
+      STATIONS = await rSt.json();
+      SOCLE = await rSoc.json();
+      if (rSk && rSk.ok) SKILLS_CS = await rSk.json();
+    }
     const eps = getEpreuves();
     const fullEps = eps.filter(e => e.isCompleteBlock).length;
     const cibleEp = SKILLS_CS?.cible_epreuves_cs || 3000;

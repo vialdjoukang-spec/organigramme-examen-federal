@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espace QCMs · Anthropic · Gemini · xAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#f2f8fd;--encre:#1d2733;--doux:#4b5d6e;--bord:#d6e3ef;--a:#c2410c;--g:#1a62d6;--x:#111827;--ok:#0f7a4b;--ko:#b3261e}
+body{margin:0;background:var(--fond);font:15px/1.6 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--encre)}
+main{max-width:1180px;margin:0 auto;padding:20px 18px 48px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px}
+h1{grid-column:1/-1;font:700 23px "Atkinson Hyperlegible Next",sans-serif;margin:0}
+p.but{grid-column:1/-1;margin:-8px 0 4px;color:var(--doux);max-width:780px}
+aside{position:sticky;top:114px;align-self:start;display:flex;flex-direction:column;gap:12px}
+.prod{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--bord);background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .12s,box-shadow .12s}
+.prod:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,60,100,.10)}
+.prod .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;color:#fff;flex:none}
+.prod b{display:block;font-size:15px}.prod small{color:var(--doux)}
+.prod.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+.prod.vide{opacity:.62}
+.filtres{background:#fff;border:1.5px solid var(--bord);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.filtres label{font-size:13px;color:var(--doux);font-weight:600}
+select,input{font:inherit;padding:7px 9px;border:1.5px solid var(--bord);border-radius:10px;background:#fff;width:100%;box-sizing:border-box}
+.score{font:600 14px "Atkinson Hyperlegible Mono",monospace;color:var(--encre)}
+section.carte{background:#fff;border:1.5px solid var(--bord);border-radius:18px;padding:22px 26px;min-height:420px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pastille{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:#eaf2fb;color:#1f4f86}
+.pastille.f{background:#fdf0e6;color:#9a3a0a}.pastille.s{background:#fff6d6;color:#7a5a00}
+.vignette{text-align:justify;hyphens:none;margin:0 0 12px}
+.question{font-weight:700;color:#12304f;margin:12px 0}
+table.bio{border-collapse:collapse;margin:8px 0 12px;font-size:13.5px}
+table.bio td,table.bio th{border:1px solid var(--bord);padding:4px 9px;text-align:left}
+table.bio th{background:#f3f8fd}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;background:#fbfdff;border:1.5px solid var(--bord);border-radius:12px;padding:10px 12px;margin:7px 0;cursor:pointer}
+.opt .l{font:700 14px "Atkinson Hyperlegible Mono",monospace;min-width:22px;color:#1f4f86}
+.opt:hover:not([disabled]){border-color:#8fb4dc}
+.opt.choisi{border-color:#1a62d6;background:#eef5ff}
+.opt.juste{border-color:var(--ok);background:#e8f7ef}.opt.faux{border-color:var(--ko);background:#fdecea}
+.kp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;border-bottom:1px solid #edf2f7;padding:8px 0}
+.kp .vf button{font:700 13px inherit;border:1.5px solid var(--bord);background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer}
+.kp .vf button.on{background:#1a62d6;color:#fff;border-color:#1a62d6}
+.kp.juste{background:#f0faf4}.kp.faux{background:#fff1ef}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{font:700 14px inherit;padding:9px 16px;border-radius:11px;border:0;cursor:pointer;background:#1a62d6;color:#fff}
+.btn.sec{background:#e8eef5;color:#1d2733}
+.corr{margin-top:18px;border-left:5px solid var(--ok);background:#f4fbf7;border-radius:0 12px 12px 0;padding:12px 16px;display:none}
+.corr.ko{border-color:var(--ko);background:#fdf5f4}
+.corr h3{margin:0 0 6px;font-size:15.5px}.corr .rep{font-weight:800}
+.corr details{margin-top:8px}.corr pre{white-space:pre-wrap;font:inherit;margin:6px 0 0;text-align:left}
+.corr .src{font-size:12.5px;color:var(--doux);margin-top:8px}
+.vide-msg{color:var(--doux);text-align:center;padding:60px 20px}
+.vide-msg b{color:var(--encre)}
+@media (max-width:820px){main{grid-template-columns:1fr}aside{position:static}}
+</style></head>
+<body>
+<main>
+<h1>📝 Espace QCMs · Anthropic · Gemini · xAI</h1>
+<p class="but">Choisissez un producteur, filtrez par catégorie PROFILES ou par format, puis répondez : la correction s'ouvre seulement après votre réponse. Les items « contre-audit en attente » portent une pastille jaune.</p>
+<aside>
+ <div id="prods"></div>
+ <div class="filtres">
+  <label for="fCat">Catégorie PROFILES</label>
+  <select id="fCat"><option value="">Toutes</option><option value="G">G · Plaintes générales</option><option value="S">S · Symptômes et signes</option><option value="F">F · Résultats d'examens</option><option value="O">O · Situations cliniques</option></select>
+  <label for="fFmt">Format</label>
+  <select id="fFmt"><option value="">Tous</option><option value="A">Type A</option><option value="Kprime">Type K′</option><option value="LongMenu">Menu long</option><option value="Sequence">Séquence</option></select>
+  <label for="fTxt">Recherche (SSP, mot)</label>
+  <input id="fTxt" placeholder="ex. dyspnée, S416">
+  <label><input type="checkbox" id="fAlea" style="width:auto"> Ordre aléatoire</label>
+  <div class="score" id="score">Score : 0 / 0</div>
+ </div>
+</aside>
+<section class="carte" id="carte"><div class="vide-msg">Chargement…</div></section>
+</main>
+<script>
+const PRODS=[{id:"anthropic",nom:"Anthropic · Claude",ic:"✳️",c:"#c2410c"},{id:"gemini",nom:"Google · Gemini",ic:"♊",c:"#1a62d6"},{id:"xai",nom:"xAI · Grok",ic:"✖️",c:"#111827"}];
+const ETAT={p:null,data:{},liste:[],i:0,ok:0,fait:0};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cat=q=>(q.ssp||q.id||"").trim().charAt(0).toUpperCase();
+async function charger(id){
+  if(!ETAT.data[id]){try{const r=await fetch("qcm/"+id+".json");ETAT.data[id]=await r.json();}catch(e){ETAT.data[id]={items:[],sources:[]};}}
+  return ETAT.data[id];
+}
+async function dessinerProds(){
+  const z=$("#prods");z.innerHTML="";
+  for(const p of PRODS){const d=await charger(p.id);const n=d.items.length;
+    const b=document.createElement("button");b.className="prod"+(ETAT.p===p.id?" on":"")+(n?"":" vide");b.style.setProperty("--c",p.c);
+    b.innerHTML=`<span class="ic" style="background:${p.c}">${p.ic}</span><span><b>${p.nom}</b><small>${n?n.toLocaleString("fr-CH")+" QCM":"aucun QCM pour l'instant"}</small></span>`;
+    b.title=(d.sources||[]).map(s=>s.dossier+" : "+s.items).join(" · ")||"Aucune banque";
+    b.onclick=()=>{ETAT.p=p.id;filtrer();dessinerProds();};z.appendChild(b);}
+}
+function filtrer(){
+  const d=ETAT.data[ETAT.p]||{items:[]};const c=$("#fCat").value,f=$("#fFmt").value,t=$("#fTxt").value.trim().toLowerCase();
+  let L=d.items.filter(q=>(!c||cat(q)===c)&&(!f||q.format===f)&&(!t||(q.ssp+" "+q.titre+" "+q.vignette+" "+q.question).toLowerCase().includes(t)));
+  if($("#fAlea").checked)L=L.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+  ETAT.liste=L;ETAT.i=0;afficher();
+}
+function bio(b){
+  if(!b)return"";if(typeof b==="string")return`<p>${esc(b)}</p>`;
+  if(Array.isArray(b)&&b.length&&typeof b[0]==="object")return`<table class="bio"><tr><th>Paramètre</th><th>Valeur</th><th>Norme</th></tr>${b.map(x=>`<tr><td>${esc(x.parametre||x.nom||"")}</td><td><b>${esc(x.valeur??x.qualitatif??"")}</b> ${esc(x.unite||"")}</td><td>${esc(x.norme||"")}</td></tr>`).join("")}</table>`;
+  return`<pre>${esc(JSON.stringify(b,null,1))}</pre>`;
+}
+function afficher(){
+  const z=$("#carte");const P=PRODS.find(p=>p.id===ETAT.p);
+  if(!ETAT.p){z.innerHTML='<div class="vide-msg">Choisissez un producteur à gauche.</div>';return;}
+  if(!ETAT.liste.length){const n=(ETAT.data[ETAT.p].items||[]).length;
+    z.innerHTML=n?'<div class="vide-msg">Aucun QCM ne correspond à ces filtres.</div>':`<div class="vide-msg"><b>${P.nom}</b> n'a encore livré aucun QCM.<br>Dès qu'un lot arrive dans son dossier, le script <code>construire_espace_qcm.py</code> l'ajoute ici.</div>`;return;}
+  const q=ETAT.liste[ETAT.i];
+  let corps="";
+  if(q.format==="Kprime")corps=q.kprime.map((k,j)=>`<div class="kp" data-j="${j}"><div>${esc(k.t)}</div><div class="vf"><button data-v="1">+</button> <button data-v="0">−</button></div></div>`).join("");
+  else if(q.format==="LongMenu")corps=`<p>${esc(q.longmenu.consigne||"")}</p><input id="lm" placeholder="Votre réponse">`;
+  else corps=q.options.map(o=>`<button class="opt" data-l="${esc(o.l)}"><span class="l">${esc(o.l)}</span><span>${esc(o.t)}</span></button>`).join("");
+  const enAttente=/attente/i.test(q.statut||"");
+  z.innerHTML=`<div class="meta"><span class="pastille">${esc(q.ssp)} ${esc(q.titre)}</span><span class="pastille f">${{A:"Type A",Kprime:"Type K′",LongMenu:"Menu long",Sequence:"Séquence"}[q.format]}</span>${enAttente?'<span class="pastille s" title="Contre-audit pas encore fait">⚠ contre-audit en attente</span>':""}<span class="pastille" style="margin-left:auto">${ETAT.i+1} / ${ETAT.liste.length}</span></div>
+  <p class="vignette">${esc(q.vignette)}</p>${bio(q.biologie)}<p class="question">${esc(q.question)}</p>${corps}
+  <div class="actions"><button class="btn" id="valider">Valider</button><button class="btn sec" id="prec">← Précédente</button><button class="btn sec" id="suiv">Suivante →</button></div>
+  <div class="corr" id="corr"></div>`;
+  let choix=null;
+  z.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{z.querySelectorAll(".opt").forEach(x=>x.classList.remove("choisi"));b.classList.add("choisi");choix=b.dataset.l;});
+  z.querySelectorAll(".kp .vf button").forEach(b=>b.onclick=()=>{b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");});
+  $("#prec").onclick=()=>{if(ETAT.i>0){ETAT.i--;afficher();}};
+  $("#suiv").onclick=()=>{if(ETAT.i<ETAT.liste.length-1){ETAT.i++;afficher();}};
+  $("#valider").onclick=()=>{
+    let juste=false,rep="";
+    if(q.format==="Kprime"){let bons=0;z.querySelectorAll(".kp").forEach(r=>{const j=+r.dataset.j,on=r.querySelector(".on");const v=on?on.dataset.v==="1":null;const ok=v===q.kprime[j].vrai;if(ok)bons++;r.classList.add(ok?"juste":"faux");});
+      juste=bons===q.kprime.length;rep=q.kprime.map((k,j)=>String.fromCharCode(97+j)+" "+(k.vrai?"+":"−")).join(" · ");}
+    else if(q.format==="LongMenu"){const v=($("#lm").value||"").trim().toLowerCase();const ac=[q.longmenu.reponse,...(q.longmenu.acceptes||[])].map(x=>String(x).toLowerCase());juste=!!v&&ac.some(a=>a===v||a.includes(v)&&v.length>5);rep=q.longmenu.reponse;}
+    else{if(!choix){alert("Choisissez une réponse.");return;}juste=choix===q.bonne;z.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.l===q.bonne)b.classList.add("juste");else if(b.dataset.l===choix)b.classList.add("faux");});rep=q.bonne;}
+    ETAT.fait++;if(juste)ETAT.ok++;$("#score").textContent=`Score : ${ETAT.ok} / ${ETAT.fait}`;
+    const c=$("#corr");c.className="corr"+(juste?"":" ko");c.style.display="block";
+    c.innerHTML=`<h3>${juste?"✔ Juste":"✘ Pas juste"} — réponse attendue : <span class="rep">${esc(rep)}</span></h3><pre>${esc(q.explication)}</pre>${q.details?`<details><summary>Détails de la correction</summary><pre>${esc(q.details)}</pre></details>`:""}${q.sources&&q.sources.length?`<div class="src">Sources : ${q.sources.map(esc).join(" · ")}</div>`:""}`;
+    $("#valider").disabled=true;
+  };
+}
+["#fCat","#fFmt","#fAlea"].forEach(s=>$(s).onchange=filtrer);$("#fTxt").oninput=()=>{clearTimeout(window._t);window._t=setTimeout(filtrer,250);};
+(async()=>{const h=location.hash.slice(1);await dessinerProds();ETAT.p=PRODS.some(p=>p.id===h)?h:"gemini";await dessinerProds();filtrer();})();
+</script>
+<script src="barre-commune.js" defer></script>
+</body></html>
