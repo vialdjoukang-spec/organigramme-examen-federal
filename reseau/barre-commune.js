@@ -7,7 +7,7 @@
   const BASE = ICI.slice(0, ICI.lastIndexOf("/") + 1);
   const SECOURS = [
     ["ssp", "SSP", "https://vialdjoukang-spec.github.io/organigramme-examen-federal/cascades/index.html"],
-    ["pentade", "Sciences fondamentales (Pentade)", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/moteur/anatomie.html"],
+    ["pentade", "Sciences fondamentales (Pentade)", "https://github.com/vialdjoukang-spec/Jeux_45_Spec/blob/main/conception/html/tetrade.html"],
     ["paraclinique", "Paraclinique", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/paraclinique/"],
     ["pharmacologie", "Pharmacologie", "https://github.com/vialdjoukang-spec/Jeux_45_Spec/blob/main/conception/html/pharmacologie.html"],
     ["transversal", "Sciences transversales", "https://github.com/vialdjoukang-spec/Jeux_45_Spec/tree/main/projets/lots/3_Transversal_Discip"],
