@@ -13,7 +13,7 @@ VEILLES = [
   "sources": ["https://www.bag.admin.ch/fr/examen-federal-en-medecine-humaine",
               "https://www.bag.admin.ch/fr/inscription-a-lexamen-federal"]},
  {"id": "mebeko", "icone": "🗂️", "titre": "MEBEKO — diplôme étranger enregistré : admission à l'examen fédéral pour obtenir le diplôme fédéral",
-  "cas": "Diplôme étranger déjà enregistré par la MEBEKO ; pour obtenir le diplôme fédéral, il faut être admis à l'examen fédéral et le réussir.",
+  "cas": "Diplôme étranger déjà enregistré par la MEBEKO. L'enregistrement ne permet pas de s'inscrire : il faut une décision d'admission directe de la MEBEKO (36 mois d'activité clinique en Suisse à 100 % : examen entier ; 60 mois : QCM seul), demandée au plus tard 6 à 8 semaines avant le délai d'inscription du 31 mars.",
   "garder": r"(examen fédéral|admission|diplôme fédéral|possibilit|mesures de compensation|émolument|frais|francs|CHF|délai|inscri|dossier|documents? à fournir|formulaire)",
   "exclure": r"(demandes d.enregistrement reçues|confirmations de réception|support par e-mail|médecine dentaire|vétérinaire|pharmacie|chiropratique|linguistique|britanniques|duplicata|reconnaissance indirecte|plusieurs diplômes|inscription d.une langue|langue officielle|aucune inscription de langue|autre langue|niveau B2|PROFILES|Pour en savoir davantage)",
   "sources": ["https://www.bag.admin.ch/fr/deposer-une-demande-de-reconnaissance-dun-diplome-de-profession-medicale-delivre-dans-un-etat-tiers-hors-de-lueaele",
@@ -31,6 +31,9 @@ def texte(url):
     h2 = re.sub(r"(?is)</?(strong|b|em|i|span|a|abbr|sup|sub|small)\b[^>]*>", "", h)
     t = html.unescape(re.sub(r"(?s)<[^>]+>", "\n", h2))
     lignes = [re.sub(r"\s+", " ", l).strip() for l in t.split("\n")]
+    coupe = next((k for k, l in enumerate(lignes) if l.startswith("Obtention du diplôme fédéral en médecine dentaire")), None)
+    fin = next((k for k, l in enumerate(lignes) if l.startswith("Autorisation d’exercer la profession")), None)
+    if coupe is not None and fin is not None and fin > coupe: lignes = lignes[:coupe] + lignes[fin:]
     return titre, [l for l in lignes if 25 <= len(l) <= 400 and not re.match(r"^PDF\s*[\d.,]+\s*[kKM]B", l)], liens
 
 def main():
