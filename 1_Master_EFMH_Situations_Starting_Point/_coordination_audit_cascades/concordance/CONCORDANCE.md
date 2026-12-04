@@ -50,6 +50,8 @@ La fiche auditée fait foi. Chaque écart est à corriger dans la cascade par Or
 | 050 | S2.11 | 19 | 631 | 0 / 0 / 0 / 0 / 0 |
 | 051 | S2.12 | 21 | 635 | 0 / 0 / 0 / 0 / 0 |
 | 052 | S3.1 | 24 | 610 | 0 / 0 / 0 / 0 / 0 |
+| 053 | S3.2 | 19 | 632 | 0 / 0 / 0 / 0 / 0 |
+| 054 | S3.3 | 17 | 609 | 0 / 0 / 0 / 0 / 0 |
 | 056 | S3.5 | 18 | 228 | 0 / 0 / 0 / 0 / 0 |
 | 057 | S3.6 | 17 | 453 | 0 / 0 / 0 / 0 / 0 |
 | 058 | S3.7 | 17 | 348 | 0 / 0 / 0 / 0 / 0 |
@@ -58,81 +60,22 @@ La fiche auditée fait foi. Chaque écart est à corriger dans la cascade par Or
 | 061 | S3.10 | 18 | 440 | 0 / 0 / 0 / 0 / 0 |
 | 062 | S4.1 | 17 | 448 | 0 / 0 / 0 / 0 / 0 |
 | 063 | S4.2 | 17 | 457 | 0 / 0 / 0 / 0 / 0 |
-| 137 | F1.8 | 18 | 153 | 0 / 8 / 15 / 6 / 0 |
-| 138 | F1.9 | 20 | 149 | 0 / 3 / 22 / 7 / 0 |
+| 137 | F1.8 | 18 | 693 | 0 / 0 / 0 / 0 / 0 |
+| 138 | F1.9 | 20 | 464 | 0 / 0 / 0 / 7 / 0 |
 | 139 | F1.10 | 19 | 588 | 0 / 0 / 0 / 0 / 0 |
 | 140 | F1.11 | 11 | 11 | 0 / 0 / 1 / 1 / 0 |
 | 141 | F1.12 | 9 | 34 | 0 / 1 / 4 / 11 / 0 |
-
-## SSP_137 F1.8 — Cachexie et malnutrition
-
-| Type | Nœud | Fiche | Détail |
-|---|---|---|---|
-| CHIFFRE | renutrition | DX.12 | « 3–5 j » absent de la fiche |
-| CHIFFRE | renutrition | DX.12 | « 15 jours » absent de la fiche |
-| CHIFFRE | renutrition | DX.12 | « 12–24 heures » absent de la fiche |
-| CHIFFRE | renutrition | DX.12 | « 12–24 h » absent de la fiche |
-| CHIFFRE | renutrition | DX.12 | « 3–4 jours » absent de la fiche |
-| CIM | anorexie_grave | DX.14 | code G10 absent de la fiche |
-| CIM | anorexie_grave | DX.14 | code H24 absent de la fiche |
-| CIM | anorexie_grave | DX.14 | code J21 absent de la fiche |
-| CHIFFRE | anorexie_grave | DX.14 | « 250 mL » absent de la fiche |
-| CHIFFRE | anorexie_grave | DX.14 | « 90–95 % » absent de la fiche |
-| CHIFFRE | anorexie_grave | DX.14 | « 200–300 mg/j » absent de la fiche |
-| CHIFFRE | acidocetose | DX.15 | « 3.3–3.5 mmol/L » absent de la fiche |
-| CIM | crise_surrenale | DX.16 | code G10 absent de la fiche |
-| CIM | crise_surrenale | DX.16 | code T60 absent de la fiche |
-| CIM | crise_surrenale | DX.16 | code H24 absent de la fiche |
-| CHIFFRE | crise_surrenale | DX.16 | « 3.5–4.0 mmol/L » absent de la fiche |
-| CHIFFRE | crise_surrenale | DX.16 | « 60–70 % » absent de la fiche |
-| CHIFFRE | crise_surrenale | DX.16 | « 1000 mL » absent de la fiche |
-| CIM | tb | DX.9 | code J14 absent de la fiche |
-| CIM | tb | DX.9 | code J28 absent de la fiche |
-| CHIFFRE | addison | DX.11 | « 2–3 jours » absent de la fiche |
-| CHIFFRE | addison | DX.11 | « 48–72 heures » absent de la fiche |
-| CHIFFRE | addison | DX.11 | « 48 h » absent de la fiche |
-| ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.8_à_Auditer) : à reconstruire depuis les fiches auditées |
-| ALGO | algorithme | toutes | code T60 absent des fiches |
-| ALGO | algorithme | toutes | code G10 absent des fiches |
-| ALGO | algorithme | toutes | code H24 absent des fiches |
-| ALGO | algorithme | toutes | code J21 absent des fiches |
-| ALGO | algorithme | toutes | code J28 absent des fiches |
 
 ## SSP_138 F1.9 — Troubles cognitifs
 
 | Type | Nœud | Fiche | Détail |
 |---|---|---|---|
-| CIM | hypoglycemie | DX.17 | code G30 absent de la fiche |
-| CHIFFRE | hypoglycemie | DX.17 | « 200–500 mg » absent de la fiche |
-| CHIFFRE | wernicke | DX.14 | « 200–500 mg » absent de la fiche |
-| CHIFFRE | wernicke | DX.14 | « 15–30 mg » absent de la fiche |
-| CHIFFRE | wernicke | DX.14 | « 1–2.5 mg » absent de la fiche |
-| CHIFFRE | wernicke | DX.14 | « 100–300 mg/j » absent de la fiche |
-| CHIFFRE | wernicke | DX.14 | « 30–60 min » absent de la fiche |
-| CHIFFRE | wernicke | DX.14 | « 0.9 % » absent de la fiche |
-| CHIFFRE | encephalite | DX.16 | « 500–1000 mg » absent de la fiche |
-| CHIFFRE | encephalite | DX.16 | « 100 mL/h » absent de la fiche |
-| CHIFFRE | encephalite | DX.16 | « 60 min » absent de la fiche |
-| CHIFFRE | encephalite | DX.16 | « 40–60 mg/kg » absent de la fiche |
-| CHIFFRE | encephalite | DX.16 | « 0.9 % » absent de la fiche |
-| CHIFFRE | encephalite | DX.16 | « 37.5 °C » absent de la fiche |
-| CHIFFRE | hyponatremie | DX.18 | « 1–2 µg » absent de la fiche |
-| CHIFFRE | hyponatremie | DX.18 | « 10–20 min » absent de la fiche |
-| CHIFFRE | hyponatremie | DX.18 | « 100–150 mL/h » absent de la fiche |
-| CHIFFRE | hsd | DX.15 | « 20 min » absent de la fiche |
-| CIM | drp | DX.12 | code J10 absent de la fiche |
-| CIM | drp | DX.12 | code J14 absent de la fiche |
-| CHIFFRE | drp | DX.12 | « 1000 mg/j » absent de la fiche |
-| CHIFFRE | drp | DX.12 | « 3–5 j » absent de la fiche |
-| CHIFFRE | drp | DX.12 | « 0.5–2 mg/j » absent de la fiche |
-| CHIFFRE | korsakoff | DX.8 | « 100–300 mg/j » absent de la fiche |
-| CHIFFRE | korsakoff | DX.8 | « 1–2 g » absent de la fiche |
 | ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.9_à_Auditer) : à reconstruire depuis les fiches auditées |
-| ALGO | algorithme | toutes | « 100–300 mg/j » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 0.5–2 mg/j » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 100–150 mL/h » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 100–300 mg/j » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 1000 mg/j » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 40–60 mg/kg » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 100–150 mL/h » absent des fiches auditées |
 | ALGO | algorithme | toutes | code J10 absent des fiches |
 
 ## SSP_140 F1.11 — Parole ou élocution anormale
@@ -147,18 +90,18 @@ La fiche auditée fait foi. Chaque écart est à corriger dans la cascade par Or
 | Type | Nœud | Fiche | Détail |
 |---|---|---|---|
 | CIM | gpa | DX.10 | code J15 absent de la fiche |
-| CHIFFRE | gpa | DX.10 | « 1 mg/kg/j » absent de la fiche |
 | CHIFFRE | gpa | DX.10 | « 500–1000 mg/j » absent de la fiche |
 | CHIFFRE | gpa | DX.10 | « 2 mg/kg/j » absent de la fiche |
 | CHIFFRE | gpa | DX.10 | « 80 mg/j » absent de la fiche |
+| CHIFFRE | gpa | DX.10 | « 1 mg/kg/j » absent de la fiche |
 | ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.12_à_Auditer) : à reconstruire depuis les fiches auditées |
+| ALGO | algorithme | toutes | « 0.5–1 g/kg » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 500–1000 mg/j » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 2 mg/kg/j » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 80 mg/j » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 35–38 mmHg » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 40–60 mg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 500–1000 mg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 1 mg/kg/j » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 2 g/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 0.5–1 g/kg » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 80 mg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 2 mg/kg/j » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 4 g/j » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 1 mg/kg/j » absent des fiches auditées |
 | ALGO | algorithme | toutes | code J15 absent des fiches |
