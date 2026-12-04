@@ -44,7 +44,7 @@
    <div class="weekbar card">
     <div class="row"><button class="b" id="prev" aria-label="Période précédente">‹</button><button class="b" id="today">Aujourd’hui</button><button class="b" id="next" aria-label="Période suivante">›</button><input type="date" id="pick" aria-label="Aller à la date"></div>
     <h2 id="wlab"></h2>
-    <div class="row"><select id="mode" aria-label="Affichage"><option value="w">Semaine</option><option value="d">Jour</option></select><span class="st" id="sync">Connexion…</span></div>
+    <div class="row"><select id="mode" aria-label="Affichage"><option value="w">Semaine</option><option value="q">14 jours</option><option value="d">Jour</option></select><span class="st" id="sync">Connexion…</span></div>
    </div>
    <div class="card cq"><label class="st" for="cq">Cherchez un cours ou un SSP par son nom, son code, un diagnostic différentiel ou une notion, puis placez-le ou ouvrez-le.</label><input type="search" id="cq" placeholder="Ex. dyspnee, G4, insuffisance cardiaque" autocomplete="off" aria-controls="cq-r"><ul id="cq-r" hidden></ul><p class="st" id="cq-m" role="status" aria-live="polite"></p></div><div class="gridwrap"><div class="grid" id="grid"></div></div><div id="qp" role="dialog" aria-labelledby="qp-h" hidden><h3 id="qp-h">Nouvelle séance</h3><div class="row"><label class="st" for="qp-date">Jour</label><input type="date" id="qp-date"><label class="st" for="qp-s">Début</label><input type="time" id="qp-s" step="900"><label class="st" for="qp-d">Durée</label><select id="qp-d"></select></div><div class="row"><label class="st" for="qp-a">Activité</label><select id="qp-a"></select></div><input type="search" id="qp-q" placeholder="Chapitre : nom ou code (ex. G4)" aria-label="Chercher le chapitre de la séance" autocomplete="off"><ul id="qp-r"></ul><div class="row"><button class="b p" id="qp-ok" type="button" disabled>Créer la séance</button><button class="b" id="qp-no" type="button">Annuler</button></div></div>
    <div class="card edit" id="edit">
@@ -378,7 +378,7 @@ $('#grid').addEventListener('keydown',e=>{const b=e.target.closest('.blk');if(!b
  x.maj=new Date().toISOString();put('seances',id,x);if(!days().some(d=>iso(d)===x.date))cur=parse(x.date);renderAll();const n=$('#grid .blk[data-id="'+id+'"]');if(n)n.focus();
  calSay('La séance « '+x.ssp+' » commence le '+calLab(x)+' et dure '+x.dur+' minutes.')});
 
-$('#prev').onclick=()=>{cur.setDate(cur.getDate()-(mode==='d'?1:7));renderGrid()};$('#next').onclick=()=>{cur.setDate(cur.getDate()+(mode==='d'?1:7));renderGrid()};
+$('#prev').onclick=()=>{cur.setDate(cur.getDate()-(mode==='d'?1:mode==='q'?14:7));renderGrid()};$('#next').onclick=()=>{cur.setDate(cur.getDate()+(mode==='d'?1:mode==='q'?14:7));renderGrid()};
 $('#today').onclick=()=>{cur=new Date();renderGrid()};$('#pick').onchange=e=>{if(e.target.value){cur=parse(e.target.value);renderGrid()}};$('#mode').onchange=e=>{mode=e.target.value;renderGrid()};
 [15,30,45,60,75,90,120,150,180,240].forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60:'');$('#e-dur').appendChild(o)});
 /* SSP-FONCTION:openEdit */
