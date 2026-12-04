@@ -13,11 +13,14 @@
     ["transversal", "Sciences transversales", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/transversal-site/"],
     ["jeu45", "Jeu 45 Spec", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/arene45/"]
   ].map(([id, onglet, page]) => ({ id, onglet, page }));
-  const css = `#barre-vial{position:sticky;top:0;z-index:9999;display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:6px 10px;background:#eaf4fb;border-bottom:1px solid #c9dceb;font:600 12.5px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif}
-#barre-vial a{color:#1d3a55;text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid transparent}
-#barre-vial a:hover{background:#fff;border-color:#c9dceb}
-#barre-vial a.ici{background:#1f5fa8;color:#fff}
-#barre-vial .accueil{font-weight:700;color:#7a5210}
+  const css = `#barre-vial{position:sticky;top:0;z-index:9999;background:rgba(244,250,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid #cfe0ee;box-shadow:0 2px 10px rgba(29,58,85,.08);font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+#barre-vial .rang{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:8px;padding:8px 14px;overflow-x:auto;scrollbar-width:thin}
+#barre-vial a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:6px 8px;text-align:center;border-radius:12px;border:1px solid #d6e3ee;background:#fff;color:#1d3a55;text-decoration:none;font-size:13.5px;font-weight:700;line-height:1.15;transition:transform .12s,box-shadow .12s,border-color .12s}
+#barre-vial a .ico{font-size:24px;line-height:1;flex:none}#barre-vial a small{display:block;font-size:11px;font-weight:600;opacity:.8}
+#barre-vial a:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(29,58,85,.12);border-color:var(--c,#1f5fa8)}
+#barre-vial a.ici{background:var(--c,#1f5fa8);border-color:var(--c,#1f5fa8);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+#barre-vial a.accueil{background:#fdf6e3;border-color:#ecd9a8;color:#7a5210}
+@media (max-width:760px){#barre-vial .rang{grid-template-columns:repeat(7,112px)}}
 @media print{#barre-vial{display:none}}`;
   function actif(p) {
     const u = location.href;
@@ -28,8 +31,9 @@
     if (document.getElementById("barre-vial")) return;
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     const nav = document.createElement("nav"); nav.id = "barre-vial"; nav.setAttribute("aria-label", "Plateformes de révision");
-    nav.innerHTML = `<a class="accueil" href="${BASE}index.html" title="Lanceur de toutes les plateformes">⌂ Lanceur</a>` +
-      liste.map(p => `<a href="${p.page}" class="${actif(p) ? "ici" : ""}" title="${(p.titre || p.onglet).replace(/"/g, "&quot;")}">${p.onglet}</a>`).join("");
+    const ICO = {ssp: "🩺", pentade: "🧬", paraclinique: "🔬", pharmacologie: "💊", transversal: "⚖️", jeu45: "🎮"};
+    nav.innerHTML = `<div class="rang"><a class="accueil" href="${BASE}index.html" title="Lanceur de toutes les plateformes"><span class="ico">🏠</span>Lanceur</a>` +
+      liste.map(p => `<a href="${p.page}" class="${actif(p) ? "ici" : ""}" style="--c:${p.couleur || "#1f5fa8"}" title="${(p.titre || p.onglet).replace(/"/g, "&quot;")}"><span class="ico">${p.icone || ICO[p.id] || "•"}</span><span>${p.onglet.replace(/\s*\((.+)\)/, "<small>$1</small>")}</span></a>`).join("") + `</div>`;
     document.body.prepend(nav);
   }
   const go = () => fetch(BASE + "registre.json").then(r => r.json()).then(j => poser(j.plateformes)).catch(() => poser(SECOURS));
