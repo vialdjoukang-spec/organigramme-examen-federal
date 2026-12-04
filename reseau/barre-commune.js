@@ -6,14 +6,14 @@
   const ICI = (document.currentScript && document.currentScript.src) || "";
   const BASE = ICI.slice(0, ICI.lastIndexOf("/") + 1);
   const SECOURS = [
-    ["ssp", "SSP", "https://vialdjoukang-spec.github.io/organigramme-examen-federal/cascades/index.html"],
     ["pentade", "Sciences fondamentales (Pentade)", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/plans/pentade.html"],
+    ["pharmacologie", "Pharmacologie systémique", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/plans/pharmacologie.html"],
+    ["ssp", "Cours SSP · Examen", "https://vialdjoukang-spec.github.io/organigramme-examen-federal/cascades/index.html"],
     ["paraclinique", "Paraclinique", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/paraclinique/"],
-    ["pharmacologie", "Pharmacologie", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/plans/pharmacologie.html"],
     ["transversal", "Sciences transversales", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/transversal-site/"],
     ["jeu45", "Jeu 45 Spec", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/arene45/"]
   ].map(([id, onglet, page]) => ({ id, onglet, page }));
-  const css = `#barre-vial{position:sticky;top:0;z-index:9999;background:rgba(244,250,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid #cfe0ee;box-shadow:0 2px 10px rgba(29,58,85,.08);font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+  const css = `#barre-vial{position:sticky;top:0;z-index:9999;background:rgba(244,250,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid #cfe0ee;box-shadow:0 2px 10px rgba(29,58,85,.08);font-family:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif}
 #barre-vial .rang{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:8px;padding:8px 14px;overflow-x:auto;scrollbar-width:thin}
 #barre-vial a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:6px 8px;text-align:center;border-radius:12px;border:1px solid #d6e3ee;background:#fff;color:#1d3a55;text-decoration:none;font-size:13.5px;font-weight:700;line-height:1.15;transition:transform .12s,box-shadow .12s,border-color .12s}
 #barre-vial a .ico{font-size:24px;line-height:1;flex:none}#barre-vial a small{display:block;font-size:11px;font-weight:600;opacity:.8}
@@ -29,6 +29,7 @@
   }
   function poser(liste) {
     if (document.getElementById("barre-vial")) return;
+    if (!document.querySelector('link[href*="Hyperlegible+Next"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;600&display=swap"; document.head.appendChild(l); }
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     const nav = document.createElement("nav"); nav.id = "barre-vial"; nav.setAttribute("aria-label", "Plateformes de révision");
     const ICO = {ssp: "🩺", pentade: "🧬", paraclinique: "🔬", pharmacologie: "💊", transversal: "⚖️", jeu45: "🎮"};
