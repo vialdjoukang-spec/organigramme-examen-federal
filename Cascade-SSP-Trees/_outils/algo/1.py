@@ -3,7 +3,7 @@ SSP = (1, "G1")
 ETAGES = [
  {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord l'hypoglycémie, le syndrome coronarien, l'embolie et le choc septique, qui tuent en quelques heures derrière des sueurs froides.", "entree": "q_glyc"},
  {"id": "E2", "n": "É2", "titre": "Classer les sueurs selon leur contexte", "but": "Le médecin range les sueurs selon la fièvre, le rythme en accès, l'horaire nocturne ou la permanence, car chaque profil ouvre son propre étage.", "entree": "q_fievre"},
- {"id": "E3A", "n": "É3A", "titre": "Sueurs fébriles ou hyperthermiques", "but": "Le médecin cherche une crise thyréotoxique, un toxidrome, un sevrage ou une endocardite derrière la fièvre.", "entree": "q_orage"},
+ {"id": "E3A", "n": "É3A", "titre": "Sueurs fébriles ou hyperthermiques", "but": "Le médecin cherche un coup de chaleur, une crise thyréotoxique, un toxidrome, un sevrage ou une endocardite derrière la fièvre.", "entree": "q_chaleur"},
  {"id": "E3B", "n": "É3B", "titre": "Sueurs par accès", "but": "Le médecin cherche la signature de l'accès : adrénergique, carcinoïde, vasomotrice ou anxieuse.", "entree": "q_pheo"},
  {"id": "E3C", "n": "É3C", "titre": "Sueurs nocturnes", "but": "Le médecin cherche d'abord une tuberculose ou un lymphome, puis une cause mécanique du sommeil.", "entree": "q_toux"},
  {"id": "E3D", "n": "É3D", "titre": "Sueurs diurnes durables", "but": "Le médecin cherche une cause endocrinienne ou médicamenteuse avant de retenir une hyperhidrose primaire.", "entree": "q_tsh"},
@@ -11,7 +11,7 @@ ETAGES = [
 
 PASSAGES = {
  "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe maintenant les sueurs selon leur contexte.",
- "E2>E3A": "Le patient a de la fièvre ou une hyperthermie : le médecin cherche une cause endocrinienne, toxique ou infectieuse grave.",
+ "E2>E3A": "Le patient a de la fièvre ou une hyperthermie : le médecin cherche un coup de chaleur, puis une cause endocrinienne, toxique ou infectieuse grave.",
  "E2>E3B": "Les sueurs surviennent par accès : le médecin cherche la signature de l'accès.",
  "E2>E3C": "Les sueurs dominent la nuit : le médecin cherche d'abord une infection chronique ou un lymphome.",
  "E2>E3D": "Les sueurs durent le jour sans fièvre ni accès : le médecin cherche une cause endocrinienne ou médicamenteuse.",
@@ -20,9 +20,9 @@ PASSAGES = {
 
 Q = {
  # É1
- "q_glyc": {"e": "E1", "q": "La glycémie capillaire est-elle inférieure à 4,0 mmol/L ?",
+ "q_glyc": {"e": "E1", "q": "La glycémie capillaire est-elle inférieure à 3,9 mmol/L ?",
    "pourquoi": "L'hypoglycémie déclenche une décharge adrénergique avec sueurs froides et peut conduire au coma ; elle se corrige en quelques minutes.",
-   "comment": "Le médecin mesure la glycémie capillaire dès l'accueil, surtout chez un diabétique sous insuline ou sous sulfonylurée.",
+   "comment": "Le médecin mesure la glycémie capillaire dès l'accueil, surtout chez un diabétique sous insuline ou sous sulfonylurée ; sous 3,9 mmol/L il s'agit d'une alerte (niveau 1), sous 3,0 mmol/L d'une hypoglycémie significative (niveau 2).",
    "oui": "dx:hypo", "non": "q_thorax", "lo": "glycémie basse", "ln": "glycémie normale"},
  "q_thorax": {"e": "E1", "q": "Les sueurs froides accompagnent-elles une douleur thoracique, une dyspnée ou un malaise ?",
    "pourquoi": "Des sueurs froides avec douleur ou dyspnée trahissent une décharge sympathique d'origine cardiaque ou pulmonaire.",
@@ -30,7 +30,7 @@ Q = {
    "oui": "q_ecg", "non": "q_choc", "lo": "douleur ou dyspnée", "ln": "aucune"},
  "q_ecg": {"e": "E1", "q": "L'ECG montre-t-il un sus-décalage persistant du segment ST ?",
    "pourquoi": "Un sus-décalage persistant signe une occlusion coronaire qui impose la reperfusion sans attendre la troponine ; une dissection aortique peut toutefois mimer un infarctus inférieur et contre-indique alors antiagrégants et fibrinolyse.",
-   "comment": "Le médecin lit l'ECG 12 dérivations, le répète si la douleur persiste ou change, et compare la pression aux deux bras avant tout antithrombotique.",
+   "comment": "Le médecin lit l'ECG 12 dérivations, le répète si la douleur persiste ou change, et compare la pression aux deux bras pour écarter une dissection aortique avant tout antithrombotique.",
    "oui": "dx:sca_st", "non": "q_tropo", "lo": "sus-décalage", "ln": "pas de sus-décalage", "derogation": "La glycémie capillaire précède par dérogation : la fiche DX.5 en fait le premier réflexe devant toute sueur aiguë, le geste prend quelques secondes, se fait en parallèle de l'ECG et démasque une hypoglycémie qui imite le SCA."},
  "q_tropo": {"e": "E1", "q": "La troponine ultrasensible est-elle positive selon l'algorithme à 0 et 1 heure ?",
    "pourquoi": "Une troponine qui monte sans sus-décalage signe un infarctus sans sus-décalage, qui suit son propre protocole.",
@@ -38,7 +38,7 @@ Q = {
    "oui": "dx:sca_nst", "non": "q_ep", "lo": "troponine positive", "ln": "troponine négative", "derogation": "La glycémie capillaire précède par dérogation : la fiche DX.5 en fait le premier réflexe devant toute sueur aiguë, le geste prend quelques secondes, se fait en parallèle de l'ECG et démasque une hypoglycémie qui imite le SCA."},
  "q_ep": {"e": "E1", "q": "Le patient présente-t-il une dyspnée avec hypoxémie que l'ECG n'explique pas ?",
    "pourquoi": "Une embolie pulmonaire donne sueurs, tachycardie et hypoxémie avec un ECG souvent peu parlant.",
-   "comment": "Le médecin mesure la saturation, calcule la probabilité clinique, dose les D-dimères si elle est faible et demande un angioscanner sinon.",
+   "comment": "Le médecin mesure la saturation et calcule d'abord le score de Wells ou de Genève révisé ; il dose les D-dimères avec le seuil ajusté à l'âge si la probabilité est faible ou intermédiaire, et demande l'angioscanner d'emblée, sous anticoagulation empirique, seulement si elle est élevée ; chez le patient instable, il fait une échocardiographie transthoracique au lit.",
    "oui": "dx:ep", "non": "q_choc", "lo": "hypoxémie", "ln": "saturation normale"},
  "q_choc": {"e": "E1", "q": "Le patient associe-t-il fièvre, marbrures et hypotension ?",
    "pourquoi": "Un choc septique tue en quelques heures ; chaque heure de retard d'antibiotique augmente la mortalité.",
@@ -48,7 +48,7 @@ Q = {
  "q_fievre": {"e": "E2", "q": "Le patient a-t-il de la fièvre ou une hyperthermie au moment des sueurs ?",
    "pourquoi": "La fièvre oriente vers une infection, un toxidrome ou une crise thyréotoxique, qui forment un groupe à part.",
    "comment": "Le médecin mesure la température centrale et demande si les sueurs suivent des frissons.",
-   "oui": "q_orage", "non": "q_acces", "lo": "fébrile", "ln": "apyrétique"},
+   "oui": "q_chaleur", "non": "q_acces", "lo": "fébrile", "ln": "apyrétique"},
  "q_acces": {"e": "E2", "q": "Les sueurs surviennent-elles par accès brefs, avec des palpitations, une céphalée ou une bouffée de chaleur ?",
    "pourquoi": "Un accès bref traduit une décharge hormonale ou vasomotrice, qui oriente vers des causes précises.",
    "comment": "Le médecin fait décrire un accès : début, durée, signes associés et facteur déclenchant.",
@@ -58,6 +58,10 @@ Q = {
    "comment": "Le médecin demande si le patient change de pyjama ou de draps et s'il a perdu du poids.",
    "oui": "q_toux", "non": "q_tsh", "lo": "nocturnes", "ln": "diurnes"},
  # É3A
+ "q_chaleur": {"e": "E3A", "q": "La peau est-elle chaude et sèche, avec une température centrale supérieure à 40 °C et un trouble neurologique, en ambiance chaude ?",
+   "pourquoi": "Quand la sueur ne s'évapore plus, par anhidrose médicamenteuse, neuropathique ou par effort en ambiance chaude, la température centrale s'emballe et lèse les neurones ; une peau sèche à la chaleur ne rassure donc jamais.",
+   "comment": "Le médecin mesure la température centrale, palpe la peau, évalue la vigilance et relit les anticholinergiques ; il appelle le 144 et lance le refroidissement actif immédiat pour passer sous 40 °C en moins de 30 minutes, car les antipyrétiques restent inefficaces.",
+   "oui": "dx:chaleur", "non": "q_orage", "lo": "coup de chaleur", "ln": "peau moite ou T° plus basse"},
  "q_orage": {"e": "E3A", "q": "L'hyperthermie s'accompagne-t-elle d'une tachycardie extrême ou d'une fibrillation auriculaire, avec agitation, confusion ou défaillance cardiaque ?",
    "pourquoi": "La crise thyréotoxique associe hyperthermie, tachyarythmie et défaillance neurologique et relève des soins intensifs.",
    "comment": "Le médecin palpe la thyroïde, cherche un goitre ou une orbitopathie, enregistre un ECG, évalue la vigilance et dose la TSH et la T4 libre ; une crise peut révéler une thyroïde jusque-là inconnue, et une infection peut la déclencher.",
@@ -81,7 +85,7 @@ Q = {
  # É3B
  "q_pheo": {"e": "E3B", "q": "Les accès associent-ils céphalée, palpitations et sueurs, avec une pression artérielle élevée pendant la crise ?",
    "pourquoi": "Une décharge de catécholamines par une tumeur chromaffine donne cette triade et peut provoquer une crise hypertensive grave.",
-   "comment": "Le médecin mesure la pression pendant un accès et dose les métanéphrines plasmatiques ; il évite tout bêtabloquant avant l'alpha-blocage.",
+   "comment": "Le médecin mesure la pression pendant un accès et dose d'abord les métanéphrines libres ; après confirmation, il fait faire le scanner ou l'IRM surrénalienne sans attendre, réserve à la chirurgie et aux gestes invasifs l'attente de l'alpha-blocage complet, proscrit toute biopsie et évite tout bêtabloquant avant l'alpha-blocage.",
    "oui": "dx:pheo", "non": "q_carci", "lo": "triade adrénergique", "ln": "triade absente"},
  "q_carci": {"e": "E3B", "q": "Les bouffées s'accompagnent-elles d'une diarrhée motrice ou d'un sifflement respiratoire ?",
    "pourquoi": "La sérotonine d'une tumeur neuroendocrine provoque flush, diarrhée et bronchospasme, surtout en présence de métastases hépatiques.",
@@ -98,11 +102,11 @@ Q = {
  # É3C
  "q_toux": {"e": "E3C", "q": "Les sueurs nocturnes s'accompagnent-elles d'une toux de plus de deux semaines, d'un amaigrissement ou d'une exposition à la tuberculose ?",
    "pourquoi": "La tuberculose pulmonaire se révèle souvent par des sueurs nocturnes et une toux prolongée et se transmet par voie aérienne.",
-   "comment": "Le médecin précise l'origine, les voyages et les contacts, isole le patient, demande une radiographie du thorax et trois expectorations pour culture et PCR.",
+   "comment": "Le médecin précise l'origine, les voyages et les contacts, isole le patient, demande une radiographie du thorax et trois expectorations pour culture et PCR, puis déclare le cas au médecin cantonal pour l'enquête d'entourage.",
    "oui": "dx:tb", "non": "q_adeno", "lo": "toux prolongée", "ln": "pas de toux"},
  "q_adeno": {"e": "E3C", "q": "La palpation trouve-t-elle des adénopathies fermes et indolores, ou le patient a-t-il perdu plus de 10 % de son poids ?",
    "pourquoi": "Des sueurs nocturnes, une fièvre et un amaigrissement forment les symptômes B du lymphome.",
-   "comment": "Le médecin palpe toutes les aires ganglionnaires et la rate, pèse le patient et demande une formule sanguine avec LDH.",
+   "comment": "Le médecin palpe toutes les aires ganglionnaires et la rate, pèse le patient, demande une formule sanguine avec LDH et ne donne aucun corticoïde avant la biopsie-exérèse.",
    "oui": "dx:lymph", "non": "q_ronfle", "lo": "adénopathies", "ln": "aires libres"},
  "q_ronfle": {"e": "E3C", "q": "Le conjoint décrit-il des ronflements avec des pauses respiratoires, ou le patient se plaint-il de somnolence diurne ?",
    "pourquoi": "Chaque reprise respiratoire après une apnée déclenche une décharge sympathique qui fait transpirer la nuit.",
@@ -110,7 +114,7 @@ Q = {
    "oui": "dx:saos", "non": "q_rgo", "lo": "apnées", "ln": "sommeil calme"},
  "q_rgo": {"e": "E3C", "q": "Le patient se réveille-t-il avec un pyrosis ou des régurgitations acides ?",
    "pourquoi": "Un reflux nocturne sévère réveille le patient et provoque des sueurs par réaction vagale et sympathique.",
-   "comment": "Le médecin interroge sur le pyrosis couché et propose un traitement d'épreuve si aucun signe d'alarme digestif n'existe.",
+   "comment": "Le médecin interroge sur le pyrosis couché ; avant 50 ans et sans signe d'alarme, il propose un traitement d'épreuve par IPP pendant quatre à huit semaines, sinon une endoscopie.",
    "oui": "dx:rgo", "non": "imp:nocturne", "lo": "pyrosis nocturne", "ln": "pas de reflux"},
  # É3D
  "q_tsh": {"e": "E3D", "q": "Le patient a-t-il perdu du poids avec un tremblement fin, des palpitations ou une intolérance à la chaleur ?",

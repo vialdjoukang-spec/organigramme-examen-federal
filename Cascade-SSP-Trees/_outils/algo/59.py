@@ -31,7 +31,7 @@ Q = {
    "oui": "dx:neutro", "non": "q_shu", "lo": "traitement oncologique", "ln": "aucun"},
  "q_shu": {"e": "E1", "q": "Après une diarrhée sanglante, le patient devient-il pâle, urine-t-il peu ou présente-t-il des pétéchies ?",
    "pourquoi": "La toxine Shiga lèse l'endothélium des capillaires rénaux et provoque anémie hémolytique, thrombopénie et insuffisance rénale.",
-   "comment": "Le médecin dose hémoglobine, plaquettes, créatinine et LDH, cherche des schizocytes et évite les antibiotiques.",
+   "comment": "Le médecin dose hémoglobine, plaquettes, créatinine et LDH, cherche des schizocytes, évite les antibiotiques et ne remplit qu'en l'absence d'anurie, d'œdème pulmonaire ou d'HTA sévère, sous bilan entrées-sorties et poids biquotidien.",
    "oui": "dx:shu", "non": "q_cdiff", "lo": "triade du SHU", "ln": "aucun signe"},
  "q_cdiff": {"e": "E1", "q": "La diarrhée survient-elle pendant ou après un antibiotique, ou à l'hôpital, avec fièvre, douleur abdominale, leucocytose ou créatinine en hausse ?",
    "pourquoi": "Les antibiotiques détruisent la flore et laissent proliférer Clostridioides difficile, dont la colite peut devenir fulminante ; la fièvre, la leucocytose et l'atteinte rénale en signent la gravité.",

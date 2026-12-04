@@ -32,7 +32,7 @@ Q = {
    "oui": "dx:fistule", "non": "q_boerhaave", "lo": "prothèse aortique", "ln": "aorte native"},
  "q_boerhaave": {"e": "E1", "q": "Une douleur thoracique transfixiante est-elle apparue après des vomissements violents ?",
    "pourquoi": "La rupture de l'œsophage déverse le contenu gastrique dans le médiastin et provoque une médiastinite.",
-   "comment": "Le médecin palpe un emphysème sous-cutané du cou, mais ne l'exclut pas en son absence, car la triade de Mackler manque souvent au début ; il demande un scanner avec contraste hydrosoluble.",
+   "comment": "Le médecin palpe un emphysème sous-cutané du cou, mais ne l'exclut pas en son absence, car la triade de Mackler manque souvent au début ; il demande un scanner avec contraste hydrosoluble et adresse immédiatement au chirurgien thoracique, car la réparation doit intervenir dans les 24 heures suivant la rupture.",
    "oui": "dx:boerhaave", "non": "q_vraie", "lo": "douleur transfixiante", "ln": "pas de douleur thoracique"},
  # É2
  "q_vraie": {"e": "E2", "q": "Le sang est-il rejeté par un vomissement, sans toux ni écoulement nasal postérieur ?",

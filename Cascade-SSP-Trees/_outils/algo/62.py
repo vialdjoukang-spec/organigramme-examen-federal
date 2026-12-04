@@ -25,7 +25,7 @@ Q = {
    "oui": "dx:hcsclass", "non": "q_torsion", "lo": "perte de sel", "ln": "électrolytes normaux"},
  "q_torsion": {"e": "E1", "q": "Le garçon a-t-il une douleur inguinale ou scrotale aiguë, avec une bourse vide du même côté ?",
    "pourquoi": "Un testicule non descendu tourne plus facilement sur son axe et se nécrose en quelques heures.",
-   "comment": "Le médecin examine les deux bourses et les deux aines et appelle le chirurgien sans attendre l'imagerie.",
+   "comment": "Le médecin examine les deux bourses et les deux aines et appelle le chirurgien sans attendre l'écho-Doppler, car la nécrose survient au-delà de six heures.",
    "oui": "dx:torsion", "non": "q_tumeur", "lo": "douleur aiguë", "ln": "aucune douleur"},
  "q_tumeur": {"e": "E1", "q": "La puberté progresse-t-elle vite, avec des LH et FSH effondrées ?",
    "pourquoi": "Une sécrétion autonome de stéroïdes sexuels par une tumeur gonadique ou surrénalienne freine l'hypophyse.",
@@ -58,7 +58,7 @@ Q = {
    "comment": "Le médecin examine la position du méat et palpe les deux bourses.",
    "oui": "dx:hypospadias", "non": "q_crypto", "lo": "méat ectopique", "ln": "méat normal"},
  "q_crypto": {"e": "E3A", "q": "Une bourse reste-t-elle vide à l'âge de 6 mois ?",
-   "pourquoi": "Un testicule non descendu souffre de la chaleur abdominale ; l'orchidopexie protège la fertilité.",
+   "pourquoi": "Un testicule non descendu souffre de la chaleur abdominale ; l'orchidopexie, idéalement entre six et douze mois et au plus tard à dix-huit mois, protège la fertilité.",
    "comment": "Le médecin palpe la bourse et le canal inguinal, l'enfant détendu, et adresse en chirurgie pédiatrique.",
    "oui": "dx:cryptorchidie", "non": "imp:genital", "lo": "bourse vide", "ln": "testicules en place"},
  # É3B
@@ -72,7 +72,7 @@ Q = {
    "oui": "dx:hcsnc", "non": "q_thelarche", "lo": "17-OHP élevée", "ln": "17-OHP normale"},
  "q_thelarche": {"e": "E3B", "q": "Le développement mammaire ou la pilosité restent-ils isolés, sans accélération de la croissance ?",
    "pourquoi": "Une thélarche ou une adrénarche isolées ne réduisent pas la taille adulte et relèvent de la surveillance.",
-   "comment": "Le médecin reporte la taille sur la courbe et revoit l'enfant tous les 3 à 6 mois.",
+   "comment": "Le médecin reporte la taille sur la courbe et revoit l'enfant à 6 mois pour contrôler la croissance et le stade de Tanner.",
    "oui": "dx:thelarche", "non": "imp:precoce", "lo": "isolée", "ln": "évolutive"},
  # É3C
  "q_klinef": {"e": "E3C", "q": "Le garçon grand a-t-il de petits testicules fermes ?",
