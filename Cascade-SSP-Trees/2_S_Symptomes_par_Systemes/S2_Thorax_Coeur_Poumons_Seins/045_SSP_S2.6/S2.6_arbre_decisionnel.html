@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S2.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 45,
+  "code": "S2.6",
+  "titre": "Toux, expectorations, hémoptysie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S2_Thorax_Coeur_Poumons_Seins/45_SSP_S2.6_Aud_Neon1/json_S2.6_audité_1X_neon",
+  "regle_or": "Le médecin mesure la SpO2 et la fréquence respiratoire, écarte d'abord l'obstruction par un corps étranger, l'hémoptysie massive, l'œdème aigu du poumon et l'exacerbation sévère de BPCO, cherche ensuite les drapeaux rouges qui font évoquer une tuberculose ou un cancer, puis classe la toux selon sa durée et son caractère sec ou productif, sans antibiotique dans la bronchite aiguë virale.",
+  "passation": "Orcha_2 → Orcha_1, faits tirés des fiches auditées (la fiche fait foi)"
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour : Toux, expectorations, hémoptysie.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S2.6 · Toux, expectorations, hémoptysie",
+     "src": "Phase_A",
+     "faits_fiche_auditee": {
+      "cim": "R05",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'hémoptysie, la perte de poids, le tabagisme, la fièvre persistante et la dyspnée sont les drapeaux rouges majeurs.",
+       "Une saturation inférieure à 90 % ou une fréquence respiratoire supérieure à 30 imposent une évaluation hospitalière.",
+       "Une hémoptysie de plus de 200 mL par 24 heures est massive et relève des soins intensifs.",
+       "Une suspicion de tuberculose impose le masque chirurgical pour le patient et FFP2 pour les soignants."
+      ],
+      "diagnostic": [
+       "Le tri repose sur la gravité immédiate, la durée et la présence de drapeaux rouges.",
+       "Une toux aiguë sans signe de pneumonie ni drapeau rouge ne nécessite aucun examen.",
+       "La radiographie et la spirométrie sont les deux examens de base de toute toux chronique."
+      ],
+      "conduite_aigue": [
+       "L'hémoptysie massive impose la position sur le côté qui saigne, l'oxygène et la protection des voies aériennes.",
+       "L'embolisation des artères bronchiques est le traitement de référence de l'hémoptysie massive.",
+       "La bronchite aiguë virale ne justifie aucune antibiothérapie et se traite par des mesures symptomatiques.",
+       "La pneumonie communautaire ambulatoire est traitée en Suisse par amoxicilline 1 g trois fois par jour pendant 5 jours."
+      ],
+      "protocole_lignes": [
+       "Bronchite aiguë virale | Miel, hydratation, paracétamol 1 g PO jusqu'à 3 fois par jour | Dextrométhorphane 15 à 30 mg le soir si toux sèche invalidante | Radiographie et CRP si signe de pneumonie | 2 à 3 semaines ; grossesse : paracétamol ; sujet âgé : éviter codéine ; DFGe inférieur à 30 : …",
+       "Pneumonie communautaire ambulatoire | Amoxicilline 1 g PO 3 fois par jour | Clarithromycine 500 mg 2 fois par jour ou doxycycline 100 mg 2 fois par jour si allergie | Hospitalisation si CRB-65 d'au moins 2 ou hypoxémie | 5 jours si évolution favorable ; DFGe inférieur à 30 : amoxicilline 500 mg à 1 …",
+       "Toux chronique des voies aériennes supérieures | Mométasone nasale 200 µg par jour | Antihistaminique de 2e génération si rhinite allergique | Avis ORL si échec à 6 semaines | 4 à 6 semaines ; grossesse : budésonide nasal préféré ; sujet âgé : éviter les antihistaminiques sédatifs",
+       "Toux chronique réfractaire | Thérapie de contrôle de la toux par logopédie ou physiothérapie | Gabapentine 300 mg le soir, augmentée jusqu'à 900 à 1 800 mg par jour | Morphine à libération prolongée 5 à 10 mg 2 fois par jour, avis pneumologique | Réévaluation à 8 semaines ; DFGe inférieur à 30 : …"
+      ],
+      "pkpd": [
+       "Dextrométhorphane (Bexine et autres spécialités) — 15 à 30 mg PO 3 à 4 fois par jour, maximum 120 mg par jour ; sujet âgé : dose réduite ; grossesse : éviter au premier trimestre",
+       "Acide tranexamique (Cyklokapron) — 1 g IV en 10 minutes puis 1 g toutes les 8 heures ; nébulisation 500 mg 3 fois par jour hors étiquette ; DFGe inférieur à 30 : réduire la dose et espacer",
+       "Amoxicilline (Clamoxyl et génériques) — 1 g PO 3 fois par jour pendant 5 jours ; DFGe 10 à 30 : 500 mg à 1 g 2 fois par jour ; grossesse : 1re intention",
+       "Mométasone furoate en spray nasal (Nasonex et génériques) — 2 pulvérisations de 50 µg dans chaque narine une fois par jour, soit 200 µg par jour ; aucune adaptation rénale ; grossesse : budésonide …",
+       "Gabapentine (Neurontin et génériques) — 300 mg le soir, puis augmentation progressive jusqu'à 900 à 1 800 mg par jour en 3 prises ; DFGe 15 à 29 : 200 à 700 mg par jour ; sujet âgé : titration lente"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : dextrométhorphane, acide tranexamique, amoxicilline, mométasone, gabapentine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antitussifs, antifibrinolytiques, aminopénicillines et corticoïdes nasaux",
+       "Ligue pulmonaire suisse — Centre de compétence tuberculose : Manuel de la tuberculose",
+       "Société suisse d'infectiologie : Recommandations sur la pneumonie communautaire et les infections des voies respiratoires"
+      ]
+     },
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une toux se trie d'abord par la gravité immédiate, puis par les drapeaux rouges, par sa durée et par son caractère sec ou productif.",
+     "si": "Le patient consulte pour une toux, des expectorations ou du sang craché, récents ou anciens.",
+     "geste": "Le médecin mesure la SpO2 et la fréquence respiratoire, précise la durée de la toux, l'aspect des expectorations et la quantité de sang, chiffre le tabagisme, relit la liste des médicaments à la recherche d'un IEC, et compose le 144 devant tout signe de gravité.",
+     "mecanisme": {
+      "declencheur": "Une infection, une inflammation, un corps étranger, une tumeur, un médicament ou une congestion irrite les récepteurs de la toux du larynx, de la trachée et des bronches.",
+      "cascade": "Le nerf vague transmet le signal au centre bulbaire de la toux, qui déclenche une inspiration profonde puis une expiration forcée contre la glotte fermée, qui s'ouvre brusquement.",
+      "consequence_cible": "La toux expulse les sécrétions ou le sang ; sa durée, son caractère et le contexte orientent vers la cause."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une urgence vitale est-elle présente ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Obstruction grave · hémoptysie massive · détresse respiratoire · angio-œdème sous IEC",
+     "src": "Phase_A",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une toux inefficace avec cyanose, une hémoptysie massive, une saturation inférieure à 90 % ou une fréquence respiratoire supérieure à 30 imposent une prise en charge immédiate.",
+     "si": "Le patient étouffe avec une toux inefficace, une aphonie ou une cyanose, crache du sang en grande quantité, s'épuise, devient somnolent ou confus, ou présente un œdème des lèvres ou de la langue sous IEC.",
+     "geste": "Le médecin compose le 144 ; il alterne des tapes dans le dos et des compressions abdominales devant une obstruction grave et commence la réanimation cardiopulmonaire si le patient perd connaissance ; il couche le patient qui saigne sur le côté qui saigne, donne l'oxygène, protège les voies aériennes et adresse aux soins intensifs une hémoptysie de plus de 200 mL par 24 heures ; il fait évaluer à l'hôpital une saturation inférieure à 90 % ou une fréquence respiratoire supérieure à 30 ; il arrête l'IEC et protège les voies aériennes devant un angio-œdème ; il traite un asthme aigu grave et commence l'antibiothérapie dans l'heure d'un sepsis ; il fait une IRM et donne la dexaméthasone dès la suspicion d'une compression médullaire tumorale ; il isole par masque chirurgical et FFP2 toute suspicion de tuberculose.",
+     "mecanisme": {
+      "declencheur": "Une obstruction des voies aériennes, une inondation des alvéoles par le sang ou l'œdème, ou un épuisement ventilatoire menacent l'oxygénation.",
+      "cascade": "L'hypoxémie et l'hypercapnie s'aggravent, et le patient qui saigne s'asphyxie avant de perdre beaucoup de sang.",
+      "consequence_cible": "L'arrêt respiratoire menace en minutes ; le geste qui libère les voies aériennes précède tout examen."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Drapeaux rouges (du plus grave au moins grave)",
+   "noeuds": [
+    {
+     "id": "dx11",
+     "type": "rouge",
+     "label": "Hémoptysie massive menaçant le pronostic vital",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une hémoptysie massive tue par asphyxie ; le décubitus latéral du côté qui saigne et la protection des voies aériennes précèdent l'embolisation des artères bronchiques.",
+     "si": "Le patient crache du sang rouge vif, aéré, en grande quantité, avec désaturation, détresse respiratoire, confusion ou instabilité hémodynamique, souvent sur des bronchectasies, un cancer ou des séquelles de tuberculose.",
+     "geste": "Le médecin couche le patient en décubitus latéral du côté qui saigne, donne l'oxygène, pose deux voies veineuses de gros calibre, intube avec une sonde d'au moins 8 mm si la saturation chute malgré l'oxygène ou si le patient devient confus, donne l'acide tranexamique 1 g IV lent sans retarder l'embolisation, fait l'angioscanner puis l'embolisation des artères bronchiques, et antagonise un antivitamine K par vitamine K 10 mg IV et concentré de complexe prothrombinique 25 à 50 UI/kg selon l'INR, ou le dabigatran par idarucizumab 5 g IV.",
+     "mecanisme": {
+      "declencheur": "Une artère bronchique, soumise à la pression systémique, s'érode au contact d'une lésion inflammatoire, infectieuse ou tumorale.",
+      "cascade": "Le sang inonde les bronches et les alvéoles du poumon atteint, puis gagne le poumon sain.",
+      "consequence_cible": "L'asphyxie menace bien avant la perte de sang ; la position, l'intubation et l'embolisation protègent le poumon sain."
+     },
+     "src": "DX.11",
+     "faits_fiche_auditee": {
+      "cim": "R04.2",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une saturation qui chute malgré l'oxygène impose une intubation immédiate.",
+       "L'instabilité hémodynamique impose deux voies veineuses de gros calibre et une transfusion selon la tolérance.",
+       "Un patient confus ne tousse plus efficacement et doit être intubé.",
+       "Une hémoptysie avec insuffisance rénale aiguë oriente vers un syndrome pneumo-rénal."
+      ],
+      "diagnostic": [
+       "Le sang d'origine sous-glottique est rouge vif, aéré et alcalin.",
+       "L'angioscanner permet de localiser le site et l'artère responsable du saignement.",
+       "La fibroscopie bronchique permet de voir directement le segment qui saigne."
+      ],
+      "conduite_aigue": [
+       "Le patient est couché en décubitus latéral du côté qui saigne pour protéger le poumon sain.",
+       "Une sonde d'intubation de gros calibre permet l'aspiration et la bronchoscopie.",
+       "L'acide tranexamique 1 g IV est adapté à la fonction rénale et ne remplace pas l'embolisation.",
+       "L'embolisation des artères bronchiques est le traitement de référence."
+      ],
+      "protocole_lignes": [
+       "Hémoptysie massive, patient stable | Décubitus latéral côté qui saigne, oxygène, acide tranexamique 1 g IV lent | Angioscanner puis embolisation des artères bronchiques | Chirurgie de résection si échec | Acide tranexamique réduit si DFGe inférieur à 30 ; grossesse : angioscanner avec protection et …",
+       "Hémoptysie massive avec asphyxie | Intubation avec sonde d'au moins 8 mm, aspiration | Intubation sélective du poumon sain ou bloqueur bronchique | Bronchoscopie rigide et hémostase locale | Sujet âgé : intubation précoce, faible réserve",
+       "Patient sous antivitamine K | Vitamine K 10 mg IV et concentré de complexe prothrombinique 25 à 50 UI/kg selon l'INR | Contrôle de l'INR à 30 minutes | Plasma frais congelé si concentré indisponible | Reprise de l'anticoagulation décidée au cas par cas",
+       "Patient sous dabigatran ou anti-Xa | Idarucizumab 5 g IV pour le dabigatran ; concentré de complexe prothrombinique 50 UI/kg pour les anti-Xa | Andexanet alfa selon disponibilité | Hémodialyse pour le dabigatran si échec | Dabigatran accumulé si DFGe inférieur à 30"
+      ],
+      "pkpd": [
+       "Acide tranexamique (Cyklokapron) — 1 g IV lent en 10 minutes, répété toutes les 8 heures selon l'évolution ; nébulisation 500 mg 3 fois par jour ; DFGe inférieur à 30 : dose réduite ; utilisable …",
+       "Phytoménadione (Konakion MM) — 10 mg IV lente en 20 à 30 minutes ; aucune adaptation rénale ; utilisable pendant la grossesse",
+       "Complexe prothrombinique humain (Beriplex P/N, Octaplex) — 25 à 50 UI/kg IV selon l'INR et le poids ; anti-Xa : 50 UI/kg ; aucune adaptation rénale",
+       "Idarucizumab (Praxbind) — 5 g IV en deux perfusions de 2,5 g à 15 minutes d'intervalle ; aucune adaptation rénale ; utilisable pendant la grossesse si nécessaire"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : acide tranexamique, phytoménadione, complexe prothrombinique, idarucizumab",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antifibrinolytiques et des antidotes des anticoagulants",
+       "Ligue pulmonaire suisse — Centre de compétence tuberculose : Manuel de la tuberculose",
+       "Société suisse de médecine intensive : Recommandations sur la prise en charge des voies aériennes et des patients critiques"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.11",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Hémoptysie massive, patient stable",
+        "Décubitus latéral côté qui saigne, oxygène, acide tranexamique 1 g IV lent",
+        "Angioscanner puis embolisation des artères bronchiques",
+        "Chirurgie de résection si échec",
+        "Acide tranexamique réduit si DFGe inférieur à 30 ; grossesse : angioscanner avec protection et embolisation possibles"
+       ],
+       [
+        "Hémoptysie massive avec asphyxie",
+        "Intubation avec sonde d'au moins 8 mm, aspiration",
+        "Intubation sélective du poumon sain ou bloqueur bronchique",
+        "Bronchoscopie rigide et hémostase locale",
+        "Sujet âgé : intubation précoce, faible réserve"
+       ],
+       [
+        "Patient sous antivitamine K",
+        "Vitamine K 10 mg IV et concentré de complexe prothrombinique 25 à 50 UI/kg selon l'INR",
+        "Contrôle de l'INR à 30 minutes",
+        "Plasma frais congelé si concentré indisponible",
+        "Reprise de l'anticoagulation décidée au cas par cas"
+       ],
+       [
+        "Patient sous dabigatran ou anti-Xa",
+        "Idarucizumab 5 g IV pour le dabigatran ; concentré de complexe prothrombinique 50 UI/kg pour les anti-Xa",
+        "Andexanet alfa selon disponibilité",
+        "Hémodialyse pour le dabigatran si échec",
+        "Dabigatran accumulé si DFGe inférieur à 30"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "dx13",
+     "type": "rouge",
+     "label": "Exacerbation aiguë sévère de BPCO",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une exacerbation de BPCO avec somnolence, astérixis, respiration paradoxale ou SpO2 inférieure à 88 % menace la vie par épuisement et hypercapnie.",
+     "si": "Le patient BPCO connu tousse et crache davantage, s'essouffle au repos, devient somnolent, présente un astérixis ou une respiration paradoxale, ou sa fréquence respiratoire baisse alors qu'il s'endort.",
+     "geste": "Le médecin nébulise le salbutamol et l'ipratropium, donne la prednisone 40 mg pendant 5 jours, titre l'oxygène pour une SpO2 de 88 à 92 %, contrôle la gazométrie à 30 à 60 minutes, commence la VNI si le pH est inférieur à 7,35 avec une PaCO2 supérieure à 6 kPa, adresse aux soins intensifs si le pH est inférieur à 7,25, ajoute l'amoxicilline-acide clavulanique 875/125 mg 2 à 3 fois par jour pendant 5 jours si les expectorations sont purulentes, et recherche une embolie pulmonaire si aucune cause n'apparaît.",
+     "mecanisme": {
+      "declencheur": "Une infection virale ou bactérienne, la pollution ou l'arrêt du traitement aggravent l'inflammation des bronches.",
+      "cascade": "L'obstruction et la distension augmentent le travail respiratoire, puis les muscles s'épuisent et le CO2 s'accumule.",
+      "consequence_cible": "L'acidose respiratoire mène au coma et à l'arrêt ; la VNI et l'oxygène titré évitent l'intubation."
+     },
+     "src": "DX.13",
+     "faits_fiche_auditee": {
+      "cim": "J44.1",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Somnolence, astérixis, respiration paradoxale et SpO2 inférieure à 88 % sont des drapeaux rouges.",
+       "Une fréquence respiratoire qui baisse chez un patient somnolent traduit un épuisement.",
+       "Un pH inférieur à 7,35 avec une PaCO2 supérieure à 6 kPa indique une VNI.",
+       "L'embolie pulmonaire est retrouvée chez environ 16 % des exacerbations sans cause évidente."
+      ],
+      "diagnostic": [
+       "Somnolence, astérixis, respiration paradoxale et SpO2 inférieure à 88 % sont des drapeaux rouges.",
+       "Une fréquence respiratoire qui baisse chez un patient somnolent traduit un épuisement.",
+       "Un pH inférieur à 7,35 avec une PaCO2 supérieure à 6 kPa indique une VNI."
+      ],
+      "conduite_aigue": [
+       "Le salbutamol et l'ipratropium nébulisés constituent la première ligne de l'exacerbation.",
+       "La prednisone 40 mg pendant 5 jours est aussi efficace qu'une cure de 14 jours.",
+       "L'oxygène est titré pour une SpO2 de 88 à 92 % chez le patient BPCO.",
+       "La VNI réduit la mortalité et l'intubation en cas d'acidose respiratoire."
+      ],
+      "protocole_lignes": [
+       "BPCO symptomatique stable | LABA et LAMA, par exemple tiotropium et olodatérol 2,5/2,5 µg 2 bouffées une fois par jour | Ajout d'un corticoïde inhalé si éosinophiles d'au moins 300 par microlitre ou exacerbations répétées | Azithromycine 250 mg par jour ou 500 mg 3 fois par semaine chez certains …",
+       "Exacerbation modérée à sévère | Salbutamol et ipratropium toutes les 4 à 6 heures ; prednisone 40 mg pendant 5 jours | Oxygène titré pour une SpO2 de 88 à 92 % | VNI si pH inférieur à 7,35 avec PaCO2 supérieure à 6 kPa ; soins intensifs si pH inférieur à 7,25 | Gazométrie à 30 à 60 minutes ; sujet …",
+       "Exacerbation avec expectorations purulentes | Amoxicilline-acide clavulanique 875/125 mg 2 à 3 fois par jour pendant 5 jours | Doxycycline 100 mg 2 fois par jour ou clarithromycine 500 mg 2 fois par jour en cas d'allergie | Antibiotique actif sur Pseudomonas aeruginosa si colonisation connue | …",
+       "Dénutrition après exacerbations répétées | Repas fractionnés 5 à 6 fois par jour et suppléments nutritifs oraux ; 30 kcal/kg/jour et 1,2 à 1,5 g de protéines/kg/jour | Réhabilitation pulmonaire associée aux suppléments | Nutrition entérale dans les situations sévères et sélectionnées | Poids à …"
+      ],
+      "pkpd": [
+       "Tiotropium et olodatérol (Spiolto Respimat) — 2 bouffées de 2,5/2,5 µg une fois par jour ; DFGe inférieur à 30 : prudence pour le tiotropium ; sujet âgé : aucune adaptation",
+       "Prednisone (Prednisone Streuli) — 40 mg par jour pendant 5 jours sans décroissance ; DFGe inférieur à 30 : aucune adaptation ; sujet âgé : surveillance de la glycémie et de l'humeur",
+       "Amoxicilline et acide clavulanique (Augmentin et génériques) — 875/125 mg 2 à 3 fois par jour pendant 5 jours ; DFGe inférieur à 30 : 500/125 mg 2 fois par jour ; grossesse : autorisée",
+       "Roflumilast (Daxas) — 250 µg par jour pendant 4 semaines puis 500 µg par jour ; DFGe inférieur à 30 : aucune adaptation ; insuffisance hépatique modérée : contre-indiqué",
+       "Azithromycine (Zithromax et génériques) — 250 mg par jour ou 500 mg 3 fois par semaine pendant 12 mois ; DFGe inférieur à 30 : prudence ; sujet âgé : contrôle de l'audition"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Spiolto Respimat, Prednisone Streuli (n° 29349), amoxicilline-acide clavulanique, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des bronchodilatateurs, corticoïdes, antibiotiques et inhibiteurs de la phosphodiestérase 4",
+       "Ligue pulmonaire suisse : BPCO : informations, oxygénothérapie à domicile et réhabilitation pulmonaire",
+       "Office fédéral de la santé publique : Plan de vaccination suisse : grippe, pneumocoques, VRS et COVID"
+      ]
+     },
+     "lignes": [
+      1,
+      2
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.13",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Exacerbation modérée à sévère",
+        "Salbutamol et ipratropium toutes les 4 à 6 heures ; prednisone 40 mg pendant 5 jours",
+        "Oxygène titré pour une SpO2 de 88 à 92 %",
+        "VNI si pH inférieur à 7,35 avec PaCO2 supérieure à 6 kPa ; soins intensifs si pH inférieur à 7,25",
+        "Gazométrie à 30 à 60 minutes ; sujet âgé : glycémie et délire surveillés ; DFGe inférieur à 30 : aucune adaptation de la prednisone"
+       ],
+       [
+        "Exacerbation avec expectorations purulentes",
+        "Amoxicilline-acide clavulanique 875/125 mg 2 à 3 fois par jour pendant 5 jours",
+        "Doxycycline 100 mg 2 fois par jour ou clarithromycine 500 mg 2 fois par jour en cas d'allergie",
+        "Antibiotique actif sur Pseudomonas aeruginosa si colonisation connue",
+        "Durée de 5 jours ; DFGe inférieur à 30 : amoxicilline-acide clavulanique 2 fois par jour ; grossesse : éviter la doxycycline"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "dx14",
+     "type": "rouge",
+     "label": "Œdème aigu du poumon (OAP) cardiogénique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une dyspnée brutale avec orthopnée, crépitants bilatéraux et expectoration mousseuse rosée signe un œdème aigu du poumon cardiogénique.",
+     "si": "Le patient, souvent âgé et hypertendu, tousse la nuit, crache une mousse rosée, s'assoit pour respirer et présente des crépitants qui montent des bases.",
+     "geste": "Le médecin assoit le patient, donne l'oxygène pour une saturation de 92 à 96 %, enregistre l'ECG dans les 10 minutes, donne la trinitrine 0,4 mg sublingual puis 1 à 5 mg/h IV tant que la pression systolique dépasse 110 mmHg, applique une CPAP de 5 à 10 cmH2O, donne le furosémide IV 40 à 80 mg ou 1 à 2,5 fois la dose orale avec contrôle de la natriurèse à 2 heures, soutient un choc par la noradrénaline pour une pression moyenne d'au moins 65 mmHg et la dobutamine, et fait coronarographier en urgence un choc ischémique.",
+     "mecanisme": {
+      "declencheur": "Une poussée hypertensive, une ischémie, une arythmie ou une valvulopathie élève brutalement la pression de remplissage du ventricule gauche.",
+      "cascade": "La pression capillaire pulmonaire dépasse la pression oncotique et le liquide envahit l'interstitium puis les alvéoles.",
+      "consequence_cible": "L'hypoxémie et l'épuisement menacent ; la CPAP, les dérivés nitrés et les diurétiques font refluer l'œdème."
+     },
+     "src": "DX.14",
+     "faits_fiche_auditee": {
+      "cim": "J81",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une pression systolique inférieure à 90 mmHg et des lactates supérieurs à 2 mmol/L imposent les soins intensifs.",
+       "Le choc ischémique impose une coronarographie en urgence, idéalement dans les 2 heures.",
+       "Un souffle nouveau avec choc après un infarctus impose une échocardiographie et une chirurgie urgente.",
+       "Une arythmie avec instabilité hémodynamique impose une cardioversion électrique immédiate."
+      ],
+      "diagnostic": [
+       "L'électrocardiogramme se réalise dans les 10 minutes suivant l'arrivée.",
+       "Un NT-proBNP inférieur à 300 pg/mL rend une insuffisance cardiaque aiguë très improbable.",
+       "L'échocardiographie immédiate s'impose en cas d'instabilité hémodynamique."
+      ],
+      "conduite_aigue": [
+       "La ventilation non invasive avec CPAP de 5 à 10 cmH2O réduit le recours à l'intubation.",
+       "Le furosémide IV se donne à 40 à 80 mg ou 1 à 2,5 fois la dose orale, avec contrôle de la natriurèse à 2 heures.",
+       "La trinitrine IV 1 à 5 mg/h se donne tant que la pression systolique dépasse 110 mmHg.",
+       "Dans le choc, la noradrénaline vise une pression moyenne d'au moins 65 mmHg et la dobutamine corrige le bas débit."
+      ],
+      "protocole_lignes": [
+       "Œdème pulmonaire avec pression systolique supérieure à 110 mmHg | Position assise, oxygène pour saturation de 92 à 96 %, trinitrine 0,4 mg sublingual puis 1 à 5 mg/h IV | CPAP 5 à 10 cmH2O ou ventilation non invasive en aide inspiratoire | Intubation si épuisement, acidose ou troubles de conscience …",
+       "Congestion avec perfusion conservée | Furosémide IV 40 à 80 mg ou 1 à 2,5 fois la dose orale | Doublement de la dose si natriurèse inférieure à 50 à 70 mmol/L à 2 heures | Blocage séquentiel par hydrochlorothiazide 25 à 50 mg, métolazone ou acétazolamide 500 mg IV ; ultrafiltration si résistance | …",
+       "Choc cardiogénique | Noradrénaline 0,05 à 0,5 µg/kg/min pour pression moyenne d'au moins 65 mmHg | Dobutamine 2 à 20 µg/kg/min ou lévosimendan 0,1 µg/kg/min si bêtabloquant | Assistance microaxiale ou oxygénation extracorporelle veino-artérielle en centre spécialisé | Lactates toutes les 2 à 4 …",
+       "Syndrome coronarien aigu avec choc | Coronarographie urgente et angioplastie de l'artère coupable | Prise en charge des autres lésions à distance | Chirurgie urgente si complication mécanique | Double antiagrégation adaptée au risque hémorragique"
+      ],
+      "pkpd": [
+       "Furosémide (Lasix 20 mg/2 mL injectable et 40 mg comprimés) — 40 à 80 mg IV chez le patient naïf, ou 1 à 2,5 fois la dose orale quotidienne en IV ; doublement si natriurèse insuffisante à 2 heures ; …",
+       "Trinitrine (Perlinganit solution pour perfusion) — 1 à 5 mg/h IV, augmentation progressive selon la pression artérielle jusqu'à 10 mg/h environ ; spray sublingual 0,4 mg toutes les 5 minutes en …",
+       "Noradrénaline (Noradrenalin Sintetica) — 0,05 à 0,5 µg/kg/min IV continue par voie veineuse centrale, titration pour une pression artérielle moyenne d'au moins 65 mmHg ; pas d'adaptation rénale",
+       "Dobutamine (Dobutamin Sintetica) — 2 à 20 µg/kg/min IV continue, début à 2 à 5 µg/kg/min ; associée à la noradrénaline si hypotension ; pas d'adaptation rénale",
+       "Sacubitril-valsartan (Entresto) — 24/26 mg 2 fois par jour, augmentation toutes les 2 à 4 semaines, ou plus vite selon la tolérance, jusqu'à 97/103 mg 2 fois par jour ; début 36 heures après l'arrêt …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Jardiance (n° 63227), Lasix, Perlinganit, Entresto, noradrénaline et dobutamine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des diurétiques de l'anse, des dérivés nitrés, des catécholamines et des traitements de …",
+       "Société suisse de cardiologie et Swiss Working Group for Cardiovascular Prevention, Rehabilitation and Sports Cardiology : Réadaptation cardiaque en Suisse et …",
+       "European Society of Cardiology : 2023 ESC Guidelines for the management of acute coronary syndromes"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.14",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Œdème pulmonaire avec pression systolique supérieure à 110 mmHg",
+        "Position assise, oxygène pour saturation de 92 à 96 %, trinitrine 0,4 mg sublingual puis 1 à 5 mg/h IV",
+        "CPAP 5 à 10 cmH2O ou ventilation non invasive en aide inspiratoire",
+        "Intubation si épuisement, acidose ou troubles de conscience",
+        "Réduction de la pression d'environ 25 % ; nitrés contre-indiqués après inhibiteur de la phosphodiestérase 5"
+       ],
+       [
+        "Congestion avec perfusion conservée",
+        "Furosémide IV 40 à 80 mg ou 1 à 2,5 fois la dose orale",
+        "Doublement de la dose si natriurèse inférieure à 50 à 70 mmol/L à 2 heures",
+        "Blocage séquentiel par hydrochlorothiazide 25 à 50 mg, métolazone ou acétazolamide 500 mg IV ; ultrafiltration si résistance",
+        "Pesée quotidienne, ionogramme et créatinine quotidiens ; doses plus élevées si DFGe inférieur à 30 mL/min/1,73 m²"
+       ],
+       [
+        "Choc cardiogénique",
+        "Noradrénaline 0,05 à 0,5 µg/kg/min pour pression moyenne d'au moins 65 mmHg",
+        "Dobutamine 2 à 20 µg/kg/min ou lévosimendan 0,1 µg/kg/min si bêtabloquant",
+        "Assistance microaxiale ou oxygénation extracorporelle veino-artérielle en centre spécialisé",
+        "Lactates toutes les 2 à 4 heures ; diurèse horaire"
+       ],
+       [
+        "Syndrome coronarien aigu avec choc",
+        "Coronarographie urgente et angioplastie de l'artère coupable",
+        "Prise en charge des autres lésions à distance",
+        "Chirurgie urgente si complication mécanique",
+        "Double antiagrégation adaptée au risque hémorragique"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "dx6",
+     "type": "rouge",
+     "label": "Pneumonie aiguë communautaire",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une toux aiguë fébrile avec un foyer auscultatoire oriente vers une pneumonie, que le score CRB-65 et la SpO2 classent entre traitement ambulatoire et hospitalisation.",
+     "si": "Le patient présente une toux avec fièvre, expectorations, douleur pleurale, tachypnée, crépitants en foyer, matité ou souffle tubaire.",
+     "geste": "Le médecin calcule le CRB-65 et mesure la SpO2, hospitalise si le score vaut au moins 2 ou si la SpO2 est inférieure à 92 %, traite la pneumonie ambulatoire simple par amoxicilline 1 g 3 fois par jour pendant 5 jours, passe à l'amoxicilline-clavulanate en cas de comorbidités, donne à l'hôpital l'amoxicilline-clavulanate 2,2 g IV toutes les 8 heures ou la ceftriaxone 2 g IV, ajoute la clarithromycine 500 mg IV 2 fois par jour dans les formes sévères, et commence l'antibiothérapie dans l'heure en cas de sepsis.",
+     "mecanisme": {
+      "declencheur": "Un pneumocoque, un germe atypique ou un virus franchit les défenses des voies aériennes inférieures.",
+      "cascade": "L'inflammation remplit les alvéoles d'exsudat et condense le parenchyme.",
+      "consequence_cible": "L'hypoxémie et le sepsis menacent ; une antibiothérapie précoce et adaptée à la gravité réduit la mortalité."
+     },
+     "src": "DX.6",
+     "faits_fiche_auditee": {
+      "cim": "J15.9",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Un CRB-65 d'au moins 2 justifie l'hospitalisation.",
+       "Une SpO2 inférieure à 92 % impose l'hospitalisation quel que soit le score.",
+       "Les critères IDSA et ATS orientent vers les soins intensifs.",
+       "Une fièvre persistante au-delà de 72 heures fait rechercher un empyème."
+      ],
+      "diagnostic": [
+       "Un CRB-65 d'au moins 2 justifie l'hospitalisation.",
+       "Une SpO2 inférieure à 92 % impose l'hospitalisation quel que soit le score.",
+       "Les critères IDSA et ATS orientent vers les soins intensifs."
+      ],
+      "conduite_aigue": [
+       "L'amoxicilline 1 g 3 fois par jour pendant 5 jours traite la pneumonie ambulatoire simple.",
+       "L'amoxicilline-clavulanate couvre les patients avec comorbidités.",
+       "La clarithromycine s'ajoute dans les formes sévères ou en cas de légionellose suspectée.",
+       "Le sepsis impose une antibiothérapie dans l'heure."
+      ],
+      "protocole_lignes": [
+       "Ambulatoire, CRB-65 de 0, sans comorbidité | Amoxicilline 1 g PO 3 fois par jour | Doxycycline 100 mg PO 2 fois par jour si allergie | Clarithromycine 500 mg PO 2 fois par jour si allergie et atypique suspecté | 5 jours ; grossesse : amoxicilline, doxycycline contre-indiquée ; DFGe 10 à 30 : …",
+       "Ambulatoire avec comorbidités | Amoxicilline-clavulanate 1 g PO 2 à 3 fois par jour | Ajout de clarithromycine si atypique suspecté | Lévofloxacine 500 mg PO 1 à 2 fois par jour si allergie grave | 5 jours ; réévaluation à 48 à 72 heures ; DFGe inférieur à 30 : amoxicilline-clavulanate 500 mg 2 …",
+       "Hospitalisation hors soins intensifs | Amoxicilline-clavulanate 2,2 g IV toutes les 8 heures | Ceftriaxone 2 g IV une fois par jour | Lévofloxacine 500 mg IV 2 fois par jour si allergie grave aux bêta-lactamines | Relais oral dès la stabilité ; 5 jours au total ; grossesse : bêta-lactamine ; DFGe …",
+       "Pneumonie sévère ou soins intensifs | Ceftriaxone 2 g IV par jour et clarithromycine 500 mg IV 2 fois par jour | Ajout de vancomycine ou de linézolide si S. aureus résistant suspecté | Pipéracilline-tazobactam 4,5 g IV toutes les 6 heures si Pseudomonas suspecté | 7 jours ; hydrocortisone discutée …"
+      ],
+      "pkpd": [
+       "Amoxicilline (Clamoxyl et génériques) — 1 g PO 3 fois par jour pendant 5 jours ; DFGe 10 à 30 : 1 g 2 fois par jour ; DFGe inférieur à 10 : 1 g une fois par jour ; grossesse : utilisable ; sujet âgé …",
+       "Amoxicilline et acide clavulanique (Augmentin et génériques) — 1 g PO 2 à 3 fois par jour ; 2,2 g IV toutes les 8 heures à l'hôpital ; DFGe 10 à 30 : 500 mg PO 2 fois par jour ou 1,2 g IV toutes les …",
+       "Ceftriaxone (Rocephin et génériques) — 2 g IV une fois par jour ; DFGe inférieur à 30 : aucune adaptation isolée ; maximum 2 g par jour si insuffisance rénale et hépatique associées ; grossesse : …",
+       "Clarithromycine (Klacid et génériques) — 500 mg PO ou IV 2 fois par jour ; DFGe inférieur à 30 : demi-dose ; grossesse : à éviter au premier trimestre ; sujet âgé : surveillance du QT et des …",
+       "Doxycycline (Vibramycin et génériques) — 200 mg PO le 1er jour puis 100 mg 2 fois par jour, ou 100 mg 2 fois par jour d'emblée, pendant 5 jours ; DFGe inférieur à 30 : aucune adaptation ; grossesse : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : amoxicilline, amoxicilline-clavulanate, ceftriaxone, clarithromycine, doxycycline",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des pénicillines, céphalosporines, macrolides et tétracyclines",
+       "Société suisse d'infectiologie (SSI) : Recommandations suisses : pneumonie communautaire de l'adulte",
+       "Office fédéral de la santé publique (OFSP) : Plan suisse de vaccination : vaccination contre les pneumocoques ; déclaration de la légionellose"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.6",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Ambulatoire, CRB-65 de 0, sans comorbidité",
+        "Amoxicilline 1 g PO 3 fois par jour",
+        "Doxycycline 100 mg PO 2 fois par jour si allergie",
+        "Clarithromycine 500 mg PO 2 fois par jour si allergie et atypique suspecté",
+        "5 jours ; grossesse : amoxicilline, doxycycline contre-indiquée ; DFGe 10 à 30 : amoxicilline 1 g 2 fois par jour ; sujet âgé : adaptation rénale"
+       ],
+       [
+        "Ambulatoire avec comorbidités",
+        "Amoxicilline-clavulanate 1 g PO 2 à 3 fois par jour",
+        "Ajout de clarithromycine si atypique suspecté",
+        "Lévofloxacine 500 mg PO 1 à 2 fois par jour si allergie grave",
+        "5 jours ; réévaluation à 48 à 72 heures ; DFGe inférieur à 30 : amoxicilline-clavulanate 500 mg 2 fois par jour ; sujet âgé : éviter les fluoroquinolones"
+       ],
+       [
+        "Hospitalisation hors soins intensifs",
+        "Amoxicilline-clavulanate 2,2 g IV toutes les 8 heures",
+        "Ceftriaxone 2 g IV une fois par jour",
+        "Lévofloxacine 500 mg IV 2 fois par jour si allergie grave aux bêta-lactamines",
+        "Relais oral dès la stabilité ; 5 jours au total ; grossesse : bêta-lactamine ; DFGe inférieur à 30 : ceftriaxone sans adaptation"
+       ],
+       [
+        "Pneumonie sévère ou soins intensifs",
+        "Ceftriaxone 2 g IV par jour et clarithromycine 500 mg IV 2 fois par jour",
+        "Ajout de vancomycine ou de linézolide si S. aureus résistant suspecté",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6 heures si Pseudomonas suspecté",
+        "7 jours ; hydrocortisone discutée ; DFGe inférieur à 30 : clarithromycine à demi-dose"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "dx9",
+     "type": "rouge",
+     "label": "Carcinome bronchopulmonaire",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une toux nouvelle ou modifiée, une hémoptysie même minime, un amaigrissement ou une dysphonie chez un fumeur font rechercher un cancer bronchique par un scanner thoracique injecté.",
+     "si": "Le patient fumeur ou exposé à l'amiante ou au radon tousse différemment, crache du sang, maigrit, présente une dysphonie, un hippocratisme digital ou une adénopathie sus-claviculaire.",
+     "geste": "Le médecin demande un scanner thoracique injecté, obtient la preuve histologique par fibroscopie bronchique avec biopsies, couche en décubitus latéral du côté qui saigne une hémoptysie abondante et la fait traiter par bronchoscopie interventionnelle et embolisation, fait une IRM en urgence et donne la dexaméthasone dès la suspicion d'une compression médullaire, traite une hypercalcémie maligne par réhydratation et acide zolédronique 4 mg adapté à la fonction rénale, et donne une antibiothérapie intraveineuse immédiate à une neutropénie fébrile.",
+     "mecanisme": {
+      "declencheur": "Le tabac, l'amiante ou le radon accumulent des mutations dans l'épithélium bronchique.",
+      "cascade": "La tumeur obstrue ou érode une bronche, envahit le médiastin et dissémine.",
+      "consequence_cible": "L'hémoptysie, la compression médullaire et l'hypercalcémie menacent ; un diagnostic précoce par le scanner et la biopsie ouvre un traitement curatif."
+     },
+     "src": "DX.9",
+     "faits_fiche_auditee": {
+      "cim": "C34.9",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "L'hémoptysie abondante tue par asphyxie et impose un décubitus latéral du côté qui saigne.",
+       "La compression médullaire impose une IRM en urgence et de la dexaméthasone immédiate.",
+       "L'hypercalcémie maligne est traitée par réhydratation et bisphosphonate intraveineux.",
+       "Une neutropénie fébrile sous chimiothérapie impose une antibiothérapie intraveineuse immédiate."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur la preuve anatomopathologique et immunohistochimique.",
+       "L'échographie endobronchique avec ponction permet à la fois le diagnostic et la stadification du médiastin.",
+       "Le TTF-1 oriente vers un adénocarcinome et le p40 vers un carcinome épidermoïde."
+      ],
+      "conduite_aigue": [
+       "L'hémoptysie abondante relève d'une bronchoscopie interventionnelle et d'une embolisation.",
+       "Les corticoïdes du syndrome cave sont donnés si possible après la biopsie.",
+       "La dexaméthasone est débutée dès la suspicion de compression médullaire.",
+       "L'acide zolédronique 4 mg est adapté à la fonction rénale dans l'hypercalcémie maligne."
+      ],
+      "protocole_lignes": [
+       "Stade I à II opérable | Lobectomie avec curage ganglionnaire par thoracoscopie | Chimiothérapie adjuvante à base de cisplatine à partir du stade II ; osimertinib 80 mg par jour si EGFR muté | Radiothérapie stéréotaxique si inopérable | Osimertinib adjuvant 3 ans ; cisplatine contre-indiqué si DFGe …",
+       "Stade III non résécable | Radio-chimiothérapie concomitante à base de platine | Durvalumab de consolidation 1500 mg toutes les 4 semaines | Radiothérapie seule si état général altéré | Durvalumab 12 mois ; carboplatine dosé selon la formule de Calvert ; évaluation gériatrique chez le sujet âgé",
+       "Stade IV avec mutation d'EGFR ou ALK | Osimertinib 80 mg par jour ou alectinib 600 mg 2 fois par jour | Nouvelle biopsie à la progression et thérapie adaptée à la résistance | Chimiothérapie à base de platine | Jusqu'à progression ; contraception efficace ; grossesse contre-indiquée",
+       "Stade IV sans altération ciblable | Pembrolizumab 200 mg toutes les 3 semaines si PD-L1 au moins 50 % ; sinon chimio-immunothérapie | Docétaxel en deuxième ligne | Essai clinique ou soins palliatifs exclusifs | Immunothérapie jusqu'à 2 ans ; carboplatine adapté au DFGe ; sujet âgé fragile : …"
+      ],
+      "pkpd": [
+       "Pembrolizumab (Keytruda) — 200 mg IV toutes les 3 semaines ou 400 mg toutes les 6 semaines, jusqu'à 2 ans ; aucune adaptation rénale ; contre-indiqué pendant la grossesse",
+       "Osimertinib (Tagrisso) — 80 mg PO 1 fois par jour ; aucune adaptation si DFGe supérieur à 15 ; contre-indiqué pendant la grossesse",
+       "Carboplatine (génériques) — AUC 5 à 6 IV toutes les 3 semaines selon la formule de Calvert, 4 à 6 cycles ; dose calculée sur le DFG ; contre-indiqué pendant la grossesse",
+       "Dexaméthasone (Fortecortin) — Compression médullaire : 8 à 16 mg par jour IV ou PO puis décroissance ; œdème cérébral : 4 à 16 mg par jour ; aucune adaptation rénale ; utilisable pendant la grossesse …",
+       "Acide zolédronique (Zometa) — 4 mg IV en au moins 15 minutes ; clairance de la créatinine 30 à 60 mL/min : dose réduite à 3 à 3,5 mg ; inférieure à 30 mL/min : non recommandé ; contre-indiqué pendant …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : pembrolizumab, osimertinib, carboplatine, dexaméthasone, acide zolédronique",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des anticancéreux, corticoïdes et bisphosphonates",
+       "Ligue suisse contre le cancer et Office fédéral de la statistique : Le cancer en Suisse, rapport national et statistiques du cancer du poumon",
+       "Office fédéral de la santé publique : Radon : carte, valeur de référence et mesures de protection"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.9",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Stade I à II opérable",
+        "Lobectomie avec curage ganglionnaire par thoracoscopie",
+        "Chimiothérapie adjuvante à base de cisplatine à partir du stade II ; osimertinib 80 mg par jour si EGFR muté",
+        "Radiothérapie stéréotaxique si inopérable",
+        "Osimertinib adjuvant 3 ans ; cisplatine contre-indiqué si DFGe inférieur à 60, carboplatine en remplacement ; sujet âgé selon évaluation gériatrique"
+       ],
+       [
+        "Stade III non résécable",
+        "Radio-chimiothérapie concomitante à base de platine",
+        "Durvalumab de consolidation 1500 mg toutes les 4 semaines",
+        "Radiothérapie seule si état général altéré",
+        "Durvalumab 12 mois ; carboplatine dosé selon la formule de Calvert ; évaluation gériatrique chez le sujet âgé"
+       ],
+       [
+        "Stade IV avec mutation d'EGFR ou ALK",
+        "Osimertinib 80 mg par jour ou alectinib 600 mg 2 fois par jour",
+        "Nouvelle biopsie à la progression et thérapie adaptée à la résistance",
+        "Chimiothérapie à base de platine",
+        "Jusqu'à progression ; contraception efficace ; grossesse contre-indiquée"
+       ],
+       [
+        "Stade IV sans altération ciblable",
+        "Pembrolizumab 200 mg toutes les 3 semaines si PD-L1 au moins 50 % ; sinon chimio-immunothérapie",
+        "Docétaxel en deuxième ligne",
+        "Essai clinique ou soins palliatifs exclusifs",
+        "Immunothérapie jusqu'à 2 ans ; carboplatine adapté au DFGe ; sujet âgé fragile : monothérapie"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "dx12",
+     "type": "rouge",
+     "label": "Tuberculose pulmonaire bacillifère",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une toux de plus de trois semaines avec sueurs nocturnes, perte de poids ou contage impose d'évoquer une tuberculose et d'isoler le patient avant même la radiographie.",
+     "si": "Le patient né dans un pays de forte endémie, contact d'un cas, vivant en collectivité, diabétique, infecté par le VIH ou traité par anti-TNF-alpha tousse depuis plus de trois semaines, avec fébricule vespérale, sueurs nocturnes, amaigrissement ou expectoration hémoptoïque.",
+     "geste": "Le médecin fait porter un masque chirurgical au patient, porte un masque FFP2, demande le jour même une radiographie thoracique, trois expectorations matinales pour microscopie, PCR GeneXpert et culture, et une sérologie VIH, proscrit toute fluoroquinolone, déclare le cas au médecin cantonal, débute la quadrithérapie par rifampicine 10 mg/kg/j, isoniazide 5 mg/kg/j, pyrazinamide 25 mg/kg/j et éthambutol 15 mg/kg/j avec vitamine B6 pendant deux mois, puis rifampicine et isoniazide pendant quatre mois, adresse en centre spécialisé toute résistance à la rifampicine, et hospitalise une hémoptysie abondante, une détresse respiratoire ou des signes neurologiques.",
+     "mecanisme": {
+      "declencheur": "Mycobacterium tuberculosis, inhalé dans des gouttelettes, se réactive quand l'immunité cellulaire faiblit.",
+      "cascade": "La réponse Th1 forme des granulomes caséeux, dont la liquéfaction creuse une caverne qui communique avec les bronches.",
+      "consequence_cible": "La caverne rend le patient contagieux et peut éroder une artère ; l'isolement et la quadrithérapie guérissent et coupent la transmission."
+     },
+     "src": "DX.12",
+     "faits_fiche_auditee": {
+      "cim": "A15.0",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Toute perte de poids involontaire ou toux persistant au-delà de trois semaines, associée à des frissons, des sueurs nocturnes ou un amaigrissement, impose d'évoquer la tuberculose.",
+       "L'anamnèse documente rigoureusement le contage, l'origine géographique, les séjours en collectivité et les antécédents de traitement antituberculeux.",
+       "Le diabète, le tabagisme, la dénutrition, le VIH et les traitements anti-TNF-alpha représentent des facteurs majeurs de passage à la maladie active.",
+       "L'hémoptysie abondante, la dyspnée aiguë, la douleur pleurale brutale et les symptômes neurologiques constituent des drapeaux rouges imposant l'hospitalisation urgente."
+      ],
+      "diagnostic": [
+       "La certitude diagnostique repose exclusivement sur l'isolement de Mycobacterium tuberculosis en culture ou sa détection par PCR moléculaire validée sur prélèvement respiratoire.",
+       "La microscopie BAAR positive signe la contagiosité immédiate mais doit être complétée par PCR et culture pour exclure une mycobactérie atypique et tester les résistances.",
+       "Les tests IGRA sanguins et l'intradermoréaction à la tuberculine ne permettent jamais de différencier tuberculose latente et maladie active."
+      ],
+      "protocole_lignes": [
+       "1re ligne phase intensive : Tuberculose pulmonaire active sensible (RIPE) | Rifampicine 10 mg/kg/j (450 mg si < 50 kg, 600 mg si >= 50 kg) + Isoniazide 5 mg/kg/j (max 300 mg) + Pyrazinamide 25 mg/kg/j (1500 mg si 50-70 kg, 2000 mg si > 70 kg) + Éthambutol 15 mg/kg/j (800-1200 mg) + Vitamine B6 …",
+       "1re ligne phase d'entretien : Tuberculose pulmonaire active sensible (RI) | Rifampicine 10 mg/kg/j (450-600 mg/j) + Isoniazide 5 mg/kg/j (max 300 mg/j) + Vitamine B6 25-50 mg/j | Orale, prise unique matinale à jeun, pendant 4 mois (durée totale standard 6 mois) | Prolongation de la phase …",
+       "2e ligne : Intolérance hépatique sévère (cytolyse médicamenteuse) | Arrêt immédiat R, H et Z. Schéma transitoire non hépatotoxique si gravité : Éthambutol 15 mg/kg/j + Lévofloxacine 750-1000 mg/j + Amikacine 15 mg/kg/j IV | Phase transitoire jusqu'à normalisation des transaminases (< 2x LSN), puis …",
+       "3e ligne : Tuberculose multirésistante (MDR-TB / résistance R et H) | Schéma tout oral préférentiel (OMS / Suisse) BPaLM : Bédaquiline 400 mg/j 14 j puis 200 mg 3x/sem + Prétomanide 200 mg/j + Linézolide 600 mg/j + Moxifloxacine 400 mg/j | Orale, 6 mois (24 semaines) sous surveillance experte en …"
+      ],
+      "pkpd": [
+       "Rifampicine — Adulte : 10 mg/kg/jour en une prise orale matinale unique à jeun (30 à 60 minutes avant le petit-déjeuner) ; 450 mg/jour si poids < 50 kg, 600 mg/jour si poids >= 50 kg (maximum 600 …",
+       "Isoniazide — Adulte : 5 mg/kg/jour (4 à 6 mg/kg/jour, maximum 300 mg/jour) en prise unique matinale à jeun, toujours associé à la vitamine B6 (pyridoxine 25 à 50 mg/jour). Enfant : 10 mg/kg/jour (7 à …",
+       "Pyrazinamide — Adulte : 25 mg/kg/jour (fourchette 20 à 30 mg/kg/jour) en prise unique quotidienne pendant 2 mois (1000 mg si < 50 kg, 1500 mg si 50-70 kg, 2000 mg si > 70 kg ; max 2000 mg/j). Enfant …",
+       "Éthambutol — Adulte : 15 mg/kg/jour (15 à 20 mg/kg/jour, habituellement 800 à 1200 mg/jour ; max 1600 mg/j) en prise unique matinale durant 2 mois ou jusqu'à preuve de sensibilité complète à R et H. …",
+       "Paracétamol — Adulte > 50 kg : 500 à 1000 mg par voie orale toutes les 6 heures au besoin, maximum 4000 mg/jour en fonction hépatique normale, abaissé à 2000-3000 mg/jour en cas de dénutrition, …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — AIPS : Informations professionnelles officielles des antituberculeux (Rimactan, Rimstar, Myambutol, Pyridoxine) et du paracétamol (Dafalgan)",
+       "Compendium.ch (HCI Solutions) : Monographies Rimstar, Rifinah, Benadon et spécialités antituberculeuses enregistrées en Suisse",
+       "Office fédéral de la santé publique (OFSP) et Ligue pulmonaire suisse (Centre de compétence tuberculose) : Tuberculose en Suisse — Guide à l'usage des …",
+       "Office fédéral de la santé publique (OFSP) et Commission fédérale pour les vaccinations (CFV) : Plan de vaccination suisse — Recommandations pour le vaccin BCG …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.12",
+      "colonnes": [
+       "Ligne et contexte clinique",
+       "Molécules et posologies exactes",
+       "Voie, rythme et durée",
+       "Escalade et critères d'ajustement",
+       "Suivi et seuils de sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne phase intensive : Tuberculose pulmonaire active sensible (RIPE)",
+        "Rifampicine 10 mg/kg/j (450 mg si < 50 kg, 600 mg si >= 50 kg) + Isoniazide 5 mg/kg/j (max 300 mg) + Pyrazinamide 25 mg/kg/j (1500 mg si 50-70 kg, 2000 mg si > 70 kg) + Éthambutol 15 mg/kg/j (800-1200 mg) + Vitamine B6 25-50 mg/j",
+        "Orale, prise unique matinale à jeun 30-60 min avant le repas, pendant 2 mois (comprimés combinés fixes recommandés)",
+        "Arrêt de l'éthambutol dès confirmation de sensibilité complète à R et H sur antibiogramme si culture positive ; espacement Z et E à 3 fois/semaine si DFGe < 30 mL/min",
+        "ASAT/ALAT et bilirubine à J0, S2, S4 puis mensuels ; vision des couleurs Ishihara à J0 puis mensuelle ; contrôle 3 expectorations à 2 mois"
+       ],
+       [
+        "1re ligne phase d'entretien : Tuberculose pulmonaire active sensible (RI)",
+        "Rifampicine 10 mg/kg/j (450-600 mg/j) + Isoniazide 5 mg/kg/j (max 300 mg/j) + Vitamine B6 25-50 mg/j",
+        "Orale, prise unique matinale à jeun, pendant 4 mois (durée totale standard 6 mois)",
+        "Prolongation de la phase d'entretien à 7 mois (total 9 mois) si caverne initiale ET culture d'expectorations toujours positive à la fin du 2e mois",
+        "Réévaluation clinique à 2-6 semaines puis mensuelle : poids, disparition de la fièvre et des sueurs nocturnes, coloration orangée des urines (observance), transaminases"
+       ],
+       [
+        "2e ligne : Intolérance hépatique sévère (cytolyse médicamenteuse)",
+        "Arrêt immédiat R, H et Z. Schéma transitoire non hépatotoxique si gravité : Éthambutol 15 mg/kg/j + Lévofloxacine 750-1000 mg/j + Amikacine 15 mg/kg/j IV",
+        "Phase transitoire jusqu'à normalisation des transaminases (< 2x LSN), puis réintroduction séquentielle une molécule tous les 3-5 jours (R puis H, éviction définitive de Z si hépatite sévère)",
+        "Si pyrazinamide définitivement arrêté, traitement standard par Rifampicine + Isoniazide + Éthambutol 2 mois puis RI 7 mois (total 9 mois)",
+        "Dosage ASAT/ALAT et bilirubine toutes les 48-72 h pendant la cytolyse et avant chaque nouvelle réintroduction"
+       ],
+       [
+        "3e ligne : Tuberculose multirésistante (MDR-TB / résistance R et H)",
+        "Schéma tout oral préférentiel (OMS / Suisse) BPaLM : Bédaquiline 400 mg/j 14 j puis 200 mg 3x/sem + Prétomanide 200 mg/j + Linézolide 600 mg/j + Moxifloxacine 400 mg/j",
+        "Orale, 6 mois (24 semaines) sous surveillance experte en centre de référence ; adaptation si résistance aux fluoroquinolones (BPaL 6-9 mois)",
+        "Hospitalisation initiale obligatoire en isolement pression négative ; ajustement selon antibiogramme génotypique et phénotypique complet",
+        "ECG hebdomadaire puis mensuel (intervalle QTcF < 500 ms sous bédaquiline/moxifloxacine), NFS hebdomadaire et examen neurologique (myélotoxicité/neuropathie sous linézolide)"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "dx15",
+     "type": "rouge",
+     "label": "Inhalation de corps étranger bronchique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un syndrome de pénétration, avec suffocation et toux quinteuse brutales, impose de rechercher un corps étranger bronchique, même si la radiographie est normale.",
+     "si": "Le jeune enfant, ou le sujet âgé qui souffre de troubles de la déglutition, a présenté une suffocation brutale en mangeant ou en jouant, puis une toux persistante, un stridor ou un sibilant unilatéral.",
+     "geste": "Le médecin encourage une toux efficace sans manœuvre de désobstruction, alterne 5 tapes dans le dos et 5 compressions abdominales, ou thoraciques chez le nourrisson, si la toux devient inefficace, commence la réanimation cardiopulmonaire si le patient perd connaissance, donne l'oxygène humidifié si la SpO2 est inférieure à 94 %, laisse le patient à jeun, le transfère accompagné, et fait réaliser la bronchoscopie dans les 24 heures s'il est stable, rigide sous anesthésie générale chez l'enfant et souple chez l'adulte, sans la remplacer par des bronchodilatateurs ou des corticoïdes.",
+     "mecanisme": {
+      "declencheur": "Un aliment ou un petit objet franchit la glotte pendant une inspiration brusque.",
+      "cascade": "Il obstrue le larynx, la trachée ou une bronche, puis entretient une inflammation et une infection en aval.",
+      "consequence_cible": "L'obstruction complète tue en minutes ; l'obstruction partielle méconnue cause des pneumonies récidivantes et des bronchectasies, d'où la bronchoscopie."
+     },
+     "src": "DX.15",
+     "faits_fiche_auditee": {
+      "cim": "T17.5",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Une toux inefficace, une aphonie ou une cyanose signent une obstruction grave.",
+       "Une toux efficace est encouragée, sans aucune manœuvre de désobstruction.",
+       "Cinq tapes dans le dos alternent avec cinq compressions abdominales, ou thoraciques chez le nourrisson.",
+       "Un patient inconscient reçoit une réanimation cardiopulmonaire immédiate."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur la visualisation directe à la bronchoscopie.",
+       "Un syndrome de pénétration net justifie une bronchoscopie même si la radiographie est normale.",
+       "La bronchoscopie rigide reste la technique de référence pour l'extraction chez l'enfant."
+      ],
+      "conduite_aigue": [
+       "Une toux efficace impose position libre, oxygène si besoin, jeûne et transfert accompagné.",
+       "La bronchoscopie rigide sous anesthésie générale est le traitement de référence chez l'enfant.",
+       "Le paracétamol se donne à 1 g toutes les 6 heures chez l'adulte, maximum 4 g par jour.",
+       "Bronchodilatateurs et corticoïdes ne remplacent jamais l'extraction."
+      ],
+      "protocole_lignes": [
+       "1re ligne : obstruction grave | Toux inefficace : 5 tapes dans le dos puis 5 compressions abdominales, ou thoraciques chez le nourrisson ; inconscience : réanimation cardiopulmonaire | Répéter jusqu'à l'expulsion ou la perte de conscience | Grossesse et obésité : compressions thoraciques ; sujet …",
+       "1re ligne : obstruction partielle | Encourager la toux, position libre, oxygène humidifié si SpO2 inférieure à 94 %, jeûne et transfert accompagné | Jusqu'à la bronchoscopie, dans les 24 heures si stable | Sujet âgé : surveiller l'inhalation de salive et la déshydratation",
+       "2e ligne : extraction | Bronchoscopie rigide sous anesthésie générale chez l'enfant ; fibroscopie souple chez l'adulte | Immédiate si détresse ; bronchoscopie rigide si échec de la fibroscopie | Grossesse : anesthésie avec position latérale gauche et monitorage fœtal ; sujet âgé : évaluation …",
+       "2e ligne : antalgie et hydratation | Paracétamol 15 mg/kg toutes les 6 heures chez l'enfant, 1 g toutes les 6 heures chez l'adulte, maximum 4 g/j ; hydratation de 1,5 à 2 litres par jour chez l'adulte | 24 à 72 heures | Sujet âgé de moins de 50 kg ou hépatopathie : maximum 3 g/j ; DFGe inférieur à …"
+      ],
+      "pkpd": [
+       "Paracétamol (Dafalgan) — Adulte : 1 g toutes les 6 heures, maximum 4 g/j ; moins de 50 kg, sujet âgé fragile ou hépatopathie : maximum 3 g/j ; enfant : 15 mg/kg toutes les 6 heures, maximum 60 …",
+       "Ibuprofène (Brufen) — Enfant de plus de 3 mois : 10 mg/kg toutes les 6 à 8 heures, maximum 30 mg/kg/j ; adulte : 400 mg toutes les 8 heures ; DFGe inférieur à 30 : contre-indiqué ; sujet âgé : dose …",
+       "Dexaméthasone (Fortecortin) — 0,15 à 0,6 mg/kg IV ou PO en dose unique, maximum 10 mg ; renouvelable selon l'évolution ; pas d'adaptation pour une dose unique chez le sujet âgé ou si DFGe inférieur à …",
+       "Adrénaline (épinéphrine) solution à 1 mg/mL — Nébulisation de 0,5 mL/kg de solution à 1 mg/mL, maximum 5 mL, non diluée ou complétée par NaCl 0,9 % ; anaphylaxie : 0,01 mg/kg IM, maximum 0,5 mg ; …",
+       "Amoxicilline et acide clavulanique — Adulte : 1,2 g IV toutes les 8 heures puis 1 g PO 2 à 3 fois par jour ; enfant : dose calculée par kilogramme selon le Compendium ; DFGe inférieur à 30 : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic, information professionnelle suisse : Notices officielles : Dafalgan (n° 47503), Brufen (n° 45031), Fortecortin (n° 48669), adrénaline et …",
+       "HCI Solutions, Compendium suisse des médicaments : Monographies des antalgiques, corticoïdes, sympathomimétiques et aminopénicillines",
+       "Bureau de prévention des accidents : Prévention des étouffements et des inhalations chez le jeune enfant",
+       "Swiss Resuscitation Council : Directives de réanimation et de désobstruction des voies aériennes adoptées pour la Suisse"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.15",
+      "colonnes": [
+       "Étape",
+       "Traitement et posologie",
+       "Durée et escalade",
+       "Adaptations : grossesse, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "1re ligne : obstruction grave",
+        "Toux inefficace : 5 tapes dans le dos puis 5 compressions abdominales, ou thoraciques chez le nourrisson ; inconscience : réanimation cardiopulmonaire",
+        "Répéter jusqu'à l'expulsion ou la perte de conscience",
+        "Grossesse et obésité : compressions thoraciques ; sujet âgé : examen abdominal après les manœuvres"
+       ],
+       [
+        "1re ligne : obstruction partielle",
+        "Encourager la toux, position libre, oxygène humidifié si SpO2 inférieure à 94 %, jeûne et transfert accompagné",
+        "Jusqu'à la bronchoscopie, dans les 24 heures si stable",
+        "Sujet âgé : surveiller l'inhalation de salive et la déshydratation"
+       ],
+       [
+        "2e ligne : extraction",
+        "Bronchoscopie rigide sous anesthésie générale chez l'enfant ; fibroscopie souple chez l'adulte",
+        "Immédiate si détresse ; bronchoscopie rigide si échec de la fibroscopie",
+        "Grossesse : anesthésie avec position latérale gauche et monitorage fœtal ; sujet âgé : évaluation cardiaque rapide"
+       ],
+       [
+        "2e ligne : antalgie et hydratation",
+        "Paracétamol 15 mg/kg toutes les 6 heures chez l'enfant, 1 g toutes les 6 heures chez l'adulte, maximum 4 g/j ; hydratation de 1,5 à 2 litres par jour chez l'adulte",
+        "24 à 72 heures",
+        "Sujet âgé de moins de 50 kg ou hépatopathie : maximum 3 g/j ; DFGe inférieur à 30 : intervalle de 6 à 8 heures"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Profils",
+   "noeuds": [
+    {
+     "id": "dx1",
+     "type": "profil",
+     "label": "Bronchite aiguë virale",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une toux de moins de 3 semaines, sans foyer auscultatoire ni signe de gravité, signe le plus souvent une bronchite aiguë virale, qui guérit sans antibiotique.",
+     "si": "Le patient tousse depuis quelques jours après un rhume, avec ou sans expectoration, avec des constantes normales et une auscultation sans foyer.",
+     "geste": "Le médecin explique la guérison spontanée en quelques semaines, conseille l'hydratation, le miel et l'arrêt du tabac, donne le paracétamol 500 mg à 1 g toutes les 6 heures, au maximum 4 g par jour, réserve le dextrométhorphane 15 à 30 mg à une toux sèche qui empêche le sommeil, ne prescrit aucun antibiotique même devant une expectoration purulente, et débute l'oseltamivir 75 mg 2 fois par jour pendant 5 jours dans les 48 heures chez une personne à risque atteinte de grippe.",
+     "mecanisme": {
+      "declencheur": "Un virus respiratoire infecte l'épithélium des bronches.",
+      "cascade": "L'inflammation dénude l'épithélium et sensibilise les récepteurs de la toux, qui restent hyperréactifs quelques semaines.",
+      "consequence_cible": "La toux guérit seule ; l'antibiotique n'apporte rien et expose à des effets indésirables et aux résistances."
+     },
+     "src": "DX.1",
+     "faits_fiche_auditee": {
+      "cim": "J20.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une fièvre supérieure à 38,5 °C plus de 3 jours oriente vers une pneumonie ou une grippe compliquée.",
+       "Une hémoptysie franche ou répétée impose une radiographie et sort du cadre de la bronchite.",
+       "Une BPCO, une immunodépression ou un âge avancé abaissent le seuil des examens.",
+       "Une toux de plus de 3 semaines impose de rechercher une autre cause."
+      ],
+      "diagnostic": [
+       "Le diagnostic est clinique devant une toux de moins de 3 semaines avec une auscultation sans foyer.",
+       "La démarche vise d'abord à exclure une pneumonie par les signes vitaux et l'examen pulmonaire.",
+       "Une PCR de la grippe ou de la coqueluche est justifiée seulement si elle oriente la conduite."
+      ],
+      "conduite_aigue": [
+       "Le traitement est symptomatique : hydratation, miel, paracétamol et arrêt du tabac.",
+       "L'antibiothérapie n'est pas indiquée, même devant une expectoration purulente.",
+       "Le dextrométhorphane est réservé à une toux sèche qui empêche le sommeil.",
+       "L'oseltamivir est commencé dans les 48 heures chez une personne à risque atteinte de grippe."
+      ],
+      "protocole_lignes": [
+       "Fièvre et douleurs | Paracétamol 500 mg à 1 g toutes les 6 heures, maximum 4 g par jour | Ibuprofène 200 à 400 mg 3 fois par jour | Réévaluation clinique si fièvre au-delà de 4 jours | 3 à 5 jours ; sujet âgé fragile maximum 3 g de paracétamol ; ibuprofène évité si DFGe inférieur à 30 et au …",
+       "Toux sèche invalidante la nuit | Miel 1 à 2 cuillères à café le soir | Dextrométhorphane 15 à 30 mg 3 à 4 fois par jour | Ipratropium inhalé si toux post-infectieuse | Quelques jours ; miel interdit avant 12 mois ; dextrométhorphane évité au premier trimestre ; dose réduite chez le sujet âgé",
+       "Grippe chez une personne à risque | Oseltamivir 75 mg 2 fois par jour pendant 5 jours | Hospitalisation si pneumonie ou hypoxémie | Avis infectiologique si immunodépression | Début dans les 48 heures ; DFGe 30 à 60 : 30 mg 2 fois par jour ; DFGe 10 à 30 : 30 mg 1 fois par jour ; indiqué pendant la …",
+       "Sibilances chez un asthmatique ou BPCO | Salbutamol 100 µg 2 bouffées à la demande | Traitement de l'exacerbation selon le terrain | Avis pneumologique si échec | Durée de l'épisode ; prudence chez le sujet âgé cardiaque"
+      ],
+      "pkpd": [
+       "Paracétamol (Dafalgan) — 500 mg à 1 g PO toutes les 6 heures, maximum 4 g par jour ; sujet âgé fragile, poids inférieur à 50 kg ou atteinte hépatique : maximum 2 à 3 g par jour ; utilisable pendant …",
+       "Ibuprofène (Brufen) — 200 à 400 mg PO 3 fois par jour au repas, maximum 1200 mg par jour en automédication ; à éviter au troisième trimestre et si DFGe inférieur à 30",
+       "Dextrométhorphane (Bexine et autres spécialités) — 15 à 30 mg PO 3 à 4 fois par jour, maximum 120 mg par jour ; dose réduite chez le sujet âgé ; éviter au premier trimestre de grossesse",
+       "Oseltamivir (Tamiflu) — 75 mg PO 2 fois par jour pendant 5 jours, débuté dans les 48 heures ; DFGe 30 à 60 : 30 mg 2 fois par jour ; DFGe 10 à 30 : 30 mg 1 fois par jour ; utilisable pendant la …",
+       "Extrait de racine de Pelargonium sidoides EPs 7630 (Kaloba) — 30 gouttes PO 3 fois par jour chez l'adulte pendant 7 jours au maximum sans avis médical ; non recommandé pendant la grossesse et …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : paracétamol, ibuprofène, dextrométhorphane, oseltamivir, Pelargonium sidoides",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antalgiques, antitussifs et antiviraux de la grippe",
+       "Société suisse d'infectiologie : Recommandations sur les infections des voies respiratoires et la pneumonie communautaire",
+       "Smarter Medicine — Choosing Wisely Switzerland : Liste des interventions inutiles en médecine interne générale ambulatoire"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.1",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Fièvre et douleurs",
+        "Paracétamol 500 mg à 1 g toutes les 6 heures, maximum 4 g par jour",
+        "Ibuprofène 200 à 400 mg 3 fois par jour",
+        "Réévaluation clinique si fièvre au-delà de 4 jours",
+        "3 à 5 jours ; sujet âgé fragile maximum 3 g de paracétamol ; ibuprofène évité si DFGe inférieur à 30 et au troisième trimestre"
+       ],
+       [
+        "Toux sèche invalidante la nuit",
+        "Miel 1 à 2 cuillères à café le soir",
+        "Dextrométhorphane 15 à 30 mg 3 à 4 fois par jour",
+        "Ipratropium inhalé si toux post-infectieuse",
+        "Quelques jours ; miel interdit avant 12 mois ; dextrométhorphane évité au premier trimestre ; dose réduite chez le sujet âgé"
+       ],
+       [
+        "Grippe chez une personne à risque",
+        "Oseltamivir 75 mg 2 fois par jour pendant 5 jours",
+        "Hospitalisation si pneumonie ou hypoxémie",
+        "Avis infectiologique si immunodépression",
+        "Début dans les 48 heures ; DFGe 30 à 60 : 30 mg 2 fois par jour ; DFGe 10 à 30 : 30 mg 1 fois par jour ; indiqué pendant la grossesse"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "dx2",
+     "type": "profil",
+     "label": "Rhinopharyngite / syndrome de toux des voies aériennes supérieures (jetage postérieur)",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une toux avec rhinorrhée, obstruction nasale ou sensation d'écoulement dans la gorge oriente vers une rhinopharyngite ou un syndrome de toux des voies aériennes supérieures.",
+     "si": "Le patient se racle la gorge, sent un écoulement postérieur, présente une rhinorrhée ou une obstruction nasale, avec une radiographie thoracique normale.",
+     "geste": "Le médecin prescrit des lavages au sérum physiologique 2 à 3 fois par jour, limite la xylométazoline 0,1 % à moins de 5 jours, ne donne pas d'antibiotique dans la rhinopharyngite virale, traite la toux chronique par la mométasone nasale 200 µg par jour pendant 4 à 6 semaines, confirme le diagnostic par la réponse au traitement nasal en 2 à 4 semaines, et adresse à l'ORL une obstruction nasale unilatérale persistante ou une épistaxis unilatérale répétée.",
+     "mecanisme": {
+      "declencheur": "Une infection virale, une rhinite allergique ou non allergique, ou une rhinosinusite chronique enflamme la muqueuse nasale.",
+      "cascade": "Les sécrétions s'écoulent dans le pharynx et l'inflammation sensibilise les récepteurs de la toux du larynx.",
+      "consequence_cible": "La toux persiste tant que la muqueuse nasale reste enflammée ; le traitement nasal la fait céder."
+     },
+     "src": "DX.2",
+     "faits_fiche_auditee": {
+      "cim": "J00",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une obstruction nasale unilatérale persistante impose une endoscopie nasale par l'ORL.",
+       "Une épistaxis répétée unilatérale peut révéler une tumeur nasosinusienne ou du cavum.",
+       "Un œdème palpébral ou une diplopie au cours d'une sinusite imposent une hospitalisation.",
+       "Une hémoptysie ou une perte de poids imposent une autre démarche."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe toux chronique, symptômes nasaux et radiographie thoracique normale.",
+       "La réponse au traitement nasal en 2 à 4 semaines est le critère principal de confirmation.",
+       "Les prick-tests précisent l'allergène d'une rhinite allergique."
+      ],
+      "conduite_aigue": [
+       "Les lavages au sérum physiologique sont la première mesure de la rhinopharyngite.",
+       "Un décongestionnant nasal est limité à moins de 5 jours.",
+       "Les antibiotiques ne sont pas indiqués dans la rhinopharyngite virale.",
+       "La rhinite médicamenteuse impose un sevrage du décongestionnant avec un corticoïde intranasal."
+      ],
+      "protocole_lignes": [
+       "Rhinopharyngite virale aiguë | Lavages au sérum physiologique 2 à 3 fois par jour, paracétamol 500 mg à 1 g toutes les 6 heures | Xylométazoline 0,1 % 1 pulvérisation 1 à 3 fois par jour par narine | Consultation si symptômes au-delà de 10 jours | Décongestionnant moins de 5 jours ; évité pendant …",
+       "Rhinite allergique avec toux | Mométasone nasale 2 pulvérisations par narine 1 fois par jour (200 µg) | Ajout de cétirizine 10 mg par jour ou association azélastine-fluticasone | Immunothérapie allergénique par l'allergologue | 4 à 6 semaines puis selon la saison ; budésonide nasal préféré pendant …",
+       "Rhinite non allergique | Corticoïde intranasal pendant 4 semaines | Ipratropium nasal si rhinorrhée aqueuse | Avis ORL si échec | 4 à 6 semaines ; antihistaminiques de première génération évités chez le sujet âgé",
+       "Rhinosinusite chronique avec polypes | Lavages à grand volume et corticoïde intranasal au long cours | Prednisone 0,5 mg/kg pendant 5 à 7 jours lors des poussées | Chirurgie endoscopique ou biothérapie anti-IL-4R | Au long cours ; corticoïde oral limité chez le diabétique et le sujet âgé"
+      ],
+      "pkpd": [
+       "Furoate de mométasone en spray nasal (Nasonex et génériques) — 2 pulvérisations de 50 µg par narine 1 fois par jour, soit 200 µg ; polypose : 2 fois par jour ; aucune adaptation rénale",
+       "Chlorhydrate d'azélastine et propionate de fluticasone (Dymista) — 1 pulvérisation par narine 2 fois par jour ; données limitées pendant la grossesse ; aucune adaptation rénale",
+       "Cétirizine (Zyrtec et génériques) — 10 mg PO 1 fois par jour ; DFGe 30 à 49 : 5 mg par jour ; DFGe 10 à 30 : 5 mg tous les 2 jours ; contre-indiqué si DFGe inférieur à 10",
+       "Xylométazoline (Otrivin et génériques) — 0,1 % : 1 pulvérisation par narine 1 à 3 fois par jour, moins de 5 jours ; déconseillée pendant la grossesse",
+       "Montélukast (Singulair et génériques) — 10 mg PO le soir ; aucune adaptation rénale ; utilisation pendant la grossesse si bénéfice établi"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : mométasone nasale, azélastine-fluticasone, cétirizine, xylométazoline, montélukast",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des corticoïdes intranasaux, antihistaminiques et décongestionnants",
+       "Centre d'allergie suisse aha : Informations sur la rhinite allergique, l'éviction et les prévisions polliniques",
+       "Société suisse d'infectiologie : Recommandations sur la rhinosinusite aiguë et les infections des voies respiratoires supérieures"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.2",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Rhinopharyngite virale aiguë",
+        "Lavages au sérum physiologique 2 à 3 fois par jour, paracétamol 500 mg à 1 g toutes les 6 heures",
+        "Xylométazoline 0,1 % 1 pulvérisation 1 à 3 fois par jour par narine",
+        "Consultation si symptômes au-delà de 10 jours",
+        "Décongestionnant moins de 5 jours ; évité pendant la grossesse ; paracétamol maximum 3 g chez le sujet âgé fragile"
+       ],
+       [
+        "Rhinite allergique avec toux",
+        "Mométasone nasale 2 pulvérisations par narine 1 fois par jour (200 µg)",
+        "Ajout de cétirizine 10 mg par jour ou association azélastine-fluticasone",
+        "Immunothérapie allergénique par l'allergologue",
+        "4 à 6 semaines puis selon la saison ; budésonide nasal préféré pendant la grossesse ; cétirizine 5 mg tous les 2 jours si DFGe 10 à 30"
+       ],
+       [
+        "Rhinite non allergique",
+        "Corticoïde intranasal pendant 4 semaines",
+        "Ipratropium nasal si rhinorrhée aqueuse",
+        "Avis ORL si échec",
+        "4 à 6 semaines ; antihistaminiques de première génération évités chez le sujet âgé"
+       ],
+       [
+        "Rhinosinusite chronique avec polypes",
+        "Lavages à grand volume et corticoïde intranasal au long cours",
+        "Prednisone 0,5 mg/kg pendant 5 à 7 jours lors des poussées",
+        "Chirurgie endoscopique ou biothérapie anti-IL-4R",
+        "Au long cours ; corticoïde oral limité chez le diabétique et le sujet âgé"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "dx3",
+     "type": "profil",
+     "label": "Bronchopneumopathie chronique obstructive (BPCO) avec bronchite chronique",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une toux productive au moins 3 mois par an pendant deux années consécutives chez un fumeur définit la bronchite chronique ; la spirométrie après bronchodilatateur confirme la BPCO.",
+     "si": "Le patient fumeur ou exposé tousse et crache presque chaque matin depuis des années et s'essouffle progressivement à l'effort.",
+     "geste": "Le médecin demande une spirométrie après bronchodilatateur, aide à l'arrêt du tabac, prescrit un LABA et un LAMA comme le tiotropium et l'olodatérol 2,5/2,5 µg 2 bouffées une fois par jour, ajoute un corticoïde inhalé si les éosinophiles atteignent au moins 300 par microlitre ou si les exacerbations se répètent, vaccine selon le plan suisse, et traite une exacerbation par salbutamol, ipratropium et prednisone 40 mg par jour pendant 5 jours.",
+     "mecanisme": {
+      "declencheur": "La fumée de tabac et les particules inhalées irritent durablement les bronches.",
+      "cascade": "Les glandes à mucus s'hypertrophient, la clairance mucociliaire s'effondre et les petites voies aériennes se rétrécissent.",
+      "consequence_cible": "La toux productive et l'obstruction progressent ; l'arrêt du tabac et les bronchodilatateurs ralentissent le déclin."
+     },
+     "src": "DX.3",
+     "faits_fiche_auditee": {
+      "cim": "J44.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une SpO2 inférieure à 88 %, une somnolence ou un astérixis signent une exacerbation sévère avec hypercapnie.",
+       "Un pH inférieur à 7,35 avec PaCO2 supérieure à 6 kPa indique une acidose hypercapnique qui justifie la VNI.",
+       "L'oxygène est titré pour une SpO2 de 88 à 92 %, car un excès aggrave l'hypercapnie.",
+       "Une perte de poids rapide chez un patient BPCO impose un CT thoracique pour rechercher un cancer bronchique."
+      ],
+      "diagnostic": [
+       "Une SpO2 inférieure à 88 %, une somnolence ou un astérixis signent une exacerbation sévère avec hypercapnie.",
+       "Un pH inférieur à 7,35 avec PaCO2 supérieure à 6 kPa indique une acidose hypercapnique qui justifie la VNI.",
+       "L'oxygène est titré pour une SpO2 de 88 à 92 %, car un excès aggrave l'hypercapnie."
+      ],
+      "conduite_aigue": [
+       "L'exacerbation est traitée par salbutamol et ipratropium, puis prednisone 40 mg par jour pendant 5 jours.",
+       "L'oxygène est titré pour une SpO2 de 88 à 92 %, avec gazométrie de contrôle à 30 à 60 minutes.",
+       "La VNI est indiquée si le pH est inférieur à 7,35 avec hypercapnie et réduit mortalité et intubation.",
+       "L'antibiotique est réservé aux expectorations purulentes ou à la ventilation, par amoxicilline-acide clavulanique pendant 5 jours."
+      ],
+      "protocole_lignes": [
+       "BPCO symptomatique stable | LABA et LAMA, par exemple tiotropium et olodatérol 2,5/2,5 µg 2 bouffées une fois par jour | Ajout d'un corticoïde inhalé si éosinophiles d'au moins 300 par microlitre ou exacerbations répétées | Azithromycine 250 mg par jour ou 500 mg 3 fois par semaine chez certains …",
+       "Exacerbation modérée à sévère | Salbutamol et ipratropium toutes les 4 à 6 heures ; prednisone 40 mg pendant 5 jours | Oxygène titré pour une SpO2 de 88 à 92 % | VNI si pH inférieur à 7,35 avec PaCO2 supérieure à 6 kPa ; soins intensifs si pH inférieur à 7,25 | Gazométrie à 30 à 60 minutes ; sujet …",
+       "Exacerbation avec expectorations purulentes | Amoxicilline-acide clavulanique 875/125 mg 2 à 3 fois par jour pendant 5 jours | Doxycycline 100 mg 2 fois par jour ou clarithromycine 500 mg 2 fois par jour en cas d'allergie | Antibiotique actif sur Pseudomonas aeruginosa si colonisation connue | …",
+       "Cachexie de la BPCO | Repas fractionnés 5 à 6 fois par jour et suppléments nutritifs oraux ; 30 kcal/kg/jour et 1,2 à 1,5 g de protéines/kg/jour | Réhabilitation pulmonaire associée aux suppléments | Nutrition entérale dans les situations sévères et sélectionnées | Poids à chaque consultation ; …"
+      ],
+      "pkpd": [
+       "Tiotropium et olodatérol (Spiolto Respimat) — 2 bouffées de 2,5/2,5 µg une fois par jour ; DFGe inférieur à 30 : prudence pour le tiotropium ; sujet âgé : aucune adaptation",
+       "Prednisone (Prednisone Streuli) — 40 mg par jour pendant 5 jours sans décroissance ; DFGe inférieur à 30 : aucune adaptation ; sujet âgé : surveillance de la glycémie et de l'humeur",
+       "Amoxicilline et acide clavulanique (Augmentin et génériques) — 875/125 mg 2 à 3 fois par jour pendant 5 jours ; DFGe inférieur à 30 : 500/125 mg 2 fois par jour ; grossesse : autorisée",
+       "Roflumilast (Daxas) — 250 µg par jour pendant 4 semaines puis 500 µg par jour ; DFGe inférieur à 30 : aucune adaptation ; insuffisance hépatique modérée : contre-indiqué",
+       "Azithromycine (Zithromax et génériques) — 250 mg par jour ou 500 mg 3 fois par semaine pendant 12 mois ; DFGe inférieur à 30 : prudence ; sujet âgé : contrôle de l'audition"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Spiolto Respimat, Prednisone Streuli (n° 29349), amoxicilline-acide clavulanique, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des bronchodilatateurs, corticoïdes, antibiotiques et inhibiteurs de la phosphodiestérase 4",
+       "Ligue pulmonaire suisse : BPCO : informations, oxygénothérapie à domicile et réhabilitation pulmonaire",
+       "Office fédéral de la santé publique : Plan de vaccination suisse : grippe, pneumocoques, VRS et COVID"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.3",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "BPCO symptomatique stable",
+        "LABA et LAMA, par exemple tiotropium et olodatérol 2,5/2,5 µg 2 bouffées une fois par jour",
+        "Ajout d'un corticoïde inhalé si éosinophiles d'au moins 300 par microlitre ou exacerbations répétées",
+        "Azithromycine 250 mg par jour ou 500 mg 3 fois par semaine chez certains patients",
+        "Traitement au long cours ; technique d'inhalation vérifiée ; DFGe inférieur à 30 : tiotropium avec prudence ; grossesse : avis spécialisé"
+       ],
+       [
+        "Exacerbation modérée à sévère",
+        "Salbutamol et ipratropium toutes les 4 à 6 heures ; prednisone 40 mg pendant 5 jours",
+        "Oxygène titré pour une SpO2 de 88 à 92 %",
+        "VNI si pH inférieur à 7,35 avec PaCO2 supérieure à 6 kPa ; soins intensifs si pH inférieur à 7,25",
+        "Gazométrie à 30 à 60 minutes ; sujet âgé : glycémie et délire surveillés ; DFGe inférieur à 30 : aucune adaptation de la prednisone"
+       ],
+       [
+        "Exacerbation avec expectorations purulentes",
+        "Amoxicilline-acide clavulanique 875/125 mg 2 à 3 fois par jour pendant 5 jours",
+        "Doxycycline 100 mg 2 fois par jour ou clarithromycine 500 mg 2 fois par jour en cas d'allergie",
+        "Antibiotique actif sur Pseudomonas aeruginosa si colonisation connue",
+        "Durée de 5 jours ; DFGe inférieur à 30 : amoxicilline-acide clavulanique 2 fois par jour ; grossesse : éviter la doxycycline"
+       ],
+       [
+        "Cachexie de la BPCO",
+        "Repas fractionnés 5 à 6 fois par jour et suppléments nutritifs oraux ; 30 kcal/kg/jour et 1,2 à 1,5 g de protéines/kg/jour",
+        "Réhabilitation pulmonaire associée aux suppléments",
+        "Nutrition entérale dans les situations sévères et sélectionnées",
+        "Poids à chaque consultation ; éviter l'excès glucidique si hypercapnie ; DFGe inférieur à 30 sans dialyse : protéines adaptées"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "dx4",
+     "type": "profil",
+     "label": "Asthme bronchique (équivalent asthmatique à toux isolée)",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une toux sèche, nocturne ou d'effort, déclenchée par l'air froid, les odeurs ou le rire chez un atopique, évoque un asthme à toux prédominante.",
+     "si": "Le patient tousse surtout la nuit ou après l'effort, sans sifflement net, sur un terrain atopique, avec une radiographie normale.",
+     "geste": "Le médecin documente l'obstruction variable par une hausse du VEMS d'au moins 12 pour cent et 200 mL après salbutamol ou par la variabilité du DEP, prescrit le budésonide-formotérol 200/6 microgrammes à la demande, passe à une maintenance si les symptômes dépassent 2 jours par semaine, traite une crise par salbutamol 4 à 10 bouffées par chambre toutes les 20 minutes pendant la première heure et prednisone 40 à 50 mg par jour pendant cinq à sept jours, et adresse en urgence un asthme aigu grave.",
+     "mecanisme": {
+      "declencheur": "Un allergène, un virus, l'air froid ou un irritant active une inflammation bronchique à éosinophiles.",
+      "cascade": "L'hyperréactivité bronchique abaisse le seuil du réflexe de toux et provoque un bronchospasme variable.",
+      "consequence_cible": "La toux cède sous corticoïde inhalé ; l'asthme non traité expose aux crises graves."
+     },
+     "src": "DX.4",
+     "faits_fiche_auditee": {
+      "cim": "J45.0",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "L'asthme aigu grave associe phrases incomplètes, fréquence respiratoire supérieure à 30 et SpO2 inférieure à 92 pour cent.",
+       "Le silence auscultatoire et une hypercapnie pendant la crise traduisent un épuisement ventilatoire.",
+       "Une intubation antérieure ou plus d'un flacon de salbutamol par mois signalent un risque vital.",
+       "Une oppression constrictive qui ne cède pas sous bronchodilatateur impose un ECG et une troponine."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe des symptômes respiratoires variables et une limitation expiratoire variable documentée.",
+       "Une hausse du VEMS d'au moins 12 pour cent et 200 mL après salbutamol confirme la réversibilité.",
+       "Une variabilité du DEP de plus de 10 pour cent sur deux semaines confirme une obstruction variable."
+      ],
+      "conduite_aigue": [
+       "Le salbutamol est donné à 4 à 10 bouffées par chambre toutes les 20 minutes pendant la première heure.",
+       "La prednisone 40 à 50 mg par jour pendant cinq à sept jours ne nécessite pas de décroissance.",
+       "L'oxygène vise une saturation de 93 à 95 pour cent dans l'exacerbation sévère.",
+       "Le sulfate de magnésium 2 g intraveineux est indiqué dans l'asthme aigu grave réfractaire."
+      ],
+      "protocole_lignes": [
+       "Crise légère à modérée | Salbutamol 4 à 10 bouffées de 100 microgrammes par chambre toutes les 20 minutes la première heure, ou budésonide-formotérol 1 à 2 inhalations | Prednisone 40 à 50 mg par jour 5 à 7 jours si réponse incomplète | Grossesse : traitement identique, l'hypoxie est plus …",
+       "1re ligne, paliers 1 et 2 | Budésonide-formotérol 200/6 microgrammes à la demande | Passage au palier 3 si plus de 2 jours de symptômes par semaine | Grossesse : budésonide préféré, poursuite du traitement ; pas d'adaptation rénale | Score ACT, nombre d'inhalations",
+       "2e ligne, paliers 3 et 4 | Budésonide-formotérol 200/6 microgrammes une à deux inhalations deux fois par jour en maintenance et secours | Maximum 8 inhalations par jour, temporairement 12 ; réévaluation à 3 mois | Sujet âgé : vérifier la capacité d'inhalation et préférer un dispositif adapté | …",
+       "3e ligne, palier 5 | Ajout de tiotropium 5 microgrammes par jour, puis biothérapie selon le phénotype | Adressage au pneumologue ; évaluation de la biothérapie à 4 mois | Grossesse : biothérapie à discuter avec le spécialiste ; tiotropium : prudence si DFGe < 30 | Exacerbations, corticoïdes oraux, …"
+      ],
+      "pkpd": [
+       "Salbutamol — 100 à 200 microgrammes à la demande ; en crise, 4 à 10 bouffées par chambre toutes les 20 minutes pendant la première heure.",
+       "Budésonide et formotérol — 200/6 microgrammes une à deux inhalations deux fois par jour en maintenance, plus une inhalation à la demande ; maximum 8 par jour, temporairement 12.",
+       "Prednisone — 40 à 50 mg une fois par jour le matin pendant 5 à 7 jours, sans décroissance.",
+       "Tiotropium — 5 microgrammes une fois par jour, soit deux bouffées de 2,5 microgrammes par inhalateur à brumisation.",
+       "Mépolizumab — 100 mg en injection sous-cutanée toutes les 4 semaines."
+      ],
+      "sources_suisses": [
+       "Swissmedic : Information professionnelle du salbutamol, du budésonide-formotérol, du tiotropium, de la prednisone et du mépolizumab",
+       "HCI Solutions : Compendium suisse des médicaments",
+       "Ligue pulmonaire suisse : Asthme : éducation thérapeutique, plan d'action et conseils aux patients",
+       "SUVA : Asthme professionnel : prévention et reconnaissance"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.4",
+      "colonnes": [
+       "Ligne ou palier",
+       "Molécule et posologie",
+       "Escalade et durée",
+       "Adaptations grossesse, sujet âgé, DFGe < 30",
+       "Surveillance"
+      ],
+      "lignes": [
+       [
+        "Crise légère à modérée",
+        "Salbutamol 4 à 10 bouffées de 100 microgrammes par chambre toutes les 20 minutes la première heure, ou budésonide-formotérol 1 à 2 inhalations",
+        "Prednisone 40 à 50 mg par jour 5 à 7 jours si réponse incomplète",
+        "Grossesse : traitement identique, l'hypoxie est plus dangereuse que les médicaments ; sujet âgé : surveiller tachycardie et kaliémie ; DFGe < 30 : pas d'adaptation",
+        "DEP et SpO2 à 1 heure"
+       ],
+       [
+        "1re ligne, paliers 1 et 2",
+        "Budésonide-formotérol 200/6 microgrammes à la demande",
+        "Passage au palier 3 si plus de 2 jours de symptômes par semaine",
+        "Grossesse : budésonide préféré, poursuite du traitement ; pas d'adaptation rénale",
+        "Score ACT, nombre d'inhalations"
+       ],
+       [
+        "2e ligne, paliers 3 et 4",
+        "Budésonide-formotérol 200/6 microgrammes une à deux inhalations deux fois par jour en maintenance et secours",
+        "Maximum 8 inhalations par jour, temporairement 12 ; réévaluation à 3 mois",
+        "Sujet âgé : vérifier la capacité d'inhalation et préférer un dispositif adapté",
+        "Technique d'inhalation, candidose, dysphonie"
+       ],
+       [
+        "3e ligne, palier 5",
+        "Ajout de tiotropium 5 microgrammes par jour, puis biothérapie selon le phénotype",
+        "Adressage au pneumologue ; évaluation de la biothérapie à 4 mois",
+        "Grossesse : biothérapie à discuter avec le spécialiste ; tiotropium : prudence si DFGe < 30",
+        "Exacerbations, corticoïdes oraux, éosinophiles"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "dx5",
+     "type": "profil",
+     "label": "Toux iatrogène induite par les inhibiteurs de l'enzyme de conversion (IEC)",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une toux sèche apparue sous inhibiteur de l'enzyme de conversion cède à l'arrêt du médicament, qui précède tout autre examen.",
+     "si": "Le patient hypertendu ou cardiaque traité par un IEC tousse sèchement, avec un chatouillement laryngé, sans fièvre, ni expectoration, ni dyspnée.",
+     "geste": "Le médecin arrête l'IEC et introduit le jour même un sartan comme le losartan 50 mg ou le candésartan 8 mg, attend la disparition de la toux en 1 à 4 semaines, parfois jusqu'à 3 mois, ne réintroduit pas l'IEC pour confirmer le diagnostic, et arrête définitivement l'IEC devant un angio-œdème, en protégeant les voies aériennes et en donnant l'adrénaline 0,5 mg IM si l'atteinte est sévère.",
+     "mecanisme": {
+      "declencheur": "L'IEC bloque la kininase II, qui dégrade aussi la bradykinine et la substance P.",
+      "cascade": "Ces médiateurs s'accumulent dans les voies aériennes et sensibilisent les récepteurs de la toux.",
+      "consequence_cible": "La toux cède seulement à l'arrêt de l'IEC ; la même accumulation de bradykinine explique l'angio-œdème, peu sensible aux antihistaminiques."
+     },
+     "src": "DX.5",
+     "faits_fiche_auditee": {
+      "cim": "T46.4",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Un œdème des lèvres, de la langue ou du larynx sous IEC est une urgence absolue.",
+       "Les antihistaminiques et les corticoïdes ont peu d'effet sur l'angio-œdème bradykinique.",
+       "Une hémoptysie, une fièvre ou une perte de poids imposent une démarche complète.",
+       "Une toux persistante plusieurs semaines après l'arrêt de l'IEC impose de chercher une autre cause."
+      ],
+      "diagnostic": [
+       "Le diagnostic repose sur la disparition de la toux après l'arrêt de l'IEC.",
+       "La toux disparaît en 1 à 4 semaines, parfois jusqu'à 3 mois.",
+       "La réintroduction d'un IEC n'est pas recommandée pour confirmer le diagnostic."
+      ],
+      "conduite_aigue": [
+       "L'arrêt immédiat de l'IEC est la mesure principale.",
+       "Un sartan comme le losartan 50 mg ou le candésartan 8 mg est introduit le jour même.",
+       "L'angio-œdème impose l'arrêt définitif de l'IEC et la protection des voies aériennes.",
+       "L'icatibant est discuté hors indication dans l'angio-œdème grave."
+      ],
+      "protocole_lignes": [
+       "Toux sous IEC dans l'hypertension | Arrêt de l'IEC et losartan 50 mg par jour | Candésartan 8 à 16 mg ou valsartan 80 à 160 mg par jour | Amlodipine 5 mg ou thiazide si sartan impossible | Contrôle créatinine et kaliémie à 1 à 2 semaines ; sujet âgé : début à demi-dose ; DFGe inférieur à 30 : …",
+       "Toux sous IEC dans l'insuffisance cardiaque | Sacubitril-valsartan 24/26 mg 2 fois par jour après 36 heures | Candésartan 4 mg puis titration | Avis cardiologique | Titration toutes les 2 à 4 semaines ; DFGe inférieur à 30 : dose initiale minimale",
+       "Toux sous IEC pendant la grossesse | Arrêt de l'IEC et labétalol 100 mg 2 fois par jour | Nifédipine retard 20 mg 2 fois par jour | Méthyldopa ou avis obstétrical | IEC et sartans contre-indiqués aux deuxième et troisième trimestres",
+       "Angio-œdème sous IEC | Arrêt définitif de l'IEC, protection des voies aériennes, adrénaline 0,5 mg IM si atteinte sévère | Icatibant 30 mg SC hors indication ou concentré de C1-inhibiteur | Intubation par fibroscopie ou trachéotomie | Surveillance de 24 heures au moins ; sacubitril-valsartan …"
+      ],
+      "pkpd": [
+       "Énalapril (Reniten et génériques) — 5 à 20 mg PO 1 à 2 fois par jour ; DFGe inférieur à 30 : début à 2,5 mg ; contre-indiqué aux deuxième et troisième trimestres de grossesse",
+       "Losartan (Cosaar et génériques) — 50 mg PO 1 fois par jour, jusqu'à 100 mg ; sujet âgé et hypovolémie : 25 mg ; DFGe inférieur à 30 : aucune adaptation de dose mais surveillance rapprochée ; …",
+       "Amlodipine (Norvasc et génériques) — 5 mg PO 1 fois par jour, jusqu'à 10 mg ; sujet âgé : 2,5 mg ; aucune adaptation rénale",
+       "Adrénaline (Adrenalin Sintetica et auto-injecteurs) — 0,5 mg IM dans la face antérolatérale de la cuisse, à répéter après 5 à 15 minutes ; 0,01 mg/kg chez l'enfant ; pas de contre-indication absolue …",
+       "Icatibant (Firazyr) — 30 mg SC dans l'abdomen, à répéter après 6 heures si nécessaire, maximum 3 injections par 24 heures ; données limitées pendant la grossesse ; aucune adaptation rénale"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : énalapril, losartan, amlodipine, adrénaline, icatibant, sacubitril-valsartan",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des IEC, des sartans et des inhibiteurs calciques",
+       "Société suisse d'hypertension : Recommandations sur la prise en charge de l'hypertension artérielle",
+       "Swissmedic — Pharmacovigilance : Déclaration des effets indésirables des médicaments"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.5",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Toux sous IEC dans l'hypertension",
+        "Arrêt de l'IEC et losartan 50 mg par jour",
+        "Candésartan 8 à 16 mg ou valsartan 80 à 160 mg par jour",
+        "Amlodipine 5 mg ou thiazide si sartan impossible",
+        "Contrôle créatinine et kaliémie à 1 à 2 semaines ; sujet âgé : début à demi-dose ; DFGe inférieur à 30 : sartan avec prudence et suivi rapproché"
+       ],
+       [
+        "Toux sous IEC dans l'insuffisance cardiaque",
+        "Sacubitril-valsartan 24/26 mg 2 fois par jour après 36 heures",
+        "Candésartan 4 mg puis titration",
+        "Avis cardiologique",
+        "Titration toutes les 2 à 4 semaines ; DFGe inférieur à 30 : dose initiale minimale"
+       ],
+       [
+        "Toux sous IEC pendant la grossesse",
+        "Arrêt de l'IEC et labétalol 100 mg 2 fois par jour",
+        "Nifédipine retard 20 mg 2 fois par jour",
+        "Méthyldopa ou avis obstétrical",
+        "IEC et sartans contre-indiqués aux deuxième et troisième trimestres"
+       ],
+       [
+        "Angio-œdème sous IEC",
+        "Arrêt définitif de l'IEC, protection des voies aériennes, adrénaline 0,5 mg IM si atteinte sévère",
+        "Icatibant 30 mg SC hors indication ou concentré de C1-inhibiteur",
+        "Intubation par fibroscopie ou trachéotomie",
+        "Surveillance de 24 heures au moins ; sacubitril-valsartan contre-indiqué ensuite"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "dx7",
+     "type": "profil",
+     "label": "Bronchectasies (dilatation des bronches)",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une toux productive quotidienne avec bronchorrhée abondante et infections répétées oriente vers des bronchectasies, que le scanner haute résolution confirme.",
+     "si": "Le patient crache chaque matin des expectorations abondantes, fait des infections bronchiques répétées et présente parfois des hémoptysies et des crépitants grossiers fixes aux bases.",
+     "geste": "Le médecin demande un scanner haute résolution à distance d'une exacerbation, une formule sanguine, les immunoglobulines, la recherche d'aspergillose et une culture d'expectoration, prescrit une physiothérapie de drainage quotidienne, traite chaque exacerbation pendant 14 jours selon l'antibiogramme, donne la ciprofloxacine 750 mg 2 fois par jour au patient colonisé par Pseudomonas, propose l'azithromycine 250 mg par jour après au moins 3 exacerbations par an, et évite les antitussifs.",
+     "mecanisme": {
+      "declencheur": "Une infection grave, un déficit immunitaire, une mucoviscidose ou une dyskinésie ciliaire abîme la paroi bronchique.",
+      "cascade": "Les bronches dilatées retiennent le mucus, qui entretient l'infection et l'inflammation.",
+      "consequence_cible": "Ce cercle vicieux détruit la paroi et expose à l'hémoptysie ; le drainage et le traitement des exacerbations le rompent."
+     },
+     "src": "DX.7",
+     "faits_fiche_auditee": {
+      "cim": "J47",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une hémoptysie massive tue par asphyxie et impose un décubitus latéral du côté qui saigne.",
+       "La détresse respiratoire au cours d'une exacerbation impose une hospitalisation.",
+       "Le premier isolement de Pseudomonas aeruginosa justifie un traitement d'éradication.",
+       "Les mycobactéries non tuberculeuses sont recherchées avant tout macrolide au long cours."
+      ],
+      "diagnostic": [
+       "Le scanner haute résolution montre le signe de la bague à chaton et le signe du rail.",
+       "Le scanner est réalisé à distance d'une exacerbation pour confirmer l'irréversibilité.",
+       "Le bilan minimal comprend la formule sanguine, les immunoglobulines, la recherche d'aspergillose et la culture d'expectoration."
+      ],
+      "conduite_aigue": [
+       "Une exacerbation associe l'aggravation d'au moins trois symptômes pendant au moins 48 heures.",
+       "L'antibiothérapie des exacerbations dure 14 jours et suit l'antibiogramme.",
+       "La ciprofloxacine est le traitement oral de référence chez le patient colonisé par Pseudomonas.",
+       "Les antitussifs sont évités, car ils réduisent l'évacuation des sécrétions."
+      ],
+      "protocole_lignes": [
+       "Exacerbation sans Pseudomonas | Amoxicilline-acide clavulanique 875/125 mg 2 à 3 fois par jour selon l'antibiogramme | Doxycycline 100 mg 2 fois par jour ou clarithromycine 500 mg 2 fois par jour | Antibiothérapie intraveineuse si gravité | 14 jours ; doxycycline contre-indiquée pendant la …",
+       "Exacerbation avec Pseudomonas | Ciprofloxacine 750 mg 2 fois par jour | Bithérapie intraveineuse : pipéracilline-tazobactam ou céfépime avec aminoside | Avis infectiologique si multirésistance | 14 jours ; ciprofloxacine 375 à 500 mg 1 à 2 fois par jour si DFGe inférieur à 30 ; prudence tendineuse …",
+       "Exacerbations fréquentes, au moins 3 par an | Azithromycine 250 mg par jour ou 500 mg 3 fois par semaine | Antibiotique inhalé si Pseudomonas : colistine ou gentamicine | Chirurgie si atteinte localisée | Au moins 6 à 12 mois ; ECG et audition ; aucune adaptation rénale de l'azithromycine",
+       "Encombrement important | Physiothérapie de drainage quotidienne | Sérum salé hypertonique 7 % 4 mL nébulisé 1 à 2 fois par jour après bronchodilatateur | Carbocistéine 750 mg 3 fois par jour | Au long cours ; dornase alfa contre-indiquée hors mucoviscidose"
+      ],
+      "pkpd": [
+       "Azithromycine (Zithromax et génériques) — 250 mg PO par jour ou 500 mg 3 fois par semaine, au moins 6 à 12 mois ; aucune adaptation rénale ; utilisable pendant la grossesse si nécessaire",
+       "Amoxicilline-acide clavulanique (Augmentin et génériques) — 875/125 mg PO 2 à 3 fois par jour pendant 14 jours ; DFGe 10 à 30 : 500/125 mg 2 fois par jour ; utilisable pendant la grossesse",
+       "Ciprofloxacine (Ciproxine et génériques) — 750 mg PO 2 fois par jour pendant 14 jours ; DFGe inférieur à 30 : 375 à 500 mg par jour ; évitée pendant la grossesse",
+       "Chlorure de sodium 7 % pour nébulisation — 4 mL nébulisés 1 à 2 fois par jour, précédés de salbutamol ; aucune adaptation rénale ; utilisable pendant la grossesse",
+       "Acide tranexamique (Cyklokapron) — 1 g IV lent puis 1 g PO 3 fois par jour ; DFGe inférieur à 30 : dose réduite selon la créatinine ; utilisation pendant la grossesse si nécessaire"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : azithromycine, amoxicilline-acide clavulanique, ciprofloxacine, acide tranexamique",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antibiotiques, mucoactifs et antifibrinolytiques",
+       "Ligue pulmonaire suisse : Bronchectasies, physiothérapie respiratoire, nébulisation et oxygénothérapie à domicile",
+       "Société suisse de pneumologie : Recommandations et programmes de réadaptation pulmonaire reconnus"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.7",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Exacerbation sans Pseudomonas",
+        "Amoxicilline-acide clavulanique 875/125 mg 2 à 3 fois par jour selon l'antibiogramme",
+        "Doxycycline 100 mg 2 fois par jour ou clarithromycine 500 mg 2 fois par jour",
+        "Antibiothérapie intraveineuse si gravité",
+        "14 jours ; doxycycline contre-indiquée pendant la grossesse ; amoxicilline-clavulanate adaptée si DFGe inférieur à 30"
+       ],
+       [
+        "Exacerbation avec Pseudomonas",
+        "Ciprofloxacine 750 mg 2 fois par jour",
+        "Bithérapie intraveineuse : pipéracilline-tazobactam ou céfépime avec aminoside",
+        "Avis infectiologique si multirésistance",
+        "14 jours ; ciprofloxacine 375 à 500 mg 1 à 2 fois par jour si DFGe inférieur à 30 ; prudence tendineuse chez le sujet âgé ; évitée pendant la grossesse"
+       ],
+       [
+        "Exacerbations fréquentes, au moins 3 par an",
+        "Azithromycine 250 mg par jour ou 500 mg 3 fois par semaine",
+        "Antibiotique inhalé si Pseudomonas : colistine ou gentamicine",
+        "Chirurgie si atteinte localisée",
+        "Au moins 6 à 12 mois ; ECG et audition ; aucune adaptation rénale de l'azithromycine"
+       ],
+       [
+        "Encombrement important",
+        "Physiothérapie de drainage quotidienne",
+        "Sérum salé hypertonique 7 % 4 mL nébulisé 1 à 2 fois par jour après bronchodilatateur",
+        "Carbocistéine 750 mg 3 fois par jour",
+        "Au long cours ; dornase alfa contre-indiquée hors mucoviscidose"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "dx8",
+     "type": "profil",
+     "label": "Coqueluche de l'adulte (Bordetella pertussis)",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une toux quinteuse, avec reprise inspiratoire sifflante et vomissements après les quintes, sans fièvre, évoque la coqueluche, dont l'enjeu est la protection des nourrissons.",
+     "si": "L'adulte tousse depuis plusieurs semaines par quintes nocturnes, vomit après les quintes et reste normal entre elles, parfois au contact d'un nourrisson ou d'une femme enceinte.",
+     "geste": "Le médecin fait une PCR sur frottis nasopharyngé pendant les trois premières semaines, ou une sérologie au-delà, traite sans attendre un patient lié à un cas confirmé, donne l'azithromycine 500 mg le premier jour puis 250 mg par jour pendant 5 jours au total, ou la clarithromycine 500 mg 2 fois par jour pendant 7 jours, impose une éviction jusqu'à 5 jours après le début de l'antibiotique, ou de 21 jours sans traitement, et donne une prophylaxie aux contacts vulnérables dans les 21 jours suivant le contact, en priorité au nourrisson de moins de 6 mois exposé.",
+     "mecanisme": {
+      "declencheur": "Bordetella pertussis colonise l'épithélium cilié et libère la toxine pertussique.",
+      "cascade": "La toxine paralyse les cils et induit une hypersensibilité tussigène prolongée.",
+      "consequence_cible": "La toux dure des semaines même sous antibiotique, qui réduit surtout la contagiosité ; le nourrisson non protégé risque une forme mortelle."
+     },
+     "src": "DX.8",
+     "faits_fiche_auditee": {
+      "cim": "A37.0",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Le nourrisson de moins de 6 mois exposé est le drapeau rouge principal.",
+       "Une fièvre, une dyspnée ou une douleur brutale orientent vers une complication.",
+       "Une femme enceinte en fin de grossesse infectée peut contaminer son nouveau-né.",
+       "Une hémoptysie ou une perte de poids font rechercher une tuberculose ou un cancer."
+      ],
+      "diagnostic": [
+       "La PCR sur frottis nasopharyngé est l'examen de référence pendant les 3 premières semaines.",
+       "La sérologie anti-toxine pertussique est utile si la toux dure plus de 3 semaines.",
+       "Un lien épidémiologique avec un cas confirmé permet de traiter sans attendre."
+      ],
+      "conduite_aigue": [
+       "L'azithromycine 5 jours ou la clarithromycine 7 jours sont le traitement de référence.",
+       "L'antibiotique réduit la contagiosité mais agit peu sur la toux s'il est tardif.",
+       "L'éviction dure 5 jours après le début de l'antibiotique ou 21 jours sans traitement.",
+       "La prophylaxie des contacts vulnérables débute dans les 21 jours suivant le contact."
+      ],
+      "protocole_lignes": [
+       "Coqueluche de l'adulte, toux de moins de 3 semaines | Azithromycine 500 mg le premier jour puis 250 mg par jour | Clarithromycine 500 mg 2 fois par jour | Cotrimoxazole 800/160 mg 2 fois par jour si macrolides impossibles | Azithromycine 5 jours, clarithromycine 7 jours, cotrimoxazole 14 jours ; …",
+       "Coqueluche chez la femme enceinte en fin de grossesse | Azithromycine aux mêmes doses | Avis obstétrical | Prophylaxie et surveillance du nouveau-né | Traitement indiqué même au-delà de 3 semaines de toux ; cotrimoxazole évité en fin de grossesse",
+       "Prophylaxie des contacts à risque | Azithromycine aux doses du traitement | Clarithromycine 7 jours | Cotrimoxazole 14 jours si macrolides impossibles | Dans les 21 jours suivant le dernier contact ; indépendante du statut vaccinal des contacts vulnérables",
+       "Pneumonie secondaire | Amoxicilline 1 g 3 fois par jour | Amoxicilline-acide clavulanique | Hospitalisation selon le score CRB-65 | 5 à 7 jours ; adaptation si DFGe inférieur à 30"
+      ],
+      "pkpd": [
+       "Azithromycine (Zithromax et génériques) — 500 mg PO le premier jour puis 250 mg par jour du deuxième au cinquième jour ; aucune adaptation rénale ; préférée pendant la grossesse",
+       "Clarithromycine (Klacid et génériques) — 500 mg PO 2 fois par jour pendant 7 jours ; DFGe inférieur à 30 : 250 mg 2 fois par jour ; évitée au premier trimestre de grossesse",
+       "Triméthoprime-sulfaméthoxazole (Bactrim et génériques) — 800/160 mg PO 2 fois par jour pendant 14 jours ; DFGe 15 à 30 : demi-dose ; contre-indiqué en fin de grossesse et chez le nourrisson de moins …",
+       "Vaccin diphtérie, tétanos et coqueluche acellulaire à dose réduite (Boostrix) — 0,5 mL IM dans le deltoïde ; pendant la grossesse de préférence au deuxième trimestre, sinon jusqu'à l'accouchement ; …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : azithromycine, clarithromycine, cotrimoxazole, vaccin dTpa",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des macrolides, sulfamides et vaccins combinés",
+       "Office fédéral de la santé publique : Plan de vaccination suisse et recommandations sur la prévention de la coqueluche",
+       "Office fédéral de la santé publique — Sentinella : Surveillance de la coqueluche par le réseau Sentinella"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.8",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Coqueluche de l'adulte, toux de moins de 3 semaines",
+        "Azithromycine 500 mg le premier jour puis 250 mg par jour",
+        "Clarithromycine 500 mg 2 fois par jour",
+        "Cotrimoxazole 800/160 mg 2 fois par jour si macrolides impossibles",
+        "Azithromycine 5 jours, clarithromycine 7 jours, cotrimoxazole 14 jours ; azithromycine préférée pendant la grossesse ; clarithromycine 250 mg 2 fois par jour si DFGe inférieur à 30"
+       ],
+       [
+        "Coqueluche chez la femme enceinte en fin de grossesse",
+        "Azithromycine aux mêmes doses",
+        "Avis obstétrical",
+        "Prophylaxie et surveillance du nouveau-né",
+        "Traitement indiqué même au-delà de 3 semaines de toux ; cotrimoxazole évité en fin de grossesse"
+       ],
+       [
+        "Prophylaxie des contacts à risque",
+        "Azithromycine aux doses du traitement",
+        "Clarithromycine 7 jours",
+        "Cotrimoxazole 14 jours si macrolides impossibles",
+        "Dans les 21 jours suivant le dernier contact ; indépendante du statut vaccinal des contacts vulnérables"
+       ],
+       [
+        "Pneumonie secondaire",
+        "Amoxicilline 1 g 3 fois par jour",
+        "Amoxicilline-acide clavulanique",
+        "Hospitalisation selon le score CRB-65",
+        "5 à 7 jours ; adaptation si DFGe inférieur à 30"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "dx10",
+     "type": "profil",
+     "label": "Fibrose pulmonaire idiopathique (pneumopathie interstitielle)",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une toux sèche chronique avec dyspnée d'effort, crépitants secs « velcro » aux bases et hippocratisme digital oriente vers une fibrose pulmonaire, que le CT haute résolution confirme.",
+     "si": "Le patient tousse sèchement depuis des mois, par quintes que la parole déclenche, s'essouffle à l'effort et désature au test de marche.",
+     "geste": "Le médecin demande un CT haute résolution et des EFR avec DLCO, soumet le dossier à une discussion multidisciplinaire, prescrit le nintédanib 150 mg 2 fois par jour ou la pirfénidone 801 mg 3 fois par jour après titration, indique l'oxygénothérapie de longue durée si la PaO2 est inférieure ou égale à 7,3 kPa, recherche une infection, une embolie et une insuffisance cardiaque devant une exacerbation aiguë, et soulage la dyspnée réfractaire par la morphine à faible dose.",
+     "mecanisme": {
+      "declencheur": "Des microlésions répétées de l'épithélium alvéolaire activent les fibroblastes chez un sujet prédisposé.",
+      "cascade": "La matrice extracellulaire s'accumule, rigidifie le poumon et remplace l'architecture alvéolaire par un rayon de miel.",
+      "consequence_cible": "La diffusion de l'oxygène baisse et la toux devient réfractaire ; les antifibrosants ralentissent le déclin."
+     },
+     "src": "DX.10",
+     "faits_fiche_auditee": {
+      "cim": "J84.1",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une aggravation en moins d'un mois avec verre dépoli bilatéral définit l'exacerbation aiguë.",
+       "La mortalité hospitalière de l'exacerbation aiguë de fibrose atteint environ 50 %.",
+       "L'intubation donne de mauvais résultats dans la fibrose avancée et se discute tôt.",
+       "Les anticorps anti-MDA5 sont associés à des pneumopathies interstitielles fulminantes."
+      ],
+      "diagnostic": [
+       "Le CT haute résolution montre réticulations basales, rayons de miel et bronchectasies de traction.",
+       "Les EFR montrent un trouble restrictif avec une DLCO abaissée.",
+       "Une lymphocytose supérieure à 30 % au lavage oriente vers une pneumopathie d'hypersensibilité."
+      ],
+      "conduite_aigue": [
+       "L'oxygénothérapie de longue durée est indiquée si la PaO2 est inférieure ou égale à 7,3 kPa.",
+       "L'exacerbation aiguë impose de rechercher une infection, une embolie et une insuffisance cardiaque.",
+       "L'intubation donne de mauvais résultats dans la fibrose avancée sans cause réversible.",
+       "La morphine à faible dose réduit la dyspnée réfractaire sans effet délétère significatif."
+      ],
+      "protocole_lignes": [
+       "Fibrose pulmonaire idiopathique | Nintédanib 150 mg 2 fois par jour ou pirfénidone 801 mg 3 fois par jour après titration | Nintédanib 100 mg 2 fois par jour si intolérance, ou changement d'antifibrosant | Évaluation pour transplantation pulmonaire | Traitement au long cours ; tests hépatiques …",
+       "Fibrose pulmonaire progressive non idiopathique | Nintédanib 150 mg 2 fois par jour | Poursuite du traitement de la maladie causale | Transplantation chez le patient éligible | Progression évaluée tous les 3 à 6 mois ; sujet âgé : surveillance digestive renforcée",
+       "Pneumopathie associée à une connectivite | Mycophénolate mofétil 1 g 2 fois par jour, augmenté jusqu'à 1,5 g 2 fois par jour | Rituximab ou cyclophosphamide IV dans les formes sévères | Nintédanib si progression malgré l'immunosuppression | Formule sanguine mensuelle au début ; grossesse : …",
+       "Pneumopathie d'hypersensibilité | Éviction stricte de l'antigène | Prednisone 0,5 mg/kg par jour puis décroissance sur 3 à 6 mois | Mycophénolate en épargne cortisonique ; nintédanib si forme fibrosante progressive | Ostéoprotection sous corticoïdes ; sujet âgé : glycémie surveillée"
+      ],
+      "pkpd": [
+       "Nintédanib (Ofev) — 150 mg PO 2 fois par jour pendant un repas ; 100 mg 2 fois par jour si intolérance ; insuffisance hépatique modérée : contre-indiqué ; DFGe inférieur à 30 : données limitées ; …",
+       "Pirfénidone (Esbriet et génériques) — 267 mg 3 fois par jour la première semaine, 534 mg 3 fois par jour la deuxième semaine, puis 801 mg 3 fois par jour pendant les repas ; DFGe inférieur à 30 : …",
+       "Mycophénolate mofétil (CellCept et génériques) — 500 mg 2 fois par jour, augmentation jusqu'à 1 à 1,5 g 2 fois par jour ; DFGe inférieur à 25 : maximum 1 g 2 fois par jour ; grossesse : contre-indiqué",
+       "Prednisone (Prednisone Streuli) — 0,5 mg/kg par jour le matin, puis décroissance sur 3 à 6 mois ; DFGe inférieur à 30 : aucune adaptation ; grossesse : utilisable si nécessaire"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Ofev, Esbriet, CellCept, Prednisone Streuli (n° 29349)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies du nintédanib, de la pirfénidone et du mycophénolate",
+       "Ligue pulmonaire suisse : Fibrose pulmonaire et oxygénothérapie à domicile",
+       "ATS, ERS, JRS et ALAT : Idiopathic Pulmonary Fibrosis (an Update) and Progressive Pulmonary Fibrosis in Adults: An Official Clinical Practice Guideline"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.10",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Fibrose pulmonaire idiopathique",
+        "Nintédanib 150 mg 2 fois par jour ou pirfénidone 801 mg 3 fois par jour après titration",
+        "Nintédanib 100 mg 2 fois par jour si intolérance, ou changement d'antifibrosant",
+        "Évaluation pour transplantation pulmonaire",
+        "Traitement au long cours ; tests hépatiques mensuels pendant 3 mois ; DFGe inférieur à 30 : non étudié, avis spécialisé ; grossesse : contre-indiqué"
+       ],
+       [
+        "Fibrose pulmonaire progressive non idiopathique",
+        "Nintédanib 150 mg 2 fois par jour",
+        "Poursuite du traitement de la maladie causale",
+        "Transplantation chez le patient éligible",
+        "Progression évaluée tous les 3 à 6 mois ; sujet âgé : surveillance digestive renforcée"
+       ],
+       [
+        "Pneumopathie associée à une connectivite",
+        "Mycophénolate mofétil 1 g 2 fois par jour, augmenté jusqu'à 1,5 g 2 fois par jour",
+        "Rituximab ou cyclophosphamide IV dans les formes sévères",
+        "Nintédanib si progression malgré l'immunosuppression",
+        "Formule sanguine mensuelle au début ; grossesse : mycophénolate contre-indiqué ; DFGe inférieur à 25 : maximum 1 g 2 fois par jour"
+       ],
+       [
+        "Pneumopathie d'hypersensibilité",
+        "Éviction stricte de l'antigène",
+        "Prednisone 0,5 mg/kg par jour puis décroissance sur 3 à 6 mois",
+        "Mycophénolate en épargne cortisonique ; nintédanib si forme fibrosante progressive",
+        "Ostéoprotection sous corticoïdes ; sujet âgé : glycémie surveillée"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucun drapeau rouge"
+  },
+  {
+   "de": "dx11",
+   "vers": "dx7",
+   "type": "transverse",
+   "label": "bronchectasies qui saignent"
+  },
+  {
+   "de": "dx11",
+   "vers": "dx9",
+   "type": "transverse",
+   "label": "tumeur qui saigne"
+  },
+  {
+   "de": "dx12",
+   "vers": "dx9",
+   "type": "transverse",
+   "label": "toux chronique avec amaigrissement"
+  },
+  {
+   "de": "dx13",
+   "vers": "dx3",
+   "type": "transverse",
+   "label": "BPCO"
+  },
+  {
+   "de": "dx14",
+   "vers": "dx6",
+   "type": "transverse",
+   "label": "crépitants et dyspnée"
+  },
+  {
+   "de": "dx6",
+   "vers": "dx1",
+   "type": "transverse",
+   "label": "toux aiguë fébrile"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx3",
+   "type": "transverse",
+   "label": "obstruction bronchique"
+  },
+  {
+   "de": "dx2",
+   "vers": "dx4",
+   "type": "transverse",
+   "label": "toux chronique à radiographie normale"
+  },
+  {
+   "de": "dx5",
+   "vers": "dx2",
+   "type": "transverse",
+   "label": "toux sèche chronique"
+  },
+  {
+   "de": "dx8",
+   "vers": "dx1",
+   "type": "transverse",
+   "label": "toux post-infectieuse"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx6",
+   "type": "retour",
+   "label": "fièvre persistante ou foyer"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx8",
+   "type": "retour",
+   "label": "toux quinteuse"
+  },
+  {
+   "de": "dx2",
+   "vers": "dx9",
+   "type": "retour",
+   "label": "hémoptysie ou perte de poids"
+  },
+  {
+   "de": "dx3",
+   "vers": "dx13",
+   "type": "retour",
+   "label": "somnolence ou désaturation"
+  },
+  {
+   "de": "dx3",
+   "vers": "dx9",
+   "type": "retour",
+   "label": "perte de poids rapide"
+  },
+  {
+   "de": "dx7",
+   "vers": "dx11",
+   "type": "retour",
+   "label": "hémoptysie abondante"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx15",
+   "type": "retour",
+   "label": "sibilant unilatéral fixe"
+  },
+  {
+   "de": "dx10",
+   "vers": "dx12",
+   "type": "retour",
+   "label": "toux avec fièvre et amaigrissement"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>
