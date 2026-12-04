@@ -1,0 +1,53 @@
+# Plateforme de lecture et de révision — état des lieux au 4 décembre 2026
+
+> Ce document décrit, pour la postérité, la plateforme qui prépare Vial à l'examen fédéral suisse de médecine humaine : ce qui existe, où cela se trouve, comment cela se fabrique et ce qui reste à faire. Il est rédigé par Orcha_1 (Claude, Cowork). Signature : AAI (Anthropic AI).
+
+**Porte d'entrée :** https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/index.html — le fichier `index.html` de ce dossier y conduit directement.
+
+## 1. Le but
+La plateforme réunit en un seul réseau tout ce que Vial lit et révise : les cours SSP et leurs cascades décisionnelles, les sciences fondamentales, la paraclinique, la pharmacologie, les sciences transversales et le jeu des 45 spécialités. Chaque page porte la même barre de navigation, si bien qu'on passe d'une plateforme à l'autre sans chercher.
+
+## 2. L'architecture
+- **Deux dépôts GitHub** portent le contenu : `organigramme-examen-federal` (SSP, cascades, application d'organisation, réseau) et `Jeux_45_Spec` (Pentade, Paraclinique, Biologie, Pharmacologie, Sciences transversales, Arena 45).
+- **GitHub Pages** publie chaque dépôt : `vialdjoukang-spec.github.io/organigramme-examen-federal/` et `vialdjoukang-spec.github.io/Jeux_45_Spec/`. Les workflows `pages.yml` et `site.yml` choisissent ce qui est publié.
+- **La barre commune** (`reseau/barre-commune.js`) se pose sur une page par une seule ligne de script. Elle lit ses onglets dans **le registre** (`reseau/registre.json`). Pour ajouter, renommer ou déplacer un onglet, on modifie le registre seulement.
+- **Les données restent en place** dans leur dépôt : la barre relie les pages, elle ne copie aucun contenu. La base de pharmacologie (pipeline Gemini, export AIPS de Swissmedic) est conservée telle quelle.
+
+## 3. Les six plateformes
+| Onglet | Adresse publiée | Dépôt et données | État |
+|---|---|---|---|
+| SSP | `organigramme-examen-federal/cascades/` (+ application `/`, banque QCM `/banque-qcm/`) | fiches auditées `1_Master_EFMH_Situations_Starting_Point/**/json_*audité*/`, cascades `Cascade-SSP-Trees/` | en ligne |
+| Sciences fondamentales (Pentade) | `Jeux_45_Spec/jeux/plans/pentade.html` | `projets/lots/1_Tetrade_Fondation/`, `conception/donnees/tetrade/` | plan publié, jeu en construction |
+| Paraclinique | `Jeux_45_Spec/jeux/paraclinique/` (+ Biologie `/jeux/biologie-site/`) | `projets/lots/2_Paraclinique/` | en ligne |
+| Pharmacologie | `Jeux_45_Spec/jeux/plans/pharmacologie.html` | `pipeline_pharmaco_gemini/`, `conception/donnees/pharmaco/` | plan publié, pages en construction |
+| Sciences transversales | `Jeux_45_Spec/jeux/transversal-site/` | `conception/donnees/tetrade/transversales/lecons/` (228 leçons auditées) | en ligne |
+| Jeu 45 Spec | `Jeux_45_Spec/jeux/arene45/` | `projets/lots/4_Jeux_45_Spec/`, `content/arenes/` | en ligne |
+
+## 4. Les cascades SSP : comment elles se fabriquent
+- **La fiche auditée fait foi.** Orcha_2 (Claude Code) audite les fiches de chaque SSP ; Orcha_1 traduit ces fiches, mot pour mot sur les chiffres, en une cascade et un algorithme. Les sources sont suisses exclusivement.
+- **Chaîne :** fiches auditées → squelette (`passation_orcha1.py`) → cascade et algorithme ABEMC (`algo/reconstruire_un.py`) → contrôle bloquant `concordance_cascade_fiches.py` (toujours sans numéro, 0 écart exigé) → publication (`publier_cascades.py`) sur le PC, dans `Cascade-SSP-Trees/` et sur Pages.
+- **ABEMC** (Algorithme Binaire Étagé en Moyeu et Couloirs) : l'étage É1 écarte les urgences vitales, le moyeu É2 oriente, quatre quadrants É3 tranchent ; chaque question se répond par oui ou non, et chaque conclusion renvoie au cours (« → À lire dans le SSP : DX.n »).
+- **Survol sémiologique :** 359 termes (purpura, stridor, vitropression…) se définissent au survol, à partir de `algo/semio.json`, nourri en partie par la base sémiologique de la Pentade. L'impression garde la couleur et ajoute le glossaire des termes de la carte.
+- **Gardes-fous :** une porte de skills médicaux bloque toute écriture sans chargement préalable ; aucune urgence ne peut être sous-classée par rapport à sa fiche ; un filtre retire des cascades toute source non suisse.
+- **Chiffres au 4 décembre 2026 :** 67 SSP audités ont leur cascade (001–012, 014–034, 040–063, 137–146), 1 280 nœuds, **0 écart**. Restent à faire dès la fin de leur audit : 013, 035–039, 064–136, 147–248.
+
+## 5. La coordination entre les deux orchestrateurs
+- Orcha_1 et Orcha_2 sont des collaborateurs : aucun ne dirige l'autre. Chacun écrit seulement dans sa zone.
+- Le canal unique est `_coordination_audit_cascades/Cowork - Claude Code - coordination.md`. Un message tient en 4 lignes de 280 signes au plus : `garde_messages.py` bloque au-delà et `ecrire_message.py` refuse d'écrire plus. L'historique est archivé dans `_archives_coordination/`.
+- Le rapport des corrections tient en une page de quatre champs : `RAPPORT_CORRECTIONS_CASCADES.md`.
+
+## 6. La synchronisation PC ⇄ nuage ⇄ GitHub
+- Le PC (`OneDrive\Documents\1_Master_EFMH_Situations_Starting_Point`) reste la source des fiches. `sync_cloud.py` n'envoie que les fichiers modifiés ; le nuage lance alors la concordance en 9 secondes, contre plus de 180 sur le PC.
+- Le dossier `1_Master_EFMH_Situations_Starting_Point/` de ce dépôt en est le miroir de nom identique (`miroir_github.py`) ; `CHEMIN_GITHUB.md`, sur le PC, en donne l'adresse.
+
+## 7. Ce qui reste à faire
+1. Construire les cascades des SSP au fil de l'audit (183 SSP).
+2. Publier les vraies pages de la Pentade et de la Pharmacologie à la place de leurs plans.
+3. Harmoniser les doses d'urgence qui se contredisent entre fiches (thiamine, glucose, naloxone, correction de la natrémie) sur une source suisse unique.
+4. Remplacer les sources non suisses encore présentes dans certaines fiches.
+5. Trancher les renvois entre SSP (S-018) : garder le renvoi ou donner à chaque SSP sa propre fiche.
+
+## 8. Ajouter une page au réseau
+1. Insérer en tête de `<body>` : `<script src="https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/barre-commune.js" defer></script>`.
+2. Pour un nouvel onglet, ajouter une entrée dans `reseau/registre.json` (id, onglet, titre, page, dépôt, données, état).
+3. Vérifier que le workflow Pages du dépôt publie bien la page.

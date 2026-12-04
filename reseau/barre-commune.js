@@ -7,10 +7,10 @@
   const BASE = ICI.slice(0, ICI.lastIndexOf("/") + 1);
   const SECOURS = [
     ["ssp", "SSP", "https://vialdjoukang-spec.github.io/organigramme-examen-federal/cascades/index.html"],
-    ["pentade", "Sciences fondamentales (Pentade)", "https://github.com/vialdjoukang-spec/Jeux_45_Spec/blob/main/conception/html/tetrade.html"],
+    ["pentade", "Sciences fondamentales (Pentade)", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/plans/pentade.html"],
     ["paraclinique", "Paraclinique", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/paraclinique/"],
-    ["pharmacologie", "Pharmacologie", "https://github.com/vialdjoukang-spec/Jeux_45_Spec/blob/main/conception/html/pharmacologie.html"],
-    ["transversal", "Sciences transversales", "https://github.com/vialdjoukang-spec/Jeux_45_Spec/tree/main/projets/lots/3_Transversal_Discip"],
+    ["pharmacologie", "Pharmacologie", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/plans/pharmacologie.html"],
+    ["transversal", "Sciences transversales", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/transversal-site/"],
     ["jeu45", "Jeu 45 Spec", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/arene45/"]
   ].map(([id, onglet, page]) => ({ id, onglet, page }));
   const css = `#barre-vial{position:sticky;top:0;z-index:9999;display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:6px 10px;background:#eaf4fb;border-bottom:1px solid #c9dceb;font:600 12.5px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif}
