@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cours SSP audité</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bleu:#1a62d6;--rouge:#b3261e;--orange:#b4530f;--encre:#1d2733;--doux:#4b5d6e;--bord:#d6e3ef}
+body{margin:0;background:#f2f8fd;font:15px/1.62 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--encre)}
+.cadre{max-width:1240px;margin:0 auto;padding:18px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px}
+nav{position:sticky;top:112px;align-self:start;max-height:calc(100vh - 130px);overflow:auto;background:#fff;border:1.5px solid var(--bord);border-radius:16px;padding:12px}
+nav .ssp{font-weight:800;font-size:15px;margin:2px 4px 8px}nav .ssp small{display:block;font:600 12px "Atkinson Hyperlegible Mono",monospace;color:var(--doux)}
+nav a{display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:9px;text-decoration:none;color:var(--encre);font-size:13.5px}
+nav a:hover{background:#eef5ff}nav a.on{background:#1a62d6;color:#fff}
+nav a .n{font:700 12px "Atkinson Hyperlegible Mono",monospace;min-width:44px;color:inherit;opacity:.8}
+nav .casc{margin-top:10px;border-top:1px solid #edf2f7;padding-top:8px}
+nav .casc a{color:#1a4f8f;font-weight:700}
+article{background:#fff;border:1.5px solid var(--bord);border-radius:18px;padding:26px 34px;max-width:860px}
+.ent{border-bottom:1px solid #edf2f7;padding-bottom:12px;margin-bottom:8px}
+.ent .sur{font:700 12px "Atkinson Hyperlegible Mono",monospace;color:var(--doux);letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:25px;margin:4px 0 8px;line-height:1.25;color:#12304f;hyphens:none}
+.pas{display:flex;gap:8px;flex-wrap:wrap}.pas span{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:#eaf2fb;color:#1f4f86}
+.pas .u-immediate{background:#fdecea;color:var(--rouge)}.pas .u-urgent{background:#fff1e6;color:var(--orange)}
+.som{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.som a{font-size:12.5px;text-decoration:none;color:#1a4f8f;background:#f3f8fd;border:1px solid var(--bord);border-radius:8px;padding:3px 8px}
+section{margin:26px 0;scroll-margin-top:120px}
+h2{font-size:18.5px;color:#12304f;margin:0 0 8px;display:flex;gap:10px;align-items:baseline}
+h2 .n{font:800 14px "Atkinson Hyperlegible Mono",monospace;color:#fff;background:var(--bleu);border-radius:8px;padding:2px 8px}
+p{margin:0 0 10px;text-align:justify;hyphens:none}
+.cles{background:#f1f7ff;border-left:5px solid var(--bleu);border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0}
+.cles b{color:var(--bleu)}.cles li{margin:3px 0}
+.why{border-bottom:2px dotted var(--bleu);cursor:help;font-weight:700;color:#12304f}
+#bulle{position:fixed;z-index:20000;max-width:380px;background:#fff;border:1.5px solid #9fc0e6;border-radius:12px;padding:10px 13px;box-shadow:0 10px 28px rgba(20,60,100,.18);font-size:13.5px;display:none}
+#bulle b{color:var(--bleu)}
+.tab{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;font-size:13.5px;width:100%}
+th,td{border:1px solid var(--bord);padding:6px 9px;text-align:left;vertical-align:top}th{background:#eef5fd;color:#12304f}
+.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pk button{font:inherit;text-align:left;background:#fbfdff;border:1.5px solid var(--bord);border-radius:12px;padding:10px 12px;cursor:pointer}
+.pk button:hover{border-color:#8fb4dc}.pk b{display:block;color:#12304f}.pk small{color:var(--doux)}
+dialog{border:0;border-radius:18px;padding:0;max-width:760px;width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(15,30,50,.55)}
+dialog .tete{padding:16px 22px;background:#f1f7ff;display:flex;justify-content:space-between;gap:10px;align-items:start}
+dialog .corps{padding:14px 22px 22px;max-height:70vh;overflow:auto}
+dialog h3{margin:0;font-size:19px;color:#12304f}dialog h4{margin:14px 0 4px;color:var(--bleu);font-size:14.5px}
+dialog .dose,dialog .dose p{color:var(--bleu);font-weight:800}dialog .ci,dialog .ci p{color:var(--rouge);font-weight:700}dialog p{text-align:left}
+.x{font:700 18px inherit;border:1.5px solid var(--bord);background:#fff;border-radius:50%;width:36px;height:36px;cursor:pointer}
+.qcm{border:1.5px solid var(--bord);border-radius:14px;padding:12px 14px;margin:10px 0}
+.qcm .opt{display:block;width:100%;text-align:left;font:inherit;background:#fbfdff;border:1.5px solid var(--bord);border-radius:10px;padding:7px 10px;margin:5px 0;cursor:pointer}
+.qcm .opt.ok{border-color:#0f7a4b;background:#e8f7ef}.qcm .opt.ko{border-color:var(--rouge);background:#fdecea}
+.qcm .just{display:none;margin-top:8px;background:#f4fbf7;border-left:4px solid #0f7a4b;padding:8px 12px;border-radius:0 10px 10px 0}
+.src li{margin:5px 0;font-size:13.5px}.src .pal{font-weight:700;color:#1a4f8f}
+.navbas{display:flex;justify-content:space-between;margin-top:26px;gap:10px}.navbas a{font-weight:700;text-decoration:none;color:#fff;background:var(--bleu);padding:8px 14px;border-radius:10px}
+.cadre>*{min-width:0}
+@media (max-width:860px){.cadre{grid-template-columns:1fr;padding:10px}nav{position:static;max-height:34vh}article{padding:18px}h1{font-size:21px}}
+@media print{nav,#barre-vial,.navbas{display:none!important}.cadre{display:block}article{border:0;max-width:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="cadre"><nav id="nav">Chargement…</nav><article id="art"></article></div>
+<div id="bulle"></div><dialog id="dlg"></dialog>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=s=>document.querySelector(s);let MAN=null,SSP=null,CACHE={};
+const URG={immediate:"urgence immédiate",urgent:"urgence",chronique:"chronique",variable:"variable"};
+function hashP(){const [c,f]=decodeURIComponent(location.hash.slice(1)).split("/");return{c,f:f||"Phase_A"};}
+async function go(){
+  if(!MAN)MAN=await (await fetch("manifeste.json")).json();
+  const {c,f}=hashP();SSP=MAN.ssp.find(s=>s.code===c&&s.fichiers.length)||MAN.ssp.find(s=>s.fichiers.length);
+  const fi=SSP.fichiers.find(x=>x.id===f)||SSP.fichiers[0];
+  $("#nav").innerHTML=`<div class="ssp">${esc(SSP.nom)}<small>SSP ${esc(SSP.num)} · ${esc(SSP.code)} · <a href="index.html" style="display:inline;padding:0">tous les SSP</a></small></div>`+
+    SSP.fichiers.map(x=>`<a href="#${SSP.code}/${x.id}" class="${x.id===fi.id?"on":""}"><span class="n">${x.id==="Phase_A"?"Vue":x.id.replace("DX.","DD ")}</span><span>${esc(x.titre.replace(/ — .*/,""))}</span></a>`).join("")+
+    (SSP.cascade.length?`<div class="casc">${SSP.cascade.map(c=>`<a href="${esc(c.u)}">🧭 ${esc(c.t)}</a>`).join("")}</div>`:"");
+  const k=SSP.code+"/"+fi.id;if(!CACHE[k])CACHE[k]=await (await fetch(`data/${encodeURIComponent(SSP.code)}/${fi.id}.json`)).json();
+  rendre(CACHE[k],fi);window.scrollTo(0,0);document.title=`${SSP.code} · ${fi.titre}`;
+}
+function marquer(txt,whys){let h=esc(txt);
+  for(const w of whys){const t=w.terme.replace(/^Terme\s*/i,"").replace(/[«»"]/g,"").trim();if(t.length<4)continue;
+    const re=new RegExp("("+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","i");if(re.test(h)&&!w._fait){h=h.replace(re,`<span class="why" data-w="${whys.indexOf(w)}">$1</span>`);w._fait=1;}}
+  return h;}
+function rendre(d,fi){
+  const m=d.meta||{},W=(d.infobulles_why||[]).map(w=>({...w}));window._W=W;
+  const idx=SSP.fichiers.findIndex(x=>x.id===fi.id),prev=SSP.fichiers[idx-1],next=SSP.fichiers[idx+1];
+  let h=`<div class="ent"><div class="sur">${fi.id==="Phase_A"?"Phase A · vue d'ensemble":"Diagnostic différentiel "+fi.id.replace("DX.","")} · SSP ${esc(SSP.code)}</div><h1>${esc(m.titre)}</h1>
+  <div class="pas"><span>CIM ${esc(m.cim)}</span><span class="u-${esc(m.urgence)}">${esc(URG[m.urgence]||m.urgence)}</span><span>${esc(m.circuit||"")}</span></div>
+  <div class="som">${(d.sections||[]).map(s=>`<a href="#" data-go="p${s.point}">${s.point}. ${esc(s.titre.split(/[,:—]/)[0].slice(0,38))}</a>`).join("")}${d.tableaux_cliniques?.length?'<a href="#" data-go="tab">Tableaux</a>':""}${d.fiches_pkpd?.length?'<a href="#" data-go="pk">Médicaments</a>':""}${d.vignettes_qcm?.length?'<a href="#" data-go="qcm">QCM</a>':""}<a href="#" data-go="src">Sources</a></div></div>`;
+  for(const s of d.sections||[]){const ws=W.filter(w=>w.section===s.point);
+    h+=`<section id="p${s.point}"><h2><span class="n">${s.point}</span>${esc(s.titre)}</h2>${(s.paragraphes||[]).map(p=>`<p>${marquer(p,ws)}</p>`).join("")}${s.points_cles?.length?`<div class="cles"><b>À retenir</b><ul>${s.points_cles.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}${ws.filter(w=>!w._fait).map(w=>`<span class="why" data-w="${W.indexOf(w)}" style="margin-right:10px">ⓘ ${esc(w.terme.replace(/^Terme\s*/i,""))}</span>`).join("")}</section>`;}
+  if(d.tableaux_cliniques?.length)h+=`<section id="tab"><h2><span class="n">▦</span>Tableaux cliniques</h2>${d.tableaux_cliniques.map(t=>`<h3 style="font-size:15px;margin:14px 0 4px">${esc(t.titre)}</h3><div class="tab"><table><tr>${t.colonnes.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${t.lignes.map(l=>`<tr>${l.map((c,i)=>`<td>${i===0?"<b>"+esc(c)+"</b>":esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`).join("")}</section>`;
+  if(d.fiches_pkpd?.length)h+=`<section id="pk"><h2><span class="n">💊</span>Médicaments (fiches PK/PD)</h2><div class="pk">${d.fiches_pkpd.map((p,i)=>`<button data-pk="${i}"><b>${esc(p.molecule||p.dci||p.nom||p.titre)}</b><small>${esc(p.classe||p.classe_pharmacologique||"")}</small></button>`).join("")}</div></section>`;
+  if(d.vignettes_qcm?.length)h+=`<section id="qcm"><h2><span class="n">?</span>Vignettes QCM</h2>${d.vignettes_qcm.map((q,i)=>`<div class="qcm" data-q="${i}"><p><b>${q.numero}. ${esc(q.titre||"")}</b></p><p>${esc(q.enonce)}</p><p><b>${esc(q.question)}</b></p>${(q.options||[]).map(o=>`<button class="opt" data-o="${esc(String(o).trim().charAt(0))}">${esc(o)}</button>`).join("")}<div class="just">${esc(q.justification)}</div></div>`).join("")}</section>`;
+  h+=`<section id="src"><h2><span class="n">§</span>Sources suisses</h2><ul class="src">${(d.sources_suisses||[]).map(s=>`<li><span class="pal">${esc(s.palier)}</span> — ${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a>`:esc(s.titre)}${s.apport?` : ${esc(s.apport)}`:""}</li>`).join("")}</ul></section>`;
+  h+=`<div class="navbas">${prev?`<a href="#${SSP.code}/${prev.id}">← ${esc(prev.id==="Phase_A"?"Vue d'ensemble":prev.id)}</a>`:"<span></span>"}${next?`<a href="#${SSP.code}/${next.id}">${esc(next.id)} →</a>`:""}</div>`;
+  $("#art").innerHTML=h;
+  $("#art").querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.go)?.scrollIntoView({behavior:"smooth"});});
+  $("#art").querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>pk(d.fiches_pkpd[+b.dataset.pk]));
+  $("#art").querySelectorAll(".qcm").forEach(z=>{const q=d.vignettes_qcm[+z.dataset.q];const bon=String(q.reponse_correcte||"").trim().charAt(0).toUpperCase();
+    z.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{if(z.dataset.f)return;z.dataset.f=1;z.querySelectorAll(".opt").forEach(x=>{if(x.dataset.o.toUpperCase()===bon)x.classList.add("ok");else if(x===o)x.classList.add("ko");});z.querySelector(".just").style.display="block";});});
+}
+function val(v){if(v==null)return"";if(Array.isArray(v))return`<ul>${v.map(x=>`<li>${val(x)}</li>`).join("")}</ul>`;if(typeof v==="object")return Object.entries(v).map(([k,x])=>`<p><b>${esc(k.replace(/_/g," "))}</b> : ${val(x)}</p>`).join("");return esc(v);}
+const LAB=[["indication_suisse","Indication en Suisse"],["cible_moleculaire","Cible moléculaire"],["pharmacocinetique","Pharmacocinétique"],["onglet_pk","Pharmacocinétique"],["pharmacodynamique","Pharmacodynamie"],["onglet_pd","Pharmacodynamie"],["onglets","Détails"],["posologie_suisse","Posologie suisse","dose"],["adaptations_posologiques","Adaptations posologiques","dose"],["contre_indications","Contre-indications","ci"],["contre_indications_interactions","Contre-indications et interactions","ci"],["interactions","Interactions"],["effets_indesirables_pieges","Effets indésirables et pièges","ci"],["kpis_4","À retenir"],["kpis","À retenir"]];
+const CACH=["titre","molecule","dci","nom","nom_commercial_suisse","classe","classe_pharmacologique","aips_numero"];
+function pk(p){const tit=p.molecule||p.dci||p.nom||p.titre,sous=[p.nom_commercial_suisse,p.classe||p.classe_pharmacologique].filter(Boolean).join(" · ");
+  let c="";const vus=new Set(CACH);for(const [k,l,cl] of LAB){if(p[k]==null||p[k]==="")continue;vus.add(k);c+=`<h4>${l}</h4><div class="${cl||""}">${val(p[k])}</div>`;}
+  for(const k in p)if(!vus.has(k))c+=`<h4>${esc(k.replace(/_/g," "))}</h4><div>${val(p[k])}</div>`;
+  const D=$("#dlg");D.innerHTML=`<div class="tete"><div><h3>${esc(tit)}</h3><div style="color:#4b5d6e">${esc(sous)}</div></div><button class="x" onclick="dlg.close()">×</button></div><div class="corps">${c}<p style="font-size:12.5px;color:#4b5d6e">Référence indiquée par la fiche : ${esc(p.aips_numero||"—")}</p></div>`;D.showModal();}
+document.addEventListener("mouseover",e=>{const t=e.target.closest(".why"),B=$("#bulle");if(!t){B.style.display="none";return;}
+  const w=window._W[+t.dataset.w];B.innerHTML=`<b>${esc(w.terme.replace(/^Terme\s*/i,""))}</b><br>${esc(w.explication)}`;B.style.display="block";
+  const r=t.getBoundingClientRect();B.style.left=Math.min(r.left,innerWidth-400)+"px";B.style.top=(r.bottom+8+B.offsetHeight>innerHeight?r.top-B.offsetHeight-8:r.bottom+8)+"px";});
+addEventListener("hashchange",go);go();
+</script>
+<script src="../reseau/barre-commune.js" defer></script>
+<script src="../reseau/ponts.js" defer></script>
+</body></html>

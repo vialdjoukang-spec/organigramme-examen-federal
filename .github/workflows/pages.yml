@@ -9,7 +9,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ["QCMs_A_K'_Menus_Long_Chatgpt/index.html", app_v2.html, progres.html, 'assets/**', 'tools/coordination/**', .github/workflows/pages.yml, 'Claude/_reference/**', 'Claude/_polices/**', 'Claude/_progression/donnees/**', outils/receptacle.py, outils/publier_cours.py, 'Claude/LOT_*/audits/contre_audit.audit.json', 'jeu-revision/**', 'reseau/**', 'Cascade-SSP-Trees/**', 'Clinical_Skills_CS_by_Gemini_Extrem_Training/**', 'QCM_Espace_IA/**']
+    paths: ["QCMs_A_K'_Menus_Long_Chatgpt/index.html", app_v2.html, progres.html, 'assets/**', 'tools/coordination/**', .github/workflows/pages.yml, 'Claude/_reference/**', 'Claude/_polices/**', 'Claude/_progression/donnees/**', outils/receptacle.py, outils/publier_cours.py, 'Claude/LOT_*/audits/contre_audit.audit.json', 'jeu-revision/**', 'reseau/**', 'Cascade-SSP-Trees/**', 'Clinical_Skills_CS_by_Gemini_Extrem_Training/**', '1_Master_EFMH_Situations_Starting_Point/**', 'QCM_Espace_IA/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -63,6 +63,7 @@ jobs:
           find "$CS/data" -maxdepth 1 -type f ! -name '*.log' ! -name '*.jsonl' -exec cp {} _site/clinical-skills/data/ \;
           for d in atlas_shards atlas_shards_js status_media; do [ -d "$CS/data/$d" ] && cp -r "$CS/data/$d" _site/clinical-skills/data/; done
           sed -i 's#</body>#<script src="../../reseau/barre-commune.js" defer></script></body>#' _site/clinical-skills/app/index.html
+          python3 reseau/construire_cours_audites.py 1_Master_EFMH_Situations_Starting_Point _site/cours-ssp _site/reseau/ponts.json
           mkdir -p _site/cascades && cp -r Cascade-SSP-Trees/. _site/cascades/ && rm -rf _site/cascades/_outils _site/cascades/_pilotes
           # Ponts entre plateformes (reseau/ponts.js + ponts.json) : branchés sur chaque cascade, juste après la barre commune.
           P='<script src="https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/ponts.js" defer></script>'

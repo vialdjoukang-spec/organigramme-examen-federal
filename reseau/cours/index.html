@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cours SSP · Examen — cours audités et cascades</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2f8fd;font:15px/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:#1d2733}
+main{max-width:1120px;margin:0 auto;padding:22px 18px 48px}
+h1{font-size:24px;margin:0 0 4px}p.but{color:#4b5d6e;margin:0 0 16px;max-width:820px}
+.outils{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+input,select{font:inherit;padding:8px 10px;border:1.5px solid #d6e3ef;border-radius:10px;background:#fff}
+input{flex:1;min-width:220px}
+.kpi{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+.kpi div{background:#fff;border:1.5px solid #d6e3ef;border-radius:14px;padding:10px 16px}.kpi b{font-size:22px;color:#1a62d6;display:block}
+h2{font-size:17px;margin:22px 0 8px;color:#12304f}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.c{background:#fff;border:1.5px solid #d6e3ef;border-radius:14px;padding:11px 14px;display:flex;flex-direction:column;gap:6px}
+.c.vide{opacity:.7}
+.c .t{font-weight:700}.c .code{font:600 12.5px "Atkinson Hyperlegible Mono",monospace;color:#4b5d6e}
+.c .liens{display:flex;gap:8px;flex-wrap:wrap}
+.c a{font-weight:700;font-size:13.5px;text-decoration:none;padding:5px 11px;border-radius:9px}
+.c a.cours{background:#1a62d6;color:#fff}.c a.casc{background:#e8f0fb;color:#1a4f8f}
+.c .na{font-size:12.5px;color:#8a97a5}
+</style></head><body>
+<main>
+<h1>🩺 Cours SSP · Examen</h1>
+<p class="but">Chaque SSP réunit deux outils : le <b>cours audité</b> (Phase A puis chaque diagnostic différentiel, 14 points, sources suisses) et la <b>cascade</b> qui fait raisonner pas à pas jusqu'au diagnostic. Un SSP sans cours audité garde sa cascade quand elle existe.</p>
+<div class="kpi" id="kpi"></div>
+<div class="outils"><input id="q" placeholder="Chercher un SSP, un code (S4.1) ou un diagnostic"><select id="f"><option value="">Tous les SSP</option><option value="a">Avec cours audité</option><option value="c">Avec cascade</option></select></div>
+<div id="liste">Chargement…</div>
+</main>
+<script>
+const CAT={G:"G · Plaintes générales",S:"S · Symptômes et signes par système",F:"F · Constatations cliniques et paracliniques",O:"O · Autres situations"};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let M=[];
+fetch("manifeste.json").then(r=>r.json()).then(j=>{M=j.ssp;
+  const a=M.filter(s=>s.fichiers.length),c=M.filter(s=>s.cascade.length);
+  document.getElementById("kpi").innerHTML=`<div><b>${a.length}</b>SSP avec cours audité</div><div><b>${a.reduce((n,s)=>n+s.fichiers.length,0)}</b>fichiers de cours (Phase A + DD)</div><div><b>${c.length}</b>SSP avec cascade</div><div><b>${M.length}</b>SSP au total</div>`;
+  dessiner();});
+function dessiner(){
+  const q=document.getElementById("q").value.trim().toLowerCase(),f=document.getElementById("f").value;
+  let L=M.filter(s=>(!f||(f==="a"?s.fichiers.length:s.cascade.length))&&(!q||(s.code+" "+s.num+" "+s.nom+" "+s.fichiers.map(x=>x.titre).join(" ")).toLowerCase().includes(q)));
+  let h="";for(const k of "GSFO"){const G=L.filter(s=>s.code[0]===k);if(!G.length)continue;
+    h+=`<h2>${CAT[k]}</h2><div class="grille">`+G.map(s=>{const nd=s.fichiers.filter(x=>x.id!=="Phase_A").length;
+      return `<div class="c ${s.fichiers.length?"":"vide"}"><span class="code">SSP ${esc(s.num)} · ${esc(s.code)}</span><span class="t">${esc(s.nom)}</span><div class="liens">${s.fichiers.length?`<a class="cours" href="lecteur.html#${encodeURIComponent(s.code)}">📘 Cours audité · ${nd} DD</a>`:'<span class="na">Cours en audit</span>'}${s.cascade.map(c=>`<a class="casc" href="${esc(c.u)}">🧭 ${esc(c.t.replace(/ [GSFO][\d.]+$/,""))}</a>`).join("")}</div></div>`;}).join("")+"</div>";}
+  document.getElementById("liste").innerHTML=h||"Aucun SSP ne correspond.";
+}
+document.getElementById("q").oninput=dessiner;document.getElementById("f").onchange=dessiner;
+</script>
+<script src="../reseau/barre-commune.js" defer></script>
+<script src="../reseau/ponts.js" defer></script>
+</body></html>

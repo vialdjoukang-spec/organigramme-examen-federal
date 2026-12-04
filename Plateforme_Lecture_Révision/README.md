@@ -24,7 +24,7 @@ Une plateforme est **opérationnelle** quand sa page s'ouvre en ligne, que son c
 |---|---|---|
 | 🧬 Pentade | plan seulement | Le jeu n'existe pas encore ; les lots `1_Tetrade_Fondation` attendent un moteur de rendu. |
 | 💊 Pharmacologie | squelette (1 350 nœuds) | Environ 1 180 nœuds restent « à produire » ; chaque nom et chaque dose doivent être vérifiés dans l'AIPS. |
-| 🩺 Cours SSP | cascades 67 SSP · Clinical Skills · organigramme | Audit du SSP 013 et des SSP 147–248 (Orcha_2), puis leurs cascades ; lien cascade → page de cours ; Clinical Skills : contre-audit médical (voir plus bas). |
+| 🩺 Cours SSP | 71 cours audités (`/cours-ssp/`, 1 235 fichiers) · cascades · Clinical Skills · organigramme | Audit du SSP 013 et des SSP 147–248 (Orcha_2), puis leurs cascades ; lien cascade → page de cours ; Clinical Skills : contre-audit médical (voir plus bas). |
 | 📝 Espace QCMs | oui (Anthropic 113, Gemini 1 525, xAI 3 392) | Contre-audit des items Gemini et xAI « en attente » ; Anthropic : 113 items seulement (le dossier PC `1-QCMs_Anthropic AI` est vide). |
 | 🔬 Paraclinique | oui | Vérifier la couverture des 248 SSP et l'alimentation automatique de la Biologie. |
 | ⚖️ Transversal | oui | 228 leçons auditées sur 456. |
