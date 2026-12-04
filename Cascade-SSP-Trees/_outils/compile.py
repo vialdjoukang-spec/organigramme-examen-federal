@@ -24,6 +24,11 @@ for l in ns["LIENS"]:
     a,b,ty,*lab=l; L={"de":a,"vers":b,"type":ty}
     if lab: L["label"]=lab[0]
     sq["liens"].append(L)
+# porte BLOQUANTE des skills : la fiche-nœud ne se compile que si les skills médicaux ont été chargés avant son écriture
+sys.path.insert(0,str(O/"algo")); import porte_skills
+imm=[f"dx:{n['id']}" for e in sq["etages"] for n in e["noeuds"] if n.get("urgence")=="immédiat"]
+bloc=porte_skills.verifier(num,str(pathlib.Path(sys.argv[1]).resolve()),imm)
+if bloc: sys.exit(f"{num} {code} ROUGE · PORTE SKILLS\n  "+"\n  ".join(bloc))
 out=d/f"arbre_decisionnel_{code}"; out.mkdir(exist_ok=True)
 (out/f"{code}_squelette.json").write_text(json.dumps(sq,ensure_ascii=False,indent=1),encoding="utf-8")
 r=subprocess.run([sys.executable,str(O/"construire_arbre.py"),f"{code}_squelette.json",str(fd),f"{code}_arbre_decisionnel"],cwd=out,capture_output=True,text=True)

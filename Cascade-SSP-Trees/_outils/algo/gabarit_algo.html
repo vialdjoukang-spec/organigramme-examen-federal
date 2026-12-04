@@ -207,6 +207,8 @@ main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
   .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
   .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
 }
+.alerte-ssp{max-width:1200px;margin:0 auto 12px;background:#fff;border:2px solid var(--rouge);border-left-width:8px;border-radius:12px;padding:9px 14px;font-size:13px;color:#7a1d24}
+@media print{.alerte-ssp{border-color:#000!important;color:#000!important}}
 </style>
 </head>
 <body>
@@ -240,6 +242,7 @@ main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
   <section class="vue active" id="vD">
     <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
     <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="alerte-ssp" id="alerteSSP" hidden></div>
     <div class="carte" id="carte"></div>
   </section>
 </main>
@@ -520,6 +523,7 @@ function finirImpression() {
 addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
 $("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
 
+if (D.alerte) { const a = $("#alerteSSP"); a.textContent = D.alerte; a.hidden = false; }
 /* ---------- onglets et choix ---------- */
 if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
 document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
