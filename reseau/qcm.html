@@ -22,6 +22,8 @@ select,input{font:inherit;padding:7px 9px;border:1.5px solid var(--bord);border-
 section.carte{background:#fff;border:1.5px solid var(--bord);border-radius:18px;padding:22px 26px;min-height:420px}
 .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .pastille{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:#eaf2fb;color:#1f4f86}
+#ponts-ssp a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor}#ponts-ssp a:hover{border-bottom-style:solid}
+#fSSP{font-size:13px;margin:6px 0 2px;padding:5px 9px;border-radius:9px;background:#eaf2fb;color:#1f4f86}#fSSP button{border:0;background:#fff;border-radius:6px;cursor:pointer;margin-left:4px;padding:1px 7px}
 .pastille.f{background:#fdf0e6;color:#9a3a0a}.pastille.s{background:#fff6d6;color:#7a5a00}
 .vignette{text-align:justify;hyphens:none;margin:0 0 12px}
 .question{font-weight:700;color:#12304f;margin:12px 0}
@@ -62,6 +64,7 @@ table.bio th{background:#f3f8fd}
   <select id="fFmt"><option value="">Tous</option><option value="A">Type A</option><option value="Kprime">Type K′</option><option value="LongMenu">Menu long</option><option value="Sequence">Séquence</option></select>
   <label for="fTxt">Recherche (SSP, mot)</label>
   <input id="fTxt" placeholder="ex. dyspnée, S416">
+  <div id="fSSP" hidden></div>
   <label><input type="checkbox" id="fAlea" style="width:auto"> Ordre aléatoire</label>
   <div class="score" id="score">Score : 0 / 0</div>
  </div>
@@ -88,7 +91,7 @@ async function dessinerProds(){
 }
 function filtrer(){
   const d=ETAT.data[ETAT.p]||{items:[]};const c=$("#fCat").value,f=$("#fFmt").value,t=$("#fTxt").value.trim().toLowerCase();
-  let L=d.items.filter(q=>(!c||cat(q)===c)&&(!f||q.format===f)&&(!t||(q.ssp+" "+q.titre+" "+q.vignette+" "+q.question).toLowerCase().includes(t)));
+  let L=d.items.filter(q=>(!ETAT.ssp||codeSSP(q.ssp)===ETAT.ssp)&&(!c||cat(q)===c)&&(!f||q.format===f)&&(!t||(q.ssp+" "+q.titre+" "+q.vignette+" "+q.question).toLowerCase().includes(t)));
   if($("#fAlea").checked)L=L.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
   ETAT.liste=L;ETAT.i=0;afficher();
 }
@@ -108,10 +111,11 @@ function afficher(){
   else if(q.format==="LongMenu")corps=`<p>${esc(q.longmenu.consigne||"")}</p><input id="lm" placeholder="Votre réponse">`;
   else corps=q.options.map(o=>`<button class="opt" data-l="${esc(o.l)}"><span class="l">${esc(o.l)}</span><span>${esc(o.t)}</span></button>`).join("");
   const enAttente=/attente/i.test(q.statut||"");
-  z.innerHTML=`<div class="meta"><span class="pastille">${esc(q.ssp)} ${esc(q.titre)}</span><span class="pastille f">${{A:"Type A",Kprime:"Type K′",LongMenu:"Menu long",Sequence:"Séquence"}[q.format]}</span>${enAttente?'<span class="pastille s" title="Contre-audit pas encore fait">⚠ contre-audit en attente</span>':""}<span class="pastille" style="margin-left:auto">${ETAT.i+1} / ${ETAT.liste.length}</span></div>
+  z.innerHTML=`<div class="meta"><span class="pastille">${esc(q.ssp)} ${esc(q.titre)}</span><span class="pastille f">${{A:"Type A",Kprime:"Type K′",LongMenu:"Menu long",Sequence:"Séquence"}[q.format]}</span>${enAttente?'<span class="pastille s" title="Contre-audit pas encore fait">⚠ contre-audit en attente</span>':""}<span class="pastille" id="ponts-ssp" hidden></span><span class="pastille" style="margin-left:auto">${ETAT.i+1} / ${ETAT.liste.length}</span></div>
   <p class="vignette">${esc(q.vignette)}</p>${bio(q.biologie)}<p class="question">${esc(q.question)}</p>${corps}
   <div class="actions"><button class="btn" id="valider">Valider</button><button class="btn sec" id="prec">← Précédente</button><button class="btn sec" id="suiv">Suivante →</button></div>
   <div class="corr" id="corr"></div>`;
+  lienSSP(q);
   let choix=null;
   z.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{z.querySelectorAll(".opt").forEach(x=>x.classList.remove("choisi"));b.classList.add("choisi");choix=b.dataset.l;});
   z.querySelectorAll(".kp .vf button").forEach(b=>b.onclick=()=>{b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");});
@@ -129,8 +133,21 @@ function afficher(){
     $("#valider").disabled=true;
   };
 }
+/* Pont vers la cascade et le cours du SSP de la question (index reseau/ponts.json) */
+function lienSSP(q){const c=codeSSP(q.ssp);if(!c)return;const go=()=>{const e=PONTS.ssp(c),z=document.getElementById("ponts-ssp");if(!e||!z)return;
+  const L=PONTS.liens(e).filter(([g])=>g==="cascade"||g==="cours"||g==="cs");if(!L.length)return;
+  z.innerHTML="Aller à : "+L.slice(0,3).map(([g,l])=>`<a href="${esc(l.u)}" title="${esc(l.t)}">${{cascade:"🧭",cours:"📘",cs:"🩺"}[g]} ${esc(l.t)}</a>`).join(" · ");z.hidden=false;};
+  window.PONTS?PONTS.pret.then(go):window.addEventListener("ponts:pret",go,{once:true});}
 ["#fCat","#fFmt","#fAlea"].forEach(s=>$(s).onchange=filtrer);$("#fTxt").oninput=()=>{clearTimeout(window._t);window._t=setTimeout(filtrer,250);};
-(async()=>{const h=location.hash.slice(1);await dessinerProds();ETAT.p=PRODS.some(p=>p.id===h)?h:"gemini";await dessinerProds();filtrer();})();
+/* Hash lu par les ponts entre plateformes : #gemini&q=dyspnée (recherche texte) ou #xai&ssp=S4.16 (SSP exact). */
+const codeSSP=s=>{s=String(s||"").replace(/SSP/i,"").trim().toUpperCase();let m;if((m=s.match(/^([GSFO])(\d)\.(\d{1,2})$/)))return m[1]+m[2]+"."+(+m[3]);if((m=s.match(/^([SFO])(\d)(\d{2})$/)))return m[1]+m[2]+"."+(+m[3]);if((m=s.match(/^G(\d{1,2})$/)))return"G"+(+m[1]);return null;};
+function lireHash(){const parts=decodeURIComponent(location.hash.slice(1).replace(/\+/g," ")).split("&");const o={p:null,q:"",ssp:""};
+  for(const x of parts){const i=x.indexOf("=");if(i<0){if(PRODS.some(p=>p.id===x))o.p=x;}else if(x.slice(0,i)==="q")o.q=x.slice(i+1);else if(x.slice(0,i)==="ssp")o.ssp=codeSSP(x.slice(i+1))||"";}return o;}
+async function appliquerHash(){const h=lireHash();ETAT.p=h.p||ETAT.p||"gemini";ETAT.ssp=h.ssp;$("#fTxt").value=h.q||"";montrerSSP();await dessinerProds();filtrer();}
+function montrerSSP(){const z=$("#fSSP");z.hidden=!ETAT.ssp;if(ETAT.ssp){z.innerHTML=`Filtre SSP : <b>${esc(ETAT.ssp)}</b> <button type="button" title="Retirer le filtre SSP">✕</button>`;z.querySelector("button").onclick=()=>{ETAT.ssp="";montrerSSP();filtrer();};}}
+window.addEventListener("hashchange",appliquerHash);
+(async()=>{await dessinerProds();await appliquerHash();})();
 </script>
 <script src="barre-commune.js" defer></script>
+<script src="ponts.js" data-zone="#corr" defer></script>
 </body></html>

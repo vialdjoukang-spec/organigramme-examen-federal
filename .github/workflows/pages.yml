@@ -64,6 +64,11 @@ jobs:
           for d in atlas_shards atlas_shards_js status_media; do [ -d "$CS/data/$d" ] && cp -r "$CS/data/$d" _site/clinical-skills/data/; done
           sed -i 's#</body>#<script src="../../reseau/barre-commune.js" defer></script></body>#' _site/clinical-skills/app/index.html
           mkdir -p _site/cascades && cp -r Cascade-SSP-Trees/. _site/cascades/ && rm -rf _site/cascades/_outils _site/cascades/_pilotes
+          # Ponts entre plateformes (reseau/ponts.js + ponts.json) : branchés sur chaque cascade, juste après la barre commune.
+          P='<script src="https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/ponts.js" defer></script>'
+          find _site/cascades -name '*.html' ! -name '_gabarit*' -exec grep -L 'reseau/ponts.js' {} + > /tmp/sans_ponts.txt || true
+          xargs -r grep -l 'reseau/barre-commune.js' < /tmp/sans_ponts.txt | xargs -r sed -i "s#reseau/barre-commune.js\" defer></script>#&$P#" || true
+          { find _site/cascades -name '*.html' ! -name '_gabarit*' -exec grep -L 'reseau/ponts.js' {} + || true; } | xargs -r sed -i "s#</body>#$P</body>#"
           # Jeu INTERNAT, catalogue joueur et veille (données fraîches depuis veille-etat).
           if [ -d jeu-revision ]; then cp -a jeu-revision _site/jeu-revision; fi
           mkdir -p _site/veille

@@ -42,6 +42,13 @@ La plateforme réunit en un seul réseau tout ce que Vial lit et révise : les c
 - **La barre commune** (`reseau/barre-commune.js`) se pose sur une page par une seule ligne de script. Elle lit ses onglets dans **le registre** (`reseau/registre.json`). Pour ajouter, renommer ou déplacer un onglet, on modifie le registre seulement.
 - **Les données restent en place** dans leur dépôt : la barre relie les pages, elle ne copie aucun contenu. La base de pharmacologie (pipeline Gemini, export AIPS de Swissmedic) est conservée telle quelle.
 
+## 2 bis. Ponts entre plateformes (4 décembre 2026)
+- **Le but :** depuis un diagnostic ou un SSP lu n'importe où, le lecteur saute au cours, à la cascade, aux QCM, à la pharmacologie, à la paraclinique, à la biologie, à l'atlas Clinical Skills ou à la leçon transversale qui en parlent.
+- **L'index :** `reseau/construire_ponts.py` (0 token) écrit `reseau/ponts.json`. Il relie 248 SSP et 1462 diagnostics (nom sans accent ni casse, code CIM quand la fiche le donne). Un diagnostic n'entre que s'il relie au moins deux plateformes, et une URL n'entre que si sa page existe dans le site construit (`--http` vérifie en plus chaque page en ligne). Le script saute tout seul quand ses sources n'ont pas changé.
+- **La pastille :** `reseau/ponts.js` se branche par une ligne, après la barre commune. Il repère les noms (correspondance la plus longue d'abord) et les codes SSP, les souligne en pointillé et ouvre au survol (ou au toucher) la pastille « Aller à ». Sur les pages de QCM, il ne marque que la correction (`data-zone`), pour ne jamais souffler la réponse.
+- **Pages branchées :** toutes les cascades (injection au déploiement dans `pages.yml`), `reseau/qcm.html` (lien vers la cascade du SSP de la question ; hash `#gemini&q=mot` ou `#xai&ssp=S4.16`), Pentade, Paraclinique, Biologie, Sciences transversales (`#lecon=<id>`), plan Pharmacologie et corrections de l'Arène 45. Le réseau `pharmaco-reseau` reste à brancher par son agent (il lit déjà `#ouvrir=<id>`).
+- **Relancer :** `python3 reseau/construire_ponts.py --jeux <clone propre de Jeux_45_Spec>`, puis `python3 reseau/tester_ponts.py --http 120` après le déploiement.
+
 ## 3. Les six plateformes
 | Onglet | Adresse publiée | Dépôt et données | État |
 |---|---|---|---|
@@ -80,3 +87,4 @@ La plateforme réunit en un seul réseau tout ce que Vial lit et révise : les c
 1. Insérer en tête de `<body>` : `<script src="https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/barre-commune.js" defer></script>`.
 2. Pour un nouvel onglet, ajouter une entrée dans `reseau/registre.json` (id, onglet, titre, page, dépôt, données, état).
 3. Vérifier que le workflow Pages du dépôt publie bien la page.
+4. Pour les ponts, ajouter après la barre : `<script src="https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/ponts.js" defer></script>` (avec `data-zone="#correction"` sur une page de questions).
