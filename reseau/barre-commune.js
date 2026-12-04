@@ -32,7 +32,7 @@
     if (document.getElementById("barre-vial")) return;
     if (!document.querySelector('link[href*="Hyperlegible+Next"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;600&display=swap"; document.head.appendChild(l); }
     // Police unique de la plateforme (ordre de Vial, 5.12.2026) : Atkinson Hyperlegible Next pour le texte ET les titres (lisibilité pour de gros volumes).
-    if (!document.getElementById("titres-vial")) { const t = document.createElement("style"); t.id = "titres-vial"; t.textContent = 'body :is(h1,h2,h3,h4):not(#barre-vial *){font-family:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif!important}'; document.head.appendChild(t); }
+    if (!document.getElementById("titres-vial")) { const t = document.createElement("style"); t.id = "titres-vial"; t.textContent = 'body :is(h1,h2,h3,h4):not(#barre-vial *),body :is(h1,h2,h3,h4):not(#barre-vial *) *{font-family:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif!important;font-style:normal!important}'; document.head.appendChild(t); }
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     const nav = document.createElement("nav"); nav.id = "barre-vial"; nav.setAttribute("aria-label", "Plateformes de révision");
     const ICO = {ssp: "🩺", pentade: "🧬", paraclinique: "🔬", pharmacologie: "💊", transversal: "⚖️", jeu45: "🎮"};
