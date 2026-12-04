@@ -12,9 +12,13 @@ VEILLES = [
  {"id": "examen", "icone": "📅", "titre": "Examen fédéral de médecine humaine — dates et délais",
   "sources": ["https://www.bag.admin.ch/fr/examen-federal-en-medecine-humaine",
               "https://www.bag.admin.ch/fr/inscription-a-lexamen-federal"]},
- {"id": "mebeko", "icone": "🗂️", "titre": "MEBEKO — dossier, frais et procédure pour un diplôme hors UE/AELE",
+ {"id": "mebeko", "icone": "🗂️", "titre": "MEBEKO — diplôme étranger enregistré : admission à l'examen fédéral pour obtenir le diplôme fédéral",
+  "cas": "Diplôme étranger déjà enregistré par la MEBEKO ; pour obtenir le diplôme fédéral, il faut être admis à l'examen fédéral et le réussir.",
+  "garder": r"(examen fédéral|admission|diplôme fédéral|possibilit|mesures de compensation|émolument|frais|francs|CHF|délai|inscri|dossier|documents? à fournir|formulaire)",
+  "exclure": r"(demandes d.enregistrement reçues|confirmations de réception|support par e-mail|médecine dentaire|vétérinaire|pharmacie|chiropratique|linguistique|britanniques|duplicata|reconnaissance indirecte|plusieurs diplômes|inscription d.une langue|langue officielle|aucune inscription de langue|autre langue|niveau B2|PROFILES|Pour en savoir davantage)",
   "sources": ["https://www.bag.admin.ch/fr/deposer-une-demande-de-reconnaissance-dun-diplome-de-profession-medicale-delivre-dans-un-etat-tiers-hors-de-lueaele",
-              "https://www.bag.admin.ch/fr/mebeko-section-formation-universitaire"]},
+              "https://www.bag.admin.ch/fr/examen-federal-en-medecine-humaine",
+              "https://www.bag.admin.ch/fr/inscription-a-lexamen-federal"]},
 ]
 MOTS = re.compile(r"(\b20[2-3]\d\b|délai|inscri|émolument|frais|CHF|francs|dossier|document|formulaire|attestation|copie|examen|mesures de compensation|procédure|possibilit|condition)", re.I)
 
@@ -49,6 +53,8 @@ def main():
                 sources.append({"url": u, "titre": u, "erreur": str(e)[:120], "extraits": [], "documents": [], "empreinte": avant.get(u, "")}); continue
             vus, ex = set(), []
             for l in lignes:
+                if v.get("garder") and not re.search(v["garder"], l, re.I): continue
+                if v.get("exclure") and re.search(v["exclure"], l, re.I): continue
                 if MOTS.search(l) and l not in vus:
                     vus.add(l); ex.append(l)
             emp = hashlib.sha256("\n".join(ex).encode()).hexdigest()[:16]
@@ -56,7 +62,7 @@ def main():
                 change.append(u)
             docs = [{"titre": re.sub(r"\s*PDF\s*[\d.,]+\s*[kKM]B.*$", "", t).strip() or "Document PDF", "url": d if d.startswith("http") else "https://www.bag.admin.ch" + d} for t, d in liens][:12]
             sources.append({"url": u, "titre": titre, "extraits": ex[:40], "documents": docs, "empreinte": emp})
-        res.append({**{k: v[k] for k in ("id", "icone", "titre")}, "sources": sources})
+        res.append({**{k: v[k] for k in ("id", "icone", "titre") }, "cas": v.get("cas", ""), "sources": sources})
     d = {"verifie_le": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "regle": "Seules les sources officielles (OFSP, MEBEKO) font foi.",
          "veilles": res, "changements": change}
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)

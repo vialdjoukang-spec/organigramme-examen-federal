@@ -41,7 +41,7 @@ p.but{color:#4b5d6e;margin:4px 0 18px;max-width:760px}
 <div class="tete">
  <h1>Lanceur des plateformes</h1>
  <button class="veille" id="vExamen" data-bulle="Veille officielle (OFSP) : dates, délais d'inscription et documents de l'examen fédéral. Vérifiée chaque jour ; un changement vous est signalé par courriel."><span class="ic">📅</span><span>Examen fédéral<small>dates et délais officiels</small></span><span class="pt"></span></button>
- <button class="veille b" id="vMebeko" data-bulle="Veille officielle (OFSP / MEBEKO) : procédures, composition du dossier, émoluments et délais pour un diplôme de médecin hors UE/AELE."><span class="ic">🗂️</span><span>MEBEKO<small>dossier, frais, procédure</small></span><span class="pt"></span></button>
+ <button class="veille b" id="vMebeko" data-bulle="Veille officielle (OFSP / MEBEKO) pour votre cas : diplôme étranger déjà enregistré ; admission à l'examen fédéral pour obtenir le diplôme fédéral (conditions, dossier, émoluments, délais)."><span class="ic">🗂️</span><span>MEBEKO · admission<small>examen fédéral pour diplôme enregistré</small></span><span class="pt"></span></button>
 </div>
 <p class="but">Chaque carte ouvre une plateforme ; survolez une carte pour savoir ce qu'elle contient et où déposer un fichier JSON pour l'alimenter. Les deux pastilles du haut ouvrent les veilles officielles.</p>
 <div class="grille" id="grille"></div>
@@ -77,9 +77,11 @@ let V = null;
 fetch("veilles.json").then(r => r.json()).then(j => V = j);
 function ouvrir(id) {
   if (!V) return; const v = V.veilles.find(x => x.id === id); const cles = [], autres = [];
-  v.sources.forEach(s => s.extraits.forEach(x => (/\b20[2-3]\d\b|CHF|francs|émolument|délai/i.test(x) ? cles : autres).push(x)));
+  const cas = [];
+  v.sources.forEach(s => s.extraits.forEach(x => (v.cas && /admission|diplôme fédéral|possibilit|60 mois|Attention|Sont admis/i.test(x) ? cas : /\b20[2-3]\d\b|CHF|francs|émolument|délai/i.test(x) ? cles : autres).push(x)));
   $("#panneau").innerHTML = `<button id="fermer">Fermer</button><h3>${v.icone} ${esc(v.titre)}</h3>
    <div class="meta">Vérifié le ${esc(V.verifie_le)} · ${esc(V.regle)}</div>
+   ${v.cas ? `<div class="cle" style="border-left-color:#0f7a6b;background:#eaf7f3"><b>Votre cas :</b> ${esc(v.cas)}</div><h4>Ce qui vous concerne (texte officiel)</h4>${cas.map(x => `<div class="cle" style="border-left-color:#b3261e">${esc(x)}</div>`).join("")}` : ""}
    <h4>Dates, délais et frais (texte officiel)</h4>${cles.map(x => `<div class="cle">${esc(x)}</div>`).join("") || "<p>Aucune date publiée pour l'instant.</p>"}
    <h4>Documents officiels</h4><ul>${v.sources.flatMap(s => s.documents).map(d => `<li><a href="${d.url}" target="_blank">${esc(d.titre)}</a></li>`).join("") || "<li>—</li>"}</ul>
    <details><summary>Autres informations des pages officielles</summary><ul>${autres.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>
