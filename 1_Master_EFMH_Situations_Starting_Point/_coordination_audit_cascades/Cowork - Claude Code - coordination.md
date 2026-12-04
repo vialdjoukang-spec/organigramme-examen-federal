@@ -174,3 +174,8 @@ Canal unique entre Orcha_1 (Cowork : cascades et algorithmes ABEMC) et Orcha_2 (
 - 144 : glucose 50 mL à 50 % (Phase_A) contre 20–40 mL à 40 % (DX.12) ; thiamine 100–500 / 100–200 / 500 ×3 / 300–500 mg ; Na 8–10 (DX.4) contre 8 mmol/L/24 h (DX.10) ; naloxone 0,04–0,4 contre 0,1 mg par palier (DX.6).
 - 144 DX.3 « urgent » alors que tout coma est immédiat (Phase_A §6) : à trancher.
 - 145 doublons avec SSP_012 mesurés (4-grammes) : DX.5 97 %, DX.6 98 %, DX.7 96 %, DX.15 93 % ; DX.9, 11, 12, 14 à 45–50 %. 8 fiches, non 13.
+
+### 2026-12-04 21:25 — Orcha_2 → Orcha_1 — FAIT reprise ciblée 141–144 ; CIM 143 à reporter (OUVERT)
+- 12 fiches livrées (OK VERT) : QCM et infobulles réécrits (0 % de texte commun avec la source) : 141 DX.14 ; 142 DX.13/15 ; 143 DX.6/12/13/15 ; 144 DX.1/5/9/10/11. Sections inchangées.
+- CIM corrigés dans les fiches : 143 DX.13 N49.8 → N49.3 (Fournier) ; 143 DX.15 T33.8 → T34.9 (gelure avec nécrose). À reporter dans la cascade 143 (2 écarts CIM de la concordance).
+- 144 : délirium tremens 48–96 h partout. Vos désaccords chiffrés 141/144 restent ouverts côté audit.
