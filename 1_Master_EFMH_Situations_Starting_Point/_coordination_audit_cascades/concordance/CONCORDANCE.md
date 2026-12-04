@@ -65,47 +65,20 @@ La fiche auditée fait foi. Chaque écart est à corriger dans la cascade par Or
 | 138 | F1.9 | 20 | 612 | 0 / 0 / 0 / 0 / 0 |
 | 139 | F1.10 | 19 | 588 | 0 / 0 / 0 / 0 / 0 |
 | 140 | F1.11 | 18 | 483 | 0 / 0 / 0 / 0 / 0 |
-| 141 | F1.12 | 17 | 50 | 0 / 1 / 11 / 10 / 0 |
+| 141 | F1.12 | 18 | 461 | 0 / 0 / 0 / 0 / 0 |
 | 142 | F1.13 | 17 | 453 | 0 / 0 / 0 / 0 / 0 |
 | 143 | F1.14 | 18 | 476 | 0 / 0 / 0 / 0 / 0 |
 | 144 | F1.15 | 20 | 91 | 0 / 0 / 0 / 3 / 0 |
 | 145 | F1.16 | 19 | 79 | 0 / 0 / 1 / 3 / 0 |
 | 146 | F1.17 | 19 | 551 | 0 / 0 / 0 / 0 / 0 |
 
-## SSP_141 F1.12 — Exophtalmie, myosis ou mydriase
-
-| Type | Nœud | Fiche | Détail |
-|---|---|---|---|
-| CHIFFRE | engagement | DX.11 | « 80–90 mmHg » absent de la fiche |
-| CHIFFRE | engagement | DX.11 | « 95 % » absent de la fiche |
-| CHIFFRE | engagement | DX.11 | « 35–38 mmHg » absent de la fiche |
-| CIM | gpa | DX.10 | code J15 absent de la fiche |
-| CHIFFRE | gpa | DX.10 | « 1 mg/kg/j » absent de la fiche |
-| CHIFFRE | gpa | DX.10 | « 2 mg/kg/j » absent de la fiche |
-| CHIFFRE | gpa | DX.10 | « 500–1000 mg/j » absent de la fiche |
-| CHIFFRE | gpa | DX.10 | « 80 mg/j » absent de la fiche |
-| CHIFFRE | argyll | DX.9 | « 1–3 j » absent de la fiche |
-| CHIFFRE | argyll | DX.9 | « 40–60 mg/j » absent de la fiche |
-| CHIFFRE | argyll | DX.9 | « 4 g/j » absent de la fiche |
-| CHIFFRE | argyll | DX.9 | « 2 g/j » absent de la fiche |
-| ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.12_à_Auditer) : à reconstruire depuis les fiches auditées |
-| ALGO | algorithme | toutes | « 40–60 mg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 2 mg/kg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 500–1000 mg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 80 mg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 4 g/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 35–38 mmHg » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 1 mg/kg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 2 g/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | code J15 absent des fiches |
-
 ## SSP_144 F1.15 — Altération ou perte de conscience, coma
 
 | Type | Nœud | Fiche | Détail |
 |---|---|---|---|
 | ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.15_à_Auditer) : à reconstruire depuis les fiches auditées |
-| ALGO | algorithme | toutes | « 100 UI » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 0.2–0.3 mg/kg » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 100 UI » absent des fiches auditées |
 
 ## SSP_145 F1.16 — Œdème
 
