@@ -31,7 +31,7 @@
 @media print{#barre-vial{display:none}}`;
   function actif(p) {
     const u = location.href;
-    if (p.id === "ssp") return /organigramme-examen-federal|Cascade-SSP-Trees|cascades\//.test(u) && !/reseau\/index/.test(u);
+    if (p.id === "ssp") return /organigramme-examen-federal|Cascade-SSP-Trees|cascades\//.test(u) && !/reseau\/(index|progres)/.test(u);
     return u.startsWith(p.page.replace(/index\.html$/, "")) || (p.id === "pentade" && /moteur\/anatomie/.test(u));
   }
   function poser(liste) {
