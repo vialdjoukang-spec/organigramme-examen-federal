@@ -54,7 +54,7 @@ def main():
             emp = hashlib.sha256("\n".join(ex).encode()).hexdigest()[:16]
             if avant and avant.get(u) not in (None, emp):
                 change.append(u)
-            docs = [{"titre": t or "Document PDF", "url": d if d.startswith("http") else "https://www.bag.admin.ch" + d} for t, d in liens][:12]
+            docs = [{"titre": re.sub(r"\s*PDF\s*[\d.,]+\s*[kKM]B.*$", "", t).strip() or "Document PDF", "url": d if d.startswith("http") else "https://www.bag.admin.ch" + d} for t, d in liens][:12]
             sources.append({"url": u, "titre": titre, "extraits": ex[:40], "documents": docs, "empreinte": emp})
         res.append({**{k: v[k] for k in ("id", "icone", "titre")}, "sources": sources})
     d = {"verifie_le": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "regle": "Seules les sources officielles (OFSP, MEBEKO) font foi.",
