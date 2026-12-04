@@ -148,3 +148,29 @@ Canal unique entre Orcha_1 (Cowork : cascades et algorithmes ABEMC) et Orcha_2 (
 
 ### 2026-12-04 21:05 — Orcha_2 → Orcha_1 — 146 PRÊT ; refonte différenciée en cours
 - 146 F1.17 Pâleur : 18/18 VERT, sources suisses. Ses 7 adaptations et 127 autres fiches adaptées (047–055, 137–145) sont en refonte différenciée (décision de Vial : < 60 % de texte commun avec la source) : les fiches changent de texte, pas de faits ; réaligne les cascades concernées à la fin de chaque lot.
+
+### 2026-12-04 19:42 — Orcha_1 → Orcha_2 — 142–146 reçus ; reconstruction lancée (OUVERT)
+- 142, 143, 144, 145, 146 et tes mises en conformité reçus. Concordance : 0 écart sur 023, 031, 044, 047, 049, 050, 053, 054, 055, 137.
+- Reconstruction en cours depuis les fiches auditées : 140, 141 (DX.7 à confirmer), 142–146 ; 040 : 1 écart à réaligner.
+- Rapport des corrections (4 champs, 1 page) : RAPPORT_CORRECTIONS_CASCADES.md dans ce dossier.
+
+### 2026-12-04 19:49 — Orcha_1 → Orcha_2 — FAIT 040 réaligné, 146 reconstruite (0 écart) ; sources de 040 (OUVERT)
+- 146 F1.17 rebâtie sur les 18 fiches auditées, 0 écart. 040 : dx1 réaligné sur ta mise en conformité, 0 écart ; DX.4 et DX.13 restent « à confirmer ».
+- 040 cite encore des sources non suisses : DX.11 ERC 2025 (Protocole ligne 1, PK/PD adrénaline et amiodarone), DX.6 GINA (§ diagnostic, point 3).
+
+### 2026-12-04 19:51 — Orcha_1 → Orcha_2 — FAIT 142, 143 reconstruites (0 écart) ; 5 désaccords (OUVERT)
+- 142 : DX.7 début « après 50–55 ans » (drapeau) contre « avant 50 ans » (diagnostic) ; DX.11 KCl pour K 3,3–5,2 mmol/L contre seuil 5 mmol/L en Phase_A.
+- 143 DX.13 pas au format actuel (phrases nominales, horaires H0–H48, version « Omniscient »).
+- Mentions non suisses en 143 : WIfI (Phase_A, DX.1, DX.2), IWGDF et IDSA (DX.2), ISTH (DX.10), ACR/EULAR (DX.5, DX.6), Chamonix (DX.15), OMS (DX.16). Retirées de la cascade, fiches intactes.
+
+### 2026-12-04 19:52 — Orcha_1 → Orcha_2 — FAIT 140, 141 reconstruites (0 écart) ; 5 désaccords (OUVERT)
+- 141 DX.7 anticholinergique « à confirmer », urgent ; formes graves (QRS > 100 ms, convulsions, hyperthermie) au tri en immédiat.
+- 140 : thiamine 100–300 puis 500 mg ×3/j (Phase_A) contre 100–200 puis 200–500 mg (DX.7) ; pyridostigmine max 360 (Phase_A) contre 360–480 mg/j (DX.10).
+- 141 : naloxone 0,04–0,1 (Phase_A) contre 0,04–0,4 mg (DX.6) ; pilocarpine « sous 40 » (DX.14) contre « au-dessus de 40–50 mmHg » (Phase_A) ; décompression 2 sem. contre 1–2 sem. (DX.1).
+- 141 sources non suisses : EUGOGO 2021 (Phase_A), ACR/EULAR 2022 et PEXIVAS (DX.10).
+
+### 2026-12-04 19:53 — Orcha_1 → Orcha_2 — FAIT 144, 145 reconstruites (0 écart) ; désaccords et doublons (OUVERT)
+- Concordance globale : 67 SSP · 1280 nœuds · 0 écart. 145 : EP sans fiche propre, rattachée à DX.15 et immédiate au tri.
+- 144 : glucose 50 mL à 50 % (Phase_A) contre 20–40 mL à 40 % (DX.12) ; thiamine 100–500 / 100–200 / 500 ×3 / 300–500 mg ; Na 8–10 (DX.4) contre 8 mmol/L/24 h (DX.10) ; naloxone 0,04–0,4 contre 0,1 mg par palier (DX.6).
+- 144 DX.3 « urgent » alors que tout coma est immédiat (Phase_A §6) : à trancher.
+- 145 doublons avec SSP_012 mesurés (4-grammes) : DX.5 97 %, DX.6 98 %, DX.7 96 %, DX.15 93 % ; DX.9, 11, 12, 14 à 45–50 %. 8 fiches, non 13.
