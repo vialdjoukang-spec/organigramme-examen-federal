@@ -1,0 +1,126 @@
+SSP = (49, "S2.10")
+# Algorithme décisionnel du SSP S2.10 (respiration douloureuse, sibilances, stridor) : questions oui/non, étages communicants, sorties de contrôle.
+# Cibles : "q:<id>" (question), "dx:<id>" (fiche diagnostic du SSP), "imp:<id>" (impasse : conduite par défaut).
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord les causes qui asphyxient ou tuent en quelques minutes, avant toute exploration.", "entree": "q_cetranger"},
+ {"id": "E2", "n": "É2", "titre": "Classer selon le bruit dominant", "but": "Le médecin range le patient selon le bruit qui domine, stridor, sibilances ou douleur respiratoire, car chacun désigne un étage anatomique.", "entree": "q_stridor"},
+ {"id": "E3A", "n": "É3A", "titre": "Stridor : quel obstacle laryngé ou trachéal", "but": "Le médecin cherche l'âge, l'antécédent opératoire ou le déclencheur qui désignent l'obstacle des voies aériennes supérieures.", "entree": "q_croup"},
+ {"id": "E3B", "n": "É3B", "titre": "Sibilances récentes : nourrisson ou infection virale", "but": "Le médecin sépare la bronchiolite du nourrisson de la bronchite virale de l'enfant plus grand et de l'adulte.", "entree": "q_nourrisson"},
+ {"id": "E3C", "n": "É3C", "titre": "Sibilances récidivantes ou chroniques", "but": "Le médecin distingue l'asthme, sa complication aspergillaire et la BPCO par l'histoire et la spirométrie.", "entree": "q_asthme"},
+ {"id": "E3D", "n": "É3D", "titre": "Respiration douloureuse : plèvre ou embolie", "but": "Le médecin évalue l'embolie pulmonaire avant d'accepter une cause infectieuse ou bénigne de la douleur pleurale.", "entree": "q_ep_proba"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe maintenant le patient selon le bruit dominant.",
+ "E2>E3A": "Le bruit est inspiratoire et vient du larynx ou de la trachée : le médecin cherche la nature de l'obstacle.",
+ "E2>E3B": "Les sibilances sont récentes et inaugurales : le médecin cherche une infection virale des bronches ou des bronchioles.",
+ "E2>E3C": "Les sibilances reviennent ou durent : le médecin cherche une maladie bronchique chronique.",
+ "E2>E3D": "Ni stridor ni sibilances ne dominent, et la douleur suit la respiration : le médecin explore la plèvre et la circulation pulmonaire.",
+ "E3B>E3C": "Aucune cause virale récente ne se confirme : le médecin cherche une maladie bronchique récidivante.",
+}
+
+Q = {
+ # É1
+ "q_cetranger": {"e": "E1", "q": "L'asphyxie a-t-elle commencé brutalement pendant un repas ou un jeu, avec impossibilité de parler ou toux inefficace ?",
+   "pourquoi": "Un corps étranger enclavé dans le larynx supprime toute ventilation, et seules les manœuvres immédiates de désobstruction sauvent le patient.",
+   "comment": "Le médecin observe si le patient porte les mains à la gorge, peut parler et tousse efficacement ; il interroge l'entourage sur le repas ou le jeu.",
+   "oui": "dx:dx11", "non": "q_oedeme", "lo": "fausse route", "ln": "pas de fausse route"},
+ "q_oedeme": {"e": "E1", "q": "Un gonflement des lèvres, de la langue ou de la gorge, une urticaire ou une hypotension accompagnent-ils la dysphonie ou le stridor ?",
+   "pourquoi": "Un œdème laryngé histaminique ou bradykinique peut fermer la glotte en quelques minutes, et l'adrénaline intramusculaire doit précéder tout autre geste.",
+   "comment": "Le médecin inspecte les lèvres, la langue, le plancher buccal et la peau, mesure la pression artérielle et demande la prise d'un inhibiteur de l'enzyme de conversion.",
+   "oui": "dx:dx12", "non": "q_epiglotte", "lo": "angio-œdème", "ln": "pas d'œdème"},
+ "q_epiglotte": {"e": "E1", "q": "Le patient a-t-il une voix étouffée, une hypersialorrhée ou une dysphagie, avec un état toxique ?",
+   "pourquoi": "Une voix étouffée avec hypersialorrhée oriente vers une épiglottite ou un abcès pharyngé, qui obstruent l'étage supraglottique.",
+   "comment": "Le médecin observe la voix, la salive et la posture sans abaisser la langue, car l'examen de la gorge peut déclencher une obstruction complète.",
+   "oui": "imp:epiglottite", "non": "q_ptx", "lo": "atteinte supraglottique", "ln": "voix rauque ou normale"},
+ "q_ptx": {"e": "E1", "q": "Une douleur brutale s'accompagne-t-elle d'une détresse, d'un côté aboli et tympanique, ou d'une hausse des pressions d'insufflation chez le patient ventilé ?",
+   "pourquoi": "L'air sous tension dans la plèvre écrase les veines caves et provoque un choc obstructif, que seule la décompression immédiate corrige.",
+   "comment": "Le médecin compare l'auscultation et la percussion des deux hémithorax, cherche une déviation trachéale et lit les pressions du respirateur.",
+   "oui": "dx:dx13", "non": "q_aag", "lo": "pneumothorax compressif", "ln": "thorax symétrique"},
+ "q_aag": {"e": "E1", "q": "L'asthmatique en crise ne parle-t-il plus en phrases, avec une SpO2 inférieure à 90 % ou un silence auscultatoire ?",
+   "pourquoi": "Quand le débit d'air devient trop faible pour siffler, la crise menace la vie, et le retard de la corticothérapie reste une cause majeure de décès évitable.",
+   "comment": "Le médecin fait parler le patient, mesure la SpO2 et la fréquence respiratoire et ausculte à la recherche d'un thorax silencieux.",
+   "oui": "dx:dx15", "non": "q_ep", "lo": "asthme aigu grave", "ln": "pas de critère de gravité"},
+ "q_ep": {"e": "E1", "q": "Une dyspnée brutale avec douleur pleurale s'accompagne-t-elle d'une syncope, d'une pression systolique inférieure à 90 mmHg ou d'une désaturation malgré une auscultation claire ?",
+   "pourquoi": "Une embolie massive surcharge le ventricule droit et provoque le choc obstructif ; l'association d'une désaturation et d'une auscultation normale en est très évocatrice.",
+   "comment": "Le médecin mesure la pression, la fréquence cardiaque et la SpO2, ausculte les poumons, regarde les jugulaires et examine les deux mollets.",
+   "oui": "dx:dx14", "non": "q_stridor", "lo": "embolie suspecte", "ln": "pas de signe"},
+ # É2
+ "q_stridor": {"e": "E2", "q": "Le bruit dominant est-il inspiratoire et audible au niveau du cou, avec une modification de la voix ou de la toux ?",
+   "pourquoi": "Un flux turbulent à travers un larynx ou une trachée rétrécis produit un stridor inspiratoire, qui désigne les voies aériennes supérieures.",
+   "comment": "Le médecin écoute le bruit au cou et au thorax, précise s'il domine à l'inspiration et note la voix rauque ou la toux aboyante.",
+   "oui": "q_croup", "non": "q_sibilances", "lo": "stridor", "ln": "pas de stridor"},
+ "q_sibilances": {"e": "E2", "q": "Le patient siffle-t-il surtout à l'expiration, avec des sibilances diffuses à l'auscultation ?",
+   "pourquoi": "Le rétrécissement des petites bronches produit un sifflement expiratoire, qui désigne l'étage bronchique.",
+   "comment": "Le médecin ausculte les deux champs pulmonaires en expiration forcée et note la distribution des sibilances.",
+   "oui": "q_recent", "non": "q_ep_proba", "lo": "sibilances", "ln": "douleur respiratoire"},
+ "q_recent": {"e": "E2", "q": "Les sibilances forment-elles un premier épisode récent, apparu avec une infection respiratoire ?",
+   "pourquoi": "Un premier épisode viral oriente vers la bronchiolite ou la bronchite, alors que des épisodes répétés orientent vers une maladie bronchique chronique.",
+   "comment": "Le médecin demande s'il existe des épisodes semblables auparavant, une rhinite ou une fièvre récentes, et l'âge de l'enfant.",
+   "oui": "q_nourrisson", "non": "q_asthme", "lo": "premier épisode", "ln": "récidivant"},
+ # É3A
+ "q_croup": {"e": "E3A", "q": "Un enfant de 6 mois à 3 ans présente-t-il une toux aboyante, une voix rauque et un stridor nocturne, sans bavage ?",
+   "pourquoi": "L'œdème viral de la région sous-glottique, la plus étroite chez l'enfant, produit cette triade, que le score de Westley gradue.",
+   "comment": "Le médecin examine l'enfant assis au calme dans les bras de ses parents, sans le faire pleurer, et calcule le score de Westley.",
+   "oui": "dx:dx5", "non": "q_thyro", "lo": "faux croup", "ln": "pas de croup"},
+ "q_thyro": {"e": "E3A", "q": "Le stridor est-il apparu dès l'extubation d'une chirurgie thyroïdienne, avec une voix presque normale ?",
+   "pourquoi": "Une lésion des deux nerfs récurrents fige les cordes vocales près de la ligne médiane, ce qui conserve la voix mais ferme la glotte à l'inspiration.",
+   "comment": "Le médecin inspecte le cou à la recherche d'un hématome, dose le calcium ionisé et demande une nasofibroscopie dès la stabilisation.",
+   "oui": "dx:dx10", "non": "q_intub", "lo": "post-thyroïdectomie", "ln": "pas de chirurgie"},
+ "q_intub": {"e": "E3A", "q": "Un stridor biphasique progressif est-il apparu des semaines à des mois après une intubation ou une trachéotomie ?",
+   "pourquoi": "Une ulcération par la sonde ou le ballonnet guérit en fibrose circonférentielle et crée un obstacle fixe, souvent pris à tort pour un asthme.",
+   "comment": "Le médecin recherche un séjour aux soins intensifs, écoute le bruit aux deux temps respiratoires et demande une courbe débit-volume et une endoscopie.",
+   "oui": "dx:dx8", "non": "q_dcv", "lo": "sténose post-intubation", "ln": "pas d'intubation"},
+ "q_dcv": {"e": "E3A", "q": "Le stridor survient-il par crises déclenchées par l'effort, un irritant ou une émotion, sans désaturation, et cède-t-il spontanément ?",
+   "pourquoi": "Une fermeture paradoxale des cordes vocales à l'inspiration imite un asthme ou une obstruction organique, mais ne fait pas désaturer.",
+   "comment": "Le médecin mesure la SpO2 pendant la crise et demande une laryngoscopie pendant les symptômes, qui montre l'adduction paradoxale.",
+   "oui": "dx:dx7", "non": "imp:stridor", "lo": "crises fonctionnelles", "ln": "aucun profil"},
+ # É3B
+ "q_nourrisson": {"e": "E3B", "q": "S'agit-il d'un nourrisson qui tousse, respire vite et siffle après une rhinite ?",
+   "pourquoi": "Le virus obstrue des bronchioles de très petit calibre, et le très jeune nourrisson fait des apnées.",
+   "comment": "Le médecin compte la fréquence respiratoire, cherche les signes de lutte, mesure la SpO2 et demande si une apnée a été observée.",
+   "oui": "dx:dx6", "non": "q_bronchite", "lo": "bronchiolite", "ln": "enfant plus grand ou adulte"},
+ "q_bronchite": {"e": "E3B", "q": "La toux dure-t-elle depuis moins de 3 semaines, avec des signes vitaux normaux et une auscultation sans foyer ?",
+   "pourquoi": "Une bronchite virale guérit seule, et l'enjeu reste d'exclure une pneumonie par les signes vitaux et l'examen pulmonaire.",
+   "comment": "Le médecin mesure la température, la fréquence respiratoire et la SpO2, et ausculte à la recherche de râles en foyer.",
+   "oui": "dx:dx2", "non": "q_asthme", "lo": "bronchite virale", "ln": "autre tableau"},
+ # É3C
+ "q_asthme": {"e": "E3C", "q": "Les épisodes de sifflement, de toux ou d'oppression varient-ils dans le temps, avec une réversibilité du VEMS après salbutamol ?",
+   "pourquoi": "L'asthme se définit par des symptômes variables et une limitation variable du débit expiratoire, qu'un bronchodilatateur corrige.",
+   "comment": "Le médecin fait une spirométrie avant et après salbutamol et cherche une hausse du VEMS d'au moins 12 % et 200 mL.",
+   "oui": "q_abpa", "non": "q_bpco", "lo": "asthme", "ln": "obstruction peu réversible"},
+ "q_abpa": {"e": "E3C", "q": "L'asthme se déstabilise-t-il avec une éosinophilie, des IgE totales très élevées et des bouchons muqueux au scanner ?",
+   "pourquoi": "Une hypersensibilité contre Aspergillus produit des bouchons muqueux qui détruisent la paroi bronchique en bronchectasies centrales.",
+   "comment": "Le médecin dose les IgE totales et les IgE spécifiques contre Aspergillus, compte les éosinophiles et demande un scanner thoracique.",
+   "oui": "dx:dx9", "non": "dx:dx1", "lo": "aspergillose", "ln": "asthme simple"},
+ "q_bpco": {"e": "E3C", "q": "Un fumeur décrit-il une dyspnée d'effort progressive avec toux et expectoration chroniques, et un rapport VEMS sur CVF inférieur à 0,70 après bronchodilatateur ?",
+   "pourquoi": "Le tabac remodèle les petites bronches et détruit les alvéoles, ce qui réduit le débit expiratoire de façon peu réversible.",
+   "comment": "Le médecin chiffre le tabagisme et fait une spirométrie après bronchodilatateur.",
+   "oui": "dx:dx3", "non": "imp:sibilances", "lo": "BPCO", "ln": "aucun profil"},
+ # É3D
+ "q_ep_proba": {"e": "E3D", "q": "La probabilité clinique d'embolie pulmonaire est-elle élevée, ou la règle PERC et les D-dimères ajustés à l'âge sont-ils positifs ?",
+   "pourquoi": "Une pleurésie virale ne se retient qu'après évaluation de l'embolie, qui peut se présenter par une simple douleur pleurale.",
+   "comment": "Le médecin calcule le score de Wells ou de Genève révisé, applique la règle PERC si la probabilité est faible, puis dose les D-dimères ajustés à l'âge.",
+   "oui": "dx:dx14", "non": "q_pneumonie", "lo": "embolie à exclure", "ln": "embolie écartée"},
+ "q_pneumonie": {"e": "E3D", "q": "La douleur pleurale s'accompagne-t-elle de fièvre, de toux et de râles en foyer ?",
+   "pourquoi": "Une infection du parenchyme qui gagne la plèvre pariétale provoque une douleur à chaque inspiration, et seul un infiltrat nouveau à l'imagerie prouve la pneumonie.",
+   "comment": "Le médecin prend la température, ausculte le foyer, calcule le score CRB-65 et demande une radiographie thoracique.",
+   "oui": "dx:dx4", "non": "imp:douleur", "lo": "pneumonie", "ln": "pas de foyer"},
+}
+
+IMPASSES = {
+ "epiglottite": {"titre": "Suspicion d'épiglottite ou d'abcès pharyngé", "texte": "Le médecin n'examine pas la gorge, engage le 144 et transfère le patient avec accompagnement médical, car aucun examen ne précède la sécurisation des voies aériennes au bloc opératoire."},
+ "stridor": {"titre": "Aucune cause de stridor ne se confirme", "texte": "Le médecin demande une laryngoscopie lorsque la situation est stable, car elle confirme le siège et la cause de l'obstacle, et il recherche une compression par un goitre plongeant ou une tumeur trachéale."},
+ "sibilances": {"titre": "Aucune maladie bronchique ne se confirme", "texte": "Le médecin recherche un asthme cardiaque par œdème pulmonaire chez le sujet âgé, et fait une bronchoscopie devant un wheezing localisé, qui peut trahir un corps étranger ou une tumeur."},
+ "douleur": {"titre": "Aucune cause pleurale ne se confirme", "texte": "Le médecin pense à la péricardite, au syndrome coronarien aigu, aux fractures costales, au syndrome de Tietze et au zona, et ne retient une pleurésie virale ou pariétale qu'après exclusion raisonnable des causes graves."},
+}
+
+# Sorties de contrôle : après un diagnostic, une réponse « oui » renvoie vers une autre question.
+SORTIES = {
+ "dx5": [{"q": "Le stridor résiste-t-il aux corticoïdes et à l'adrénaline, ou l'enfant devient-il toxique et très fébrile ?", "vers": "q_cetranger", "pourquoi": "Un croup résistant fait suspecter une trachéite bactérienne à Staphylococcus aureus ou un corps étranger."}],
+ "dx7": [{"q": "Une désaturation, une urticaire, un angio-œdème ou une hypotension apparaissent-ils ?", "vers": "q_oedeme", "pourquoi": "Ces signes ne sont pas compatibles avec un trouble fonctionnel isolé et imposent l'adrénaline IM sans attendre."}],
+ "dx1": [{"q": "La crise résiste-t-elle aux bronchodilatateurs, avec des phrases incomplètes ou un silence auscultatoire ?", "vers": "q_aag", "pourquoi": "Une crise qui résiste devient un asthme aigu grave, qui relève du magnésium IV et des soins intensifs."}],
+ "dx2": [{"q": "La fièvre dépasse-t-elle 38,5 °C plus de 3 jours, ou une douleur pleurale apparaît-elle ?", "vers": "q_pneumonie", "pourquoi": "Une fièvre prolongée oriente vers une pneumonie ou une grippe compliquée."}],
+ "dx4": [{"q": "La douleur pleurale persiste-t-elle sans infiltrat à l'imagerie ?", "vers": "q_ep_proba", "pourquoi": "Une pleurésie sans pneumonie prouvée impose d'évaluer de nouveau l'embolie pulmonaire."}],
+ "dx3": [{"q": "Une douleur thoracique brutale avec aggravation soudaine de la dyspnée apparaît-elle ?", "vers": "q_ptx", "pourquoi": "Le médecin écarte un pneumothorax avant de conclure à une simple exacerbation."}],
+}

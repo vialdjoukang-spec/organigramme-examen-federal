@@ -105,6 +105,13 @@ data = {"ssp": fiches["ssp"], "etages": ET, "passages": algo.get("PASSAGES", {})
             "ALGORITHME PROVISOIRE : écrit avant la porte des skills médicaux, il attend sa révision." if PROVISOIRE else "",
             ("Contrôles médicaux non satisfaits : " + " · ".join(defauts[:3]) + (f" (+{len(defauts) - 3})" if len(defauts) > 3 else "") + ".") if PROVISOIRE and defauts else "",
             "" if audite else "Fiches de ce SSP non encore auditées : questions, seuils et traitements restent provisoires."] if x)}
+# Termes sémiologiques définis au survol : seuls ceux présents dans ce SSP sont embarqués (base commune semio.json).
+_sem = ICI / "semio.json"
+if _sem.exists():
+    import re as _re
+    _base = json.loads(_sem.read_text(encoding="utf-8")); _txt = json.dumps({k: data[k] for k in ("q", "dx", "impasses", "etages")}, ensure_ascii=False).lower()
+    _pres = lambda f: _re.search(r"(?<![\w])" + _re.escape(f.lower()) + r"(?![\w])", _txt)
+    data["semio"] = {t: {"def": v["def"], "variantes": v.get("variantes", [])} for t, v in _base.items() if any(_pres(f) for f in [t, *v.get("variantes", [])] if f)}
 html = (ICI / "gabarit_algo.html").read_text(encoding="utf-8").replace("/*__DATA__*/", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")).replace("__TITRE__", f"Algorithme {code}")
 out = cands[0].parent / f"{code}_algorithme.html"; out.write_text(html, encoding="utf-8")
 print(f"{num} {code} {'PROVISOIRE' if PROVISOIRE else 'VERT'} · {len(Q)} questions · {len(dx)} fiches atteintes · {len(ET)} étages · {out}")

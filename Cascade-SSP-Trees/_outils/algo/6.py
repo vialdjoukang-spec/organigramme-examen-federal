@@ -52,7 +52,7 @@ Q = {
    "oui": "dx:dx21", "non": "q_sero", "lo": "rigidité sous neuroleptique", "ln": "pas de rigidité"},
  "q_sero": {"e": "E1", "q": "Le patient présente-t-il un clonus, des sueurs et une agitation après l'ajout ou l'association d'un sérotoninergique ?",
    "pourquoi": "L'excès de sérotonine produit une hyperactivité neuromusculaire et autonome qui génère de la chaleur.",
-   "comment": "Le médecin cherche un clonus inductible ou oculaire, une hyperréflexie et relit les médicaments des jours précédents.",
+   "comment": "Le médecin cherche un clonus inductible ou oculaire, une hyperréflexie, relit les médicaments des jours précédents et contacte Tox Info Suisse (145).",
    "oui": "dx:dx22", "non": "q_charcot", "lo": "toxidrome sérotoninergique", "ln": "pas de clonus"},
  "q_charcot": {"e": "E1", "q": "La fièvre avec frissons s'accompagne-t-elle d'un ictère et d'une douleur de l'hypochondre droit ?",
    "pourquoi": "La bile infectée sous pression passe dans le sang ; le drainage biliaire est seul à lever l'obstacle.",

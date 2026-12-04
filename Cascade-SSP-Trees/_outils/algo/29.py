@@ -1,19 +1,19 @@
 SSP = (29, "S1.13")
 # Algorithme décisionnel du SSP S1.13 (microcéphalie et macrocéphalie).
 ETAGES = [
- {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin écarte l'état de mal, la méningite, la dysfonction de valve, l'hémorragie du prématuré et le traumatisme infligé avant de lire la courbe.", "entree": "q_etatmal"},
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin écarte l'état de mal, la méningite, la dysfonction de valve, l'hémorragie du prématuré, le traumatisme infligé et l'engagement sur craniosténose syndromique avant de lire la courbe.", "entree": "q_etatmal"},
  {"id": "E2", "n": "É2", "titre": "Lire la courbe et la forme du crâne", "but": "Le médecin sépare la macrocéphalie qui accélère, la macrocéphalie stable, la microcéphalie et le crâne déformé.", "entree": "q_macro"},
  {"id": "E3A", "n": "É3A", "titre": "Macrocéphalie qui accélère", "but": "Le médecin identifie à l'imagerie le sang, la masse ou le liquide qui fait grossir la tête.", "entree": "q_collection"},
  {"id": "E3B", "n": "É3B", "titre": "Macrocéphalie stable", "but": "Le médecin sépare une maladie de surcharge d'une macrocéphalie familiale bénigne.", "entree": "q_surcharge"},
  {"id": "E3C", "n": "É3C", "titre": "Microcéphalie", "but": "Le médecin cherche une infection congénitale, l'alcool ou une cause génétique.", "entree": "q_torch"},
- {"id": "E3D", "n": "É3D", "titre": "Crâne déformé", "but": "Le médecin reconnaît la craniosténose décompensée avant la craniosténose simple.", "entree": "q_cranio_grave"},
+ {"id": "E3D", "n": "É3D", "titre": "Crâne déformé", "but": "Le médecin confirme la craniosténose simple, la forme décompensée ayant été écartée en É1.", "entree": "q_cranio"},
 ]
 PASSAGES = {
  "E1>E2": "Aucune urgence vitale ne se dessine : le médecin lit la courbe du périmètre crânien et la forme du crâne.",
  "E2>E3A": "La tête grossit en croisant les couloirs ou avec des signes d'hypertension intracrânienne : le médecin cherche ce qui la remplit.",
  "E2>E3B": "La macrocéphalie reste stable : le médecin cherche une maladie de surcharge avant de retenir la forme familiale.",
  "E2>E3C": "La tête est petite sans suture soudée : le médecin cherche une cause congénitale.",
- "E2>E3D": "Le crâne est déformé avec une suture en crête : le médecin cherche une craniosténose et ses complications.",
+ "E2>E3D": "Le crâne est déformé avec une suture en crête : le médecin confirme la craniosténose.",
 }
 Q = {
  "q_etatmal": {"e": "E1", "q": "L'enfant convulse-t-il depuis plus de 5 minutes ?",
@@ -35,7 +35,7 @@ Q = {
  "q_secoue": {"e": "E1", "q": "Le nourrisson présente-t-il une ecchymose ou une lésion du frein alors qu'il ne se déplace pas, une convulsion afébrile ou une anamnèse incohérente ?",
    "pourquoi": "Un hématome sous-dural par secousses fait grossir la tête et récidive si l'enfant retourne dans le même milieu.",
    "comment": "Le médecin examine toute la peau et la bouche, demande un fond d'œil et une imagerie cérébrale, et contacte le groupe de protection de l'enfant.",
-   "oui": "dx:dx8", "non": "q_macro", "lo": "traumatisme infligé", "ln": "aucun signe sentinelle"},
+   "oui": "dx:dx8", "non": "q_cranio_grave", "lo": "traumatisme infligé", "ln": "aucun signe sentinelle"},
  "q_macro": {"e": "E2", "q": "Le périmètre crânien se situe-t-il au-dessus de la norme ?",
    "pourquoi": "Une grosse tête et une petite tête n'ont pas les mêmes causes.",
    "comment": "Le médecin reporte la mesure sur la courbe adaptée au sexe et à l'âge.",
@@ -47,7 +47,7 @@ Q = {
  "q_forme": {"e": "E2", "q": "Le crâne a-t-il une forme anormale, avec une suture palpable en crête ?",
    "pourquoi": "Une suture soudée trop tôt arrête la croissance du crâne perpendiculairement à elle.",
    "comment": "Le médecin regarde le crâne d'en haut, palpe les sutures et la fontanelle.",
-   "oui": "q_cranio_grave", "non": "q_torch", "lo": "crâne déformé", "ln": "forme normale"},
+   "oui": "q_cranio", "non": "q_torch", "lo": "crâne déformé", "ln": "forme normale"},
  "q_collection": {"e": "E3A", "q": "L'imagerie montre-t-elle une collection sous-durale ou le fond d'œil des hémorragies rétiniennes ?",
    "pourquoi": "Une collection sous-durale chez le nourrisson impose d'exclure un traumatisme infligé.",
    "comment": "Le médecin demande une échographie transfontanellaire ou une IRM, puis un fond d'œil.",
@@ -84,10 +84,10 @@ Q = {
    "pourquoi": "Une cause génétique ou syndromique guide la surveillance et le conseil génétique.",
    "comment": "Le médecin examine la morphologie, retrace le développement et adresse en génétique.",
    "oui": "dx:dx7", "non": "imp:micro", "lo": "syndrome génétique", "ln": "aucun profil"},
- "q_cranio_grave": {"e": "E3D", "q": "L'enfant porteur d'une craniosténose syndromique présente-t-il des signes d'engagement, une exophtalmie sévère ou des apnées sévères ?",
+ "q_cranio_grave": {"e": "E1", "q": "L'enfant porteur d'une craniosténose syndromique présente-t-il des signes d'engagement, une exophtalmie sévère ou des apnées sévères ?",
    "pourquoi": "Plusieurs sutures soudées élèvent la pression intracrânienne et rétrécissent les voies aériennes.",
    "comment": "Le médecin évalue la respiration, la vigilance, la position des globes et la cornée.",
-   "oui": "dx:dx15", "non": "q_cranio", "lo": "craniosténose décompensée", "ln": "stable"},
+   "oui": "dx:dx15", "non": "q_macro", "lo": "craniosténose décompensée", "ln": "pas de craniosténose décompensée"},
  "q_cranio": {"e": "E3D", "q": "La soudure prématurée d'une ou plusieurs sutures se confirme-t-elle ?",
    "pourquoi": "Une craniosténose se traite mieux tôt, car l'option endoscopique se pratique avant 4 mois.",
    "comment": "Le médecin adresse l'enfant en neurochirurgie pédiatrique, qui confirme par l'imagerie.",
@@ -104,7 +104,7 @@ SORTIES = {
  "dx1": [{"q": "La courbe franchit-elle 2 couloirs vers le haut, ou un retard ou une régression apparaissent-ils ?", "vers": "q_collection", "pourquoi": "Une cassure ou un retard exclut la forme familiale et impose une imagerie rapide."}],
  "dx2": [{"q": "Un hématome sous-dural apparaît-il à l'imagerie ?", "vers": "q_secoue", "pourquoi": "Un hématome sous-dural impose un bilan complet de maltraitance avec fond d'œil."}],
  "dx4": [{"q": "Le nouveau-né convulse-t-il ?", "vers": "q_etatmal", "pourquoi": "Les convulsions néonatales traduisent une atteinte corticale étendue."}],
- "dx5": [{"q": "Une fontanelle bombée avec vomissements et regard en coucher de soleil apparaît-elle ?", "vers": "q_cranio_grave", "pourquoi": "L'hypertension intracrânienne impose un avis neurochirurgical le jour même."}],
+ "dx5": [{"q": "Une fontanelle bombée avec vomissements et regard en coucher de soleil apparaît-elle ?", "vers": "q_cranio_grave", "pourquoi": "L'hypertension intracrânienne aiguë impose une hospitalisation en neurochirurgie pédiatrique."}],
  "dx6": [{"q": "Une régression psychomotrice apparaît-elle ?", "vers": "imp:regression", "pourquoi": "Une régression n'appartient pas au syndrome et impose la recherche d'une autre cause traitable."}],
  "dx7": [{"q": "Une faiblesse des jambes apparaît-elle chez un enfant trisomique ?", "vers": "imp:moelle", "pourquoi": "Une instabilité cervicale peut comprimer la moelle."}],
 }

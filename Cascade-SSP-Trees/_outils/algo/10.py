@@ -43,7 +43,7 @@ Q = {
    "oui": "dx:dx19", "non": "q_loges", "lo": "douleur sans signe", "ln": "abdomen concordant"},
  "q_loges": {"e": "E1", "q": "Une douleur de membre croissante, résistante à la morphine, s'aggrave-t-elle à l'étirement passif des doigts ou des orteils ?",
    "pourquoi": "La pression dans une loge fermée dépasse la perfusion capillaire et nécrose muscles et nerfs.",
-   "comment": "Le médecin retire le plâtre, palpe les loges, étire passivement les extrémités et mesure la pression si doute.",
+   "comment": "Le médecin fend le plâtre jusqu'à la peau, palpe les loges, étire passivement les extrémités et mesure la pression si doute.",
    "oui": "dx:dx22", "non": "q_torsion", "lo": "loge tendue", "ln": "membre souple"},
  "q_torsion": {"e": "E1", "q": "Une douleur scrotale unilatérale brutale, sans fièvre, survient-elle avec un testicule ascensionné ?",
    "pourquoi": "La torsion du cordon nécrose le testicule en quelques heures ; la chirurgie ne doit pas attendre l'échographie.",

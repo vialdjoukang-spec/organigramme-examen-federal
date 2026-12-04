@@ -77,7 +77,7 @@ Q = {
    "oui": "dx:dx6", "non": "q_impaction", "lo": "régurgitations", "ln": "aucune régurgitation"},
  # É3C
  "q_impaction": {"e": "E3C", "q": "Le patient ne peut-il plus avaler sa salive depuis un repas, avec une douleur rétrosternale ?",
-   "pourquoi": "Une impaction complète expose à l'inhalation et à la nécrose de la paroi et impose une endoscopie en urgence.",
+   "pourquoi": "Une impaction complète expose à l'inhalation et à la nécrose de la paroi et impose une endoscopie dans les 6 heures, idéalement dans les 2 heures ; une obstruction incomplète permet un délai de 24 heures, et le glucagon ne retarde jamais l'endoscopie.",
    "comment": "Le médecin fait boire une gorgée d'eau et observe si le patient la recrache ; il le laisse à jeun et assis.",
    "oui": "dx:dx13", "non": "q_cancer", "lo": "aphagie", "ln": "salive déglutie"},
  "q_cancer": {"e": "E3C", "q": "La dysphagie progresse-t-elle des solides vers les liquides, avec amaigrissement, anémie ou âge supérieur à 50 ans ?",

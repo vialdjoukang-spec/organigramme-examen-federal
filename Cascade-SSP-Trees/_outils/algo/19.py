@@ -27,7 +27,7 @@ Q = {
    "comment": "Le médecin observe le patient assis sans l'allonger, n'utilise jamais d'abaisse-langue et alerte l'anesthésiste et l'ORL.",
    "oui": "dx:dx11", "non": "q_oedeme", "lo": "épiglottite", "ln": "pas de bavage fébrile"},
  "q_oedeme": {"e": "E1", "q": "La langue, les lèvres ou la gorge gonflent-elles après une exposition ou sous IEC, avec voix modifiée ou dysphagie salivaire ?",
-   "pourquoi": "L'œdème laryngé ferme la filière en minutes ; l'adrénaline IM traite l'anaphylaxie, l'icatibant le mécanisme bradykinique.",
+   "pourquoi": "L'œdème laryngé ferme la filière en minutes ; l'adrénaline 0,3 à 0,5 mg IM traite l'anaphylaxie, l'icatibant 30 mg SC le mécanisme bradykinique.",
    "comment": "Le médecin inspecte la bouche sans instrument, écoute la voix et la respiration et demande l'exposition et les médicaments.",
    "oui": "dx:dx13", "non": "q_bilat", "lo": "œdème laryngé", "ln": "pas d'œdème"},
  "q_bilat": {"e": "E1", "q": "Un stridor inspiratoire avec une voix presque normale est-il apparu après une thyroïdectomie, une intubation ou dans une maladie neurologique ?",
@@ -63,7 +63,7 @@ Q = {
  # É3B
  "q_cancer": {"e": "E3B", "q": "Un fumeur a-t-il une dysphonie permanente depuis plus de trois semaines, avec ou sans otalgie, dysphagie ou adénopathie ?",
    "pourquoi": "Toute dysphonie permanente de plus de trois semaines chez un fumeur impose une nasofibroscopie pour exclure un carcinome du larynx.",
-   "comment": "Le médecin palpe les aires ganglionnaires et adresse sans délai en ORL pour nasofibroscopie et biopsie.",
+   "comment": "Le médecin palpe les aires ganglionnaires et adresse sans délai en ORL pour nasofibroscopie et biopsie ; un stridor impose d'abord la sécurisation des voies aériennes par désobstruction laser ou trachéotomie.",
    "oui": "dx:dx6", "non": "q_recur", "lo": "cancer suspect", "ln": "pas de facteur"},
  "q_recur": {"e": "E3B", "q": "La voix est-elle soufflée avec des fausses routes aux liquides, après une chirurgie cervicale ou thoracique ou chez un fumeur ?",
    "pourquoi": "Une corde vocale paralysée ne ferme plus la glotte ; une paralysie gauche peut révéler un cancer bronchique.",

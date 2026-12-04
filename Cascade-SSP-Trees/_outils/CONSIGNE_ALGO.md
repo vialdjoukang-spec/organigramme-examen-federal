@@ -7,6 +7,11 @@ Exporte dans CHAQUE commande bash :
 export CASCADE_MASTER=/home/claude/atelier/master CASCADE_OUTILS=/home/claude/atelier/outils CASCADE_TREES=/home/claude/organigramme-examen-federal/Cascade-SSP-Trees
 ```
 
+## Porte BLOQUANTE des skills (avant toute écriture)
+0. `python3 /home/claude/atelier/outils/algo/porte_skills.py charger <n>` : lis en entier les 6 skills affichés (skills-are-oxygen-vital, medical-accuracy-100, switzerland-medical-professor, ultra-competent-fast-doctor, concept-corelator, always-twice-check-before-delivery), puis remplis `algo/vigilance/<n>.md` (statut des fiches, chaque urgence immédiate `dx:<id>`, DD pièges, seuils sans source, une règle concrète par skill) AVANT d'écrire `algo/<n>.py` ou `dsl/<n>.py`.
+   `construire_algo.py` refuse tout fichier écrit avant le chargement, toute vigilance incomplète, toute urgence sous-estimée par rapport à sa fiche, tout étage où une fiche moins grave précède une fiche plus grave (sauf clé `derogation` motivée), et toute urgence immédiate atteinte seulement par défaut.
+   Si les fiches ne sont pas auditées, ou relèvent d'un gabarit caché (`_coordination_audit_cascades/etat_cascades.json`), redouble de prudence : vérifie chaque urgence et chaque DD contre Phase_A §4 et §10, et note dans la vigilance ce qui reste incertain.
+
 ## Boucle par SSP
 1. `python3 /home/claude/atelier/outils/generation/digest.py $CASCADE_MASTER <n>` : lis surtout Phase_A §4 et §10 (conduite décisionnelle) et les drapeaux rouges s4 de chaque DX.
 2. `python3 /home/claude/atelier/outils/algo/noeuds.py <n>` : liste des fiches-nœuds à cibler (`dx:<id>`). Si le SSP n'a pas encore de nœuds compilés, écris d'abord `generation/dsl/<n>.py` selon `/home/claude/atelier/CONSIGNE_AGENTS.md`, compile-le (VERT) et vérifie la couverture (VERT).

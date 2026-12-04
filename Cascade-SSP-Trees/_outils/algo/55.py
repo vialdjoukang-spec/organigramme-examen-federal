@@ -1,0 +1,126 @@
+SSP = (55, "S3.4")
+# Algorithme décisionnel du SSP S3.4 (modification du transit intestinal, incontinence anale) : questions oui/non, étages communicants, sorties de contrôle.
+# Cibles : "q:<id>" (question), "dx:<id>" (fiche diagnostic du SSP), "imp:<id>" (impasse : conduite par défaut).
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale ou fonctionnelle", "but": "Le médecin écarte d'abord la perforation stercorale, la compression médullaire et la queue de cheval, qui tuent ou détruisent la fonction sphinctérienne en quelques heures.", "entree": "q_perfo"},
+ {"id": "E2", "n": "É2", "titre": "Classer la plainte selon les signes d'alarme, la constipation et le terrain", "but": "Le médecin range le trouble dans un des quatre profils (signe d'alarme digestif, constipation ou évacuation difficile, incontinence sur terrain lésionnel, trouble fonctionnel), car chaque profil ouvre son propre étage.", "entree": "q_alarme"},
+ {"id": "E3A", "n": "É3A", "titre": "Signe d'alarme digestif : colite, obstacle, prolapsus ou cancer", "but": "Le médecin cherche la colite aiguë grave, la subocclusion tumorale et le prolapsus étranglé, puis le cancer colorectal.", "entree": "q_colite"},
+ {"id": "E3B", "n": "É3B", "titre": "Constipation ou évacuation difficile : fécalome ou trouble de la défécation", "but": "Le médecin cherche d'abord un fécalome avec regorgement, puis une encoprésie de l'enfant, une dyssynergie ou une rectocèle.", "entree": "q_fecalome"},
+ {"id": "E3C", "n": "É3C", "titre": "Incontinence ou diarrhée chronique sur terrain lésionnel", "but": "Le médecin rattache le trouble à la résection rectale, à l'accouchement, à la radiothérapie ou à la sclérodermie, ou au diabète.", "entree": "q_lars"},
+ {"id": "E3D", "n": "É3D", "titre": "Trouble du transit sans terrain : diagnostic fonctionnel positif", "but": "Le médecin pose positivement un intestin irritable selon Rome IV, après un bilan minimal normal.", "entree": "q_sii"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ni neurologique ne se dessine : le médecin classe maintenant la plainte.",
+ "E2>E3A": "Un signe d'alarme digestif est présent : le médecin cherche une colite grave, un obstacle, un prolapsus étranglé ou un cancer.",
+ "E2>E3B": "La constipation ou l'évacuation difficile domine : le médecin cherche un fécalome, puis un trouble de la défécation.",
+ "E2>E3C": "L'incontinence ou la diarrhée chronique survient sur un terrain lésionnel : le médecin identifie la lésion en cause.",
+ "E2>E3D": "Aucun signe d'alarme ni terrain lésionnel ne se dessine : le médecin cherche les critères d'un trouble fonctionnel.",
+ "E3D>E3A": "Le bilan minimal est anormal ou un drapeau rouge apparaît : le médecin recherche un cancer colorectal.",
+}
+
+Q = {
+ # É1
+ "q_perfo": {"e": "E1", "q": "Un patient constipé chronique présente-t-il une douleur abdominale brutale avec défense, un choc ou une confusion inexpliquée ?",
+   "pourquoi": "Un fécalome dur provoque un ulcère ischémique de pression qui se perfore ; la péritonite stercorale tue souvent le sujet âgé, chez qui la confusion remplace la douleur.",
+   "comment": "Le médecin mesure les signes vitaux, palpe l'abdomen à la recherche d'une défense, dose le lactate et demande un scanner injecté, sans lavement préalable.",
+   "oui": "dx:dx13", "non": "q_moelle", "lo": "perforation suspecte", "ln": "abdomen souple"},
+ "q_moelle": {"e": "E1", "q": "Une dorsalgie nouvelle s'accompagne-t-elle d'un niveau sensitif, d'une faiblesse progressive des jambes ou d'une rétention indolore, surtout chez un patient atteint de cancer ?",
+   "pourquoi": "Une métastase, un abcès ou un hématome écrase la moelle ; l'état neurologique au moment du traitement prédit la récupération.",
+   "comment": "Le médecin cherche un niveau sensitif à la piqûre, cote la force des membres inférieurs, mesure le résidu vésical et demande une IRM de toute la moelle en urgence.",
+   "oui": "dx:dx12", "non": "q_qdc", "lo": "syndrome médullaire", "ln": "pas de niveau"},
+ "q_qdc": {"e": "E1", "q": "Une anesthésie en selle, un trouble mictionnel ou une incontinence récente apparaissent-ils au cours d'une lombosciatique ?",
+   "pourquoi": "La compression des racines sacrées détruit la commande de la vessie et du rectum ; chaque heure de retard compromet la récupération sphinctérienne.",
+   "comment": "Le médecin teste la sensibilité du périnée, des fesses et de la face postérieure des cuisses, évalue le tonus anal au toucher rectal et mesure le résidu post-mictionnel.",
+   "oui": "dx:dx11", "non": "q_alarme", "lo": "queue de cheval", "ln": "pas d'atteinte sacrée"},
+ # É2
+ "q_alarme": {"e": "E2", "q": "Une rectorragie, une diarrhée sanglante, un ballonnement avec arrêt progressif des gaz, une masse anale irréductible ou un changement récent du transit après 50 ans sont-ils présents ?",
+   "pourquoi": "Ces signes trahissent une cause organique, inflammatoire, obstructive ou tumorale, qui passe avant tout diagnostic fonctionnel.",
+   "comment": "Le médecin interroge sur le sang, la date du changement et les gaz, inspecte la marge anale et fait un toucher rectal.",
+   "oui": "q_colite", "non": "q_constip", "lo": "signe d'alarme", "ln": "aucun signe d'alarme"},
+ "q_constip": {"e": "E2", "q": "La plainte dominante est-elle une constipation, des efforts d'évacuation ou des souillures liquides chez un patient constipé ?",
+   "pourquoi": "Une constipation ou une fausse diarrhée oriente vers un fécalome ou un trouble de la défécation, que le lopéramide aggraverait.",
+   "comment": "Le médecin fait décrire la fréquence, la consistance selon Bristol et les efforts, puis fait un toucher rectal.",
+   "oui": "q_fecalome", "non": "q_terrain", "lo": "constipation", "ln": "diarrhée ou incontinence"},
+ "q_terrain": {"e": "E2", "q": "L'incontinence ou la diarrhée chronique survient-elle après une résection rectale, un accouchement traumatique, une radiothérapie pelvienne, ou sur une sclérodermie ou un diabète ancien ?",
+   "pourquoi": "Une lésion du réservoir, du sphincter, de la muqueuse ou de l'innervation explique l'incontinence et oriente le traitement.",
+   "comment": "Le médecin recherche les antécédents chirurgicaux, obstétricaux, radiothérapiques, rhumatologiques et diabétiques, et cote l'incontinence par le score de Wexner.",
+   "oui": "q_lars", "non": "q_sii", "lo": "terrain lésionnel", "ln": "aucun terrain"},
+ # É3A
+ "q_colite": {"e": "E3A", "q": "Une diarrhée sanglante avec plus de six selles par jour s'accompagne-t-elle d'une fièvre, d'une tachycardie supérieure à 90 par minute ou d'une anémie ?",
+   "pourquoi": "Une colite aiguë grave expose au mégacôlon toxique et à la perforation, et impose une corticothérapie IV sans délai.",
+   "comment": "Le médecin compte les selles sanglantes, prend le pouls et la température, demande l'hémoglobine et la CRP, et proscrit les antidiarrhéiques.",
+   "oui": "dx:dx16", "non": "q_subocclusion", "lo": "colite grave", "ln": "pas de colite grave"},
+ "q_subocclusion": {"e": "E3A", "q": "Des douleurs coliques avec ballonnement, nausées et arrêt progressif des gaz s'installent-elles chez un adulte âgé ?",
+   "pourquoi": "Une tumeur sténosante distend le côlon en amont, et le cæcum distendu menace de se perforer.",
+   "comment": "Le médecin palpe et percute l'abdomen, recherche une douleur de la fosse iliaque droite et demande un CT injecté, sans lavement baryté.",
+   "oui": "dx:dx14", "non": "q_prolapsus", "lo": "subocclusion", "ln": "transit conservé"},
+ "q_prolapsus": {"e": "E3A", "q": "Une masse rectale extériorisée, œdématiée, douloureuse et irréductible est-elle visible à l'inspection périnéale ?",
+   "pourquoi": "Le sphincter serre le collet du prolapsus, l'œdème le rend irréductible, et la muqueuse évolue vers la nécrose.",
+   "comment": "Le médecin inspecte le périnée, juge la couleur de la muqueuse et contre-indique la réduction si elle est noire ou ulcérée.",
+   "oui": "dx:dx15", "non": "q_ccr", "lo": "prolapsus étranglé", "ln": "pas de prolapsus"},
+ "q_ccr": {"e": "E3A", "q": "Un changement récent du transit après 50 ans, une rectorragie, une anémie ferriprive ou une masse au toucher rectal sont-ils présents ?",
+   "pourquoi": "Une tumeur du sigmoïde ou du rectum modifie le transit et saigne à bas bruit ; le test immunologique fécal ne remplace pas la coloscopie chez un patient symptomatique.",
+   "comment": "Le médecin fait un toucher rectal, demande l'hémoglobine et la ferritine, puis organise une coloscopie rapide.",
+   "oui": "dx:dx5", "non": "imp:organique", "lo": "cancer suspect", "ln": "aucun signe tumoral"},
+ # É3B
+ "q_fecalome": {"e": "E3B", "q": "Le toucher rectal trouve-t-il un fécalome chez un patient âgé, alité ou sous médicaments constipants, avec des souillures liquides ?",
+   "pourquoi": "Le fécalome distend l'ampoule et laisse fuir des selles liquéfiées : cette fausse diarrhée s'aggrave sous lopéramide.",
+   "comment": "Le médecin fait un toucher rectal, recherche un globe vésical et revoit les opioïdes, les anticholinergiques et le fer oral.",
+   "oui": "dx:dx3", "non": "q_enfant", "lo": "fécalome", "ln": "ampoule libre"},
+ "q_enfant": {"e": "E3B", "q": "Un enfant qui a acquis la propreté souille-t-il ses sous-vêtements, avec des selles volumineuses retenues et une masse fécale palpable ?",
+   "pourquoi": "Une défécation douloureuse pousse l'enfant à retenir ses selles, le rectum se dilate et des selles liquides fuient autour de la masse.",
+   "comment": "Le médecin interroge l'enfant et ses parents sur la rétention et les souillures, palpe l'abdomen et cherche les signes d'alerte de Hirschsprung ou d'une atteinte médullaire ; chez l'adulte, la réponse est non.",
+   "oui": "dx:dx9", "non": "q_dyssyn", "lo": "encoprésie", "ln": "non concerné"},
+ "q_dyssyn": {"e": "E3B", "q": "Le patient pousse-t-il longtemps avec une évacuation incomplète, et le toucher rectal montre-t-il une contraction paradoxale du puborectal à la poussée ?",
+   "pourquoi": "Le puborectal qui se contracte au lieu de se relâcher ferme l'angle ano-rectal et empêche la vidange.",
+   "comment": "Le médecin demande au patient de pousser pendant le toucher rectal, puis confirme par au moins deux tests (ballonnet, manométrie, imagerie de la défécation).",
+   "oui": "dx:dx4", "non": "q_rectocele", "lo": "dyssynergie", "ln": "relâchement normal"},
+ "q_rectocele": {"e": "E3B", "q": "La patiente décrit-elle une boule vaginale et doit-elle appuyer sur la paroi vaginale postérieure pour évacuer ?",
+   "pourquoi": "Une cloison recto-vaginale affaiblie laisse les selles s'engager dans une poche au lieu de franchir le canal anal.",
+   "comment": "Le médecin examine le périnée en poussée et demande une défécographie, qui montre une poche retenant le contraste.",
+   "oui": "dx:dx6", "non": "imp:organique", "lo": "rectocèle", "ln": "pas de rectocèle"},
+ # É3C
+ "q_lars": {"e": "E3C", "q": "Le patient a-t-il subi une résection antérieure du rectum, avec des selles fractionnées, des impériosités ou une incontinence depuis l'opération ?",
+   "pourquoi": "La suppression du réservoir rectal et la lésion de l'innervation pelvienne provoquent des besoins fréquents et impérieux.",
+   "comment": "Le médecin cote le score LARS et vérifie qu'une endoscopie a exclu une récidive ou une sténose anastomotique.",
+   "oui": "dx:dx7", "non": "q_oasis", "lo": "LARS", "ln": "pas de résection"},
+ "q_oasis": {"e": "E3C", "q": "Une femme rapporte-t-elle un accouchement avec déchirure périnéale, forceps ou gros enfant avant l'apparition de l'incontinence ?",
+   "pourquoi": "Une déchirure du troisième ou du quatrième degré rompt le sphincter, et la pression de repos ou de contraction baisse.",
+   "comment": "Le médecin évalue le tonus et la contraction volontaire au toucher rectal, puis demande une manométrie et une échographie endo-anale.",
+   "oui": "dx:dx2", "non": "q_radique", "lo": "lésion obstétricale", "ln": "pas d'antécédent obstétrical"},
+ "q_radique": {"e": "E3C", "q": "Une radiothérapie pelvienne ou une sclérodermie précède-t-elle l'incontinence, avec des rectorragies ou des selles impérieuses ?",
+   "pourquoi": "L'endartérite radique et la fibrose sclérodermique fragilisent la muqueuse et le sphincter interne.",
+   "comment": "Le médecin demande une rectoscopie, qui montre des télangiectasies, et une manométrie, qui montre une pression de repos basse dans la sclérodermie.",
+   "oui": "dx:dx10", "non": "q_diab", "lo": "rectite ou sclérodermie", "ln": "ni radiothérapie ni sclérodermie"},
+ "q_diab": {"e": "E3C", "q": "Un diabète ancien avec neuropathie s'accompagne-t-il d'une diarrhée indolore, surtout nocturne, avec des fuites pendant le sommeil ?",
+   "pourquoi": "La neuropathie autonome désorganise la motricité intestinale et baisse le tonus sphinctérien pendant le sommeil.",
+   "comment": "Le médecin documente la neuropathie, revoit la metformine et les polyols et exclut une maladie cœliaque et une insuffisance pancréatique.",
+   "oui": "dx:dx8", "non": "imp:organique", "lo": "neuropathie autonome", "ln": "pas de diabète en cause"},
+ # É3D
+ "q_sii": {"e": "E3D", "q": "La douleur abdominale récurrente est-elle liée à la défécation, avec une alternance de selles dures et molles, sans diarrhée nocturne, depuis plusieurs mois ?",
+   "pourquoi": "L'hypersensibilité viscérale et la dysrégulation de l'axe intestin-cerveau produisent des crampes soulagées par la selle et une alternance du transit.",
+   "comment": "Le médecin vérifie les critères de Rome IV, la durée des symptômes et l'absence de réveils nocturnes par la diarrhée.",
+   "oui": "q_bilan", "non": "imp:organique", "lo": "critères de Rome IV", "ln": "critères absents"},
+ "q_bilan": {"e": "E3D", "q": "Le bilan minimal (CRP, calprotectine fécale, sérologie cœliaque avec IgA totales) est-il normal, sans aucun drapeau rouge ?",
+   "pourquoi": "Un bilan minimal normal suffit à poser positivement le diagnostic fonctionnel sans répéter les endoscopies.",
+   "comment": "Le médecin demande la formule sanguine, la CRP, la calprotectine fécale et la sérologie cœliaque, et revérifie l'absence de drapeau rouge.",
+   "oui": "dx:dx1", "non": "q_ccr", "lo": "bilan normal", "ln": "bilan anormal"},
+}
+
+IMPASSES = {
+ "organique": {"titre": "Aucun profil ne se confirme", "texte": "Le médecin documente la recherche des drapeaux rouges, fait tenir un calendrier des selles selon Bristol, cote l'incontinence par le score de Wexner, revoit les opioïdes, les anticholinergiques, la metformine et les laxatifs, organise une coloscopie si le changement est récent après 50 ans, normalise la consistance des selles et revoit le patient dans quatre à six semaines."},
+}
+
+# Sorties de contrôle : après un diagnostic, une réponse « oui » renvoie vers une autre question.
+SORTIES = {
+ "dx3": [{"q": "Une fièvre, une défense ou une douleur abdominale brutale apparaissent-elles ?", "vers": "q_perfo", "pourquoi": "Un fécalome peut ulcérer et perforer la paroi : le médecin écarte une perforation stercorale avant tout lavement."}],
+ "dx1": [{"q": "Une diarrhée nocturne, une rectorragie, un amaigrissement ou un début après 50 ans apparaissent-ils ?", "vers": "q_ccr", "pourquoi": "Un drapeau rouge nouveau impose de réévaluer le diagnostic fonctionnel et d'organiser une coloscopie."}],
+ "dx2": [{"q": "Une anesthésie en selle ou une rétention urinaire accompagnent-elles l'incontinence ?", "vers": "q_qdc", "pourquoi": "Une atteinte des racines sacrées peut se révéler par une incontinence et impose une IRM en urgence."}],
+ "dx4": [{"q": "Une rectorragie, une anémie, une perte de poids ou une masse rectale apparaissent-elles ?", "vers": "q_ccr", "pourquoi": "Une coloscopie précède tout diagnostic fonctionnel de défécation obstruée."}],
+ "dx6": [{"q": "L'incontinence porte-t-elle sur les selles solides ?", "vers": "q_oasis", "pourquoi": "Une rectocèle n'explique pas une incontinence aux selles solides, qui exige un bilan sphinctérien."}],
+ "dx7": [{"q": "Une rectorragie nouvelle, une douleur pelvienne nocturne ou une élévation de l'ACE apparaissent-elles ?", "vers": "q_ccr", "pourquoi": "Ces signes font suspecter une récidive, jamais un simple LARS."}],
+ "dx8": [{"q": "Une perte de poids rapide apparaît-elle ?", "vers": "q_ccr", "pourquoi": "Une perte de poids rapide oriente vers une malabsorption ou un cancer colorectal ou pancréatique."}],
+ "dx10": [{"q": "Une sténose irrégulière ou une masse apparaissent-elles à l'endoscopie ?", "vers": "q_ccr", "pourquoi": "Elles font rechercher une récidive ou un second cancer radio-induit."}],
+ "dx9": [{"q": "Le méconium a-t-il été émis au-delà de 48 heures, ou des marqueurs cutanés lombo-sacrés existent-ils ?", "vers": "imp:organique", "pourquoi": "Une maladie de Hirschsprung ou une dysraphie spinale doit alors être recherchée en milieu spécialisé."}],
+}

@@ -65,7 +65,7 @@ Q = {
  # É3B
  "q_volant": {"e": "E3B", "q": "Le patient s'est-il endormi au volant ou a-t-il eu un accident ou un quasi-accident par somnolence ?",
    "pourquoi": "La somnolence au volant met en danger le patient et autrui ; l'interdiction de conduire précède l'exploration.",
-   "comment": "Le médecin interroge directement sur la conduite, le métier et les accidents récents.",
+   "comment": "Le médecin contrôle les constantes, la conscience et la glycémie capillaire, puis interroge directement sur la conduite, le métier et les accidents récents.",
    "oui": "dx:dx15", "non": "q_narco", "lo": "danger routier", "ln": "conduite sûre"},
  "q_narco": {"e": "E3B", "q": "Le patient présente-t-il des chutes brèves du tonus musculaire déclenchées par le rire ou les émotions ?",
    "pourquoi": "La cataplexie signe la perte d'hypocrétine et l'irruption du sommeil paradoxal pendant la veille.",

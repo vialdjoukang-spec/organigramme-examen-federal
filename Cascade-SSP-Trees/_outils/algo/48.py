@@ -1,0 +1,127 @@
+SSP = (48, "S2.9")
+# Algorithme décisionnel du SSP S2.9 (dysphagie, odynophagie, régurgitation) : questions oui/non, étages communicants, sorties de contrôle.
+# Cibles : "q:<id>" (question), "dx:<id>" (fiche diagnostic du SSP), "imp:<id>" (impasse : conduite par défaut).
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin protège d'abord les voies aériennes, puis écarte l'AVC du tronc, la pile bouton, le caustique, la perforation, la salive bloquée et l'abcès profond, avant toute exploration de la dysphagie.", "entree": "q_airway"},
+ {"id": "E2", "n": "É2", "titre": "Classer la dysphagie par son niveau, sa consistance et son évolution", "but": "Le médecin range la dysphagie dans un des quatre profils (oropharyngée, progressive avec alarme, solides et liquides d'emblée, intermittente ou sans dysphagie vraie), car chaque profil ouvre son propre étage.", "entree": "q_oro"},
+ {"id": "E3A", "n": "É3A", "titre": "Dysphagie oropharyngée : cause neurologique ou poche pharyngée", "but": "Le médecin cherche une maladie neurologique, puis un diverticule de Zenker qu'il confirme par transit baryté.", "entree": "q_neuro"},
+ {"id": "E3B", "n": "É3B", "titre": "Dysphagie progressive avec alarme : ce que montre la gastroscopie", "but": "Le médecin fait réaliser la gastroscopie avec biopsies avant tout IPP d'épreuve et lit ce qu'elle montre.", "entree": "q_cancer"},
+ {"id": "E3C", "n": "É3C", "titre": "Solides et liquides d'emblée : trouble moteur", "but": "Le médecin cherche une achalasie par la manométrie, puis une sclérodermie par les signes cutanés.", "entree": "q_achalasie"},
+ {"id": "E3D", "n": "É3D", "titre": "Blocages intermittents, régurgitations ou boule isolée", "but": "Le médecin cherche une œsophagite à éosinophiles, un anneau, un reflux, puis un globus après exclusion de toute dysphagie vraie.", "entree": "q_eoe"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe maintenant la dysphagie par son niveau, sa consistance et son évolution.",
+ "E2>E3A": "La déglutition déclenche une toux ou un reflux nasal : le médecin cherche une cause neurologique ou une poche pharyngée.",
+ "E2>E3B": "La dysphagie progresse ou s'accompagne d'un signe d'alarme : le médecin fait réaliser la gastroscopie avec biopsies sans IPP d'épreuve.",
+ "E2>E3C": "Les solides et les liquides passent mal dès le début : le médecin cherche un trouble moteur de l'œsophage.",
+ "E2>E3D": "La dysphagie reste intermittente, ou le patient décrit seulement des régurgitations ou une boule : le médecin cherche une cause bénigne sans oublier les signes d'alarme.",
+}
+
+Q = {
+ # É1
+ "q_airway": {"e": "E1", "q": "Le patient a-t-il un stridor, une voix étouffée, une hypersialorrhée ou se tient-il assis penché en avant, avec de la fièvre ?",
+   "pourquoi": "Une épiglottite ferme le larynx en minutes, et une saturation normale ne l'exclut jamais.",
+   "comment": "Le médecin observe la posture, la voix, le bavage et la respiration sans coucher le patient et sans abaisse-langue, puis compose le 144.",
+   "oui": "dx:dx13", "non": "q_avc", "lo": "obstruction haute", "ln": "voies libres"},
+ "q_avc": {"e": "E1", "q": "La dysphagie a-t-elle débuté brutalement avec un déficit neurologique, un vertige, un hoquet, une voix rauque ou une anesthésie croisée ?",
+   "pourquoi": "L'ischémie du noyau ambigu dans le bulbe abolit la déglutition et la protection des voies aériennes, et la thrombolyse se limite à 4,5 heures.",
+   "comment": "Le médecin note l'heure du début, examine les nerfs crâniens, cherche un syndrome de Horner et une anesthésie thermo-algique croisée, puis laisse le patient à jeun.",
+   "oui": "dx:dx15", "non": "q_pile", "lo": "déficit brutal", "ln": "pas de déficit"},
+ "q_pile": {"e": "E1", "q": "Le patient, souvent un enfant, a-t-il pu avaler une pile bouton, même sans symptôme ?",
+   "pourquoi": "Le courant de la pile crée une nécrose alcaline qui atteint la profondeur de la paroi en moins de 2 heures.",
+   "comment": "Le médecin interroge sur l'heure de l'ingestion et l'appareil en cause, demande la pile identique ou l'emballage, et fait réaliser une radiographie immédiate.",
+   "oui": "dx:dx12", "non": "q_caust", "lo": "pile possible", "ln": "aucune pile"},
+ "q_caust": {"e": "E1", "q": "Le patient a-t-il avalé un produit caustique, par accident ou volontairement ?",
+   "pourquoi": "Une base ou un acide fort nécrose la paroi de l'œsophage et peut faire gonfler le larynx en quelques heures.",
+   "comment": "Le médecin identifie le produit, inspecte la bouche, écoute la voix et contacte Tox Info Suisse au 145, sans faire vomir ni neutraliser.",
+   "oui": "dx:caustique", "non": "q_perfo", "lo": "ingestion caustique", "ln": "aucune ingestion"},
+ "q_perfo": {"e": "E1", "q": "Une douleur thoracique intense, une fièvre ou un emphysème sous-cutané sont-ils apparus après des vomissements, une impaction, une endoscopie ou une dilatation ?",
+   "pourquoi": "Une brèche de l'œsophage déverse le contenu digestif dans le médiastin, et la mortalité augmente avec chaque heure de retard.",
+   "comment": "Le médecin palpe le cou à la recherche d'une crépitation, prend la température et demande un scanner avec opacification hydrosoluble, jamais un transit baryté.",
+   "oui": "dx:perforation", "non": "q_salive", "lo": "signes de brèche", "ln": "pas de brèche"},
+ "q_salive": {"e": "E1", "q": "Le patient ne peut-il plus avaler sa salive depuis qu'un aliment reste bloqué ?",
+   "pourquoi": "Une obstruction complète expose à l'inhalation et à la nécrose de la paroi ; elle fixe le délai de l'endoscopie.",
+   "comment": "Le médecin regarde si le patient crache sa salive et lui demande s'il peut avaler une gorgée de sa propre salive, sans lui donner à boire.",
+   "oui": "dx:dx11", "non": "q_abces", "lo": "salive bloquée", "ln": "salive déglutie"},
+ "q_abces": {"e": "E1", "q": "La déglutition douloureuse et fébrile s'accompagne-t-elle d'un trismus, d'une déviation de la luette, d'un torticolis ou d'un refus d'étendre le cou ?",
+   "pourquoi": "Une collection profonde du pharynx peut obstruer les voies aériennes et descendre vers le médiastin.",
+   "comment": "Le médecin mesure l'ouverture buccale, regarde la luette et le pharynx si les voies aériennes sont libres, palpe le cou et teste l'extension cervicale.",
+   "oui": "dx:dx14", "non": "q_oro", "lo": "abcès probable", "ln": "pas d'abcès"},
+ # É2
+ "q_oro": {"e": "E2", "q": "Le patient tousse-t-il ou s'étouffe-t-il en avalant, avec un reflux nasal, une voix mouillée ou une difficulté à déclencher la déglutition ?",
+   "pourquoi": "Ces signes trahissent un défaut de la phase oropharyngée, qui expose à l'inhalation, alors que le niveau ressenti du blocage trompe souvent.",
+   "comment": "Le médecin fait décrire un repas, observe la gestion de la salive, puis réalise un test de déglutition de petites quantités d'eau si le patient est vigilant et assis.",
+   "oui": "q_neuro", "non": "q_alarme", "lo": "oropharyngée", "ln": "œsophagienne"},
+ "q_alarme": {"e": "E2", "q": "La dysphagie progresse-t-elle, avec un amaigrissement, une anémie ou une odynophagie persistante, ou est-elle apparue après 50 ans ?",
+   "pourquoi": "Ces signes font craindre un cancer, et un IPP d'épreuve peut soulager une dysphagie tumorale et retarder le diagnostic.",
+   "comment": "Le médecin pèse le patient, demande l'évolution du poids et des textures tolérées, dose l'hémoglobine et note l'âge au début des troubles.",
+   "oui": "q_cancer", "non": "q_liquides", "lo": "alarme", "ln": "pas d'alarme"},
+ "q_liquides": {"e": "E2", "q": "La dysphagie touche-t-elle d'emblée les solides et les liquides ?",
+   "pourquoi": "Un obstacle mécanique bloque d'abord les solides, alors qu'un trouble moteur gêne les liquides dès le début.",
+   "comment": "Le médecin demande si l'eau passe aussi mal que la viande depuis le premier jour.",
+   "oui": "q_achalasie", "non": "q_eoe", "lo": "solides et liquides", "ln": "solides seuls ou aucun blocage"},
+ # É3A
+ "q_neuro": {"e": "E3A", "q": "Le patient a-t-il un AVC récent, une maladie de Parkinson, une SLA ou une myasthénie, ou un déficit des nerfs crâniens à l'examen ?",
+   "pourquoi": "Une atteinte des nerfs IX, X et XII retarde la phase pharyngée et laisse le bol pénétrer dans les voies aériennes, parfois sans toux.",
+   "comment": "Le médecin examine la langue, le voile, le réflexe nauséeux, la voix et la toux volontaire, cherche des fasciculations ou une fatigabilité, puis demande une vidéofluoroscopie ou une FEES.",
+   "oui": "dx:dx3", "non": "q_zenker", "lo": "cause neurologique", "ln": "examen neurologique normal"},
+ "q_zenker": {"e": "E3A", "q": "Le patient âgé régurgite-t-il des aliments non digérés longtemps après le repas, avec une halitose ou une masse cervicale gauche qui gargouille ?",
+   "pourquoi": "Une poche se forme au-dessus d'un cricopharyngien fibrosé et retient les aliments, qui remontent ensuite dans le pharynx.",
+   "comment": "Le médecin palpe le cou à gauche et demande un transit baryté avant toute endoscopie, car un endoscope à l'aveugle peut perforer la poche.",
+   "oui": "dx:dx8", "non": "imp:oro", "lo": "poche pharyngée", "ln": "aucune poche"},
+ # É3B
+ "q_cancer": {"e": "E3B", "q": "La gastroscopie avec biopsies montre-t-elle une tumeur ou une sténose irrégulière de l'œsophage ?",
+   "pourquoi": "Une tumeur rétrécit progressivement la lumière ; seules les biopsies prouvent sa nature et permettent le bilan d'extension.",
+   "comment": "Le médecin fait réaliser rapidement une œso-gastro-duodénoscopie avec au moins 6 à 8 biopsies, puis présente le dossier au colloque oncologique.",
+   "oui": "dx:dx6", "non": "q_peptique", "lo": "tumeur", "ln": "pas de tumeur"},
+ "q_peptique": {"e": "E3B", "q": "La gastroscopie montre-t-elle une sténose concentrique et lisse du tiers inférieur, chez un patient qui a un long passé de pyrosis ?",
+   "pourquoi": "La fibrose cicatricielle du reflux rétrécit l'œsophage distal de façon régulière et bloque les solides.",
+   "comment": "Le médecin relit le compte rendu endoscopique et vérifie que les biopsies de la sténose sont bénignes avant la dilatation.",
+   "oui": "dx:dx1", "non": "imp:alarme", "lo": "sténose peptique", "ln": "gastroscopie non concluante"},
+ # É3C
+ "q_achalasie": {"e": "E3C", "q": "La manométrie haute résolution montre-t-elle un sphincter inférieur qui ne se relâche pas, chez un patient qui régurgite des aliments non digérés ?",
+   "pourquoi": "La perte des neurones inhibiteurs empêche le relâchement du cardia, et seule la manométrie le prouve après une gastroscopie qui exclut une tumeur.",
+   "comment": "Le médecin fait d'abord réaliser une gastroscopie, puis une manométrie haute résolution, qui retient une pression de relaxation intégrée supérieure à 15 mmHg.",
+   "oui": "dx:dx7", "non": "q_sclero", "lo": "achalasie", "ln": "relâchement normal"},
+ "q_sclero": {"e": "E3C", "q": "Le patient a-t-il un phénomène de Raynaud, une sclérodactylie ou des télangiectasies, avec un pyrosis intense et des régurgitations nocturnes ?",
+   "pourquoi": "La sclérodermie fibrose le muscle lisse de l'œsophage distal et du sphincter inférieur, d'où une dysphagie motrice et un reflux sévère.",
+   "comment": "Le médecin examine les mains et la peau du visage, interroge sur le Raynaud et demande les anticorps de la sclérodermie.",
+   "oui": "dx:dx10", "non": "imp:motrice", "lo": "signes cutanés", "ln": "aucun signe cutané"},
+ # É3D
+ "q_eoe": {"e": "E3D", "q": "Le patient, souvent jeune et atopique, décrit-il des blocages répétés aux solides secs, comme la viande ou le pain, ou des impactions antérieures ?",
+   "pourquoi": "L'inflammation à éosinophiles rigidifie l'œsophage, et seules des biopsies étagées posent le diagnostic.",
+   "comment": "Le médecin recherche un asthme, un eczéma ou une rhinite, des repas allongés et des boissons pour faire passer les bouchées, puis fait réaliser une gastroscopie avec biopsies étagées.",
+   "oui": "dx:dx4", "non": "q_schatzki", "lo": "blocages répétés", "ln": "pas de blocage répété"},
+ "q_schatzki": {"e": "E3D", "q": "Les blocages sont-ils brefs et rares, pour une bouchée mal mâchée, avec un retour rapide à la normale entre les épisodes ?",
+   "pourquoi": "Un anneau muqueux court arrête seulement une grosse bouchée, alors que la motricité reste normale.",
+   "comment": "Le médecin fait décrire le dernier épisode, puis demande une gastroscopie programmée et un transit baryté avec comprimé de 13 mm si l'endoscopie est normale.",
+   "oui": "dx:dx5", "non": "q_rgo", "lo": "blocages brefs", "ln": "aucun blocage"},
+ "q_rgo": {"e": "E3D", "q": "Le patient régurgite-t-il sans nausée un liquide acide après les repas ou en se penchant, avec un pyrosis ?",
+   "pourquoi": "Une barrière anti-reflux affaiblie par une hernie hiatale laisse remonter le contenu gastrique sans effort de vomissement.",
+   "comment": "Le médecin fait préciser le moment et la position des régurgitations et vérifie l'absence de signe d'alarme.",
+   "oui": "dx:dx2", "non": "q_globus", "lo": "régurgitations acides", "ln": "pas de régurgitation"},
+ "q_globus": {"e": "E3D", "q": "Le patient ressent-il une boule dans la gorge entre les repas, qui disparaît en mangeant, sans dysphagie vraie ni odynophagie ?",
+   "pourquoi": "Une hypersensibilité pharyngée crée une sensation sans obstacle ; le diagnostic ne se pose qu'après exclusion d'une dysphagie vraie.",
+   "comment": "Le médecin vérifie l'absence de signe d'alarme et fait réaliser une nasofibroscopie ORL, qui doit rester normale.",
+   "oui": "dx:dx9", "non": "imp:intermittent", "lo": "boule isolée", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "oro": {"titre": "Aucune cause oropharyngée ne se confirme", "texte": "Le médecin fait réaliser une vidéofluoroscopie ou une FEES et une gastroscopie complète jusqu'au cardia, car un obstacle œsophagien distal peut être ressenti au cou."},
+ "alarme": {"titre": "La gastroscopie ne conclut pas malgré les signes d'alarme", "texte": "Le médecin fait réaliser une manométrie haute résolution et un transit baryté, et revoit le patient rapidement, car un trouble moteur ou une pseudo-achalasie tumorale peuvent échapper à l'endoscopie."},
+ "motrice": {"titre": "Aucun trouble moteur ne se confirme", "texte": "Le médecin reprend la gastroscopie avec biopsies et adresse le patient en gastro-entérologie, car une tumeur du cardia peut imiter un trouble moteur."},
+ "intermittent": {"titre": "Aucun profil bénin ne se confirme", "texte": "Le médecin fait réaliser une gastroscopie avec biopsies étagées et réévalue le patient à la recherche d'un signe d'alarme apparu entre deux consultations."},
+}
+
+# Sorties de contrôle : après un diagnostic, une réponse « oui » renvoie vers une autre question.
+SORTIES = {
+ "dx9": [{"q": "Une dysphagie vraie, une odynophagie, une perte de poids ou une dysphonie qui dure apparaissent-elles ?", "vers": "q_alarme", "pourquoi": "Un globus ne survit pas à une dysphagie vraie : le médecin recherche une tumeur pharyngolaryngée ou œsophagienne."}],
+ "dx2": [{"q": "Une dysphagie vraie, une hématémèse, une anémie, une perte de poids ou un début après 50 ans apparaissent-ils ?", "vers": "q_alarme", "pourquoi": "Ces signes imposent l'endoscopie avant tout traitement prolongé."}],
+ "dx5": [{"q": "La dysphagie progresse-t-elle vers les liquides ?", "vers": "q_alarme", "pourquoi": "Une dysphagie qui progresse oriente vers un cancer, une sténose serrée ou une achalasie, et non vers un anneau isolé."}],
+ "dx4": [{"q": "Le patient ne peut-il plus avaler sa salive ?", "vers": "q_salive", "pourquoi": "Une impaction complète impose une endoscopie en urgence."}],
+ "dx7": [{"q": "Le patient a-t-il plus de 60 ans, une évolution de moins d'un an et une perte de poids rapide ?", "vers": "q_cancer", "pourquoi": "Ce profil impose d'exclure une tumeur du cardia, qui imite l'achalasie."}],
+ "dx10": [{"q": "La dysphagie devient-elle sélective et serrée pour les solides ?", "vers": "q_peptique", "pourquoi": "Une sténose peptique complique le reflux de la sclérodermie et se dilate après biopsies."}],
+ "dx8": [{"q": "La dysphagie s'aggrave-t-elle rapidement avec une perte de poids ?", "vers": "q_cancer", "pourquoi": "Un carcinome épidermoïde peut naître dans la poche du diverticule."}],
+ "dx1": [{"q": "Une douleur thoracique, une fièvre ou un emphysème apparaissent-ils après la dilatation ?", "vers": "q_perfo", "pourquoi": "Ces signes après une dilatation font exclure une perforation par un scanner avec contraste hydrosoluble."}],
+}

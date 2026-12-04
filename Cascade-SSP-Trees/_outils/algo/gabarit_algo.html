@@ -150,7 +150,7 @@ main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
 
 .row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
 .cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
-.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.cg{justify-content:flex-end}.sm{border-bottom:1.5px dotted #b07a1e;cursor:help}.lire{display:block;margin-top:3px;font-size:10.5px;color:#1f5fa8;font-weight:700}#glossImpr{display:none;max-width:1200px;margin:16px auto;font-size:12px;columns:2;column-gap:28px}#glossImpr h2{column-span:all;font-size:15px;margin:0 0 8px}#glossImpr p{margin:0 0 6px;break-inside:avoid}.rts{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.cd{justify-content:flex-start}
 .qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
 .qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
 .qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
@@ -183,35 +183,25 @@ main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
 /* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
 @page{size:A4 landscape;margin:9mm}
 @media print{
-  body,html{background:#fff!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-shadow:none!important}
   header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
-  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header{position:static;border:0;padding:0 0 6px;backdrop-filter:none}
   header h1{font-size:16px}header .regle{font-size:10.5px}
   main{padding:0;max-width:none}#vD{margin:0!important}
-  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
   #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
   .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
   .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
   .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
-  .dd b{font-size:11.8px}
-  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
-  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
-  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
-  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
-  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
-  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
-  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
-  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
-  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
-  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
-  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
-  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+  .blk{break-inside:avoid;opacity:1!important}.qd,.dd,.rt,.saut2{opacity:1!important}.qd .jb{display:none!important}
+  .sm{text-decoration:none;border-bottom:1px dotted #7a5210}
+  #glossImpr{display:block!important;break-before:page}
 }
 .alerte-ssp{max-width:1200px;margin:0 auto 12px;background:#fff;border:2px solid var(--rouge);border-left-width:8px;border-radius:12px;padding:9px 14px;font-size:13px;color:#7a1d24}
 @media print{.alerte-ssp{border-color:#000!important;color:#000!important}}
 </style>
 </head>
 <body>
+<script src="https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/barre-commune.js" defer></script>
 <header>
   <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
   <div class="onglets" role="tablist">
@@ -434,10 +424,11 @@ rendreC();
 
 
 /* ================= VERSION D ================= */
+function lireSSP(dx) { return (dx || []).filter(x => /DX\.\d+/.test(x)).map(x => { const m = x.match(/^SSP_(\d+)\/(DX\.\d+)/); return m ? `→ À lire dans le SSP ${m[1]} : ${m[2]}` : `→ À lire dans le SSP : ${x}`; }).join(" · "); }
 const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
 function carteCible(t, eDe) {
   const c = cible(t);
-  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small><span class="lire">${lireSSP(n.dx)}</span>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
   if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
   const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
   d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
@@ -462,7 +453,7 @@ function bloc(e, cls) {
   qs.forEach((id, k) => {
     const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
     const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
-    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    if (so && so.length) { const pile = el("div", "rts"); so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; pile.appendChild(t); }); cg.appendChild(pile); cg.appendChild(el("i", "lien-r")); }
     const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
     const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
     qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
@@ -480,9 +471,31 @@ function bloc(e, cls) {
   });
   return b;
 }
+function marquerSemio(racine) {
+  const S = D.semio || {}, formes = [];
+  for (const [t, v] of Object.entries(S)) [t, ...(v.variantes || [])].forEach(f => f && formes.push([f.toLowerCase(), t]));
+  if (!formes.length) return;
+  formes.sort((a, b) => b[0].length - a[0].length);
+  const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), carte = Object.fromEntries(formes);
+  const re = new RegExp("(?<![\\p{L}\\p{N}])(" + formes.map(f => esc(f[0])).join("|") + ")(?![\\p{L}\\p{N}])", "giu");
+  racine.querySelectorAll(".qd, .dd b, .dd small, .rt, .blk .but, .blk h3, .dd").forEach(z => {
+    const w = document.createTreeWalker(z, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest(".sm, button, .lire, .n, .ent") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const noeuds = []; while (w.nextNode()) noeuds.push(w.currentNode);
+    noeuds.forEach(n => {
+      re.lastIndex = 0; if (!re.test(n.data)) return; re.lastIndex = 0;
+      const f = document.createDocumentFragment(); let i = 0, m;
+      while ((m = re.exec(n.data))) {
+        f.append(n.data.slice(i, m.index)); const t = carte[m[0].toLowerCase()];
+        const sp = document.createElement("span"); sp.className = "sm"; sp.textContent = m[0]; sp.dataset.bulle = t[0].toUpperCase() + t.slice(1) + " : " + S[t].def; sp.dataset.terme = t; f.append(sp); i = m.index + m[0].length;
+      }
+      f.append(n.data.slice(i)); n.replaceWith(f);
+    });
+  });
+}
 (function construireD() {
   const c = $("#carte"), E = D.etages;
   E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+  marquerSemio(c);
 })();
 let jeuD = false, posD = RACINE, vusD = [];
 function rendreD() {
@@ -508,8 +521,12 @@ $("#bCarte").onclick = () => { jeuD = false; rendreD(); };
 
 /* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
 let rangeesImpr = null;
+function glossaireImpression() {
+  let g = $("#glossImpr"); if (g) return; const vus = [...new Set([...document.querySelectorAll("#carte .sm")].map(x => x.dataset.terme))].sort((a, b) => a.localeCompare(b, "fr"));
+  if (!vus.length) return; g = el("section", "", `<h2>Glossaire des termes de cette carte</h2>` + vus.map(t => `<p><b>${t[0].toUpperCase() + t.slice(1)}</b> : ${D.semio[t].def}</p>`).join("")); g.id = "glossImpr"; $("#carte").after(g);
+}
 function preparerImpression() {
-  const c = $("#carte"); if (rangeesImpr) return;
+  glossaireImpression(); const c = $("#carte"); if (rangeesImpr) return;
   const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
   const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
   const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);

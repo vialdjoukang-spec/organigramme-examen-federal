@@ -1,0 +1,117 @@
+SSP = (43, "S2.4")
+# Algorithme décisionnel du SSP S2.4 (gêne thoracique) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin enregistre l'ECG, mesure la pression aux deux bras et élimine d'abord la dissection aortique, le syndrome coronarien aigu et l'embolie pulmonaire.", "entree": "q_dissection"},
+ {"id": "E2", "n": "É2", "titre": "Classer la gêne selon son déclencheur", "but": "Le médecin cherche ce qui déclenche la gêne (effort, respiration ou position, repas), car chaque déclencheur désigne un organe ; sans déclencheur, il cherche une cause fonctionnelle.", "entree": "q_effort"},
+ {"id": "E3A", "n": "É3A", "titre": "Gêne d'effort : cause cardiaque chronique", "but": "Le médecin sépare l'angor stable de la cardiomyopathie hypertrophique.", "entree": "q_angor"},
+ {"id": "E3B", "n": "É3B", "titre": "Gêne liée à la respiration ou à la position", "but": "Le médecin cherche une atteinte de la plèvre, du péricarde, du myocarde, des bronches ou de la paroi.", "entree": "q_pno"},
+ {"id": "E3C", "n": "É3C", "titre": "Gêne liée aux repas ou à la déglutition", "but": "Le médecin cherche un reflux, une hernie hiatale ou un spasme de l'œsophage.", "entree": "q_rgo"},
+ {"id": "E3D", "n": "É3D", "titre": "Gêne sans déclencheur organique", "but": "Le médecin cherche une attaque de panique ou une hyperventilation, seulement après l'exclusion d'une cause organique.", "entree": "q_panique"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin cherche ce qui déclenche la gêne.",
+ "E2>E3A": "L'effort déclenche la gêne et le repos la calme : le médecin cherche une cause cardiaque chronique.",
+ "E2>E3B": "La respiration, la position ou la toux modifient la gêne : le médecin cherche une atteinte de la plèvre, du péricarde, des bronches ou de la paroi.",
+ "E2>E3C": "Les repas, le décubitus ou la déglutition déclenchent la gêne : le médecin cherche une cause œsophagienne ou gastrique.",
+ "E2>E3D": "Aucun déclencheur organique ne se dessine : le médecin cherche une cause anxieuse ou respiratoire fonctionnelle.",
+}
+
+Q = {
+ # É1
+ "q_dissection": {"e": "E1", "q": "La douleur a-t-elle été brutale, maximale d'emblée, déchirante ou migratrice vers le dos, ou s'accompagne-t-elle d'une asymétrie tensionnelle ou d'un déficit neurologique ?",
+   "pourquoi": "Un faux chenal aortique occlut les branches de l'aorte ; l'aspirine et l'anticoagulation, utiles dans le syndrome coronarien, aggravent alors le saignement.",
+   "comment": "Le médecin mesure la pression aux deux bras, palpe les pouls, cherche un déficit neurologique et demande un angioscanner thoraco-abdominal.",
+   "oui": "dx:dx15", "non": "q_sca", "lo": "douleur déchirante", "ln": "pas de signe aortique"},
+ "q_sca": {"e": "E1", "q": "L'ECG montre-t-il un sus-décalage du ST ou une ischémie, ou la gêne constrictive dure-t-elle plus de 20 minutes au repos ?",
+   "pourquoi": "Un thrombus coronaire nécrose le myocarde d'heure en heure ; la reperfusion rapide sauve le muscle.",
+   "comment": "Le médecin enregistre l'ECG dans les 10 minutes, dose la troponine ultrasensible à 0 et 1 heure et cherche des sueurs ou des nausées.",
+   "oui": "dx:dx11", "non": "q_ep", "lo": "ischémie aiguë", "ln": "ECG non ischémique"},
+ "q_ep": {"e": "E1", "q": "La gêne a-t-elle débuté brutalement, avec une dyspnée, une douleur pleurale, une hémoptysie, une syncope ou un facteur de risque thromboembolique récent ?",
+   "pourquoi": "Un thrombus pulmonaire surcharge brutalement le ventricule droit ; la syncope et l'hypotension annoncent la forme à haut risque.",
+   "comment": "Le médecin cherche une chirurgie, une immobilisation, un cancer ou des œstrogènes, puis cote le score de Wells ou de Genève révisé avant les D-dimères ou l'angioscanner.",
+   "oui": "dx:dx12", "non": "q_effort", "lo": "début brutal", "ln": "pas d'embolie évoquée"},
+ # É2
+ "q_effort": {"e": "E2", "q": "La gêne apparaît-elle à l'effort et cède-t-elle au repos ?",
+   "pourquoi": "Une gêne liée à l'effort traduit un déséquilibre entre la demande et l'apport en oxygène du myocarde.",
+   "comment": "Le médecin fait décrire les circonstances : marche, escaliers, froid, repas, et la durée de la gêne après l'arrêt de l'effort.",
+   "oui": "q_angor", "non": "q_respi", "lo": "à l'effort", "ln": "sans lien avec l'effort"},
+ "q_respi": {"e": "E2", "q": "La respiration, la position, la toux ou la palpation modifient-elles la gêne ?",
+   "pourquoi": "Une gêne qui varie avec la respiration ou la position vient de la plèvre, du péricarde ou de la paroi, et non de l'ischémie.",
+   "comment": "Le médecin fait inspirer profondément, coucher puis pencher en avant le patient, et palpe la paroi thoracique.",
+   "oui": "q_pno", "non": "q_repas", "lo": "mécanique", "ln": "pas d'effet mécanique"},
+ "q_repas": {"e": "E2", "q": "La gêne survient-elle après les repas, en décubitus ou en avalant ?",
+   "pourquoi": "Une gêne liée aux repas ou à la déglutition désigne l'œsophage ou l'estomac.",
+   "comment": "Le médecin fait préciser l'horaire de la gêne par rapport aux repas, le goût acide et la dysphagie.",
+   "oui": "q_rgo", "non": "q_panique", "lo": "digestive", "ln": "sans déclencheur"},
+ # É3A
+ "q_angor": {"e": "E3A", "q": "La gêne est-elle rétrosternale et constrictive, et cède-t-elle en quelques minutes au repos ou sous trinitrine ?",
+   "pourquoi": "Une sténose coronaire fixe ne limite le débit qu'à l'effort ; le repos et la trinitrine rétablissent l'équilibre.",
+   "comment": "Le médecin fait décrire la crise et sa durée, cherche les facteurs de risque et organise un test d'ischémie.",
+   "oui": "dx:dx3", "non": "q_cmh", "lo": "angor typique", "ln": "gêne atypique"},
+ "q_cmh": {"e": "E3A", "q": "La gêne d'effort s'accompagne-t-elle d'une syncope, d'un souffle systolique ou d'une mort subite dans la famille ?",
+   "pourquoi": "Un septum hypertrophié gêne l'éjection à l'effort et expose à la mort subite par arythmie.",
+   "comment": "Le médecin ausculte debout et pendant une manœuvre de Valsalva, enregistre l'ECG et demande une échocardiographie.",
+   "oui": "dx:dx10", "non": "imp:effort", "lo": "signe d'alarme d'effort", "ln": "aucun profil"},
+ # É3B
+ "q_pno": {"e": "E3B", "q": "La douleur a-t-elle débuté brutalement d'un côté, avec une dyspnée et un murmure vésiculaire diminué ?",
+   "pourquoi": "L'air dans la plèvre rétracte le poumon et supprime le murmure du côté atteint.",
+   "comment": "Le médecin ausculte et percute les deux champs, mesure la SpO2 et demande une radiographie ou une échographie pleurale.",
+   "oui": "dx:dx13", "non": "q_myocardite", "lo": "pneumothorax", "ln": "murmure symétrique"},
+ "q_myocardite": {"e": "E3B", "q": "Une infection virale récente précède-t-elle une gêne avec tachycardie disproportionnée, galop ou troponine élevée ?",
+   "pourquoi": "L'inflammation du myocarde libère la troponine et altère la contraction, ce qui accélère le cœur.",
+   "comment": "Le médecin ausculte, enregistre l'ECG, dose la troponine et demande une échocardiographie.",
+   "oui": "dx:dx14", "non": "q_pericardite", "lo": "myocardite", "ln": "pas d'atteinte myocardique"},
+ "q_pericardite": {"e": "E3B", "q": "La douleur augmente-t-elle à l'inspiration et en décubitus, et diminue-t-elle penché en avant ?",
+   "pourquoi": "Les feuillets du péricarde enflammés s'étirent couché et se relâchent penché en avant.",
+   "comment": "Le médecin cherche un frottement péricardique, un sus-décalage diffus du ST sans image en miroir et un épanchement à l'échocardiographie.",
+   "oui": "dx:dx7", "non": "q_asthme", "lo": "douleur positionnelle", "ln": "pas de péricardite"},
+ "q_asthme": {"e": "E3B", "q": "La gêne s'accompagne-t-elle de sifflements ou d'une toux nocturne, et cède-t-elle sous bronchodilatateur ?",
+   "pourquoi": "Le bronchospasme d'un asthme mal contrôlé donne une oppression réversible sous bronchodilatateur.",
+   "comment": "Le médecin ausculte, mesure le débit expiratoire de pointe avant et après salbutamol et compte les flacons utilisés.",
+   "oui": "dx:dx5", "non": "q_parietal", "lo": "asthme", "ln": "pas de bronchospasme"},
+ "q_parietal": {"e": "E3B", "q": "La palpation d'une jonction chondrocostale reproduit-elle exactement la douleur ?",
+   "pourquoi": "Une douleur que la pression du doigt reproduit vient de la paroi ; elle reste un diagnostic retenu après l'exclusion des urgences.",
+   "comment": "Le médecin palpe chaque jonction chondrocostale et demande si la douleur est identique à celle qui l'amène.",
+   "oui": "dx:dx4", "non": "imp:respi", "lo": "douleur reproduite", "ln": "aucun profil"},
+ # É3C
+ "q_rgo": {"e": "E3C", "q": "La gêne est-elle une brûlure rétrosternale post-prandiale avec régurgitations acides, soulagée par les antiacides ?",
+   "pourquoi": "L'acide qui remonte dans l'œsophage brûle la muqueuse ; les antiacides le neutralisent.",
+   "comment": "Le médecin fait préciser l'horaire, le goût acide et l'effet des antiacides, et cherche des signes d'alarme.",
+   "oui": "dx:dx1", "non": "q_hernie", "lo": "reflux", "ln": "pas de brûlure acide"},
+ "q_hernie": {"e": "E3C", "q": "Un sujet âgé ressent-il une plénitude ou une oppression après les repas, parfois avec une anémie ferriprive ?",
+   "pourquoi": "Un estomac remonté dans le thorax comprime les organes voisins après le repas et saigne à bas bruit.",
+   "comment": "Le médecin dose l'hémoglobine et la ferritine et demande une gastroscopie ou un transit.",
+   "oui": "dx:dx8", "non": "q_spasme", "lo": "hernie hiatale", "ln": "pas de plénitude"},
+ "q_spasme": {"e": "E3C", "q": "La gêne survient-elle en avalant, surtout des liquides froids, avec une dysphagie intermittente ?",
+   "pourquoi": "Des contractions œsophagiennes simultanées et intenses donnent une douleur constrictive qui imite l'angor.",
+   "comment": "Le médecin fait décrire la crise, vérifie que l'ECG et la troponine restent normaux et demande une manométrie.",
+   "oui": "dx:dx6", "non": "imp:digestif", "lo": "spasme", "ln": "aucun profil"},
+ # É3D
+ "q_panique": {"e": "E3D", "q": "La gêne survient-elle en crises brutales avec palpitations, paresthésies et peur de mourir, qui culminent en quelques minutes ?",
+   "pourquoi": "Une décharge sympathique brutale accélère le cœur et la respiration et crée une sensation de mort imminente.",
+   "comment": "Le médecin fait décrire la crise, cherche des crises antérieures, évalue le risque suicidaire et vérifie que l'ECG est normal.",
+   "oui": "dx:dx2", "non": "q_hyperv", "lo": "panique", "ln": "pas de crise"},
+ "q_hyperv": {"e": "E3D", "q": "Le patient soupire-t-il souvent, avec une sensation chronique de manque d'air et un examen normal ?",
+   "pourquoi": "Une ventilation excessive installée en habitude abaisse la PaCO2 et entretient la gêne et les paresthésies.",
+   "comment": "Le médecin observe la respiration, mesure la SpO2 et la glycémie, et cherche un gradient alvéolo-artériel normal à la gazométrie.",
+   "oui": "dx:dx9", "non": "imp:fonctionnel", "lo": "hyperventilation", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "effort": {"titre": "Aucune cause d'effort ne se confirme", "texte": "Le médecin organise un test d'ischémie ou une coronarographie selon le risque, et demande une échocardiographie pour chercher une valvulopathie."},
+ "respi": {"titre": "Aucune cause mécanique ne se confirme", "texte": "Le médecin reprend la probabilité d'embolie pulmonaire, demande une radiographie du thorax et revoit le patient avec des consignes écrites."},
+ "digestif": {"titre": "Aucune cause digestive ne se confirme", "texte": "Le médecin demande une gastroscopie devant une dysphagie, un amaigrissement ou une anémie, et reconsidère une cause cardiaque."},
+ "fonctionnel": {"titre": "Aucune cause ne se confirme", "texte": "Le médecin refait l'ECG et la troponine, cherche une arythmie par un enregistrement ambulatoire et donne des consignes écrites de reconsultation."},
+}
+
+SORTIES = {
+ "dx3": [{"q": "L'angor devient-il crescendo, survient-il au repos ou dure-t-il plus de 20 minutes ?", "vers": "q_sca", "pourquoi": "Un angor instable est un syndrome coronarien aigu qui exige l'ECG et la troponine 0/1 heure."}],
+ "dx2": [{"q": "S'agit-il d'une première crise après 50 ans, ou la douleur est-elle typique, avec une dyspnée ou une syncope ?", "vers": "q_sca", "pourquoi": "Ces éléments interdisent d'attribuer la gêne à l'anxiété avant un bilan organique."}],
+ "dx4": [{"q": "Une dyspnée ou une hypoxémie apparaissent-elles ?", "vers": "q_ep", "pourquoi": "Une douleur pariétale ne donne ni dyspnée ni hypoxémie : le médecin écarte une embolie ou un pneumothorax."}],
+ "dx9": [{"q": "Le gradient alvéolo-artériel est-il élevé, ou une désaturation à l'effort apparaît-elle ?", "vers": "q_ep", "pourquoi": "L'embolie pulmonaire provoque aussi une hypocapnie, mais avec un gradient élevé."}],
+ "dx6": [{"q": "La crise est-elle inhabituelle ?", "vers": "q_sca", "pourquoi": "Le spasme œsophagien imite l'angor : chaque crise inhabituelle impose l'ECG et la troponine."}],
+ "dx7": [{"q": "L'ECG montre-t-il un sus-décalage convexe avec des images en miroir ?", "vers": "q_sca", "pourquoi": "Ce sus-décalage oriente vers un infarctus et non vers une péricardite."}],
+ "dx5": [{"q": "L'oppression constrictive persiste-t-elle sous bronchodilatateur ?", "vers": "q_sca", "pourquoi": "Une oppression qui ne cède pas au bronchodilatateur impose un ECG et une troponine."}],
+ "dx1": [{"q": "La gêne survient-elle à l'effort ?", "vers": "q_angor", "pourquoi": "Une gêne d'effort fait reconsidérer un angor, même chez un patient qui a du reflux."}],
+}
