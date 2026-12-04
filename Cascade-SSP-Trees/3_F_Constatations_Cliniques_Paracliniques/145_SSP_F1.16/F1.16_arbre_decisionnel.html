@@ -114,28 +114,68 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
   "code": "F1.16",
   "titre": "Œdème",
   "circuit": "MONOGRAPHIQUE",
-  "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/145_SSP_F1.16/json_F1.16_à_Auditer",
-  "regle_or": "Le médecin cherche d'abord un œdème des voies aériennes qui impose l'adrénaline IM ou l'intubation, un œdème aigu du poumon, un choc par fuite capillaire et une thrombose veineuse devant un œdème unilatéral, puis distingue l'œdème localisé de l'œdème généralisé par défaillance d'organe."
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/3_F_Constatations_Cliniques_Paracliniques/145_SSP_F1.16_Aud_Neon1/json_F1.16_audité_1X_neon",
+  "regle_or": "Le médecin évalue d'abord les voies aériennes, injecte l'adrénaline IM devant un œdème laryngé avec urticaire ou hypotension, réserve l'icatibant et l'arrêt de l'IEC à l'angio-œdème bradykinique, cherche une thrombose devant un œdème unilatéral douloureux et ne prescrit jamais de diurétique à l'aveugle devant un œdème chronique."
  },
  "etages": [
   {
    "n": 0,
    "titre": "Point de départ",
-   "question": "Le patient présente un gonflement d'un membre, du visage ou de tout le corps.",
+   "question": "Le patient présente un œdème.",
    "noeuds": [
     {
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "L'œdème traduit un excès de liquide interstitiel par hausse de la pression capillaire, baisse de la pression oncotique, fuite capillaire ou défaut de drainage lymphatique.",
+     "si": "Le patient constate un gonflement des chevilles, des jambes, des paupières, de la face ou de tout le corps.",
+     "geste": "Le médecin précise si l'œdème est localisé ou généralisé, unilatéral ou bilatéral, aigu ou chronique, cherche le godet, pèse le patient et entre par le tri.",
+     "mecanisme": {
+      "declencheur": "La pression capillaire monte, la pression oncotique baisse, la perméabilité augmente ou le drainage lymphatique échoue.",
+      "cascade": "La filtration capillaire dépasse le retour veineux et lymphatique.",
+      "consequence_cible": "Le liquide s'accumule dans l'interstitium, et parfois dans les alvéoles ou le larynx."
+     },
      "id": "dep",
      "type": "depart",
      "label": "F1.16 · Œdème",
-     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
-     "court": "L'œdème traduit un excès de liquide interstitiel par hyperpression capillaire, baisse oncotique, fuite capillaire ou obstacle lymphatique.",
-     "si": "Le patient présente des jambes gonflées, un visage bouffi, une prise de poids ou un gonflement brutal de la face.",
-     "geste": "Le médecin précise la topographie, la rapidité, le godet, la dyspnée, les médicaments et la grossesse, puis entre par le tri.",
      "src": "Phase_A §4",
-     "mecanisme": {
-      "declencheur": "Les forces de Starling se déséquilibrent ou le drainage lymphatique échoue.",
-      "cascade": "Le liquide quitte les capillaires plus vite qu'il n'est drainé.",
-      "consequence_cible": "La topographie et la vitesse orientent vers la cause."
+     "faits_fiche_auditee": {
+      "cim": "R60.9",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'œdème laryngé avec stridor ou hypotension impose le 144 et 0,5 mg d'adrénaline IM.",
+       "La dyspnée avec orthopnée signale une congestion pulmonaire qui peut évoluer vers un œdème aigu du poumon.",
+       "L'œdème unilatéral douloureux impose d'exclure une thrombose par score de Wells et échodoppler.",
+       "L'œdème de la face avec circulation collatérale thoracique oriente vers un syndrome cave supérieur."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif est clinique, puis le raisonnement classe l'œdème selon les mécanismes de Starling.",
+       "L'œdème unilatéral oriente d'abord vers une thrombose, une infection ou une cause lymphatique.",
+       "Une albumine basse sans protéinurie ni atteinte hépatique oriente vers une perte digestive ou une dénutrition."
+      ],
+      "conduite_aigue": [
+       "L'adrénaline IM est le traitement de première ligne de l'anaphylaxie avec œdème laryngé.",
+       "L'angio-œdème bradykinique exige l'icatibant ou le concentré de C1-inhibiteur et l'arrêt de l'IEC.",
+       "L'œdème aigu du poumon nécessite oxygène, ventilation non invasive, furosémide IV et dérivés nitrés.",
+       "Sans drapeau rouge, l'œdème chronique ne justifie aucun diurétique prescrit à l'aveugle."
+      ],
+      "protocole_lignes": [
+       "Anaphylaxie avec œdème laryngé | Adrénaline 0,5 mg IM (0,01 mg/kg chez l'enfant), 144, oxygène | Répétition de l'adrénaline après 5 à 10 minutes ; NaCl 0,9 % 20 mL/kg | Adrénaline IV titrée aux soins intensifs ; intubation ou cricothyrotomie | Surveillance d'au moins 6 à 12 heures ; grossesse et …",
+       "Angio-œdème bradykinique (IEC ou héréditaire) | Icatibant 30 mg SC ou concentré de C1-inhibiteur 20 UI/kg IV ; arrêt définitif de l'IEC | Deuxième dose d'icatibant après 6 heures si récidive | Plasma frais congelé si traitement spécifique indisponible ; intubation fibroscopique | Observation …",
+       "Surcharge hydrosodée cardiaque ou rénale | Furosémide 20 à 40 mg IV ou dose orale habituelle en IV | Doublement de la dose ; ajout d'hydrochlorothiazide 25 mg ou de métolazone en blocage séquentiel | Ultrafiltration ou dialyse si résistance aux diurétiques | Pesée quotidienne ; potassium et …",
+       "Thrombose veineuse profonde proximale | Rivaroxaban 15 mg deux fois par jour pendant 21 jours puis 20 mg par jour | Héparine de bas poids moléculaire si cancer actif ou grossesse | Thrombolyse dirigée par cathéter si phlegmatia cerulea dolens | Au moins 3 mois ; DFGe inférieur à 30 : prudence, …"
+      ],
+      "pkpd": [
+       "Adrénaline (auto-injecteurs Jext, EpiPen ; ampoules 1 mg/mL) — 0,5 mg IM chez l'adulte dans la face antérolatérale de la cuisse, 0,01 mg/kg chez l'enfant ; répétition après 5 à 10 minutes si …",
+       "Icatibant (Firazyr et génériques) — 30 mg SC dans l'abdomen ; deuxième dose après 6 heures si nécessaire, maximum 3 doses par 24 heures ; aucune adaptation rénale ; grossesse : seulement si le …",
+       "Furosémide (Lasix et génériques) — 20 à 40 mg IV ou PO, puis titration ; dans la décompensation, dose IV au moins égale à la dose orale habituelle ; DFGe inférieur à 30 : doses plus élevées …",
+       "Rivaroxaban (Xarelto et génériques) — 15 mg deux fois par jour pendant 21 jours, puis 20 mg une fois par jour avec un repas ; DFGe de 15 à 30 : prudence ; DFGe inférieur à 15 : contre-indiqué ; …",
+       "Spironolactone (Aldactone et génériques) — Ascite : 100 mg par jour, jusqu'à 400 mg ; insuffisance cardiaque : 25 à 50 mg par jour ; DFGe inférieur à 30 : à éviter ; grossesse : contre-indiquée"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Informations professionnelles : adrénaline, icatibant, furosémide, rivaroxaban, spironolactone",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des spécialités disponibles en Suisse",
+       "Société suisse de médecine interne générale (SSMIG) — Smarter Medicine : Listes Top 5 de Smarter Medicine en médecine interne générale ambulatoire et …",
+       "Société suisse d'angiologie (SSAngio) : Recommandations sur la maladie thromboembolique veineuse, l'insuffisance veineuse et la compression médicale"
+      ]
      }
     }
    ]
@@ -143,29 +183,29 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
   {
    "n": 1,
    "titre": "Premier geste",
-   "question": "L'œdème menace-t-il les voies aériennes, la ventilation ou la circulation ?",
+   "question": "L'œdème menace-t-il les voies aériennes, la respiration ou la circulation ?",
    "noeuds": [
     {
+     "famille": "F8 · Ventilation et perfusion",
+     "label": "Stridor · dyspnée · hypotension · mollet · grossesse",
+     "court": "Un œdème laryngé avec stridor ou hypotension impose le 144 et 0,5 mg d'adrénaline IM.",
+     "si": "Le patient présente un stridor, une dysphonie, une dysphagie, une hypotension, une dyspnée avec orthopnée, un œdème unilatéral douloureux avec dyspnée ou syncope, ou un œdème brutal pendant la grossesse.",
+     "geste": "Le médecin évalue les voies aériennes, injecte l'adrénaline IM devant une anaphylaxie, donne l'icatibant ou le concentré de C1-inhibiteur et arrête l'IEC devant un angio-œdème bradykinique, traite l'œdème aigu du poumon par oxygène, ventilation non invasive, furosémide IV et dérivés nitrés, fait craindre une embolie pulmonaire devant une thrombose avec dyspnée et transfère en maternité le jour même devant une pression d'au moins 140/90 mmHg.",
+     "mecanisme": {
+      "declencheur": "Un œdème laryngé, une congestion pulmonaire, une fuite capillaire ou une embolie menacent la vie en quelques minutes.",
+      "cascade": "L'obstruction des voies aériennes ou l'inondation alvéolaire provoquent une hypoxie.",
+      "consequence_cible": "L'arrêt respiratoire ou circulatoire survient sans geste immédiat."
+     },
      "id": "tri",
      "type": "tri",
-     "label": "Stridor · orthopnée · choc · œdème unilatéral",
-     "famille": "F8 · Ventilation et perfusion",
-     "court": "Un stridor, une dysphonie ou une macroglossie imposent l'alerte intubation ; une orthopnée avec crépitants impose le traitement de l'OAP.",
-     "si": "L'œdème s'accompagne de stridor, de voix étouffée, de dyspnée de décubitus, de choc, d'une douleur de mollet ou d'une hypertension chez une femme enceinte.",
-     "geste": "Le médecin évalue voies aériennes, saturation, pression artérielle, auscultation, mollets et protéinurie chez la femme enceinte.",
-     "src": "Phase_A §4, §10",
-     "mecanisme": {
-      "declencheur": "Un angio-œdème, une congestion pulmonaire, une fuite capillaire ou une thrombose menacent la vie.",
-      "cascade": "L'œdème obstrue les voies aériennes ou inonde les alvéoles.",
-      "consequence_cible": "L'asphyxie, le choc ou l'embolie tuent en quelques minutes ou heures."
-     }
+     "src": "Phase_A §6, §10"
     }
    ]
   },
   {
    "n": 2,
-   "titre": "Branche 1 · Urgences",
-   "question": "Un angio-œdème, un OAP, une fuite capillaire, une compression cave, une thrombose ou une pré-éclampsie expliquent-ils l'œdème ?",
+   "titre": "Branche 1 · Œdème de la face, de la langue ou du cou",
+   "question": "Un angio-œdème ou une compression cave expliquent-ils l'œdème ?",
    "noeuds": [
     {
      "id": "anaphylaxie",
@@ -176,75 +216,211 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
      ],
      "urgence": "immédiat",
      "famille": "F5 · Immunité et inflammation",
-     "court": "Un œdème laryngé avec urticaire ou hypotension impose l'adrénaline IM immédiate.",
-     "si": "Le patient exposé à un allergène présente une voix étouffée, un stridor, une urticaire et un malaise.",
-     "geste": "Le médecin injecte l'adrénaline IM sans attendre, alerte le 144, oxygène et prépare une intubation difficile.",
+     "court": "Un œdème de la langue ou de la gorge avec urticaire, stridor ou hypotension impose l'adrénaline IM sans délai.",
+     "si": "Le patient exposé à un allergène présente un prurit vélaire, une urticaire, une dysphonie, un stridor ou une hypotension.",
+     "geste": "Le médecin injecte l'adrénaline 0,5 mg IM dans la cuisse, répétée toutes les 5 à 15 minutes, ajoute l'adrénaline nébulisée 4 à 5 mg, prépare l'intubation vigile fibroscopique et prélève la tryptase.",
      "src": "DX.13, Phase_A §10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
      "mecanisme": {
-      "declencheur": "Les IgE pontées dégranulent les mastocytes.",
-      "cascade": "L'histamine dilate et perméabilise les vaisseaux.",
-      "consequence_cible": "La sous-muqueuse laryngée gonfle et obstrue les voies aériennes."
+      "declencheur": "L'allergène déclenche la dégranulation des mastocytes.",
+      "cascade": "L'histamine augmente la perméabilité des veinules post-capillaires.",
+      "consequence_cible": "Le larynx gonfle et le choc anaphylactique s'installe."
+     },
+     "faits_fiche_auditee": {
+      "cim": "T78.3",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Le stridor traduit une perte de plus de la moitié du calibre glottique.",
+       "Une saturation inférieure à 92 % malgré l'oxygène annonce l'arrêt respiratoire.",
+       "L'hypotension associée signe un choc anaphylactique.",
+       "Le patient sous bêtabloquant peut nécessiter du glucagon."
+      ],
+      "diagnostic": [
+       "Le diagnostic est clinique et ne retarde pas l'adrénaline.",
+       "Une obstruction glottique supérieure à 50 % oriente vers l'intubation précoce.",
+       "La tryptase se prélève entre 30 minutes et 4 heures puis à 24 heures."
+      ],
+      "conduite_aigue": [
+       "L'adrénaline 0,5 mg IM dans la cuisse se répète toutes les 5 à 15 minutes.",
+       "L'adrénaline nébulisée 4 à 5 mg complète le traitement laryngé.",
+       "Les antihistaminiques et les corticoïdes ne remplacent jamais l'adrénaline.",
+       "L'intubation vigile fibroscopique est la technique de choix."
+      ],
+      "protocole_lignes": [
+       "Histaminique ou anaphylaxie | Adrénaline 0,5 mg IM dans la cuisse, répétée toutes les 5 à 15 minutes | Adrénaline nébulisée 4 à 5 mg, clémastine 2 mg IV, méthylprednisolone 1 à 2 mg/kg IV | Adrénaline en perfusion continue en soins intensifs, glucagon si bêtabloquant | Surveillance 24 heures si …",
+       "Héréditaire par déficit en C1-INH | Icatibant 30 mg SC, répétable après 6 heures, maximum 3 doses par 24 heures | Concentré de C1-INH 20 UI/kg IV | Plasma frais congelé si aucun traitement spécifique | Grossesse : concentré de C1-INH préféré ; DFGe inférieur à 30 sans adaptation",
+       "Induit par IEC | Arrêt définitif de l'IEC, oxygène, surveillance des voies aériennes | Icatibant 30 mg SC ou C1-INH hors indication dans les formes graves | Intubation vigile fibroscopique ou cricothyroïdotomie | Surveillance 24 à 48 heures ; sujet âgé : pas de sortie précoce",
+       "Mécanisme incertain | Adrénaline 0,5 mg IM, faible risque | Traitement bradykinique si échec et absence d'urticaire | Avis immunologique | Tryptase et C4 prélevés avant traitement si possible"
+      ],
+      "pkpd": [
+       "Adrénaline (Adrenalin Sintetica, auto-injecteurs EpiPen et Jext) — 0,5 mg IM chez l'adulte, 0,01 mg/kg chez l'enfant, répétée toutes les 5 à 15 minutes ; auto-injecteur 0,3 mg ; sans adaptation …",
+       "Icatibant (Firazyr et génériques) — 30 mg SC dans l'abdomen, répétable après 6 heures, maximum 3 doses par 24 heures ; sans adaptation rénale ; grossesse : données limitées",
+       "Inhibiteur de la C1 estérase humain (Berinert) — 20 UI/kg IV en crise ; 1000 UI ou 20 UI/kg avant une intervention ; grossesse : traitement préféré",
+       "Clémastine (Tavegyl) — 2 mg IV lente ou IM ; prudence chez le sujet âgé ; grossesse : à éviter si possible",
+       "Méthylprednisolone (Solu-Medrol) — 1 à 2 mg/kg IV, souvent 125 mg chez l'adulte ; sans adaptation rénale"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices de l'adrénaline, de l'icatibant, du concentré de C1-INH, de la clémastine et de Solu-Medrol (n° 35112)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des auto-injecteurs, des IEC, des sartans, des antihistaminiques et des traitements de …",
+       "Société suisse d'allergologie et d'immunologie (SSAI) : Anaphylaxie, angio-œdèmes et centres d'allergologie en Suisse",
+       "Société suisse de médecine d'urgence et de sauvetage (SSMUS) : Prise en charge préhospitalière de l'anaphylaxie et des urgences des voies aériennes"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.13",
+      "colonnes": [
+       "Mécanisme",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations"
+      ],
+      "lignes": [
+       [
+        "Histaminique ou anaphylaxie",
+        "Adrénaline 0,5 mg IM dans la cuisse, répétée toutes les 5 à 15 minutes",
+        "Adrénaline nébulisée 4 à 5 mg, clémastine 2 mg IV, méthylprednisolone 1 à 2 mg/kg IV",
+        "Adrénaline en perfusion continue en soins intensifs, glucagon si bêtabloquant",
+        "Surveillance 24 heures si atteinte laryngée ; grossesse et sujet âgé : même dose d'adrénaline"
+       ],
+       [
+        "Héréditaire par déficit en C1-INH",
+        "Icatibant 30 mg SC, répétable après 6 heures, maximum 3 doses par 24 heures",
+        "Concentré de C1-INH 20 UI/kg IV",
+        "Plasma frais congelé si aucun traitement spécifique",
+        "Grossesse : concentré de C1-INH préféré ; DFGe inférieur à 30 sans adaptation"
+       ],
+       [
+        "Induit par IEC",
+        "Arrêt définitif de l'IEC, oxygène, surveillance des voies aériennes",
+        "Icatibant 30 mg SC ou C1-INH hors indication dans les formes graves",
+        "Intubation vigile fibroscopique ou cricothyroïdotomie",
+        "Surveillance 24 à 48 heures ; sujet âgé : pas de sortie précoce"
+       ],
+       [
+        "Mécanisme incertain",
+        "Adrénaline 0,5 mg IM, faible risque",
+        "Traitement bradykinique si échec et absence d'urticaire",
+        "Avis immunologique",
+        "Tryptase et C4 prélevés avant traitement si possible"
+       ]
+      ],
+      "fichier": "DX.13.json"
      }
     },
     {
      "id": "bradykinique",
      "type": "rouge",
-     "label": "Angio-œdème bradykinique",
+     "label": "Angio-œdème bradykinique héréditaire ou sous IEC",
      "dx": [
       "DX.14"
      ],
      "urgence": "immédiat",
      "famille": "F5 · Immunité et inflammation",
-     "court": "Un angio-œdème sans urticaire sous IEC ou chez un patient avec antécédents familiaux impose un traitement anti-bradykinine.",
-     "si": "Le patient sous IEC ou porteur d'un déficit en C1-inhibiteur présente un gonflement de la langue ou du larynx sans prurit.",
-     "geste": "Le médecin arrête l'IEC, administre le concentré de C1-inhibiteur ou l'icatibant et prépare une intubation difficile.",
-     "src": "DX.14",
-     "mecanisme": {
-      "declencheur": "La cascade contact-kinine produit un excès de bradykinine.",
-      "cascade": "Le récepteur B2 augmente la perméabilité vasculaire.",
-      "consequence_cible": "L'œdème laryngé progresse sans répondre aux antihistaminiques."
-     }
-    },
-    {
-     "id": "oap",
-     "type": "rouge",
-     "label": "Œdème aigu du poumon cardiogénique",
-     "dx": [
-      "DX.12"
+     "court": "Un angio-œdème sans urticaire sous IEC, ou chez un patient aux crises récidivantes, ne répond pas à l'adrénaline.",
+     "si": "Le patient sous IEC, ou dont la famille fait des crises, présente un œdème pâle et non prurigineux de la langue, de la face ou du cou.",
+     "geste": "Le médecin injecte l'icatibant 30 mg SC, répétable après 6 heures, ou le C1-inhibiteur 20 UI/kg IV, arrête définitivement l'IEC et surveille les voies aériennes.",
+     "src": "DX.14, Phase_A §10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
      ],
-     "urgence": "immédiat",
-     "famille": "F4 · Hémodynamique et circuits vasculaires",
-     "court": "Une orthopnée brutale avec sueurs et crépitants bilatéraux impose la position assise, la VNI, les nitrés et le diurétique IV.",
-     "si": "Le patient cardiaque s'étouffe en position couchée, transpire et crache une mousse rosée.",
-     "geste": "Le médecin assoit le patient, débute la VNI, administre des dérivés nitrés si la pression le permet et le furosémide IV.",
-     "src": "DX.12, Phase_A §10",
      "mecanisme": {
-      "declencheur": "La pression capillaire pulmonaire monte au-delà de la pression oncotique.",
-      "cascade": "Le liquide inonde l'interstitium puis les alvéoles.",
-      "consequence_cible": "L'hypoxémie libère des catécholamines qui aggravent la congestion."
+      "declencheur": "Le déficit en C1-inhibiteur ou l'IEC laissent s'accumuler la bradykinine.",
+      "cascade": "La bradykinine active les récepteurs B2 sans dégranulation mastocytaire.",
+      "consequence_cible": "L'œdème progresse pendant des heures et peut obstruer le larynx."
+     },
+     "faits_fiche_auditee": {
+      "cim": "D84.1",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'œdème laryngé avait une mortalité historique d'environ 30 %.",
+       "La langue ou le cou atteints imposent un traitement immédiat.",
+       "Sous IEC, l'œdème peut progresser pendant 24 à 48 heures.",
+       "L'intubation vigile fibroscopique est la technique de choix."
+      ],
+      "diagnostic": [
+       "Le diagnostic exige un déficit confirmé à deux reprises à un mois d'intervalle.",
+       "Un C4 normal pendant une crise indique un type I ou II très peu probable.",
+       "Le type II a un antigène normal et une fonction inférieure à 50 %."
+      ],
+      "conduite_aigue": [
+       "L'icatibant 30 mg SC se répète après 6 heures, au maximum 3 fois par 24 heures.",
+       "Le C1-inhibiteur 20 UI/kg IV est préféré pendant la grossesse.",
+       "Sous IEC, l'arrêt définitif de l'IEC est la mesure principale.",
+       "Le plasma frais congelé reste un dernier recours."
+      ],
+      "protocole_lignes": [
+       "Crise laryngée ou linguale | Icatibant 30 mg SC immédiatement ou C1-inhibiteur 20 UI/kg IV | Deuxième dose d'icatibant après 6 heures si persistance, maximum 3 doses par 24 heures | Intubation vigile par fibroscopie ou cricothyroïdotomie si obstruction | Hospitalisation jusqu'à régression ; …",
+       "Crise abdominale sévère | Icatibant 30 mg SC ou C1-inhibiteur 20 UI/kg IV | Paracétamol 1 g toutes les 6 heures, antiémétique et réhydratation IV | Plasma frais congelé si aucun traitement spécifique disponible | Réévaluation à 24 à 72 heures ; sujet âgé : surveillance hémodynamique",
+       "Prophylaxie avant soin dentaire ou chirurgie | C1-inhibiteur 1000 UI ou 20 UI/kg IV 1 à 6 heures avant le geste | Dose à la demande disponible pendant et après le geste | Surveillance hospitalière après intubation ou chirurgie ORL | Dose unique ; DFGe inférieur à 30 : sans adaptation du …",
+       "Prophylaxie au long cours | Lanadélumab 300 mg SC toutes les 2 semaines | Bérotralstat 150 mg PO par jour ou C1-inhibiteur SC 60 UI/kg deux fois par semaine | Acide tranexamique ou danazol en dernier recours | Réévaluation à 6 mois ; grossesse : C1-inhibiteur plasmatique seul ; DFGe inférieur à 30 …"
+      ],
+      "pkpd": [
+       "Icatibant (Firazyr et génériques) — 30 mg SC dans l'abdomen ; deuxième dose après 6 heures si nécessaire ; maximum 3 doses par 24 heures ; DFGe inférieur à 30 : sans adaptation ; sujet âgé : sans …",
+       "C1-inhibiteur humain dérivé du plasma (Berinert et autres préparations) — 20 UI/kg IV lente en crise ; 1000 UI ou 20 UI/kg 1 à 6 heures avant une intervention ; prophylaxie SC 60 UI/kg deux fois par …",
+       "Lanadélumab (Takhzyro) — 300 mg SC toutes les 2 semaines ; intervalle de 4 semaines si aucune crise depuis 6 mois ; DFGe inférieur à 30 : sans adaptation ; sujet âgé : sans adaptation ; grossesse : à …",
+       "Bérotralstat (Orladeyo) — 150 mg PO une fois par jour avec un repas ; insuffisance hépatique modérée à sévère : 110 mg ; DFGe inférieur à 30 : non étudié ; grossesse : à éviter ; sujet âgé : …",
+       "Acide tranexamique (Cyklokapron) — 1 à 1,5 g PO deux à trois fois par jour ; DFGe inférieur à 30 : dose fortement réduite ; sujet âgé : surveillance thrombotique ; grossesse : prudence"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : icatibant, C1-inhibiteur plasmatique, lanadélumab, bérotralstat, acide tranexamique, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des traitements de l'angio-œdème héréditaire et des IEC",
+       "Société suisse d'allergologie et d'immunologie (SSAI) : Informations sur l'angio-œdème et les centres de référence",
+       "Inselspital, CHUV, HUG et USZ — allergologie et immunologie clinique : Consultations des angio-œdèmes bradykiniques"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.14",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Crise laryngée ou linguale",
+        "Icatibant 30 mg SC immédiatement ou C1-inhibiteur 20 UI/kg IV",
+        "Deuxième dose d'icatibant après 6 heures si persistance, maximum 3 doses par 24 heures",
+        "Intubation vigile par fibroscopie ou cricothyroïdotomie si obstruction",
+        "Hospitalisation jusqu'à régression ; grossesse : C1-inhibiteur plasmatique en 1re ligne"
+       ],
+       [
+        "Crise abdominale sévère",
+        "Icatibant 30 mg SC ou C1-inhibiteur 20 UI/kg IV",
+        "Paracétamol 1 g toutes les 6 heures, antiémétique et réhydratation IV",
+        "Plasma frais congelé si aucun traitement spécifique disponible",
+        "Réévaluation à 24 à 72 heures ; sujet âgé : surveillance hémodynamique"
+       ],
+       [
+        "Prophylaxie avant soin dentaire ou chirurgie",
+        "C1-inhibiteur 1000 UI ou 20 UI/kg IV 1 à 6 heures avant le geste",
+        "Dose à la demande disponible pendant et après le geste",
+        "Surveillance hospitalière après intubation ou chirurgie ORL",
+        "Dose unique ; DFGe inférieur à 30 : sans adaptation du C1-inhibiteur"
+       ],
+       [
+        "Prophylaxie au long cours",
+        "Lanadélumab 300 mg SC toutes les 2 semaines",
+        "Bérotralstat 150 mg PO par jour ou C1-inhibiteur SC 60 UI/kg deux fois par semaine",
+        "Acide tranexamique ou danazol en dernier recours",
+        "Réévaluation à 6 mois ; grossesse : C1-inhibiteur plasmatique seul ; DFGe inférieur à 30 : bérotralstat non étudié"
+       ]
+      ],
+      "fichier": "DX.14.json"
      }
     },
     {
-     "id": "clarkson",
-     "type": "rouge",
-     "label": "Syndrome de fuite capillaire idiopathique",
-     "dx": [
-      "DX.11"
-     ],
-     "urgence": "immédiat",
-     "famille": "F5 · Immunité et inflammation",
-     "court": "Un choc avec anasarque brutale et hématocrite élevé fait évoquer une maladie de Clarkson.",
-     "si": "Le patient présente une prise de poids rapide, des œdèmes diffus et un choc hypovolémique.",
-     "geste": "Le médecin admet en soins intensifs, remplit prudemment et surveille les loges musculaires.",
-     "src": "DX.11, Phase_A §10",
-     "mecanisme": {
-      "declencheur": "Le VEGF et l'angiopoïétine-2 ouvrent les jonctions endothéliales.",
-      "cascade": "L'eau et l'albumine fuient alors que les hématies restent dans les vaisseaux.",
-      "consequence_cible": "Le choc hypovolémique s'installe et l'hémoconcentration monte."
-     }
-    },
-    {
-     "id": "vcs",
+     "id": "cave",
      "type": "rouge",
      "label": "Syndrome cave supérieur",
      "dx": [
@@ -252,33 +428,320 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
      ],
      "urgence": "urgent",
      "famille": "F10 · Oncogenèse et séquences critiques",
-     "court": "Un œdème en pèlerine du visage et du cou avec circulation collatérale fait rechercher une compression de la veine cave supérieure.",
-     "si": "Le patient présente un visage bouffi, des veines du cou dilatées et une dyspnée qui s'aggrave penché en avant.",
-     "geste": "Le médecin demande le scanner thoracique et adresse en urgence pour diagnostic histologique et levée de l'obstacle.",
+     "court": "Un œdème de la face et du cou avec circulation collatérale thoracique impose le scanner injecté et la preuve histologique.",
+     "si": "Le patient a le visage bouffi au réveil, un col de chemise qui serre, une orthopnée et des veines thoraciques dilatées.",
+     "geste": "Le médecin installe le patient demi-assis, titre l'oxygène vers 92 à 96 %, pose la voie veineuse au membre inférieur, fait le scanner injecté et réserve l'endoprothèse et la dexaméthasone 8 à 16 mg IV aux grades 3 et 4.",
      "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
      "mecanisme": {
-      "declencheur": "Une tumeur ou un thrombus compriment la veine cave supérieure.",
-      "cascade": "La pression veineuse monte en amont.",
-      "consequence_cible": "L'œdème laryngé et cérébral menacent."
+      "declencheur": "Une tumeur médiastinale ou une thrombose sur cathéter compriment la veine cave supérieure.",
+      "cascade": "La pression veineuse d'amont s'élève et le liquide transsude.",
+      "consequence_cible": "Le larynx et le cerveau gonflent dans les formes graves."
+     },
+     "faits_fiche_auditee": {
+      "cim": "I87.1",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Le stridor traduit une menace asphyxique et impose de prévenir immédiatement l'anesthésiste.",
+       "La confusion ou une convulsion traduisent un œdème cérébral classé au grade 4 de Yu.",
+       "Une hypotension impose de chercher une tamponnade par échographie au lit.",
+       "Un seul drapeau rouge impose endoprothèse et corticoïdes IV sans attendre la biopsie."
+      ],
+      "diagnostic": [
+       "L'œdème en pèlerine et l'obstruction cave au scanner injecté établissent le diagnostic positif.",
+       "Le scanner distingue la compression tumorale de la thrombose sur cathéter et mesure la trachée.",
+       "La preuve histologique est indispensable pour choisir chimiothérapie ou radiothérapie."
+      ],
+      "conduite_aigue": [
+       "Position demi-assise, oxygène titré vers 92 à 96 % et voie veineuse au membre inférieur sont immédiats.",
+       "Les grades 3 et 4 imposent endoprothèse cave et dexaméthasone 8 à 16 mg IV.",
+       "Les grades 1 et 2 imposent une biopsie en 24 heures avant tout corticoïde.",
+       "La thrombose associée est traitée par énoxaparine 1 mg/kg toutes les 12 heures ou héparine non fractionnée si DFGe inférieur à 30."
+      ],
+      "protocole_lignes": [
+       "Grades 3 et 4 de Yu : stridor, œdème cérébral, instabilité | Demi-assis, oxygène vers 92 à 96 %, voie veineuse au membre inférieur, dexaméthasone 8 à 16 mg IV | Endoprothèse cave en urgence ; paracétamol 1 g IV, morphine 2 à 3 mg IV titrée si douleur sévère | Biopsie dès stabilisation puis …",
+       "Grades 1 et 2 : œdème sans stridor ni confusion | Demi-assis, scanner injecté rapide, aucun corticoïde avant histologie | Biopsie en moins de 24 heures ; énoxaparine 40 mg par jour si alitement | Escalade vers endoprothèse ou radiothérapie si aggravation | Prednisone 5 à 60 mg par jour selon le …",
+       "Thrombose cave sur cathéter | Énoxaparine 1 mg/kg SC toutes les 12 heures | Thrombolyse in situ ou thrombectomie avec stent si stridor ou échec | Retrait du cathéter s'il est infecté, non fonctionnel ou inutile | Au moins 3 à 6 mois, tant que le cathéter ou le cancer actif persiste",
+       "DFGe inférieur à 30 mL/min | Héparine non fractionnée IV adaptée à l'anti-Xa | Énoxaparine prophylactique réduite à 20 mg par jour | IRM sans contraste au lieu du scanner injecté | AINS proscrits ; morphine à doses réduites"
+      ],
+      "pkpd": [
+       "Dexaméthasone (Fortecortin) — 8 à 16 mg IV en bolus puis 4 à 8 mg IV toutes les 6 à 8 heures ; relais par prednisone 5 à 60 mg par jour selon le protocole ; DFGe inférieur à 30 : sans adaptation",
+       "Énoxaparine sodique (Clexane) — Curatif 1 mg/kg SC toutes les 12 heures ; prophylaxie 40 mg SC par jour, 20 mg si clairance de 15 à 30 mL/min ; DFGe inférieur à 30 en curatif : préférer l'héparine …",
+       "Héparine sodique (Liquemine et génériques) — Bolus de 80 UI/kg IV puis 18 UI/kg par heure, adaptés à l'anti-Xa ou au temps de céphaline activée ; DFGe inférieur à 30 : sans adaptation",
+       "Paracétamol (Dafalgan) — 1 g IV ou PO toutes les 6 heures, maximum 4 g par jour chez l'adulte de plus de 50 kg ; DFGe inférieur à 30 : intervalle de 8 heures",
+       "Morphine (préparations disponibles en Suisse) — Bolus de 2 à 3 mg IV toutes les 5 minutes ; 1 à 2 mg chez le sujet âgé ; DFGe inférieur à 30 : doses réduites, accumulation du métabolite actif"
+      ],
+      "sources_suisses": [
+       "Swissmedic — information professionnelle : Notices de Fortecortin, Prednisone Streuli, Dafalgan, énoxaparine, héparine et morphine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des corticoïdes, héparines et antalgiques",
+       "Groupe suisse de recherche clinique sur le cancer (SAKK) : Urgences oncologiques et tumeurs médiastinales",
+       "Société suisse de radiologie (SSR) : Radiologie interventionnelle veineuse et endoprothèses caves"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.17",
+      "colonnes": [
+       "Situation",
+       "1re ligne",
+       "2e ligne et escalade",
+       "3e ligne et traitement étiologique",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Grades 3 et 4 de Yu : stridor, œdème cérébral, instabilité",
+        "Demi-assis, oxygène vers 92 à 96 %, voie veineuse au membre inférieur, dexaméthasone 8 à 16 mg IV",
+        "Endoprothèse cave en urgence ; paracétamol 1 g IV, morphine 2 à 3 mg IV titrée si douleur sévère",
+        "Biopsie dès stabilisation puis chimiothérapie ou radiothérapie",
+        "Soins intensifs 48 heures ; biologie entre 2 et 6 heures ; soulagement attendu en 24 à 48 heures"
+       ],
+       [
+        "Grades 1 et 2 : œdème sans stridor ni confusion",
+        "Demi-assis, scanner injecté rapide, aucun corticoïde avant histologie",
+        "Biopsie en moins de 24 heures ; énoxaparine 40 mg par jour si alitement",
+        "Escalade vers endoprothèse ou radiothérapie si aggravation",
+        "Prednisone 5 à 60 mg par jour selon le protocole hématologique après diagnostic"
+       ],
+       [
+        "Thrombose cave sur cathéter",
+        "Énoxaparine 1 mg/kg SC toutes les 12 heures",
+        "Thrombolyse in situ ou thrombectomie avec stent si stridor ou échec",
+        "Retrait du cathéter s'il est infecté, non fonctionnel ou inutile",
+        "Au moins 3 à 6 mois, tant que le cathéter ou le cancer actif persiste"
+       ],
+       [
+        "DFGe inférieur à 30 mL/min",
+        "Héparine non fractionnée IV adaptée à l'anti-Xa",
+        "Énoxaparine prophylactique réduite à 20 mg par jour",
+        "IRM sans contraste au lieu du scanner injecté",
+        "AINS proscrits ; morphine à doses réduites"
+       ]
+      ],
+      "fichier": "DX.17.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Œdème brutal avec détresse ou pendant la grossesse",
+   "question": "Un œdème aigu du poumon, une fuite capillaire ou une pré-éclampsie expliquent-ils l'œdème ?",
+   "noeuds": [
+    {
+     "id": "oap",
+     "type": "rouge",
+     "label": "Œdème aigu du poumon (OAP cardiogénique)",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une dyspnée brutale avec orthopnée et crépitants impose l'oxygène, la ventilation non invasive, le furosémide IV et les dérivés nitrés.",
+     "si": "Le patient s'éveille la nuit en étouffant, s'assied pour respirer et crache une mousse rosée.",
+     "geste": "Le médecin assied le patient, applique une CPAP de 5 à 10 cmH2O, donne le furosémide IV 40 à 80 mg, la trinitrine tant que la systolique dépasse 110 mmHg, enregistre l'ECG dans les 10 minutes et vise une PAM d'au moins 65 mmHg par noradrénaline en cas de choc.",
+     "src": "DX.12, Phase_A §10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression capillaire pulmonaire dépasse 18 à 25 mmHg.",
+      "cascade": "Le liquide envahit l'interstitium puis les alvéoles.",
+      "consequence_cible": "L'hypoxémie et l'épuisement mènent à l'arrêt hypoxique."
+     },
+     "faits_fiche_auditee": {
+      "cim": "J81",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une systolique inférieure à 90 mmHg avec lactates supérieurs à 2 mmol/L impose les soins intensifs.",
+       "L'acidose et la somnolence indiquent un arrêt hypoxique imminent.",
+       "Le choc ischémique impose une coronarographie, idéalement dans les 2 heures.",
+       "Un souffle nouveau avec choc fait rechercher une complication mécanique."
+      ],
+      "diagnostic": [
+       "L'électrocardiogramme se réalise dans les 10 minutes.",
+       "Un NT-proBNP inférieur à 300 pg/mL rend le diagnostic très improbable.",
+       "L'échographie pulmonaire montre au moins 3 lignes B par champ des deux côtés."
+      ],
+      "conduite_aigue": [
+       "La CPAP de 5 à 10 cmH2O réduit le recours à l'intubation.",
+       "La trinitrine s'utilise tant que la systolique dépasse 110 mmHg.",
+       "Le furosémide IV est de 40 à 80 mg ou 1 à 2,5 fois la dose orale.",
+       "Dans le choc, la noradrénaline vise une PAM d'au moins 65 mmHg."
+      ],
+      "protocole_lignes": [
+       "Œdème pulmonaire avec pression systolique supérieure à 110 mmHg | Position assise, oxygène pour saturation de 92 à 96 %, trinitrine 0,4 mg sublingual puis 1 à 5 mg/h IV | CPAP 5 à 10 cmH2O ou ventilation non invasive en aide inspiratoire | Intubation si épuisement, acidose ou troubles de conscience …",
+       "Congestion avec perfusion conservée | Furosémide IV 40 à 80 mg ou 1 à 2,5 fois la dose orale | Doublement de la dose si natriurèse inférieure à 50 à 70 mmol/L à 2 heures | Blocage séquentiel par hydrochlorothiazide 25 à 50 mg, métolazone ou acétazolamide 500 mg IV ; ultrafiltration si résistance | …",
+       "Choc cardiogénique | Noradrénaline 0,05 à 0,5 µg/kg/min pour pression moyenne d'au moins 65 mmHg | Dobutamine 2 à 20 µg/kg/min ou lévosimendan 0,1 µg/kg/min si bêtabloquant | Assistance microaxiale ou oxygénation extracorporelle veino-artérielle en centre spécialisé | Lactates toutes les 2 à 4 …",
+       "Syndrome coronarien aigu avec choc | Coronarographie urgente et angioplastie de l'artère coupable | Prise en charge des autres lésions à distance | Chirurgie urgente si complication mécanique | Double antiagrégation adaptée au risque hémorragique"
+      ],
+      "pkpd": [
+       "Furosémide (Lasix 20 mg/2 mL injectable et 40 mg comprimés) — 40 à 80 mg IV chez le patient naïf, ou 1 à 2,5 fois la dose orale quotidienne en IV ; doublement si natriurèse insuffisante à 2 heures ; …",
+       "Trinitrine (Perlinganit solution pour perfusion) — 1 à 5 mg/h IV, augmentation progressive selon la pression artérielle jusqu'à 10 mg/h environ ; spray sublingual 0,4 mg toutes les 5 minutes en …",
+       "Noradrénaline (Noradrenalin Sintetica) — 0,05 à 0,5 µg/kg/min IV continue par voie veineuse centrale, titration pour une pression artérielle moyenne d'au moins 65 mmHg ; pas d'adaptation rénale",
+       "Dobutamine (Dobutamin Sintetica) — 2 à 20 µg/kg/min IV continue, début à 2 à 5 µg/kg/min ; associée à la noradrénaline si hypotension ; pas d'adaptation rénale",
+       "Sacubitril-valsartan (Entresto) — 24/26 mg 2 fois par jour, augmentation toutes les 2 à 4 semaines, ou plus vite selon la tolérance, jusqu'à 97/103 mg 2 fois par jour ; début 36 heures après l'arrêt …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Jardiance (n° 63227), Lasix, Perlinganit, Entresto, noradrénaline et dobutamine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des diurétiques de l'anse, des dérivés nitrés, des catécholamines et des traitements de …",
+       "Société suisse de cardiologie (reprise des recommandations ESC sur l'insuffisance cardiaque) : Recommandations sur l'insuffisance cardiaque aiguë et chronique, …",
+       "Société suisse de médecine intensive (SSMI) : Ventilation non invasive et prise en charge de la détresse respiratoire aiguë"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.12",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Œdème pulmonaire avec pression systolique supérieure à 110 mmHg",
+        "Position assise, oxygène pour saturation de 92 à 96 %, trinitrine 0,4 mg sublingual puis 1 à 5 mg/h IV",
+        "CPAP 5 à 10 cmH2O ou ventilation non invasive en aide inspiratoire",
+        "Intubation si épuisement, acidose ou troubles de conscience",
+        "Réduction de la pression d'environ 25 % ; nitrés contre-indiqués après inhibiteur de la phosphodiestérase 5"
+       ],
+       [
+        "Congestion avec perfusion conservée",
+        "Furosémide IV 40 à 80 mg ou 1 à 2,5 fois la dose orale",
+        "Doublement de la dose si natriurèse inférieure à 50 à 70 mmol/L à 2 heures",
+        "Blocage séquentiel par hydrochlorothiazide 25 à 50 mg, métolazone ou acétazolamide 500 mg IV ; ultrafiltration si résistance",
+        "Pesée quotidienne, ionogramme et créatinine quotidiens ; doses plus élevées si DFGe inférieur à 30 mL/min/1,73 m²"
+       ],
+       [
+        "Choc cardiogénique",
+        "Noradrénaline 0,05 à 0,5 µg/kg/min pour pression moyenne d'au moins 65 mmHg",
+        "Dobutamine 2 à 20 µg/kg/min ou lévosimendan 0,1 µg/kg/min si bêtabloquant",
+        "Assistance microaxiale ou oxygénation extracorporelle veino-artérielle en centre spécialisé",
+        "Lactates toutes les 2 à 4 heures ; diurèse horaire"
+       ],
+       [
+        "Syndrome coronarien aigu avec choc",
+        "Coronarographie urgente et angioplastie de l'artère coupable",
+        "Prise en charge des autres lésions à distance",
+        "Chirurgie urgente si complication mécanique",
+        "Double antiagrégation adaptée au risque hémorragique"
+       ]
+      ],
+      "fichier": "DX.12.json"
      }
     },
     {
-     "id": "tvp",
+     "id": "clarkson",
      "type": "rouge",
-     "label": "Thrombose veineuse profonde",
+     "label": "Syndrome de fuite capillaire idiopathique (maladie de Clarkson)",
      "dx": [
-      "DX.15"
+      "DX.11"
      ],
-     "urgence": "urgent",
-     "famille": "F2 · Coagulation et thrombose",
-     "court": "Un œdème unilatéral douloureux du mollet impose le score de Wells, les D-dimères ou l'échographie.",
-     "si": "Le patient immobilisé ou opéré présente une jambe gonflée, chaude et douloureuse.",
-     "geste": "Le médecin calcule le score de Wells, demande l'échographie veineuse, anticoagule et recherche une embolie devant une dyspnée.",
-     "src": "DX.15",
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un œdème généralisé brutal avec hypotension, hémoconcentration et hypoalbuminémie évoque une fuite capillaire idiopathique.",
+     "si": "Le patient présente, après 1 à 3 jours d'asthénie, de myalgies et de soif intense, un œdème diffus, une hypotension et une hémoglobine très élevée.",
+     "geste": "Le médecin limite le remplissage à des bolus de 250 à 500 mL avec réévaluation, ajoute la noradrénaline, surveille la pression des loges et arrête le remplissage avec furosémide en phase de recrutement.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
      "mecanisme": {
-      "declencheur": "La triade de Virchow forme un thrombus veineux.",
-      "cascade": "La pression veineuse monte en amont.",
-      "consequence_cible": "Le thrombus peut migrer vers les poumons."
+      "declencheur": "La perméabilité capillaire aux protéines augmente brutalement.",
+      "cascade": "Le plasma fuit dans l'interstitium et le sang se concentre.",
+      "consequence_cible": "Le choc, le syndrome des loges puis l'œdème pulmonaire de recrutement menacent la vie."
+     },
+     "faits_fiche_auditee": {
+      "cim": "I78.8",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Des lactates supérieurs à 4 mmol/L traduisent une hypoperfusion sévère.",
+       "Une pression des loges supérieure à 30 mmHg impose une fasciotomie.",
+       "Des CK supérieures à 5000 U/L exigent une surveillance du potassium.",
+       "La polyurie avec désaturation annonce l'œdème pulmonaire de recrutement."
+      ],
+      "diagnostic": [
+       "La triade associe hypotension, hémoconcentration et hypoalbuminémie.",
+       "L'hémoglobine dépasse 180 à 200 g/L au pic de la crise.",
+       "L'albumine chute sous 25 g/L sans protéinurie significative."
+      ],
+      "conduite_aigue": [
+       "Le remplissage se limite à des bolus de 250 à 500 mL avec réévaluation.",
+       "La noradrénaline 0,05 à 0,5 µg/kg/min limite le volume perfusé.",
+       "Une pression des loges supérieure à 30 mmHg impose une fasciotomie.",
+       "La phase de recrutement impose l'arrêt du remplissage et le furosémide."
+      ],
+      "protocole_lignes": [
+       "Phase de fuite avec hypotension | NaCl 0,9 % par bolus de 250 à 500 mL avec réévaluation, cible PAM 65 mmHg | Noradrénaline 0,05 à 0,5 µg/kg/min par voie centrale | Albumine 20 % 100 mL en cas d'hypoalbuminémie profonde, avis de réanimation spécialisée | 1 à 4 jours ; hématocrite toutes les 4 à 6 …",
+       "Crise aiguë confirmée | Immunoglobulines IV 1 à 2 g/kg en 1 à 2 jours | Antibiothérapie probabiliste tant que le sepsis n'est pas exclu | Discussion de traitements ciblés en centre de référence | DFGe inférieur à 30 : débit réduit et préparation sans sucrose ; grossesse : immunoglobulines possibles",
+       "Syndrome des loges | Mesure de pression intra-compartimentale | Fasciotomie en urgence si pression supérieure à 30 mmHg | Reprise chirurgicale et fermeture différée | Examen des 4 membres toutes les 4 heures ; physiothérapie après fermeture",
+       "Phase de recrutement avec surcharge | Arrêt du remplissage et furosémide IV 20 à 40 mg en bolus | Ventilation non invasive si œdème pulmonaire | Épuration extrarénale si insuffisance rénale oligurique | Bilan entrées-sorties horaire ; DFGe inférieur à 30 : doses de furosémide plus élevées"
+      ],
+      "pkpd": [
+       "Immunoglobulines humaines normales IV (Privigen et autres préparations) — 2 g/kg par mois en 1 à 2 jours en prophylaxie ; 1 à 2 g/kg en crise ; DFGe inférieur à 30 : débit réduit et préparation sans …",
+       "Noradrénaline (Noradrenalin Sintetica et autres) — 0,05 à 0,5 µg/kg/min en perfusion continue par voie centrale, titrée sur une PAM de 65 mmHg ; DFGe inférieur à 30 : sans adaptation ; grossesse : …",
+       "Chlorure de sodium 0,9 % (NaCl 0,9 % Fresenius) — Bolus de 250 à 500 mL avec réévaluation clinique ; DFGe inférieur à 30 : bolus de 250 mL ; grossesse : sans restriction ; sujet âgé : bolus de 250 mL …",
+       "Albumine humaine 20 % (préparations disponibles en Suisse) — 100 mL de solution à 20 % en 30 à 60 minutes, à répéter selon la réponse ; DFGe inférieur à 30 : surveillance de la surcharge ; grossesse …",
+       "Furosémide (Lasix et génériques) — 20 à 40 mg IV en bolus, à répéter selon la diurèse ; DFGe inférieur à 30 : doses plus élevées souvent nécessaires ; sujet âgé : débuter à 20 mg ; grossesse : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : immunoglobulines IV, noradrénaline, NaCl 0,9 % Fresenius (n° 42425), albumine humaine, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des immunoglobulines, catécholamines, solutés et diurétiques",
+       "Société suisse de médecine intensive (SSMI) : Prise en charge du choc et du remplissage en soins intensifs",
+       "Société suisse d'allergologie et d'immunologie (SSAI) : Diagnostic différentiel des angio-œdèmes, de l'anaphylaxie et des maladies immunitaires rares"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.11",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Phase de fuite avec hypotension",
+        "NaCl 0,9 % par bolus de 250 à 500 mL avec réévaluation, cible PAM 65 mmHg",
+        "Noradrénaline 0,05 à 0,5 µg/kg/min par voie centrale",
+        "Albumine 20 % 100 mL en cas d'hypoalbuminémie profonde, avis de réanimation spécialisée",
+        "1 à 4 jours ; hématocrite toutes les 4 à 6 heures ; sujet âgé : bolus de 250 mL"
+       ],
+       [
+        "Crise aiguë confirmée",
+        "Immunoglobulines IV 1 à 2 g/kg en 1 à 2 jours",
+        "Antibiothérapie probabiliste tant que le sepsis n'est pas exclu",
+        "Discussion de traitements ciblés en centre de référence",
+        "DFGe inférieur à 30 : débit réduit et préparation sans sucrose ; grossesse : immunoglobulines possibles"
+       ],
+       [
+        "Syndrome des loges",
+        "Mesure de pression intra-compartimentale",
+        "Fasciotomie en urgence si pression supérieure à 30 mmHg",
+        "Reprise chirurgicale et fermeture différée",
+        "Examen des 4 membres toutes les 4 heures ; physiothérapie après fermeture"
+       ],
+       [
+        "Phase de recrutement avec surcharge",
+        "Arrêt du remplissage et furosémide IV 20 à 40 mg en bolus",
+        "Ventilation non invasive si œdème pulmonaire",
+        "Épuration extrarénale si insuffisance rénale oligurique",
+        "Bilan entrées-sorties horaire ; DFGe inférieur à 30 : doses de furosémide plus élevées"
+       ]
+      ],
+      "fichier": "DX.11.json"
      }
     },
     {
@@ -290,9 +753,9 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
      ],
      "urgence": "urgent",
      "famille": "F4 · Hémodynamique et circuits vasculaires",
-     "court": "Des œdèmes avec hypertension et céphalées chez une femme enceinte imposent le sulfate de magnésium et l'hospitalisation.",
-     "si": "La femme enceinte présente des œdèmes du visage, une hypertension, des céphalées, des phosphènes ou des réflexes vifs.",
-     "geste": "Le médecin hospitalise en obstétrique, administre le sulfate de magnésium IV en surveillant le surdosage et contrôle la pression artérielle.",
+     "court": "Un œdème brutal avec HTA après 20 SA impose le transfert en maternité et le sulfate de magnésium dans la forme sévère.",
+     "si": "La patiente enceinte prend du poids rapidement, a le visage bouffi, des céphalées, des troubles visuels ou une douleur épigastrique.",
+     "geste": "Le médecin confirme la protéinurie, donne le sulfate de magnésium 4 g IV en 15 à 20 minutes puis 1 g par heure, vise une TA inférieure à 160/110 mmHg sans chute brutale et organise la délivrance.",
      "src": "DX.16",
      "lignes": [
       0,
@@ -301,42 +764,87 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
       3
      ],
      "mecanisme": {
-      "declencheur": "Le trophoblaste envahit mal les artères spiralées.",
-      "cascade": "Le placenta ischémique libère du sFlt-1 qui lèse l'endothélium maternel.",
-      "consequence_cible": "L'éclampsie, l'atteinte hépatique et rénale menacent."
+      "declencheur": "Un défaut de remodelage des artères spiralées rend le placenta ischémique.",
+      "cascade": "Le sFlt-1 capte le VEGF et le PlGF et lèse l'endothélium.",
+      "consequence_cible": "L'HTA, la fuite capillaire, l'éclampsie et le HELLP menacent la mère et l'enfant."
+     },
+     "faits_fiche_auditee": {
+      "cim": "O14.1",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "L'éclampsie survient jusqu'à 48 heures et plus après l'accouchement et se traite par sulfate de magnésium.",
+       "Le HELLP associe LDH élevée, transaminases doublées et plaquettes inférieures à 100 G/L.",
+       "L'œdème pulmonaire est prévenu par une restriction hydrique à environ 80 mL par heure.",
+       "L'hématome rétroplacentaire et la souffrance fœtale imposent une délivrance en urgence."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe un terme supérieur à 20 SA, une HTA confirmée et une protéinurie ou une atteinte d'organe.",
+       "Un rapport protéinurie sur créatininurie d'au moins 30 mg/mmol confirme une protéinurie significative.",
+       "Un rapport sFlt-1 sur PlGF d'au plus 38 exclut la maladie dans la semaine suivante."
+      ],
+      "conduite_aigue": [
+       "Le sulfate de magnésium 4 g IV en 15 à 20 minutes puis 1 g par heure prévient l'éclampsie.",
+       "Le labétalol, la nicardipine ou l'urapidil IV visent une TA inférieure à 160/110 mmHg sans chute brutale.",
+       "La bétaméthasone 12 mg IM deux fois à 24 heures est indiquée si l'accouchement est probable avant 34 SA.",
+       "La délivrance est le seul traitement curatif, indiquée dès 37 SA ou plus tôt en cas de complication."
+      ],
+      "protocole_lignes": [
+       "Prévention de l'éclampsie | Sulfate de magnésium 4 g IV en 15 à 20 minutes puis 1 g par heure | Bolus de 2 g IV si crise sous traitement | Benzodiazépine IV et intubation si crise réfractaire | 24 heures après la délivrance ; DFGe inférieur à 30 ou oligurie : entretien réduit et magnésémie",
+       "TA d'au moins 160/110 mmHg | Labétalol 20 mg IV en 2 minutes, à répéter toutes les 10 minutes jusqu'à 300 mg | Nicardipine IV 1 à 6 mg par heure ou urapidil IV | Soins intensifs et délivrance si HTA non contrôlée | Cible inférieure à 160/110 mmHg ; asthme : éviter le labétalol",
+       "HTA non sévère ou relais oral | Nifédipine retard 10 à 20 mg PO deux fois par jour | Labétalol 100 à 400 mg PO deux à trois fois par jour | Association des deux classes | Jusqu'au post-partum ; allaitement : labétalol, nifédipine ou énalapril",
+       "Naissance probable avant 34 SA | Bétaméthasone 12 mg IM deux fois à 24 heures | Sulfate de magnésium neuroprotecteur avant 32 SA | Transfert in utero vers un centre de niveau III | Délivrance différée de 48 heures si la mère est stable"
+      ],
+      "pkpd": [
+       "Sulfate de magnésium (préparations hospitalières disponibles en Suisse) — 4 g IV en 15 à 20 minutes puis 1 g par heure jusqu'à 24 heures après la délivrance ; DFGe inférieur à 30 ou oligurie : …",
+       "Labétalol (Trandate) — 20 mg IV en 2 minutes puis 40 à 80 mg toutes les 10 minutes, maximum 300 mg ; relais oral 100 à 400 mg deux à trois fois par jour ; DFGe inférieur à 30 : sans adaptation",
+       "Nifédipine à libération prolongée (Adalat et génériques) — 10 à 20 mg PO deux fois par jour, maximum 120 mg par jour ; jamais sublinguale ; DFGe inférieur à 30 : sans adaptation ; allaitement …",
+       "Bétaméthasone (Celestone Chronodose) — 12 mg IM deux fois à 24 heures d'intervalle entre 24 et 34 SA ; DFGe inférieur à 30 : sans adaptation ; diabète : glycémies rapprochées",
+       "Acide acétylsalicylique (Aspirin Cardio et génériques) — 150 mg PO le soir de 11 à 14 SA jusqu'à 36 SA ; DFGe inférieur à 30 : prudence ; allergie : contre-indiquée"
+      ],
+      "sources_suisses": [
+       "Swissmedic — information professionnelle : Notices du sulfate de magnésium, du labétalol, de la nifédipine, de la bétaméthasone et de l'acide acétylsalicylique",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antihypertenseurs, anticonvulsivants et corticoïdes utilisés en obstétrique",
+       "Société suisse de gynécologie et d'obstétrique (gynécologie suisse) : Avis d'experts sur les troubles hypertensifs de la grossesse et la prévention de la …",
+       "Société suisse d'anesthésiologie et de médecine périopératoire (SSAPM) : Analgésie et anesthésie obstétricales de la patiente pré-éclamptique"
+      ]
      },
      "traitement": {
-      "titre": "Protocole du Sulfate de Magnésium (MgSO4) et surveillance du surdosage",
+      "titre": "Protocole thérapeutique de la fiche DX.16",
       "colonnes": [
-       "Étape / Situation",
-       "Posologie / Seuils critiques",
-       "Manifestation clinique observée",
-       "Action médicale immédiate"
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Durée et adaptations"
       ],
       "lignes": [
        [
-        "Dose de charge et entretien",
-        "4 g IV sur 15–20 min puis 1 g/h IV continu (jusqu'à 24 h post-partum)",
-        "Prévention de > 50 % des éclampsies et arrêt des convulsions",
-        "Surveiller ROT rotuliens, FR et diurèse toutes les heures"
+        "Prévention de l'éclampsie",
+        "Sulfate de magnésium 4 g IV en 15 à 20 minutes puis 1 g par heure",
+        "Bolus de 2 g IV si crise sous traitement",
+        "Benzodiazépine IV et intubation si crise réfractaire",
+        "24 heures après la délivrance ; DFGe inférieur à 30 ou oligurie : entretien réduit et magnésémie"
        ],
        [
-        "Récidive convulsive sous MgSO4",
-        "Nouveau bolus de 2 g IV sur 5–10 min",
-        "Crise convulsive itérative sous perfusion",
-        "Exclure hémorragie ou thrombose veineuse cérébrale si échec"
+        "TA d'au moins 160/110 mmHg",
+        "Labétalol 20 mg IV en 2 minutes, à répéter toutes les 10 minutes jusqu'à 300 mg",
+        "Nicardipine IV 1 à 6 mg par heure ou urapidil IV",
+        "Soins intensifs et délivrance si HTA non contrôlée",
+        "Cible inférieure à 160/110 mmHg ; asthme : éviter le labétalol"
        ],
        [
-        "Signe précoce de surdosage",
-        "Magnésémie ~3,5–5,0 mmol/L",
-        "Abolition des réflexes ostéotendineux (ROT) rotuliens",
-        "STOPPER immédiatement la perfusion de MgSO4 et doser la magnésémie"
+        "HTA non sévère ou relais oral",
+        "Nifédipine retard 10 à 20 mg PO deux fois par jour",
+        "Labétalol 100 à 400 mg PO deux à trois fois par jour",
+        "Association des deux classes",
+        "Jusqu'au post-partum ; allaitement : labétalol, nifédipine ou énalapril"
        ],
        [
-        "Surdosage grave (dépression respiratoire)",
-        "Magnésémie > 5,0–7,0 mmol/L",
-        "Bradypnée (FR < 12/min), somnolence, puis troubles conductifs cardiaques",
-        "Arrêt MgSO4 + ANTIDOTE : Gluconate de calcium 10 % (10 mL IV lent) + O2/intubation"
+        "Naissance probable avant 34 SA",
+        "Bétaméthasone 12 mg IM deux fois à 24 heures",
+        "Sulfate de magnésium neuroprotecteur avant 32 SA",
+        "Transfert in utero vers un centre de niveau III",
+        "Délivrance différée de 48 heures si la mère est stable"
        ]
       ],
       "fichier": "DX.16.json"
@@ -345,42 +853,23 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
    ]
   },
   {
-   "n": 3,
-   "titre": "Branche 2 · Œdèmes généralisés par défaillance d'organe",
-   "question": "Le cœur, le foie, le rein, l'intestin ou la thyroïde expliquent-ils l'œdème bilatéral ?",
+   "n": 4,
+   "titre": "Branche 3 · Œdème localisé d'un membre",
+   "question": "Une thrombose, un lymphœdème ou une insuffisance veineuse expliquent-ils l'œdème ?",
    "noeuds": [
     {
-     "id": "ic",
-     "type": "profil",
-     "label": "Insuffisance cardiaque congestive",
+     "id": "tvp",
+     "type": "rouge",
+     "label": "Thrombose veineuse profonde (TVP) aiguë d'un membre",
      "dx": [
-      "DX.2"
+      "DX.15"
      ],
-     "urgence": "semi-urgent",
-     "famille": "F4 · Hémodynamique et circuits vasculaires",
-     "court": "Des œdèmes bilatéraux avec turgescence jugulaire et dyspnée d'effort signent une insuffisance cardiaque.",
-     "si": "Le patient prend du poids, s'essouffle à l'effort et présente des jambes gonflées le soir.",
-     "geste": "Le médecin dose le NT-proBNP, demande l'échocardiographie et ajuste diurétique et traitement de fond.",
-     "src": "DX.2",
-     "mecanisme": {
-      "declencheur": "La baisse du débit active le sympathique, le SRAA et l'ADH.",
-      "cascade": "Les reins retiennent le sodium et l'eau.",
-      "consequence_cible": "La pression veineuse monte et l'œdème déclive apparaît."
-     }
-    },
-    {
-     "id": "cirrhose",
-     "type": "profil",
-     "label": "Cirrhose décompensée",
-     "dx": [
-      "DX.4"
-     ],
-     "urgence": "semi-urgent",
-     "famille": "F9 · Hépato-digestif et métabolisme",
-     "court": "Une ascite avec œdèmes chez un patient hépatique relève d'une ponction diagnostique et des diurétiques.",
-     "si": "Le patient alcoolique ou hépatique présente une ascite, des œdèmes et parfois un ictère.",
-     "geste": "Le médecin ponctionne l'ascite, débute la spironolactone éventuellement avec le furosémide, titre progressivement et surveille la natrémie.",
-     "src": "DX.4",
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un œdème unilatéral douloureux du mollet impose le score de Wells et l'échographie-Doppler, et toute dyspnée fait craindre une embolie pulmonaire.",
+     "si": "Le patient immobilisé, opéré, cancéreux, sous œstroprogestatifs ou en post-partum présente un mollet gonflé, chaud et douloureux.",
+     "geste": "Le médecin calcule le score de Wells, dose les D-dimères ajustés à l'âge si le score est bas, fait sinon l'échographie-Doppler le jour même, anticoagule, et hospitalise devant une embolie avec choc ou une phlegmatia caerulea dolens.",
+     "src": "DX.15, Phase_A §6",
      "lignes": [
       0,
       1,
@@ -388,47 +877,524 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
       3
      ],
      "mecanisme": {
-      "declencheur": "L'hypertension portale dilate les vaisseaux splanchniques.",
-      "cascade": "L'hypovolémie efficace active la rétention sodée.",
-      "consequence_cible": "L'hypoalbuminémie aggrave l'extravasation."
+      "declencheur": "La stase, l'activation endothéliale et l'hypercoagulabilité forment un thrombus.",
+      "cascade": "Le thrombus obstrue le retour veineux profond.",
+      "consequence_cible": "Le membre gonfle et un fragment peut emboliser le poumon."
+     },
+     "faits_fiche_auditee": {
+      "cim": "I80.2",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "L'anamnèse recueille méthodiquement tous les items du score de Wells (cancer actif, immobilisation, chirurgie récente, antécédent de MTEV, diagnostic alternatif).",
+       "La prise d'œstroprogestatifs, la grossesse, le post-partum et les voyages prolongés sont systématiquement recherchés.",
+       "La vérification préalable du risque hémorragique, du poids, de la grossesse et de la fonction rénale sécurise l'anticoagulation immédiate.",
+       "Toute dyspnée, douleur thoracique, syncope ou cyanose douloureuse du membre constitue un drapeau rouge hospitalier urgent."
+      ],
+      "diagnostic": [
+       "Devant toute suspicion de TVP proximale, le clinicien recherche immédiatement les signes d'embolie pulmonaire (dyspnée, douleur pleurale, tachycardie, syncope).",
+       "Un membre œdématié, cyanosé, froid et hyperalgique signe une phlegmatia caerulea dolens exigeant une revascularisation veineuse urgente.",
+       "Il faut impérativement écarter un hématome musculaire profond ou une rupture de kyste de Baker avant d'administrer une anticoagulation prolongée."
+      ],
+      "conduite_aigue": [
+       "Urgence vitale (choc sur EP associée ou phlegmatia caerulea dolens) impose l'hospitalisation immédiate pour réanimation, HNF et thrombolyse ou thrombectomie.",
+       "Score de Wells < 2 -> D-dimères ajustés à l'âge ; Score de Wells >= 2 ou D-dimères positifs -> échographie-Doppler veineuse le jour même.",
+       "Si le délai d'échographie dépasse 4 heures devant une forte suspicion sans risque hémorragique, une dose thérapeutique d'attente est administrée.",
+       "La durée d'anticoagulation est de 3 mois si facteur provocateur transitoire majeur, et prolongée si non provoquée ou cancer actif."
+      ],
+      "protocole_lignes": [
+       "1re ligne Ambulatoire standard (DFGe >= 30 mL/min, hors grossesse/SAPL) | Rivaroxaban (Xarelto, AIPS 58728) OU Apixaban (Eliquis, AIPS 61549) | Rivaroxaban : 15 mg 2x/j PO avec repas x 21 j, puis 20 mg 1x/j PO ; OU Apixaban : 10 mg 2x/j PO x 7 j, puis 5 mg 2x/j PO (sans HBPM préalable) | 3 mois si …",
+       "1re ligne Grossesse, Allaitement ou Cancer actif digestif/urothélial | Énoxaparine (Clexane, AIPS 49456) | 1 mg/kg (100 UI/kg) SC toutes les 12 h (ou 1,5 mg/kg 1x/j SC hors grossesse/obésité sévère) ; vérifier plaquettes si HNF préalable | Toute la grossesse + >= 6 semaines post-partum (relais AVK …",
+       "2e ligne — Insuffisance rénale sévère (DFGe < 30 mL/min), haut risque hémorragique ou SAPL triple positif | Héparine non fractionnée (HNF IV) ± relais Antivitamine K (Acénocoumarol / Phenprocoumone, Compendium CH) | HNF IV : bolus 80 UI/kg IV puis 18 UI/kg/h IV continu (cible aPTT 1,5–2,5x témoin …",
+       "3e ligne Urgence vitale — Embolie pulmonaire à haut risque avec choc OU Phlegmatia caerulea dolens | Altéplase (Actilyse, Compendium CH) si EP choc OU Thrombectomie/Thrombolyse in situ + HNF IV | EP haut risque avec choc : Altéplase 100 mg IV sur 2 h (ou 0,6 mg/kg max 50 mg en 15 min si arrêt …"
+      ],
+      "pkpd": [
+       "Rivaroxaban — Phase aiguë : 15 mg deux fois par jour PO pendant 21 jours (OBLIGATOIREMENT avec de la nourriture pour une biodisponibilité optimale), suivis de 20 mg une fois par jour PO pour la …",
+       "Apixaban — Phase aiguë : 10 mg deux fois par jour PO pendant 7 jours (avec ou sans nourriture), suivis de 5 mg deux fois par jour PO pendant au moins 3 à 6 mois (prévention secondaire prolongée après …",
+       "Énoxaparine sodique — Traitement curatif adulte : 1 mg/kg (100 UI/kg) en injection sous-cutanée toutes les 12 heures (ou 1,5 mg/kg SC 1x/j chez le patient non compliqué hors cancer/obésité sévère). …",
+       "Héparine sodique (non fractionnée) — Bolus IV initial de 80 UI/kg suivi d'une perfusion IV continue à la seringue électrique de 18 UI/kg/h, ajustée toutes les 6 heures selon l'aPTT (cible 1,5 à 2,5 …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle des médicaments (AIPS) : Monographies officielles Xarelto (58728), Eliquis (61549) et Clexane (49456)",
+       "Compendium Suisse des Médicaments (HCI Solutions) : Fiches pharmacologiques : Héparine sodique (HNF), Acénocoumarol/Phenprocoumone (AVK) et Altéplase",
+       "HUG / CHUV — Services d'angiologie et d'hémostase & Société Suisse d'Angiologie (SSA) : Prise en charge ambulatoire et hospitalière de la thrombose veineuse …",
+       "Smarter Medicine — Choosing Wisely Switzerland & SSMIG : Sobriété diagnostique dans la maladie thromboembolique veineuse (D-dimères, thrombophilie et recherche …"
+      ]
      },
      "traitement": {
-      "titre": "Protocole diurétique gradué et gestion des effets indésirables",
+      "titre": "Protocole thérapeutique de la fiche DX.15",
       "colonnes": [
-       "Palier ou situation",
-       "Posologie (Spironolactone / Furosémide)",
-       "Cible clinique et biologique",
-       "Critères de réduction ou d'arrêt"
+       "Ligne / Contexte Clinique",
+       "Molécule / Intervention (DCI / Spécialité)",
+       "Posologie & Modalités Suisses (AIPS / Compendium)",
+       "Durée, Escalade & Critères de Suivi"
       ],
       "lignes": [
        [
-        "Initiation (ascite grade 2)",
-        "Spironolactone 100 mg/j seule (ou + Furosémide 40 mg/j si œdèmes marqués/K+ haut)",
-        "Perte poids ≤ 0,5 kg/j (≤ 1 kg/j si œdèmes) ; ratio Na+/K+ urinaire > 1",
-        "Si K+ > 5,5 mmol/L : réduire spironolactone ; si K+ < 3,5 : réduire furosémide"
+        "1re ligne Ambulatoire standard (DFGe >= 30 mL/min, hors grossesse/SAPL)",
+        "Rivaroxaban (Xarelto, AIPS 58728) OU Apixaban (Eliquis, AIPS 61549)",
+        "Rivaroxaban : 15 mg 2x/j PO avec repas x 21 j, puis 20 mg 1x/j PO ; OU Apixaban : 10 mg 2x/j PO x 7 j, puis 5 mg 2x/j PO (sans HBPM préalable)",
+        "3 mois si provoquée par facteur transitoire majeur ; 6 mois à long cours si non provoquée/récidive (dose préventive réduite possible après 6 mois : rivaroxaban 10 mg/j ou apixaban 2,5 mg 2x/j) ; contrôle DFGe/Hb à M1, M3"
        ],
        [
-        "Titration progressive (tous les 5–7 j)",
-        "200 / 80 mg -> 300 / 120 mg -> max 400 / 160 mg/j en maintenant le ratio 100:40",
-        "Natriurèse > 78 mmol/24 h sous régime 4–6 g NaCl/j",
-        "Si créatinine > 133–177 µmol/L ou hausse rapide : suspendre diurétiques"
+        "1re ligne Grossesse, Allaitement ou Cancer actif digestif/urothélial",
+        "Énoxaparine (Clexane, AIPS 49456)",
+        "1 mg/kg (100 UI/kg) SC toutes les 12 h (ou 1,5 mg/kg 1x/j SC hors grossesse/obésité sévère) ; vérifier plaquettes si HNF préalable",
+        "Toute la grossesse + >= 6 semaines post-partum (relais AVK possible en post-partum si souhaité) ; dans le cancer : minimum 3–6 mois et tant que cancer actif"
        ],
        [
-        "Hyponatrémie de dilution",
-        "Adapter ou suspendre diurétiques si Na+ < 125 mmol/L",
-        "Éviter correction rapide ; restriction hydrique (1–1,5 L/j) si Na+ < 125",
-        "Ne jamais donner de sérum salé hypertonique sauf urgence neurologique grave"
+        "2e ligne — Insuffisance rénale sévère (DFGe < 30 mL/min), haut risque hémorragique ou SAPL triple positif",
+        "Héparine non fractionnée (HNF IV) ± relais Antivitamine K (Acénocoumarol / Phenprocoumone, Compendium CH)",
+        "HNF IV : bolus 80 UI/kg IV puis 18 UI/kg/h IV continu (cible aPTT 1,5–2,5x témoin ou anti-Xa 0,3–0,7 UI/mL) ; relais AVK cible INR 2,0–3,0 (superposition >= 5 j jusqu'à 2 INR >= 2,0)",
+        "Réversible immédiatement par sulfate de protamine ; surveillance plaquettes 2x/semaine entre J4 et J14 (dépistage TIH) ; contrôle INR régulier sous AVK"
        ],
        [
-        "Ascite réfractaire",
-        "Arrêt des diurétiques si natriurèse < 30 mmol/j ou intolérance récurrente",
-        "Confort respiratoire et stabilité rénale",
-        "Paracentèses itératives avec albumine, TIPS ou transplantation hépatique"
+        "3e ligne Urgence vitale — Embolie pulmonaire à haut risque avec choc OU Phlegmatia caerulea dolens",
+        "Altéplase (Actilyse, Compendium CH) si EP choc OU Thrombectomie/Thrombolyse in situ + HNF IV",
+        "EP haut risque avec choc : Altéplase 100 mg IV sur 2 h (ou 0,6 mg/kg max 50 mg en 15 min si arrêt cardiaque imminent) + HNF ; Phlegmatia : thrombectomie/thrombolyse dirigée par cathéter en urgence",
+        "Soins intensifs, monitoring continu SpO2, PA, Hb, fibrinogène, échocardiographie VD ; relais anticoagulation complète après fibrinolyse"
        ]
       ],
-      "fichier": "DX.4.json"
+      "fichier": "DX.15.json"
      }
     },
+    {
+     "id": "lymphoedeme",
+     "type": "profil",
+     "label": "Lymphœdème primaire ou secondaire",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un œdème dur du dos du pied et des orteils avec signe de Stemmer positif oriente vers un lymphœdème.",
+     "si": "Le patient a subi un curage ganglionnaire ou une radiothérapie, ou présente un œdème progressif depuis l'enfance.",
+     "geste": "Le médecin exclut une thrombose par écho-Doppler, prescrit la thérapie décongestive à cinq séances par semaine, traite chaque érysipèle et ne prescrit aucun diurétique.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les vaisseaux lymphatiques manquent ou sont détruits.",
+      "cascade": "La lymphe riche en protéines stagne dans l'interstitium.",
+      "consequence_cible": "La fibrose épaissit la peau et favorise les érysipèles."
+     },
+     "faits_fiche_auditee": {
+      "cim": "I89.0",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Un lymphœdème rapide et douloureux chez une patiente cancéreuse impose d'exclure une récidive tumorale.",
+       "Une thrombose veineuse doit être exclue par écho-Doppler devant toute augmentation rapide du volume.",
+       "Chaque érysipèle aggrave le lymphœdème et impose une antibiothérapie rapide.",
+       "Le lymphangiosarcome de Stewart-Treves se présente par des nodules violacés extensifs."
+      ],
+      "diagnostic": [
+       "Le diagnostic est clinique, avec contexte compatible, œdème typique et signe de Stemmer positif.",
+       "L'écho-Doppler veineux exclut une thrombose devant tout lymphœdème récent ou rapide.",
+       "La lymphoscintigraphie est réservée aux doutes diagnostiques, surtout dans les formes primaires."
+      ],
+      "conduite_aigue": [
+       "Les diurétiques sont inefficaces et délétères dans le lymphœdème.",
+       "La phase intensive dure deux à quatre semaines à raison de cinq séances par semaine.",
+       "Les bandages à allongement court exercent une pression élevée pendant la contraction musculaire.",
+       "L'érysipèle se traite par amoxicilline 50 mg/kg/j, maximum 6 g par jour, pendant sept jours."
+      ],
+      "protocole_lignes": [
+       "Lymphœdème stade I à II | Thérapie décongestive complète, 5 séances par semaine | Compression sur mesure de classe II à III | Anastomoses lymphaticoveineuses si échec | Phase intensive de 2 à 4 semaines ; sujet âgé : enfile-manchon ; grossesse : compression poursuivie",
+       "Lymphœdème stade III avec fibrose | Thérapie décongestive intensive prolongée | Bandages nocturnes et compression diurne | Liposuccion avec compression à vie | Mesure du volume tous les 3 mois ; artériopathie : pression réduite",
+       "Érysipèle aigu | Amoxicilline 50 mg/kg/j en 3 prises, maximum 6 g par jour | Clindamycine 600 mg 3 fois par jour si allergie | Antibiothérapie IV et avis chirurgical si sepsis | 7 jours ; DFGe inférieur à 30 : espacer l'amoxicilline ; grossesse : amoxicilline autorisée",
+       "Érysipèles récidivants, au moins 2 à 3 par an | Phénoxyméthylpénicilline 250 mg 2 fois par jour | Réserve d'amoxicilline au domicile | Avis infectiologique | Au moins 6 à 12 mois ; réévaluation annuelle"
+      ],
+      "pkpd": [
+       "Amoxicilline (Clamoxyl et génériques) — 50 mg/kg/j en 3 prises, maximum 6 g par jour, pendant 7 jours ; DFGe inférieur à 30 : espacer les prises ; grossesse : autorisée ; sujet âgé : adaptation rénale",
+       "Phénoxyméthylpénicilline (Ospen et génériques) — 250 mg 2 fois par jour en prophylaxie, pendant 6 à 12 mois ou plus ; DFGe inférieur à 10 : réduire ; grossesse : autorisée ; sujet âgé : pas …",
+       "Clindamycine (Dalacin C et génériques) — 600 mg 3 fois par jour PO pendant 7 jours ; pas d'adaptation rénale ; grossesse : possible ; sujet âgé : vigilance digestive",
+       "Paracétamol (Dafalgan) — 500 mg à 1 g toutes les 6 heures, maximum 4 g par jour ; sujet âgé fragile : maximum 3 g ; DFGe inférieur à 30 : intervalle minimal de 6 heures ; grossesse : autorisé",
+       "Rivaroxaban (Xarelto) — 15 mg 2 fois par jour pendant 21 jours, puis 20 mg une fois par jour avec un repas ; DFGe inférieur à 15 : contre-indiqué ; grossesse : contre-indiqué ; sujet âgé : contrôle …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : amoxicilline, phénoxyméthylpénicilline, clindamycine, Dafalgan (n° 47503), rivaroxaban",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des pénicillines, lincosamides et anticoagulants oraux directs",
+       "Office fédéral de la santé publique : Liste des moyens et appareils, chapitre des compressions médicales et des articles de lymphologie",
+       "UniversitätsSpital Zürich : Clinique d'angiologie : informations aux professionnels sur le lymphœdème et la thérapie décongestive complexe"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.7",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Lymphœdème stade I à II",
+        "Thérapie décongestive complète, 5 séances par semaine",
+        "Compression sur mesure de classe II à III",
+        "Anastomoses lymphaticoveineuses si échec",
+        "Phase intensive de 2 à 4 semaines ; sujet âgé : enfile-manchon ; grossesse : compression poursuivie"
+       ],
+       [
+        "Lymphœdème stade III avec fibrose",
+        "Thérapie décongestive intensive prolongée",
+        "Bandages nocturnes et compression diurne",
+        "Liposuccion avec compression à vie",
+        "Mesure du volume tous les 3 mois ; artériopathie : pression réduite"
+       ],
+       [
+        "Érysipèle aigu",
+        "Amoxicilline 50 mg/kg/j en 3 prises, maximum 6 g par jour",
+        "Clindamycine 600 mg 3 fois par jour si allergie",
+        "Antibiothérapie IV et avis chirurgical si sepsis",
+        "7 jours ; DFGe inférieur à 30 : espacer l'amoxicilline ; grossesse : amoxicilline autorisée"
+       ],
+       [
+        "Érysipèles récidivants, au moins 2 à 3 par an",
+        "Phénoxyméthylpénicilline 250 mg 2 fois par jour",
+        "Réserve d'amoxicilline au domicile",
+        "Avis infectiologique",
+        "Au moins 6 à 12 mois ; réévaluation annuelle"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "ivc",
+     "type": "profil",
+     "label": "Insuffisance veineuse chronique des membres inférieurs",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un œdème vespéral des chevilles avec varices et troubles trophiques oriente vers une insuffisance veineuse chronique.",
+     "si": "L'œdème augmente au fil de la journée, diminue la nuit et s'aggrave avec la chaleur et la station debout.",
+     "geste": "Le médecin confirme le reflux à l'écho-Doppler, vérifie l'index cheville-bras, prescrit la compression et ne prescrit aucun diurétique.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les valvules veineuses deviennent incontinentes.",
+      "cascade": "La pression veineuse de cheville ne baisse plus à la marche.",
+      "consequence_cible": "La filtration capillaire augmente et la peau souffre jusqu'à l'ulcère."
+     },
+     "faits_fiche_auditee": {
+      "cim": "I87.2",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une aggravation brutale unilatérale de l'œdème impose d'exclure une thrombose veineuse profonde surajoutée.",
+       "Un placard rouge, chaud et fébrile oriente vers un érysipèle à partir d'un intertrigo interdigital.",
+       "Un pied froid ou un ulcère creusant et douloureux contre-indique la compression jusqu'à l'avis angiologique.",
+       "Un ulcère sans progrès après trois mois de traitement bien conduit justifie une biopsie des bords."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe un œdème vespéral typique, des signes cutanés CEAP et un reflux démontré à l'écho-Doppler.",
+       "Un reflux est pathologique au-delà de 0,5 seconde en superficiel et de 1 seconde en fémoral ou poplité.",
+       "L'écho-Doppler vérifie la perméabilité du réseau profond et recherche des séquelles de thrombose."
+      ],
+      "conduite_aigue": [
+       "Le diurétique n'est pas indiqué contre l'œdème veineux et expose le sujet âgé à la déshydratation et aux chutes.",
+       "La compression multicouche d'environ 40 mmHg est la mesure qui accélère le plus la cicatrisation de l'ulcère.",
+       "Le paracétamol est l'antalgique de premier choix, avec un maximum de 3 g par jour chez le sujet âgé fragile.",
+       "Une thrombose superficielle de plus de 5 cm reçoit du fondaparinux 2,5 mg par jour pendant 45 jours."
+      ],
+      "protocole_lignes": [
+       "Œdème et troubles trophiques, C3 à C4 | Bas de classe II de 20 à 30 mmHg si index au moins 0,8 | Ablation thermique endoveineuse du reflux saphène | Crossectomie et stripping | Bas renouvelés tous les 6 mois ; grossesse : compression seule ; sujet âgé : enfile-bas",
+       "Ulcère veineux ouvert, C6 | Compression multicouche d'environ 40 mmHg et soins locaux simples | Ablation précoce du reflux superficiel | Greffe cutanée en milieu hospitalier | Mesure de la plaie chaque semaine ; biopsie si aucun progrès à 3 mois",
+       "Ulcère mixte, index 0,5 à 0,8 | Compression réduite d'environ 20 mmHg sous surveillance | Avis angiologique et revascularisation | Aucune compression si index sous 0,5 | Contrôle de l'index tous les 6 à 12 mois",
+       "Thrombose superficielle de plus de 5 cm | Fondaparinux 2,5 mg sous-cutané par jour | Anticoagulation curative si moins de 3 cm de la jonction | Avis angiologique si extension | 45 jours ; DFGe sous 20 : contre-indiqué ; grossesse : héparine de bas poids moléculaire"
+      ],
+      "pkpd": [
+       "Diosmine et hespéridine (Daflon 500) — 500 mg 2 fois par jour au repas ; pas d'adaptation rénale décrite ; grossesse : prudence ; sujet âgé : dose inchangée",
+       "Polidocanol (Aethoxysklerol) — Concentration de 0,25 à 3 % selon le calibre ; mousse jusqu'à 10 mL par séance ; grossesse : contre-indiqué ; sujet âgé : mobilité suffisante requise",
+       "Fondaparinux (Arixtra) — 2,5 mg sous-cutané une fois par jour pendant 45 jours ; DFGe 20 à 50 : prudence ; DFGe sous 20 : contre-indiqué ; grossesse : héparine de bas poids moléculaire préférée",
+       "Amoxicilline (Clamoxyl et génériques) — 50 mg/kg/j en 3 prises, maximum 6 g par jour, pendant 7 jours ; DFGe sous 30 : espacer les prises ; grossesse : autorisée",
+       "Paracétamol (Dafalgan) — 500 mg à 1 g toutes les 6 heures, maximum 4 g par jour ; sujet âgé fragile ou dénutri : maximum 3 g ; DFGe sous 30 : intervalle d'au moins 6 heures ; grossesse : autorisé"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Informations professionnelles : diosmine-hespéridine, polidocanol, fondaparinux, amoxicilline, paracétamol",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des veinotoniques, sclérosants et anticoagulants",
+       "Office fédéral de la santé publique : Liste des moyens et appareils (LiMA), chapitre des bas de compression médicaux",
+       "Hôpitaux universitaires de Genève : Service d'angiologie et d'hémostase : informations professionnelles sur la maladie veineuse chronique et la thrombose"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.1",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Durée et adaptations"
+      ],
+      "lignes": [
+       [
+        "Œdème et troubles trophiques, C3 à C4",
+        "Bas de classe II de 20 à 30 mmHg si index au moins 0,8",
+        "Ablation thermique endoveineuse du reflux saphène",
+        "Crossectomie et stripping",
+        "Bas renouvelés tous les 6 mois ; grossesse : compression seule ; sujet âgé : enfile-bas"
+       ],
+       [
+        "Ulcère veineux ouvert, C6",
+        "Compression multicouche d'environ 40 mmHg et soins locaux simples",
+        "Ablation précoce du reflux superficiel",
+        "Greffe cutanée en milieu hospitalier",
+        "Mesure de la plaie chaque semaine ; biopsie si aucun progrès à 3 mois"
+       ],
+       [
+        "Ulcère mixte, index 0,5 à 0,8",
+        "Compression réduite d'environ 20 mmHg sous surveillance",
+        "Avis angiologique et revascularisation",
+        "Aucune compression si index sous 0,5",
+        "Contrôle de l'index tous les 6 à 12 mois"
+       ],
+       [
+        "Thrombose superficielle de plus de 5 cm",
+        "Fondaparinux 2,5 mg sous-cutané par jour",
+        "Anticoagulation curative si moins de 3 cm de la jonction",
+        "Avis angiologique si extension",
+        "45 jours ; DFGe sous 20 : contre-indiqué ; grossesse : héparine de bas poids moléculaire"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Œdème bilatéral par surcharge cardiaque ou rénale",
+   "question": "Une insuffisance cardiaque ou une maladie rénale chronique expliquent-elles l'œdème ?",
+   "noeuds": [
+    {
+     "id": "ic",
+     "type": "profil",
+     "label": "Insuffisance cardiaque chronique congestive",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un œdème bilatéral déclive avec dyspnée d'effort, orthopnée et jugulaires turgescentes oriente vers une insuffisance cardiaque.",
+     "si": "Le patient s'essouffle à l'effort, dort avec plusieurs oreillers et prend du poids.",
+     "geste": "Le médecin dose le NT-proBNP, fait l'échocardiographie, ajuste le diurétique au poids sec et optimise le traitement neuro-hormonal.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La baisse de perfusion rénale active le système rénine-angiotensine-aldostérone.",
+      "cascade": "Le rein retient le sel et l'eau, et la pression veineuse monte.",
+      "consequence_cible": "Le liquide s'accumule aux chevilles et dans les poumons."
+     },
+     "faits_fiche_auditee": {
+      "cim": "I50.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une dyspnée de repos, une SpO2 inférieure à 90 % et des crépitants diffus imposent le 144.",
+       "Une PAS inférieure à 90 mmHg avec marbrures ou oligurie signe un choc cardiogénique.",
+       "Une hyperkaliémie supérieure à 6 mmol/L sous traitement neuro-hormonal est une urgence.",
+       "Une prise de plus de 2 kg en 3 jours justifie une consultation dans les 24 à 48 heures."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe symptômes ou signes, peptide natriurétique élevé et anomalie cardiaque objectivée.",
+       "Un NT-proBNP inférieur à 125 pg/mL en ambulatoire exclut presque le diagnostic.",
+       "Le seuil d'exclusion aigu est de 300 pg/mL pour le NT-proBNP et de 100 pg/mL pour le BNP."
+      ],
+      "conduite_aigue": [
+       "La CPAP de 5 à 10 cmH2O est indiquée si la fréquence respiratoire dépasse 25 par minute ou si l'hypoxémie persiste.",
+       "Le furosémide IV se donne à 40 à 80 mg chez le patient naïf ou à 1 à 2,5 fois la dose orale chez le patient traité.",
+       "Une natriurèse spot supérieure à 50 à 70 mmol/L à 2 heures confirme une réponse diurétique suffisante.",
+       "La trinitrine IV de 1 à 5 mg/h est réservée aux patients dont la pression systolique dépasse 110 mmHg."
+      ],
+      "protocole_lignes": [
+       "HFrEF symptomatique, FEVG de 40 % ou moins | Sacubitril-valsartan 49/51 mg 2 fois par jour vers 97/103 mg ; bisoprolol 1,25 vers 10 mg/j ; spironolactone 25 mg/j ; gliflozine 10 mg/j | Ivabradine 5 à 7,5 mg 2 fois par jour si rythme sinusal de 70/min ou plus ; vériciguat 2,5 à 10 mg/j après …",
+       "Congestion chronique, tous phénotypes | Furosémide 20 à 80 mg/j ou torasémide 5 à 20 mg/j selon le poids sec | Double dose ou ajout d'un thiazidique sous contrôle ionique | Hospitalisation pour diurétique IV | Plan d'action écrit ; dose minimale efficace ; sujet âgé : risque de déshydratation et de …",
+       "HFmrEF et HFpEF | Gliflozine 10 mg/j et diurétique selon la congestion | Contrôle de l'hypertension et de la fibrillation auriculaire | Analogue du GLP-1 si obésité ; spironolactone à discuter | Suivi à 3 mois puis tous les 6 mois",
+       "Carence martiale | Carboxymaltose ferrique 500 à 1 000 mg IV par perfusion, maximum 20 mg/kg | Seconde perfusion selon le poids et l'hémoglobine | Recherche d'une cause digestive si carence sévère | Contrôle 3 mois après puis chaque année ; grossesse : éviter au premier trimestre"
+      ],
+      "pkpd": [
+       "Sacubitril-valsartan (Entresto) — 49/51 mg 2 fois par jour, doublement toutes les 2 à 4 semaines jusqu'à 97/103 mg 2 fois par jour ; 24/26 mg 2 fois par jour si DFGe inférieur à 30, insuffisance …",
+       "Bisoprolol (Concor) — 1,25 mg/j puis 2,5 ; 3,75 ; 5 ; 7,5 et 10 mg/j par paliers de 1 à 2 semaines ; maximum 10 mg/j ; DFGe inférieur à 20 : titration prudente ; grossesse : prudence",
+       "Spironolactone (Aldactone) — 25 mg/j, puis 50 mg/j après 4 à 8 semaines si potassium inférieur à 5 mmol/L ; DFGe 30 à 49 : 25 mg un jour sur deux ; DFGe inférieur à 30 : à éviter ; grossesse : …",
+       "Empagliflozine (Jardiance) — 10 mg une fois par jour sans titration ; initiation non recommandée si DFGe inférieur à 20 ; poursuite possible jusqu'à la dialyse ; grossesse : contre-indiquée",
+       "Carboxymaltose ferrique (Ferinject) — 500 à 1 000 mg par perfusion en 15 minutes, maximum 20 mg/kg et 1 000 mg par semaine ; par exemple 1 000 mg puis 500 mg à la semaine 6 si poids supérieur à 70 kg …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Informations professionnelles : Jardiance (n° 63227), Ferinject (n° 57851), sacubitril-valsartan, bisoprolol, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des ARNI, bêtabloquants, antagonistes des minéralocorticoïdes, gliflozines et diurétiques",
+       "Société suisse de cardiologie : Recommandations ESC sur l'insuffisance cardiaque (2021, mise à jour 2023) reprises par la Société suisse de cardiologie, et …",
+       "Office fédéral de la santé publique : Plan de vaccination suisse"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.2",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Durée et adaptations"
+      ],
+      "lignes": [
+       [
+        "HFrEF symptomatique, FEVG de 40 % ou moins",
+        "Sacubitril-valsartan 49/51 mg 2 fois par jour vers 97/103 mg ; bisoprolol 1,25 vers 10 mg/j ; spironolactone 25 mg/j ; gliflozine 10 mg/j",
+        "Ivabradine 5 à 7,5 mg 2 fois par jour si rythme sinusal de 70/min ou plus ; vériciguat 2,5 à 10 mg/j après décompensation récente",
+        "Défibrillateur si FEVG de 35 % ou moins après 3 mois ; resynchronisation si QRS de 150 ms ou plus ; assistance ou transplantation",
+        "Titration toutes les 2 à 4 semaines ; ionogramme à 1 à 2 semaines ; DFGe sous 30 : ARNI 24/26 mg ; traitement à vie"
+       ],
+       [
+        "Congestion chronique, tous phénotypes",
+        "Furosémide 20 à 80 mg/j ou torasémide 5 à 20 mg/j selon le poids sec",
+        "Double dose ou ajout d'un thiazidique sous contrôle ionique",
+        "Hospitalisation pour diurétique IV",
+        "Plan d'action écrit ; dose minimale efficace ; sujet âgé : risque de déshydratation et de chute"
+       ],
+       [
+        "HFmrEF et HFpEF",
+        "Gliflozine 10 mg/j et diurétique selon la congestion",
+        "Contrôle de l'hypertension et de la fibrillation auriculaire",
+        "Analogue du GLP-1 si obésité ; spironolactone à discuter",
+        "Suivi à 3 mois puis tous les 6 mois"
+       ],
+       [
+        "Carence martiale",
+        "Carboxymaltose ferrique 500 à 1 000 mg IV par perfusion, maximum 20 mg/kg",
+        "Seconde perfusion selon le poids et l'hémoglobine",
+        "Recherche d'une cause digestive si carence sévère",
+        "Contrôle 3 mois après puis chaque année ; grossesse : éviter au premier trimestre"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "mrc",
+     "type": "profil",
+     "label": "Maladie rénale chronique avancée (rétention hydrosodée)",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Un œdème avec un DFGe durablement abaissé traduit une rétention hydrosodée de maladie rénale chronique avancée.",
+     "si": "Le patient insuffisant rénal connu présente des œdèmes, une HTA, une fatigue et parfois des symptômes urémiques.",
+     "geste": "Le médecin cherche une cause aiguë réversible, contrôle la kaliémie, augmente le furosémide et prépare l'épuration extrarénale si une indication urgente apparaît.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La perte néphronique réduit l'excrétion du sodium.",
+      "cascade": "Le sodium et l'eau s'accumulent dans le secteur extracellulaire.",
+      "consequence_cible": "L'œdème, l'HTA et la surcharge pulmonaire apparaissent."
+     },
+     "faits_fiche_auditee": {
+      "cim": "N18.5",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une kaliémie supérieure à 6,5 mmol/L ou avec anomalies ECG impose un traitement immédiat.",
+       "L'acronyme AEIOU résume les indications de dialyse urgente.",
+       "La péricardite et l'encéphalopathie urémiques imposent une épuration extrarénale rapide.",
+       "Une dégradation brutale doit faire rechercher une cause aiguë réversible."
+      ],
+      "diagnostic": [
+       "Le diagnostic exige un DFGe inférieur à 30 mL/min/1,73 m2 persistant au moins 3 mois.",
+       "La cystatine C améliore l'estimation chez le sujet sarcopénique ou cachectique.",
+       "Le rapport albumine sur créatinine urinaire classe l'albuminurie et oriente l'étiologie."
+      ],
+      "conduite_aigue": [
+       "Une cause aiguë réversible doit être recherchée et corrigée en priorité.",
+       "L'hyperkaliémie se traite par calcium, insuline avec glucose, salbutamol puis élimination du potassium.",
+       "Le furosémide nécessite des doses plus élevées lorsque le DFG est inférieur à 30.",
+       "Le cathéter de dialyse temporaire doit éviter la veine sous-clavière."
+      ],
+      "protocole_lignes": [
+       "Néphroprotection avec albuminurie | IEC comme le lisinopril 5 à 40 mg/j ou ARA2 comme le losartan 50 à 100 mg/j à dose maximale tolérée ; dapagliflozine ou empagliflozine 10 mg/j si DFGe d'au moins 20 à 25 | Finérénone 10 à 20 mg/j chez le diabétique de type 2 avec albuminurie si potassium …",
+       "Anémie rénale | Fer IV saccharose ferrique 200 mg par injection jusqu'à 1 000 mg si saturation au plus de 30 % et ferritine au plus de 500 µg/L | Darbépoétine 0,45 µg/kg par semaine ou 0,75 µg/kg toutes les 2 semaines si hémoglobine inférieure à 100 g/L | Recherche d'une résistance : inflammation, …",
+       "Acidose métabolique | Bicarbonate de sodium 500 à 1 000 mg 2 à 3 fois par jour si bicarbonates inférieurs à 22 mmol/L | Augmentation jusqu'à 3 à 6 g/j selon la cible de 22 à 26 mmol/L | Bicarbonate IV si pH inférieur à 7,15, dialyse si pH inférieur à 7,1 réfractaire | Bicarbonates mensuels, …",
+       "Hyperphosphatémie et hyperparathyroïdie | Restriction des additifs phosphatés, cholécalciférol si 25-hydroxyvitamine D inférieure à 50 nmol/L | Sévélamer carbonate 800 mg 3 fois par jour avec les repas | Calcitriol ou alfacalcidol si PTH progressive, cinacalcet ou parathyroïdectomie en dialyse | …"
+      ],
+      "pkpd": [
+       "Darbépoétine alfa (Aranesp) — 0,45 µg/kg SC par semaine ou 0,75 µg/kg toutes les 2 semaines, puis entretien toutes les 2 à 4 semaines ; adaptation de 25 % selon l'hémoglobine",
+       "Saccharose ferrique (Venofer) — 100 à 200 mg IV par injection, au maximum 200 mg par injection et 3 fois par semaine, jusqu'à une dose cumulée d'environ 1 000 mg",
+       "Empagliflozine (Jardiance) — 10 mg une fois par jour ; initiation possible si DFGe d'au moins 20 mL/min/1,73 m2 ; poursuite jusqu'à la dialyse",
+       "Bicarbonate de sodium (Nephrotrans) — 500 à 1 000 mg 2 à 3 fois par jour, jusqu'à 3 à 6 g/j selon les bicarbonates sériques, cible de 22 à 26 mmol/L",
+       "Sévélamer carbonate (Renvela) — 800 mg 3 fois par jour avec les repas, adaptation par paliers de 800 mg toutes les 2 à 4 semaines selon le phosphate"
+      ],
+      "sources_suisses": [
+       "Swissmedic, information professionnelle suisse : Notices officielles : Aranesp (n° 55725), Venofer (n° 15398), Jardiance (n° 63227) et notices du bicarbonate …",
+       "HCI Solutions, Compendium suisse des médicaments : Monographies des agents stimulant l'érythropoïèse, du fer parentéral, des chélateurs et des inhibiteurs du …",
+       "Société suisse de néphrologie : Recommandations de prise en charge de la maladie rénale chronique et registre suisse de la dialyse",
+       "Swisstransplant : Informations sur l'inscription en liste d'attente et le don vivant de rein"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.6",
+      "colonnes": [
+       "Problème",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Néphroprotection avec albuminurie",
+        "IEC comme le lisinopril 5 à 40 mg/j ou ARA2 comme le losartan 50 à 100 mg/j à dose maximale tolérée ; dapagliflozine ou empagliflozine 10 mg/j si DFGe d'au moins 20 à 25",
+        "Finérénone 10 à 20 mg/j chez le diabétique de type 2 avec albuminurie si potassium inférieur à 5 mmol/L",
+        "Avis néphrologique pour immunosuppression si glomérulonéphrite",
+        "Créatinine et potassium à 1 à 2 semaines ; hausse inférieure à 30 % tolérée"
+       ],
+       [
+        "Anémie rénale",
+        "Fer IV saccharose ferrique 200 mg par injection jusqu'à 1 000 mg si saturation au plus de 30 % et ferritine au plus de 500 µg/L",
+        "Darbépoétine 0,45 µg/kg par semaine ou 0,75 µg/kg toutes les 2 semaines si hémoglobine inférieure à 100 g/L",
+        "Recherche d'une résistance : inflammation, carence, hyperparathyroïdie, hémopathie",
+        "Hémoglobine cible 100 à 115 g/L, contrôle toutes les 2 à 4 semaines en phase d'ajustement"
+       ],
+       [
+        "Acidose métabolique",
+        "Bicarbonate de sodium 500 à 1 000 mg 2 à 3 fois par jour si bicarbonates inférieurs à 22 mmol/L",
+        "Augmentation jusqu'à 3 à 6 g/j selon la cible de 22 à 26 mmol/L",
+        "Bicarbonate IV si pH inférieur à 7,15, dialyse si pH inférieur à 7,1 réfractaire",
+        "Bicarbonates mensuels, surveillance des œdèmes et de la pression"
+       ],
+       [
+        "Hyperphosphatémie et hyperparathyroïdie",
+        "Restriction des additifs phosphatés, cholécalciférol si 25-hydroxyvitamine D inférieure à 50 nmol/L",
+        "Sévélamer carbonate 800 mg 3 fois par jour avec les repas",
+        "Calcitriol ou alfacalcidol si PTH progressive, cinacalcet ou parathyroïdectomie en dialyse",
+        "Phosphate et calcium tous les 1 à 3 mois, PTH tous les 3 à 6 mois"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titre": "Branche 5 · Œdème bilatéral avec hypoalbuminémie",
+   "question": "Une fuite rénale, une cirrhose ou une perte digestive expliquent-elles l'œdème ?",
+   "noeuds": [
     {
      "id": "nephrotique",
      "type": "profil",
@@ -438,66 +1404,334 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
      ],
      "urgence": "semi-urgent",
      "famille": "F3 · Néphron et équilibre hydro-électrolytique",
-     "court": "Des œdèmes blancs et mous avec protéinurie massive signent un syndrome néphrotique.",
-     "si": "Le patient présente un visage bouffi le matin, des jambes gonflées et des urines mousseuses.",
-     "geste": "Le médecin mesure la protéinurie et l'albuminémie, recherche une thrombose et adresse en néphrologie pour biopsie.",
+     "court": "Un œdème des paupières avec urines mousseuses et albumine basse oriente vers un syndrome néphrotique.",
+     "si": "Le patient remarque des urines mousseuses, des paupières gonflées le matin et des jambes lourdes.",
+     "geste": "Le médecin mesure la protéinurie, restreint le sel à environ 5 g par jour, donne le furosémide, discute l'anticoagulation préventive et adresse au néphrologue pour la biopsie.",
      "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
      "mecanisme": {
-      "declencheur": "Les podocytes lésés laissent fuir l'albumine.",
-      "cascade": "La pression oncotique baisse et le rein retient le sodium.",
-      "consequence_cible": "Les œdèmes et le risque thrombotique augmentent."
+      "declencheur": "Les pédicelles podocytaires s'effacent.",
+      "cascade": "L'albumine fuit dans l'urine et le rein retient le sodium.",
+      "consequence_cible": "L'œdème s'étend et le risque thrombotique monte."
+     },
+     "faits_fiche_auditee": {
+      "cim": "N04.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Le risque thrombotique est maximal dans la néphropathie membraneuse avec albumine inférieure à 20 à 25 g/L.",
+       "La péritonite primitive à pneumocoque complique surtout l'enfant ascitique.",
+       "Le choc hypovolémique paradoxal survient chez l'enfant malgré des œdèmes massifs.",
+       "Un syndrome néphrotique impur avec insuffisance rénale rapide exige une biopsie urgente."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur une protéinurie d'au moins 3,5 g/j et une albumine inférieure à 30 g/L.",
+       "Un rapport protéines sur créatinine d'au moins 300 mg/mmol correspond à une protéinurie néphrotique.",
+       "La biopsie rénale est l'examen de référence du diagnostic étiologique chez l'adulte."
+      ],
+      "conduite_aigue": [
+       "La restriction sodée à environ 5 g de sel par jour conditionne l'efficacité du diurétique.",
+       "Le furosémide est souvent nécessaire à forte dose, et un thiazidique peut être associé en cas de résistance.",
+       "La perfusion d'albumine est réservée à l'hypovolémie symptomatique et à l'œdème réfractaire.",
+       "L'anticoagulation prophylactique est discutée si l'albumine est inférieure à 20 à 25 g/L."
+      ],
+      "protocole_lignes": [
+       "Œdème néphrotique | Restriction à 5 g de sel et furosémide 40 à 80 mg deux fois par jour | Furosémide IV ou ajout d'hydrochlorothiazide 25 mg | Albumine 20 % avec furosémide si œdème réfractaire et hypovolémie | Perte de poids de 0,5 à 1 kg par jour ; DFGe inférieur à 30 : doses plus élevées ; …",
+       "Protéinurie persistante | Ramipril titré jusqu'à 10 mg par jour | Ajout d'empagliflozine 10 mg par jour | Avis néphrologique pour immunosuppression | Créatinine et kaliémie à 1 à 2 semaines ; grossesse : IEC et iSGLT2 contre-indiqués",
+       "Lésions glomérulaires minimes de l'adulte | Prednisone 1 mg/kg/j, maximum 80 mg, le matin | Rituximab ou mycophénolate si corticodépendance | Inhibiteur de la calcineurine | 4 à 16 semaines puis décroissance ; sujet âgé : protection osseuse et glycémie",
+       "Néphropathie membraneuse à risque modéré ou élevé | Rituximab 1 g IV à J1 et J15 | Inhibiteur de la calcineurine | Cyclophosphamide et corticoïdes en alternance | Anticorps anti-PLA2R tous les 3 mois ; DFGe inférieur à 30 : avis spécialisé"
+      ],
+      "pkpd": [
+       "Furosémide (Lasix et génériques) — 40 à 80 mg PO deux fois par jour, parfois davantage ; IV si œdème digestif ; DFGe inférieur à 30 : doses plus élevées ; sujet âgé : débuter à 20 à 40 mg",
+       "Ramipril (Triatec et génériques) — 2,5 mg par jour titré jusqu'à 10 mg ; DFGe inférieur à 30 : maximum 5 mg ; grossesse : contre-indiqué ; sujet âgé : débuter à 1,25 mg",
+       "Empagliflozine (Jardiance) — 10 mg une fois par jour ; DFGe inférieur à 20 : ne pas débuter ; grossesse : contre-indiqué ; sujet âgé : surveillance de la volémie",
+       "Prednisone (Prednisone Streuli) — Adulte : 1 mg/kg/j, maximum 80 mg, le matin ; enfant : 60 mg/m2/j pendant 4 semaines puis 40 mg/m2 un jour sur deux ; pas d'adaptation rénale ; grossesse : possible …",
+       "Atorvastatine (Sortis et génériques) — 10 à 40 mg par jour, maximum 80 mg ; aucune adaptation rénale ; grossesse : contre-indiqué ; sujet âgé : débuter à 10 à 20 mg"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : furosémide, ramipril, Jardiance (n° 63227), Prednisone Streuli (n° 29349), atorvastatine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des diurétiques, IEC, inhibiteurs du SGLT2, corticoïdes et statines",
+       "Office fédéral de la santé publique : Plan de vaccination suisse, recommandations pour les personnes immunosupprimées",
+       "Société suisse de néphrologie : Recommandations et prises de position sur les glomérulopathies et la maladie rénale chronique"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.5",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Œdème néphrotique",
+        "Restriction à 5 g de sel et furosémide 40 à 80 mg deux fois par jour",
+        "Furosémide IV ou ajout d'hydrochlorothiazide 25 mg",
+        "Albumine 20 % avec furosémide si œdème réfractaire et hypovolémie",
+        "Perte de poids de 0,5 à 1 kg par jour ; DFGe inférieur à 30 : doses plus élevées ; sujet âgé : kaliémie hebdomadaire"
+       ],
+       [
+        "Protéinurie persistante",
+        "Ramipril titré jusqu'à 10 mg par jour",
+        "Ajout d'empagliflozine 10 mg par jour",
+        "Avis néphrologique pour immunosuppression",
+        "Créatinine et kaliémie à 1 à 2 semaines ; grossesse : IEC et iSGLT2 contre-indiqués"
+       ],
+       [
+        "Lésions glomérulaires minimes de l'adulte",
+        "Prednisone 1 mg/kg/j, maximum 80 mg, le matin",
+        "Rituximab ou mycophénolate si corticodépendance",
+        "Inhibiteur de la calcineurine",
+        "4 à 16 semaines puis décroissance ; sujet âgé : protection osseuse et glycémie"
+       ],
+       [
+        "Néphropathie membraneuse à risque modéré ou élevé",
+        "Rituximab 1 g IV à J1 et J15",
+        "Inhibiteur de la calcineurine",
+        "Cyclophosphamide et corticoïdes en alternance",
+        "Anticorps anti-PLA2R tous les 3 mois ; DFGe inférieur à 30 : avis spécialisé"
+       ]
+      ],
+      "fichier": "DX.5.json"
      }
     },
     {
-     "id": "mrc",
+     "id": "cirrhose",
      "type": "profil",
-     "label": "Maladie rénale chronique avancée",
+     "label": "Cirrhose hépatique décompensée avec ascite et œdèmes",
      "dx": [
-      "DX.6"
+      "DX.4"
      ],
      "urgence": "semi-urgent",
-     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
-     "court": "Des œdèmes avec DFG très bas font rechercher une indication à la dialyse.",
-     "si": "Le patient insuffisant rénal présente des œdèmes, une hypertension et parfois une dyspnée.",
-     "geste": "Le médecin dose créatinine, kaliémie et bicarbonates et adresse en dialyse devant une urgence métabolique ou une surcharge.",
-     "src": "DX.6",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un œdème avec ascite, angiomes stellaires et ictère oriente vers une cirrhose décompensée.",
+     "si": "Le patient décrit un ventre qui grossit, une satiété précoce et une fonte musculaire.",
+     "geste": "Le médecin ponctionne l'ascite, donne la spironolactone 100 mg et le furosémide 40 mg par jour avec 4,6 à 6,9 g de sel par jour, et apporte 8 g d'albumine par litre au-delà de 5 litres ponctionnés.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
      "mecanisme": {
-      "declencheur": "Les néphrons restants ne parviennent plus à excréter le sodium.",
-      "cascade": "Le volume extracellulaire augmente.",
-      "consequence_cible": "L'hyperkaliémie et l'acidose menacent."
+      "declencheur": "La fibrose augmente la résistance intrahépatique au flux portal.",
+      "cascade": "L'hypertension portale et la vasodilatation splanchnique activent la rétention sodée.",
+      "consequence_cible": "L'ascite et les œdèmes s'installent avec l'hypoalbuminémie."
+     },
+     "faits_fiche_auditee": {
+      "cim": "K74.6",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "L'hémorragie variqueuse impose le 144, des vasoactifs, des antibiotiques et une endoscopie dans les 12 heures.",
+       "Plus de 250 neutrophiles par mm3 dans l'ascite définissent une péritonite bactérienne spontanée.",
+       "Une hausse de créatinine de 26,5 µmol/L en 48 heures impose l'arrêt des diurétiques et l'albumine 1 g/kg.",
+       "Un score de Maddrey de 32 ou plus définit une hépatite alcoolique aiguë sévère."
+      ],
+      "diagnostic": [
+       "Le diagnostic de cirrhose associe fibrose F4, thrombopénie, hypoalbuminémie et foie dysmorphique à l'imagerie.",
+       "Un FIB-4 inférieur à 1,30 exclut une fibrose avancée avec une valeur prédictive négative supérieure à 90 %.",
+       "Une élasticité inférieure à 8 kPa exclut une fibrose avancée et supérieure à 15 kPa la rend très probable."
+      ],
+      "conduite_aigue": [
+       "La spironolactone 100 mg et le furosémide 40 mg par jour traitent l'ascite avec 4,6 à 6,9 g de sel par jour.",
+       "Une ponction de plus de 5 litres exige 8 g d'albumine par litre évacué.",
+       "L'hémorragie variqueuse impose terlipressine, ceftriaxone et ligature dans les 12 heures.",
+       "Le lactulose est titré pour obtenir 2 à 3 selles molles par jour."
+      ],
+      "protocole_lignes": [
+       "Ascite de grade 2 | Sel 4,6 à 6,9 g/j ; spironolactone 100 mg et furosémide 40 mg par jour | Paliers jusqu'à 400 mg et 160 mg tous les 3 à 5 jours | Ponctions répétées, TIPS ou transplantation si ascite réfractaire | Perte de 0,5 kg/j sans œdème, 1 kg/j avec œdèmes ; arrêt si natrémie inférieure à …",
+       "Ascite tendue de grade 3 | Ponction évacuatrice et albumine 8 g par litre au-delà de 5 litres | Reprise des diurétiques à dose adaptée | TIPS si ponctions très fréquentes | Créatinine et sodium après la ponction",
+       "Péritonite bactérienne spontanée | Ceftriaxone 2 g/j IV 5 à 7 jours et albumine 1,5 g/kg au jour 1, 1 g/kg au jour 3 | Antibiothérapie élargie si infection nosocomiale ou neutrophiles non abaissés à 48 heures | Ciprofloxacine 500 mg/j en prophylaxie secondaire ; transplantation | Ponction de …",
+       "Hypertension portale significative | Carvédilol 6,25 puis 12,5 mg/j si PAS supérieure à 90 mmHg | Propranolol 20 à 40 mg 2 fois par jour ou ligatures | TIPS si hémorragie récidivante | Fréquence cardiaque de 55 à 60/min"
+      ],
+      "pkpd": [
+       "Spironolactone (Aldactone) — 100 mg/j, puis paliers de 100 mg tous les 3 à 5 jours jusqu'à 400 mg/j, avec furosémide selon un rapport de 100 pour 40 ; DFGe inférieur à 30 : éviter ; grossesse : …",
+       "Furosémide (Lasix) — 40 mg/j avec spironolactone 100 mg/j, augmentation jusqu'à 160 mg/j ; jamais seul dans l'ascite cirrhotique ; grossesse : prudence",
+       "Carvédilol (Dilatrend et génériques) — 6,25 mg/j puis 12,5 mg/j après 3 jours si PAS supérieure à 90 mmHg ; maximum 12,5 mg/j dans cette indication ; grossesse : prudence",
+       "Albumine humaine 20 % — 8 g par litre évacué au-delà de 5 litres ; 1,5 g/kg au jour 1 et 1 g/kg au jour 3 dans la péritonite ; 1 g/kg en expansion dans l'insuffisance rénale aiguë ; 20 à 40 g/j avec …",
+       "Lactulose (Duphalac et génériques) — 20 à 30 mL 2 à 4 fois par jour pour 2 à 3 selles molles par jour ; lavement de 300 mL dans 700 mL d'eau si trouble de conscience"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Informations professionnelles : Dafalgan (n° 47503), spironolactone, furosémide, carvédilol, lactulose, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des diurétiques, bêtabloquants, laxatifs osmotiques et antiviraux",
+       "Swiss Association for the Study of the Liver : Recommandations suisses sur l'hépatite C et la prise en charge des hépatopathies",
+       "Office fédéral de la santé publique : Stratégie suisse contre les hépatites virales et recommandations de dépistage"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.4",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Ascite de grade 2",
+        "Sel 4,6 à 6,9 g/j ; spironolactone 100 mg et furosémide 40 mg par jour",
+        "Paliers jusqu'à 400 mg et 160 mg tous les 3 à 5 jours",
+        "Ponctions répétées, TIPS ou transplantation si ascite réfractaire",
+        "Perte de 0,5 kg/j sans œdème, 1 kg/j avec œdèmes ; arrêt si natrémie inférieure à 125 mmol/L"
+       ],
+       [
+        "Ascite tendue de grade 3",
+        "Ponction évacuatrice et albumine 8 g par litre au-delà de 5 litres",
+        "Reprise des diurétiques à dose adaptée",
+        "TIPS si ponctions très fréquentes",
+        "Créatinine et sodium après la ponction"
+       ],
+       [
+        "Péritonite bactérienne spontanée",
+        "Ceftriaxone 2 g/j IV 5 à 7 jours et albumine 1,5 g/kg au jour 1, 1 g/kg au jour 3",
+        "Antibiothérapie élargie si infection nosocomiale ou neutrophiles non abaissés à 48 heures",
+        "Ciprofloxacine 500 mg/j en prophylaxie secondaire ; transplantation",
+        "Ponction de contrôle à 48 heures"
+       ],
+       [
+        "Hypertension portale significative",
+        "Carvédilol 6,25 puis 12,5 mg/j si PAS supérieure à 90 mmHg",
+        "Propranolol 20 à 40 mg 2 fois par jour ou ligatures",
+        "TIPS si hémorragie récidivante",
+        "Fréquence cardiaque de 55 à 60/min"
+       ]
+      ],
+      "fichier": "DX.4.json"
      }
     },
     {
-     "id": "enteropathie",
+     "id": "entero",
      "type": "profil",
-     "label": "Entéropathie exsudative",
+     "label": "Entéropathie exsudative (perte protéique digestive)",
      "dx": [
       "DX.10"
      ],
      "urgence": "semi-urgent",
      "famille": "F9 · Hépato-digestif et métabolisme",
-     "court": "Une hypoalbuminémie sans protéinurie ni insuffisance hépatique fait rechercher une fuite protéique digestive.",
-     "si": "Le patient présente des œdèmes, une diarrhée et une hypoalbuminémie inexpliquée.",
-     "geste": "Le médecin dose l'alpha-1-antitrypsine fécale, recherche la cause et prescrit un régime pauvre en graisses à chaîne longue.",
+     "court": "Une albumine basse sans protéinurie ni atteinte hépatique oriente vers une perte protéique digestive.",
+     "si": "Le patient présente une diarrhée chronique, un amaigrissement et des œdèmes qui augmentent en quelques semaines.",
+     "geste": "Le médecin mesure la clairance fécale de l'alpha-1 antitrypsine, recherche la cause, renutrit et reste prudent avec les diurétiques.",
      "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
      "mecanisme": {
-      "declencheur": "Un obstacle lymphatique rompt les chylifères.",
-      "cascade": "La lymphe riche en protéines se perd dans l'intestin.",
-      "consequence_cible": "L'albumine chute et les œdèmes apparaissent."
+      "declencheur": "Une muqueuse lésée ou des lymphatiques dilatés laissent fuir les protéines.",
+      "cascade": "La fuite dépasse la capacité de synthèse hépatique.",
+      "consequence_cible": "L'hypoalbuminémie, les infections et les thromboses apparaissent."
+     },
+     "faits_fiche_auditee": {
+      "cim": "K90.4",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une albumine inférieure à 20 g/L ou une perte de poids supérieure à 10 % signale une dénutrition sévère.",
+       "La perte d'antithrombine favorise les thromboses veineuses profondes et mésentériques.",
+       "La lymphopénie CD4 et l'hypogammaglobulinémie exposent aux infections opportunistes.",
+       "Des adénopathies ou une turgescence jugulaire orientent vers un lymphome ou une péricardite constrictive."
+      ],
+      "diagnostic": [
+       "Le diagnostic exige d'exclure une fuite rénale et un défaut de synthèse hépatique.",
+       "Une clairance fécale de l'alpha-1 antitrypsine supérieure à environ 24 mL par 24 heures confirme la fuite.",
+       "La fuite gastrique exige un test sous inhibiteur de la pompe à protons pour éviter un faux négatif."
+      ],
+      "conduite_aigue": [
+       "Le support nutritionnel vise 25 à 30 kcal/kg et 1,5 à 2 g de protéines par kg et par jour.",
+       "Les diurétiques sont prudents, car le volume plasmatique efficace est réduit.",
+       "La perfusion d'albumine a un effet transitoire et ne constitue pas un traitement de fond.",
+       "Une prophylaxie thromboembolique est prescrite chez le patient hospitalisé alité."
+      ],
+      "protocole_lignes": [
+       "Lymphangiectasie intestinale primaire | Régime pauvre en graisses à chaîne longue, enrichi en TCM, protéines 1,5 à 2 g/kg par jour | Octréotide 100 à 200 µg SC 2 à 3 fois par jour hors indication | Résection segmentaire ou embolisation lymphatique en centre universitaire | Régime à vie ; albumine à …",
+       "Œdèmes gênants avec albumine basse | Spironolactone 50 à 100 mg par jour | Ajout de furosémide 20 à 40 mg PO | Albumine humaine 20 % 50 à 100 mL IV avec furosémide si résistance ou hypovolémie | Créatinine, sodium et potassium à 3 à 7 jours ; DFGe inférieur à 30 : spironolactone à éviter ; sujet …",
+       "Maladie de Crohn en poussée avec fuite protéique | Prednisone 40 mg par jour puis décroissance sur 8 semaines, ou budésonide si atteinte iléocæcale | Immunosuppresseur ou anti-TNF selon le gastro-entérologue | Autre biothérapie ou chirurgie | Prophylaxie thromboembolique si hospitalisation ; …",
+       "Péricardite constrictive | Avis cardiologique et traitement d'une cause active, comme une tuberculose | Diurétiques prudents en attendant la chirurgie | Péricardectomie chirurgicale | Régression de l'entéropathie en quelques mois après la chirurgie"
+      ],
+      "pkpd": [
+       "Albumine humaine 20 % (plusieurs spécialités) — 50 à 100 mL de solution à 20 % IV, soit 10 à 20 g, à adapter à la volémie ; DFGe inférieur à 30 : surveillance de la surcharge ; grossesse : possible …",
+       "Spironolactone (Aldactone et génériques) — 50 à 100 mg par jour, augmentable selon la réponse ; DFGe inférieur à 30 : à éviter ; grossesse : contre-indiquée",
+       "Furosémide (Lasix et génériques) — 20 à 40 mg PO par jour, à faible dose ; DFGe inférieur à 30 : doses plus élevées nécessaires ; grossesse : à éviter",
+       "Octréotide (Sandostatin et génériques) — 100 à 200 µg SC 2 à 3 fois par jour, ou forme retard IM mensuelle selon le spécialiste ; insuffisance rénale : prudence ; grossesse : à éviter sauf nécessité",
+       "Prednisone (Prednisone Streuli et génériques) — 40 mg par jour dans une poussée de Crohn puis décroissance sur environ 8 semaines ; aucune adaptation rénale ; grossesse : possible si indiquée"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Informations professionnelles : albumine humaine, spironolactone, furosémide, octréotide, Prednisone Streuli …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des dérivés du plasma, des diurétiques et des analogues de la somatostatine",
+       "Société suisse de gastroentérologie (SSG) : Recommandations et ressources sur les maladies inflammatoires chroniques de l'intestin et la maladie cœliaque",
+       "Société suisse de nutrition clinique (GESKES) : Recommandations sur le dépistage et le traitement de la dénutrition à l'hôpital"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.10",
+      "colonnes": [
+       "Situation",
+       "1re ligne",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Lymphangiectasie intestinale primaire",
+        "Régime pauvre en graisses à chaîne longue, enrichi en TCM, protéines 1,5 à 2 g/kg par jour",
+        "Octréotide 100 à 200 µg SC 2 à 3 fois par jour hors indication",
+        "Résection segmentaire ou embolisation lymphatique en centre universitaire",
+        "Régime à vie ; albumine à 2 à 6 semaines ; grossesse : régime poursuivi avec suivi nutritionnel"
+       ],
+       [
+        "Œdèmes gênants avec albumine basse",
+        "Spironolactone 50 à 100 mg par jour",
+        "Ajout de furosémide 20 à 40 mg PO",
+        "Albumine humaine 20 % 50 à 100 mL IV avec furosémide si résistance ou hypovolémie",
+        "Créatinine, sodium et potassium à 3 à 7 jours ; DFGe inférieur à 30 : spironolactone à éviter ; sujet âgé : risque d'hypovolémie"
+       ],
+       [
+        "Maladie de Crohn en poussée avec fuite protéique",
+        "Prednisone 40 mg par jour puis décroissance sur 8 semaines, ou budésonide si atteinte iléocæcale",
+        "Immunosuppresseur ou anti-TNF selon le gastro-entérologue",
+        "Autre biothérapie ou chirurgie",
+        "Prophylaxie thromboembolique si hospitalisation ; grossesse : avis spécialisé ; ostéoporose prévenue"
+       ],
+       [
+        "Péricardite constrictive",
+        "Avis cardiologique et traitement d'une cause active, comme une tuberculose",
+        "Diurétiques prudents en attendant la chirurgie",
+        "Péricardectomie chirurgicale",
+        "Régression de l'entéropathie en quelques mois après la chirurgie"
+       ]
+      ],
+      "fichier": "DX.10.json"
      }
-    },
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "titre": "Branche 6 · Œdème bilatéral sans surcharge ni hypoalbuminémie",
+   "question": "Une hypothyroïdie, un médicament ou un œdème cyclique expliquent-ils l'œdème ?",
+   "noeuds": [
     {
-     "id": "hypothyroidie",
+     "id": "myxoedeme",
      "type": "profil",
-     "label": "Hypothyroïdie sévère",
+     "label": "Hypothyroïdie sévère (myxœdème)",
      "dx": [
       "DX.9"
      ],
      "urgence": "semi-urgent",
      "famille": "F6 · Axes endocriniens et thermorégulation",
-     "court": "Un œdème ferme sans godet avec fatigue et frilosité évoque un myxœdème.",
-     "si": "Le patient présente un visage bouffi, une peau sèche, une frilosité et une bradycardie.",
-     "geste": "Le médecin dose la TSH, débute la lévothyroxine à jeun et contrôle la TSH après quelques semaines.",
+     "court": "Un œdème dur, sans godet, avec frilosité et ralentissement oriente vers une hypothyroïdie sévère.",
+     "si": "Le patient est frileux, constipé, ralenti, avec une peau sèche et un visage infiltré.",
+     "geste": "Le médecin dose la TSH et la T4 libre, substitue par lévothyroxine à faible dose chez le sujet âgé ou coronarien et appelle le 144 devant une hypothermie avec troubles de conscience.",
      "src": "DX.9",
      "lignes": [
       0,
@@ -506,135 +1740,301 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
       3
      ],
      "mecanisme": {
-      "declencheur": "L'acide hyaluronique s'accumule dans le derme.",
-      "cascade": "Il fixe l'eau en gel.",
-      "consequence_cible": "L'œdème reste ferme et ne prend pas le godet."
+      "declencheur": "Les glycosaminoglycanes s'accumulent dans le derme.",
+      "cascade": "Ils fixent l'eau et empêchent le godet.",
+      "consequence_cible": "L'infiltration cutanée s'installe et le coma myxœdémateux menace."
+     },
+     "faits_fiche_auditee": {
+      "cim": "E03.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Le coma myxœdémateux tue 20 à 40 % des patients malgré le traitement.",
+       "Une température inférieure à 35 °C avec troubles de conscience impose le 144.",
+       "L'absence de fièvre masque souvent un sepsis grave.",
+       "Une hyponatrémie inférieure à 125 mmol/L impose une hospitalisation."
+      ],
+      "diagnostic": [
+       "Une TSH élevée avec une T4 libre basse confirme l'hypothyroïdie avérée.",
+       "La forme infraclinique exige un second dosage après 6 à 12 semaines.",
+       "Une T4 libre basse avec une TSH basse révèle une hypothyroïdie centrale."
+      ],
+      "conduite_aigue": [
+       "L'hydrocortisone 100 mg IV précède ou accompagne la lévothyroxine IV.",
+       "La dose de charge de lévothyroxine IV est de 200 à 400 µg.",
+       "Le réchauffement reste passif pour éviter le collapsus.",
+       "L'hyponatrémie se corrige de 8 à 10 mmol/L par 24 heures au plus."
+      ],
+      "protocole_lignes": [
+       "Hypothyroïdie avérée de l'adulte jeune sans cardiopathie | Lévothyroxine 1,6 µg/kg/j le matin à jeun (Euthyrox, Eltroxin-LF) | Ajustement par paliers de 12,5 à 25 µg selon la TSH à 6 à 8 semaines | Forme en capsule molle Tirosint si malabsorption, café ou IPP indispensables | DFGe inférieur à 30 : …",
+       "Sujet âgé ou coronarien | Lévothyroxine 12,5 à 25 µg/j | Paliers de 12,5 à 25 µg toutes les 6 à 8 semaines selon tolérance | Avis cardiologique et endocrinologique si angor, revascularisation à discuter | Cible TSH 4 à 6 mU/L acceptable après 70 à 80 ans",
+       "Hypothyroïdie infraclinique avec TSH supérieure à 10 mU/L ou symptômes nets chez le jeune | Lévothyroxine 25 à 50 µg/j | Réévaluation des symptômes après 3 à 6 mois de TSH normalisée | Arrêt si absence de bénéfice dans la forme légère | Plus de 70 ans et TSH inférieure à 10 mU/L : surveillance sans …",
+       "Grossesse chez une femme traitée | Augmentation de 25 à 30 % de la dose dès la confirmation, soit environ 2 comprimés supplémentaires par semaine | TSH toutes les 4 semaines jusqu'à 20 semaines, cible inférieure à 2,5 mU/L au premier trimestre | Suivi endocrinologique et obstétrical conjoint | …"
+      ],
+      "pkpd": [
+       "Lévothyroxine sodique (Euthyrox) — 1,6 µg/kg/j chez l'adulte jeune ; 12,5 à 25 µg/j chez le sujet âgé ou coronarien avec paliers de 12,5 à 25 µg toutes les 6 à 8 semaines ; prise le matin à jeun 30 …",
+       "Lévothyroxine sodique en capsules molles (Tirosint) — Même dose que la lévothyroxine en comprimés, soit environ 1,6 µg/kg/j, adaptée selon la TSH ; contrôle de la TSH 6 à 8 semaines après un …",
+       "Lévothyroxine sodique (Eltroxin-LF) — Dose identique à celle des autres lévothyroxines, adaptée selon la TSH ; début à 12,5 à 25 µg/j chez le sujet âgé ou coronarien",
+       "Hydrocortisone (Solu-Cortef) — 100 mg IV en bolus puis 50 à 100 mg IV toutes les 6 à 8 heures, avant ou en même temps que la lévothyroxine IV, jusqu'à exclusion d'une insuffisance surrénalienne",
+       "Tétracosactide (Synacthen) — 250 µg IV ou IM, cortisol mesuré avant puis 30 et 60 minutes après l'injection ; pas d'adaptation rénale"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Euthyrox (n° 54949), Eltroxin-LF (n° 29812), Tirosint (n° 57455), Solu-Cortef (n° …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des hormones thyroïdiennes et des glucocorticoïdes",
+       "Société suisse d'endocrinologie et de diabétologie (SSED) : Recommandations et informations sur les maladies thyroïdiennes",
+       "Inselspital et Université de Berne (essai TRUST) : Thyroid hormone therapy for older adults with subclinical hypothyroidism"
+      ]
      },
      "traitement": {
-      "titre": "Protocole thérapeutique comparé : Hypothyroïdie stable vs Coma myxœdémateux",
+      "titre": "Protocole thérapeutique de la fiche DX.9",
       "colonnes": [
-       "Paramètre de prise en charge",
-       "Adulte jeune sain (sans coma)",
-       "Sujet âgé (> 65 ans) ou coronarien",
-       "Coma myxœdémateux (Soins intensifs)"
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Adaptations grossesse, sujet âgé, DFGe inférieur à 30"
       ],
       "lignes": [
        [
-        "Traitement thyroïdien initial",
-        "Lévothyroxine PO ~1,6 µg/kg/j d'emblée (ex. 100 µg/j)",
-        "Lévothyroxine PO 12,5–25 µg/j (« start low, go slow »)",
-        "Lévothyroxine IV 200–400 µg (100–200 µg si coronarien) puis 50–100 µg/j IV"
+        "Hypothyroïdie avérée de l'adulte jeune sans cardiopathie",
+        "Lévothyroxine 1,6 µg/kg/j le matin à jeun (Euthyrox, Eltroxin-LF)",
+        "Ajustement par paliers de 12,5 à 25 µg selon la TSH à 6 à 8 semaines",
+        "Forme en capsule molle Tirosint si malabsorption, café ou IPP indispensables",
+        "DFGe inférieur à 30 : pas d'adaptation spécifique, besoins augmentés si syndrome néphrotique"
        ],
        [
-        "Corticoïdes associés",
-        "Non nécessaires hors maladie d'Addison connue",
-        "Non nécessaires hors insuffisance surrénalienne associée",
-        "OBLIGATOIRES AVANT L-T4 : Hydrocortisone 100 mg IV puis 50–100 mg/6–8 h"
+        "Sujet âgé ou coronarien",
+        "Lévothyroxine 12,5 à 25 µg/j",
+        "Paliers de 12,5 à 25 µg toutes les 6 à 8 semaines selon tolérance",
+        "Avis cardiologique et endocrinologique si angor, revascularisation à discuter",
+        "Cible TSH 4 à 6 mU/L acceptable après 70 à 80 ans"
        ],
        [
-        "Mesures symptomatiques critiques",
-        "Prise à jeun 30–60 min avant repas, à distance fer/Ca/IPP",
-        "Surveillance angor/palpitations, paliers de 4–6 semaines",
-        "Intubation si hypercapnie, réchauffement PASSIF, antibiothérapie si sepsis caché"
+        "Hypothyroïdie infraclinique avec TSH supérieure à 10 mU/L ou symptômes nets chez le jeune",
+        "Lévothyroxine 25 à 50 µg/j",
+        "Réévaluation des symptômes après 3 à 6 mois de TSH normalisée",
+        "Arrêt si absence de bénéfice dans la forme légère",
+        "Plus de 70 ans et TSH inférieure à 10 mU/L : surveillance sans traitement"
        ],
        [
-        "Surveillance et rythme de contrôle",
-        "TSH à 6–8 semaines puis 1 fois/an à l'équilibre",
-        "Clinique cardiaque + ECG + TSH à 6–8 semaines après chaque palier",
-        "Scope continu, Na+/glycémie/gazométrie rapprochés, T4L à J2–J5"
+        "Grossesse chez une femme traitée",
+        "Augmentation de 25 à 30 % de la dose dès la confirmation, soit environ 2 comprimés supplémentaires par semaine",
+        "TSH toutes les 4 semaines jusqu'à 20 semaines, cible inférieure à 2,5 mU/L au premier trimestre",
+        "Suivi endocrinologique et obstétrical conjoint",
+        "Retour à la dose antérieure après l'accouchement et TSH à 6 semaines"
        ]
       ],
       "fichier": "DX.9.json"
      }
-    }
-   ]
-  },
-  {
-   "n": 4,
-   "titre": "Branche 3 · Œdèmes localisés et médicamenteux",
-   "question": "Une insuffisance veineuse, un lymphœdème ou un médicament expliquent-ils l'œdème ?",
-   "noeuds": [
-    {
-     "id": "ivc",
-     "type": "profil",
-     "label": "Insuffisance veineuse chronique",
-     "dx": [
-      "DX.1"
-     ],
-     "urgence": "chronique",
-     "famille": "F4 · Hémodynamique et circuits vasculaires",
-     "court": "Des œdèmes vespéraux avec dermite ocre et varices signent une insuffisance veineuse chronique.",
-     "si": "Le patient présente des jambes lourdes le soir, des varices et une peau brunâtre aux chevilles.",
-     "geste": "Le médecin prescrit la compression et l'activité physique et demande l'écho-Doppler veineux.",
-     "src": "DX.1",
-     "mecanisme": {
-      "declencheur": "Les valvules veineuses deviennent incontinentes.",
-      "cascade": "La pression veineuse ne baisse plus à la marche.",
-      "consequence_cible": "Le liquide et les hématies s'extravasent."
-     }
     },
     {
-     "id": "lymphoedeme",
+     "id": "medicament",
      "type": "profil",
-     "label": "Lymphœdème",
-     "dx": [
-      "DX.7"
-     ],
-     "urgence": "chronique",
-     "famille": "F5 · Immunité et inflammation",
-     "court": "Un œdème dur, sans godet, avec signe de Stemmer, signe un lymphœdème.",
-     "si": "Le patient présente un membre gonflé et dur, souvent après un curage ganglionnaire ou une radiothérapie.",
-     "geste": "Le médecin prescrit le drainage et la compression et demande une imagerie devant une apparition rapide sans cause.",
-     "src": "DX.7",
-     "mecanisme": {
-      "declencheur": "Les vaisseaux lymphatiques sont absents ou obstrués.",
-      "cascade": "Le liquide riche en protéines stagne.",
-      "consequence_cible": "L'inflammation chronique crée fibrose et graisse."
-     }
-    },
-    {
-     "id": "medicamenteux",
-     "type": "profil",
-     "label": "Œdèmes médicamenteux",
+     "label": "Œdèmes médicamenteux (inhibiteurs calciques, AINS, corticoïdes)",
      "dx": [
       "DX.3"
      ],
      "urgence": "chronique",
      "famille": "F7 · Synapses et cibles pharmacologiques",
-     "court": "Des œdèmes des chevilles sous inhibiteur calcique, AINS ou corticoïdes font revoir les traitements.",
-     "si": "Le patient présente des chevilles gonflées après l'introduction d'un médicament.",
-     "geste": "Le médecin réduit ou remplace le médicament et associe un IEC ou un ARA2 sous inhibiteur calcique.",
+     "court": "Un œdème apparu après un inhibiteur calcique, un AINS, un corticoïde ou une gabapentinoïde se rattache au médicament.",
+     "si": "L'œdème des chevilles suit l'introduction ou la hausse de dose d'un médicament, sans atteinte d'organe.",
+     "geste": "Le médecin réduit ou arrête un seul médicament à la fois, ne prescrit aucun diurétique et vérifie la régression.",
      "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
      "mecanisme": {
-      "declencheur": "L'amlodipine dilate l'artériole sans dilater la veinule.",
-      "cascade": "La pression capillaire augmente.",
-      "consequence_cible": "Le liquide fuit vers l'interstitium."
+      "declencheur": "Les dihydropyridines dilatent l'artériole sans dilater la veinule.",
+      "cascade": "La pression capillaire augmente sans rétention sodée globale.",
+      "consequence_cible": "L'œdème déclive persiste tant que le médicament est poursuivi."
+     },
+     "faits_fiche_auditee": {
+      "cim": "R60.0",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "L'insuffisance rénale aiguë sous AINS impose l'arrêt immédiat de l'AINS et un bilan le jour même.",
+       "La dyspnée signale une décompensation cardiaque vraie qui exige un bilan urgent.",
+       "La protéinurie oriente vers une néphropathie et impose un rapport protéines/créatinine urinaire.",
+       "Un œdème facial sous IEC exige de suspecter un angio-œdème bradykinique."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur la chronologie, l'absence d'atteinte organique et la régression à l'arrêt.",
+       "La régression après arrêt ou réduction de dose confirme l'imputabilité.",
+       "Chez le patient polymédiqué, le médecin doit modifier un seul médicament à la fois."
+      ],
+      "conduite_aigue": [
+       "L'œdème médicamenteux non compliqué ne justifie ni diurétique ni examen superflu.",
+       "L'insuffisance rénale aiguë sous AINS impose l'arrêt de l'AINS et un contrôle à 24 à 48 heures.",
+       "La décompensation cardiaque vraie justifie le furosémide, contrairement à l'œdème des dihydropyridines.",
+       "Un angio-œdème sous IEC impose l'arrêt définitif de l'IEC et l'icatibant."
+      ],
+      "protocole_lignes": [
+       "Amlodipine ou nifédipine | Réduction de l'amlodipine de 10 à 5 mg par jour | Lercanidipine 10 à 20 mg par jour ou ajout d'un IEC, comme le périndopril 5 mg, ou d'un sartan | Changement de classe antihypertensive selon les comorbidités | Régression en 1 à 3 semaines ; sujet âgé : contrôle …",
+       "AINS systémique | Arrêt de l'AINS ; paracétamol 1 g PO jusqu'à 3 fois par jour chez le sujet âgé | AINS topique sur petite surface, physiothérapie | Infiltration articulaire ou avis rhumatologique | Créatinine et potassium à 24 à 48 heures si insuffisance rénale ; DFGe inférieur à 30 : AINS …",
+       "Corticoïde systémique | Plus faible dose efficace, prednisone plutôt qu'hydrocortisone hors insuffisance surrénalienne | Traitement d'épargne cortisonique selon la maladie | Avis spécialisé pour un immunosuppresseur | Restriction sodée ; potassium contrôlé ; sujet âgé : ostéoporose et diabète …",
+       "Prégabaline ou gabapentine | Réduction de dose ; prégabaline à réduire par paliers sur au moins une semaine | Changement de traitement de la douleur neuropathique, comme la duloxétine ou l'amitriptyline à faible dose | Avis d'un centre de la douleur | DFGe inférieur à 30 : dose de prégabaline …"
+      ],
+      "pkpd": [
+       "Amlodipine (Norvasc et génériques) — 5 mg une fois par jour, maximum 10 mg ; sujet âgé : début à 2,5 à 5 mg ; aucune adaptation rénale ; insuffisance hépatique : dose réduite ; grossesse : à éviter …",
+       "Lercanidipine (Zanidip et génériques) — 10 mg une fois par jour au moins 15 minutes avant un repas, augmentable à 20 mg ; DFGe inférieur à 30 : prudence ; insuffisance hépatique sévère : …",
+       "Périndopril (Coversum et génériques) — 5 mg par jour, augmentable à 10 mg ; sujet âgé : début à 2,5 mg ; DFGe de 30 à 60 : 2,5 mg ; DFGe inférieur à 30 : 2,5 mg un jour sur deux selon la notice ; …",
+       "Ibuprofène (Brufen et génériques) — 400 mg jusqu'à 3 fois par jour, maximum 1200 mg par jour en automédication et 2400 mg sur prescription ; DFGe inférieur à 30 : contre-indiqué ; sujet âgé : durée …",
+       "Prégabaline (Lyrica et génériques) — 75 mg deux fois par jour, maximum 600 mg par jour ; DFGe de 30 à 60 : 75 à 300 mg par jour ; DFGe de 15 à 30 : 25 à 150 mg par jour ; arrêt progressif sur au …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Informations professionnelles : amlodipine, lercanidipine, périndopril, Brufen (n° 45031), Lyrica (n° 57057), …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des inhibiteurs calciques, AINS, corticoïdes et gabapentinoïdes",
+       "Société suisse d'hypertension artérielle : Recommandations suisses pour la prise en charge de l'hypertension artérielle",
+       "Société suisse de médecine interne générale (SSMIG) — Smarter Medicine : Listes Top 5 de Smarter Medicine en médecine interne générale"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.3",
+      "colonnes": [
+       "Médicament en cause",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Amlodipine ou nifédipine",
+        "Réduction de l'amlodipine de 10 à 5 mg par jour",
+        "Lercanidipine 10 à 20 mg par jour ou ajout d'un IEC, comme le périndopril 5 mg, ou d'un sartan",
+        "Changement de classe antihypertensive selon les comorbidités",
+        "Régression en 1 à 3 semaines ; sujet âgé : contrôle orthostatique ; DFGe inférieur à 30 : IEC à dose réduite ; grossesse : nifédipine possible, IEC et sartans contre-indiqués"
+       ],
+       [
+        "AINS systémique",
+        "Arrêt de l'AINS ; paracétamol 1 g PO jusqu'à 3 fois par jour chez le sujet âgé",
+        "AINS topique sur petite surface, physiothérapie",
+        "Infiltration articulaire ou avis rhumatologique",
+        "Créatinine et potassium à 24 à 48 heures si insuffisance rénale ; DFGe inférieur à 30 : AINS contre-indiqués ; grossesse : AINS contre-indiqués dès 20 semaines"
+       ],
+       [
+        "Corticoïde systémique",
+        "Plus faible dose efficace, prednisone plutôt qu'hydrocortisone hors insuffisance surrénalienne",
+        "Traitement d'épargne cortisonique selon la maladie",
+        "Avis spécialisé pour un immunosuppresseur",
+        "Restriction sodée ; potassium contrôlé ; sujet âgé : ostéoporose et diabète surveillés"
+       ],
+       [
+        "Prégabaline ou gabapentine",
+        "Réduction de dose ; prégabaline à réduire par paliers sur au moins une semaine",
+        "Changement de traitement de la douleur neuropathique, comme la duloxétine ou l'amitriptyline à faible dose",
+        "Avis d'un centre de la douleur",
+        "DFGe inférieur à 30 : dose de prégabaline réduite ; sujet âgé : risque de chute et de sédation"
+       ]
+      ],
+      "fichier": "DX.3.json"
      }
-    }
-   ]
-  },
-  {
-   "n": 5,
-   "titre": "Diagnostic d'exclusion",
-   "question": "L'œdème reste-t-il inexpliqué chez une femme sans maladie d'organe ?",
-   "noeuds": [
+    },
     {
      "id": "cyclique",
      "type": "profil",
-     "label": "Œdème cyclique idiopathique",
+     "label": "Œdème cyclique idiopathique de la femme",
      "dx": [
       "DX.8"
      ],
      "urgence": "chronique",
-     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
-     "court": "Des œdèmes fluctuants chez une femme avec bilan normal évoquent un œdème cyclique idiopathique.",
-     "si": "La femme présente des gonflements qui augmentent dans la journée et urine beaucoup la nuit.",
-     "geste": "Le médecin recherche une prise cachée de diurétiques et conseille la compression et la réduction du sel.",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un gonflement qui progresse du matin au soir chez une femme au bilan normal oriente vers un œdème cyclique idiopathique.",
+     "si": "La patiente gonfle des doigts, du visage, de l'abdomen et des jambes au fil de la journée.",
+     "geste": "Le médecin fait tenir un carnet de pesées matin et soir, sèvre progressivement un diurétique éventuel et ne prescrit aucun diurétique.",
      "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
      "mecanisme": {
-      "declencheur": "Les capillaires deviennent trop perméables en position debout.",
-      "cascade": "L'hypovolémie relative active la rétention sodée.",
-      "consequence_cible": "Le liquide s'accumule le jour et s'élimine la nuit."
+      "declencheur": "La perméabilité capillaire augmente en position debout.",
+      "cascade": "L'hypovolémie relative active l'aldostérone et la rétention sodée diurne.",
+      "consequence_cible": "Le poids varie fortement entre le matin et le soir."
+     },
+     "faits_fiche_auditee": {
+      "cim": "R60.1",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "La prise cachée de diurétiques provoque un œdème de rebond et une hypokaliémie.",
+       "La protéinurie exclut le diagnostic d'œdème idiopathique et impose un avis néphrologique.",
+       "Une dyspnée ou un NT-proBNP élevé impose de rechercher une cardiopathie.",
+       "Une hypokaliémie inférieure à 3 mmol/L avec vomissements impose une prise en charge spécialisée."
+      ],
+      "diagnostic": [
+       "Une variation pondérale nycthémérale supérieure à 1,4 kg avec bilan normal confirme le diagnostic.",
+       "Le carnet de pesées est tenu le matin et le soir pendant une à deux semaines.",
+       "Sous diurétique, le diagnostic exige un sevrage complet d'au moins trois à quatre semaines."
+      ],
+      "conduite_aigue": [
+       "L'œdème idiopathique ne comporte aucune urgence et ne justifie aucun diurétique.",
+       "L'explication du mécanisme réduit l'anxiété et prépare le traitement.",
+       "Le sevrage d'un diurétique doit être progressif, avec une aggravation transitoire annoncée.",
+       "Une hypokaliémie inférieure à 3 mmol/L impose un ECG et parfois une correction IV."
+      ],
+      "protocole_lignes": [
+       "Œdème idiopathique sans diurétique | Réassurance, carnet de pesées, sel limité à 5 g par jour, bas de classe 1 | Ajout d'une activité physique régulière et d'une perte de poids si obésité | Spironolactone 25 à 50 mg par jour en dernière intention | Réévaluation à 2 à 6 semaines ; grossesse : …",
+       "Œdème sous diurétique de l'anse | Sevrage progressif : furosémide réduit de moitié toutes les 1 à 2 semaines | Soutien renforcé pendant le rebond, contention et restriction sodée | Spironolactone 25 mg par jour transitoire si rebond mal toléré | Rebond attendu pendant 1 à 3 semaines ; amélioration …",
+       "Œdème sous thiazidique ou laxatifs | Sevrage progressif sur 2 à 4 semaines ; fibres et eau pour les laxatifs | Diététicienne et suivi du transit | Avis gastro-entérologique si constipation sévère | Potassium et bicarbonate contrôlés ; sujet jeune : recherche d'un trouble alimentaire",
+       "Hypokaliémie de 3 à 3,5 mmol/L | Chlorure de potassium 20 à 40 mmol par jour PO | Augmentation à 60 mmol par jour si persistance | Spironolactone si cause rénale persistante sous surveillance | Contrôle du potassium à 3 à 7 jours ; DFGe inférieur à 30 : prudence avec le potassium"
+      ],
+      "pkpd": [
+       "Spironolactone (Aldactone et génériques) — 25 à 50 mg par jour dans l'œdème idiopathique ; DFGe inférieur à 30 : à éviter ; grossesse : contre-indiquée, contraception efficace exigée",
+       "Furosémide (Lasix et génériques) — Sevrage : réduction de la dose de moitié toutes les 1 à 2 semaines jusqu'à l'arrêt ; DFGe inférieur à 30 : sevrage sous contrôle rénal ; grossesse : à éviter",
+       "Hydrochlorothiazide (Esidrex et génériques) — Sevrage : 25 mg réduits à 12,5 mg pendant 2 semaines puis arrêt ; DFGe inférieur à 30 : peu efficace ; grossesse : à éviter",
+       "Chlorure de potassium (KCl Bichsel et autres spécialités) — 20 à 40 mmol par jour PO en prises fractionnées pendant le repas ; IV : au maximum 10 mmol par heure en voie périphérique avec monitorage ; …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Informations professionnelles : spironolactone, furosémide, hydrochlorothiazide, KCl Bichsel (n° 56471)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des diurétiques et des suppléments potassiques",
+       "Société suisse de médecine interne générale (SSMIG) — Smarter Medicine : Listes Top 5 de Smarter Medicine en médecine interne générale ambulatoire",
+       "Société suisse de néphrologie : Ressources sur les troubles du potassium et l'évaluation de la protéinurie"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.8",
+      "colonnes": [
+       "Situation",
+       "1re ligne",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Œdème idiopathique sans diurétique",
+        "Réassurance, carnet de pesées, sel limité à 5 g par jour, bas de classe 1",
+        "Ajout d'une activité physique régulière et d'une perte de poids si obésité",
+        "Spironolactone 25 à 50 mg par jour en dernière intention",
+        "Réévaluation à 2 à 6 semaines ; grossesse : spironolactone contre-indiquée ; DFGe inférieur à 30 : spironolactone à éviter"
+       ],
+       [
+        "Œdème sous diurétique de l'anse",
+        "Sevrage progressif : furosémide réduit de moitié toutes les 1 à 2 semaines",
+        "Soutien renforcé pendant le rebond, contention et restriction sodée",
+        "Spironolactone 25 mg par jour transitoire si rebond mal toléré",
+        "Rebond attendu pendant 1 à 3 semaines ; amélioration en 1 à 3 mois ; potassium contrôlé chaque semaine au début"
+       ],
+       [
+        "Œdème sous thiazidique ou laxatifs",
+        "Sevrage progressif sur 2 à 4 semaines ; fibres et eau pour les laxatifs",
+        "Diététicienne et suivi du transit",
+        "Avis gastro-entérologique si constipation sévère",
+        "Potassium et bicarbonate contrôlés ; sujet jeune : recherche d'un trouble alimentaire"
+       ],
+       [
+        "Hypokaliémie de 3 à 3,5 mmol/L",
+        "Chlorure de potassium 20 à 40 mmol par jour PO",
+        "Augmentation à 60 mmol par jour si persistance",
+        "Spironolactone si cause rénale persistante sous surveillance",
+        "Contrôle du potassium à 3 à 7 jours ; DFGe inférieur à 30 : prudence avec le potassium"
+       ]
+      ],
+      "fichier": "DX.8.json"
      }
     }
    ]
@@ -656,91 +2056,133 @@ text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;st
    "de": "@2",
    "vers": "@3",
    "type": "non",
-   "label": "pas de détresse"
+   "label": "voies aériennes libres"
   },
   {
    "de": "@3",
    "vers": "@4",
    "type": "non",
-   "label": "œdème localisé"
+   "label": "pas de détresse"
   },
   {
    "de": "@4",
    "vers": "@5",
    "type": "non",
-   "label": "bilan négatif"
+   "label": "œdème bilatéral"
+  },
+  {
+   "de": "@5",
+   "vers": "@6",
+   "type": "non",
+   "label": "albumine basse"
+  },
+  {
+   "de": "@6",
+   "vers": "@7",
+   "type": "non",
+   "label": "albumine normale"
   },
   {
    "de": "anaphylaxie",
    "vers": "bradykinique",
    "type": "transverse",
-   "label": "urticaire"
+   "label": "sans urticaire"
+  },
+  {
+   "de": "bradykinique",
+   "vers": "medicament",
+   "type": "transverse",
+   "label": "IEC"
+  },
+  {
+   "de": "cave",
+   "vers": "anaphylaxie",
+   "type": "transverse",
+   "label": "œdème facial"
   },
   {
    "de": "oap",
    "vers": "ic",
    "type": "transverse",
-   "label": "détresse aiguë"
+   "label": "décompensation"
+  },
+  {
+   "de": "clarkson",
+   "vers": "anaphylaxie",
+   "type": "transverse",
+   "label": "hypotension"
+  },
+  {
+   "de": "preeclampsie",
+   "vers": "oap",
+   "type": "retour",
+   "label": "dyspnée"
+  },
+  {
+   "de": "tvp",
+   "vers": "lymphoedeme",
+   "type": "transverse",
+   "label": "membre gonflé"
+  },
+  {
+   "de": "ivc",
+   "vers": "tvp",
+   "type": "retour",
+   "label": "aggravation brutale"
+  },
+  {
+   "de": "lymphoedeme",
+   "vers": "tvp",
+   "type": "retour",
+   "label": "volume rapide"
   },
   {
    "de": "ic",
    "vers": "oap",
    "type": "retour",
-   "label": "orthopnée brutale"
+   "label": "orthopnée majeure"
   },
   {
-   "de": "clarkson",
-   "vers": "nephrotique",
+   "de": "mrc",
+   "vers": "ic",
    "type": "transverse",
-   "label": "hématocrite élevé"
-  },
-  {
-   "de": "tvp",
-   "vers": "ivc",
-   "type": "transverse",
-   "label": "unilatéral et brutal"
-  },
-  {
-   "de": "vcs",
-   "vers": "lymphoedeme",
-   "type": "transverse",
-   "label": "territoire cave"
-  },
-  {
-   "de": "preeclampsie",
-   "vers": "nephrotique",
-   "type": "transverse",
-   "label": "grossesse"
+   "label": "surcharge"
   },
   {
    "de": "cirrhose",
-   "vers": "enteropathie",
+   "vers": "nephrotique",
    "type": "transverse",
-   "label": "protéinurie absente"
+   "label": "albumine basse"
   },
   {
-   "de": "medicamenteux",
+   "de": "entero",
+   "vers": "nephrotique",
+   "type": "transverse",
+   "label": "sans protéinurie"
+  },
+  {
+   "de": "nephrotique",
+   "vers": "tvp",
+   "type": "retour",
+   "label": "thrombose"
+  },
+  {
+   "de": "myxoedeme",
+   "vers": "ic",
+   "type": "transverse",
+   "label": "cardiopathie"
+  },
+  {
+   "de": "medicament",
    "vers": "ic",
    "type": "transverse",
    "label": "dyspnée"
   },
   {
-   "de": "lymphoedeme",
-   "vers": "ivc",
-   "type": "transverse",
-   "label": "signe de Stemmer"
-  },
-  {
    "de": "cyclique",
-   "vers": "medicamenteux",
+   "vers": "medicament",
    "type": "transverse",
-   "label": "diurétiques cachés"
-  },
-  {
-   "de": "hypothyroidie",
-   "vers": "mrc",
-   "type": "transverse",
-   "label": "godet absent"
+   "label": "diurétiques"
   }
  ]
 }</script>
