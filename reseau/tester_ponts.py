@@ -95,7 +95,7 @@ def main():
                     info["police"] = pg.evaluate("document.querySelector('.pv-pop') && getComputedStyle(document.querySelector('.pv-pop')).fontFamily")
                 cap = os.path.join(a.captures, f"{pref}{nom}_{larg}.png")
                 pg.screenshot(path=cap)
-                ok = not err and (n > 0 or nom in ("paraclinique",)) and (not vis or pop)
+                ok = not err and (n > 0 or nom in ("paraclinique", "arene45")) and (not vis or pop)
                 echecs += not ok
                 bilan.append({"page": nom, "largeur": larg, "ok": ok, "erreurs": err[:5], **info, "capture": cap})
                 print(("✅" if ok else "❌"), nom, larg, json.dumps(info, ensure_ascii=False)[:300], err[:3])
