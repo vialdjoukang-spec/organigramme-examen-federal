@@ -1,0 +1,120 @@
+SSP = (33, "S1.17")
+# Algorithme décisionnel du SSP S1.17 (œil rouge, douloureux ou prurigineux).
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une menace visuelle ou vitale", "but": "Devant une projection chimique, le médecin lave l'œil avant toute question ; il écarte ensuite la cellulite orbitaire, l'endophtalmie, le glaucome aigu, l'abcès cornéen et la conjonctivite du nouveau-né, qui détruisent l'œil en quelques heures.", "entree": "q_orbite"},
+ {"id": "E2", "n": "É2", "titre": "Classer l'œil rouge selon la douleur et la fluorescéine", "but": "Le médecin sépare l'œil douloureux de l'œil qui gêne seulement, puis la prise de fluorescéine de son absence, car chaque profil ouvre son propre étage.", "entree": "q_douleur"},
+ {"id": "E3A", "n": "É3A", "titre": "Œil douloureux avec fluorescéine positive", "but": "Le médecin cherche un traumatisme ou un corps étranger, puis une dendrite herpétique.", "entree": "q_trauma"},
+ {"id": "E3B", "n": "É3B", "titre": "Douleur profonde avec cornée intacte", "but": "Le médecin sépare l'uvéite antérieure de l'épisclérite et de la sclérite.", "entree": "q_uveite"},
+ {"id": "E3C", "n": "É3C", "titre": "Œil qui coule ou qui démange", "but": "Le médecin lit la sécrétion et le prurit pour séparer la conjonctivite bactérienne, allergique et virale.", "entree": "q_pus"},
+ {"id": "E3D", "n": "É3D", "titre": "Rougeur sans sécrétion ni douleur", "but": "Le médecin cherche une hémorragie sous-conjonctivale, une blépharite ou un œil sec.", "entree": "q_nappe"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune menace immédiate ne se dessine : le médecin classe l'œil rouge selon la douleur, puis selon la fluorescéine.",
+ "E2>E3A": "L'œil fait mal et la fluorescéine prend : le médecin cherche une lésion de la surface cornéenne.",
+ "E2>E3B": "L'œil fait mal en profondeur avec une cornée intacte : le médecin cherche une inflammation de l'uvée ou de la sclère.",
+ "E2>E3C": "L'œil gêne sans douleur et il coule ou démange : le médecin lit la sécrétion et le prurit.",
+ "E2>E3D": "L'œil est rouge sans douleur ni sécrétion : le médecin cherche une cause vasculaire, palpébrale ou lacrymale.",
+}
+
+Q = {
+ # É1
+ "q_orbite": {"e": "E1", "q": "Le patient présente-t-il un œdème palpébral fébrile avec exophtalmie, douleur aux mouvements des yeux ou diplopie ?",
+   "pourquoi": "Une infection qui franchit le septum orbitaire comprime le nerf optique et peut gagner le sinus caverneux.",
+   "comment": "Le médecin prend la température, cherche une exophtalmie, fait suivre son doigt du regard et demande si la vision double.",
+   "oui": "dx:dx15", "non": "q_chir", "lo": "signes orbitaires", "ln": "pas de signe orbitaire"},
+ "q_chir": {"e": "E1", "q": "L'œil a-t-il subi une chirurgie ou une injection intraoculaire récente, ou le patient est-il septique, avec une baisse de vision ou un hypopion ?",
+   "pourquoi": "Un germe introduit dans l'œil ou apporté par le sang détruit la rétine en quelques heures à quelques jours.",
+   "comment": "Le médecin demande la date du dernier geste oculaire, mesure l'acuité et cherche un niveau de pus en bas de la chambre antérieure.",
+   "oui": "dx:dx13", "non": "q_glaucome", "lo": "geste ou sepsis", "ln": "aucun geste"},
+ "q_glaucome": {"e": "E1", "q": "La douleur est-elle unilatérale et intense, avec des halos colorés, une pupille en semi-mydriase aréactive et un globe dur ?",
+   "pourquoi": "La fermeture brutale de l'angle fait monter la pression et étrangle le nerf optique ; les vomissements égarent souvent vers une autre cause.",
+   "comment": "Le médecin compare les pupilles à la lampe de poche et palpe les deux globes à travers les paupières fermées, puis mesure la tension s'il dispose d'un tonomètre.",
+   "oui": "dx:dx11", "non": "q_lentille", "lo": "globe dur", "ln": "globe souple"},
+ "q_lentille": {"e": "E1", "q": "Le patient porte-t-il des lentilles et présente-t-il une opacité blanche de la cornée avec une douleur intense ?",
+   "pourquoi": "Pseudomonas et Acanthamoeba font fondre le stroma cornéen et peuvent perforer l'œil.",
+   "comment": "Le médecin demande le type de lentilles et leur entretien, puis éclaire la cornée de côté pour chercher une tache blanche.",
+   "oui": "dx:dx12", "non": "q_nne", "lo": "opacité sous lentilles", "ln": "cornée claire"},
+ "q_nne": {"e": "E1", "q": "Le patient est-il un nouveau-né avec un œil rouge ou une sécrétion purulente ?",
+   "pourquoi": "Le gonocoque et Chlamydia transmis à la naissance menacent la cornée et les poumons, et un collyre seul ne les traite pas.",
+   "comment": "Le médecin note l'âge de l'enfant, essuie la sécrétion et observe si le pus se reforme.",
+   "oui": "dx:dx10", "non": "q_douleur", "lo": "nouveau-né", "ln": "non concerné"},
+ # É2
+ "q_douleur": {"e": "E2", "q": "L'œil fait-il mal, au-delà d'une simple gêne, d'une brûlure ou d'un prurit ?",
+   "pourquoi": "La douleur vraie signale une atteinte de la cornée, de l'uvée ou de la sclère, alors que la gêne superficielle accompagne les affections bénignes de la surface.",
+   "comment": "Le médecin fait décrire la sensation : sable ou brûlure en surface, douleur vive ou profonde, réveil nocturne, gêne à la lumière.",
+   "oui": "q_fluo", "non": "q_secretion", "lo": "douleur vraie", "ln": "gêne seule"},
+ "q_fluo": {"e": "E2", "q": "La fluorescéine sous lumière bleue cobalt révèle-t-elle une prise de colorant sur la cornée ?",
+   "pourquoi": "Le colorant se fixe là où l'épithélium cornéen manque et sépare la lésion de surface de l'inflammation profonde.",
+   "comment": "Le médecin mesure d'abord l'acuité, humecte une bandelette de fluorescéine, la pose dans le cul-de-sac inférieur et éclaire en lumière bleue.",
+   "oui": "q_trauma", "non": "q_uveite", "lo": "fluorescéine positive", "ln": "cornée intacte"},
+ "q_secretion": {"e": "E2", "q": "L'œil coule-t-il ou démange-t-il, avec une sécrétion purulente, aqueuse ou filante ?",
+   "pourquoi": "La nature de la sécrétion et le prurit désignent l'agent : bactérie, virus ou allergène.",
+   "comment": "Le médecin demande si les paupières collent au réveil, si l'œil démange et observe la sécrétion dans le cul-de-sac.",
+   "oui": "q_pus", "non": "q_nappe", "lo": "sécrétion ou prurit", "ln": "œil sec et rouge"},
+ # É3A
+ "q_trauma": {"e": "E3A", "q": "Un traumatisme, un meulage ou un corps étranger précède-t-il la douleur, avec une plage verte bien limitée ?",
+   "pourquoi": "Un corps étranger ou une érosion mettent à nu les nerfs cornéens ; une projection à haute vitesse peut aussi perforer le globe.",
+   "comment": "Le médecin retourne la paupière supérieure, cherche le corps étranger et vérifie que la pupille reste ronde, sans pression sur l'œil.",
+   "oui": "dx:dx7", "non": "q_dendrite", "lo": "traumatisme", "ln": "pas de traumatisme"},
+ "q_dendrite": {"e": "E3A", "q": "La fluorescéine dessine-t-elle une figure ramifiée à bulbes terminaux ?",
+   "pourquoi": "La dendrite signe la réplication de HSV-1 dans l'épithélium et interdit tout corticoïde topique.",
+   "comment": "Le médecin observe la forme exacte de la zone colorée en lumière bleue cobalt.",
+   "oui": "dx:dx14", "non": "imp:keratite", "lo": "dendrite", "ln": "autre aspect"},
+ # É3B
+ "q_uveite": {"e": "E3B", "q": "Le patient présente-t-il un myosis avec cercle périkératique et photophobie consensuelle ?",
+   "pourquoi": "L'inflammation de l'iris contracte le sphincter pupillaire et le muscle ciliaire, dont le spasme rend la lumière douloureuse.",
+   "comment": "Le médecin compare les pupilles, puis éclaire l'œil sain : une douleur de l'œil atteint signe la photophobie consensuelle.",
+   "oui": "dx:dx9", "non": "q_sclere", "lo": "myosis photophobe", "ln": "pupille normale"},
+ "q_sclere": {"e": "E3B", "q": "La rougeur est-elle sectorielle ou nodulaire, en regard de la sclère ?",
+   "pourquoi": "Une rougeur localisée oriente vers l'épisclérite ou la sclérite ; une douleur nocturne violente signe la sclérite, qui peut révéler une vascularite.",
+   "comment": "Le médecin repère le secteur rouge, demande si la douleur réveille la nuit et instille de la phényléphrine pour voir si la rougeur blanchit.",
+   "oui": "dx:dx8", "non": "imp:profond", "lo": "rougeur sectorielle", "ln": "rougeur diffuse"},
+ # É3C
+ "q_pus": {"e": "E3C", "q": "La sécrétion est-elle purulente, avec des paupières collées des deux côtés au réveil et sans prurit ?",
+   "pourquoi": "Un exsudat de polynucléaires signe une infection bactérienne de la conjonctive.",
+   "comment": "Le médecin essuie le pus, vérifie que l'acuité est normale et que la cornée reste claire à la fluorescéine.",
+   "oui": "dx:dx3", "non": "q_prurit", "lo": "pus", "ln": "pas de pus"},
+ "q_prurit": {"e": "E3C", "q": "Le prurit des deux yeux domine-t-il, sur un terrain atopique ou en saison pollinique ?",
+   "pourquoi": "L'histamine libérée par les mastocytes stimule les terminaisons du prurit, symptôme le plus discriminant de l'allergie oculaire.",
+   "comment": "Le médecin demande si l'œil démange, cherche une rhinite, un asthme ou un eczéma et observe un chémosis.",
+   "oui": "dx:dx2", "non": "q_viral", "lo": "prurit", "ln": "pas de prurit"},
+ "q_viral": {"e": "E3C", "q": "La sécrétion est-elle aqueuse, avec des follicules, une adénopathie prétragienne ou un contact avec une personne atteinte ?",
+   "pourquoi": "L'adénovirus provoque une réaction folliculaire lymphocytaire et se transmet par les mains.",
+   "comment": "Le médecin retourne la paupière inférieure pour voir les follicules et palpe le ganglion devant l'oreille.",
+   "oui": "dx:dx1", "non": "imp:surface", "lo": "profil viral", "ln": "aucun profil"},
+ # É3D
+ "q_nappe": {"e": "E3D", "q": "Une nappe rouge homogène et indolore masque-t-elle les vaisseaux de la conjonctive ?",
+   "pourquoi": "Le sang extravasé sous la conjonctive forme une nappe qui cache les vaisseaux, contrairement à une hyperhémie.",
+   "comment": "Le médecin regarde si les vaisseaux restent visibles, mesure la pression artérielle et demande la prise d'anticoagulant.",
+   "oui": "dx:dx5", "non": "q_bord", "lo": "nappe hémorragique", "ln": "vaisseaux visibles"},
+ "q_bord": {"e": "E3D", "q": "Le bord libre des paupières est-il rouge, croûteux ou obstrué au niveau des glandes de Meibomius ?",
+   "pourquoi": "L'inflammation du bord libre altère la couche lipidique des larmes et entretient une gêne chronique.",
+   "comment": "Le médecin examine les cils, les croûtes et les orifices des glandes de Meibomius, puis presse doucement la paupière.",
+   "oui": "dx:dx6", "non": "q_sec", "lo": "bord libre atteint", "ln": "bord libre sain"},
+ "q_sec": {"e": "E3D", "q": "Le patient décrit-il une brûlure ou une sensation de sable des deux yeux, aggravée par l'écran ou le vent ?",
+   "pourquoi": "Un film lacrymal instable devient hyperosmolaire et irrite la surface des deux yeux.",
+   "comment": "Le médecin interroge sur le travail sur écran, le vent et les médicaments asséchants, puis mesure le temps de rupture du film lacrymal sous fluorescéine.",
+   "oui": "dx:dx4", "non": "imp:surface", "lo": "œil sec", "ln": "aucun profil"},
+}
+
+IMPASSES = {
+ "keratite": {"titre": "Kératite sans cause identifiée", "texte": "Le médecin adresse le patient à l'ophtalmologue le jour même, ne remet aucun anesthésique et ne prescrit aucun corticoïde topique, car une kératite infectieuse débutante reste possible."},
+ "profond": {"titre": "Douleur profonde sans cause identifiée", "texte": "Le médecin adresse le patient à l'ophtalmologue le jour même pour un examen à la lampe à fente et une tonométrie, car une uvéite, une sclérite postérieure ou une hypertonie peuvent rester invisibles au cabinet."},
+ "surface": {"titre": "Aucun profil de surface ne se confirme", "texte": "Le médecin recherche un collyre irritant et une cause qui simule un œil rouge primitif, comme une fistule carotido-caverneuse, une orbitopathie basedowienne ou un zona ophtalmique, puis demande un avis ophtalmologique si la rougeur persiste."},
+}
+
+# Sorties de contrôle : après un diagnostic, une réponse « oui » renvoie vers une autre question.
+SORTIES = {
+ "dx1": [{"q": "La fluorescéine montre-t-elle une figure ramifiée ?", "vers": "q_dendrite", "pourquoi": "Une dendrite signe une kératite herpétique et contre-indique les corticoïdes."},
+         {"q": "Le patient porte-t-il des lentilles avec un œil douloureux ?", "vers": "q_lentille", "pourquoi": "Le porteur de lentilles avec œil rouge douloureux a une kératite jusqu'à preuve du contraire."}],
+ "dx2": [{"q": "Une poussée unilatérale douloureuse survient-elle chez ce patient atopique ?", "vers": "q_dendrite", "pourquoi": "L'atopique fait plus souvent des kératites herpétiques, qu'un corticoïde aggraverait."}],
+ "dx3": [{"q": "S'agit-il d'un nouveau-né ?", "vers": "q_nne", "pourquoi": "Une conjonctivite purulente du nouveau-né impose un frottis avec recherche de gonocoque et de Chlamydia."},
+         {"q": "Un œdème palpébral fébrile s'accompagne-t-il d'une exophtalmie ?", "vers": "q_orbite", "pourquoi": "Ce tableau signe une cellulite orbitaire et non une conjonctivite."}],
+ "dx4": [{"q": "Une douleur aiguë ou une baisse visuelle persistante apparaît-elle ?", "vers": "q_fluo", "pourquoi": "Un ulcère ou une fonte cornéenne peuvent compliquer un œil sec sévère."}],
+ "dx5": [{"q": "L'hémorragie suit-elle un traumatisme ?", "vers": "q_trauma", "pourquoi": "Le sang peut cacher une plaie sclérale."}],
+ "dx6": [{"q": "Une baisse de vision, une douleur ou un cercle périkératique apparaissent-ils ?", "vers": "q_douleur", "pourquoi": "Ces signes excluent une blépharite simple et imposent de chercher une atteinte cornéenne ou uvéale."}],
+ "dx7": [{"q": "Un infiltrat blanc apparaît-il, surtout chez un porteur de lentilles ?", "vers": "q_lentille", "pourquoi": "Un infiltrat signe une surinfection qui peut évoluer vers un abcès cornéen."}],
+ "dx9": [{"q": "Un hypopion survient-il après une chirurgie oculaire ?", "vers": "q_chir", "pourquoi": "Un hypopion postopératoire est une endophtalmie jusqu'à preuve du contraire."}],
+ "dx8": [{"q": "Un myosis avec photophobie consensuelle apparaît-il ?", "vers": "q_uveite", "pourquoi": "Une sclérite peut s'accompagner d'une uvéite, qui change le traitement."}],
+}

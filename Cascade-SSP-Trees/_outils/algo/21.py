@@ -1,0 +1,115 @@
+SSP = (21, "S1.5")
+# Algorithme décisionnel du SSP S1.5 (épistaxis) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin juge d'abord la tolérance de l'hémorragie et cherche une pile bouton chez l'enfant, car ces deux situations ne tolèrent aucun délai.", "entree": "q_choc"},
+ {"id": "E2", "n": "É2", "titre": "Classer l'épistaxis selon son contexte", "but": "Le médecin sépare l'épistaxis traumatique, l'épistaxis sur terrain à risque, l'épistaxis récidivante ou unilatérale suspecte et l'épistaxis antérieure simple.", "entree": "q_trauma"},
+ {"id": "E3A", "n": "É3A", "titre": "Épistaxis après un traumatisme", "but": "Le médecin cherche un hématome septal, puis une fracture des os propres.", "entree": "q_hemat"},
+ {"id": "E3B", "n": "É3B", "titre": "Terrain hypertensif ou trouble de l'hémostase", "but": "Le médecin cherche une atteinte d'organe, un surdosage en anticoagulant ou une thrombopénie, car chacun change le traitement.", "entree": "q_pression"},
+ {"id": "E3C", "n": "É3C", "titre": "Épistaxis récidivante ou unilatérale suspecte", "but": "Le médecin cherche une tumeur, un corps étranger ou une maladie hémorragique héréditaire.", "entree": "q_fibrome"},
+ {"id": "E3D", "n": "É3D", "titre": "Épistaxis antérieure simple", "but": "Le médecin localise le saignement à la tache vasculaire et cherche une fragilité muqueuse.", "entree": "q_kiessel"},
+]
+
+PASSAGES = {
+ "E1>E2": "Le patient reste stable et aucune pile n'est en cause : le médecin comprime et cherche le contexte du saignement.",
+ "E2>E3A": "Un choc sur le nez précède le saignement : le médecin cherche un hématome septal et une fracture.",
+ "E2>E3B": "Le patient prend un antithrombotique, est hypertendu ou a un trouble de l'hémostase : le médecin précise ce terrain.",
+ "E2>E3C": "Le saignement récidive, reste unilatéral avec obstruction ou fétidité, ou s'inscrit dans une histoire de saignements : le médecin cherche une cause locale ou héréditaire.",
+ "E2>E3D": "Le saignement est isolé, chez un patient sans terrain : le médecin cherche une épistaxis antérieure simple.",
+ "E3B>E3C": "Le terrain n'explique pas le saignement : le médecin cherche une cause locale ou héréditaire.",
+}
+
+Q = {
+ # É1
+ "q_choc": {"e": "E1", "q": "Le patient présente-t-il une tachycardie, une hypotension, des sueurs, une pâleur, une confusion ou une hématémèse ?",
+   "pourquoi": "Le sang dégluti masque la perte réelle ; ces signes trahissent une hémorragie postérieure massive avec choc.",
+   "comment": "Le médecin mesure le pouls et la pression, regarde le pharynx à la recherche d'un écoulement postérieur et demande si le patient a vomi du sang.",
+   "oui": "dx:dx11", "non": "q_pile", "lo": "mauvaise tolérance", "ln": "patient stable"},
+ "q_pile": {"e": "E1", "q": "Un enfant a-t-il pu introduire une pile bouton dans son nez, ou une pile manque-t-elle à un appareil de la maison ?",
+   "pourquoi": "Une pile bouton nécrose la cloison en quelques heures par électrolyse, même sans saignement.",
+   "comment": "Le médecin interroge les parents, examine la narine à la lampe frontale et demande une radiographie du cou à l'abdomen si la pile reste introuvable.",
+   "oui": "dx:dx13", "non": "q_trauma", "lo": "pile possible", "ln": "pas de pile"},
+ # É2
+ "q_trauma": {"e": "E2", "q": "L'épistaxis a-t-elle suivi un choc sur le nez ou le visage ?",
+   "pourquoi": "Un traumatisme oriente vers une fracture des os propres et un hématome septal qui doit être drainé.",
+   "comment": "Le médecin fait raconter le mécanisme, observe la déformation et palpe les os propres.",
+   "oui": "q_hemat", "non": "q_terrain", "lo": "traumatique", "ln": "spontanée"},
+ "q_terrain": {"e": "E2", "q": "Le patient prend-il un anticoagulant ou un antiagrégant, est-il hypertendu, ou présente-t-il une thrombopénie, une hépatopathie ou des pétéchies ?",
+   "pourquoi": "Le terrain prolonge le saignement et change le geste : méchage résorbable, antidote ou correction de l'hémostase.",
+   "comment": "Le médecin relit la liste des médicaments, mesure la pression, cherche des pétéchies et demande une formule sanguine et une crase.",
+   "oui": "q_pression", "non": "q_recid", "lo": "terrain à risque", "ln": "aucun terrain"},
+ "q_recid": {"e": "E2", "q": "L'épistaxis récidive-t-elle, reste-t-elle unilatérale avec obstruction ou fétidité, ou le patient saigne-t-il ailleurs depuis longtemps ?",
+   "pourquoi": "Ces traits orientent vers une tumeur, un corps étranger ou une maladie hémorragique héréditaire, et non vers une épistaxis simple.",
+   "comment": "Le médecin fait préciser le côté, la fréquence, l'odeur de l'écoulement et les saignements personnels et familiaux.",
+   "oui": "q_fibrome", "non": "q_kiessel", "lo": "récidivante ou suspecte", "ln": "épisode isolé"},
+ # É3A
+ "q_hemat": {"e": "E3A", "q": "La cloison est-elle bombée, molle et violacée, avec une obstruction nasale ?",
+   "pourquoi": "Un hématome septal décolle le périchondre et prive le cartilage de sa vascularisation ; il doit être drainé idéalement dans les 24 heures.",
+   "comment": "Le médecin examine la cloison au spéculum après vasoconstriction et la palpe doucement avec un coton-tige.",
+   "oui": "dx:dx12", "non": "q_fracture", "lo": "cloison bombée", "ln": "cloison normale"},
+ "q_fracture": {"e": "E3A", "q": "Le nez est-il dévié, crépitant ou douloureux à la pression des os propres ?",
+   "pourquoi": "Une fracture des os propres s'accompagne parfois d'une brèche méningée ou d'une fracture orbitaire.",
+   "comment": "Le médecin palpe les os propres, cherche une rhinorrhée claire et teste les mouvements oculaires.",
+   "oui": "dx:dx4", "non": "imp:trauma", "lo": "fracture probable", "ln": "nez intact"},
+ # É3B
+ "q_pression": {"e": "E3B", "q": "La pression atteint-elle au moins 180/120 mmHg avec céphalées, troubles visuels, confusion, douleur thoracique ou dyspnée ?",
+   "pourquoi": "Une atteinte d'organe cible définit l'urgence hypertensive, qui exige un traitement IV sans baisse brutale.",
+   "comment": "Le médecin mesure la pression aux deux bras, examine le fond d'œil, enregistre un ECG et dose la créatinine.",
+   "oui": "dx:dx15", "non": "q_inr", "lo": "atteinte d'organe", "ln": "sans atteinte d'organe"},
+ "q_inr": {"e": "E3B", "q": "Le patient anticoagulé présente-t-il un INR très élevé, un signe de surdosage ou un autre saignement ?",
+   "pourquoi": "Un surdosage en anticoagulant exige un antidote propre à la molécule, et non une simple compression.",
+   "comment": "Le médecin demande la molécule et l'heure de la dernière prise, dose l'INR ou l'activité anti-Xa et cherche une hématémèse ou un trouble de la vigilance.",
+   "oui": "dx:dx14", "non": "q_plaq", "lo": "surdosage", "ln": "dose habituelle"},
+ "q_plaq": {"e": "E3B", "q": "Une thrombopénie, une hépatopathie, des pétéchies ou un sepsis accompagnent-ils le saignement en nappe ?",
+   "pourquoi": "Une thrombopénie ou un trouble acquis de l'hémostase fait saigner la muqueuse sans point identifiable et révèle parfois une hémopathie.",
+   "comment": "Le médecin cherche des pétéchies et des ecchymoses et demande une formule sanguine, un frottis, une crase et le facteur V.",
+   "oui": "dx:dx6", "non": "q_antithrombo", "lo": "hémostase acquise", "ln": "plaquettes normales"},
+ "q_antithrombo": {"e": "E3B", "q": "Le patient prend-il un antithrombotique à dose habituelle, ou présente-t-il une pression élevée sans atteinte d'organe ?",
+   "pourquoi": "L'antithrombotique ou l'artériosclérose prolongent le saignement, mais l'hémostase locale suffit en général sans arrêter le traitement.",
+   "comment": "Le médecin relit l'ordonnance, vérifie l'indication de l'antithrombotique et mesure la pression après la compression.",
+   "oui": "dx:dx2", "non": "q_fibrome", "lo": "antithrombotique ou HTA", "ln": "terrain non confirmé"},
+ # É3C
+ "q_fibrome": {"e": "E3C", "q": "Un garçon adolescent présente-t-il des épistaxis unilatérales récidivantes avec une obstruction nasale du même côté ?",
+   "pourquoi": "Ce tableau évoque un fibrome nasopharyngien juvénile, dont la biopsie provoque une hémorragie cataclysmique.",
+   "comment": "Le médecin examine la fosse nasale sans toucher la masse et demande une IRM ; il ne réalise jamais de biopsie au cabinet.",
+   "oui": "dx:dx10", "non": "q_tumeur", "lo": "adolescent, unilatéral", "ln": "autre profil"},
+ "q_tumeur": {"e": "E3C", "q": "Un adulte présente-t-il un saignement unilatéral avec rhinorrhée fétide, douleur faciale, mobilité dentaire, diplopie ou exophtalmie ?",
+   "pourquoi": "Une tumeur maligne nasosinusienne ulcère la muqueuse et envahit l'orbite, les dents ou la base du crâne.",
+   "comment": "Le médecin demande l'exposition professionnelle aux poussières de bois, examine les nerfs crâniens et adresse le patient en ORL pour une endoscopie et une IRM.",
+   "oui": "dx:dx8", "non": "q_cetranger", "lo": "signes tumoraux", "ln": "pas de signe tumoral"},
+ "q_cetranger": {"e": "E3C", "q": "Un enfant présente-t-il un écoulement nasal unilatéral fétide, parfois sanglant ?",
+   "pourquoi": "Un corps étranger méconnu infecte et ulcère la muqueuse d'un seul côté.",
+   "comment": "Le médecin examine la narine après vasoconstriction et aspiration douce, car une radiographie normale n'exclut pas un corps étranger.",
+   "oui": "dx:dx5", "non": "q_osler", "lo": "unilatéral fétide", "ln": "pas d'écoulement fétide"},
+ "q_osler": {"e": "E3C", "q": "Des télangiectasies des lèvres, de la langue ou des doigts et un parent atteint accompagnent-ils les épistaxis répétées ?",
+   "pourquoi": "Les critères de Curaçao associent épistaxis, télangiectasies, lésions viscérales et histoire familiale.",
+   "comment": "Le médecin examine les lèvres, la langue et les doigts et établit l'arbre familial.",
+   "oui": "dx:dx9", "non": "q_vw", "lo": "télangiectasies", "ln": "pas de télangiectasie"},
+ "q_vw": {"e": "E3C", "q": "Le patient décrit-il des ménorragies, des saignements après extraction dentaire ou une histoire familiale de saignement ?",
+   "pourquoi": "Une maladie de von Willebrand altère l'hémostase primaire des muqueuses, et un TCA normal ne l'exclut pas.",
+   "comment": "Le médecin utilise un questionnaire de saignement et demande le facteur de von Willebrand antigène, son activité et le facteur VIII.",
+   "oui": "dx:dx7", "non": "imp:recid", "lo": "saignements muqueux", "ln": "aucune histoire"},
+ # É3D
+ "q_kiessel": {"e": "E3D", "q": "Le saignement vient-il de l'avant d'une seule narine et s'arrête-t-il par compression des ailes du nez ?",
+   "pourquoi": "La tache vasculaire de Kiesselbach, à l'avant de la cloison, saigne le plus souvent et reste accessible à la compression.",
+   "comment": "Le médecin fait comprimer les ailes du nez, tête penchée en avant, 10 à 15 minutes, puis examine la cloison à la rhinoscopie.",
+   "oui": "dx:dx1", "non": "q_rhino", "lo": "antérieur", "ln": "non contrôlé"},
+ "q_rhino": {"e": "E3D", "q": "Une rhinite, une sinusite, des croûtes ou un corticoïde nasal fragilisent-ils la muqueuse ?",
+   "pourquoi": "L'inflammation et le corticoïde mal dirigé vers la cloison érodent les vaisseaux superficiels.",
+   "comment": "Le médecin cherche une rhinorrhée, des croûtes et une érosion septale, et observe la technique de pulvérisation.",
+   "oui": "dx:dx3", "non": "imp:simple", "lo": "muqueuse fragile", "ln": "muqueuse saine"},
+}
+
+IMPASSES = {
+ "trauma": {"titre": "Aucune lésion traumatique ne se confirme", "texte": "Le médecin traite l'épistaxis comme une épistaxis antérieure, revoit le patient pour rechercher un hématome septal retardé et adresse en ORL une rhinorrhée claire."},
+ "recid": {"titre": "Aucune cause de récidive ne se confirme", "texte": "Le médecin demande une endoscopie nasale par l'ORL et un bilan d'hémostase, car des récidives malgré les soins locaux imposent de chercher une cause."},
+ "simple": {"titre": "Le saignement reste inexpliqué ou persiste", "texte": "Le médecin applique un coton imbibé de lidocaïne et de xylométazoline, pose un méchage antérieur et adresse le patient à l'ORL, car un saignement non contrôlé est probablement postérieur."},
+}
+
+SORTIES = {
+ "dx1": [{"q": "Le saignement persiste-t-il malgré deux compressions de 10 à 15 minutes, ou devient-il bilatéral ou pharyngé ?", "vers": "q_choc", "pourquoi": "Une épistaxis qui résiste à la compression est probablement postérieure ou liée à un trouble de l'hémostase."},
+         {"q": "Les épistaxis récidivent-elles malgré les soins locaux et la cautérisation ?", "vers": "q_recid", "pourquoi": "Des récidives imposent une endoscopie et la recherche d'un trouble de l'hémostase."}],
+ "dx3": [{"q": "L'écoulement est-il unilatéral et fétide, ou une masse bourgeonnante apparaît-elle ?", "vers": "q_fibrome", "pourquoi": "Ce tableau oriente vers un corps étranger chez l'enfant ou une tumeur chez l'adulte."}],
+ "dx2": [{"q": "Des céphalées, des troubles visuels ou une douleur thoracique apparaissent-ils ?", "vers": "q_pression", "pourquoi": "Une atteinte d'organe fait passer la poussée hypertensive en urgence hypertensive."}],
+ "dx4": [{"q": "La cloison devient-elle bombée et violacée, ou une rhinorrhée claire apparaît-elle ?", "vers": "q_hemat", "pourquoi": "Un hématome septal se draine idéalement dans les 24 heures, et une brèche méningée expose à la méningite."}],
+ "dx5": [{"q": "L'objet est-il une pile bouton ou deux aimants ?", "vers": "q_pile", "pourquoi": "Une pile bouton ou des aimants nécrosent la cloison et imposent une extraction immédiate."}],
+}

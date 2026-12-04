@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S1.15</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 31,
+  "code": "S1.15",
+  "titre": "Obstruction nasale",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S1_Tete_Yeux_ORL_Cou/31_SSP_S1.15_Aud_Neon1/json_S1.15_audité_1X_neon",
+  "regle_or": "Le médecin protège d'abord les voies aériennes devant un angio-œdème ou une atrésie choanale du nouveau-né, draine un abcès de cloison, puis classe l'obstruction selon sa latéralité, l'âge et sa durée, et ne retient une cause bénigne bilatérale qu'après avoir écarté une tumeur unilatérale.",
+  "passation": "Orcha_2 → Orcha_1, faits tirés des fiches auditées (la fiche fait foi)"
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour : Obstruction nasale.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S1.15 · Obstruction nasale",
+     "src": "Phase_A",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une obstruction nasale se classe selon sa latéralité, l'âge du patient et sa durée.",
+     "si": "Le patient consulte pour un nez bouché, d'un côté ou des deux, de façon aiguë ou chronique.",
+     "geste": "Le médecin précise la latéralité, la durée et les épistaxis, inspecte les fosses nasales, teste l'effet d'un vasoconstricteur et cherche une adénopathie.",
+     "mecanisme": {
+      "declencheur": "Une déviation, une muqueuse inflammatoire, un polype, une tumeur ou un œdème réduit la lumière nasale.",
+      "cascade": "La résistance nasale augmente et le flux d'air diminue.",
+      "consequence_cible": "Le nez se bouche ; une obstruction unilatérale progressive avec épistaxis impose une endoscopie."
+     },
+     "faits_fiche_auditee": {
+      "cim": "J34.8",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'atrésie choanale bilatérale provoque une cyanose cyclique améliorée par les pleurs.",
+       "L'angio-œdème bradykinique ne répond pas à l'adrénaline et exige l'icatibant ou le C1-inhibiteur.",
+       "L'abcès de cloison impose un drainage chirurgical en urgence.",
+       "Une pile bouton nasale chez l'enfant impose une extraction immédiate."
+      ],
+      "diagnostic": [
+       "L'obstruction bilatérale à bascule avec éternuements définit le syndrome rhinitique.",
+       "L'obstruction bilatérale permanente avec anosmie définit le syndrome polypeux.",
+       "L'obstruction unilatérale récente et progressive définit le syndrome tumoral jusqu'à preuve du contraire."
+      ],
+      "conduite_aigue": [
+       "L'atrésie choanale bilatérale provoque une cyanose cyclique améliorée par les pleurs.",
+       "L'angio-œdème bradykinique ne répond pas à l'adrénaline et exige l'icatibant ou le C1-inhibiteur.",
+       "L'abcès de cloison impose un drainage chirurgical en urgence.",
+       "Une pile bouton nasale chez l'enfant impose une extraction immédiate."
+      ],
+      "protocole_lignes": [
+       "Rhinite allergique ou hypertrophie des cornets | Mométasone 2 pulvérisations de 50 µg par narine une fois par jour (200 µg par jour) | Azélastine-fluticasone 1 pulvérisation par narine deux fois par jour, cétirizine 10 mg par jour | Immunothérapie spécifique ou réduction turbinale par …",
+       "Polypose nasosinusienne | Mométasone 400 µg par jour et lavages à grand volume | Prednisone 0,5 mg/kg par jour pendant 5 à 7 jours, 2 cures par an au maximum | Chirurgie endoscopique puis dupilumab 300 mg toutes les 2 semaines | Suivi ORL et pneumologique ; diabétique : surveillance glycémique",
+       "Rhinite médicamenteuse | Arrêt du vasoconstricteur et corticoïde intranasal | Sevrage une narine à la fois | Prednisone courte ou avis ORL si échec | Corticoïde 4 à 6 semaines ; sujet âgé : surveillance tensionnelle",
+       "Anaphylaxie avec angio-œdème | Adrénaline 0,5 mg IM chez l'adulte (0,01 mg/kg chez l'enfant), oxygène, remplissage | Répétition de l'adrénaline après 5 minutes, antihistaminique et corticoïde | Intubation ou abord chirurgical des voies aériennes | Surveillance d'au moins 6 à 12 heures ; grossesse : …"
+      ],
+      "pkpd": [
+       "Furoate de mométasone (Nasonex et génériques) — Rhinite : 2 pulvérisations de 50 µg par narine une fois par jour (200 µg par jour) ; polypose : 2 pulvérisations par narine deux fois par jour (400 µg …",
+       "Xylométazoline (Otrivin et génériques) — Adulte et enfant de plus de 12 ans : 0,1 %, 1 pulvérisation par narine jusqu'à 3 fois par jour ; enfant de 2 à 11 ans : 0,05 % ; maximum 5 à 7 jours ; …",
+       "Prednisone (Prednisone Streuli, n° 29349) — 0,5 mg/kg par jour, soit 40 à 50 mg le matin pendant 5 à 7 jours, sans décroissance ; 1 à 2 cures par an au maximum dans la polypose ; DFGe inférieur à 30 …",
+       "Adrénaline (épinéphrine, ampoules et stylos auto-injecteurs) — 0,5 mg IM dans la face antérolatérale de la cuisse chez l'adulte, 0,01 mg/kg chez l'enfant (maximum 0,5 mg), répétée après 5 minutes si …",
+       "Icatibant (Firazyr et génériques) — 30 mg en sous-cutané dans l'abdomen ; seconde dose après 6 heures si nécessaire, maximum 3 injections par 24 heures ; aucune adaptation rénale ; grossesse : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : furoate de mométasone, xylométazoline, Prednisone Streuli (n° 29349), adrénaline, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des corticoïdes intranasaux, décongestionnants, antihistaminiques et traitements de …",
+       "Société suisse d'oto-rhino-laryngologie et de chirurgie cervico-faciale (ORL-HNO) : Informations professionnelles sur l'obstruction nasale, la chirurgie des …",
+       "SUVA — Caisse nationale suisse d'assurance en cas d'accidents : Maladies professionnelles : poussières de bois et cancers des fosses nasales"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une urgence vitale est-elle présente ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Voies aériennes · nouveau-né · abcès de cloison · pile bouton",
+     "src": "Phase_A",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un angio-œdème avec atteinte des voies aériennes, une atrésie choanale bilatérale, un abcès de cloison ou une pile bouton nasale imposent l'urgence.",
+     "si": "L'obstruction s'accompagne d'un œdème facial avec dysphonie ou stridor, d'une cyanose cyclique du nouveau-né améliorée par les pleurs, d'une tuméfaction septale douloureuse ou d'une pile bouton chez l'enfant.",
+     "geste": "Le médecin injecte l'adrénaline 0,5 mg IM chez l'adulte (0,01 mg/kg chez l'enfant) devant une anaphylaxie, traite un angio-œdème bradykinique par icatibant ou C1-inhibiteur, ouvre la bouche du nouveau-né, fait drainer l'abcès de cloison et extraire la pile bouton immédiatement.",
+     "mecanisme": {
+      "declencheur": "Un œdème, une malformation, une infection ou un corps étranger ferme brutalement la filière respiratoire ou menace le cartilage.",
+      "cascade": "Le nouveau-né respire obligatoirement par le nez, l'œdème laryngé progresse et le pus décolle le cartilage septal.",
+      "consequence_cible": "L'asphyxie ou la nécrose du cartilage menace ; la libération des voies aériennes et le drainage précèdent tout bilan."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Drapeaux rouges (du plus grave au moins grave)",
+   "noeuds": [
+    {
+     "id": "dx11",
+     "type": "rouge",
+     "label": "Atrésie choanale bilatérale du nouveau-né",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une cyanose cyclique du nouveau-né, améliorée par les pleurs, signe une atrésie choanale bilatérale : il faut ouvrir la bouche.",
+     "si": "Le nouveau-né devient cyanosé au repos et à la tétée et rose en pleurant, et la sonde ne passe pas par les narines.",
+     "geste": "Le médecin ouvre la bouche par une canule de Guedel ou une tétine de McGovern, vise une saturation préductale d'au moins 92 %, ventile au masque si la fréquence cardiaque descend sous 100 par minute et nourrit par sonde orogastrique.",
+     "mecanisme": {
+      "declencheur": "La membrane bucco-nasale ne se résorbe pas pendant l'embryogenèse.",
+      "cascade": "Les choanes restent fermées alors que le nouveau-né respire obligatoirement par le nez.",
+      "consequence_cible": "L'asphyxie survient au repos et cède quand l'enfant pleure bouche ouverte ; la chirurgie endoscopique ouvre les choanes."
+     },
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "Q30.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une cyanose sévère impose l'ouverture immédiate de la bouche par canule de Guedel ou tétine de McGovern.",
+       "Une bradycardie inférieure à 100 par minute impose une ventilation au masque selon l'algorithme suisse de réanimation néonatale.",
+       "Colobome, cardiopathie ou anomalies des oreilles orientent vers un CHARGE et imposent un transfert en centre de niveau III.",
+       "Une glycémie inférieure à 2,6 mmol/L impose un apport en glucose, et l'alimentation passe par sonde orogastrique."
+      ],
+      "diagnostic": [
+       "La butée bilatérale de la sonde, l'endoscopie et le scanner posent ensemble le diagnostic avec certitude.",
+       "Le scanner est réalisé après aspiration et vasoconstriction, et distingue les formes osseuses, membraneuses et mixtes.",
+       "L'échocardiographie, l'échographie rénale, le fond d'œil et le dépistage auditif complètent systématiquement le diagnostic."
+      ],
+      "conduite_aigue": [
+       "Une cyanose sévère impose l'ouverture immédiate de la bouche par canule de Guedel ou tétine de McGovern.",
+       "Une bradycardie inférieure à 100 par minute impose une ventilation au masque selon l'algorithme suisse de réanimation néonatale.",
+       "Colobome, cardiopathie ou anomalies des oreilles orientent vers un CHARGE et imposent un transfert en centre de niveau III.",
+       "Une glycémie inférieure à 2,6 mmol/L impose un apport en glucose, et l'alimentation passe par sonde orogastrique."
+      ],
+      "protocole_lignes": [
+       "Détresse respiratoire en salle de naissance | Canule de Guedel ou tétine de McGovern, position latérale | Oxygène pour une saturation préductale d'au moins 92 % | Intubation orotrachéale par le néonatologue | Jusqu'à la chirurgie ; grossesse : accouchement en centre de niveau III si malformation …",
+       "Bradycardie hypoxique | Ventilation au masque bouche ouverte si fréquence cardiaque inférieure à 100 par minute | Compressions thoraciques si fréquence inférieure à 60 par minute | Adrénaline 10 à 30 µg/kg IV selon l'algorithme suisse de réanimation néonatale | Monitorage continu ; fonction rénale …",
+       "Alimentation impossible | Sonde orogastrique et lait maternel fractionné | Glucose 10 % IV 60 à 80 mL/kg par jour le premier jour | Bolus de glucose 10 % 2 mL/kg si glycémie inférieure à 2,6 mmol/L | Glycémie toutes les 3 à 6 heures ; sujet âgé : sans objet",
+       "Correction chirurgicale | Chirurgie endoscopique transnasale avec septectomie postérieure | Calibreurs nasaux pendant quelques semaines selon le centre | Mitomycine C topique discutée selon le centre | Dans les premiers jours de vie ; endoscopie de contrôle à 1, 3 et 6 mois"
+      ],
+      "pkpd": [
+       "Oxygène médical — Titré pour une saturation préductale d'au moins 92 % chez le nouveau-né à terme sans cardiopathie ; débuter à 21 à 30 % lors de la réanimation selon les recommandations suisses ; …",
+       "Paracétamol intraveineux (Perfalgan et génériques) — Nouveau-né à terme : 7,5 mg/kg IV toutes les 6 heures, maximum 30 mg/kg par jour ; relais oral 10 à 15 mg/kg toutes les 6 à 8 heures ; adulte : …",
+       "Glucose 10 % — Bolus de 2 mL/kg IV si glycémie inférieure à 2,6 mmol/L, puis perfusion de 60 à 80 mL/kg par jour le premier jour ; grossesse et sujet âgé : sans objet ; insuffisance rénale néonatale …",
+       "Mitomycine C — Application topique peropératoire sur coton, concentration de 0,4 à 1 mg/mL pendant quelques minutes selon le protocole du centre ; hors indication ; grossesse : contre-indiquée ; …",
+       "Chlorure de sodium 0,9 % (NaCl 0,9 % Fresenius, n° 42425) — Instillation de 0,5 à 1 mL par narine avant aspiration, plusieurs fois par jour ; perfusion selon les besoins néonataux ; grossesse et …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : paracétamol IV, glucose 10 %, NaCl 0,9 % Fresenius (n° 42425), mitomycine, oxygène …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antalgiques injectables, solutés et gaz médicinaux",
+       "Société suisse de néonatologie : Prise en charge et réanimation du nouveau-né : recommandations suisses",
+       "Office fédéral des assurances sociales : Ordonnance concernant les infirmités congénitales (OIC) et sa liste"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'atrésie choanale bilatérale du nouveau-né (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Détresse respiratoire en salle de naissance",
+        "Canule de Guedel ou tétine de McGovern, position latérale",
+        "Oxygène pour une saturation préductale d'au moins 92 %",
+        "Intubation orotrachéale par le néonatologue",
+        "Jusqu'à la chirurgie ; grossesse : accouchement en centre de niveau III si malformation connue"
+       ],
+       [
+        "Bradycardie hypoxique",
+        "Ventilation au masque bouche ouverte si fréquence cardiaque inférieure à 100 par minute",
+        "Compressions thoraciques si fréquence inférieure à 60 par minute",
+        "Adrénaline 10 à 30 µg/kg IV selon l'algorithme suisse de réanimation néonatale",
+        "Monitorage continu ; fonction rénale néonatale immature : espacer les médicaments éliminés par le rein"
+       ],
+       [
+        "Alimentation impossible",
+        "Sonde orogastrique et lait maternel fractionné",
+        "Glucose 10 % IV 60 à 80 mL/kg par jour le premier jour",
+        "Bolus de glucose 10 % 2 mL/kg si glycémie inférieure à 2,6 mmol/L",
+        "Glycémie toutes les 3 à 6 heures ; sujet âgé : sans objet"
+       ],
+       [
+        "Correction chirurgicale",
+        "Chirurgie endoscopique transnasale avec septectomie postérieure",
+        "Calibreurs nasaux pendant quelques semaines selon le centre",
+        "Mitomycine C topique discutée selon le centre",
+        "Dans les premiers jours de vie ; endoscopie de contrôle à 1, 3 et 6 mois"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "dx12",
+     "type": "rouge",
+     "label": "Abcès de la cloison nasale (surinfection d'hématome septal)",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une tuméfaction septale bilatérale douloureuse après un traumatisme nasal signe un abcès de cloison à drainer en urgence.",
+     "si": "Quelques jours après un traumatisme nasal, le patient présente une obstruction bilatérale, une douleur, une fièvre et une tuméfaction rouge et fluctuante de la cloison.",
+     "geste": "Le médecin fait inciser et drainer l'abcès en urgence avec un méchage bilatéral, donne l'amoxicilline-acide clavulanique 2,2 g IV toutes les 8 heures et cherche une thrombose du sinus caverneux devant des signes orbitaires.",
+     "mecanisme": {
+      "declencheur": "Un hématome septal se constitue entre le cartilage et le périchondre, puis se surinfecte.",
+      "cascade": "Le cartilage perd sa nutrition par le périchondre et le pus le détruit ; l'infection peut remonter par les veines vers le sinus caverneux.",
+      "consequence_cible": "Le dorsum s'affaisse en ensellure et une complication intracrânienne menace ; le drainage immédiat sauve le cartilage."
+     },
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "J34.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Céphalées, œdème palpébral bilatéral, exophtalmie et ophtalmoplégie imposent une IRM pour thrombose du sinus caverneux.",
+       "Raideur de nuque et troubles de la conscience imposent une antibiothérapie IV immédiate sans attendre les examens.",
+       "Une baisse d'acuité visuelle ou une exophtalmie justifient un scanner avec injection et un avis ophtalmologique le jour même.",
+       "Un dorsum qui s'affaisse indique une nécrose cartilagineuse avancée et impose un drainage immédiat."
+      ],
+      "diagnostic": [
+       "Le diagnostic est clinique : obstruction bilatérale, fièvre et tuméfaction septale fluctuante après un traumatisme récent.",
+       "La ponction ou l'incision permet d'obtenir du pus envoyé en culture aérobie et anaérobie avec antibiogramme.",
+       "Le risque de staphylocoque résistant à la méticilline impose d'adapter l'antibiothérapie à l'antibiogramme à 48 heures."
+      ],
+      "conduite_aigue": [
+       "L'incision-drainage en urgence avec débridement du cartilage nécrotique est le traitement indispensable de l'abcès septal.",
+       "Un méchage bilatéral ou des points transfixiants empêchent la reconstitution de la collection après le drainage.",
+       "L'amoxicilline-acide clavulanique 2,2 g IV toutes les 8 heures est la première ligne, avec vancomycine si staphylocoque résistant.",
+       "Le relais oral intervient après 48 à 72 heures d'apyrexie, pour une durée totale de 10 à 14 jours."
+      ],
+      "protocole_lignes": [
+       "Abcès septal non compliqué de l'adulte | Incision-drainage en urgence, méchage bilatéral, amoxicilline-acide clavulanique 2,2 g IV toutes les 8 heures | Flucloxacilline 2 g IV toutes les 6 heures selon l'antibiogramme | Vancomycine 15 à 20 mg/kg IV toutes les 12 heures si staphylocoque résistant | …",
+       "Allergie aux bêta-lactamines | Clindamycine 600 mg IV toutes les 8 heures | Relais par clindamycine 300 à 450 mg PO toutes les 6 à 8 heures | Vancomycine IV si germe résistant | Aucune adaptation rénale de la clindamycine ; sujet âgé : surveiller une diarrhée à Clostridioides difficile",
+       "Abcès septal de l'enfant | Drainage sous anesthésie générale et amoxicilline-acide clavulanique IV environ 30 mg/kg de composant amoxicilline toutes les 8 heures | Flucloxacilline 25 à 50 mg/kg IV toutes les 6 heures | Reconstruction précoce par cartilage autologue | Relais oral à 48 à 72 heures …",
+       "Thrombose du sinus caverneux ou méningite | Ceftriaxone 2 g IV toutes les 12 heures, vancomycine IV et métronidazole 500 mg IV toutes les 8 heures | Anticoagulation par héparine discutée avec la neurologie | Soins intensifs et neurochirurgie si abcès cérébral | 4 à 6 semaines d'antibiothérapie ; …"
+      ],
+      "pkpd": [
+       "Amoxicilline-acide clavulanique (Co-Amoxi, Augmentin et génériques) — Adulte : 2,2 g IV toutes les 8 heures, relais 1 g PO 2 à 3 fois par jour ; enfant : environ 30 mg/kg de composant amoxicilline IV …",
+       "Flucloxacilline (Floxapen) — Adulte : 2 g IV toutes les 6 heures ; enfant : 25 à 50 mg/kg IV toutes les 6 heures ; DFGe inférieur à 10 : espacer les doses ; grossesse : autorisée ; sujet âgé : …",
+       "Clindamycine (Dalacin C) — Adulte : 600 mg IV toutes les 8 heures, relais 300 à 450 mg PO toutes les 6 à 8 heures ; enfant : 10 mg/kg toutes les 8 heures ; aucune adaptation si DFGe inférieur à 30 ; …",
+       "Vancomycine — 15 à 20 mg/kg IV toutes les 8 à 12 heures, dose de charge 25 mg/kg si sepsis ; adaptation par suivi des taux ou de l'aire sous la courbe ; DFGe inférieur à 30 : espacer selon les taux ; …",
+       "Paracétamol (Dafalgan, n° 47503) — Adulte : 1 g PO ou IV toutes les 6 heures, maximum 4 g par jour ; enfant : 15 mg/kg toutes les 6 heures, maximum 60 mg/kg par jour ; sujet âgé, alcoolique ou DFGe …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : amoxicilline-acide clavulanique, flucloxacilline, clindamycine, vancomycine, Dafalgan …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des pénicillines, lincosamides, glycopeptides et antalgiques",
+       "Société suisse d'infectiologie : Recommandations suisses d'antibiothérapie des infections de la peau, des tissus mous et ORL",
+       "SUVA — Caisse nationale suisse d'assurance en cas d'accidents : Loi fédérale sur l'assurance-accidents et couverture des accidents non professionnels"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'abcès de la cloison nasale (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Abcès septal non compliqué de l'adulte",
+        "Incision-drainage en urgence, méchage bilatéral, amoxicilline-acide clavulanique 2,2 g IV toutes les 8 heures",
+        "Flucloxacilline 2 g IV toutes les 6 heures selon l'antibiogramme",
+        "Vancomycine 15 à 20 mg/kg IV toutes les 12 heures si staphylocoque résistant",
+        "10 à 14 jours au total ; DFGe inférieur à 30 : amoxicilline-acide clavulanique 1,2 g IV toutes les 12 heures ; grossesse : amoxicilline-acide clavulanique autorisée"
+       ],
+       [
+        "Allergie aux bêta-lactamines",
+        "Clindamycine 600 mg IV toutes les 8 heures",
+        "Relais par clindamycine 300 à 450 mg PO toutes les 6 à 8 heures",
+        "Vancomycine IV si germe résistant",
+        "Aucune adaptation rénale de la clindamycine ; sujet âgé : surveiller une diarrhée à Clostridioides difficile"
+       ],
+       [
+        "Abcès septal de l'enfant",
+        "Drainage sous anesthésie générale et amoxicilline-acide clavulanique IV environ 30 mg/kg de composant amoxicilline toutes les 8 heures",
+        "Flucloxacilline 25 à 50 mg/kg IV toutes les 6 heures",
+        "Reconstruction précoce par cartilage autologue",
+        "Relais oral à 48 à 72 heures d'apyrexie ; suivi de la croissance faciale"
+       ],
+       [
+        "Thrombose du sinus caverneux ou méningite",
+        "Ceftriaxone 2 g IV toutes les 12 heures, vancomycine IV et métronidazole 500 mg IV toutes les 8 heures",
+        "Anticoagulation par héparine discutée avec la neurologie",
+        "Soins intensifs et neurochirurgie si abcès cérébral",
+        "4 à 6 semaines d'antibiothérapie ; DFGe inférieur à 30 : ajuster la vancomycine sur les taux"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "dx14",
+     "type": "rouge",
+     "label": "Angio-œdème facial et des voies aériennes supérieures avec obstruction nasale aiguë",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un angio-œdème facial avec dysphonie, dysphagie salivaire ou stridor impose l'adrénaline intramusculaire et l'anticipation d'une intubation.",
+     "si": "Un œdème des lèvres, de la langue ou du visage s'installe avec obstruction nasale, dysphonie, dysphagie salivaire ou stridor.",
+     "geste": "Le médecin injecte l'adrénaline 0,3 à 0,5 mg IM à la face antéro-latérale de la cuisse, appelle l'anesthésiste et l'ORL pour sécuriser tôt les voies aériennes, et donne l'icatibant 30 mg SC devant un mécanisme bradykinique.",
+     "mecanisme": {
+      "declencheur": "L'histamine d'une anaphylaxie ou la bradykinine d'un déficit en C1-inhibiteur ou d'un IEC augmente la perméabilité vasculaire.",
+      "cascade": "L'œdème envahit la muqueuse nasale, la langue et le larynx.",
+      "consequence_cible": "Le larynx peut se fermer avant la chute de la saturation ; l'adrénaline traite l'anaphylaxie, mais seul l'icatibant ou le C1-inhibiteur traite l'œdème bradykinique."
+     },
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "T78.3",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Toute dysphonie, dysphagie salivaire ou stridor lors d'un angio-œdème impose l'adrénaline intramusculaire immédiate et l'anticipation d'une intubation précoce.",
+       "Un œdème massif de la langue et du plancher buccal interdit la laryngoscopie standard et oriente vers une intubation fibroscopique vigile nasale.",
+       "Attendre la chute de la saturation en oxygène fait perdre la fenêtre où le larynx reste encore intubable.",
+       "La résistance franche à l'adrénaline bien conduite doit faire traiter sans délai un mécanisme bradykinique."
+      ],
+      "diagnostic": [
+       "Toute dysphonie, dysphagie salivaire ou stridor lors d'un angio-œdème impose l'adrénaline intramusculaire immédiate et l'anticipation d'une intubation précoce.",
+       "Un œdème massif de la langue et du plancher buccal interdit la laryngoscopie standard et oriente vers une intubation fibroscopique vigile nasale.",
+       "Attendre la chute de la saturation en oxygène fait perdre la fenêtre où le larynx reste encore intubable."
+      ],
+      "conduite_aigue": [
+       "L'adrénaline intramusculaire de zéro virgule trois à zéro virgule cinq milligramme dans la cuisse constitue la première intention absolue de toute anaphylaxie laryngée.",
+       "Les antihistaminiques et les corticoïdes n'agissent pas en urgence vitale sur l'asphyxie et ne remplacent jamais l'adrénaline.",
+       "L'angio-œdème bradykinique sévère relève de l'icatibant trente milligrammes sous-cutané ou du concentré de C1-inhibiteur vingt unités par kilogramme intraveineux.",
+       "L'intubation vigile sous fibroscopie doit être réalisée précocement avec un plateau de cricothyroïdotomie prêt avant l'occlusion complète."
+      ],
+      "protocole_lignes": [
+       "1re ligne ANAPHYLAXIE (histaminique ou doute initial) | Adrénaline intramusculaire immédiate + O2 + remplissage | Adrénaline (1 mg/mL) : adulte 0,3 à 0,5 mg IM face antéro-latérale de la cuisse (enfant 0,01 mg/kg IM, max 0,5 mg ; EpiPen/Jext 0,30 mg >= 25-30 kg, 0,15 mg 15-25 kg), répétable toutes …",
+       "Adjuvants de 2e temps (anaphylaxie uniquement, JAMAIS seuls) | Antihistaminique H1 IV et glucocorticoïde IV après l'adrénaline | Clémastine (Tavegyl) adulte 2 mg IV lent (enfant 0,025 mg/kg) + Méthylprednisolone 1 à 2 mg/kg IV ; salbutamol nébulisé si bronchospasme associé | Action lente sur …",
+       "1re ligne ANGIO-ŒDÈME BRADYKINIQUE (déficit C1-INH ou IEC sévère) | Blocage spécifique des récepteurs B2 ou apport de C1-inhibiteur | Icatibant (Firazyr) : adulte 30 mg SC lente dans l'abdomen (répétable à 6 h si besoin, max 90 mg/24 h ; hors étiquette si IEC) OU Concentré de C1-INH (Berinert) 20 …",
+       "Urgence asphyxique (toutes causes : stridor croissant, macroglossie) | Sécurisation précoce des voies aériennes avant occlusion | Alerte immédiate anesthésiste senior + chirurgien ORL : intubation vigile précoce sous fibroscopie (souvent nasotrachéale si langue massive) avec chariot CICO ouvert | …"
+      ],
+      "pkpd": [
+       "None — Adulte : 0,3 à 0,5 mg IM pure (1 mg/mL) dans la face antéro-latérale de la cuisse ; Enfant : 0,01 mg/kg IM (max 0,5 mg) ; Auto-injecteurs suisses : 0,15 mg (15-25/30 kg) et 0,30 mg (>= 25-30 …",
+       "None — Adulte : 30 mg (seringue préremplie de 3 mL) en injection sous-cutanée lente dans la paroi abdominale ; renouvelable après 6 heures si réponse insuffisante, maximum 3 injections (90 mg) par 24 …",
+       "None — Crise aiguë (Berinert) : 20 UI/kg en injection ou perfusion IV lente chez l'adulte et l'enfant ; Prophylaxie pré-procédure (soin dentaire, intubation) : 1000 UI IV (ou 15-30 UI/kg chez …",
+       "None — Adulte : 2 mg (1 ampoule de 2 mL) en injection IV très lente sur 2 à 3 minutes uniquement après administration de l'adrénaline IM et stabilisation hémodynamique ; Enfant > 1 an : 0,025 mg/kg …",
+       "None — Adulte : 80 à 125 mg IV (1 à 2 mg/kg) ; Enfant : 1 à 2 mg/kg IV lent, toujours après l'adrénaline intramusculaire et la réanimation volémique (Compendium.ch)."
+      ],
+      "sources_suisses": [
+       ": Société Suisse d'Allergologie et d'Immunologie (SSAI) & Fondation aha! Centre d'Allergie Suisse — Recommandations suisses de prise en charge d'urgence de …",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Adrenalin Bichsel, EpiPen/Jext, Firazyr (icatibant), Berinert/Cinryze (C1-INH), …",
+       ": Swissmedic — Pharmacovigilance nationale (système ElViS) des angio-œdèmes induits par les IEC, gliptines et inhibiteurs de la néprilysine.",
+       ": Smarter Medicine Suisse — Abstention d'explorations d'imagerie retardatrices et ciblage rationnel des dosages du complément et de la tryptase."
+      ]
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique d'urgence comparé de l'œdème laryngé anaphylactique vs bradykinique (Posologies Compendium.ch / AIPS et escalade)",
+      "colonnes": [
+       "Étiologie / Ligne thérapeutique",
+       "Intervention vitale prioritaire",
+       "Posologies et modalités suisses (Compendium.ch / SSAI)",
+       "Escalade, durée de surveillance et relais"
+      ],
+      "lignes": [
+       [
+        "1re ligne ANAPHYLAXIE (histaminique ou doute initial)",
+        "Adrénaline intramusculaire immédiate + O2 + remplissage",
+        "Adrénaline (1 mg/mL) : adulte 0,3 à 0,5 mg IM face antéro-latérale de la cuisse (enfant 0,01 mg/kg IM, max 0,5 mg ; EpiPen/Jext 0,30 mg >= 25-30 kg, 0,15 mg 15-25 kg), répétable toutes les 5 à 15 min + Ringer-Lactate 500 à 1000 mL IV",
+        "Si stridor persistant : ajouter L-adrénaline 5 mg nébulisée sous O2 ; surveillance scopée OBLIGATOIRE 12 à 24 h (risque biphasique)"
+       ],
+       [
+        "Adjuvants de 2e temps (anaphylaxie uniquement, JAMAIS seuls)",
+        "Antihistaminique H1 IV et glucocorticoïde IV après l'adrénaline",
+        "Clémastine (Tavegyl) adulte 2 mg IV lent (enfant 0,025 mg/kg) + Méthylprednisolone 1 à 2 mg/kg IV ; salbutamol nébulisé si bronchospasme associé",
+        "Action lente sur l'urticaire uniquement ; ne dispensent jamais de l'adrénaline IM ni de l'intubation précoce"
+       ],
+       [
+        "1re ligne ANGIO-ŒDÈME BRADYKINIQUE (déficit C1-INH ou IEC sévère)",
+        "Blocage spécifique des récepteurs B2 ou apport de C1-inhibiteur",
+        "Icatibant (Firazyr) : adulte 30 mg SC lente dans l'abdomen (répétable à 6 h si besoin, max 90 mg/24 h ; hors étiquette si IEC) OU Concentré de C1-INH (Berinert) 20 UI/kg IV lent (déficit C1-INH)",
+        "Résistance complète à l'adrénaline, aux corticoïdes et aux antihistaminiques ; surveillance scopée 12 à 24 h"
+       ],
+       [
+        "Urgence asphyxique (toutes causes : stridor croissant, macroglossie)",
+        "Sécurisation précoce des voies aériennes avant occlusion",
+        "Alerte immédiate anesthésiste senior + chirurgien ORL : intubation vigile précoce sous fibroscopie (souvent nasotrachéale si langue massive) avec chariot CICO ouvert",
+        "Échec d'intubation (cannot intubate, cannot oxygenate) : cricothyroïdotomie chirurgicale immédiate ou trachéotomie urgente"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "dx13",
+     "type": "rouge",
+     "label": "Fibrome nasopharyngien juvénile obstructif avec épistaxis",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une obstruction unilatérale avec épistaxis répétées chez un garçon adolescent fait suspecter un fibrome nasopharyngien juvénile, sans biopsie au cabinet.",
+     "si": "Un garçon adolescent présente une obstruction nasale unilatérale progressive et des épistaxis abondantes et répétées.",
+     "geste": "Le médecin interdit toute biopsie au cabinet, contrôle une épistaxis active par compression puis méchage et acide tranexamique 1 g IV en 10 minutes, demande une IRM et adresse en centre spécialisé.",
+     "mecanisme": {
+      "declencheur": "Une tumeur fibro-vasculaire naît près du foramen sphéno-palatin.",
+      "cascade": "Ses vaisseaux dépourvus de musculature ne se contractent pas.",
+      "consequence_cible": "Elle saigne abondamment et s'étend vers l'orbite ou l'endocrâne ; l'embolisation précède l'exérèse."
+     },
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "D10.6",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Une hémorragie avec instabilité hémodynamique impose une réanimation et un transfert spécialisé.",
+       "Une biopsie intempestive provoque une hémorragie cataclysmique par ouverture de vaisseaux non contractiles.",
+       "L'exophtalmie, la diplopie et la baisse visuelle signent une extension orbitaire urgente.",
+       "Une anémie inférieure à 70 g/L impose une correction avant toute chirurgie programmée."
+      ],
+      "diagnostic": [
+       "Une hémorragie avec instabilité hémodynamique impose une réanimation et un transfert spécialisé.",
+       "Une biopsie intempestive provoque une hémorragie cataclysmique par ouverture de vaisseaux non contractiles.",
+       "L'exophtalmie, la diplopie et la baisse visuelle signent une extension orbitaire urgente."
+      ],
+      "conduite_aigue": [
+       "Le patient saignant est installé assis, penché en avant, avec deux voies veineuses.",
+       "Le méchage antérieur puis postérieur évite tout traumatisme direct de la masse tumorale.",
+       "L'acide tranexamique 1 g IV limite la fibrinolyse et stabilise le caillot.",
+       "L'embolisation en urgence est indiquée si le saignement reste réfractaire au tamponnement."
+      ],
+      "protocole_lignes": [
+       "Épistaxis active | Position assise, compression, xylométazoline topique puis méchage antérieur | Acide tranexamique 1 g IV en 10 minutes et tamponnement postérieur par double ballonnet | Embolisation en urgence des branches de la carotide externe | Méchage 24 à 48 heures ; acide tranexamique réduit …",
+       "Hémorragie avec instabilité | Deux voies veineuses, Ringer lactate 500 mL IV | Concentrés érythrocytaires si hémoglobine inférieure à 70 g/L | Protocole de transfusion massive et embolisation | Surveillance continue ; grossesse sans objet chez l'adolescent masculin",
+       "Tumeur localisée | Embolisation 24 à 72 heures avant l'exérèse | Exérèse endoscopique endonasale complète | Voie combinée si extension latérale | IRM à 3 à 6 mois puis chaque année pendant au moins 3 ans",
+       "Extension intracrânienne | Colloque multidisciplinaire de la base du crâne | Exérèse combinée avec résidu toléré au contact des structures critiques | Radiothérapie de 30 à 36 Gy si résidu évolutif | Suivi endocrinien et de croissance prolongé"
+      ],
+      "pkpd": [
+       "Acide tranexamique (Cyklokapron) — 1 g IV en 10 minutes, répétable après 8 heures ; enfant 15 mg/kg ; DFGe inférieur à 30 : réduction de moitié de la dose ou de la fréquence",
+       "Xylométazoline (Otrivin) — Solution à 0,1 % sur coton intranasal pendant 5 à 10 minutes ; enfant de 2 à 12 ans : solution à 0,05 % ; durée maximale de 7 jours",
+       "Paracétamol (Dafalgan) — 1 g PO ou IV toutes les 6 heures, maximum 4 g par jour ; enfant 15 mg/kg toutes les 6 heures ; DFGe inférieur à 30 : intervalle de 8 heures",
+       "Carboxymaltose ferrique (Ferinject) — 15 à 20 mg/kg IV, maximum 1000 mg par perfusion et par semaine ; aucune adaptation si DFGe inférieur à 30",
+       "Chlorure de sodium 0,9 % (NaCl 0,9 % Fresenius) — Lavage nasal de 100 à 250 mL par fosse 3 fois par jour pendant 4 à 6 semaines ; remplissage 500 mL IV si hypotension"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : acide tranexamique, xylométazoline, Dafalgan (47503), Ferinject (57851), NaCl 0,9 % …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antifibrinolytiques, décongestionnants nasaux et fers parentéraux",
+       "Société suisse d'oto-rhino-laryngologie et de chirurgie cervico-faciale (SSORL) : Recommandations et formation postgraduée en rhinologie et chirurgie de la …",
+       "PROFILES — Principal Relevant Objectives and Framework for Integrated Learning and Education in Switzerland : Situation S1.5 Épistaxis"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'angiofibrome nasopharyngien juvénile (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Épistaxis active",
+        "Position assise, compression, xylométazoline topique puis méchage antérieur",
+        "Acide tranexamique 1 g IV en 10 minutes et tamponnement postérieur par double ballonnet",
+        "Embolisation en urgence des branches de la carotide externe",
+        "Méchage 24 à 48 heures ; acide tranexamique réduit de moitié si DFGe inférieur à 30"
+       ],
+       [
+        "Hémorragie avec instabilité",
+        "Deux voies veineuses, Ringer lactate 500 mL IV",
+        "Concentrés érythrocytaires si hémoglobine inférieure à 70 g/L",
+        "Protocole de transfusion massive et embolisation",
+        "Surveillance continue ; grossesse sans objet chez l'adolescent masculin"
+       ],
+       [
+        "Tumeur localisée",
+        "Embolisation 24 à 72 heures avant l'exérèse",
+        "Exérèse endoscopique endonasale complète",
+        "Voie combinée si extension latérale",
+        "IRM à 3 à 6 mois puis chaque année pendant au moins 3 ans"
+       ],
+       [
+        "Extension intracrânienne",
+        "Colloque multidisciplinaire de la base du crâne",
+        "Exérèse combinée avec résidu toléré au contact des structures critiques",
+        "Radiothérapie de 30 à 36 Gy si résidu évolutif",
+        "Suivi endocrinien et de croissance prolongé"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Profils",
+   "noeuds": [
+    {
+     "id": "dx1",
+     "type": "profil",
+     "label": "Déviation de la cloison nasale (septale)",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une obstruction unilatérale ancienne avec une cloison déviée et une muqueuse saine oriente vers une déviation septale.",
+     "si": "L'obstruction est ancienne et prédomine d'un côté, et l'examen montre une cloison déviée sans masse.",
+     "geste": "Le médecin informe, prescrit des lavages au NaCl 0,9 %, traite une composante muqueuse par la mométasone et adresse à l'ORL pour une septoplastie si la gêne persiste.",
+     "mecanisme": {
+      "declencheur": "La cloison se dévie pendant la croissance ou après un traumatisme.",
+      "cascade": "Elle rétrécit la valve nasale d'un côté.",
+      "consequence_cible": "L'obstruction reste fixe ; une obstruction récente avec épistaxis impose de chercher une autre cause."
+     },
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "J34.2",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une obstruction unilatérale récente et progressive avec épistaxis impose une endoscopie rapide et une biopsie si une lésion existe.",
+       "Chez l'adolescent masculin, un fibrome nasopharyngien juvénile contre-indique toute biopsie au cabinet.",
+       "Une otite séreuse unilatérale de l'adulte avec adénopathie oriente vers un carcinome du cavum.",
+       "Après un traumatisme, un hématome de cloison exige un drainage rapide pour éviter l'abcès et l'ensellure."
+      ],
+      "diagnostic": [
+       "Le diagnostic exige une déviation endoscopique concordante avec le côté et l'intensité de la gêne.",
+       "L'endoscopie nasale au cabinet ORL est l'examen de référence de la déviation septale.",
+       "La persistance de l'obstruction après décongestion confirme un obstacle ostéo-cartilagineux."
+      ],
+      "protocole_lignes": [
+       "Déviation symptomatique sans composante muqueuse | Information, lavages au NaCl 0,9 % une à trois fois par jour, paracétamol 1 g si besoin (maximum 3 à 4 g par jour) | Endoscopie ORL et test au vasoconstricteur | Septoplastie si gêne invalidante et déviation concordante | Réévaluation à 2 à 6 …",
+       "Déviation avec composante muqueuse ou hypertrophie turbinale | Mométasone 2 pulvérisations de 50 µg par narine une fois par jour (200 µg par jour) | Azélastine-fluticasone 1 pulvérisation par narine deux fois par jour si allergie associée | Septoplastie avec réduction turbinale conservatrice par …",
+       "Rhinite allergique associée | Cétirizine 10 mg par jour et corticoïde intranasal | Immunothérapie spécifique sur avis allergologique | Chirurgie seulement après contrôle de la rhinite | DFGe inférieur à 30 : cétirizine 5 mg par jour ; grossesse : loratadine ou cétirizine possibles après avis",
+       "Gêne ponctuelle avant un vol ou pendant une infection virale | Xylométazoline 0,1 % une pulvérisation par narine jusqu'à trois fois par jour | Arrêt et relais par corticoïde intranasal si usage répété | Avis ORL si dépendance au spray | Maximum 5 à 7 jours ; contre-indiquée en cas de glaucome à …"
+      ],
+      "pkpd": [
+       "Furoate de mométasone (Nasonex et génériques) — Adulte : 2 pulvérisations de 50 µg par narine une fois par jour (200 µg par jour) ; enfant de 6 à 11 ans : 1 pulvérisation par narine par jour ; aucune …",
+       "Azélastine et propionate de fluticasone (Dymista) — 1 pulvérisation par narine deux fois par jour ; aucune adaptation rénale ; grossesse : seulement si nécessaire après avis",
+       "Xylométazoline (Otrivin et génériques) — Adulte et enfant de plus de 12 ans : 0,1 %, 1 pulvérisation par narine jusqu'à 3 fois par jour ; enfant de 2 à 11 ans : 0,05 % ; maximum 5 à 7 jours",
+       "Paracétamol (Dafalgan, n° 47503) — 1 g par voie orale toutes les 6 à 8 heures, maximum 4 g par jour ; sujet âgé fragile, poids inférieur à 50 kg ou DFGe inférieur à 30 : maximum 3 g par jour ; …",
+       "Cétirizine (Zyrtec et génériques) — 10 mg une fois par jour ; DFGe de 30 à 49 : 5 mg par jour ; DFGe inférieur à 30 : 5 mg tous les 2 jours ; grossesse : possible après avis"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : furoate de mométasone, azélastine-fluticasone, xylométazoline, Dafalgan (n° 47503), …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des corticoïdes intranasaux, décongestionnants et antihistaminiques",
+       "Société suisse d'oto-rhino-laryngologie et de chirurgie cervico-faciale (ORL-HNO) : Informations aux patients et recommandations professionnelles sur la …",
+       "bpa — Bureau de prévention des accidents : Prévention des accidents de sport : port du casque et protections faciales"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la déviation septale symptomatique (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Déviation symptomatique sans composante muqueuse",
+        "Information, lavages au NaCl 0,9 % une à trois fois par jour, paracétamol 1 g si besoin (maximum 3 à 4 g par jour)",
+        "Endoscopie ORL et test au vasoconstricteur",
+        "Septoplastie si gêne invalidante et déviation concordante",
+        "Réévaluation à 2 à 6 semaines ; DFGe inférieur à 30 : paracétamol 3 g par jour au maximum"
+       ],
+       [
+        "Déviation avec composante muqueuse ou hypertrophie turbinale",
+        "Mométasone 2 pulvérisations de 50 µg par narine une fois par jour (200 µg par jour)",
+        "Azélastine-fluticasone 1 pulvérisation par narine deux fois par jour si allergie associée",
+        "Septoplastie avec réduction turbinale conservatrice par radiofréquence",
+        "Essai de 6 à 8 semaines ; grossesse : budésonide intranasal préféré ; sujet âgé : aucune adaptation"
+       ],
+       [
+        "Rhinite allergique associée",
+        "Cétirizine 10 mg par jour et corticoïde intranasal",
+        "Immunothérapie spécifique sur avis allergologique",
+        "Chirurgie seulement après contrôle de la rhinite",
+        "DFGe inférieur à 30 : cétirizine 5 mg par jour ; grossesse : loratadine ou cétirizine possibles après avis"
+       ],
+       [
+        "Gêne ponctuelle avant un vol ou pendant une infection virale",
+        "Xylométazoline 0,1 % une pulvérisation par narine jusqu'à trois fois par jour",
+        "Arrêt et relais par corticoïde intranasal si usage répété",
+        "Avis ORL si dépendance au spray",
+        "Maximum 5 à 7 jours ; contre-indiquée en cas de glaucome à angle fermé et chez l'enfant de moins de 2 ans ; grossesse : éviter"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "dx2",
+     "type": "profil",
+     "label": "Hypertrophie chronique des cornets inférieurs (rhinite allergique ou vasomotrice)",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un nez bouché chronique et fluctuant, avec bouche sèche au réveil et ronflement, oriente vers une hypertrophie des cornets inférieurs.",
+     "si": "Le patient décrit un nez bouché chronique qui alterne d'un côté à l'autre, une bouche sèche au réveil et un ronflement.",
+     "geste": "Le médecin dépiste l'abus de décongestionnants, traite la rhinite allergique ou vasomotrice sous-jacente par corticoïde nasal et adresse à l'ORL si la gêne persiste.",
+     "mecanisme": {
+      "declencheur": "Une rhinite allergique ou vasomotrice entretient l'inflammation des cornets.",
+      "cascade": "Le tissu érectile des cornets inférieurs se gorge de sang.",
+      "consequence_cible": "La lumière nasale se ferme des deux côtés ; le corticoïde nasal réduit le volume des cornets."
+     },
+     "src": "DX.2",
+     "faits_fiche_auditee": {
+      "cim": "J34.3",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Le trépied anamnestique classique associe nez bouché chronique, bouche sèche au réveil et ronflement nocturne.",
+       "Les drapeaux rouges majeurs sont la masse nasale unilatérale, les épistaxis répétées et les signes neurologiques ou orbitaires.",
+       "L'interrogatoire médicamenteux doit toujours dépister l'abus de décongestionnants nasaux topiques."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif associe une obstruction nasale objective expliquant l'aggravation du ronflement et l'exclusion d'une tumeur.",
+       "L'échelle NOSE quantifie la gêne nasale tandis que les scores Epworth et STOP-BANG dépistent un SAOS associé.",
+       "L'imagerie sinusienne par CT-scan ne constitue pas un examen de première intention devant une rhinite simple sans complication."
+      ],
+      "pkpd": [
+       "None — Adulte et enfant >= 12 ans : 2 pulvérisations (100 µg) par narine une fois par jour le matin (total 200 µg/j), puis réduire à 1 pulvérisation par narine en entretien ; polypose : jusqu'à 200 …",
+       "None — Adulte : 2 pulvérisations (100 µg) dans chaque narine une fois par jour le matin (200 µg/j), maximum 400 µg/j à court terme ; entretien 1 pulvérisation par narine.",
+       "None — Adulte : 1 pulvérisation à 0,1 % par narine jusqu'à 3 fois par jour, IMPÉRATIVEMENT limité à 5–7 jours consécutifs au maximum.",
+       "None — Adulte et enfant >= 12 ans : 10 mg (1 comprimé) une fois par jour par voie orale.",
+       "None — Adulte et adolescent >= 12 ans : 5 mg une fois par jour par voie orale, indépendamment des repas."
+      ],
+      "sources_suisses": [
+       ": Information professionnelle officielle suisse des spécialités nasales et anti-allergiques (Nasonex, Flixonase, Rhinocort, Otrivin, Zyrtec, Aerius, Dafalgan)",
+       ": Monographies, posologies adaptées au DFG et interactions CYP3A4 des corticoïdes intranasaux et antihistaminiques",
+       ": Recommandations top-5 en médecine interne générale et ORL ambulatoire (pertinence de l'imagerie sinusienne et des antibiotiques)",
+       ": Recommandations de la Société Suisse d'Oto-Rhino-Laryngologie (SSORL) et de la Société Suisse de Pneumologie (SSP) sur l'obstruction nasale, la rhinite …"
+      ]
+     }
+    },
+    {
+     "id": "dx3",
+     "type": "profil",
+     "label": "Polypose nasosinusienne bilatérale",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une obstruction bilatérale avec anosmie et polypes visibles signe une polypose nasosinusienne ; un polype unilatéral impose une biopsie.",
+     "si": "Le patient présente une obstruction bilatérale chronique, une perte de l'odorat et des polypes visibles dans les deux fosses nasales.",
+     "geste": "Le médecin prescrit la mométasone 400 µg par jour avec des lavages à grand volume, limite la prednisone 0,5 mg/kg par jour pendant 5 à 7 jours à deux cures par an et recherche une intolérance à l'aspirine.",
+     "mecanisme": {
+      "declencheur": "Une inflammation de type 2 touche la muqueuse des sinus.",
+      "cascade": "L'œdème et les éosinophiles font proliférer des polypes qui obstruent les fosses nasales.",
+      "consequence_cible": "L'obstruction et l'anosmie s'installent ; les corticoïdes, la chirurgie puis les biothérapies réduisent les polypes."
+     },
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "J33.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Un polype unilatéral impose d'exclure un papillome inversé, une tumeur maligne ou une balle fongique.",
+       "La maladie respiratoire exacerbée par les AINS expose à une crise d'asthme grave après aspirine ou ibuprofène.",
+       "Une diplopie, une exophtalmie ou une baisse visuelle exigent un scanner en urgence.",
+       "Des polypes chez l'enfant imposent un test de la sueur pour exclure une mucoviscidose."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe des polypes bilatéraux endoscopiques et un scanner sinusien concordant.",
+       "Le score de Lund-Mackay quantifie l'atteinte tomodensitométrique de 0 à 24.",
+       "Une éosinophilie supérieure à 150 par microlitre ou des IgE supérieures à 100 kU/L définissent une forme de type 2."
+      ],
+      "protocole_lignes": [
+       "Polypose bilatérale non compliquée | Mométasone 2 pulvérisations de 50 µg par narine deux fois par jour (400 µg par jour) et lavages au NaCl 0,9 % à grand volume | Gouttes de corticoïde tête en bas, contrôle de la technique | Chirurgie endoscopique des sinus si échec après 3 mois | Traitement local …",
+       "Obstruction majeure ou anosmie très gênante | Prednisone 0,5 mg/kg par jour (40 à 50 mg) pendant 5 à 7 jours | Seconde cure dans l'année au maximum | Chirurgie ou biothérapie au-delà de 2 cures par an | Diabétique : surveillance glycémique ; sujet âgé : durée minimale ; grossesse : prednisone …",
+       "Récidive après chirurgie avec critères EUFOREA | Dupilumab 300 mg en sous-cutané toutes les 2 semaines | Mépolizumab 100 mg en sous-cutané toutes les 4 semaines | Nouvelle chirurgie ou changement de biothérapie en centre spécialisé | Réponse évaluée à 6 mois puis à 1 an ; prescription par un …",
+       "Maladie respiratoire exacerbée par les AINS | Éviction de l'aspirine et des AINS, paracétamol 500 mg à 1 g si douleur | Célécoxib 200 mg par jour si un anti-inflammatoire est nécessaire | Désensibilisation à l'aspirine après chirurgie, puis aspirine 100 à 300 mg par jour | Carte d'intolérance ; …"
+      ],
+      "pkpd": [
+       "Furoate de mométasone (Nasonex et génériques) — Polypose : 2 pulvérisations de 50 µg par narine deux fois par jour (400 µg par jour), réduction à une fois par jour après contrôle ; aucune adaptation …",
+       "Prednisone (Prednisone Streuli, n° 29349) — 0,5 mg/kg par jour, soit 40 à 50 mg le matin pendant 5 à 7 jours, sans décroissance ; 1 à 2 cures par an au maximum ; DFGe inférieur à 30 : aucune …",
+       "Dupilumab (Dupixent) — 300 mg en sous-cutané toutes les 2 semaines, en complément du corticoïde intranasal ; aucune adaptation rénale ni gériatrique ; grossesse : seulement si nécessaire",
+       "Mépolizumab (Nucala) — 100 mg en sous-cutané toutes les 4 semaines ; aucune adaptation rénale ni gériatrique ; grossesse : seulement si nécessaire",
+       "Paracétamol (Dafalgan, n° 47503) — 500 mg à 1 g par prise toutes les 6 à 8 heures, maximum 4 g par jour ; DFGe inférieur à 30 ou sujet âgé fragile : maximum 3 g par jour ; grossesse : premier choix"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : furoate de mométasone, Prednisone Streuli (n° 29349), Dupixent, Nucala, Dafalgan (n° …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des corticoïdes intranasaux et des biothérapies anti-type 2",
+       "Office fédéral de la santé publique (OFSP) : Liste des spécialités : limitations de remboursement du dupilumab et du mépolizumab",
+       "Société suisse d'oto-rhino-laryngologie et de chirurgie cervico-faciale (ORL-HNO) : Informations professionnelles sur la rhinosinusite chronique et la …"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la polypose nasosinusienne (1re, 2e et 3e ligne, escalade, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Polypose bilatérale non compliquée",
+        "Mométasone 2 pulvérisations de 50 µg par narine deux fois par jour (400 µg par jour) et lavages au NaCl 0,9 % à grand volume",
+        "Gouttes de corticoïde tête en bas, contrôle de la technique",
+        "Chirurgie endoscopique des sinus si échec après 3 mois",
+        "Traitement local au long cours ; grossesse : budésonide intranasal préféré ; DFGe inférieur à 30 : aucune adaptation"
+       ],
+       [
+        "Obstruction majeure ou anosmie très gênante",
+        "Prednisone 0,5 mg/kg par jour (40 à 50 mg) pendant 5 à 7 jours",
+        "Seconde cure dans l'année au maximum",
+        "Chirurgie ou biothérapie au-delà de 2 cures par an",
+        "Diabétique : surveillance glycémique ; sujet âgé : durée minimale ; grossesse : prednisone possible après avis"
+       ],
+       [
+        "Récidive après chirurgie avec critères EUFOREA",
+        "Dupilumab 300 mg en sous-cutané toutes les 2 semaines",
+        "Mépolizumab 100 mg en sous-cutané toutes les 4 semaines",
+        "Nouvelle chirurgie ou changement de biothérapie en centre spécialisé",
+        "Réponse évaluée à 6 mois puis à 1 an ; prescription par un spécialiste selon la limitation LAMal"
+       ],
+       [
+        "Maladie respiratoire exacerbée par les AINS",
+        "Éviction de l'aspirine et des AINS, paracétamol 500 mg à 1 g si douleur",
+        "Célécoxib 200 mg par jour si un anti-inflammatoire est nécessaire",
+        "Désensibilisation à l'aspirine après chirurgie, puis aspirine 100 à 300 mg par jour",
+        "Carte d'intolérance ; DFGe inférieur à 30 : célécoxib évité"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "dx4",
+     "type": "profil",
+     "label": "Rhinosinusite aiguë infectieuse (virale ou bactérienne)",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une obstruction bilatérale récente avec rhinorrhée et douleur faciale oriente vers une rhinosinusite aiguë.",
+     "si": "L'obstruction s'installe en quelques jours avec rhinorrhée, douleur faciale et parfois fièvre, dans un contexte infectieux.",
+     "geste": "Le médecin prescrit des lavages au NaCl 0,9 % 2 à 3 fois par jour et le paracétamol, réserve l'amoxicilline-acide clavulanique 1 g 2 fois par jour aux formes bactériennes sévères et hospitalise devant un signe orbitaire.",
+     "mecanisme": {
+      "declencheur": "Un virus, parfois une bactérie, enflamme la muqueuse nasale et sinusienne.",
+      "cascade": "La muqueuse s'œdématie et bloque les ostiums.",
+      "consequence_cible": "Le nez se bouche et les sinus se remplissent ; la forme virale guérit sans antibiotique."
+     },
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1
+     ],
+     "faits_fiche_auditee": {
+      "cim": "J01.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une obstruction unilatérale fétide ou sanglante oriente vers un corps étranger chez l'enfant ou une tumeur chez l'adulte.",
+       "Une masse bourgeonnante impose un avis ORL, sans biopsie au cabinet chez l'adolescent.",
+       "Un œdème palpébral, une diplopie ou une baisse visuelle imposent une prise en charge hospitalière urgente.",
+       "Une céphalée intense avec raideur de nuque indique une complication intracrânienne de la sinusite."
+      ],
+      "diagnostic": [
+       "Une obstruction unilatérale fétide ou sanglante oriente vers un corps étranger chez l'enfant ou une tumeur chez l'adulte.",
+       "Une masse bourgeonnante impose un avis ORL, sans biopsie au cabinet chez l'adolescent.",
+       "Un œdème palpébral, une diplopie ou une baisse visuelle imposent une prise en charge hospitalière urgente."
+      ],
+      "conduite_aigue": [
+       "Les lavages au sérum physiologique deux à trois fois par jour éliminent les sécrétions épaisses et les croûtes.",
+       "La xylométazoline soulage l'obstruction en quelques minutes, mais elle se limite à 5 à 7 jours.",
+       "Le paracétamol soulage la douleur faciale et la fièvre, et les lavages restent la base du traitement.",
+       "La rhinosinusite virale de moins de 10 jours ne justifie aucun antibiotique."
+      ],
+      "protocole_lignes": [
+       "Rhinosinusite virale | Lavages NaCl 0,9 % 2 à 3 fois par jour, paracétamol 1 g si besoin | Corticoïde nasal si forme post-virale au-delà de 10 jours | Avis ORL si symptômes unilatéraux | 5 à 10 jours ; grossesse : lavages et paracétamol ; aucun antibiotique",
+       "Rhinosinusite bactérienne sévère | Amoxicilline-acide clavulanique 1 g 2 fois par jour | Changement selon allergie ou échec à 72 heures | Hospitalisation et antibiotique IV si complication | 5 à 7 jours ; DFGe inférieur à 30 : 500/125 mg 2 fois par jour",
+       "Rhinite allergique légère | Bilastine 20 mg une fois par jour à jeun | Mométasone nasale 2 pulvérisations par narine une fois par jour | Prick-tests et éviction ciblée | Durée de la saison pollinique ; sujet âgé : antihistaminique non sédatif",
+       "Rhinite allergique modérée à sévère | Mométasone nasale 200 µg par jour avec technique latérale | Azélastine-fluticasone 1 pulvérisation par narine 2 fois par jour | Immunothérapie allergénique 3 à 5 ans | Réévaluation à 2 à 6 semaines ; grossesse : corticoïde nasal possible"
+      ],
+      "pkpd": [
+       "Furoate de mométasone 50 µg par pulvérisation (Nasonex et génériques) — Adulte : 2 pulvérisations par narine une fois par jour, soit 200 µg ; enfant de 3 à 11 ans : 1 pulvérisation par narine ; …",
+       "Bilastine (Bilaxten) — 20 mg une fois par jour, 1 heure avant ou 2 heures après un repas ; enfant de 6 à 11 ans : 10 mg ; aucune adaptation si DFGe inférieur à 30",
+       "Azélastine 137 µg et propionate de fluticasone 50 µg par pulvérisation (Dymista) — 1 pulvérisation par narine 2 fois par jour ; grossesse : seulement si bénéfice nettement supérieur au risque",
+       "Amoxicilline et acide clavulanique (Co-Amoxi Mepha, Augmentin) — 875/125 mg 2 fois par jour pendant 5 à 7 jours ; DFGe inférieur à 30 : 500/125 mg 2 fois par jour ; grossesse : utilisable",
+       "Chlorure de sodium 0,9 % en solution pour lavage nasal — Rinçage de chaque narine 2 à 3 fois par jour ; utilisable chez l'enfant, la femme enceinte et le sujet âgé"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : mométasone nasale, bilastine, azélastine-fluticasone, amoxicilline-acide clavulanique",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des corticoïdes nasaux, antihistaminiques et antibiotiques",
+       "Société suisse d'infectiologie : Recommandations pour les infections des voies respiratoires supérieures",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes Top 5 des sociétés de discipline suisses"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la rhinosinusite aiguë et de la rhinite allergique avec obstruction nasale (1re, 2e et 3e ligne, escalade, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Rhinosinusite virale",
+        "Lavages NaCl 0,9 % 2 à 3 fois par jour, paracétamol 1 g si besoin",
+        "Corticoïde nasal si forme post-virale au-delà de 10 jours",
+        "Avis ORL si symptômes unilatéraux",
+        "5 à 10 jours ; grossesse : lavages et paracétamol ; aucun antibiotique"
+       ],
+       [
+        "Rhinosinusite bactérienne sévère",
+        "Amoxicilline-acide clavulanique 1 g 2 fois par jour",
+        "Changement selon allergie ou échec à 72 heures",
+        "Hospitalisation et antibiotique IV si complication",
+        "5 à 7 jours ; DFGe inférieur à 30 : 500/125 mg 2 fois par jour"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "dx5",
+     "type": "profil",
+     "label": "Hypertrophie adénoïdienne obstructive de l'enfant",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une respiration buccale avec ronflement quasi quotidien chez l'enfant oriente vers une hypertrophie adénoïdienne et fait rechercher un SAOS.",
+     "si": "L'enfant respire par la bouche, ronfle presque chaque nuit, transpire, dort tête en extension et peut présenter un retard de croissance.",
+     "geste": "Le médecin recherche les signes de SAOS, adresse à l'ORL pour une nasofibroscopie et une adénoïdectomie, et considère une cyanose nocturne ou un retard de croissance comme prioritaires.",
+     "mecanisme": {
+      "declencheur": "Le tissu lymphoïde du cavum s'hypertrophie chez le jeune enfant.",
+      "cascade": "Les végétations obstruent les choanes et le pharynx pendant le sommeil.",
+      "consequence_cible": "Le sommeil se fragmente et la croissance peut ralentir ; l'adénoïdectomie libère les voies aériennes."
+     },
+     "src": "DX.5",
+     "faits_fiche_auditee": {
+      "cim": "J35.2",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Les ronflements quasi quotidiens, la respiration laborieuse nocturne, les sueurs, l'hyperactivité ou le retard staturo-pondéral forment la triade anamnestique.",
+       "La cyanose nocturne, le retard de croissance et les troubles neurocognitifs sévères constituent des drapeaux rouges prioritaires.",
+       "L'extension cervicale pendant le sommeil et l'énurésie secondaire sont des indices pédiatriques classiques de SAOS."
+      ],
+      "diagnostic": [
+       "Une clinique typique associée à une hypertrophie adéno-amygdalienne (ou un IAH > 1/h en pédiatrie) confirme le diagnostic positif.",
+       "Une oxymétrie nocturne normale ne permet jamais d'écarter un SAOS pédiatrique si les symptômes cliniques persistent.",
+       "Des amygdales palatines petites ne peuvent exclure une hypertrophie obstructive isolée des végétations adénoïdes."
+      ],
+      "protocole_lignes": [
+       "1re ligne (J35.2) | Traitement initial ciblé de Hypertrophie adéno-amygdalienne de l'enfant (SAOS pédiatrique) | Posologie adaptée au poids et à la fonction rénale selon les monographies du Compendium suisse (AIPS/Swissmedic) avec réévaluation clinique à 48-72 h.",
+       "2e ligne / Escalade (J35.2) | Adaptation ou traitement spécialisé | Escalade thérapeutique encadrée en cas de réponse insuffisante dans Hypertrophie adéno-amygdalienne de l'enfant (SAOS pédiatrique), avec coordination interprofessionnelle.",
+       "Mesures associées (J35.2) | Antalgie et protection d organe | Paracétamol 1 g jusqu à 4 fois/j si douleur, hydratation adaptée et surveillance des effets indésirables."
+      ],
+      "pkpd": [
+       "None — 15 mg/kg par prise toutes les 6 heures PO ou rectale (soit 60 mg/kg/jour au maximum, sans dépasser 4 g/j), administré systématiquement les premiers jours après adéno-amygdalectomie.",
+       "None — Enfant >= 6 mois : 7 à 10 mg/kg par prise PO toutes les 6 à 8 heures (maximum 30 mg/kg/j), en association alternée avec le paracétamol selon protocole ORL suisse après vérification de …",
+       "None — Enfant de 3 à 11 ans : 1 pulvérisation (50 µg) dans chaque narine 1 fois par jour le matin (100 µg/j) en cas de rhinite allergique ou d'hypertrophie adénoïdienne légère.",
+       "None — Dose unique IV peropératoire en anesthésie pédiatrique : 0,15 à 0,5 mg/kg (maximum 8–10 mg) selon protocole anesthésique suisse lors de l'adéno-amygdalectomie.",
+       "None — Enfant en urgence hémorragique post-amygdalectomie (en attente du bloc ORL) : 10 à 15 mg/kg IV lent sur 10 minutes (max 1 g)."
+      ],
+      "sources_suisses": [
+       ": Information professionnelle officielle suisse des spécialités pédiatriques (Dafalgan Pédiatrie, Algifor Junior, Nasonex, Fortecortin, Cyklokapron) et alerte …",
+       ": Posologies pédiatriques en mg/kg, adaptations et contre-indications des antalgiques et corticoïdes",
+       ": Recommandations suisses sur le SAOS pédiatrique et l'amygdalotomie / adéno-amygdalectomie",
+       ": Protocoles cliniques ORL et somnologie pédiatrique (CHUV Lausanne, HUG Genève, Kinderspital Zürich)"
+      ]
+     }
+    },
+    {
+     "id": "dx6",
+     "type": "profil",
+     "label": "Rhinite médicamenteuse par vasoconstricteurs nasaux",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une obstruction rebond chez un utilisateur prolongé de vasoconstricteur nasal signe une rhinite médicamenteuse.",
+     "si": "Le patient utilise un vasoconstricteur nasal depuis des semaines et son nez se bouche dès la fin de l'effet.",
+     "geste": "Le médecin fait arrêter le vasoconstricteur, propose un sevrage une narine à la fois et prescrit la mométasone 200 µg par jour pendant le sevrage.",
+     "mecanisme": {
+      "declencheur": "Les vasoconstricteurs alpha-adrénergiques sont utilisés au long cours.",
+      "cascade": "Les récepteurs se désensibilisent et une vasodilatation rebond suit chaque dose.",
+      "consequence_cible": "L'obstruction devient permanente ; le sevrage et le corticoïde nasal la font régresser."
+     },
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "J31.0",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une perforation septale fait rechercher une consommation de cocaïne ou une granulomatose.",
+       "Une obstruction unilatérale progressive avec épistaxis impose une endoscopie et n'est pas une rhinite médicamenteuse.",
+       "Une poussée hypertensive ou des palpitations imposent l'arrêt immédiat du vasoconstricteur.",
+       "Chez l'enfant, un surdosage en imidazolés peut provoquer somnolence, bradycardie et coma."
+      ],
+      "diagnostic": [
+       "Le diagnostic repose sur un usage prolongé, une obstruction de rebond et des cornets mal rétractables.",
+       "L'anamnèse et la rhinoscopie suffisent au diagnostic dans la forme typique.",
+       "L'évolution favorable après sevrage confirme le rôle du vasoconstricteur."
+      ],
+      "protocole_lignes": [
+       "Rhinite médicamenteuse simple | Arrêt du vasoconstricteur et mométasone 2 pulvérisations de 50 µg par narine une fois par jour (200 µg par jour) | Fluticasone furoate 2 pulvérisations de 27,5 µg par narine par jour si intolérance | Avis ORL si échec à 6 semaines | Corticoïde 4 à 6 semaines ; DFGe …",
+       "Dépendance sévère ou échec du sevrage | Sevrage une narine à la fois avec corticoïde intranasal | Prednisone 0,5 mg/kg par jour pendant 5 à 7 jours | Évaluation ORL et addictologique | Diabétique : surveillance glycémique ; grossesse : prednisone seulement après avis",
+       "Rhinite allergique initiale | Cétirizine 10 mg par jour et corticoïde intranasal | Azélastine-fluticasone 1 pulvérisation par narine deux fois par jour | Immunothérapie spécifique sur avis allergologique | DFGe inférieur à 30 : cétirizine 5 mg tous les 2 jours ; grossesse : loratadine ou cétirizine …",
+       "Rhinite de grossesse avec abus de spray | Arrêt du vasoconstricteur, lavages au NaCl 0,9 % | Budésonide intranasal 1 à 2 pulvérisations de 64 µg par narine une fois par jour | Avis ORL et obstétrical si gêne majeure | Disparition attendue dans les 2 semaines après l'accouchement"
+      ],
+      "pkpd": [
+       "Xylométazoline (Otrivin et génériques) — Adulte et enfant de plus de 12 ans : 0,1 %, 1 pulvérisation par narine jusqu'à 3 fois par jour ; enfant de 2 à 11 ans : 0,05 % ; maximum 5 à 7 jours ; …",
+       "Furoate de mométasone (Nasonex et génériques) — 2 pulvérisations de 50 µg par narine une fois par jour (200 µg par jour) pendant 4 à 6 semaines ; aucune adaptation rénale ni gériatrique ; grossesse : …",
+       "Furoate de fluticasone (Avamys) — Adulte : 2 pulvérisations de 27,5 µg par narine une fois par jour (110 µg par jour), puis 1 pulvérisation par narine après contrôle ; aucune adaptation rénale ; …",
+       "Prednisone (Prednisone Streuli, n° 29349) — Environ 0,5 mg/kg par jour pendant 5 à 7 jours au début du sevrage, sans décroissance ; DFGe inférieur à 30 : aucune adaptation ; grossesse : seulement …",
+       "Cétirizine (Zyrtec et génériques) — 10 mg une fois par jour ; DFGe de 30 à 49 : 5 mg par jour ; DFGe inférieur à 30 : 5 mg tous les 2 jours ; grossesse : possible après avis"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : xylométazoline, furoate de mométasone, furoate de fluticasone, Prednisone Streuli (n° …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des décongestionnants nasaux, corticoïdes intranasaux et antihistaminiques",
+       "Tox Info Suisse : Intoxications par les décongestionnants nasaux imidazolés chez l'enfant",
+       "pharmaSuisse — Société suisse des pharmaciens : Conseil officinal et automédication en cas de rhinite"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la rhinite médicamenteuse (1re, 2e et 3e ligne, escalade, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Rhinite médicamenteuse simple",
+        "Arrêt du vasoconstricteur et mométasone 2 pulvérisations de 50 µg par narine une fois par jour (200 µg par jour)",
+        "Fluticasone furoate 2 pulvérisations de 27,5 µg par narine par jour si intolérance",
+        "Avis ORL si échec à 6 semaines",
+        "Corticoïde 4 à 6 semaines ; DFGe inférieur à 30 : aucune adaptation ; sujet âgé : surveillance tensionnelle"
+       ],
+       [
+        "Dépendance sévère ou échec du sevrage",
+        "Sevrage une narine à la fois avec corticoïde intranasal",
+        "Prednisone 0,5 mg/kg par jour pendant 5 à 7 jours",
+        "Évaluation ORL et addictologique",
+        "Diabétique : surveillance glycémique ; grossesse : prednisone seulement après avis"
+       ],
+       [
+        "Rhinite allergique initiale",
+        "Cétirizine 10 mg par jour et corticoïde intranasal",
+        "Azélastine-fluticasone 1 pulvérisation par narine deux fois par jour",
+        "Immunothérapie spécifique sur avis allergologique",
+        "DFGe inférieur à 30 : cétirizine 5 mg tous les 2 jours ; grossesse : loratadine ou cétirizine après avis"
+       ],
+       [
+        "Rhinite de grossesse avec abus de spray",
+        "Arrêt du vasoconstricteur, lavages au NaCl 0,9 %",
+        "Budésonide intranasal 1 à 2 pulvérisations de 64 µg par narine une fois par jour",
+        "Avis ORL et obstétrical si gêne majeure",
+        "Disparition attendue dans les 2 semaines après l'accouchement"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "dx7",
+     "type": "profil",
+     "label": "Papillome inversé nasosinusien",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une masse unilatérale d'aspect polypoïde avec obstruction et épistaxis oriente vers un papillome inversé, à analyser en totalité.",
+     "si": "L'adulte, souvent un homme de plus de 50 ans, présente une obstruction unilatérale progressive avec une masse polypoïde et parfois des épistaxis.",
+     "geste": "Le médecin adresse à l'ORL dans la semaine pour une endoscopie, un scanner et une IRM, puis une exérèse endoscopique complète ; une douleur faciale ou une hypoesthésie infraorbitaire fait craindre un carcinome.",
+     "mecanisme": {
+      "declencheur": "L'épithélium de la paroi latérale du nez prolifère vers le stroma.",
+      "cascade": "La tumeur bénigne grossit, remodèle l'os et peut se transformer en carcinome.",
+      "consequence_cible": "Une obstruction unilatérale s'installe ; l'exérèse complète du point d'insertion limite la récidive."
+     },
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "D14.0",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "La douleur faciale et l'hypoesthésie infraorbitaire indiquent une invasion maligne probable, car le papillome bénin reste indolore.",
+       "Une épistaxis abondante ou répétée unilatérale chez un homme de plus de 50 ans impose une endoscopie sans délai.",
+       "La lyse osseuse irrégulière au scanner et l'extension orbitaire ou endocrânienne exigent une IRM et une biopsie profonde.",
+       "Une récidive rapide ou d'aspect différent peut révéler un carcinome métachrone et doit être analysée histologiquement en totalité."
+      ],
+      "diagnostic": [
+       "Seule l'histologie confirme le papillome inversé ; la clinique et l'imagerie orientent mais ne suffisent jamais.",
+       "L'imagerie précède la biopsie pour exclure une lésion vasculaire ou une méningo-encéphalocèle qui contre-indiquent le prélèvement.",
+       "La pièce opératoire est analysée en totalité, car un foyer de carcinome peut échapper à la biopsie initiale."
+      ],
+      "protocole_lignes": [
+       "Obstruction unilatérale en attente du bilan | Paracétamol 1 g PO toutes les 6 à 8 heures si douleur, maximum 3 à 4 g par jour | Lavages nasaux au NaCl 0,9 % 2 à 3 fois par jour | Avis ORL dans la semaine si drapeau rouge | Jusqu'à la chirurgie ; sujet âgé et DFGe inférieur à 30 : maximum 3 g par …",
+       "Papillome inversé Krouse T1 à T3 sans carcinome | Exérèse endoscopique sous-périostée avec fraisage du point d'insertion | Maxillectomie médiale endoscopique ou abord prélacrymal selon l'insertion | Abord externe combiné ou Draf III pour le sinus frontal | Endoscopie tous les 3 à 6 mois pendant 2 …",
+       "Saignement peropératoire ou postopératoire | Acide tranexamique 1 g IV lent en peropératoire | Méchage antérieur ou postérieur | Ligature ou coagulation de l'artère sphénopalatine | DFGe inférieur à 30 : réduire la dose d'acide tranexamique ; contre-indiqué si thrombose récente",
+       "Papillome avec carcinome épidermoïde associé | Résection carcinologique avec marges saines | Radiothérapie postopératoire de 60 à 66 Gy | Radiochimiothérapie avec cisplatine 100 mg/m² toutes les 3 semaines selon le tumor board | Cisplatine contre-indiqué si DFGe inférieur à 50 ; sujet âgé : …"
+      ],
+      "pkpd": [
+       "Paracétamol (Dafalgan, n° 47503) — 1 g PO toutes les 6 à 8 heures, maximum 4 g par jour chez l'adulte en bonne santé ; maximum 3 g par jour chez le sujet âgé, l'alcoolique ou si DFGe inférieur à 30 ; …",
+       "Acide tranexamique (Cyklokapron) — 1 g IV lent en 10 minutes en peropératoire, ou 1 à 1,5 g PO 2 à 3 fois par jour ; réduction de dose si DFGe inférieur à 30 ; grossesse : utilisable si indication …",
+       "Xylométazoline (Otrivin) — Spray 0,1 % chez l'adulte, 1 pulvérisation par narine jusqu'à 3 fois par jour, au maximum 7 jours ; grossesse : à éviter ; sujet âgé : prudence si hypertension",
+       "Cisplatine — 100 mg/m² IV toutes les 3 semaines pendant la radiothérapie, avec hyperhydratation ; contre-indiqué si DFGe inférieur à 50 ; sujet âgé : alternative discutée ; grossesse : contre-indiqué"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : paracétamol (Dafalgan n° 47503), acide tranexamique, xylométazoline, cisplatine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antalgiques, antifibrinolytiques, décongestionnants nasaux et sels de platine",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes de recommandations de médecine interne générale et d'ORL",
+       "Société suisse d'oto-rhino-laryngologie et de chirurgie cervico-faciale (ORL Suisse) : Informations professionnelles et formation en rhinologie"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique du papillome inversé nasosinusien (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Obstruction unilatérale en attente du bilan",
+        "Paracétamol 1 g PO toutes les 6 à 8 heures si douleur, maximum 3 à 4 g par jour",
+        "Lavages nasaux au NaCl 0,9 % 2 à 3 fois par jour",
+        "Avis ORL dans la semaine si drapeau rouge",
+        "Jusqu'à la chirurgie ; sujet âgé et DFGe inférieur à 30 : maximum 3 g par jour ; grossesse : paracétamol autorisé"
+       ],
+       [
+        "Papillome inversé Krouse T1 à T3 sans carcinome",
+        "Exérèse endoscopique sous-périostée avec fraisage du point d'insertion",
+        "Maxillectomie médiale endoscopique ou abord prélacrymal selon l'insertion",
+        "Abord externe combiné ou Draf III pour le sinus frontal",
+        "Endoscopie tous les 3 à 6 mois pendant 2 ans ; grossesse : chirurgie différée après l'accouchement si non menaçant"
+       ],
+       [
+        "Saignement peropératoire ou postopératoire",
+        "Acide tranexamique 1 g IV lent en peropératoire",
+        "Méchage antérieur ou postérieur",
+        "Ligature ou coagulation de l'artère sphénopalatine",
+        "DFGe inférieur à 30 : réduire la dose d'acide tranexamique ; contre-indiqué si thrombose récente"
+       ],
+       [
+        "Papillome avec carcinome épidermoïde associé",
+        "Résection carcinologique avec marges saines",
+        "Radiothérapie postopératoire de 60 à 66 Gy",
+        "Radiochimiothérapie avec cisplatine 100 mg/m² toutes les 3 semaines selon le tumor board",
+        "Cisplatine contre-indiqué si DFGe inférieur à 50 ; sujet âgé : carboplatine ou cétuximab discutés"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "dx8",
+     "type": "profil",
+     "label": "Tumeur maligne du cavum (carcinome du nasopharynx) ou des fosses nasales",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une obstruction unilatérale avec épistaxis, otite séreuse unilatérale ou adénopathie cervicale chez l'adulte impose une nasofibroscopie.",
+     "si": "L'adulte présente une obstruction unilatérale progressive, des épistaxis, une otite séreuse unilatérale, une adénopathie cervicale persistante ou une paralysie du nerf abducens.",
+     "geste": "Le médecin demande une nasofibroscopie, fait une cytoponction échoguidée avant toute adénectomie et adresse en centre ORL oncologique.",
+     "mecanisme": {
+      "declencheur": "Un carcinome naît dans le cavum ou les fosses nasales.",
+      "cascade": "Il obstrue la choane et la trompe d'Eustache et envahit la base du crâne et les ganglions.",
+      "consequence_cible": "L'obstruction, l'otite séreuse et l'adénopathie apparaissent ; la radio-chimiothérapie traite le carcinome du cavum."
+     },
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "C11.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une paralysie du nerf abducens signe une extension à la base du crâne.",
+       "Une ouverture buccale inférieure à 35 millimètres traduit un trismus pathologique.",
+       "Une adénopathie cervicale persistante plus de trois semaines chez l'adulte impose une nasofibroscopie.",
+       "La cytoponction échoguidée précède toute adénectomie chirurgicale d'une adénopathie suspecte."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif est histologique et aucun traitement ne débute sans preuve histologique.",
+       "L'hybridation in situ EBER positive oriente vers un primitif nasopharyngé.",
+       "L'IRM de la base du crâne précise l'extension locale et les ganglions rétropharyngés."
+      ],
+      "protocole_lignes": [
+       "Carcinome du cavum stade I | Radiothérapie avec modulation d'intensité, environ 70 Gy en 33 à 35 fractions | Radio-chimiothérapie si facteurs défavorables | Réirradiation ou chirurgie endoscopique en cas de récidive locale | Environ 7 semaines ; sujet âgé : radiothérapie seule si comorbidités",
+       "Carcinome du cavum stades II à IVA | Cisplatine 100 mg/m² toutes les 3 semaines ou 40 mg/m² chaque semaine pendant la radiothérapie | Chimiothérapie d'induction gemcitabine 1000 mg/m² aux jours 1 et 8 et cisplatine 80 mg/m² au jour 1 toutes les 3 semaines, 3 cycles, pour les stades III et IVA | …",
+       "Récidive ou maladie métastatique | Gemcitabine et cisplatine toutes les 3 semaines | Association à une immunothérapie anti-PD-1 en centre spécialisé ou en étude | Soins palliatifs et radiothérapie antalgique | Évaluation par imagerie toutes les 2 à 3 cures",
+       "Tumeur des fosses nasales ou des sinus | Exérèse chirurgicale endoscopique élargie ou voie craniofaciale | Radiothérapie postopératoire avec cisplatine concomitant si marges envahies | Immunothérapie pour le mélanome muqueux selon l'oncologue | Déclaration SUVA si exposition professionnelle"
+      ],
+      "pkpd": [
+       "Cisplatine (génériques) — 100 mg/m² IV toutes les 3 semaines ou 40 mg/m² IV chaque semaine pendant la radiothérapie, avec hyperhydratation et magnésium ; DFGe inférieur à 50 à 60 : carboplatine à la …",
+       "Gemcitabine (génériques) — 1000 mg/m² IV aux jours 1 et 8 toutes les 3 semaines avec cisplatine ; adaptation selon la formule sanguine ; insuffisance rénale ou hépatique : prudence ; grossesse : …",
+       "Ondansétron (Zofran et génériques) — 8 mg par voie orale ou IV avant la chimiothérapie, puis 8 mg toutes les 12 heures jusqu'à 2 à 3 jours ; insuffisance hépatique sévère : maximum 8 mg par jour ; …",
+       "Dexaméthasone (Fortecortin, n° 48669) — 12 mg par voie orale ou IV au jour 1 avec un antagoniste NK1, puis 8 mg aux jours 2 à 4 ; DFGe inférieur à 30 : aucune adaptation ; diabétique : surveillance …",
+       "Lévothyroxine (Euthyrox, n° 54949) — 1,6 µg/kg par jour chez l'adulte ; sujet âgé ou coronarien : début à 25 µg par jour puis augmentation toutes les 4 à 6 semaines ; grossesse : augmentation de la …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : cisplatine, gemcitabine, ondansétron, Fortecortin (n° 48669), Euthyrox (n° 54949)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des cytostatiques, antiémétiques et hormones thyroïdiennes",
+       "SUVA — Caisse nationale suisse d'assurance en cas d'accidents : Maladies professionnelles : cancers des fosses nasales liés aux poussières de bois et mesures …",
+       "Organe national d'enregistrement du cancer (ONEC) et Ligue suisse contre le cancer : Statistiques suisses du cancer et soutien aux patients"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique du carcinome du nasopharynx et des tumeurs nasosinusiennes (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Carcinome du cavum stade I",
+        "Radiothérapie avec modulation d'intensité, environ 70 Gy en 33 à 35 fractions",
+        "Radio-chimiothérapie si facteurs défavorables",
+        "Réirradiation ou chirurgie endoscopique en cas de récidive locale",
+        "Environ 7 semaines ; sujet âgé : radiothérapie seule si comorbidités"
+       ],
+       [
+        "Carcinome du cavum stades II à IVA",
+        "Cisplatine 100 mg/m² toutes les 3 semaines ou 40 mg/m² chaque semaine pendant la radiothérapie",
+        "Chimiothérapie d'induction gemcitabine 1000 mg/m² aux jours 1 et 8 et cisplatine 80 mg/m² au jour 1 toutes les 3 semaines, 3 cycles, pour les stades III et IVA",
+        "Carboplatine si contre-indication au cisplatine",
+        "DFGe inférieur à 50 à 60 : carboplatine ; grossesse : concertation obstétricale ; dose cumulée de cisplatine d'au moins 200 mg/m²"
+       ],
+       [
+        "Récidive ou maladie métastatique",
+        "Gemcitabine et cisplatine toutes les 3 semaines",
+        "Association à une immunothérapie anti-PD-1 en centre spécialisé ou en étude",
+        "Soins palliatifs et radiothérapie antalgique",
+        "Évaluation par imagerie toutes les 2 à 3 cures"
+       ],
+       [
+        "Tumeur des fosses nasales ou des sinus",
+        "Exérèse chirurgicale endoscopique élargie ou voie craniofaciale",
+        "Radiothérapie postopératoire avec cisplatine concomitant si marges envahies",
+        "Immunothérapie pour le mélanome muqueux selon l'oncologue",
+        "Déclaration SUVA si exposition professionnelle"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "dx9",
+     "type": "profil",
+     "label": "Syndrome du nez vide (iatrogène post-turbinectomie)",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une sensation paradoxale de nez bouché malgré des fosses larges après une turbinectomie oriente vers un syndrome du nez vide.",
+     "si": "Après une réduction des cornets, le patient se plaint d'étouffement et de nez bouché alors que les fosses nasales sont larges et sèches.",
+     "geste": "Le médecin prescrit des lavages salins et un gel hydratant, refuse toute nouvelle réduction turbinale et évalue directement le risque suicidaire.",
+     "mecanisme": {
+      "declencheur": "La chirurgie retire les cornets et leurs récepteurs sensoriels.",
+      "cascade": "Les thermorécepteurs ne perçoivent plus le flux d'air froid et la muqueuse s'assèche.",
+      "consequence_cible": "Le patient ressent un étouffement paradoxal et une détresse sévère ; les soins locaux et le soutien psychiatrique réduisent la souffrance."
+     },
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "J34.8",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "La détresse psychologique sévère avec idées suicidaires est le drapeau rouge principal.",
+       "Un risque suicidaire aigu impose une orientation psychiatrique urgente le jour même.",
+       "La Main Tendue est joignable au 143 et les urgences au 144.",
+       "Une demande de nouvelle réduction turbinale doit être refusée pour éviter une aggravation."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe antécédent de turbinectomie, cavité béante et test au coton positif.",
+       "Un test au coton positif prédit le bénéfice d'une reconstruction.",
+       "La rhinomanométrie est souvent normale, ce qui souligne le caractère sensoriel du symptôme."
+      ],
+      "protocole_lignes": [
+       "Sécheresse et croûtes | Lavages au NaCl 0,9 % ou 2 à 3 % deux à quatre fois par jour, gel hydratant | Pommade au dexpanthénol deux à trois fois par jour | Avis ORL expert si atrophie progressive | Au long cours ; grossesse : traitement inchangé ; sujet âgé : aucune adaptation",
+       "Gêne fonctionnelle invalidante avec test au coton positif | Optimisation des soins locaux et humidificateur à 40 à 60 % d'humidité | Injection sous-muqueuse d'acide hyaluronique en test | Implant sous-muqueux de cartilage, de derme acellulaire ou de polyéthylène poreux en centre expert | …",
+       "Épisode dépressif caractérisé | Sertraline 50 mg par jour, augmentation par paliers de 50 mg jusqu'à 200 mg | Mirtazapine 15 à 45 mg le soir si insomnie ou échec | Avis psychiatrique, potentialisation | 6 à 12 mois après rémission ; sujet âgé : sertraline 25 mg au début et natrémie ; DFGe inférieur …",
+       "Risque suicidaire aigu | Évaluation psychiatrique urgente le jour même | Hospitalisation psychiatrique si plan ou intention | Équipe mobile de crise | Plan de sécurité écrit, La Main Tendue 143, urgences 144"
+      ],
+      "pkpd": [
+       "Chlorure de sodium isotonique 0,9 % ou hypertonique 2 à 3 % — Lavage de 60 à 250 mL par narine deux à quatre fois par jour ; aucune adaptation rénale ni gériatrique ; grossesse : sans restriction",
+       "Dexpanthénol (Bepanthen pommade nasale et génériques) — Application dans chaque narine deux à trois fois par jour ; aucune adaptation rénale ni gériatrique ; grossesse : utilisable",
+       "Sertraline (Zoloft, n° 52251) — 50 mg par jour, augmentation par paliers de 50 mg toutes les 1 à 2 semaines jusqu'à 200 mg ; sujet âgé : 25 mg au début ; insuffisance hépatique : dose réduite ; DFGe …",
+       "Mirtazapine (Remeron, n° 54447) — 15 mg le soir, puis 30 à 45 mg selon la réponse ; DFGe inférieur à 40 ou insuffisance hépatique : dose réduite ; sujet âgé : début à 7,5 à 15 mg ; grossesse : …",
+       "Xylométazoline (Otrivin et génériques) — Aucune utilisation dans le syndrome du nez vide ; dans les autres indications, maximum 5 à 7 jours ; enfant de moins de 2 ans : contre-indiquée"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Zoloft (n° 52251), Remeron (n° 54447), dexpanthénol nasal, xylométazoline",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des solutions salines nasales, pommades nasales et antidépresseurs",
+       "Office fédéral de la santé publique (OFSP) : Psychothérapie pratiquée par des psychologues sur prescription médicale (article 11b de l'OPAS)",
+       "La Main Tendue — Association suisse : Ligne d'aide 143 et ressources en cas de crise suicidaire"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique du syndrome du nez vide (1re, 2e et 3e ligne, escalade, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Sécheresse et croûtes",
+        "Lavages au NaCl 0,9 % ou 2 à 3 % deux à quatre fois par jour, gel hydratant",
+        "Pommade au dexpanthénol deux à trois fois par jour",
+        "Avis ORL expert si atrophie progressive",
+        "Au long cours ; grossesse : traitement inchangé ; sujet âgé : aucune adaptation"
+       ],
+       [
+        "Gêne fonctionnelle invalidante avec test au coton positif",
+        "Optimisation des soins locaux et humidificateur à 40 à 60 % d'humidité",
+        "Injection sous-muqueuse d'acide hyaluronique en test",
+        "Implant sous-muqueux de cartilage, de derme acellulaire ou de polyéthylène poreux en centre expert",
+        "Réévaluation ENS6Q à 3 et 6 mois ; anticoagulants à planifier avant tout geste"
+       ],
+       [
+        "Épisode dépressif caractérisé",
+        "Sertraline 50 mg par jour, augmentation par paliers de 50 mg jusqu'à 200 mg",
+        "Mirtazapine 15 à 45 mg le soir si insomnie ou échec",
+        "Avis psychiatrique, potentialisation",
+        "6 à 12 mois après rémission ; sujet âgé : sertraline 25 mg au début et natrémie ; DFGe inférieur à 40 : mirtazapine réduite"
+       ],
+       [
+        "Risque suicidaire aigu",
+        "Évaluation psychiatrique urgente le jour même",
+        "Hospitalisation psychiatrique si plan ou intention",
+        "Équipe mobile de crise",
+        "Plan de sécurité écrit, La Main Tendue 143, urgences 144"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "dx10",
+     "type": "profil",
+     "label": "Granulomatose nasale (sarcoïdose, GPA) avec obstruction croûteuse",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une obstruction croûteuse avec épistaxis, parfois avec atteinte rénale, pulmonaire ou oculaire, oriente vers une granulomatose nasale.",
+     "si": "Le patient présente une obstruction nasale croûteuse, des épistaxis, parfois une perforation septale, une hématurie, une hémoptysie ou un œil rouge.",
+     "geste": "Le médecin prescrit des lavages au NaCl 0,9 % à grand volume, demande les ANCA, l'enzyme de conversion, la créatinine et le sédiment urinaire, et hospitalise rapidement devant une glomérulonéphrite ou une hémoptysie.",
+     "mecanisme": {
+      "declencheur": "Une inflammation granulomateuse, sarcoïdosique ou à ANCA, touche la muqueuse nasale.",
+      "cascade": "La muqueuse s'ulcère, se couvre de croûtes et le cartilage peut se détruire.",
+      "consequence_cible": "Le nez se bouche et se déforme ; une atteinte rénale ou pulmonaire impose une immunosuppression urgente."
+     },
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "D86.8",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une hématurie, une protéinurie ou une créatinine qui augmente indiquent une glomérulonéphrite et imposent une hospitalisation rapide.",
+       "Une hémoptysie chez un patient croûteux impose un scanner thoracique en urgence pour exclure une hémorragie alvéolaire.",
+       "Une baisse visuelle ou une douleur oculaire exige un avis ophtalmologique le jour même pour uvéite ou sclérite.",
+       "Un trouble de conduction à l'ECG chez un patient sarcoïdosique impose une IRM cardiaque pour exclure une atteinte myocardique."
+      ],
+      "diagnostic": [
+       "Le diagnostic exige des granulomes histologiques après exclusion des infections granulomateuses et de la cocaïne.",
+       "La biopsie nasale doit être profonde et multiple, car un résultat non spécifique n'exclut jamais la vascularite.",
+       "Les critères ACR et EULAR 2022 donnent le poids le plus important aux ANCA anti-PR3 pour la granulomatose avec polyangéite."
+      ],
+      "conduite_aigue": [
+       "Lavages au sérum physiologique, pommade vestibulaire et paracétamol constituent les soins locaux de base, sans antibiotique systématique.",
+       "Le cotrimoxazole prévient la pneumocystose et réduit les rechutes ORL de la granulomatose avec polyangéite.",
+       "La prednisone à 20 à 40 mg par jour traite la sarcoïdose nasale symptomatique, avec protection gastrique et osseuse.",
+       "Une atteinte rénale ou pulmonaire grave impose une induction par corticoïdes et rituximab en milieu hospitalier."
+      ],
+      "protocole_lignes": [
+       "Obstruction croûteuse non compliquée | Lavages NaCl 0,9 % à grand volume 2 à 3 fois par jour, pommade vestibulaire | Paracétamol 1 g PO jusqu'à 3 à 4 g par jour | Mupirocine nasale si surinfection staphylococcique documentée | Au long cours ; sujet âgé et DFGe inférieur à 30 : paracétamol maximum 3 …",
+       "Sarcoïdose nasale symptomatique | Mométasone nasale 2 pulvérisations par narine une fois par jour | Prednisone 20 à 40 mg par jour puis décroissance sur 6 à 12 mois | Méthotrexate 10 à 15 mg par semaine, puis infliximab si réfractaire | Grossesse : méthotrexate contre-indiqué ; DFGe inférieur à 30 …",
+       "Granulomatose avec polyangéite limitée au nez | Rituximab 1 g IV à J1 et J15, ou méthotrexate 15 à 25 mg par semaine | Prednisone selon schéma réduit, avec décroissance jusqu'à 5 mg vers 6 mois | Avacopan 30 mg 2 fois par jour pour épargne cortisonique | Cotrimoxazole en prophylaxie ; grossesse : …",
+       "Granulomatose avec polyangéite grave rénale ou pulmonaire | Méthylprednisolone 250 à 1000 mg IV par jour pendant 3 jours, puis prednisone | Rituximab 375 mg/m² par semaine pendant 4 semaines | Cyclophosphamide IV et échanges plasmatiques discutés au cas par cas | DFGe inférieur à 30 : adaptation du …"
+      ],
+      "pkpd": [
+       "Prednisone (Prednisone Streuli, n° 29349) — Sarcoïdose : 20 à 40 mg PO par jour puis décroissance sur 6 à 12 mois ; vascularite grave : schéma réduit à partir de 1 mg/kg avec décroissance rapide ; …",
+       "Rituximab (MabThera et biosimilaires) — Induction : 375 mg/m² IV par semaine pendant 4 semaines ou 1 g à J1 et J15 ; entretien : 500 mg IV tous les 6 mois ; aucune adaptation si DFGe inférieur à 30 ; …",
+       "Méthotrexate — 10 à 25 mg une fois par semaine PO ou SC, avec acide folique (Acidum folicum Streuli, n° 36752) 5 mg une fois par semaine ; contre-indiqué si DFGe inférieur à 30 ; grossesse : …",
+       "Triméthoprime-sulfaméthoxazole (Bactrim forte) — 800/160 mg 3 fois par semaine ou 400/80 mg par jour en prophylaxie ; DFGe 15 à 30 : demi-dose ; DFGe inférieur à 15 : déconseillé ; grossesse : éviter …",
+       "Furoate de mométasone (Nasonex) — 2 pulvérisations de 50 µg par narine une fois par jour, jusqu'à 2 fois par jour ; aucune adaptation si DFGe inférieur à 30 ; grossesse : utilisable ; sujet âgé : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Prednisone Streuli (n° 29349), rituximab, méthotrexate, cotrimoxazole, mométasone",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des corticoïdes, anticorps anti-CD20, antifoliques et corticoïdes nasaux",
+       "Ligue pulmonaire suisse : Sarcoïdose : information et conseil aux patients",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes de recommandations de médecine interne générale et d'ORL"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la granulomatose nasale (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Obstruction croûteuse non compliquée",
+        "Lavages NaCl 0,9 % à grand volume 2 à 3 fois par jour, pommade vestibulaire",
+        "Paracétamol 1 g PO jusqu'à 3 à 4 g par jour",
+        "Mupirocine nasale si surinfection staphylococcique documentée",
+        "Au long cours ; sujet âgé et DFGe inférieur à 30 : paracétamol maximum 3 g par jour ; grossesse : lavages et paracétamol autorisés"
+       ],
+       [
+        "Sarcoïdose nasale symptomatique",
+        "Mométasone nasale 2 pulvérisations par narine une fois par jour",
+        "Prednisone 20 à 40 mg par jour puis décroissance sur 6 à 12 mois",
+        "Méthotrexate 10 à 15 mg par semaine, puis infliximab si réfractaire",
+        "Grossesse : méthotrexate contre-indiqué ; DFGe inférieur à 30 : méthotrexate contre-indiqué ; sujet âgé : prévention de l'ostéoporose"
+       ],
+       [
+        "Granulomatose avec polyangéite limitée au nez",
+        "Rituximab 1 g IV à J1 et J15, ou méthotrexate 15 à 25 mg par semaine",
+        "Prednisone selon schéma réduit, avec décroissance jusqu'à 5 mg vers 6 mois",
+        "Avacopan 30 mg 2 fois par jour pour épargne cortisonique",
+        "Cotrimoxazole en prophylaxie ; grossesse : rituximab discuté, méthotrexate contre-indiqué"
+       ],
+       [
+        "Granulomatose avec polyangéite grave rénale ou pulmonaire",
+        "Méthylprednisolone 250 à 1000 mg IV par jour pendant 3 jours, puis prednisone",
+        "Rituximab 375 mg/m² par semaine pendant 4 semaines",
+        "Cyclophosphamide IV et échanges plasmatiques discutés au cas par cas",
+        "DFGe inférieur à 30 : adaptation du cyclophosphamide ; hospitalisation obligatoire"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "dx15",
+     "type": "profil",
+     "label": "Polype antrochoanal de Killian géant obstructif ou corps étranger bilatéral",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un polype qui descend vers le cavum ou un corps étranger peut boucher une ou deux fosses nasales et provoquer des apnées.",
+     "si": "L'enfant ou l'adulte jeune présente une obstruction progressive avec une masse lisse qui descend vers le cavum, ou un corps étranger visible.",
+     "geste": "Le médecin adresse à l'ORL pour une exérèse endoscopique programmée du polype, rapide en cas d'apnées sévères, et retire un corps étranger vers l'avant sous contrôle visuel.",
+     "mecanisme": {
+      "declencheur": "Un polype né du sinus maxillaire passe par l'ostium accessoire, ou un objet se loge dans la fosse nasale.",
+      "cascade": "La masse remplit la fosse nasale et la choane.",
+      "consequence_cible": "L'obstruction et parfois des apnées apparaissent ; l'exérèse de la base du polype prévient la récidive."
+     },
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "J33.8",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Les apnées obstructives sévères avec désaturation nocturne imposent une chirurgie rapide du polype antrochoanal.",
+       "Une épistaxis abondante chez un garçon adolescent impose d'exclure un fibrome nasopharyngien juvénile par IRM.",
+       "La pile bouton intranasale impose un retrait en urgence, sans instillation préalable de liquide.",
+       "Un corps étranger repoussé vers l'arrière risque d'être inhalé et impose un retrait vers l'avant sous contrôle visuel."
+      ],
+      "diagnostic": [
+       "Le polype antrochoanal est diagnostiqué par un aspect endoscopique et scanographique typique sans lyse osseuse.",
+       "L'histologie de la pièce opératoire confirme un polype inflammatoire et exclut papillome, angiofibrome ou tumeur.",
+       "Le corps étranger est souvent visible à la rhinoscopie ; une rhinorrhée fétide sans objet visible impose une endoscopie."
+      ],
+      "conduite_aigue": [
+       "Le polype antrochoanal ne nécessite aucune urgence sauf apnées sévères ; l'antalgie simple suffit en attendant la chirurgie.",
+       "La technique de pression positive par le parent est la première méthode de retrait d'un corps étranger chez le jeune enfant.",
+       "L'extraction instrumentale se fait vers l'avant, après xylométazoline et lidocaïne, avec crochet, pince ou sonde à ballonnet.",
+       "La pile bouton est retirée en urgence sans instillation préalable, puis la muqueuse est lavée et contrôlée."
+      ],
+      "protocole_lignes": [
+       "Polype antrochoanal sans apnées sévères | Paracétamol 1 g PO toutes les 6 à 8 heures chez l'adulte, 15 mg/kg chez l'enfant | Méatotomie moyenne endoscopique programmée avec exérèse de la base antrale | Ponction de la fosse canine ou abord prélacrymal si base inaccessible | Contrôles à 1, 3 et 6 à …",
+       "Polype avec apnées sévères de l'enfant | Position latérale et surveillance nocturne | Chirurgie endoscopique rapide dans les jours suivants | Hospitalisation avec monitorage si désaturations sévères | Oxymétrie de contrôle après chirurgie",
+       "Sinusite bactérienne associée documentée | Amoxicilline-acide clavulanique 1 g PO 2 fois par jour chez l'adulte | Enfant : 25 mg/kg de composant amoxicilline 2 fois par jour | Clindamycine en cas d'allergie | 5 à 7 jours ; DFGe inférieur à 30 : adapter l'amoxicilline-acide clavulanique ; grossesse …",
+       "Corps étranger antérieur visible | Pression positive par le parent ou mouchage | Xylométazoline et lidocaïne topique puis crochet, pince ou aspiration | Anesthésie générale si échec ou enfant non coopérant | Contrôle de la fosse opposée ; lidocaïne maximum 3 mg/kg chez l'enfant"
+      ],
+      "pkpd": [
+       "Xylométazoline (Otrivin) — Adulte et enfant de plus de 12 ans : spray 0,1 %, 1 pulvérisation par narine jusqu'à 3 fois par jour ; enfant de 2 à 12 ans : spray 0,05 % ; enfant de moins de 2 ans : …",
+       "Lidocaïne (Xylocaïne spray et solutions topiques) — Application locale sur la muqueuse nasale ; maximum 3 mg/kg chez l'enfant ; adulte : quelques pulvérisations sans dépasser la dose maximale de la …",
+       "Paracétamol (Dafalgan, n° 47503) — Adulte : 1 g PO toutes les 6 à 8 heures, maximum 4 g par jour ; enfant : 15 mg/kg toutes les 6 heures, maximum 60 mg/kg par jour ; sujet âgé et DFGe inférieur à 30 …",
+       "Amoxicilline-acide clavulanique (Co-Amoxi, Augmentin et génériques) — Adulte : 1 g PO 2 fois par jour ; enfant : 25 mg/kg de composant amoxicilline 2 fois par jour ; DFGe inférieur à 30 : éviter la …",
+       "Furoate de mométasone (Nasonex) — Adulte : 2 pulvérisations de 50 µg par narine une à deux fois par jour ; enfant de 3 à 11 ans : 1 pulvérisation par narine une fois par jour ; aucune adaptation si …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : xylométazoline, lidocaïne topique, Dafalgan (n° 47503), amoxicilline-acide …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des décongestionnants, anesthésiques locaux, antalgiques, antibiotiques et corticoïdes nasaux",
+       "Tox Info Suisse : Piles bouton et corps étrangers : conseils aux professionnels et au public",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes de recommandations en pédiatrie et en médecine interne générale"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique du polype antrochoanal et du corps étranger nasal (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Polype antrochoanal sans apnées sévères",
+        "Paracétamol 1 g PO toutes les 6 à 8 heures chez l'adulte, 15 mg/kg chez l'enfant",
+        "Méatotomie moyenne endoscopique programmée avec exérèse de la base antrale",
+        "Ponction de la fosse canine ou abord prélacrymal si base inaccessible",
+        "Contrôles à 1, 3 et 6 à 12 mois ; grossesse : chirurgie différée ; sujet âgé et DFGe inférieur à 30 : paracétamol maximum 3 g par jour"
+       ],
+       [
+        "Polype avec apnées sévères de l'enfant",
+        "Position latérale et surveillance nocturne",
+        "Chirurgie endoscopique rapide dans les jours suivants",
+        "Hospitalisation avec monitorage si désaturations sévères",
+        "Oxymétrie de contrôle après chirurgie"
+       ],
+       [
+        "Sinusite bactérienne associée documentée",
+        "Amoxicilline-acide clavulanique 1 g PO 2 fois par jour chez l'adulte",
+        "Enfant : 25 mg/kg de composant amoxicilline 2 fois par jour",
+        "Clindamycine en cas d'allergie",
+        "5 à 7 jours ; DFGe inférieur à 30 : adapter l'amoxicilline-acide clavulanique ; grossesse : autorisée"
+       ],
+       [
+        "Corps étranger antérieur visible",
+        "Pression positive par le parent ou mouchage",
+        "Xylométazoline et lidocaïne topique puis crochet, pince ou aspiration",
+        "Anesthésie générale si échec ou enfant non coopérant",
+        "Contrôle de la fosse opposée ; lidocaïne maximum 3 mg/kg chez l'enfant"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucun drapeau rouge"
+  },
+  {
+   "de": "dx14",
+   "vers": "dx11",
+   "type": "transverse",
+   "label": "obstruction aiguë des voies aériennes"
+  },
+  {
+   "de": "dx13",
+   "vers": "dx8",
+   "type": "transverse",
+   "label": "masse unilatérale avec épistaxis"
+  },
+  {
+   "de": "dx7",
+   "vers": "dx8",
+   "type": "transverse",
+   "label": "transformation maligne"
+  },
+  {
+   "de": "dx3",
+   "vers": "dx7",
+   "type": "transverse",
+   "label": "polype unilatéral"
+  },
+  {
+   "de": "dx2",
+   "vers": "dx6",
+   "type": "transverse",
+   "label": "abus de décongestionnant"
+  },
+  {
+   "de": "dx10",
+   "vers": "dx6",
+   "type": "transverse",
+   "label": "perforation septale"
+  },
+  {
+   "de": "dx5",
+   "vers": "dx15",
+   "type": "transverse",
+   "label": "obstruction de l'enfant"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx12",
+   "type": "retour",
+   "label": "hématome de cloison"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx8",
+   "type": "retour",
+   "label": "obstruction récente avec épistaxis"
+  },
+  {
+   "de": "dx15",
+   "vers": "dx13",
+   "type": "retour",
+   "label": "épistaxis du garçon adolescent"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx12",
+   "type": "retour",
+   "label": "complication infectieuse"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

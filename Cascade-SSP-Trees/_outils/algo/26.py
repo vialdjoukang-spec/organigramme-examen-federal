@@ -1,0 +1,117 @@
+SSP = (26, "S1.10")
+# Algorithme décisionnel du SSP S1.10 (otalgie) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord la méningite otogène, la thrombophlébite du sinus latéral, la dissection artérielle et l'otite externe nécrosante.", "entree": "q_meningite"},
+ {"id": "E2", "n": "É2", "titre": "Localiser la douleur par l'examen de l'oreille", "but": "Le médecin examine le pavillon, le conduit et le tympan, car chaque région ouvre son propre étage, et une otoscopie normale oriente vers une douleur projetée.", "entree": "q_pavillon"},
+ {"id": "E3A", "n": "É3A", "titre": "Pavillon et région rétro-auriculaire", "but": "Le médecin sépare la mastoïdite, le zona auriculaire et la chondrite.", "entree": "q_mastoid"},
+ {"id": "E3B", "n": "É3B", "titre": "Conduit auditif", "but": "Le médecin sépare l'otite externe du bouchon de cérumen.", "entree": "q_oe"},
+ {"id": "E3C", "n": "É3C", "titre": "Tympan anormal", "but": "Le médecin sépare l'otite moyenne aiguë, la myringite, le barotraumatisme et le dysfonctionnement tubaire.", "entree": "q_oma"},
+ {"id": "E3D", "n": "É3D", "titre": "Otoscopie normale : douleur projetée", "but": "Le médecin cherche la source de la douleur dans l'ATM, les dents, le pharynx, le larynx ou le nerf glossopharyngien.", "entree": "q_reflexe"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin examine le pavillon, le conduit et le tympan.",
+ "E2>E3A": "Le pavillon ou la région rétro-auriculaire est atteint : le médecin en cherche la cause.",
+ "E2>E3B": "Le conduit est anormal : le médecin sépare l'infection du bouchon.",
+ "E2>E3C": "Le tympan est anormal : le médecin précise la lésion et son contexte.",
+ "E2>E3D": "L'oreille est normale à l'examen : le médecin cherche une douleur projetée.",
+}
+
+Q = {
+ # É1
+ "q_meningite": {"e": "E1", "q": "L'otalgie s'accompagne-t-elle d'une céphalée intense, d'une fièvre élevée, d'une raideur de nuque, d'une confusion ou de convulsions ?",
+   "pourquoi": "Une méningite otogène tue en quelques heures ; les hémocultures, la dexaméthasone et l'antibiotique précèdent toujours le scanner.",
+   "comment": "Le médecin cherche la raideur de nuque, évalue la vigilance et la conscience et examine le tympan.",
+   "oui": "dx:dx14", "non": "q_sinus", "lo": "signes méningés", "ln": "nuque souple"},
+ "q_sinus": {"e": "E1", "q": "Une fièvre oscillante s'accompagne-t-elle de céphalées, d'un œdème mastoïdien, d'un œdème papillaire ou d'une paralysie du VI ?",
+   "pourquoi": "Une thrombophlébite du sinus latéral gêne le drainage veineux cérébral et embolise vers les poumons.",
+   "comment": "Le médecin palpe la mastoïde, examine le fond d'œil et la motilité oculaire et demande une angio-IRM ou un angioscanner veineux.",
+   "oui": "dx:dx13", "non": "q_dissection", "lo": "signes veineux", "ln": "aucun signe"},
+ "q_dissection": {"e": "E1", "q": "Une douleur brutale de l'oreille ou du cou s'accompagne-t-elle d'un ptosis avec myosis, d'une atteinte des nerfs crâniens bas ou d'un déficit ?",
+   "pourquoi": "Une dissection carotidienne ou vertébrale se révèle parfois par une otalgie et précède un AVC.",
+   "comment": "Le médecin compare les pupilles et les paupières, teste la déglutition, la voix et la langue, note l'heure du début et demande une angio-IRM.",
+   "oui": "dx:dx15", "non": "q_oen", "lo": "Horner ou déficit", "ln": "aucun signe"},
+ "q_oen": {"e": "E1", "q": "Un patient diabétique âgé ou immunodéprimé souffre-t-il la nuit depuis plus d'une à deux semaines, avec des granulations du plancher du conduit ?",
+   "pourquoi": "L'otite externe nécrosante est une ostéomyélite de la base du crâne qui atteint les nerfs crâniens.",
+   "comment": "Le médecin examine le plancher du conduit, teste le nerf facial et la déglutition et mesure la glycémie.",
+   "oui": "dx:dx12", "non": "q_pavillon", "lo": "terrain et granulations", "ln": "terrain sain"},
+ # É2
+ "q_pavillon": {"e": "E2", "q": "Le pavillon ou la région rétro-auriculaire est-il rouge, gonflé, décollé ou couvert de vésicules ?",
+   "pourquoi": "Une atteinte du pavillon oriente vers une mastoïdite, un zona ou une chondrite.",
+   "comment": "Le médecin compare les deux pavillons, examine la conque et palpe la mastoïde.",
+   "oui": "q_mastoid", "non": "q_conduit", "lo": "pavillon atteint", "ln": "pavillon normal"},
+ "q_conduit": {"e": "E2", "q": "Le conduit est-il œdématié, douloureux à la traction du pavillon, ou obstrué par un bouchon ?",
+   "pourquoi": "Une otite externe et un bouchon de cérumen se traitent localement, avec des précautions propres.",
+   "comment": "Le médecin tire doucement le pavillon, appuie sur le tragus et examine le conduit à l'otoscope.",
+   "oui": "q_oe", "non": "q_tympan", "lo": "conduit anormal", "ln": "conduit normal"},
+ "q_tympan": {"e": "E2", "q": "Le tympan est-il anormal, rouge, bombant, rétracté, couvert de bulles ou hémorragique ?",
+   "pourquoi": "Une lésion du tympan désigne l'oreille moyenne comme source de la douleur.",
+   "comment": "Le médecin examine le tympan à l'otoscope et teste sa mobilité si possible.",
+   "oui": "q_oma", "non": "q_reflexe", "lo": "tympan anormal", "ln": "otoscopie normale"},
+ # É3A
+ "q_mastoid": {"e": "E3A", "q": "Le pavillon est-il décollé par une tuméfaction rétro-auriculaire inflammatoire, chez un patient fébrile ?",
+   "pourquoi": "Une mastoïdite aiguë avec abcès sous-périosté peut diffuser vers l'encéphale et le sinus latéral.",
+   "comment": "Le médecin palpe la mastoïde, prend la température et examine le tympan.",
+   "oui": "dx:dx11", "non": "q_zona", "lo": "mastoïdite", "ln": "mastoïde normale"},
+ "q_zona": {"e": "E3A", "q": "Des vésicules siègent-elles sur la conque ou le conduit, avec paralysie faciale, vertige ou surdité ?",
+   "pourquoi": "Le zona auriculaire exige un antiviral et une corticothérapie précoces.",
+   "comment": "Le médecin examine la conque et le conduit, teste la motricité faciale et l'audition.",
+   "oui": "dx:dx7", "non": "q_chondrite", "lo": "vésicules", "ln": "pas de vésicule"},
+ "q_chondrite": {"e": "E3A", "q": "Le pavillon est-il rouge, gonflé et douloureux en épargnant le lobule, avec des poussées récidivantes ou une atteinte du nez ?",
+   "pourquoi": "Une chondrite récidivante qui épargne le lobule évoque une polychondrite atrophiante, qui peut atteindre la trachée.",
+   "comment": "Le médecin examine le lobule, le nez et les yeux et écoute la voix et la respiration.",
+   "oui": "dx:dx10", "non": "imp:pavillon", "lo": "chondrite", "ln": "autre atteinte"},
+ # É3B
+ "q_oe": {"e": "E3B", "q": "Le conduit est-il rouge et œdématié, avec une douleur à la traction du pavillon ?",
+   "pourquoi": "Une otite externe diffuse se traite par gouttes après nettoyage du conduit.",
+   "comment": "Le médecin examine le conduit et demande les baignades récentes.",
+   "oui": "dx:dx2", "non": "q_cerumen", "lo": "otite externe", "ln": "peau saine"},
+ "q_cerumen": {"e": "E3B", "q": "Un bouchon de cérumen obstrue-t-il le conduit ?",
+   "pourquoi": "Un bouchon impacté appuie sur la peau sensible du conduit et masque le tympan.",
+   "comment": "Le médecin examine le conduit et demande les antécédents de perforation, d'aérateurs ou de chirurgie de l'oreille avant tout lavage.",
+   "oui": "dx:dx5", "non": "imp:conduit", "lo": "bouchon", "ln": "conduit libre"},
+ # É3C
+ "q_oma": {"e": "E3C", "q": "Le tympan est-il rouge, bombant et opaque, chez un patient fébrile ?",
+   "pourquoi": "Une otite moyenne aiguë met le tympan sous tension par le pus de la caisse.",
+   "comment": "Le médecin examine le tympan et prend la température.",
+   "oui": "dx:dx1", "non": "q_myringite", "lo": "tympan bombant", "ln": "tympan non bombant"},
+ "q_myringite": {"e": "E3C", "q": "Des bulles séreuses ou hémorragiques soulèvent-elles le tympan ?",
+   "pourquoi": "Une myringite bulleuse donne une douleur très intense et parfois une surdité de perception.",
+   "comment": "Le médecin examine le tympan et teste l'audition au diapason (Weber).",
+   "oui": "dx:dx8", "non": "q_baro", "lo": "bulles", "ln": "pas de bulle"},
+ "q_baro": {"e": "E3C", "q": "La douleur est-elle apparue pendant un vol ou une plongée ?",
+   "pourquoi": "Un barotraumatisme rétracte ou fait saigner le tympan, et des symptômes après la remontée font craindre un accident de décompression.",
+   "comment": "Le médecin fait préciser le moment de la douleur, cherche un vertige et une surdité et examine le tympan.",
+   "oui": "dx:dx6", "non": "q_tubaire", "lo": "vol ou plongée", "ln": "aucun changement de pression"},
+ "q_tubaire": {"e": "E3C", "q": "Le tympan est-il rétracté ou mat, avec une oreille pleine et une baisse d'audition ?",
+   "pourquoi": "Un dysfonctionnement de la trompe d'Eustache crée une dépression et un épanchement dans la caisse.",
+   "comment": "Le médecin examine le tympan, teste l'audition et examine le cavum par nasofibroscopie chez l'adulte avec atteinte unilatérale.",
+   "oui": "dx:dx4", "non": "imp:tympan", "lo": "trompe", "ln": "autre aspect"},
+ # É3D
+ "q_reflexe": {"e": "E3D", "q": "L'examen de l'ATM, des dents, du pharynx ou du larynx retrouve-t-il une source de douleur projetée vers l'oreille ?",
+   "pourquoi": "Les nerfs V, IX et X innervent l'oreille et les structures voisines ; une otalgie à otoscopie normale vient souvent de là.",
+   "comment": "Le médecin palpe l'ATM pendant l'ouverture buccale, percute les dents, examine le pharynx et le larynx et palpe le cou.",
+   "oui": "dx:dx3", "non": "q_nevralgie", "lo": "source projetée", "ln": "aucune source"},
+ "q_nevralgie": {"e": "E3D", "q": "Des décharges brèves et fulgurantes dans la gorge et l'oreille sont-elles déclenchées par la déglutition, la toux ou le bâillement ?",
+   "pourquoi": "Une névralgie du glossopharyngien donne des décharges déclenchées par la stimulation pharyngée.",
+   "comment": "Le médecin fait décrire la durée et les déclencheurs de la douleur et cherche une syncope pendant la déglutition.",
+   "oui": "dx:dx9", "non": "imp:cancer", "lo": "décharges", "ln": "douleur de fond"},
+}
+
+IMPASSES = {
+ "pavillon": {"titre": "L'atteinte du pavillon reste inexpliquée", "texte": "Le médecin adresse le patient à l'ORL le jour même, car une périchondrite infectieuse exige une antibiothérapie active sur Pseudomonas aeruginosa."},
+ "conduit": {"titre": "La lésion du conduit reste inexpliquée", "texte": "Le médecin nettoie le conduit, prélève une éventuelle sécrétion et adresse le patient à l'ORL si la douleur persiste."},
+ "tympan": {"titre": "La lésion du tympan reste inexpliquée", "texte": "Le médecin adresse le patient à l'ORL pour une otomicroscopie et une audiométrie."},
+ "cancer": {"titre": "Otalgie inexpliquée à otoscopie normale", "texte": "Le médecin adresse rapidement le patient à l'ORL pour une nasofibroscopie, surtout chez le fumeur ou le buveur, afin d'exclure un carcinome de l'amygdale, de la base de langue, du sinus piriforme ou du larynx."},
+}
+
+SORTIES = {
+ "dx1": [{"q": "Le pavillon se décolle-t-il, ou une raideur de nuque, une paralysie faciale ou un vertige apparaissent-ils ?", "vers": "q_meningite", "pourquoi": "Une complication de l'otite impose une hospitalisation immédiate."}],
+ "dx2": [{"q": "Le patient est-il diabétique âgé, avec une douleur nocturne qui persiste malgré le traitement local ?", "vers": "q_oen", "pourquoi": "Une otite externe nécrosante doit être exclue."}],
+ "dx3": [{"q": "Le patient fume-t-il ou boit-il, avec une otalgie unilatérale chronique, une dysphagie, une dysphonie ou une adénopathie dure ?", "vers": "imp:cancer", "pourquoi": "Une nasofibroscopie rapide doit exclure un cancer pharyngolaryngé."},
+         {"q": "Une douleur cervicale brutale avec syndrome de Claude Bernard-Horner apparaît-elle ?", "vers": "q_dissection", "pourquoi": "Une dissection carotidienne impose une angio-IRM."}],
+ "dx4": [{"q": "L'otite séromuqueuse est-elle unilatérale et persistante chez un adulte ?", "vers": "imp:cancer", "pourquoi": "Une nasofibroscopie du cavum doit exclure un carcinome du nasopharynx."}],
+ "dx8": [{"q": "Une paralysie faciale ou des vésicules auriculaires apparaissent-elles ?", "vers": "q_zona", "pourquoi": "Un zona auriculaire exige un antiviral précoce."}],
+ "dx9": [{"q": "Un fond douloureux permanent persiste-t-il chez un fumeur ?", "vers": "imp:cancer", "pourquoi": "Ce tableau oriente vers un cancer oropharyngé plutôt qu'une névralgie classique."}],
+ "dx6": [{"q": "Des symptômes apparaissent-ils après la remontée, ou un vertige avec surdité brutale ?", "vers": "q_meningite", "pourquoi": "Un accident de décompression ou une fistule périlymphatique imposent un transfert urgent ; le médecin reprend le tri vital."}],
+}

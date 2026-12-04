@@ -12,6 +12,7 @@ for var in ("CASCADE_MASTER", "CASCADE_TREES"):
     if r and not pathlib.Path(r).exists(): r = None
     if r: cands += list(pathlib.Path(r).rglob(f"{code}_arbre_decisionnel.json"))
 cands = [c for c in cands if re.search(rf"(^|/)0*{num}_SSP_{re.escape(code)}(/|$)|arbre_decisionnel_{re.escape(code)}$", str(c.parent))]
+cands.sort(key=lambda c: ("_Aud" not in str(c), str(c)))   # dossier audité d'abord
 if not cands: sys.exit(f"{num} {code} ROUGE : JSON compilé introuvable")
 fiches = json.loads(cands[0].read_text(encoding="utf-8"))
 dx = {n["id"]: n for e in fiches["etages"] for n in e["noeuds"] if n.get("dx")}
@@ -62,7 +63,8 @@ if fd is None: err.append(f"fiches sources introuvables ({src_dos}) : contrôle 
 if fd:
     for i, n in dx.items():
         for d_ in n.get("dx", []):
-            f = fd / f"{d_}.json"
+            sys.path.insert(0, str(ICI.parent)); from construire_arbre import fiche_de
+            f = fiche_de(fd, d_)   # gère les renvois inter-SSP « SSP_NNN/DX.k »
             if f.exists():
                 try: u = rang_texte(json.loads(f.read_text(encoding="utf-8")).get("meta", {}).get("urgence"))
                 except Exception: u = None

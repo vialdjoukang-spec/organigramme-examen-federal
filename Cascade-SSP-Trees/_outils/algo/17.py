@@ -1,0 +1,118 @@
+SSP = (17, "S1.1")
+# Algorithme décisionnel du SSP S1.1 (diplopie, ptosis, mouvements oculaires anormaux) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord l'anévrisme qui comprime le III, la dissection carotidienne, la thrombose du sinus caverneux et l'encéphalopathie de Wernicke.", "entree": "q_iii"},
+ {"id": "E2", "n": "É2", "titre": "Classer la plainte oculomotrice", "but": "Le médecin sépare la diplopie aiguë avec signe neurologique ou traumatisme, la plainte sans diplopie binoculaire, la paralysie d'un seul nerf et le déficit fluctuant ou diffus.", "entree": "q_aigu"},
+ {"id": "E3A", "n": "É3A", "titre": "Diplopie aiguë avec signe neurologique ou traumatisme", "but": "Le médecin cherche une lésion du tronc, une incarcération orbitaire ou un syndrome de Miller-Fisher.", "entree": "q_oin"},
+ {"id": "E3B", "n": "É3B", "titre": "Paralysie d'un seul nerf oculomoteur", "but": "Le médecin distingue la paralysie microvasculaire du VI ou du III et la paralysie du IV.", "entree": "q_micro"},
+ {"id": "E3C", "n": "É3C", "titre": "Diplopie fluctuante, restrictive ou progressive", "but": "Le médecin cherche une myasthénie, une orbitopathie, une myopathie mitochondriale ou une phorie décompensée.", "entree": "q_myas"},
+ {"id": "E3D", "n": "É3D", "titre": "Plainte sans diplopie binoculaire", "but": "Le médecin reconnaît la diplopie monoculaire optique, le nystagmus infantile et le ptosis involutif.", "entree": "q_trou"},
+]
+
+PASSAGES = {
+ "E1>E2": "La pupille, la douleur, la fièvre et la conscience ne signalent aucune urgence vitale : le médecin classe la plainte oculomotrice.",
+ "E2>E3A": "La diplopie est apparue brutalement avec un signe neurologique ou après un traumatisme : le médecin cherche la lésion aiguë.",
+ "E2>E3B": "Le déficit correspond à un seul nerf : le médecin cherche une paralysie microvasculaire ou une paralysie du IV.",
+ "E2>E3C": "Le déficit fluctue, touche plusieurs muscles ou progresse lentement : le médecin cherche une cause musculaire, jonctionnelle ou une phorie.",
+ "E2>E3D": "Le patient ne voit pas double avec les deux yeux : le médecin cherche une cause optique, un nystagmus infantile ou un ptosis isolé.",
+ "E3A>E2": "Aucune cause aiguë ne se confirme : le médecin reprend le classement de la plainte.",
+ "E3B>E3C": "Aucune paralysie isolée ne se confirme : le médecin cherche une cause fluctuante ou restrictive.",
+}
+
+Q = {
+ # É1
+ "q_iii": {"e": "E1", "q": "Le ptosis et la déviation de l'œil en bas et en dehors s'accompagnent-ils d'une pupille dilatée et peu réactive ?",
+   "pourquoi": "Un anévrisme de la communicante postérieure comprime d'abord les fibres pupillaires, situées en périphérie du III ; la mydriase annonce la rupture.",
+   "comment": "Le médecin compare les pupilles à la lumière et teste l'élévation, l'abaissement et l'adduction de l'œil, puis demande l'angio-imagerie dans l'heure.",
+   "oui": "dx:dx11", "non": "q_horner", "lo": "III avec mydriase", "ln": "pupilles égales"},
+ "q_horner": {"e": "E1", "q": "Un ptosis léger avec une petite pupille du même côté s'accompagne-t-il d'une douleur cervicale ou faciale récente ?",
+   "pourquoi": "Un Horner douloureux récent révèle une dissection carotidienne, qui embolise vers le cerveau.",
+   "comment": "Le médecin compare les pupilles dans la pénombre, interroge sur un mouvement du cou ou un traumatisme et demande l'angio-imagerie cervicale.",
+   "oui": "dx:dx12", "non": "q_caver", "lo": "Horner douloureux", "ln": "pas de myosis"},
+ "q_caver": {"e": "E1", "q": "Une ophtalmoplégie douloureuse avec exophtalmie, chémosis et fièvre survient-elle, parfois des deux côtés ?",
+   "pourquoi": "Une infection de la face ou des sinus thrombose le sinus caverneux et paralyse les nerfs qui le traversent.",
+   "comment": "Le médecin prend la température, examine les deux orbites et la sensibilité du front, prélève les hémocultures et demande l'IRM avec séquences veineuses.",
+   "oui": "dx:dx14", "non": "q_wern", "lo": "sinus caverneux", "ln": "pas de fièvre"},
+ "q_wern": {"e": "E1", "q": "L'ophtalmoplégie ou le nystagmus s'accompagnent-ils d'une confusion et d'une marche ébrieuse chez un patient alcoolique ou dénutri ?",
+   "pourquoi": "La carence en thiamine lèse les noyaux oculomoteurs ; un apport de glucose sans thiamine aggrave l'encéphalopathie.",
+   "comment": "Le médecin teste l'orientation et la marche, interroge sur l'alcool et la nutrition et injecte la thiamine avant tout glucose.",
+   "oui": "dx:dx15", "non": "q_aigu", "lo": "Wernicke", "ln": "pas de confusion"},
+ # É2
+ "q_aigu": {"e": "E2", "q": "La diplopie est-elle apparue brutalement avec un autre signe neurologique, une ataxie ou après un choc sur l'orbite ?",
+   "pourquoi": "Une diplopie aiguë avec signe associé désigne le tronc cérébral, l'orbite fracturée ou une neuropathie auto-immune.",
+   "comment": "Le médecin cherche un déficit moteur, une ataxie, une aréflexie et un traumatisme facial.",
+   "oui": "q_oin", "non": "q_bino", "lo": "aigu avec signe", "ln": "isolé"},
+ "q_bino": {"e": "E2", "q": "La diplopie disparaît-elle quand le patient ferme l'un ou l'autre œil ?",
+   "pourquoi": "Une diplopie qui disparaît à l'occlusion d'un œil est binoculaire et traduit un désalignement des yeux ; sinon, la cause est optique ou la plainte n'est pas une diplopie.",
+   "comment": "Le médecin fait cacher un œil puis l'autre et demande si l'image double persiste.",
+   "oui": "q_nerf", "non": "q_trou", "lo": "binoculaire", "ln": "monoculaire ou absente"},
+ "q_nerf": {"e": "E2", "q": "Le déficit du regard correspond-il à un seul nerf oculomoteur, installé en quelques heures ou jours ?",
+   "pourquoi": "Une paralysie isolée d'un nerf évoque une ischémie ou un traumatisme ; un déficit fluctuant ou diffus évoque la jonction, le muscle ou l'orbite.",
+   "comment": "Le médecin teste les neuf positions du regard et cherche dans quelle direction l'écart des images est maximal.",
+   "oui": "q_micro", "non": "q_myas", "lo": "un seul nerf", "ln": "déficit diffus ou fluctuant"},
+ # É3A
+ "q_oin": {"e": "E3A", "q": "Un œil ne rentre-t-il plus vers le nez dans le regard latéral, alors que l'autre bat en dehors ?",
+   "pourquoi": "Une lésion du faisceau longitudinal médian coupe l'ordre d'adduction ; chez l'âgé, une forme hyperaiguë est un AVC du tronc.",
+   "comment": "Le médecin fait suivre son doigt vers chaque côté et observe l'adduction et le nystagmus de l'œil abducteur.",
+   "oui": "dx:dx8", "non": "q_trappe", "lo": "OIN", "ln": "adduction normale"},
+ "q_trappe": {"e": "E3A", "q": "Après un choc sur l'œil, le regard vers le haut est-il limité et douloureux, avec nausées ou bradycardie ?",
+   "pourquoi": "Le muscle droit inférieur incarcéré dans une fracture en trappe s'ischémie et déclenche le réflexe oculo-cardiaque.",
+   "comment": "Le médecin fait regarder vers le haut, prend le pouls pendant le mouvement et demande un scanner des orbites.",
+   "oui": "dx:dx13", "non": "q_mf", "lo": "incarcération", "ln": "pas de traumatisme"},
+ "q_mf": {"e": "E3A", "q": "L'ophtalmoplégie s'accompagne-t-elle d'une ataxie et d'une aréflexie quelques jours après une infection ?",
+   "pourquoi": "Des anticorps anti-GQ1b bloquent les nerfs oculomoteurs et la proprioception ; un chevauchement avec un Guillain-Barré menace la respiration.",
+   "comment": "Le médecin teste les réflexes ostéotendineux et la marche, et mesure la capacité vitale.",
+   "oui": "dx:dx16", "non": "q_bino", "lo": "Miller-Fisher", "ln": "réflexes présents"},
+ # É3B
+ "q_micro": {"e": "E3B", "q": "Un patient diabétique, hypertendu ou de plus de 50 ans présente-t-il une paralysie isolée du VI, ou du III avec une pupille normale ?",
+   "pourquoi": "L'ischémie des vasa nervorum lèse le centre du nerf et épargne les fibres pupillaires périphériques.",
+   "comment": "Le médecin vérifie que la pupille réagit, dose VS et CRP et mesure glycémie et pression.",
+   "oui": "dx:dx2", "non": "q_iv", "lo": "microvasculaire", "ln": "terrain non vasculaire"},
+ "q_iv": {"e": "E3B", "q": "La diplopie verticale s'aggrave-t-elle en regardant vers le bas, avec une inclinaison compensatrice de la tête ?",
+   "pourquoi": "L'oblique supérieur paralysé ne déprime plus l'œil en adduction ; la lecture et les escaliers deviennent difficiles.",
+   "comment": "Le médecin réalise la manœuvre de Bielschowsky en inclinant la tête vers chaque épaule.",
+   "oui": "dx:dx7", "non": "q_myas", "lo": "paralysie du IV", "ln": "diplopie horizontale"},
+ # É3C
+ "q_myas": {"e": "E3C", "q": "Le ptosis et la diplopie fluctuent-ils, aggravés le soir ou après un effort de fixation ?",
+   "pourquoi": "Dans la myasthénie, la transmission neuromusculaire s'épuise lors des contractions répétées.",
+   "comment": "Le médecin fait fixer le haut pendant une minute, applique le test au glaçon et dose les anticorps anti-récepteurs.",
+   "oui": "dx:dx5", "non": "q_orbito", "lo": "fatigabilité", "ln": "déficit stable"},
+ "q_orbito": {"e": "E3C", "q": "Une exophtalmie avec rétraction palpébrale et rougeur oculaire accompagne-t-elle la diplopie, chez un patient basedowien ou fumeur ?",
+   "pourquoi": "Les muscles orbitaires gonflés et fibrosés restreignent le regard et peuvent comprimer le nerf optique.",
+   "comment": "Le médecin observe la fente palpébrale et la saillie des yeux, teste l'acuité et la vision des couleurs et dose TSH et anticorps anti-récepteurs de la TSH.",
+   "oui": "dx:dx6", "non": "q_cpeo", "lo": "orbitopathie", "ln": "pas d'exophtalmie"},
+ "q_cpeo": {"e": "E3C", "q": "Un ptosis bilatéral et une limitation de tous les regards progressent-ils lentement depuis des années, sans fluctuation ?",
+   "pourquoi": "Une cytopathie mitochondriale affaiblit les muscles extraoculaires et peut s'accompagner d'un bloc de conduction cardiaque.",
+   "comment": "Le médecin teste l'oculomotricité dans toutes les directions et enregistre un ECG.",
+   "oui": "dx:dx10", "non": "q_phorie", "lo": "ophtalmoplégie progressive", "ln": "pas de progression"},
+ "q_phorie": {"e": "E3C", "q": "La diplopie est-elle intermittente, liée à la fatigue ou à la lecture, avec une déviation égale dans toutes les directions ?",
+   "pourquoi": "Une phorie compensée par la fusion se décompense avec la fatigue ; l'incomitance l'exclut.",
+   "comment": "Le médecin réalise le test de l'écran alterné dans plusieurs directions du regard.",
+   "oui": "dx:dx4", "non": "imp:diplopie", "lo": "phorie", "ln": "incomitante"},
+ # É3D
+ "q_trou": {"e": "E3D", "q": "La diplopie persiste-t-elle d'un seul œil et disparaît-elle au trou sténopéique ?",
+   "pourquoi": "Une irrégularité de la cornée, du film lacrymal ou du cristallin dédouble l'image dans le même œil.",
+   "comment": "Le médecin fait regarder à travers un trou sténopéique et examine la cornée et le cristallin.",
+   "oui": "dx:dx1", "non": "q_nyst", "lo": "monoculaire optique", "ln": "pas de diplopie monoculaire"},
+ "q_nyst": {"e": "E3D", "q": "Des oscillations horizontales des yeux existent-elles depuis les premiers mois de vie ?",
+   "pourquoi": "Le nystagmus infantile se développe avant six mois ; une apparition plus tardive révèle une lésion.",
+   "comment": "Le médecin demande l'âge d'apparition, observe la zone de blocage et cherche une leucocorie.",
+   "oui": "dx:dx9", "non": "q_ptosis", "lo": "nystagmus infantile", "ln": "pas de nystagmus ancien"},
+ "q_ptosis": {"e": "E3D", "q": "Un ptosis lentement progressif du sujet âgé s'accompagne-t-il d'une pupille normale et d'une fonction du releveur conservée ?",
+   "pourquoi": "La désinsertion de l'aponévrose du releveur fait descendre la paupière sans affaiblir le muscle.",
+   "comment": "Le médecin mesure la course du releveur, compare les pupilles et teste la fatigabilité.",
+   "oui": "dx:dx3", "non": "imp:autre", "lo": "ptosis aponévrotique", "ln": "autre aspect"},
+}
+
+IMPASSES = {
+ "diplopie": {"titre": "La diplopie binoculaire reste inexpliquée", "texte": "Le médecin demande une IRM cérébrale et orbitaire et adresse en neuro-ophtalmologie, car une lésion compressive ou inflammatoire peut se révéler plus tard."},
+ "autre": {"titre": "La plainte ne correspond à aucun profil", "texte": "Le médecin refait l'examen œil par œil et adresse en ophtalmologie pour un examen à la lampe à fente et un fond d'œil."},
+}
+
+SORTIES = {
+ "dx2": [{"q": "La pupille se dilate-t-elle, ou la paralysie s'aggrave-t-elle au-delà de deux semaines ?", "vers": "q_iii", "pourquoi": "Une mydriase ou une aggravation remettent en cause l'hypothèse microvasculaire et imposent l'angio-imagerie."}],
+ "dx3": [{"q": "Une petite pupille, une fatigabilité ou une apparition brutale accompagnent-elles le ptosis ?", "vers": "q_horner", "pourquoi": "Un myosis oriente vers un Horner, une fatigabilité vers une myasthénie : le ptosis n'est plus aponévrotique."}],
+ "dx4": [{"q": "La déviation varie-t-elle selon la direction du regard ?", "vers": "q_nerf", "pourquoi": "L'incomitance exclut une phorie simple et oriente vers une paralysie, une restriction ou une myasthénie."}],
+ "dx1": [{"q": "La diplopie monoculaire persiste-t-elle au trou sténopéique ?", "vers": "imp:autre", "pourquoi": "Une diplopie monoculaire non corrigée par le trou sténopéique impose un fond d'œil et une tomographie en cohérence optique maculaire."}],
+ "dx9": [{"q": "Le nystagmus est-il apparu après six mois, vertical, en balançoire ou monoculaire ?", "vers": "q_oin", "pourquoi": "Un nystagmus acquis ou atypique oriente vers une lésion du tronc ou de la région sellaire."}],
+}

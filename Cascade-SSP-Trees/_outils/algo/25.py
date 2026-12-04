@@ -1,0 +1,116 @@
+SSP = (25, "S1.9")
+# Algorithme décisionnel du SSP S1.9 (sécheresse, douleur, masse buccale ou pharyngée) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord l'angine de Ludwig, l'abcès rétropharyngé, l'angio-œdème et la nécrolyse épidermique, qui menacent les voies aériennes ou la vie.", "entree": "q_ludwig"},
+ {"id": "E2", "n": "É2", "titre": "Classer la plainte", "but": "Le médecin sépare la lésion muqueuse aiguë, la lésion persistante, la masse et la sécheresse ou la brûlure sans lésion.", "entree": "q_lesion"},
+ {"id": "E3A", "n": "É3A", "titre": "Lésion muqueuse aiguë ou récidivante", "but": "Le médecin sépare l'herpès, la candidose et l'aphte.", "entree": "q_herpes"},
+ {"id": "E3B", "n": "É3B", "titre": "Lésion muqueuse persistante", "but": "Le médecin cherche un pemphigus, un carcinome ou une lésion précancéreuse, car une lésion qui persiste impose une biopsie.", "entree": "q_pemphigus"},
+ {"id": "E3C", "n": "É3C", "titre": "Masse ou tuméfaction", "but": "Le médecin sépare une atteinte des glandes salivaires d'un kyste cervical.", "entree": "q_salivaire"},
+ {"id": "E3D", "n": "É3D", "titre": "Sécheresse ou brûlure sans lésion", "but": "Le médecin cherche un syndrome de Sjögren, un médicament ou une stomatodynie.", "entree": "q_sjogren"},
+]
+
+PASSAGES = {
+ "E1>E2": "Les voies aériennes sont libres et aucune urgence ne se dessine : le médecin classe la plainte.",
+ "E2>E3A": "Une lésion muqueuse récente ou récidivante explique la douleur : le médecin en cherche la cause.",
+ "E2>E3B": "Une lésion persiste ou s'étend : le médecin cherche une maladie bulleuse ou une tumeur.",
+ "E2>E3C": "Une masse ou une tuméfaction est palpable : le médecin en cherche l'origine.",
+ "E2>E3D": "La bouche est sèche ou brûle sans lésion visible : le médecin cherche une cause générale ou médicamenteuse.",
+}
+
+Q = {
+ # É1
+ "q_ludwig": {"e": "E1", "q": "Le patient fébrile présente-t-il un plancher buccal induré des deux côtés, avec une langue protruse ou une dysphagie salivaire ?",
+   "pourquoi": "Une angine de Ludwig refoule la langue vers le pharynx et peut fermer les voies aériennes en quelques heures.",
+   "comment": "Le médecin palpe le plancher buccal et la région sous-mandibulaire, observe la langue et écoute la respiration.",
+   "oui": "dx:dx11", "non": "q_retro", "lo": "plancher induré", "ln": "plancher souple"},
+ "q_retro": {"e": "E1", "q": "Une odynophagie sévère avec bavage, voix étouffée et torticolis fébrile est-elle apparue après une angine, un soin dentaire ou un corps étranger ?",
+   "pourquoi": "Un abcès rétropharyngé refoule la paroi pharyngée et peut descendre vers le médiastin.",
+   "comment": "Le médecin examine la paroi postérieure du pharynx sans forcer, teste la mobilité du cou et cherche une douleur thoracique.",
+   "oui": "dx:dx12", "non": "q_oedeme", "lo": "abcès profond", "ln": "cou souple"},
+ "q_oedeme": {"e": "E1", "q": "Un œdème rapide de la langue ou des lèvres est-il apparu, surtout chez un patient sous IEC ?",
+   "pourquoi": "Un angio-œdème bradykinique ou histaminique peut obstruer le pharynx ; seul l'histaminique répond à l'adrénaline.",
+   "comment": "Le médecin cherche une urticaire, relit les médicaments, écoute la voix et la respiration et surveille la progression.",
+   "oui": "dx:dx14", "non": "q_sjs", "lo": "œdème", "ln": "aucun œdème"},
+ "q_sjs": {"e": "E1", "q": "Des érosions buccales étendues s'accompagnent-elles d'une conjonctivite, de lésions cutanées en cible ou d'un décollement, après un nouveau médicament ?",
+   "pourquoi": "Une nécrolyse épidermique tue par choc et sepsis ; l'arrêt du médicament suspect réduit le plus la mortalité.",
+   "comment": "Le médecin examine les yeux et la peau, cherche un signe de Nikolsky et relit les médicaments introduits récemment.",
+   "oui": "dx:dx13", "non": "q_lesion", "lo": "nécrolyse", "ln": "peau intacte"},
+ # É2
+ "q_lesion": {"e": "E2", "q": "Une lésion visible de la muqueuse, ulcération, érosion, vésicule ou plaque, explique-t-elle la plainte ?",
+   "pourquoi": "Une lésion visible oriente vers une infection, une maladie bulleuse ou une tumeur, alors qu'une bouche normale oriente vers une cause générale.",
+   "comment": "Le médecin examine toute la cavité buccale à la lampe, y compris sous la langue et le plancher.",
+   "oui": "q_persist", "non": "q_masse", "lo": "lésion visible", "ln": "muqueuse normale"},
+ "q_persist": {"e": "E2", "q": "La lésion persiste-t-elle depuis plus de trois semaines, ou s'étend-elle ?",
+   "pourquoi": "Une lésion qui ne guérit pas en trois semaines fait suspecter un carcinome ou une maladie bulleuse et impose une biopsie.",
+   "comment": "Le médecin date l'apparition de la lésion et la compare aux consultations précédentes.",
+   "oui": "q_pemphigus", "non": "q_herpes", "lo": "persistante", "ln": "récente"},
+ "q_masse": {"e": "E2", "q": "Une masse ou une tuméfaction de la bouche, d'une glande salivaire ou du cou est-elle palpable ?",
+   "pourquoi": "Une masse oriente vers une glande salivaire, un kyste ou une adénopathie.",
+   "comment": "Le médecin palpe les glandes salivaires, le plancher buccal et toutes les aires ganglionnaires du cou.",
+   "oui": "q_salivaire", "non": "q_sjogren", "lo": "masse", "ln": "aucune masse"},
+ # É3A
+ "q_herpes": {"e": "E3A", "q": "Un jeune enfant fébrile présente-t-il des vésicules et des érosions gingivales diffuses ?",
+   "pourquoi": "Une gingivostomatite herpétique primaire empêche l'enfant de boire et peut le déshydrater.",
+   "comment": "Le médecin examine les gencives, évalue l'hydratation et demande depuis quand les lésions sont apparues.",
+   "oui": "dx:dx5", "non": "q_muguet", "lo": "gingivostomatite", "ln": "pas de vésicule"},
+ "q_muguet": {"e": "E3A", "q": "Des plaques blanches se détachent-elles au grattage, chez un patient sous corticoïde inhalé, antibiotique, prothèse ou immunodéprimé ?",
+   "pourquoi": "Une candidose forme des plaques détachables, alors qu'une plaque non détachable fait suspecter une leucoplasie.",
+   "comment": "Le médecin gratte doucement la plaque avec un abaisse-langue et relit les traitements.",
+   "oui": "dx:dx2", "non": "q_aphte", "lo": "plaques détachables", "ln": "pas de plaque"},
+ "q_aphte": {"e": "E3A", "q": "Les ulcérations sont-elles rondes, à fond jaunâtre et halo rouge, récidivantes et guérissant seules ?",
+   "pourquoi": "Une aphtose bénigne guérit seule, mais des aphtes bipolaires ou une uvéite font rechercher une maladie de Behçet.",
+   "comment": "Le médecin examine les ulcérations, demande les récidives et cherche des lésions génitales ou une atteinte oculaire.",
+   "oui": "dx:dx1", "non": "imp:aigu", "lo": "aphtes", "ln": "autre lésion"},
+ # É3B
+ "q_pemphigus": {"e": "E3B", "q": "Des érosions buccales douloureuses persistent-elles, avec un décollement de la muqueuse au frottement ou des bulles cutanées ?",
+   "pourquoi": "Un pemphigus vulgaire débute souvent par la bouche et expose au sepsis par surinfection.",
+   "comment": "Le médecin frotte doucement la muqueuse saine voisine, examine la peau et demande une biopsie avec immunofluorescence.",
+   "oui": "dx:dx15", "non": "q_carcinome", "lo": "érosions bulleuses", "ln": "pas de décollement"},
+ "q_carcinome": {"e": "E3B", "q": "La lésion est-elle indurée, saignante, avec otalgie réflexe, trismus ou adénopathie dure, chez un fumeur ou un buveur ?",
+   "pourquoi": "Ces signes désignent un carcinome épidermoïde de la bouche ou de l'oropharynx.",
+   "comment": "Le médecin palpe la base de la lésion et les ganglions du cou et adresse le patient à l'ORL pour une biopsie.",
+   "oui": "dx:dx6", "non": "q_leuco", "lo": "signes tumoraux", "ln": "lésion souple"},
+ "q_leuco": {"e": "E3B", "q": "Une plaque blanche non détachable ou un réseau blanc réticulé persiste-t-il sur la muqueuse ?",
+   "pourquoi": "Une leucoplasie ou un lichen plan buccal peuvent évoluer vers une dysplasie puis un carcinome.",
+   "comment": "Le médecin gratte la plaque, la photographie, demande la consommation de tabac et de snus et propose une biopsie.",
+   "oui": "dx:dx7", "non": "imp:biopsie", "lo": "plaque persistante", "ln": "autre lésion"},
+ # É3C
+ "q_salivaire": {"e": "E3C", "q": "La tuméfaction siège-t-elle dans une glande salivaire, gonfle-t-elle aux repas, ou une masse parotidienne est-elle palpable ?",
+   "pourquoi": "Une lithiase distend la glande au repas, alors qu'une masse fixe fait rechercher une tumeur.",
+   "comment": "Le médecin palpe la glande, observe l'orifice du canal excréteur et teste le nerf facial.",
+   "oui": "dx:dx8", "non": "q_kyste", "lo": "glande salivaire", "ln": "hors glande"},
+ "q_kyste": {"e": "E3C", "q": "Une masse cervicale lisse est-elle médiane et mobile à la déglutition, ou latérale le long du sterno-cléido-mastoïdien, chez un enfant ou un adulte jeune ?",
+   "pourquoi": "Un kyste du tractus thyréoglosse ou branchial est un reliquat embryonnaire, mais une masse latérale kystique de l'adulte peut être une métastase.",
+   "comment": "Le médecin fait tirer la langue et avaler en palpant la masse, puis demande une échographie cervicale.",
+   "oui": "dx:dx10", "non": "imp:masse", "lo": "kyste typique", "ln": "masse atypique"},
+ # É3D
+ "q_sjogren": {"e": "E3D", "q": "La sécheresse buccale s'accompagne-t-elle d'une sécheresse oculaire, d'une parotidomégalie ou d'arthralgies ?",
+   "pourquoi": "Un syndrome de Gougerot-Sjögren détruit les glandes salivaires et lacrymales et expose au lymphome.",
+   "comment": "Le médecin interroge sur les yeux secs, palpe les parotides et demande les anticorps anti-SSA et anti-SSB.",
+   "oui": "dx:dx4", "non": "q_xero", "lo": "syndrome sec", "ln": "yeux normaux"},
+ "q_xero": {"e": "E3D", "q": "Le patient prend-il des médicaments anticholinergiques, des psychotropes ou de nombreux médicaments ?",
+   "pourquoi": "Les anticholinergiques bloquent la sécrétion salivaire ; la déprescription est la mesure la plus efficace.",
+   "comment": "Le médecin réalise une revue complète de la médication.",
+   "oui": "dx:dx3", "non": "q_brulure", "lo": "médicament xérogène", "ln": "aucun médicament"},
+ "q_brulure": {"e": "E3D", "q": "Une brûlure continue de la langue ou des lèvres persiste-t-elle sur une muqueuse normale ?",
+   "pourquoi": "La stomatodynie se retient après exclusion des carences, du diabète et de la candidose.",
+   "comment": "Le médecin examine la muqueuse et demande la ferritine, la vitamine B12, les folates et la glycémie.",
+   "oui": "dx:dx9", "non": "imp:sec", "lo": "brûlure", "ln": "aucune brûlure"},
+}
+
+IMPASSES = {
+ "aigu": {"titre": "La lésion aiguë reste inexpliquée", "texte": "Le médecin revoit le patient sous deux à trois semaines et demande une biopsie si la lésion persiste."},
+ "biopsie": {"titre": "La lésion persistante reste inexpliquée", "texte": "Le médecin adresse le patient à l'ORL ou au médecin-dentiste pour une biopsie, sans traitement d'épreuve."},
+ "masse": {"titre": "La masse reste inexpliquée", "texte": "Le médecin demande une échographie cervicale et adresse le patient à l'ORL, car une masse cervicale de l'adulte est une métastase jusqu'à preuve du contraire."},
+ "sec": {"titre": "La sécheresse reste inexpliquée", "texte": "Le médecin recherche un diabète, une déshydratation et une carence, puis adresse le patient selon les signes associés."},
+}
+
+SORTIES = {
+ "dx1": [{"q": "Une ulcération ne guérit-elle pas en deux à trois semaines, ou sa base est-elle indurée ?", "vers": "q_carcinome", "pourquoi": "Une biopsie doit exclure un carcinome."}],
+ "dx2": [{"q": "Une plaque blanche ne se détache-t-elle pas au grattage ?", "vers": "q_leuco", "pourquoi": "Une leucoplasie impose une biopsie."}],
+ "dx3": [{"q": "Une sécheresse oculaire ou une parotidomégalie apparaissent-elles ?", "vers": "q_sjogren", "pourquoi": "Un syndrome de Sjögren doit être recherché."}],
+ "dx9": [{"q": "Une lésion visible ou une ulcération apparaît-elle ?", "vers": "q_lesion", "pourquoi": "Toute lésion visible exclut la stomatodynie essentielle et impose une biopsie."}],
+ "dx7": [{"q": "La plaque devient-elle indurée, ulcérée ou saignante ?", "vers": "q_carcinome", "pourquoi": "Ces signes orientent vers un carcinome."}],
+ "dx8": [{"q": "Le plancher buccal devient-il induré des deux côtés avec une protrusion de la langue ?", "vers": "q_ludwig", "pourquoi": "Une angine de Ludwig menace les voies aériennes."}],
+ "dx10": [{"q": "Le patient a-t-il plus de 40 ans ?", "vers": "imp:masse", "pourquoi": "Une masse latérale kystique après 40 ans est une métastase d'un carcinome oropharyngé jusqu'à preuve du contraire."}],
+}

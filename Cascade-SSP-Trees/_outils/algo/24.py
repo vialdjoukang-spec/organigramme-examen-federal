@@ -1,0 +1,115 @@
+SSP = (24, "S1.8")
+# Algorithme décisionnel du SSP S1.8 (écoulement auriculaire) : questions oui/non, étages communicants, sorties de contrôle.
+ETAGES = [
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord une complication endocrânienne ou labyrinthique, une otoliquorrhée et une otite externe nécrosante.", "entree": "q_endocrane"},
+ {"id": "E2", "n": "É2", "titre": "Localiser la source de l'écoulement", "but": "Le médecin sépare l'atteinte du pavillon, l'otorrhée de l'oreille moyenne, le conduit douloureux et le conduit prurigineux.", "entree": "q_pavillon"},
+ {"id": "E3A", "n": "É3A", "titre": "Pavillon rouge ou décollé", "but": "Le médecin sépare la mastoïdite de la périchondrite.", "entree": "q_mastoid"},
+ {"id": "E3B", "n": "É3B", "titre": "Écoulement venant de l'oreille moyenne", "but": "Le médecin sépare l'otite aiguë perforée, l'otorrhée sur drain, le cholestéatome et l'otite chronique.", "entree": "q_oma"},
+ {"id": "E3C", "n": "É3C", "titre": "Conduit douloureux", "but": "Le médecin cherche un corps étranger, une tumeur, un furoncle ou une otite externe.", "entree": "q_cetranger"},
+ {"id": "E3D", "n": "É3D", "titre": "Conduit prurigineux", "but": "Le médecin sépare l'otomycose de l'eczéma du conduit.", "entree": "q_mycose"},
+]
+
+PASSAGES = {
+ "E1>E2": "Aucune complication grave ne se dessine : le médecin nettoie le conduit et localise la source de l'écoulement.",
+ "E2>E3A": "Le pavillon ou la région rétro-auriculaire est atteint : le médecin sépare mastoïdite et périchondrite.",
+ "E2>E3B": "Le tympan est perforé ou porte un drain : le médecin cherche la cause dans l'oreille moyenne.",
+ "E2>E3C": "Le tympan est intact et le conduit fait mal : le médecin cherche une cause du conduit.",
+ "E2>E3D": "Le conduit démange plus qu'il ne fait mal : le médecin cherche un champignon ou un eczéma.",
+}
+
+Q = {
+ # É1
+ "q_endocrane": {"e": "E1", "q": "L'otorrhée s'accompagne-t-elle d'une raideur de nuque, d'une somnolence, d'un déficit focal, ou d'un grand vertige avec surdité brutale ?",
+   "pourquoi": "Ces signes trahissent une labyrinthite suppurée ou une complication endocrânienne qui exige l'antibiothérapie IV dans l'heure.",
+   "comment": "Le médecin cherche une raideur méningée, évalue la vigilance, examine les nerfs crâniens et la coordination, et cherche un nystagmus.",
+   "oui": "dx:dx14", "non": "q_lcr", "lo": "signes endocrâniens", "ln": "aucun signe"},
+ "q_lcr": {"e": "E1", "q": "L'écoulement est-il clair et unilatéral après un traumatisme crânien ou une chirurgie de l'oreille ?",
+   "pourquoi": "Un écoulement clair dans ce contexte est une otoliquorrhée jusqu'à preuve du contraire, avec un risque de méningite à pneumocoque.",
+   "comment": "Le médecin recueille l'écoulement pour doser la bêta-2 transferrine et recherche un hématome extradural.",
+   "oui": "dx:dx13", "non": "q_oen", "lo": "écoulement clair", "ln": "écoulement non clair"},
+ "q_oen": {"e": "E1", "q": "Un patient diabétique âgé ou immunodéprimé souffre-t-il la nuit depuis des semaines, avec des granulations du plancher du conduit ?",
+   "pourquoi": "L'otite externe nécrosante est une ostéomyélite de la base du crâne qui atteint les nerfs crâniens.",
+   "comment": "Le médecin examine le plancher du conduit à l'otoscope, teste le nerf facial et la déglutition et mesure la glycémie.",
+   "oui": "dx:dx11", "non": "q_pavillon", "lo": "terrain et granulations", "ln": "terrain sain"},
+ # É2
+ "q_pavillon": {"e": "E2", "q": "Le pavillon est-il rouge, chaud, épaissi ou décollé ?",
+   "pourquoi": "Une atteinte du pavillon traduit une mastoïdite ou une périchondrite, deux urgences ORL.",
+   "comment": "Le médecin compare les deux pavillons de face et de dos et palpe la région rétro-auriculaire.",
+   "oui": "q_mastoid", "non": "q_tympan", "lo": "pavillon atteint", "ln": "pavillon normal"},
+ "q_tympan": {"e": "E2", "q": "Après nettoyage, l'otoscopie montre-t-elle une perforation du tympan ou un drain transtympanique ?",
+   "pourquoi": "Un tympan ouvert désigne l'oreille moyenne comme source et interdit les gouttes ototoxiques.",
+   "comment": "Le médecin aspire doucement le conduit puis examine le tympan à l'otoscope.",
+   "oui": "q_oma", "non": "q_douleur", "lo": "tympan ouvert", "ln": "tympan fermé"},
+ "q_douleur": {"e": "E2", "q": "La douleur domine-t-elle, aggravée par la traction du pavillon ou la pression du tragus ?",
+   "pourquoi": "Une douleur du conduit oriente vers une infection bactérienne, un furoncle, un corps étranger ou une tumeur, alors que le prurit oriente vers un champignon ou un eczéma.",
+   "comment": "Le médecin tire doucement le pavillon et appuie sur le tragus.",
+   "oui": "q_cetranger", "non": "q_mycose", "lo": "douleur", "ln": "prurit"},
+ # É3A
+ "q_mastoid": {"e": "E3A", "q": "Le pavillon est-il décollé, avec une tuméfaction rétro-auriculaire douloureuse et de la fièvre ?",
+   "pourquoi": "Une mastoïdite aiguë peut former un abcès sous-périosté et diffuser vers l'encéphale.",
+   "comment": "Le médecin palpe la mastoïde, prend la température et examine le tympan.",
+   "oui": "dx:dx12", "non": "q_perichondr", "lo": "mastoïdite", "ln": "mastoïde normale"},
+ "q_perichondr": {"e": "E3A", "q": "Le pavillon est-il rouge, chaud et épaissi alors que le lobule reste normal ?",
+   "pourquoi": "Le lobule ne contient pas de cartilage : une rougeur qui l'épargne signe une périchondrite.",
+   "comment": "Le médecin examine le lobule, cherche un piercing de l'hélix et palpe une fluctuation.",
+   "oui": "dx:dx15", "non": "imp:pavillon", "lo": "lobule épargné", "ln": "lobule atteint"},
+ # É3B
+ "q_oma": {"e": "E3B", "q": "L'écoulement purulent est-il apparu brutalement après une otalgie fébrile qu'il a soulagée ?",
+   "pourquoi": "Une otite moyenne aiguë perfore le tympan sous la pression du pus.",
+   "comment": "Le médecin fait préciser la chronologie de la douleur, de la fièvre et de l'écoulement.",
+   "oui": "dx:dx2", "non": "q_drain", "lo": "aiguë fébrile", "ln": "pas d'épisode aigu"},
+ "q_drain": {"e": "E3B", "q": "L'enfant porte-t-il un drain transtympanique ?",
+   "pourquoi": "Une infection de la caisse se draine à travers le drain et se traite par gouttes.",
+   "comment": "Le médecin repère le drain à l'otoscope et demande la date de pose.",
+   "oui": "dx:dx7", "non": "q_cholest", "lo": "drain", "ln": "pas de drain"},
+ "q_cholest": {"e": "E3B", "q": "L'otorrhée chronique est-elle fétide, avec des squames blanchâtres ou une perforation marginale ?",
+   "pourquoi": "Un cholestéatome érode l'os, le canal facial et le labyrinthe et exige la chirurgie.",
+   "comment": "Le médecin examine le bord de la perforation et la région de la membrane flaccide, puis demande un scanner des rochers.",
+   "oui": "dx:dx5", "non": "q_omc", "lo": "fétide", "ln": "non fétide"},
+ "q_omc": {"e": "E3B", "q": "L'écoulement récidive-t-il à travers une perforation centrale, souvent après contact avec l'eau ?",
+   "pourquoi": "Une otite moyenne chronique suppurée simple réinfecte une caisse restée ouverte.",
+   "comment": "Le médecin examine la perforation et demande un audiogramme.",
+   "oui": "dx:dx4", "non": "imp:moyenne", "lo": "perforation centrale", "ln": "autre aspect"},
+ # É3C
+ "q_cetranger": {"e": "E3C", "q": "Un objet est-il visible dans le conduit, ou une pile bouton a-t-elle pu y être introduite ?",
+   "pourquoi": "Une pile bouton nécrose rapidement le conduit, et tout corps étranger surinfecté entretient l'écoulement.",
+   "comment": "Le médecin examine le conduit à l'otoscope et interroge l'enfant et les parents.",
+   "oui": "dx:dx9", "non": "q_carcinome", "lo": "corps étranger", "ln": "conduit libre"},
+ "q_carcinome": {"e": "E3C", "q": "Un sujet âgé présente-t-il une otorrhée sanglante qui résiste à deux cures de gouttes, avec ulcération ou bourgeon du conduit ?",
+   "pourquoi": "Un carcinome épidermoïde du conduit se cache derrière une otite traînante.",
+   "comment": "Le médecin examine le conduit au microscope et demande une biopsie rapide.",
+   "oui": "dx:dx10", "non": "q_furoncle", "lo": "lésion suspecte", "ln": "pas de lésion"},
+ "q_furoncle": {"e": "E3C", "q": "Une tuméfaction rouge et très douloureuse est-elle localisée à l'entrée du conduit ?",
+   "pourquoi": "Un furoncle infecte un follicule pileux du tiers externe du conduit.",
+   "comment": "Le médecin examine l'entrée du conduit et mesure la glycémie capillaire.",
+   "oui": "dx:dx8", "non": "q_oe", "lo": "furoncle", "ln": "conduit diffusément atteint"},
+ "q_oe": {"e": "E3C", "q": "Le conduit est-il rouge et œdématié sur toute sa longueur, souvent après une baignade ?",
+   "pourquoi": "L'humidité altère la barrière cutanée et favorise une otite externe bactérienne.",
+   "comment": "Le médecin examine le conduit à l'otoscope et demande les baignades et l'usage de cotons-tiges.",
+   "oui": "dx:dx1", "non": "imp:conduit", "lo": "otite externe", "ln": "conduit peu inflammatoire"},
+ # É3D
+ "q_mycose": {"e": "E3D", "q": "Le conduit contient-il des filaments, des spores ou un dépôt cotonneux ?",
+   "pourquoi": "Une otomycose se développe dans un conduit humide, souvent après des gouttes antibiotiques répétées.",
+   "comment": "Le médecin examine le conduit à l'otoscope et demande les traitements locaux récents.",
+   "oui": "dx:dx3", "non": "q_eczema", "lo": "champignon", "ln": "pas de filament"},
+ "q_eczema": {"e": "E3D", "q": "La peau du conduit est-elle sèche, squameuse ou suintante, avec un eczéma ou une dermite séborrhéique ailleurs ?",
+   "pourquoi": "Un eczéma du conduit entretient le prurit et le grattage.",
+   "comment": "Le médecin examine le conduit, le cuir chevelu et les plis du visage.",
+   "oui": "dx:dx6", "non": "imp:conduit", "lo": "eczéma", "ln": "peau normale"},
+}
+
+IMPASSES = {
+ "pavillon": {"titre": "L'atteinte du pavillon reste inexpliquée", "texte": "Le médecin adresse le patient à l'ORL le jour même, car une infection du cartilage ou de la mastoïde évolue vite."},
+ "moyenne": {"titre": "La cause de l'otorrhée reste inexpliquée", "texte": "Le médecin fait aspirer le conduit sous microscope par l'ORL, prélève l'écoulement et demande un scanner des rochers si l'otorrhée persiste."},
+ "conduit": {"titre": "La lésion du conduit reste inexpliquée", "texte": "Le médecin nettoie le conduit, prélève l'écoulement et adresse le patient à l'ORL si l'otorrhée persiste malgré les gouttes."},
+}
+
+SORTIES = {
+ "dx1": [{"q": "Le patient est-il diabétique âgé, avec une douleur nocturne qui persiste ?", "vers": "q_oen", "pourquoi": "Une otite externe nécrosante doit être exclue en urgence."},
+         {"q": "Le pavillon devient-il rouge en épargnant le lobule ?", "vers": "q_perichondr", "pourquoi": "Une périchondrite impose une antibiothérapie active sur Pseudomonas aeruginosa."}],
+ "dx2": [{"q": "Le pavillon se décolle-t-il, ou une paralysie faciale, une raideur de nuque ou un vertige apparaissent-ils ?", "vers": "q_endocrane", "pourquoi": "Une complication de l'otite impose une hospitalisation immédiate."}],
+ "dx4": [{"q": "L'otorrhée devient-elle fétide, ou un vertige apparaît-il à la pression du tragus ?", "vers": "q_cholest", "pourquoi": "Ces signes font suspecter un cholestéatome ou une fistule labyrinthique."}],
+ "dx6": [{"q": "La lésion devient-elle unilatérale, ulcérée, saignante ou résistante au traitement ?", "vers": "q_carcinome", "pourquoi": "Une biopsie doit exclure un carcinome du conduit."}],
+ "dx3": [{"q": "Le patient est-il immunodéprimé, avec une otalgie intense ou une otorrhée sanglante ?", "vers": "q_oen", "pourquoi": "Une forme invasive doit être suspectée."}],
+ "dx7": [{"q": "Une fièvre élevée, une douleur rétro-auriculaire ou un pavillon décollé apparaissent-ils ?", "vers": "q_mastoid", "pourquoi": "Une mastoïdite impose une hospitalisation."}],
+}

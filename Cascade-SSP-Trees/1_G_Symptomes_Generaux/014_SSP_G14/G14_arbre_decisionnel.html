@@ -1,0 +1,2819 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel G14</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 14,
+  "code": "G14",
+  "titre": "Décès inattendu ou mort subite",
+  "circuit": "MIXTE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/1_G_Symptomes_Generaux/14_SSP_G14_Aud_Neon1/json_G14_audité_1X_neon",
+  "regle_or": "Le médecin réanime d'abord sans interruption du massage, cherche et traite pendant la réanimation les causes réversibles (4 H et 4 T), puis oriente selon le prodrome vers le cœur, l'aorte, le cerveau ou les voies aériennes ; devant tout décès inexpliqué, violent, d'enfant ou lié aux soins, il ne signe pas de mort naturelle, avise la police ou le ministère public et conserve le sang EDTA pour la génétique familiale.",
+  "passation": "Orcha_2 → Orcha_1, faits tirés des fiches auditées (la fiche fait foi)"
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le médecin fait face à un arrêt cardiaque, à une mort subite ou à un décès inattendu.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "G14 · Décès inattendu ou mort subite",
+     "src": "Phase_A",
+     "faits_fiche_auditee": {
+      "cim": "R96.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une syncope pendant l'effort est un drapeau rouge absolu de mort subite cardiaque chez le sujet jeune.",
+       "QTc supérieur à 500 ms, Brugada type 1 spontané et onde epsilon imposent une évaluation rythmologique rapide.",
+       "Une noyade ou un accident solitaire inexpliqué chez un apparenté jeune justifie un dépistage familial.",
+       "Violence, toxique, accident, enfant ou décès au cours d'un soin imposent d'aviser police ou ministère public."
+      ],
+      "conduite_aigue": [
+       "Le massage débute immédiatement à 5 à 6 cm de profondeur et 100 à 120 compressions par minute.",
+       "Adrénaline 1 mg et amiodarone 300 mg sont injectées après le troisième choc dans un rythme choquable.",
+       "Les 4 H et les 4 T sont recherchés pendant la réanimation sans interrompre le massage.",
+       "Une directive anticipée valable ou une décision de non-réanimation documentée doit être respectée."
+      ],
+      "protocole_lignes": [
+       "Fibrillation ventriculaire ou tachycardie ventriculaire sans pouls | Choc biphasique de 150 à 200 J, massage 2 minutes entre les chocs | Adrénaline 1 mg IV après le 3e choc puis toutes les 3 à 5 minutes ; amiodarone 300 mg IV après le 3e choc | Amiodarone 150 mg après le 5e choc ; lidocaïne 1 mg/kg …",
+       "Asystolie ou activité électrique sans pouls | Massage et adrénaline 1 mg IV ou intraosseuse dès que possible | Adrénaline 1 mg toutes les 3 à 5 minutes, recherche des 4 H et 4 T | Traitement ciblé de la cause : drainage, exsufflation, thrombolyse | Arrêt discuté après 20 minutes sans cause …",
+       "Torsades de pointes | Sulfate de magnésium 2 g IV en 10 minutes | Correction du potassium au-dessus de 4,5 mmol/L, arrêt des médicaments allongeant le QT | Isoprénaline ou stimulation électrique pour accélérer la fréquence | DFGe inférieur à 30 : surveiller la magnésémie ; sujet âgé : revoir toutes …",
+       "Hyperkaliémie avec arrêt | Gluconate de calcium 10 % 30 mL IV ou chlorure de calcium 10 % 10 mL | Insuline rapide 10 UI avec glucose 25 g IV, bicarbonate de sodium si acidose | Hémodialyse en urgence, réanimation prolongée possible | DFGe inférieur à 30 : dialyse prioritaire ; surveillance …"
+      ],
+      "pkpd": [
+       "Adrénaline (épinéphrine) 1 mg/mL ampoules — Arrêt cardiaque : 1 mg IV ou intraosseux toutes les 3 à 5 minutes ; anaphylaxie : 0,5 mg IM ; aucune adaptation si DFGe inférieur à 30 ; grossesse : même …",
+       "Amiodarone (Cordarone et génériques) — Arrêt : 300 mg IV après le 3e choc, puis 150 mg après le 5e ; aucune adaptation si DFGe inférieur à 30 ; grossesse : seulement si bénéfice vital",
+       "Bisoprolol (Concor et génériques) — 1,25 mg une fois par jour puis titration jusqu'à 10 mg ; DFGe inférieur à 20 : maximum 10 mg ; sujet âgé : titration lente ; grossesse : surveillance fœtale",
+       "Sulfate de magnésium 20 % solution injectable — 2 g IV en 10 minutes, répétable une fois ; DFGe inférieur à 30 : surveiller la magnésémie ; grossesse : utilisable",
+       "Sertraline (Zoloft) — 50 mg par jour, puis 100 à 200 mg ; sujet âgé : 25 mg au début ; DFGe inférieur à 30 : sans adaptation ; grossesse : option possible après évaluation"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : adrénaline, amiodarone, bisoprolol, sulfate de magnésium, altéplase, Zoloft (n° 52251)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des catécholamines, antiarythmiques, bêtabloquants et thrombolytiques",
+       "Swiss Resuscitation Council (SRC) : Directives de réanimation 2021, adaptation suisse des recommandations ERC",
+       "Académie suisse des sciences médicales (ASSM) : Directives médico-éthiques : constat du décès en vue de la transplantation et mesures de réanimation"
+      ]
+     },
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Le médecin débute le massage immédiatement à 5 à 6 cm de profondeur et 100 à 120 compressions par minute, sauf directive anticipée valable ou signe de mort certaine.",
+     "si": "Une personne s'effondre sans pouls, est retrouvée inanimée ou décède de façon inattendue.",
+     "geste": "Le médecin alerte le 144, masse, défibrille un rythme choquable, injecte adrénaline 1 mg et amiodarone 300 mg après le troisième choc, et recherche les 4 H et les 4 T sans interrompre le massage.",
+     "mecanisme": {
+      "declencheur": "Une arythmie ventriculaire, une asystolie ou une activité électrique sans pouls arrêtent la circulation.",
+      "cascade": "Le cerveau et le myocarde privés d'oxygène accumulent des lésions en quelques minutes.",
+      "consequence_cible": "Seuls le massage, la défibrillation précoce et le traitement de la cause réversible rétablissent une circulation utile."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il réanimable, et une cause réversible est-elle présente ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Réanimabilité · rythme · 4 H et 4 T · contexte médico-légal",
+     "src": "Phase_A",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Le médecin respecte une directive anticipée valable, réanime tout autre patient et cherche les causes réversibles pendant le massage.",
+     "si": "Le patient est en arrêt, vient d'être récupéré, ou le corps est découvert ; l'entourage rapporte une syncope d'effort, une douleur, une céphalée, une dyspnée ou une crise.",
+     "geste": "Le médecin analyse le rythme, défibrille la fibrillation ventriculaire, cherche hyperkaliémie, hypoxie, hypovolémie, hypothermie, pneumothorax, tamponnade, thrombose et toxiques, et note le contexte. Violence, toxique, accident, enfant ou décès au cours d'un soin imposent d'aviser police ou ministère public ; un QTc supérieur à 500 ms, un Brugada type 1 spontané ou une onde epsilon chez un survivant imposent une évaluation rythmologique rapide.",
+     "mecanisme": {
+      "declencheur": "Un arrêt survient sur une cause réversible, cardiaque, neurologique, respiratoire ou génétique.",
+      "cascade": "Chaque minute sans circulation réduit la survie et chaque indice perdu empêche le diagnostic familial.",
+      "consequence_cible": "Le médecin traite d'abord ce qui se corrige pendant la réanimation, puis protège l'enquête et la famille."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Causes réversibles pendant la réanimation",
+   "question": "Une hyperkaliémie, un pneumothorax sous tension, une tamponnade, une embolie massive ou une anaphylaxie expliquent-ils l'arrêt ?",
+   "noeuds": [
+    {
+     "id": "dx21",
+     "type": "rouge",
+     "label": "Hyperkaliémie sévère avec asystolie ou dissociation électromécanique",
+     "dx": [
+      "DX.21"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des ondes T pointues, des QRS larges ou une onde sinusoïdale chez un insuffisant rénal ou sous potassium imposent le calcium immédiat.",
+     "si": "Le patient dialysé, insuffisant rénal ou sous perfusion de potassium présente une bradycardie, des QRS larges ou un arrêt.",
+     "geste": "Le médecin injecte le gluconate de calcium 10 % 10 à 30 mL IV, ou le chlorure de calcium 10 mL en cas d'arrêt, puis l'insuline rapide 10 UI avec 25 g de glucose IV et le salbutamol nébulisé 10 à 20 mg ; il prolonge la réanimation le temps de dialyser.",
+     "mecanisme": {
+      "declencheur": "Le potassium extracellulaire s'élève brutalement.",
+      "cascade": "Le potentiel de repos se dépolarise et les canaux sodiques s'inactivent.",
+      "consequence_cible": "La conduction ralentit jusqu'à l'onde sinusoïdale et l'asystolie ; le calcium stabilise la membrane en quelques minutes."
+     },
+     "src": "DX.21",
+     "faits_fiche_auditee": {
+      "cim": "E87.5",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Ondes T pointues, perte de l'onde P, QRS larges et onde sinusoïdale imposent le calcium immédiat.",
+       "Le syndrome BRASH associe bradycardie, insuffisance rénale, bloc, choc et hyperkaliémie parfois modérée.",
+       "Une kaliémie persistante malgré l'insuline et le salbutamol impose une dialyse en urgence.",
+       "Un arrêt inexpliqué après une perfusion de potassium impose de conserver les perfusions et d'informer la police."
+      ],
+      "diagnostic": [
+       "Ondes T pointues, perte de l'onde P, QRS larges et onde sinusoïdale imposent le calcium immédiat.",
+       "Le syndrome BRASH associe bradycardie, insuffisance rénale, bloc, choc et hyperkaliémie parfois modérée.",
+       "Une kaliémie persistante malgré l'insuline et le salbutamol impose une dialyse en urgence."
+      ],
+      "conduite_aigue": [
+       "Gluconate de calcium 10 % 10 à 30 mL IV, ou chlorure de calcium 10 mL en cas d'arrêt.",
+       "Insuline rapide 10 UI avec 25 g de glucose IV et salbutamol nébulisé 10 à 20 mg.",
+       "Furosémide si diurèse, liant potassique, puis hémodialyse en cas d'anurie ou de réfractarité.",
+       "En cas d'arrêt sur hyperkaliémie, la réanimation se prolonge le temps d'agir et de dialyser."
+      ],
+      "protocole_lignes": [
+       "Signes ECG d'hyperkaliémie | Gluconate de calcium 10 % 10 à 30 mL IV en 5 à 10 minutes | Nouvelle dose si persistance des signes ECG après 5 minutes | Chlorure de calcium 10 % 10 mL IV par voie centrale | Effet 30 à 60 minutes ; prudence sous digoxine ; grossesse : utilisable",
+       "Transfert intracellulaire | Insuline rapide 10 UI IV avec 25 g de glucose IV | Salbutamol nébulisé 10 à 20 mg en association | Bicarbonate de sodium 50 mmol IV si acidose sévère | Glycémie horaire 4 à 6 heures ; DFGe inférieur à 30 : perfusion de glucose 10 % ; sujet âgé : salbutamol à dose réduite …",
+       "Élimination du potassium | Furosémide 40 à 80 mg IV si diurèse conservée | Cyclosilicate de zirconium sodique 10 g trois fois par jour | Hémodialyse en urgence si anurie ou réfractarité | Kaliémie horaire ; DFGe inférieur à 30 : dialyse souvent nécessaire ; grossesse : avis néphrologique",
+       "Arrêt cardiaque sur hyperkaliémie | Chlorure de calcium 10 % 10 mL IV en bolus | Insuline 10 UI avec 25 g de glucose et bicarbonate 50 mmol IV | Dialyse pendant la réanimation ou assistance extracorporelle | Réanimation prolongée ; conservation des prélèvements ante-mortem"
+      ],
+      "pkpd": [
+       "Gluconate de calcium 10 % (solution injectable) — 10 à 30 mL IV en 5 à 10 minutes, renouvelable après 5 minutes si signes ECG persistants ; DFGe inférieur à 30 : pas d'adaptation ; grossesse : …",
+       "Insuline humaine rapide (Actrapid HM, n° 44610) — 10 UI IV avec 25 g de glucose IV ; perfusion de glucose 10 % si glycémie initiale inférieure à 7 mmol/L ; DFGe inférieur à 30 : risque d'hypoglycémie …",
+       "Salbutamol (Ventolin et génériques) — 10 à 20 mg nébulisés en 10 minutes ; sujet âgé ou coronarien : 10 mg sous monitorage ; DFGe inférieur à 30 : pas d'adaptation ; grossesse : utilisable",
+       "Furosémide (Lasix et génériques) — 40 à 80 mg IV si diurèse conservée ; DFGe inférieur à 30 : doses plus élevées nécessaires, jusqu'à 250 mg ; sujet âgé : surveillance volémique ; grossesse : …",
+       "Cyclosilicate de zirconium sodique (Lokelma) — 10 g trois fois par jour pendant 48 heures, puis 5 à 10 g par jour en entretien ; DFGe inférieur à 30 : pas d'adaptation ; grossesse : données limitées …"
+      ],
+      "sources_suisses": [
+       "Swissmedic – Information professionnelle suisse : Notices officielles : gluconate de calcium, Actrapid HM (n° 44610), salbutamol, furosémide, Lokelma",
+       "HCI Solutions – Compendium suisse des médicaments : Monographies des sels de calcium, insulines, diurétiques et liants potassiques",
+       "Swiss Resuscitation Council : Recommandations de réanimation adoptées pour la Suisse",
+       "Confédération suisse – Fedlex : Code de procédure pénale suisse, article 253 : décès suspects"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'hyperkaliémie sévère (1re, 2e et 3e ligne, escalade et adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Signes ECG d'hyperkaliémie",
+        "Gluconate de calcium 10 % 10 à 30 mL IV en 5 à 10 minutes",
+        "Nouvelle dose si persistance des signes ECG après 5 minutes",
+        "Chlorure de calcium 10 % 10 mL IV par voie centrale",
+        "Effet 30 à 60 minutes ; prudence sous digoxine ; grossesse : utilisable"
+       ],
+       [
+        "Transfert intracellulaire",
+        "Insuline rapide 10 UI IV avec 25 g de glucose IV",
+        "Salbutamol nébulisé 10 à 20 mg en association",
+        "Bicarbonate de sodium 50 mmol IV si acidose sévère",
+        "Glycémie horaire 4 à 6 heures ; DFGe inférieur à 30 : perfusion de glucose 10 % ; sujet âgé : salbutamol à dose réduite si coronaropathie"
+       ],
+       [
+        "Élimination du potassium",
+        "Furosémide 40 à 80 mg IV si diurèse conservée",
+        "Cyclosilicate de zirconium sodique 10 g trois fois par jour",
+        "Hémodialyse en urgence si anurie ou réfractarité",
+        "Kaliémie horaire ; DFGe inférieur à 30 : dialyse souvent nécessaire ; grossesse : avis néphrologique"
+       ],
+       [
+        "Arrêt cardiaque sur hyperkaliémie",
+        "Chlorure de calcium 10 % 10 mL IV en bolus",
+        "Insuline 10 UI avec 25 g de glucose et bicarbonate 50 mmol IV",
+        "Dialyse pendant la réanimation ou assistance extracorporelle",
+        "Réanimation prolongée ; conservation des prélèvements ante-mortem"
+       ]
+      ],
+      "fichier": "DX.21.json"
+     }
+    },
+    {
+     "id": "dx17",
+     "type": "rouge",
+     "label": "Pneumothorax sous tension suffocant",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une détresse respiratoire avec asymétrie et choc impose la décompression immédiate, avant toute radiographie.",
+     "si": "Le patient traumatisé, ventilé ou porteur d'une maladie pulmonaire désature, devient hypotendu et présente un hémithorax silencieux et distendu.",
+     "geste": "Le médecin décompresse sans délai par exsufflation à l'aiguille de 7 à 8 centimètres ou par thoracostomie digitale au 4e ou 5e espace axillaire antérieur, bilatérale dans l'arrêt traumatique, puis pose un drain thoracique.",
+     "mecanisme": {
+      "declencheur": "Une brèche pleurale fonctionne comme une valve unidirectionnelle.",
+      "cascade": "L'air s'accumule, comprime le poumon et dévie le médiastin, ce qui coude les veines caves.",
+      "consequence_cible": "Le retour veineux s'effondre jusqu'à l'activité électrique sans pouls ; seule la décompression restaure le débit."
+     },
+     "src": "DX.17",
+     "faits_fiche_auditee": {
+      "cim": "J93.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Devant détresse respiratoire, asymétrie et choc, la décompression immédiate précède toute radiographie thoracique.",
+       "Chez le ventilé, hausse des pressions, désaturation, hypotension et chute du CO2 expiré imposent la décompression sans délai.",
+       "Une activité électrique sans pouls post-traumatique impose la décompression bilatérale dans l'algorithme de l'arrêt traumatique.",
+       "Après un décès lié à un geste, les dispositifs restent en place et la mort est déclarée extraordinaire."
+      ],
+      "diagnostic": [
+       "Devant détresse respiratoire, asymétrie et choc, la décompression immédiate précède toute radiographie thoracique.",
+       "Chez le ventilé, hausse des pressions, désaturation, hypotension et chute du CO2 expiré imposent la décompression sans délai.",
+       "Une activité électrique sans pouls post-traumatique impose la décompression bilatérale dans l'algorithme de l'arrêt traumatique."
+      ],
+      "conduite_aigue": [
+       "La thoracostomie digitale au 4e ou 5e espace axillaire antérieur est le geste de choix chez le patient ventilé.",
+       "L'exsufflation à l'aiguille exige un cathéter de 7 à 8 centimètres et précède toujours un drain thoracique.",
+       "Le drain thoracique est posé dans le triangle de sécurité, avec un calibre de 24 à 28 French en traumatologie.",
+       "Dans l'arrêt traumatique, la décompression est bilatérale et la réanimation se poursuit pendant le geste."
+      ],
+      "protocole_lignes": [
+       "Patient ventilé ou en arrêt traumatique | Thoracostomie digitale au 4e ou 5e espace intercostal, ligne axillaire antérieure, bilatérale si arrêt | Drain thoracique de 24 à 28 French dans le triangle de sécurité | Thoracotomie de sauvetage si hémothorax massif associé | Drain jusqu'à arrêt du …",
+       "Patient conscient en ventilation spontanée | Exsufflation à l'aiguille de 7 à 8 centimètres au 4e ou 5e espace axillaire antérieur | Thoracostomie digitale si échec ou récidive de la tension | Drain thoracique puis avis de chirurgie thoracique | Oxygène titré ; DFGe inférieur à 30 : pas …",
+       "Analgésie et sédation du geste | Lidocaïne 1 % infiltrée, maximum 3 mg/kg sans adrénaline | Fentanyl 0,5 à 1 µg/kg IV ou kétamine 0,1 à 0,3 mg/kg IV | Kétamine 1 à 2 mg/kg IV pour intubation en séquence rapide | Sujet âgé : demi-doses d'opioïdes ; DFGe inférieur à 30 : fentanyl préféré à la morphine",
+       "Fuite aérienne prolongée au-delà de 5 jours | Aspiration douce de -10 à -20 cmH2O | Avis chirurgical et thoracoscopie avec résection des bulles | Valve endobronchique ou pleurodèse au talc si inopérable | Durée du drainage selon le bullage ; grossesse : chirurgie après accouchement si possible"
+      ],
+      "pkpd": [
+       "Oxygène médical (gaz médicinal) — 15 L/min au masque à haute concentration en urgence, puis titration pour une SpO2 de 94 à 98 % ; 88 à 92 % si BPCO hypercapnique ; grossesse : même cible ; aucune …",
+       "Lidocaïne (Rapidocain et génériques) — Lidocaïne 1 % en infiltration plan par plan jusqu'à la plèvre ; maximum 3 mg/kg sans adrénaline, 7 mg/kg avec adrénaline ; sujet âgé : doses réduites ; …",
+       "Kétamine (Ketalar et génériques) — Analgésie : 0,1 à 0,3 mg/kg IV ; induction : 1 à 2 mg/kg IV ; sujet âgé : doses réduites ; DFGe inférieur à 30 : pas d'adaptation ; grossesse : utilisable en urgence",
+       "Fentanyl (Sintenyl et génériques) — 0,5 à 1 µg/kg IV en titration ; intranasal 1,5 µg/kg en préhospitalier ; sujet âgé : demi-dose ; DFGe inférieur à 30 : préféré à la morphine ; grossesse : …",
+       "Paracétamol (Dafalgan, n° 47503) — 1 g toutes les 6 heures PO ou IV, maximum 4 g par jour ; maximum 3 g si sujet âgé fragile, dénutrition ou hépatopathie ; DFGe inférieur à 30 : intervalle de 6 à 8 …"
+      ],
+      "sources_suisses": [
+       "Swissmedic – Information professionnelle suisse : Notices officielles : lidocaïne, kétamine, fentanyl, Dafalgan (n° 47503)",
+       "HCI Solutions – Compendium suisse des médicaments : Monographies des anesthésiques locaux, opioïdes et gaz médicinaux",
+       "Swiss Resuscitation Council : Recommandations de réanimation adoptées pour la Suisse",
+       "Confédération suisse – Fedlex : Code de procédure pénale suisse, article 253 : décès suspects"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique du pneumothorax sous tension (1re, 2e et 3e ligne, escalade et adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et geste exact",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Patient ventilé ou en arrêt traumatique",
+        "Thoracostomie digitale au 4e ou 5e espace intercostal, ligne axillaire antérieure, bilatérale si arrêt",
+        "Drain thoracique de 24 à 28 French dans le triangle de sécurité",
+        "Thoracotomie de sauvetage si hémothorax massif associé",
+        "Drain jusqu'à arrêt du bullage ; grossesse : site 1 à 2 espaces plus haut ; sujet âgé : même geste"
+       ],
+       [
+        "Patient conscient en ventilation spontanée",
+        "Exsufflation à l'aiguille de 7 à 8 centimètres au 4e ou 5e espace axillaire antérieur",
+        "Thoracostomie digitale si échec ou récidive de la tension",
+        "Drain thoracique puis avis de chirurgie thoracique",
+        "Oxygène titré ; DFGe inférieur à 30 : pas d'adaptation du geste, prudence avec les opioïdes"
+       ],
+       [
+        "Analgésie et sédation du geste",
+        "Lidocaïne 1 % infiltrée, maximum 3 mg/kg sans adrénaline",
+        "Fentanyl 0,5 à 1 µg/kg IV ou kétamine 0,1 à 0,3 mg/kg IV",
+        "Kétamine 1 à 2 mg/kg IV pour intubation en séquence rapide",
+        "Sujet âgé : demi-doses d'opioïdes ; DFGe inférieur à 30 : fentanyl préféré à la morphine"
+       ]
+      ],
+      "fichier": "DX.17.json"
+     }
+    },
+    {
+     "id": "dx16",
+     "type": "rouge",
+     "label": "Tamponnade péricardique aiguë sur rupture de paroi libre post-infarctus",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un choc brutal ou une activité électrique sans pouls entre J1 et J7 d'un infarctus est une rupture jusqu'à preuve du contraire.",
+     "si": "Quelques jours après un infarctus, le patient s'effondre avec une turgescence jugulaire et un épanchement péricardique échogène.",
+     "geste": "Le médecin remplit par NaCl 0,9 % 250 à 500 mL IV rapide, décompresse par péricardiocentèse échoguidée si l'arrêt menace, arrête tout anticoagulant et toute thrombolyse et organise la chirurgie de réparation en extrême urgence.",
+     "mecanisme": {
+      "declencheur": "La nécrose ramollie de la paroi libre se rompt.",
+      "cascade": "Le sang remplit un péricarde non compliant et égalise les pressions diastoliques.",
+      "consequence_cible": "Les cavités droites se collabent et le débit s'effondre ; le massage reste peu efficace sans décompression."
+     },
+     "src": "DX.16",
+     "faits_fiche_auditee": {
+      "cim": "I23.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Un choc brutal avec activité électrique sans pouls entre J1 et J7 d'un infarctus est une rupture jusqu'à preuve du contraire.",
+       "Un épanchement échogène nouveau après un infarctus évoque un hémopéricarde et impose un avis chirurgical.",
+       "Toute anticoagulation et toute thrombolyse sont contre-indiquées en cas de rupture avérée.",
+       "L'intubation peut aggraver l'hypotension de la tamponnade et se fait si possible après la décompression."
+      ],
+      "diagnostic": [
+       "L'échocardiographie montre un épanchement souvent échogène avec collapsus télédiastolique des cavités droites.",
+       "Une veine cave inférieure dilatée et une variation respiratoire des flux confirment la tamponnade.",
+       "L'alternance électrique et le microvoltage sont des arguments ECG complémentaires."
+      ],
+      "conduite_aigue": [
+       "Le ramollissement maximal de la nécrose entre le troisième et le cinquième jour favorise la rupture.",
+       "Une accumulation brutale de 150 à 200 mL suffit à provoquer une tamponnade dans un péricarde non compliant.",
+       "L'égalisation des pressions diastoliques collabe les cavités droites et effondre le débit cardiaque.",
+       "Les compressions thoraciques sont peu efficaces ; seule la décompression du péricarde restaure la circulation."
+      ],
+      "protocole_lignes": [
+       "Tamponnade avec pouls | NaCl 0,9 % 250 à 500 mL IV rapide | Noradrénaline 0,05 à 0,5 microgramme/kg/min | Chirurgie de réparation en extrême urgence | Sujet âgé : remplissage par bolus de 250 mL ; DFGe inférieur à 30 : pas de restriction en urgence",
+       "Arrêt imminent ou activité électrique sans pouls | Péricardiocentèse échoguidée de 50 à 100 mL | Drain péricardique laissé en place | Thoracotomie de sauvetage ou ECMO veino-artérielle | Transfert immédiat au bloc ; grossesse : même stratégie",
+       "Rupture confirmée | Arrêt de tout anticoagulant et de la thrombolyse | Transfusion de concentrés érythrocytaires, plasma et plaquettes | Protamine 1 mg pour 100 UI d'héparine après la circulation extracorporelle | Surveillance du drain toutes les heures pendant 24 heures",
+       "Infarctus avec sus-décalage pour prévention | Angioplastie primaire dans les 120 minutes, aspirine 150 à 300 mg PO | Ticagrélor 180 mg PO ou prasugrel 60 mg PO | Thrombolyse si angioplastie inaccessible | Prasugrel 5 mg si âge supérieur à 75 ans ou poids inférieur à 60 kg"
+      ],
+      "pkpd": [
+       "Chlorure de sodium 0,9 % (NaCl 0,9 % Fresenius) — 250 à 500 mL IV rapide, à répéter selon la réponse ; sujet âgé : bolus de 250 mL ; DFGe inférieur à 30 : pas de restriction en urgence vitale ; …",
+       "Noradrénaline (norépinéphrine) — 0,05 à 0,5 microgramme/kg/min IV, de préférence sur voie centrale ; sujet âgé : titration prudente ; DFGe inférieur à 30 : pas d'adaptation ; grossesse : si bénéfice …",
+       "Sulfate de protamine — 1 mg pour 100 UI d'héparine administrée dans les 2 heures précédentes, IV lente en 10 minutes, maximum 50 mg par dose ; sujet âgé : même dose ; DFGe inférieur à 30 : pas …",
+       "Ticagrélor (Brilique) — Charge de 180 mg PO, puis 90 mg deux fois par jour pendant 12 mois ; interrompu en cas de rupture ; DFGe inférieur à 30 : prudence ; sujet âgé : pas d'adaptation ; grossesse : …",
+       "Atorvastatine (Sortis et génériques) — 80 mg par jour PO dès la phase aiguë, cible LDL inférieure à 1,4 mmol/L ; DFGe inférieur à 30 : pas d'adaptation ; sujet âgé : surveillance musculaire ; …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : NaCl 0,9 % Fresenius (n° 42425), noradrénaline, protamine, ticagrélor, atorvastatine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antiagrégants, statines, catécholamines et antidotes",
+       "Fondation suisse de cardiologie : Informations sur l'infarctus du myocarde et la réaction en cas d'urgence",
+       "American Heart Association : Mechanical complications of acute myocardial infarction: a scientific statement"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la tamponnade sur rupture de paroi libre (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Tamponnade avec pouls",
+        "NaCl 0,9 % 250 à 500 mL IV rapide",
+        "Noradrénaline 0,05 à 0,5 microgramme/kg/min",
+        "Chirurgie de réparation en extrême urgence",
+        "Sujet âgé : remplissage par bolus de 250 mL ; DFGe inférieur à 30 : pas de restriction en urgence"
+       ],
+       [
+        "Arrêt imminent ou activité électrique sans pouls",
+        "Péricardiocentèse échoguidée de 50 à 100 mL",
+        "Drain péricardique laissé en place",
+        "Thoracotomie de sauvetage ou ECMO veino-artérielle",
+        "Transfert immédiat au bloc ; grossesse : même stratégie"
+       ],
+       [
+        "Rupture confirmée",
+        "Arrêt de tout anticoagulant et de la thrombolyse",
+        "Transfusion de concentrés érythrocytaires, plasma et plaquettes",
+        "Protamine 1 mg pour 100 UI d'héparine après la circulation extracorporelle",
+        "Surveillance du drain toutes les heures pendant 24 heures"
+       ],
+       [
+        "Infarctus avec sus-décalage pour prévention",
+        "Angioplastie primaire dans les 120 minutes, aspirine 150 à 300 mg PO",
+        "Ticagrélor 180 mg PO ou prasugrel 60 mg PO",
+        "Thrombolyse si angioplastie inaccessible",
+        "Prasugrel 5 mg si âge supérieur à 75 ans ou poids inférieur à 60 kg"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "dx2",
+     "type": "rouge",
+     "label": "Embolie pulmonaire massive fatale",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une dyspnée brutale avec syncope ou choc chez un patient à risque thromboembolique impose de traiter une embolie pulmonaire massive.",
+     "si": "Après une chirurgie, une immobilisation, un cancer ou une prise d'œstrogènes, le patient présente une dyspnée brutale, une syncope ou un arrêt.",
+     "geste": "Le médecin considère une pression systolique inférieure à 90 mmHg ou un arrêt comme un haut risque vital, débute l'héparine non fractionnée IV et la thrombolyse systémique, et confirme par angioscanner quand l'état le permet.",
+     "mecanisme": {
+      "declencheur": "Un caillot veineux migre et obstrue les artères pulmonaires.",
+      "cascade": "La postcharge du ventricule droit monte brutalement et le septum comprime le ventricule gauche.",
+      "consequence_cible": "Le débit s'effondre en choc obstructif ou en arrêt ; la thrombolyse lève l'obstacle."
+     },
+     "src": "DX.2",
+     "faits_fiche_auditee": {
+      "cim": "I26.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'anamnèse doit rechercher un début brutal associant dyspnée, douleur basithoracique pleurale, hémoptysie et sueurs froides inexpliquées.",
+       "Le clinicien doit explorer systématiquement les facteurs de risque thromboemboliques des trois derniers mois, notamment chirurgie, immobilisation, cancer et œstrogènes.",
+       "Les drapeaux rouges majeurs comprennent une pression systolique inférieure à 90 mmHg, un choc obstructif et une syncope inaugurale.",
+       "La syncope même brève suivie d'une récupération complète demeure un marqueur clinique fort d'embolie pulmonaire à risque élevé ou intermédiaire-élevé."
+      ],
+      "diagnostic": [
+       "L'évaluation structurée par le score de Wells ou de Genève révisé précède obligatoirement toute demande de D-dimères ou d'imagerie thoracique.",
+       "Le seuil des D-dimères ajusté à l'âge correspond à l'âge multiplié par 10 microgrammes par litre à partir de 50 ans.",
+       "Le diagnostic positif de certitude repose sur la visualisation d'un défect endoluminal artériel pulmonaire à l'angioscanner thoracique."
+      ],
+      "protocole_lignes": [
+       "Haut risque vital (choc obstructif, PAS < 90 mmHg ou arrêt cardiaque) | 1re ligne : héparine non fractionnée intraveineuse + thrombolyse systémique (altéplase). 2e/3e ligne si échec ou contre-indication absolue à la fibrinolyse : thrombectomie mécanique par cathéter ou embolectomie chirurgicale …",
+       "Risque intermédiaire-élevé (sPESI >= 1, dysfonction VD et troponine positive) | 1re ligne : énoxaparine sous-cutanée ou héparine non fractionnée IV (si risque de décompensation imminente), ou rivaroxaban / apixaban après observation. Escalade : thrombolyse de sauvetage par altéplase si apparition …",
+       "Bas risque ou risque intermédiaire-bas (stable, DFGe >= 30 mL/min) | 1re ligne : rivaroxaban ou apixaban d'emblée. 2e ligne : énoxaparine au moins 5 jours puis édoxaban ou dabigatran. 3e ligne : antivitamine K (acénocoumarol ou phenprocoumone) avec chevauchement HBPM >= 5 jours. | Rivaroxaban 15 mg …",
+       "Terrains particuliers : DFGe < 30 mL/min, grossesse ou cancer digestif/urothélial | DFGe < 30 mL/min : héparine non fractionnée IV (relais AVK si < 15 mL/min). Grossesse et cancer digestif/urothélial muqueux : HBPM (énoxaparine ou daltéparine). Contre-indication absolue AOD et AVK pendant la …"
+      ],
+      "pkpd": [
+       "Rivaroxaban — Phase d'attaque : 15 mg deux fois par jour par voie orale pendant 21 jours impérativement au cours d'un repas, puis phase d'entretien : 20 mg une fois par jour au cours d'un repas …",
+       "Apixaban — Phase d'attaque : 10 mg deux fois par jour par voie orale pendant 7 jours (indépendamment des repas), puis phase d'entretien : 5 mg deux fois par jour; prévention secondaire prolongée …",
+       "Énoxaparine sodique — Dose curative : 1 mg/kg (100 UI/kg) par voie sous-cutanée toutes les 12 heures, ou 1,5 mg/kg (150 UI/kg) une fois par jour chez le patient stable sans cancer ni obésité morbide; …",
+       "Héparine sodique (Héparine non fractionnée) — Voie intraveineuse continue : bolus initial de 80 UI/kg IV suivi d'une perfusion continue à 18 UI/kg/h, adaptée toutes les 4 à 6 heures selon un …",
+       "Altéplase (rt-PA) — Schéma standard en embolie pulmonaire à haut risque : 100 mg par voie intraveineuse sur 2 heures (bolus IV de 10 mg sur 1 à 2 minutes suivi de 90 mg en perfusion continue sur 2 …"
+      ],
+      "sources_suisses": [
+       "Swissmedic (AIPS) : Informations professionnelles suisses officielles : Xarelto (rivaroxaban), Eliquis (apixaban), Clexane (énoxaparine), Liquemin/Héparine …",
+       "HCI Solutions / Compendium.ch : Monographies pharmacologiques suisses et fiches d'interactions médicamenteuses des anticoagulants oraux directs, héparines et …",
+       "Hôpitaux Universitaires de Genève (HUG) : Stratégies diagnostiques et prise en charge de la maladie thromboembolique veineuse aux urgences et en médecine …",
+       "Smarter Medicine / SSMIG : Recommandations Top 5 en médecine interne hospitalière et ambulatoire suisse concernant le diagnostic et les bilans en pathologie …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole Thérapeutique de l'Embolie Pulmonaire Aiguë (Cascade Suisse)",
+      "colonnes": [
+       "Situation clinique et strate de risque",
+       "Ligne thérapeutique et molécules (DCI)",
+       "Posologie exacte et modalités d'escalade",
+       "Durée et suivi suisse"
+      ],
+      "lignes": [
+       [
+        "Haut risque vital (choc obstructif, PAS < 90 mmHg ou arrêt cardiaque)",
+        "1re ligne : héparine non fractionnée intraveineuse + thrombolyse systémique (altéplase). 2e/3e ligne si échec ou contre-indication absolue à la fibrinolyse : thrombectomie mécanique par cathéter ou embolectomie chirurgicale sous ECMO via équipe PERT.",
+        "Héparine non fractionnée bolus 80 UI/kg IV puis perfusion continue 18 UI/kg/h (cible TCA 1,5 à 2,5 fois le témoin ou anti-Xa 0,3 à 0,7 UI/mL) + altéplase 100 mg IV sur 2 heures (ou 0,6 mg/kg maximum 50 mg en 15 min si arrêt cardiaque) + noradrénaline si hypotension; remplissage maximal 500 mL.",
+        "Monitorage continu en soins intensifs 48 à 72 h; relais vers HBPM puis anticoagulant oral direct dès stabilisation hémodynamique et régression de la dysfonction ventriculaire droite."
+       ],
+       [
+        "Risque intermédiaire-élevé (sPESI >= 1, dysfonction VD et troponine positive)",
+        "1re ligne : énoxaparine sous-cutanée ou héparine non fractionnée IV (si risque de décompensation imminente), ou rivaroxaban / apixaban après observation. Escalade : thrombolyse de sauvetage par altéplase si apparition d'un choc.",
+        "Énoxaparine 1 mg/kg SC deux fois par jour (ou HNF 80 UI/kg puis 18 UI/kg/h IV) ou rivaroxaban 15 mg deux fois par jour PO pendant 21 jours / apixaban 10 mg deux fois par jour PO pendant 7 jours.",
+        "Hospitalisation en soins continus 24 à 48 h avec surveillance continue SpO2, fréquence cardiaque et pression artérielle; relais oral prolongé selon l'étiologie."
+       ],
+       [
+        "Bas risque ou risque intermédiaire-bas (stable, DFGe >= 30 mL/min)",
+        "1re ligne : rivaroxaban ou apixaban d'emblée. 2e ligne : énoxaparine au moins 5 jours puis édoxaban ou dabigatran. 3e ligne : antivitamine K (acénocoumarol ou phenprocoumone) avec chevauchement HBPM >= 5 jours.",
+        "Rivaroxaban 15 mg 2x/j PO x 21 j puis 20 mg 1x/j PO avec repas; apixaban 10 mg 2x/j PO x 7 j puis 5 mg 2x/j PO; édoxaban 60 mg 1x/j (30 mg si <= 60 kg ou DFGe 30-50 mL/min); dabigatran 150 mg 2x/j; AVK cible INR 2,0 à 3,0; bas de compression classe II (20-30 mmHg) si TVP.",
+        "Sortie précoce sous 24 h si sPESI = 0 et critères Hestia négatifs; durée 3 à 6 mois si provoquée ou au long cours si non provoquée/récidive/cancer; contrôle hémoglobine et créatinine à M1 et M3."
+       ],
+       [
+        "Terrains particuliers : DFGe < 30 mL/min, grossesse ou cancer digestif/urothélial",
+        "DFGe < 30 mL/min : héparine non fractionnée IV (relais AVK si < 15 mL/min). Grossesse et cancer digestif/urothélial muqueux : HBPM (énoxaparine ou daltéparine). Contre-indication absolue AOD et AVK pendant la grossesse.",
+        "DFGe < 30 mL/min : HNF 80 UI/kg IV puis 18 UI/kg/h ajustée au TCA. Grossesse : énoxaparine 1 mg/kg SC 2x/j (ou daltéparine 100 UI/kg 2x/j) avec contrôle anti-Xa pic à 4 h cible 0,6 à 1,0 UI/mL selon poids.",
+        "Grossesse : maintien HBPM jusqu'au travail avec fenêtre péridurale puis poursuite 6 semaines en post-partum (durée totale minimale 3 mois); cancer actif : poursuite tant que la néoplasie ou son traitement reste actif."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "dx18",
+     "type": "rouge",
+     "label": "Choc anaphylactique foudroyant",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un collapsus avec urticaire, stridor ou bronchospasme après une exposition impose l'adrénaline IM immédiate.",
+     "si": "Quelques minutes après un aliment, un médicament ou une piqûre, le patient présente urticaire, œdème, stridor, sibilances, malaise et chute de pression.",
+     "geste": "Le médecin injecte l'adrénaline 0,5 mg IM dans la cuisse, alerte le 144, allonge le patient et répète l'injection toutes les 5 minutes si besoin ; sous bêtabloquant, il ajoute le glucagon IV.",
+     "mecanisme": {
+      "declencheur": "Un allergène active massivement les mastocytes par les IgE.",
+      "cascade": "L'histamine et les médiateurs dilatent les vaisseaux, augmentent la perméabilité et contractent les bronches.",
+      "consequence_cible": "Le choc distributif, l'œdème laryngé et le bronchospasme tuent en minutes ; l'adrénaline renverse les trois mécanismes."
+     },
+     "src": "DX.18",
+     "faits_fiche_auditee": {
+      "cim": "T78.2",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Un stridor ou une voix éteinte annoncent un œdème laryngé qui peut obstruer les voies aériennes en quelques minutes.",
+       "Un silence auscultatoire avec saturation inférieure à 92 % signe un bronchospasme sévère.",
+       "La réaction biphasique survient dans environ 5 % des cas, en général dans les 6 à 12 heures.",
+       "Le bêtabloquant réduit la réponse à l'adrénaline et peut justifier du glucagon IV."
+      ],
+      "diagnostic": [
+       "Un stridor ou une voix éteinte annoncent un œdème laryngé qui peut obstruer les voies aériennes en quelques minutes.",
+       "Un silence auscultatoire avec saturation inférieure à 92 % signe un bronchospasme sévère.",
+       "La réaction biphasique survient dans environ 5 % des cas, en général dans les 6 à 12 heures."
+      ],
+      "conduite_aigue": [
+       "Le malaise vagal associe pâleur, sueurs et bradycardie, sans flush, urticaire ni bronchospasme.",
+       "L'angio-œdème à bradykinine sans urticaire ne répond pas à l'adrénaline et se traite par icatibant ou inhibiteur de C1.",
+       "La scombroïdose provoque un flush et une diarrhée chez plusieurs convives après un poisson mal conservé.",
+       "Une anaphylaxie idiopathique ou une tryptase basale supérieure à 11,4 µg/L fait rechercher une mastocytose."
+      ],
+      "protocole_lignes": [
+       "Anaphylaxie de l'adulte | Adrénaline 0,5 mg IM dans la cuisse (ampoule 1 mg/mL) ou auto-injecteur 0,3 mg ; alerte 144 ; décubitus | Répétition toutes les 5 minutes, oxygène, cristalloïdes 500 à 1 000 mL | Adrénaline IV continue 0,05 à 0,1 µg/kg/min en soins intensifs | Surveillance 6 à 12 heures, …",
+       "Anaphylaxie de l'enfant | Adrénaline 0,01 mg/kg IM, maximum 0,3 mg ; auto-injecteur 0,15 mg entre 7,5 et 25 kg | Répétition toutes les 5 minutes, cristalloïdes 20 mL/kg | Adrénaline IV continue en soins intensifs pédiatriques | Surveillance 6 à 12 heures ; formation des parents à l'auto-injecteur",
+       "Bronchospasme persistant | Salbutamol 100 µg, 4 à 8 bouffées en chambre d'inhalation ou 5 mg nébulisé | Sulfate de magnésium 2 g IV en 20 minutes chez l'adulte | Ventilation assistée en réanimation | Réévaluation toutes les 15 minutes ; optimisation du traitement de fond de l'asthme",
+       "Choc sous bêtabloquant | Adrénaline IM répétée | Glucagon 1 à 5 mg IV en 5 minutes puis 5 à 15 µg/min | Noradrénaline ou vasopressine en réanimation | Surveillance glycémique ; vomissements fréquents sous glucagon"
+      ],
+      "pkpd": [
+       "Adrénaline (EpiPen, Jext, ampoules 1 mg/mL) — 0,01 mg/kg IM, maximum 0,5 mg chez l'adulte ; auto-injecteur 0,3 mg dès 25 à 30 kg, 0,15 mg entre 7,5 et 25 kg ; répétition après 5 minutes ; aucune …",
+       "Clémastine (Tavegyl) — 2 mg IV lente chez l'adulte ; enfant 0,025 mg/kg ; sujet âgé : prudence en raison de la sédation ; aucune adaptation documentée si DFGe inférieur à 30 ; grossesse : à discuter …",
+       "Méthylprednisolone (Solu-Medrol) — 1 à 2 mg/kg IV, habituellement 125 mg chez l'adulte ; aucune adaptation si DFGe inférieur à 30 ; surveillance glycémique chez le sujet âgé diabétique ; grossesse : …",
+       "Salbutamol (Ventolin) — 4 à 8 bouffées de 100 µg en chambre d'inhalation ou 5 mg nébulisé, répétables toutes les 20 minutes ; aucune adaptation si DFGe inférieur à 30 ; prudence chez le coronarien …",
+       "Glucagon (GlucaGen) — 1 à 5 mg IV en 5 minutes chez l'adulte, puis 5 à 15 µg/min ; aucune adaptation si DFGe inférieur à 30 ; grossesse : possible"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : EpiPen, Jext, Tavegyl, Solu-Medrol (n° 35112), Ventolin, GlucaGen",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des auto-injecteurs d'adrénaline, des antihistaminiques et des corticoïdes",
+       "Société suisse d'allergologie et d'immunologie (SSAI) : Recommandations sur l'anaphylaxie, les auto-injecteurs et l'immunothérapie au venin",
+       "aha! Centre d'allergie suisse : Anaphylaxie : plan d'urgence et informations aux patients"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'anaphylaxie (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Anaphylaxie de l'adulte",
+        "Adrénaline 0,5 mg IM dans la cuisse (ampoule 1 mg/mL) ou auto-injecteur 0,3 mg ; alerte 144 ; décubitus",
+        "Répétition toutes les 5 minutes, oxygène, cristalloïdes 500 à 1 000 mL",
+        "Adrénaline IV continue 0,05 à 0,1 µg/kg/min en soins intensifs",
+        "Surveillance 6 à 12 heures, 24 heures si sévère ; sujet âgé et DFGe inférieur à 30 : même dose IM ; grossesse : même dose, décubitus latéral gauche"
+       ],
+       [
+        "Anaphylaxie de l'enfant",
+        "Adrénaline 0,01 mg/kg IM, maximum 0,3 mg ; auto-injecteur 0,15 mg entre 7,5 et 25 kg",
+        "Répétition toutes les 5 minutes, cristalloïdes 20 mL/kg",
+        "Adrénaline IV continue en soins intensifs pédiatriques",
+        "Surveillance 6 à 12 heures ; formation des parents à l'auto-injecteur"
+       ],
+       [
+        "Bronchospasme persistant",
+        "Salbutamol 100 µg, 4 à 8 bouffées en chambre d'inhalation ou 5 mg nébulisé",
+        "Sulfate de magnésium 2 g IV en 20 minutes chez l'adulte",
+        "Ventilation assistée en réanimation",
+        "Réévaluation toutes les 15 minutes ; optimisation du traitement de fond de l'asthme"
+       ],
+       [
+        "Choc sous bêtabloquant",
+        "Adrénaline IM répétée",
+        "Glucagon 1 à 5 mg IV en 5 minutes puis 5 à 15 µg/min",
+        "Noradrénaline ou vasopressine en réanimation",
+        "Surveillance glycémique ; vomissements fréquents sous glucagon"
+       ]
+      ],
+      "fichier": "DX.18.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Cœur et aorte",
+   "question": "Une douleur thoracique, dorsale ou abdominale, un sus-décalage ST ou une fièvre avec douleur thoracique ont-ils précédé l'arrêt ?",
+   "noeuds": [
+    {
+     "id": "dx15",
+     "type": "rouge",
+     "label": "Arrêt cardiaque extrahospitalier récupéré nécessitant coronarographie immédiate",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un sus-décalage du ST après le retour de circulation impose une coronarographie immédiate.",
+     "si": "Après un arrêt extrahospitalier récupéré, l'ECG montre un sus-décalage du ST, ou le patient reste comateux et instable.",
+     "geste": "Le médecin organise la coronarographie immédiate, idéalement en moins de deux heures, vise une SpO2 de 94 à 98 %, une PaCO2 normale et une PAM d'au moins 65 mmHg, et prévient la fièvre pendant au moins 72 heures ; une céphalée brutale avant l'arrêt impose d'abord un scanner cérébral.",
+     "mecanisme": {
+      "declencheur": "Une occlusion coronaire déclenche la fibrillation ventriculaire.",
+      "cascade": "L'ischémie persiste après le retour de circulation et la reperfusion lèse le cerveau.",
+      "consequence_cible": "La coronarographie et la protection cérébrale déterminent la survie neurologique."
+     },
+     "src": "DX.15",
+     "faits_fiche_auditee": {
+      "cim": "I46.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Un sus-décalage du ST après le retour de circulation impose une coronarographie immédiate, idéalement en moins de deux heures.",
+       "Sans sus-décalage et chez un patient stable, la coronarographie immédiate systématique n'est pas recommandée.",
+       "Une céphalée brutale avant l'arrêt impose un scanner cérébral avant toute coronarographie.",
+       "Fièvre, hypotension, hypoxémie, hyperoxie et hypocapnie aggravent les lésions cérébrales."
+      ],
+      "diagnostic": [
+       "L'ECG est répété 10 à 15 minutes après le retour de circulation, car les anomalies précoces peuvent être liées aux chocs.",
+       "Une occlusion coronaire aiguë est présente chez 70 % des patients avec sus-décalage et 20 à 30 % sans sus-décalage.",
+       "L'échocardiographie oriente vers une embolie pulmonaire, une tamponnade ou une cardiomyopathie."
+      ],
+      "conduite_aigue": [
+       "Les cibles sont SpO2 de 94 à 98 %, PaCO2 normale et PAM d'au moins 65 mmHg.",
+       "La noradrénaline est le vasopresseur de première ligne, la dobutamine s'ajoute en cas de bas débit.",
+       "La fièvre supérieure à 37,7 °C est prévenue pendant au moins 72 heures chez le patient comateux.",
+       "Les convulsions sont traitées par lévétiracétam ou valproate, sans prophylaxie systématique."
+      ],
+      "protocole_lignes": [
+       "Arrêt sur rythme choquable | Défibrillation, compressions, adrénaline 1 mg IV après le 3e choc | Amiodarone 300 mg IV puis 150 mg | ECMO de sauvetage chez un patient sélectionné | Sujet âgé : même protocole ; grossesse : déplacement utérin manuel",
+       "Sus-décalage du ST après retour de circulation | Coronarographie immédiate, aspirine 75 à 250 mg IV, héparine 70 à 100 UI/kg | P2Y12 IV ou par sonde gastrique | Assistance circulatoire si choc | DFGe inférieur à 30 : limiter le produit de contraste",
+       "Choc post-arrêt | Noradrénaline 0,05 à 0,5 microgramme/kg/min pour une PAM d'au moins 65 mmHg | Dobutamine 2,5 à 10 microgrammes/kg/min si bas débit | Assistance circulatoire mécanique | Lactate toutes les 2 heures ; sujet âgé : cible de PAM individualisée",
+       "Coma après retour de circulation | Sédation par propofol 1 à 4 mg/kg/h et contrôle de la température | Prévention de la fièvre au-delà de 37,7 °C pendant 72 heures | EEG continu et neurologie | Pronostication après 72 heures ; DFGe inférieur à 30 : opioïde sans métabolite actif"
+      ],
+      "pkpd": [
+       "Adrénaline (épinéphrine) — 1 mg IV ou intra-osseux toutes les 3 à 5 minutes ; rythme choquable : après le 3e choc ; rythme non choquable : dès que possible ; sujet âgé et DFGe inférieur à 30 : même …",
+       "Amiodarone (Cordarone et génériques) — 300 mg IV après le 3e choc, puis 150 mg après le 5e ; entretien 900 mg par 24 heures si récidive ; DFGe inférieur à 30 : pas d'adaptation ; sujet âgé : …",
+       "Noradrénaline (norépinéphrine) — 0,05 à 0,5 microgramme/kg/min IV sur voie centrale, titrée pour une PAM d'au moins 65 mmHg ; sujet âgé : titration prudente ; DFGe inférieur à 30 : pas d'adaptation ; …",
+       "Acide acétylsalicylique (Aspégic IV, Aspirine Cardio) — 75 à 250 mg IV en aigu, puis 100 mg par jour PO à vie ; DFGe inférieur à 30 : prudence ; sujet âgé : même dose ; grossesse : à éviter au …",
+       "Propofol (Disoprivan et génériques) — 1 à 4 mg/kg/h IV en perfusion continue ; sujet âgé : doses réduites ; DFGe inférieur à 30 : pas d'adaptation ; grossesse : utilisable en soins intensifs"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : adrénaline, amiodarone, noradrénaline, acide acétylsalicylique, propofol",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des catécholamines, antiarythmiques et sédatifs",
+       "Swiss Resuscitation Council : Directives de réanimation adaptées des recommandations européennes",
+       "Interassociation de sauvetage : Registre suisse des arrêts cardiaques extrahospitaliers SWISSRECA"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique après un arrêt cardiaque récupéré (1re, 2e et 3e ligne, escalade et adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Arrêt sur rythme choquable",
+        "Défibrillation, compressions, adrénaline 1 mg IV après le 3e choc",
+        "Amiodarone 300 mg IV puis 150 mg",
+        "ECMO de sauvetage chez un patient sélectionné",
+        "Sujet âgé : même protocole ; grossesse : déplacement utérin manuel"
+       ],
+       [
+        "Sus-décalage du ST après retour de circulation",
+        "Coronarographie immédiate, aspirine 75 à 250 mg IV, héparine 70 à 100 UI/kg",
+        "P2Y12 IV ou par sonde gastrique",
+        "Assistance circulatoire si choc",
+        "DFGe inférieur à 30 : limiter le produit de contraste"
+       ],
+       [
+        "Choc post-arrêt",
+        "Noradrénaline 0,05 à 0,5 microgramme/kg/min pour une PAM d'au moins 65 mmHg",
+        "Dobutamine 2,5 à 10 microgrammes/kg/min si bas débit",
+        "Assistance circulatoire mécanique",
+        "Lactate toutes les 2 heures ; sujet âgé : cible de PAM individualisée"
+       ],
+       [
+        "Coma après retour de circulation",
+        "Sédation par propofol 1 à 4 mg/kg/h et contrôle de la température",
+        "Prévention de la fièvre au-delà de 37,7 °C pendant 72 heures",
+        "EEG continu et neurologie",
+        "Pronostication après 72 heures ; DFGe inférieur à 30 : opioïde sans métabolite actif"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "dx1",
+     "type": "rouge",
+     "label": "Mort subite cardiaque sur cardiopathie ischémique (infarctus aigu / FV)",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur rétrosternale constrictive de plus de 20 minutes avant l'effondrement oriente vers un infarctus compliqué de fibrillation ventriculaire.",
+     "si": "Le patient décrit une douleur thoracique constrictive, des sueurs froides ou des nausées, puis s'effondre en fibrillation ventriculaire.",
+     "geste": "Le médecin défibrille, enregistre l'ECG après retour de circulation, donne l'acide acétylsalicylique 150–300 mg PO à croquer et l'héparine, et organise l'angioplastie primaire.",
+     "mecanisme": {
+      "declencheur": "Une plaque coronaire se rompt et un thrombus occlut l'artère.",
+      "cascade": "Le myocarde ischémique devient électriquement instable.",
+      "consequence_cible": "La fibrillation ventriculaire tue en minutes ; la défibrillation et la reperfusion sauvent le patient."
+     },
+     "src": "DX.1",
+     "faits_fiche_auditee": {
+      "cim": "I46.1",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'heure exacte du début de la douleur rétrosternale constrictive (> 20 minutes) conditionne l'ensemble de la stratégie de revascularisation.",
+       "Les sueurs froides profuses, les nausées et l'épigastralgie aiguë doivent faire suspecter un infarctus même en l'absence de douleur thoracique chez la femme, le diabétique et le senior.",
+       "L'interrogatoire vérifie impérativement l'absence de prise d'inhibiteurs de la PDE5 dans les 24 à 48 heures précédentes avant toute administration de nitroglycérine.",
+       "Les antécédents d'AVC, de saignement actif ou d'anticoagulation chronique orientent immédiatement le choix de l'inhibiteur P2Y12 et excluent la fibrinolyse."
+      ],
+      "diagnostic": [
+       "Le diagnostic de STEMI associe une clinique ischémique aiguë à un sus-décalage du point J >= 1 mm dans deux dérivations contiguës (ou >= 2 mm homme >= 40 ans, >= 2,5 mm homme < 40 ans et >= 1,5 mm femme en V2-V3).",
+       "Les équivalents STEMI (infarctus basal V7-V9, critères de Sgarbossa modifiés sur BBG, motif de de Winter, sus-décalage aVR avec sous-décalage diffus) imposent la même urgence coronarographique.",
+       "L'algorithme ESC 0h/1h par troponine ultrasensible permet d'inclure ou d'exclure rapidement un NSTEMI tout en distinguant une nécrose aiguë d'une élévation chronique."
+      ],
+      "protocole_lignes": [
+       "Phase aiguë immédiate : antiagrégation plaquettaire (STEMI ou PCI NSTE-ACS) | Acide acétylsalicylique 150–300 mg PO à croquer (ou 250–500 mg IV Aspégic), puis 100 mg/j à vie + Prasugrel 60 mg charge PO puis 10 mg/j (ou Ticagrélor 180 mg charge PO puis 90 mg 2x/j) au moment de la PCI en NSTE-ACS ou …",
+       "Anticoagulation parentérale aiguë (PCI / NSTE-ACS / Fibrinolyse) | PCI primaire ou NSTE-ACS invasif : Héparine non fractionnée (HNF) 70–100 UI/kg IV en bolus (50–70 UI/kg si anti-GP IIb/IIIa) ; NSTE-ACS médical/différé : Fondaparinux 2,5 mg SC 1x/j | Énoxaparine 0,5 mg/kg IV en PCI ou 1 mg/kg SC/12 …",
+       "Symptômes aigus : douleur, hypoxémie et surcharge (MONA actualisé) | Oxygène uniquement si SpO2 < 90 % (objectif 94–98 %) ; Trinitrate de glycéryle 0,4–0,8 mg SL (ou 10–200 µg/min IV) si douleur persistante, HTA ou OAP ; Morphine 2–4 mg IV lents si douleur réfractaire | Métoclopramide 10 mg IV ou …",
+       "Reperfusion par fibrinolyse (uniquement si STEMI et délai PCI > 120 min) | Ténectéplase IV bolus unique selon poids (30 mg < 60 kg jusqu'à 50 mg >= 90 kg ; demi-dose si >= 75 ans) + Aspirine + Clopidogrel 300 mg (75 mg si >= 75 ans) + Énoxaparine 30 mg IV puis 1 mg/kg SC/12 h | Altéplase (rt-PA) …"
+      ],
+      "pkpd": [
+       "Acide acétylsalicylique — Dose de charge immédiate : 150 à 300 mg par voie orale à croquer (comprimés non gastro-résistants) ou 250 à 500 mg IV (Aspégic Inject), suivie d'un entretien de 100 mg/jour …",
+       "Prasugrel — Dose de charge unique de 60 mg per os, suivie de 10 mg/jour en 1 prise ; selon l'information professionnelle Swissmedic, réduire l'entretien à 5 mg/jour si poids corporel < 60 kg OU âge …",
+       "Ticagrélor — Dose de charge de 180 mg per os (2 comprimés de 90 mg), suivie d'un entretien de 90 mg deux fois par jour pendant 12 mois (possibilité de 60 mg 2x/j au-delà de 12 mois chez des patients …",
+       "Héparine sodique — Angioplastie coronaire : bolus intraveineux de 70 à 100 UI/kg (réduit à 50–70 UI/kg en cas d'utilisation d'un anti-GP IIb/IIIa) pour maintenir un temps de coagulation activé (ACT) …",
+       "Trinitrate de glycéryle — Voie sublinguale (spray ou capsule 0,4 à 0,8 mg) renouvelable toutes les 5 minutes (maximum 3 doses) si PAS >= 90 mmHg ; ou perfusion intraveineuse continue (Nitroglycérine …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Institut suisse des produits thérapeutiques : Information professionnelle officielle des spécialités autorisées en Suisse (Aspégic, …",
+       "HCI Solutions / Compendium.ch : Monographies suisses des antiagrégants plaquettaires, anticoagulants parentéraux, dérivés nitrés et hypolipémiants",
+       "Société Suisse de Cardiologie (SSC) / Groupe de travail Lipides et Athérosclérose (AGLA) / Registre AMIS Plus : Recommandations suisses pour la prise en charge …",
+       "Smarter Medicine — Choosing Wisely Switzerland / SSMIG : Recommandations suisses de sobriété diagnostique et thérapeutique en médecine interne et cardiologie"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole Thérapeutique et Escalade Pharmacologique du Syndrome Coronarien Aigu",
+      "colonnes": [
+       "Phase / Indication clinique",
+       "1re ligne & posologie exacte (Suisse)",
+       "2e / 3e ligne, escalade & alternatives",
+       "Contre-indications & précautions",
+       "Durée & surveillance"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë immédiate : antiagrégation plaquettaire (STEMI ou PCI NSTE-ACS)",
+        "Acide acétylsalicylique 150–300 mg PO à croquer (ou 250–500 mg IV Aspégic), puis 100 mg/j à vie + Prasugrel 60 mg charge PO puis 10 mg/j (ou Ticagrélor 180 mg charge PO puis 90 mg 2x/j) au moment de la PCI en NSTE-ACS ou d'emblée en STEMI",
+        "En cas de CI au prasugrel/ticagrélor, de fibrinolyse ou d'anticoagulation orale chronique : Clopidogrel 600 mg charge PO (300 mg si fibrinolyse < 75 ans, 75 mg si >= 75 ans) puis 75 mg/j ; Cangrélor IV si voie orale impossible en salle PCI",
+        "Prasugrel : CI absolue si antécédent AVC/AIT ; réduire à 5 mg/j si poids < 60 kg ou âge >= 75 ans (Swissmedic). Ticagrélor : CI si hémorragie intracrânienne, dyspnée/bradycardie fréquentes",
+        "DAPT 12 mois par défaut ; raccourcissement 1–6 mois si haut risque hémorragique (ARC-HBR) ; surveillance saignements et NFS"
+       ],
+       [
+        "Anticoagulation parentérale aiguë (PCI / NSTE-ACS / Fibrinolyse)",
+        "PCI primaire ou NSTE-ACS invasif : Héparine non fractionnée (HNF) 70–100 UI/kg IV en bolus (50–70 UI/kg si anti-GP IIb/IIIa) ; NSTE-ACS médical/différé : Fondaparinux 2,5 mg SC 1x/j",
+        "Énoxaparine 0,5 mg/kg IV en PCI ou 1 mg/kg SC/12 h en NSTE-ACS ; Bivalirudine IV en alternative si thrombopénie induite à l'héparine (TIH)",
+        "Fondaparinux CI si DFGe < 20 mL/min/1,73 m² et nécessite un bolus complémentaire d'HNF au moment de la PCI (risque thrombose de cathéter) ; réduire énoxaparine à 1 mg/kg/24 h si DFGe 15–29 mL/min",
+        "Arrêt dès la fin de la PCI non compliquée (sauf autre indication : thrombus VG, FA, MTEV) ; surveillance aPTT/ACT, plaquettes et fonction rénale"
+       ],
+       [
+        "Symptômes aigus : douleur, hypoxémie et surcharge (MONA actualisé)",
+        "Oxygène uniquement si SpO2 < 90 % (objectif 94–98 %) ; Trinitrate de glycéryle 0,4–0,8 mg SL (ou 10–200 µg/min IV) si douleur persistante, HTA ou OAP ; Morphine 2–4 mg IV lents si douleur réfractaire",
+        "Métoclopramide 10 mg IV ou ondansétron 4 mg IV si nausées/vomissements vagaux ; remplissage prudent NaCl 0,9 % 250 mL IV si infarctus du ventricule droit hypotensif",
+        "Nitrés formellement CI si PAS < 90 mmHg, bradycardie < 50/min, infarctus du VD (V3R-V4R) ou prise de sildénafil/tadalafil < 24–48 h ; morphine retarde l'effet P2Y12",
+        "Scope continu, SpO2, PA horaire, surveillance de la sédation et de la résolution du sus-décalage ST"
+       ],
+       [
+        "Reperfusion par fibrinolyse (uniquement si STEMI et délai PCI > 120 min)",
+        "Ténectéplase IV bolus unique selon poids (30 mg < 60 kg jusqu'à 50 mg >= 90 kg ; demi-dose si >= 75 ans) + Aspirine + Clopidogrel 300 mg (75 mg si >= 75 ans) + Énoxaparine 30 mg IV puis 1 mg/kg SC/12 h",
+        "Altéplase (rt-PA) schéma accéléré sur 90 min (15 mg bolus + 0,75 mg/kg sur 30 min max 50 mg + 0,5 mg/kg sur 60 min max 35 mg) ; angioplastie de sauvetage immédiate si échec à 60–90 min",
+        "CI absolues : antécédent d'hémorragie intracrânienne, AVC ischémique < 6 mois, néoplasie ou MAV cérébrale, trauma crânien ou chirurgie majeure < 1 mois, hémorragie digestive < 1 mois, dissection aortique",
+        "Administration <= 10 min après diagnostic ; évaluation clinique et ECG à 60–90 min (baisse ST >= 50 %) ; coronarographie systématique entre 2 et 24 h si succès"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "dx3",
+     "type": "rouge",
+     "label": "Dissection aortique aiguë rompue (Stanford A)",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur thoracique ou dorsale déchirante avec asymétrie tensionnelle oriente vers une dissection aortique, qui contre-indique toute thrombolyse.",
+     "si": "Le patient hypertendu ressent une douleur thoracique ou dorsale brutale et migratrice, avec un pouls asymétrique, un déficit neurologique ou une syncope.",
+     "geste": "Le médecin titre la morphine, abaisse la fréquence sous 60/min et la pression systolique à 100 à 120 mmHg par esmolol ou labétalol avant tout vasodilatateur, et fait opérer immédiatement le type A ; une tamponnade impose le bloc opératoire immédiat.",
+     "mecanisme": {
+      "declencheur": "Une déchirure intimale ouvre un faux chenal dans la média aortique.",
+      "cascade": "Le faux chenal progresse, comprime les branches et peut se rompre dans le péricarde.",
+      "consequence_cible": "La tamponnade et la malperfusion tuent ; la chirurgie remplace l'aorte ascendante."
+     },
+     "src": "DX.3",
+     "faits_fiche_auditee": {
+      "cim": "I71.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "La tamponnade impose le bloc opératoire immédiat ; la péricardiocentèse isolée peut aggraver le saignement.",
+       "Un AVC associé à une douleur thoracique contre-indique la thrombolyse tant que l'aorte n'est pas imagée.",
+       "Les malperfusions mésentérique, rénale, médullaire ou de membre définissent la dissection de type B compliquée.",
+       "Une douleur réfractaire ou une hypertension réfractaire malgré trois traitements constitue un critère de complication."
+      ],
+      "diagnostic": [
+       "La tamponnade impose le bloc opératoire immédiat ; la péricardiocentèse isolée peut aggraver le saignement.",
+       "Un AVC associé à une douleur thoracique contre-indique la thrombolyse tant que l'aorte n'est pas imagée.",
+       "Les malperfusions mésentérique, rénale, médullaire ou de membre définissent la dissection de type B compliquée."
+      ],
+      "conduite_aigue": [
+       "La morphine se titre par bolus de 2 à 3 mg toutes les 5 minutes jusqu'à une douleur de 3 ou moins sur l'échelle numérique.",
+       "L'esmolol ou le labétalol vise une fréquence inférieure à 60/min et une pression systolique de 100 à 120 mmHg.",
+       "Un vasodilatateur seul provoque une tachycardie réflexe ; il s'ajoute toujours après le bêtabloquant.",
+       "Le type A impose la chirurgie immédiate ; le type B compliqué relève du TEVAR en urgence."
+      ],
+      "protocole_lignes": [
+       "Douleur aiguë cotée 7 ou plus sur l'échelle numérique | Morphine IV 2 à 3 mg toutes les 5 minutes jusqu'à une douleur de 3 ou moins | Fentanyl IV 25 à 50 µg en bolus si instabilité | Analgésie par l'anesthésiste au bloc opératoire | Réduire de moitié la dose chez le sujet âgé ; DFGe inférieur à 30 …",
+       "Contrôle de la fréquence cardiaque | Esmolol IV bolus 500 µg/kg puis 50 à 200 µg/kg/min | Labétalol IV 20 mg puis 20 à 80 mg toutes les 10 minutes, maximum 300 mg | Diltiazem IV si contre-indication aux bêtabloquants | Cible inférieure à 60/min ; grossesse : labétalol de première intention ; aucune …",
+       "Pression systolique restant supérieure à 120 mmHg | Urapidil IV 10 à 25 mg puis 5 à 30 mg/h après le bêtabloquant | Nicardipine IV 5 à 15 mg/h | Nitroprussiate dans un centre spécialisé | Cible 100 à 120 mmHg ; sujet âgé : titration lente ; DFGe inférieur à 30 : éviter le nitroprussiate prolongé",
+       "Type A confirmé | Chirurgie cardiaque immédiate avec remplacement de l'aorte ascendante | Remplacement de la racine ou de la crosse selon l'extension | Technique de trompe d'éléphant gelée | Transfert par 144 ou REGA ; imagerie à 1, 6 et 12 mois puis annuelle"
+      ],
+      "pkpd": [
+       "Esmolol (Brevibloc) — Bolus de 500 µg/kg en 1 minute puis perfusion de 50 à 200 µg/kg/min ; aucune adaptation si DFGe inférieur à 30 ; grossesse : utilisation possible sous monitorage fœtal",
+       "Labétalol (Trandate) — Bolus IV de 20 mg puis 20 à 80 mg toutes les 10 minutes jusqu'à 300 mg, ou perfusion de 1 à 2 mg/min ; aucune adaptation si DFGe inférieur à 30 ; grossesse : 1re intention ; …",
+       "Morphine chlorhydrate (Morphin HCl Sintetica et autres) — Titration IV par bolus de 2 à 3 mg toutes les 5 minutes jusqu'à une douleur de 3 ou moins ; sujet âgé : bolus de 1 mg ; DFGe inférieur à 30 : …",
+       "Urapidil (Ebrantil) — Bolus IV de 10 à 25 mg puis perfusion de 5 à 30 mg/h selon la pression ; aucune adaptation si DFGe inférieur à 30 ; sujet âgé : doses initiales réduites ; grossesse : données …",
+       "Métoprolol succinate (Beloc Zok) — 47,5 à 190 mg une fois par jour selon la fréquence et la pression ; aucune adaptation si DFGe inférieur à 30 ; sujet âgé : débuter à 23,75 mg ; grossesse : possible …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : esmolol, labétalol, morphine, urapidil, métoprolol",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des bêtabloquants, antihypertenseurs intraveineux et opioïdes",
+       "Société suisse de cardiologie : Adoption des recommandations européennes sur les maladies aortiques et réadaptation cardiaque",
+       "Smarter Medicine Suisse : Recommandations sur l'usage raisonné de l'imagerie et des opioïdes"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la dissection aortique aiguë (1re, 2e et 3e ligne, escalade et adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Douleur aiguë cotée 7 ou plus sur l'échelle numérique",
+        "Morphine IV 2 à 3 mg toutes les 5 minutes jusqu'à une douleur de 3 ou moins",
+        "Fentanyl IV 25 à 50 µg en bolus si instabilité",
+        "Analgésie par l'anesthésiste au bloc opératoire",
+        "Réduire de moitié la dose chez le sujet âgé ; DFGe inférieur à 30 : préférer le fentanyl ; grossesse : morphine possible"
+       ],
+       [
+        "Contrôle de la fréquence cardiaque",
+        "Esmolol IV bolus 500 µg/kg puis 50 à 200 µg/kg/min",
+        "Labétalol IV 20 mg puis 20 à 80 mg toutes les 10 minutes, maximum 300 mg",
+        "Diltiazem IV si contre-indication aux bêtabloquants",
+        "Cible inférieure à 60/min ; grossesse : labétalol de première intention ; aucune adaptation rénale de l'esmolol"
+       ],
+       [
+        "Pression systolique restant supérieure à 120 mmHg",
+        "Urapidil IV 10 à 25 mg puis 5 à 30 mg/h après le bêtabloquant",
+        "Nicardipine IV 5 à 15 mg/h",
+        "Nitroprussiate dans un centre spécialisé",
+        "Cible 100 à 120 mmHg ; sujet âgé : titration lente ; DFGe inférieur à 30 : éviter le nitroprussiate prolongé"
+       ],
+       [
+        "Type A confirmé",
+        "Chirurgie cardiaque immédiate avec remplacement de l'aorte ascendante",
+        "Remplacement de la racine ou de la crosse selon l'extension",
+        "Technique de trompe d'éléphant gelée",
+        "Transfert par 144 ou REGA ; imagerie à 1, 6 et 12 mois puis annuelle"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "dx5",
+     "type": "rouge",
+     "label": "Rupture d'anévrisme de l'aorte abdominale",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur abdominale ou lombaire brutale avec syncope chez un homme âgé fumeur oriente vers une rupture d'anévrisme aortique.",
+     "si": "Le patient présente une douleur lombaire ou abdominale brutale irradiant au flanc, à l'aine ou aux bourses, avec malaise ou choc.",
+     "geste": "Le médecin pose deux voies veineuses de gros calibre, applique l'hypotension permissive et, chez le patient instable, pose l'indication opératoire sur un POCUS montrant un AAA de plus de 3 cm en état de choc.",
+     "mecanisme": {
+      "declencheur": "La paroi de l'anévrisme cède sous la pression.",
+      "cascade": "Le sang fuse dans le rétropéritoine, qui tamponne transitoirement l'hémorragie.",
+      "consequence_cible": "Une amélioration transitoire précède l'effondrement ; seule la réparation en urgence sauve le patient."
+     },
+     "src": "DX.5",
+     "faits_fiche_auditee": {
+      "cim": "I71.3",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "La douleur est brutale, intense, abdominale ou lombaire avec irradiation classique vers le flanc, l'aine ou les bourses.",
+       "Une syncope ou lipothymie inaugurale au domicile accompagnant la douleur lombaire est hautement évocatrice de rupture d'AAA.",
+       "L'anamnèse rapide vérifie les antécédents connus d'AAA, le tabagisme et la prise d'anticoagulants ou antiagrégants.",
+       "Une amélioration transitoire après le malaise initial ne doit jamais rassurer faussement face à un hématome rétropéritonéal."
+      ],
+      "diagnostic": [
+       "Chez le patient instable, le POCUS montrant un AAA > 3 cm en état de choc suffit à poser l'indication opératoire immédiate.",
+       "Chez le patient stable, l'angio-TDM aortique confirme la rupture rétropéritonéale par hématome ou extravasation de contraste.",
+       "Le signe du croissant hyperdense dans le thrombus mural au scanner traduit une fissuration pariétale aiguë imminente."
+      ],
+      "protocole_lignes": [
+       "Conditionnement et hypotension permissive (H0) | 2 VVP gros calibre (14–16 G), O2 titré (SpO2 >= 94 %), normothermie active ; hypotension permissive : PAS cible 70–90 mmHg tant que patient conscient (pas de cristalloïdes massifs). | Si PAS < 70 mmHg ou altération conscience : protocole transfusion …",
+       "Antalgie IV titrée d'urgence | Fentanyl 25–50 µg IV ou Morphine titrée 2–3 mg IV toutes les 5 min (Compendium CH) + Paracétamol 1 g IV (Dafalgan, AIPS 47503) pour éviter la décharge adrénergique douloureuse. | En cas de poussée hypertensive sévère (> 160 mmHg) avec douleur persistante avant bloc : …",
+       "Réparation vasculaire urgente et suites post-opératoires | EVAR (endoprothèse aortique couverte en urgence) si anatomie du collet et des artères iliaques favorable + Céfazoline (Kefzol, Compendium CH) 2 g IV dose unique pré-incision. | Si anatomie défavorable ou instabilité extrême nécessitant …"
+      ],
+      "pkpd": [
+       "Acide tranexamique — Dose de charge de 1 g IV perfusée en 10 minutes dans les 3 premières heures suivant le début de l'hémorragie, suivie de 1 g IV en perfusion continue sur 8 heures.",
+       "Fentanyl — Titration IV prudente par bolus de 25 à 50 µg (0,5 à 1 µg/kg) toutes les 5 à 10 minutes sous monitorage cardiorespiratoire continu.",
+       "Paracétamol — Adulte > 50 kg : 1 g IV en perfusion de 15 minutes toutes les 6 heures (maximum 4 g/j ; réduire à 2–3 g/j si foie de choc ischémique).",
+       "Céfazoline — Dose de 2 g IV avant l'incision ou la ponction fémorale (3 g si poids >= 120 kg), avec réinjection peropératoire de 1 g toutes les 4 heures si intervention ouverte prolongée ou …"
+      ],
+      "sources_suisses": [
+       "Swissmedic / Refdata (Compendium suisse des médicaments) : Informations professionnelles suisses (AIPS) : Dafalgan (47503), Fentanyl, Morphine, Cyklokapron …",
+       "European Society for Vascular Surgery (ESVS) : ESVS 2024 Clinical Practice Guidelines on the Management of Abdominal Aorto-iliac Artery Aneurysms",
+       "Revue Médicale Suisse / Société suisse de chirurgie vasculaire (SSCV / CHUV / HUG) : Rupture d'anévrisme de l'aorte abdominale : filière d'urgence, stratégie …",
+       "IMPROVE Trial Investigators / BMJ & European Heart Journal : Endovascular or open repair strategy for ruptured abdominal aortic aneurysm: 30-day and 3-year …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi)",
+      "colonnes": [
+       "Phase d'urgence",
+       "1re ligne immédiate (Suisse / ESVS 2024)",
+       "2e ligne / Escalade hémodynamique et antalgie",
+       "3e ligne / Geste opératoire et soins intensifs",
+       "Durée, surveillance et seuils d'arrêt"
+      ],
+      "lignes": [
+       [
+        "Conditionnement et hypotension permissive (H0)",
+        "2 VVP gros calibre (14–16 G), O2 titré (SpO2 >= 94 %), normothermie active ; hypotension permissive : PAS cible 70–90 mmHg tant que patient conscient (pas de cristalloïdes massifs).",
+        "Si PAS < 70 mmHg ou altération conscience : protocole transfusion massive 1:1:1 (CGR O- puis isogroupe : PFC : plaquettes) + Fibrinogène 2–4 g IV + Acide tranexamique (Cyklokapron, Compendium CH) 1 g IV en 10 min puis 1 g/8 h.",
+        "Antagonisation immédiate d'AVK (CCP + vitamine K 10 mg IV) ou d'AOD (idarucizumab/andexanet) dès connaissance du traitement.",
+        "Arrêt de l'hypotension permissive dès clampage aortique ou déploiement du ballon/endoprothèse."
+       ],
+       [
+        "Antalgie IV titrée d'urgence",
+        "Fentanyl 25–50 µg IV ou Morphine titrée 2–3 mg IV toutes les 5 min (Compendium CH) + Paracétamol 1 g IV (Dafalgan, AIPS 47503) pour éviter la décharge adrénergique douloureuse.",
+        "En cas de poussée hypertensive sévère (> 160 mmHg) avec douleur persistante avant bloc : Esmolol ou Urapidil IV titré sous monitorage invasif en milieu hospitalier.",
+        "Induction anesthésique en séquence rapide préparée au bloc opératoire juste avant l'incision (évite l'effondrement tensionnel pré-clampage).",
+        "Monitorage continu PA sanglante, FC, SpO2, diurèse horaire (> 0,5 mL/kg/h) et état neurologique."
+       ],
+       [
+        "Réparation vasculaire urgente et suites post-opératoires",
+        "EVAR (endoprothèse aortique couverte en urgence) si anatomie du collet et des artères iliaques favorable + Céfazoline (Kefzol, Compendium CH) 2 g IV dose unique pré-incision.",
+        "Si anatomie défavorable ou instabilité extrême nécessitant clampage direct : laparotomie médiane avec clampage sus/sous-rénal et prothèse Dacron/PTFE.",
+        "Soins intensifs : si syndrome du compartiment abdominal (PIA > 20 mmHg + défaillance) -> laparostomie décompressive urgente ; si ischémie colique gauche -> colectomie segmentaire.",
+        "Surveillance lactates, créatinine, diurèse, pression intra-abdominale ; puis prévention secondaire à vie (statine, aspirine 100 mg/j, contrôle HTA, suivi EVAR)."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "dx9",
+     "type": "rouge",
+     "label": "Myocardite aiguë fulminante",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre ou un syndrome grippal suivi d'une douleur thoracique, d'une troponine élevée et de coronaires saines oriente vers une myocardite.",
+     "si": "Un adulte jeune présente après une infection une douleur thoracique, une dyspnée, une tachycardie disproportionnée, puis un choc ou une arythmie.",
+     "geste": "Le médecin hospitalise sous monitorage, soutient la circulation par dobutamine et noradrénaline et transfère tôt vers un centre disposant d'une ECMO si le choc persiste.",
+     "mecanisme": {
+      "declencheur": "Un virus ou une réaction immune enflamment le myocarde.",
+      "cascade": "L'inflammation et la nécrose altèrent la contraction et la conduction.",
+      "consequence_cible": "Le choc cardiogénique et les arythmies ventriculaires menacent la vie ; l'ECMO assure le pont vers la récupération."
+     },
+     "src": "DX.9",
+     "faits_fiche_auditee": {
+      "cim": "I40.9",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une tachycardie disproportionnée et un galop B3 traduisent la dysfonction ventriculaire.",
+       "Hypotension, extrémités froides, oligurie et lactates élevés définissent le choc cardiogénique.",
+       "Une bradycardie avec pression pulsée élargie oriente vers un bloc auriculoventriculaire complet.",
+       "Éruption avec éosinophilie après un médicament oriente vers une myocardite d'hypersensibilité."
+      ],
+      "diagnostic": [
+       "Fièvre, douleur thoracique, troponine élevée et coronaires saines imposent une hospitalisation avec monitorage.",
+       "Un choc cardiogénique impose un transfert précoce vers un centre disposant d'une ECMO.",
+       "Des QRS de plus de 120 ms, une tachycardie ventriculaire ou un bloc de haut degré annoncent un mauvais pronostic."
+      ],
+      "conduite_aigue": [
+       "Une myocardite avec dysfonction ou arythmie impose une hospitalisation avec monitorage continu.",
+       "Dobutamine et noradrénaline soutiennent la circulation, et l'ECMO est indiquée sans délai si le choc persiste.",
+       "L'implantation d'un défibrillateur est souvent différée, car les arythmies peuvent régresser.",
+       "Cellules géantes et éosinophiles justifient une corticothérapie, contrairement à la forme virale simple."
+      ],
+      "protocole_lignes": [
+       "Choc cardiogénique | Dobutamine 2,5 à 10 µg/kg/min et noradrénaline 0,05 à 0,5 µg/kg/min | ECMO veino-artérielle précoce si lactates en hausse | Décharge par Impella, assistance de longue durée, transplantation | Assistance de quelques jours à semaines ; grossesse : ECMO possible en centre",
+       "Arythmie ventriculaire | Défibrillation 150 à 200 J ; amiodarone 300 mg IV puis 900 mg sur 24 heures | Correction du potassium et du magnésium | Défibrillateur portable puis implantable si persistance | Décision d'implantation différée de 3 à 6 mois",
+       "Bloc auriculoventriculaire de haut degré | Stimulation temporaire | Isoprénaline en attente | Stimulateur définitif si persistance au-delà de 1 à 2 semaines | Recherche de cellules géantes ou de sarcoïdose",
+       "Myocardite à cellules géantes ou à éosinophiles | Méthylprednisolone 500 à 1000 mg IV par jour pendant 3 jours | Prednisone 1 mg/kg puis décroissance ; ciclosporine ou tacrolimus pour les cellules géantes | Globulines antithymocytes en centre | Durée de 12 mois ou plus ; DFGe inférieur à 30 : …"
+      ],
+      "pkpd": [
+       "Dobutamine (génériques) — 2,5 à 10 µg/kg/min, maximum 20 µg/kg/min ; DFGe inférieur à 30 : sans adaptation ; grossesse : si bénéfice vital",
+       "Noradrénaline (génériques) — 0,05 à 0,5 µg/kg/min par voie centrale ; DFGe inférieur à 30 : sans adaptation ; grossesse : si bénéfice vital",
+       "Méthylprednisolone (Solu-Medrol) — 500 à 1000 mg IV par jour pendant 3 à 5 jours, puis prednisone 1 mg/kg avec décroissance ; DFGe inférieur à 30 : sans adaptation ; grossesse : si bénéfice vital",
+       "Ciclosporine (Sandimmun) — Dose initiale de 2 à 5 mg/kg par jour en deux prises, puis adaptation au taux résiduel ; DFGe inférieur à 30 : réduire et surveiller ; grossesse : selon bénéfice",
+       "Sacubitril-valsartan (Entresto) — 24/26 mg deux fois par jour, puis titration jusqu'à 97/103 mg deux fois par jour ; DFGe inférieur à 30 : 24/26 mg deux fois par jour ; grossesse : contre-indiqué"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : dobutamine, noradrénaline, Solu-Medrol (n° 35112), ciclosporine, sacubitril-valsartan",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des catécholamines, glucocorticoïdes, inhibiteurs de la calcineurine et traitements de …",
+       "Swissmedic — Pharmacovigilance : Déclaration des effets indésirables, dont les myocardites après vaccination ou sous clozapine",
+       "Swiss Olympic et Société suisse de médecine du sport : Recommandations sur le sport et les infections et le dépistage cardiologique"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la myocardite aiguë fulminante (1re, 2e et 3e ligne, escalade)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Choc cardiogénique",
+        "Dobutamine 2,5 à 10 µg/kg/min et noradrénaline 0,05 à 0,5 µg/kg/min",
+        "ECMO veino-artérielle précoce si lactates en hausse",
+        "Décharge par Impella, assistance de longue durée, transplantation",
+        "Assistance de quelques jours à semaines ; grossesse : ECMO possible en centre"
+       ],
+       [
+        "Arythmie ventriculaire",
+        "Défibrillation 150 à 200 J ; amiodarone 300 mg IV puis 900 mg sur 24 heures",
+        "Correction du potassium et du magnésium",
+        "Défibrillateur portable puis implantable si persistance",
+        "Décision d'implantation différée de 3 à 6 mois"
+       ],
+       [
+        "Bloc auriculoventriculaire de haut degré",
+        "Stimulation temporaire",
+        "Isoprénaline en attente",
+        "Stimulateur définitif si persistance au-delà de 1 à 2 semaines",
+        "Recherche de cellules géantes ou de sarcoïdose"
+       ],
+       [
+        "Myocardite à cellules géantes ou à éosinophiles",
+        "Méthylprednisolone 500 à 1000 mg IV par jour pendant 3 jours",
+        "Prednisone 1 mg/kg puis décroissance ; ciclosporine ou tacrolimus pour les cellules géantes",
+        "Globulines antithymocytes en centre",
+        "Durée de 12 mois ou plus ; DFGe inférieur à 30 : prudence avec la ciclosporine"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Cerveau et voies aériennes",
+   "question": "Une céphalée brutale, un déficit neurologique, un stridor ou une crise d'asthme ont-ils précédé l'arrêt ?",
+   "noeuds": [
+    {
+     "id": "dx4",
+     "type": "rouge",
+     "label": "Hémorragie sous-arachnoïdienne par rupture d'anévrisme intracrânien",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une céphalée brutale, maximale d'emblée, avant le malaise ou l'arrêt, oriente vers une hémorragie sous-arachnoïdienne.",
+     "si": "Le patient décrit la pire céphalée de sa vie, en coup de tonnerre, puis vomit, perd connaissance ou fait une crise.",
+     "geste": "Le médecin intube si le Glasgow est inférieur ou égal à 8, fait réaliser le scanner immédiat, maintient la pression systolique sous 160 mmHg avant sécurisation et donne la nimodipine 60 mg toutes les 4 heures pendant 21 jours.",
+     "mecanisme": {
+      "declencheur": "Un anévrisme intracrânien se rompt.",
+      "cascade": "Le sang envahit l'espace sous-arachnoïdien et la pression intracrânienne monte brutalement.",
+      "consequence_cible": "Le resaignement, l'hydrocéphalie et le vasospasme menacent la vie ; la sécurisation de l'anévrisme prévient le resaignement."
+     },
+     "src": "DX.4",
+     "faits_fiche_auditee": {
+      "cim": "I60.9",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Un Glasgow inférieur ou égal à 8 impose l'intubation et un CT immédiat à la recherche d'une hydrocéphalie.",
+       "Une mydriase unilatérale traduit une paralysie du III ou un engagement et impose l'avis neurochirurgical.",
+       "Une crise impose une benzodiazépine puis du lévétiracétam ; la prophylaxie systématique n'est pas recommandée.",
+       "Une céphalée qui s'aggrave brutalement après amélioration fait craindre un resaignement."
+      ],
+      "diagnostic": [
+       "Un Glasgow inférieur ou égal à 8 impose l'intubation et un CT immédiat à la recherche d'une hydrocéphalie.",
+       "Une mydriase unilatérale traduit une paralysie du III ou un engagement et impose l'avis neurochirurgical.",
+       "Une crise impose une benzodiazépine puis du lévétiracétam ; la prophylaxie systématique n'est pas recommandée."
+      ],
+      "conduite_aigue": [
+       "Paracétamol et métamizole forment le palier 1 ; les anti-inflammatoires sont évités avant la sécurisation.",
+       "Un opioïde fort est titré par petites doses si la douleur reste à 4 ou plus, sans masquer l'examen neurologique.",
+       "La pression systolique reste sous 160 mmHg avant sécurisation ; la nimodipine se donne à 60 mg toutes les 4 heures pendant 21 jours.",
+       "Coils ou clippage dans les 24 heures ; l'étude ISAT favorise les coils lorsque les deux sont possibles."
+      ],
+      "protocole_lignes": [
+       "Céphalée cotée 1 à 6 | Paracétamol 1 g toutes les 6 heures et métamizole 1 g jusqu'à 4 fois par jour | Tramadol 50 mg si douleur persistante | Opioïde fort titré | Paracétamol limité à 3 g si sujet âgé fragile ; DFGe inférieur à 30 : intervalle de 8 heures ; grossesse : paracétamol",
+       "Céphalée cotée 7 ou plus | Morphine IV 1 à 2 mg toutes les 10 minutes | Fentanyl IV 25 µg en bolus | Sédation en neuro-réanimation | Sujet âgé : doses réduites ; DFGe inférieur à 30 : fentanyl préféré ; réévaluation neurologique horaire",
+       "Prévention de l'ischémie retardée | Nimodipine 60 mg PO toutes les 4 heures pendant 21 jours | 30 mg toutes les 2 heures si hypotension | Nimodipine IV si voie orale impossible | Aucune adaptation rénale ; sujet âgé : surveillance tensionnelle ; grossesse : avis spécialisé",
+       "Pression systolique supérieure à 160 mmHg avant sécurisation | Contrôle de la douleur puis labétalol IV 10 à 20 mg | Nicardipine IV 5 à 15 mg/h | Urapidil IV | Cible inférieure à 160 mmHg ; éviter l'hypotension ; grossesse : labétalol"
+      ],
+      "pkpd": [
+       "Nimodipine (Nimotop) — 60 mg PO toutes les 4 heures pendant 21 jours ; 30 mg toutes les 2 heures si hypotension ; aucune adaptation si DFGe inférieur à 30 ; grossesse : avis spécialisé",
+       "Paracétamol (Dafalgan) — 1 g toutes les 6 heures, maximum 4 g par jour ; 3 g par jour si sujet âgé fragile ou hépatopathie ; DFGe inférieur à 30 : intervalle de 8 heures ; grossesse : 1re intention",
+       "Métamizole (Novalgin) — 500 à 1000 mg jusqu'à 4 fois par jour ; DFGe inférieur à 30 : réduire la dose ; sujet âgé : surveillance ; grossesse : contre-indiqué au troisième trimestre",
+       "Morphine chlorhydrate (Morphin HCl Sintetica et autres) — Titration IV de 1 à 2 mg toutes les 10 minutes ; sujet âgé : 1 mg ; DFGe inférieur à 30 : éviter et préférer le fentanyl ; grossesse : courte …",
+       "Lévétiracétam (Keppra) — 500 mg à 1500 mg deux fois par jour, IV ou PO ; DFGe inférieur à 30 : 250 à 500 mg deux fois par jour ; sujet âgé : adapter à la fonction rénale ; grossesse : possible"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : nimodipine, Dafalgan (n° 47503), Novalgin (n° 16951), morphine, lévétiracétam",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des inhibiteurs calciques, antalgiques et antiépileptiques",
+       "Swiss Federation of Clinical Neuro-Societies : Critères de certification des Stroke Centers et Stroke Units en Suisse",
+       "Société suisse des céphalées : Recommandations thérapeutiques pour les céphalées primaires et la céphalée par abus médicamenteux"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'hémorragie sous-arachnoïdienne (1re, 2e et 3e ligne, escalade et adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Céphalée cotée 1 à 6",
+        "Paracétamol 1 g toutes les 6 heures et métamizole 1 g jusqu'à 4 fois par jour",
+        "Tramadol 50 mg si douleur persistante",
+        "Opioïde fort titré",
+        "Paracétamol limité à 3 g si sujet âgé fragile ; DFGe inférieur à 30 : intervalle de 8 heures ; grossesse : paracétamol"
+       ],
+       [
+        "Céphalée cotée 7 ou plus",
+        "Morphine IV 1 à 2 mg toutes les 10 minutes",
+        "Fentanyl IV 25 µg en bolus",
+        "Sédation en neuro-réanimation",
+        "Sujet âgé : doses réduites ; DFGe inférieur à 30 : fentanyl préféré ; réévaluation neurologique horaire"
+       ],
+       [
+        "Prévention de l'ischémie retardée",
+        "Nimodipine 60 mg PO toutes les 4 heures pendant 21 jours",
+        "30 mg toutes les 2 heures si hypotension",
+        "Nimodipine IV si voie orale impossible",
+        "Aucune adaptation rénale ; sujet âgé : surveillance tensionnelle ; grossesse : avis spécialisé"
+       ],
+       [
+        "Pression systolique supérieure à 160 mmHg avant sécurisation",
+        "Contrôle de la douleur puis labétalol IV 10 à 20 mg",
+        "Nicardipine IV 5 à 15 mg/h",
+        "Urapidil IV",
+        "Cible inférieure à 160 mmHg ; éviter l'hypotension ; grossesse : labétalol"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "dx7",
+     "type": "rouge",
+     "label": "Accident vasculaire cérébral hémorragique massif du tronc cérébral",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un coma brutal avec signes du tronc chez un hypertendu ou un patient anticoagulé oriente vers une hémorragie du tronc ou du cervelet.",
+     "si": "Le patient hypertendu ou sous anticoagulant perd brutalement connaissance, avec troubles oculomoteurs, tétraplégie ou respiration anormale.",
+     "geste": "Le médecin intube si le Glasgow est inférieur ou égal à 8, inverse l'anticoagulation par l'antidote spécifique sans attendre la biologie et abaisse la systolique sous 140 mmHg dans l'heure ; un hématome cérébelleux de plus de 3 cm avec troubles de la vigilance impose l'évacuation chirurgicale.",
+     "mecanisme": {
+      "declencheur": "Une artériole perforante rompue saigne dans le tronc ou le cervelet.",
+      "cascade": "L'hématome comprime les centres vitaux et le quatrième ventricule.",
+      "consequence_cible": "La triade de Cushing annonce l'engagement et l'arrêt ; la réversion et la décompression limitent les lésions."
+     },
+     "src": "DX.7",
+     "faits_fiche_auditee": {
+      "cim": "I61.3",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une dégradation de vigilance sous anticoagulant impose une réversion sans attendre les résultats biologiques.",
+       "Un hématome cérébelleux de plus de 3 cm avec troubles de la vigilance impose une évacuation chirurgicale.",
+       "La triade de Cushing annonce un engagement et un arrêt cardiaque imminent.",
+       "Un contexte traumatique ou toxique impose d'aviser les autorités."
+      ],
+      "diagnostic": [
+       "Une dégradation de vigilance sous anticoagulant impose une réversion sans attendre les résultats biologiques.",
+       "Un hématome cérébelleux de plus de 3 cm avec troubles de la vigilance impose une évacuation chirurgicale.",
+       "La triade de Cushing annonce un engagement et un arrêt cardiaque imminent."
+      ],
+      "conduite_aigue": [
+       "Un score de Glasgow inférieur ou égal à 8 impose une intubation avec normocapnie.",
+       "La réversion de l'anticoagulation par antidote spécifique est la priorité absolue.",
+       "La pression systolique est abaissée sous 140 mmHg dans l'heure, sans descendre sous 110 mmHg.",
+       "L'hémorragie cérébelleuse de plus de 3 cm avec compression justifie une craniectomie sous-occipitale."
+      ],
+      "protocole_lignes": [
+       "Hypertension aiguë | Urapidil 10 à 25 mg IV puis 5 à 30 mg/h ; cible systolique inférieure à 140 mmHg | Labétalol 10 à 20 mg IV répétés, puis 0,5 à 2 mg/min | Mesure invasive en soins intensifs | Pas de baisse sous 110 mmHg ; sujet âgé : baisse progressive ; grossesse : labétalol",
+       "Antivitamine K | Concentré de complexe prothrombinique 25 à 50 UI/kg selon l'INR et vitamine K 10 mg IV | INR de contrôle à 30 minutes, dose complémentaire si INR supérieur à 1,4 | Plasma frais congelé si concentré indisponible | Vitamine K répétée à 12 heures si nécessaire ; DFGe inférieur à 30 : …",
+       "Dabigatran | Idarucizumab 5 g IV en deux perfusions de 2,5 g | Seconde dose de 5 g si saignement persistant | Hémodialyse si idarucizumab indisponible | DFGe inférieur à 30 : accumulation du dabigatran et rebond possible",
+       "Apixaban ou rivaroxaban | Andexanet alfa 400 ou 800 mg en bolus puis perfusion de 2 heures | Concentré de complexe prothrombinique 50 UI/kg si andexanet indisponible | Avis hématologique | Dose forte si prise récente d'une dose élevée ; surveillance thrombotique"
+      ],
+      "pkpd": [
+       "Urapidil (Ebrantil) — 10 à 25 mg IV lent, répétable, puis 5 à 30 mg/h ; sujet âgé : doses réduites ; DFGe inférieur à 30 : prudence ; grossesse : données limitées",
+       "Labétalol (Trandate) — 10 à 20 mg IV en 2 minutes, répétable toutes les 10 minutes jusqu'à 300 mg, ou 0,5 à 2 mg/min ; grossesse : utilisable ; DFGe inférieur à 30 : sans adaptation",
+       "Concentré de complexe prothrombinique (Beriplex P/N) — INR 2 à 4 : 25 UI/kg ; INR 4 à 6 : 35 UI/kg ; INR supérieur à 6 : 50 UI/kg, maximum 5000 UI ; associer vitamine K 10 mg IV ; DFGe inférieur à 30 …",
+       "Idarucizumab (Praxbind) — 5 g IV en deux perfusions de 2,5 g ; seconde dose possible ; DFGe inférieur à 30 : même dose, rebond possible ; grossesse : si bénéfice vital",
+       "Andexanet alfa (Ondexxya) — Dose faible : 400 mg en bolus puis 480 mg en 2 heures ; dose forte : 800 mg puis 960 mg selon la dose et l'heure de prise ; DFGe inférieur à 30 : même dose ; grossesse : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : urapidil, labétalol, Beriplex, Praxbind, Ondexxya, vitamine K",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antihypertenseurs IV, concentrés de complexe prothrombinique et antidotes des …",
+       "Swiss Federation of Clinical Neuro-Societies (SFCNS) : Critères de certification des Stroke Units et Stroke Centers",
+       "Académie suisse des sciences médicales (ASSM) : Directives médico-éthiques : constat du décès en vue de la transplantation et mesures de réanimation"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'hémorragie du tronc cérébral (1re, 2e et 3e ligne, réversion et escalade)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Hypertension aiguë",
+        "Urapidil 10 à 25 mg IV puis 5 à 30 mg/h ; cible systolique inférieure à 140 mmHg",
+        "Labétalol 10 à 20 mg IV répétés, puis 0,5 à 2 mg/min",
+        "Mesure invasive en soins intensifs",
+        "Pas de baisse sous 110 mmHg ; sujet âgé : baisse progressive ; grossesse : labétalol"
+       ],
+       [
+        "Antivitamine K",
+        "Concentré de complexe prothrombinique 25 à 50 UI/kg selon l'INR et vitamine K 10 mg IV",
+        "INR de contrôle à 30 minutes, dose complémentaire si INR supérieur à 1,4",
+        "Plasma frais congelé si concentré indisponible",
+        "Vitamine K répétée à 12 heures si nécessaire ; DFGe inférieur à 30 : même schéma"
+       ],
+       [
+        "Dabigatran",
+        "Idarucizumab 5 g IV en deux perfusions de 2,5 g",
+        "Seconde dose de 5 g si saignement persistant",
+        "Hémodialyse si idarucizumab indisponible",
+        "DFGe inférieur à 30 : accumulation du dabigatran et rebond possible"
+       ],
+       [
+        "Apixaban ou rivaroxaban",
+        "Andexanet alfa 400 ou 800 mg en bolus puis perfusion de 2 heures",
+        "Concentré de complexe prothrombinique 50 UI/kg si andexanet indisponible",
+        "Avis hématologique",
+        "Dose forte si prise récente d'une dose élevée ; surveillance thrombotique"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "dx20",
+     "type": "rouge",
+     "label": "Epiglottite aiguë obstructive de l'adulte ou de l'enfant",
+     "dx": [
+      "DX.20"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une odynophagie sévère avec bavage, voix étouffée et stridor impose l'alerte immédiate de l'ORL et de l'anesthésiste.",
+     "si": "Un adulte ou un enfant présente une fièvre, une douleur de gorge intense, un bavage, une voix étouffée et un stridor sans toux aboyante.",
+     "geste": "Le médecin laisse le patient assis, n'examine pas la gorge à l'abaisse-langue, alerte ORL et anesthésiste pour une intubation au bloc et débute la ceftriaxone 2 g IV par jour chez l'adulte.",
+     "mecanisme": {
+      "declencheur": "Une bactérie infecte les tissus supraglottiques.",
+      "cascade": "L'épiglotte et les replis aryépiglottiques gonflent rapidement.",
+      "consequence_cible": "L'obstruction asphyxique survient de façon brutale et imprévisible ; l'intubation contrôlée la prévient."
+     },
+     "src": "DX.20",
+     "faits_fiche_auditee": {
+      "cim": "J05.1",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Odynophagie sévère, bavage et stridor imposent l'alerte immédiate de l'ORL et de l'anesthésiste.",
+       "La somnolence, la cyanose et la désaturation signent une obstruction critique et un arrêt imminent.",
+       "Stridor, dyspnée, évolution rapide, diabète et abcès épiglottique prédisent le besoin d'intubation chez l'adulte.",
+       "Un décès subit après une consultation pour mal de gorge impose l'information de la police."
+      ],
+      "diagnostic": [
+       "Odynophagie sévère, bavage et stridor imposent l'alerte immédiate de l'ORL et de l'anesthésiste.",
+       "La somnolence, la cyanose et la désaturation signent une obstruction critique et un arrêt imminent.",
+       "Stridor, dyspnée, évolution rapide, diabète et abcès épiglottique prédisent le besoin d'intubation chez l'adulte."
+      ],
+      "conduite_aigue": [
+       "L'épiglottite aiguë est une cellulite supraglottique qui menace d'une obstruction asphyxique immédiate et imprévisible.",
+       "La forme adulte est aujourd'hui la plus fréquente, due aux streptocoques, aux staphylocoques et à Haemophilus influenzae.",
+       "Voix étouffée, bavage et dysphagie sans toux aboyante distinguent l'épiglottite du croup sous-glottique.",
+       "Un décès après une consultation pour mal de gorge est un événement médico-légal classique qui impose l'information de la police."
+      ],
+      "protocole_lignes": [
+       "Voies aériennes de l'enfant | Position assise, alerte ORL et anesthésie, induction au sévoflurane au bloc | Intubation orotrachéale sous contrôle visuel, sonde plus petite que prévu | Trachéotomie ou cricothyrotomie à l'aiguille si échec | Intubation 24 à 72 heures ; extubation après test de fuite",
+       "Voies aériennes de l'adulte | Intubation vigile sous fibroscopie au bloc | Intubation sous anesthésie avec ORL prêt | Cricothyrotomie au bistouri si impossibilité d'intuber et d'oxygéner | Sujet âgé : intubation précoce ; grossesse : opérateur expert, position assise",
+       "Antibiothérapie probabiliste | Ceftriaxone 2 g IV par jour chez l'adulte, 50 à 100 mg/kg chez l'enfant | Ajout de vancomycine 15 à 20 mg/kg IV si Staphylococcus aureus résistant suspecté | Adaptation à l'antibiogramme, avis infectiologique | 7 à 10 jours ; DFGe inférieur à 30 : ceftriaxone sans …",
+       "Réduction de l'œdème | Dexaméthasone 0,15 à 0,6 mg/kg IV chez l'enfant, 8 à 10 mg chez l'adulte | Adrénaline nébulisée 1 mg/mL, 3 à 5 mL, en attente du bloc | Drainage chirurgical si abcès épiglottique | 24 à 48 heures ; sujet âgé et diabétique : glycémies rapprochées"
+      ],
+      "pkpd": [
+       "Ceftriaxone (Rocephin et génériques) — Adulte : 2 g IV une fois par jour ; enfant : 50 à 100 mg/kg par jour, maximum 4 g ; DFGe inférieur à 30 isolé : pas d'adaptation ; grossesse : utilisable",
+       "Dexaméthasone (Fortecortin, n° 48669) — Enfant : 0,15 à 0,6 mg/kg IV, maximum 10 mg ; adulte : 8 à 10 mg IV, puis selon l'évolution pendant 24 à 48 heures ; DFGe inférieur à 30 : pas d'adaptation ; …",
+       "Adrénaline (épinéphrine, solution à 1 mg/mL) — Nébulisation de 3 à 5 mL de la solution à 1 mg/mL ; anaphylaxie : 0,5 mg IM chez l'adulte ; grossesse : utilisable en urgence ; DFGe inférieur à 30 : …",
+       "Rifampicine (Rimactan et génériques) — 20 mg/kg une fois par jour, maximum 600 mg, pendant 4 jours ; nourrisson de moins de 1 mois : 10 mg/kg ; grossesse : contre-indiquée, ceftriaxone en alternative …",
+       "Paracétamol (Dafalgan, n° 47503) — Adulte : 1 g toutes les 6 heures IV ou PO, maximum 4 g par jour ; enfant : 15 mg/kg toutes les 6 heures ; maximum 3 g si sujet âgé fragile ; DFGe inférieur à 30 : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic – Information professionnelle suisse : Notices officielles : ceftriaxone, Fortecortin (n° 48669), rifampicine, Dafalgan (n° 47503)",
+       "HCI Solutions – Compendium suisse des médicaments : Monographies des céphalosporines, corticoïdes et rifamycines",
+       "Office fédéral de la santé publique et Commission fédérale pour les vaccinations : Plan de vaccination suisse",
+       "Confédération suisse – Fedlex : Code de procédure pénale suisse, article 253 : décès suspects"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'épiglottite aiguë (1re, 2e et 3e ligne, escalade et adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Voies aériennes de l'enfant",
+        "Position assise, alerte ORL et anesthésie, induction au sévoflurane au bloc",
+        "Intubation orotrachéale sous contrôle visuel, sonde plus petite que prévu",
+        "Trachéotomie ou cricothyrotomie à l'aiguille si échec",
+        "Intubation 24 à 72 heures ; extubation après test de fuite"
+       ],
+       [
+        "Voies aériennes de l'adulte",
+        "Intubation vigile sous fibroscopie au bloc",
+        "Intubation sous anesthésie avec ORL prêt",
+        "Cricothyrotomie au bistouri si impossibilité d'intuber et d'oxygéner",
+        "Sujet âgé : intubation précoce ; grossesse : opérateur expert, position assise"
+       ],
+       [
+        "Antibiothérapie probabiliste",
+        "Ceftriaxone 2 g IV par jour chez l'adulte, 50 à 100 mg/kg chez l'enfant",
+        "Ajout de vancomycine 15 à 20 mg/kg IV si Staphylococcus aureus résistant suspecté",
+        "Adaptation à l'antibiogramme, avis infectiologique",
+        "7 à 10 jours ; DFGe inférieur à 30 : ceftriaxone sans adaptation, vancomycine selon taux ; grossesse : ceftriaxone utilisable"
+       ],
+       [
+        "Réduction de l'œdème",
+        "Dexaméthasone 0,15 à 0,6 mg/kg IV chez l'enfant, 8 à 10 mg chez l'adulte",
+        "Adrénaline nébulisée 1 mg/mL, 3 à 5 mL, en attente du bloc",
+        "Drainage chirurgical si abcès épiglottique",
+        "24 à 48 heures ; sujet âgé et diabétique : glycémies rapprochées"
+       ]
+      ],
+      "fichier": "DX.20.json"
+     }
+    },
+    {
+     "id": "dx19",
+     "type": "rouge",
+     "label": "Asthme aigu grave fatal (état de mal asthmatique)",
+     "dx": [
+      "DX.19"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un thorax silencieux, une confusion ou une normocapnie chez un asthmatique en crise signent une menace vitale immédiate.",
+     "si": "L'asthmatique en crise ne parle plus, devient cyanosé, confus, bradycarde, et l'auscultation devient silencieuse.",
+     "geste": "Le médecin nébulise salbutamol 5 mg et ipratropium 0,5 mg toutes les 20 minutes la première heure, donne la prednisone 40 à 50 mg PO, alerte l'intensiviste et injecte l'adrénaline 0,5 mg IM si la vie est menacée.",
+     "mecanisme": {
+      "declencheur": "L'inflammation et le bronchospasme obstruent les voies aériennes distales.",
+      "cascade": "L'air piégé distend le thorax, épuise les muscles et élève la PaCO2.",
+      "consequence_cible": "L'hypoxie conduit à l'arrêt ; une normocapnie chez un asthmatique en crise annonce l'épuisement."
+     },
+     "src": "DX.19",
+     "faits_fiche_auditee": {
+      "cim": "J46",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une PaCO2 de 40 à 45 mmHg ou plus chez un asthmatique en crise signe un épuisement imminent.",
+       "Thorax silencieux, confusion, bradycardie et bradypnée imposent l'alerte immédiate de l'intensiviste.",
+       "Une crise persistante après une heure de bronchodilatateurs impose magnésium IV et transfert en soins intensifs.",
+       "Un décès inexpliqué au domicile d'un jeune asthmatique impose l'information de la police."
+      ],
+      "diagnostic": [
+       "Une PaCO2 de 40 à 45 mmHg ou plus chez un asthmatique en crise signe un épuisement imminent.",
+       "Thorax silencieux, confusion, bradycardie et bradypnée imposent l'alerte immédiate de l'intensiviste.",
+       "Une crise persistante après une heure de bronchodilatateurs impose magnésium IV et transfert en soins intensifs."
+      ],
+      "conduite_aigue": [
+       "L'asthme aigu grave est une crise qui ne répond pas au bronchodilatateur initial et menace d'arrêt hypoxique.",
+       "Thorax silencieux, cyanose, confusion et normocapnie sont des critères de menace vitale immédiate.",
+       "Le profil lent, sur plusieurs jours, est le plus fréquent et laisse le temps d'agir.",
+       "Un décès inexpliqué d'un jeune asthmatique au domicile justifie une autopsie et l'information de la police."
+      ],
+      "protocole_lignes": [
+       "Crise sévère de l'adulte | Salbutamol 5 mg et ipratropium 0,5 mg nébulisés toutes les 20 minutes la première heure, oxygène pour SpO2 93 à 95 % | Nébulisation continue de salbutamol 10 à 15 mg par heure | Sulfate de magnésium 2 g IV en 20 minutes | Réévaluation à 1 heure ; grossesse : même …",
+       "Corticothérapie systémique | Prednisone 40 à 50 mg PO dès la première heure | Méthylprednisolone 1 mg/kg IV si déglutition impossible | Hydrocortisone 100 mg IV toutes les 6 heures en alternative | 5 à 7 jours sans décroissance ; DFGe inférieur à 30 : pas d'adaptation ; diabétique : glycémies …",
+       "Crise menaçant la vie ou épuisement | Adrénaline 0,5 mg IM, renouvelable après 5 minutes | Kétamine 1 à 2 mg/kg IV pour l'intubation | Ventilation mécanique protectrice, voire oxygénation extracorporelle | Admission en soins intensifs ; grossesse : intubation précoce par un opérateur expert",
+       "Ventilation mécanique | Fréquence 8 à 12/min, volume courant 6 à 8 mL/kg, rapport 1 sur 4 | Hypercapnie permissive avec pH supérieur à 7,20 | Sédation profonde et curarisation brève si asynchronie | Pression de plateau inférieure à 30 cmH2O ; sujet âgé : prudence hémodynamique"
+      ],
+      "pkpd": [
+       "Salbutamol (Ventolin et génériques) — 5 mg nébulisés toutes les 20 minutes la première heure, puis nébulisation continue 10 à 15 mg par heure si nécessaire ; grossesse : utilisable ; DFGe inférieur à …",
+       "Bromure d'ipratropium (Atrovent et génériques) — 0,5 mg nébulisé toutes les 20 minutes pendant la première heure, puis toutes les 4 à 6 heures ; grossesse : utilisable ; DFGe inférieur à 30 : pas …",
+       "Méthylprednisolone (Solu-Medrol, n° 35112) — 1 mg/kg IV par jour chez le patient incapable d'avaler ; relais par prednisone 40 à 50 mg PO ; 5 à 7 jours sans décroissance ; grossesse : utilisable ; …",
+       "Sulfate de magnésium (solution injectable) — 2 g IV en 20 minutes en dose unique chez l'adulte ; enfant 40 mg/kg, maximum 2 g ; DFGe inférieur à 30 : prudence et dosage de la magnésémie ; grossesse : …",
+       "Budésonide et formotérol (Symbicort et génériques) — 200/6 µg, 1 à 2 inhalations deux fois par jour et à la demande, maximum 12 inhalations par jour ; grossesse : utilisable ; DFGe inférieur à 30 : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic – Information professionnelle suisse : Notices officielles : salbutamol, ipratropium, Solu-Medrol (n° 35112), budésonide et formotérol",
+       "HCI Solutions – Compendium suisse des médicaments : Monographies des bronchodilatateurs, corticoïdes et électrolytes",
+       "Ligue pulmonaire suisse : Informations et programmes d'éducation pour les personnes asthmatiques",
+       "Confédération suisse – Fedlex : Code de procédure pénale suisse, article 253 : décès suspects"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'asthme aigu grave (1re, 2e et 3e ligne, escalade et adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Crise sévère de l'adulte",
+        "Salbutamol 5 mg et ipratropium 0,5 mg nébulisés toutes les 20 minutes la première heure, oxygène pour SpO2 93 à 95 %",
+        "Nébulisation continue de salbutamol 10 à 15 mg par heure",
+        "Sulfate de magnésium 2 g IV en 20 minutes",
+        "Réévaluation à 1 heure ; grossesse : même traitement, SpO2 cible 95 % ou plus ; sujet âgé : monitorage ECG"
+       ],
+       [
+        "Corticothérapie systémique",
+        "Prednisone 40 à 50 mg PO dès la première heure",
+        "Méthylprednisolone 1 mg/kg IV si déglutition impossible",
+        "Hydrocortisone 100 mg IV toutes les 6 heures en alternative",
+        "5 à 7 jours sans décroissance ; DFGe inférieur à 30 : pas d'adaptation ; diabétique : glycémies rapprochées"
+       ],
+       [
+        "Crise menaçant la vie ou épuisement",
+        "Adrénaline 0,5 mg IM, renouvelable après 5 minutes",
+        "Kétamine 1 à 2 mg/kg IV pour l'intubation",
+        "Ventilation mécanique protectrice, voire oxygénation extracorporelle",
+        "Admission en soins intensifs ; grossesse : intubation précoce par un opérateur expert"
+       ],
+       [
+        "Ventilation mécanique",
+        "Fréquence 8 à 12/min, volume courant 6 à 8 mL/kg, rapport 1 sur 4",
+        "Hypercapnie permissive avec pH supérieur à 7,20",
+        "Sédation profonde et curarisation brève si asynchronie",
+        "Pression de plateau inférieure à 30 cmH2O ; sujet âgé : prudence hémodynamique"
+       ]
+      ],
+      "fichier": "DX.19.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Cardiopathie structurelle ou canalopathie du sujet jeune",
+   "question": "Une syncope d'effort, un souffle, un ECG anormal ou une mort subite familiale orientent-ils vers une cause arythmique ?",
+   "noeuds": [
+    {
+     "id": "dx10",
+     "type": "rouge",
+     "label": "Sténose aortique serrée symptomatique avec mort subite",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope d'effort avec souffle systolique éjectionnel irradiant aux carotides oriente vers une sténose aortique serrée.",
+     "si": "Un patient âgé connu pour un souffle présente une dyspnée, un angor ou une syncope à l'effort, puis s'effondre.",
+     "geste": "Le médecin hospitalise sous monitorage, mesure par échocardiographie la vitesse, le gradient et la surface, évite les vasodilatateurs et la déshydratation, et organise le remplacement valvulaire avec la Heart Team.",
+     "mecanisme": {
+      "declencheur": "La valve aortique calcifiée limite l'éjection.",
+      "cascade": "Le débit ne peut plus augmenter à l'effort et la perfusion coronaire baisse.",
+      "consequence_cible": "La syncope et l'arythmie ventriculaire provoquent la mort subite ; le remplacement valvulaire supprime l'obstacle."
+     },
+     "src": "DX.10",
+     "faits_fiche_auditee": {
+      "cim": "I35.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'apparition de symptômes impose un remplacement valvulaire dans un délai court.",
+       "Une syncope d'effort impose hospitalisation, échocardiographie et monitorage.",
+       "Fraction d'éjection inférieure à 50 %, épreuve d'effort anormale ou vitesse d'au moins 5 m/s justifient une intervention.",
+       "Vasodilatateurs, anesthésie et déshydratation peuvent provoquer une hypotension grave."
+      ],
+      "diagnostic": [
+       "L'échocardiographie mesure vitesse, gradient moyen et surface par l'équation de continuité.",
+       "L'échocardiographie sous dobutamine distingue vraie sténose et pseudo-sténose à bas débit.",
+       "Le score calcique valvulaire au scanner aide dans les cas discordants."
+      ],
+      "conduite_aigue": [
+       "Diurétiques à dose modérée, sans dérivés nitrés ni bêtabloquants agressifs, en cas de décompensation.",
+       "La noradrénaline maintient la pression de perfusion en cas d'hypotension.",
+       "La valvuloplastie au ballonnet sert de pont vers un TAVI ou une chirurgie.",
+       "Un décès chez un patient connu et suivi peut être qualifié de naturel avec une cause documentée."
+      ],
+      "protocole_lignes": [
+       "Sténose serrée symptomatique | Évaluation par la Heart Team et remplacement valvulaire rapide | TAVI chez le patient âgé ou à risque élevé | Chirurgie chez le patient plus jeune à faible risque | Intervention en quelques semaines ; grossesse : valvuloplastie si décompensation",
+       "Décompensation cardiaque | Furosémide 20 à 40 mg IV à dose modérée | Noradrénaline 0,05 à 0,3 µg/kg/min si hypotension | Valvuloplastie au ballonnet en pont, TAVI urgent | Pas de dérivés nitrés ; DFGe inférieur à 30 : doses de furosémide plus élevées ; sujet âgé : prudence",
+       "Fibrillation atriale associée | Cardioversion si mauvaise tolérance | Bêtabloquant à faible dose pour la fréquence | Amiodarone pour le rythme | Anticoagulation selon le score et le type de prothèse",
+       "Après TAVI sans indication d'anticoagulation | Acide acétylsalicylique 100 mg par jour | Clopidogrel 75 mg par jour si intolérance | Anticoagulation si thrombose de valve | À vie ; DFGe inférieur à 30 : sans adaptation"
+      ],
+      "pkpd": [
+       "Furosémide (Lasix) — 20 à 40 mg IV ou PO, à dose modérée ; DFGe inférieur à 30 : doses plus élevées nécessaires ; sujet âgé : prudence ; grossesse : à éviter sauf nécessité",
+       "Noradrénaline (génériques) — 0,05 à 0,3 µg/kg/min par voie centrale ; DFGe inférieur à 30 : sans adaptation ; grossesse : si bénéfice vital",
+       "Acide acétylsalicylique (Aspirine Cardio) — 100 mg par jour à vie après TAVI sans indication d'anticoagulation ; DFGe inférieur à 30 : sans adaptation ; grossesse : selon indication",
+       "Phenprocoumone (Marcoumar) — Dose individualisée selon l'INR, cible de 2,5 à 3 selon la prothèse ; DFGe inférieur à 30 : surveillance rapprochée ; grossesse : contre-indiqué au premier trimestre",
+       "Amoxicilline (Clamoxyl et génériques) — 2 g PO 30 à 60 minutes avant le soin dentaire à risque ; enfant : 50 mg/kg ; DFGe inférieur à 30 : dose unique inchangée ; grossesse : utilisable"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : furosémide, noradrénaline, Aspirine Cardio, Marcoumar, amoxicilline",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des diurétiques, vasopresseurs, antiagrégants, antivitamines K et pénicillines",
+       "Société suisse de cardiologie et registre SwissTAVI : Registre national des implantations valvulaires aortiques percutanées",
+       "Société suisse d'infectiologie et Société suisse de cardiologie : Recommandations suisses de prophylaxie de l'endocardite infectieuse"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la sténose aortique serrée (1re, 2e et 3e ligne, escalade)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Sténose serrée symptomatique",
+        "Évaluation par la Heart Team et remplacement valvulaire rapide",
+        "TAVI chez le patient âgé ou à risque élevé",
+        "Chirurgie chez le patient plus jeune à faible risque",
+        "Intervention en quelques semaines ; grossesse : valvuloplastie si décompensation"
+       ],
+       [
+        "Décompensation cardiaque",
+        "Furosémide 20 à 40 mg IV à dose modérée",
+        "Noradrénaline 0,05 à 0,3 µg/kg/min si hypotension",
+        "Valvuloplastie au ballonnet en pont, TAVI urgent",
+        "Pas de dérivés nitrés ; DFGe inférieur à 30 : doses de furosémide plus élevées ; sujet âgé : prudence"
+       ],
+       [
+        "Fibrillation atriale associée",
+        "Cardioversion si mauvaise tolérance",
+        "Bêtabloquant à faible dose pour la fréquence",
+        "Amiodarone pour le rythme",
+        "Anticoagulation selon le score et le type de prothèse"
+       ],
+       [
+        "Après TAVI sans indication d'anticoagulation",
+        "Acide acétylsalicylique 100 mg par jour",
+        "Clopidogrel 75 mg par jour si intolérance",
+        "Anticoagulation si thrombose de valve",
+        "À vie ; DFGe inférieur à 30 : sans adaptation"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "dx6",
+     "type": "rouge",
+     "label": "Cardiomyopathie hypertrophique avec arythmie ventriculaire fatale",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope pendant l'effort chez un jeune sportif impose l'arrêt immédiat du sport et la recherche d'une cardiomyopathie hypertrophique.",
+     "si": "Un jeune présente une syncope ou des palpitations à l'effort, un souffle majoré par la manœuvre de Valsalva ou une mort subite familiale.",
+     "geste": "Le médecin réanime l'arrêt selon l'algorithme standard, pose un défibrillateur après une mort subite récupérée, traite l'hypotension obstructive par remplissage et vasoconstricteur, jamais par dobutamine, et oriente la famille vers la cardiogénétique.",
+     "mecanisme": {
+      "declencheur": "Une mutation des protéines du sarcomère épaissit le myocarde.",
+      "cascade": "La désorganisation des myocytes et la fibrose créent un substrat arythmogène, et le septum peut obstruer la chambre de chasse.",
+      "consequence_cible": "L'arythmie ventriculaire provoque la mort subite du sujet jeune ; le défibrillateur la prévient."
+     },
+     "src": "DX.6",
+     "faits_fiche_auditee": {
+      "cim": "I42.1",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une syncope pendant l'effort chez un jeune sportif impose l'arrêt immédiat du sport et un bilan complet.",
+       "Tachycardie ventriculaire non soutenue, septum d'au moins 30 mm et mort subite familiale augmentent le risque.",
+       "Une fibrose d'au moins 15 % à l'IRM ou un anévrisme apical justifient la discussion d'un défibrillateur.",
+       "Une fibrillation atriale impose une anticoagulation quel que soit le score CHA2DS2-VASc."
+      ],
+      "diagnostic": [
+       "Une syncope pendant l'effort chez un jeune sportif impose l'arrêt immédiat du sport et un bilan complet.",
+       "Tachycardie ventriculaire non soutenue, septum d'au moins 30 mm et mort subite familiale augmentent le risque.",
+       "Une fibrose d'au moins 15 % à l'IRM ou un anévrisme apical justifient la discussion d'un défibrillateur."
+      ],
+      "conduite_aigue": [
+       "L'arrêt cardiaque se traite par massage immédiat et défibrillation précoce selon l'algorithme standard.",
+       "Une mort subite récupérée impose un défibrillateur implantable en prévention secondaire.",
+       "L'hypotension obstructive se traite par remplissage prudent et vasoconstricteur, jamais par dobutamine.",
+       "Le décès d'un jeune impose autopsie, conservation de sang EDTA et orientation de la famille vers la cardiogénétique."
+      ],
+      "protocole_lignes": [
+       "Forme obstructive symptomatique | Bisoprolol 2,5 à 10 mg par jour ou métoprolol 50 à 200 mg par jour | Vérapamil 120 à 480 mg par jour si bêtabloquant inefficace ou mal toléré | Mavacamten 2,5 à 15 mg par jour ; myectomie ou alcoolisation septale si gradient d'au moins 50 mmHg | Traitement au long …",
+       "Prévention de la mort subite | Calcul du score HCM Risk-SCD à chaque bilan | Défibrillateur si risque d'au moins 6 % à 5 ans ; discussion entre 4 et 6 % | Défibrillateur en prévention secondaire après arrêt ou tachycardie soutenue | Contrôle de l'appareil tous les 3 à 6 mois",
+       "Fibrillation atriale | Apixaban 5 mg deux fois par jour quel que soit le score CHA2DS2-VASc | Bêtabloquant ou vérapamil pour la fréquence ; amiodarone 200 mg par jour pour le rythme | Ablation par cathéter si récidives symptomatiques | DFGe 15 à 29 : apixaban 2,5 mg deux fois par jour ; grossesse : …",
+       "Hypotension liée à l'obstruction | NaCl 0,9 % 250 à 500 mL IV | Phényléphrine ou noradrénaline IV | Échocardiographie urgente, soins intensifs | Dobutamine et dérivés nitrés contre-indiqués"
+      ],
+      "pkpd": [
+       "Bisoprolol (Concor et génériques) — 2,5 mg par jour puis titration jusqu'à 10 mg ; DFGe inférieur à 20 : maximum 10 mg ; sujet âgé : titration lente ; grossesse : métoprolol préféré",
+       "Vérapamil (Isoptin et génériques) — 40 mg trois fois par jour puis jusqu'à 480 mg par jour ; insuffisance hépatique : réduire ; DFGe inférieur à 30 : prudence ; grossesse : prudence",
+       "Mavacamten (Camzyos) — Début à 5 mg par jour, puis 2,5 à 15 mg selon l'échocardiographie ; DFGe inférieur à 30 : données limitées ; grossesse : contre-indiqué",
+       "Amiodarone (Cordarone et génériques) — Arrêt : 300 mg IV après le 3e choc ; entretien : 200 mg par jour après charge ; DFGe inférieur à 30 : sans adaptation ; grossesse : à éviter",
+       "Apixaban (Eliquis) — 5 mg deux fois par jour ; 2,5 mg deux fois par jour si deux critères parmi âge d'au moins 80 ans, poids d'au plus 60 kg, créatinine d'au moins 133 µmol/L ; DFGe 15 à 29 : 2,5 mg …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : bisoprolol, vérapamil, mavacamten, amiodarone, apixaban",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des bêtabloquants, inhibiteurs calciques, inhibiteurs de la myosine et anticoagulants oraux …",
+       "Swiss Olympic et Société suisse de médecine du sport : Recommandations sur le dépistage cardiologique des athlètes",
+       "Académie suisse des sciences médicales (ASSM) : Directives médico-éthiques : constat du décès en vue de la transplantation et mesures de réanimation"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la cardiomyopathie hypertrophique (1re, 2e et 3e ligne, escalade)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Forme obstructive symptomatique",
+        "Bisoprolol 2,5 à 10 mg par jour ou métoprolol 50 à 200 mg par jour",
+        "Vérapamil 120 à 480 mg par jour si bêtabloquant inefficace ou mal toléré",
+        "Mavacamten 2,5 à 15 mg par jour ; myectomie ou alcoolisation septale si gradient d'au moins 50 mmHg",
+        "Traitement au long cours ; grossesse : métoprolol, mavacamten contre-indiqué ; sujet âgé : titration lente"
+       ],
+       [
+        "Prévention de la mort subite",
+        "Calcul du score HCM Risk-SCD à chaque bilan",
+        "Défibrillateur si risque d'au moins 6 % à 5 ans ; discussion entre 4 et 6 %",
+        "Défibrillateur en prévention secondaire après arrêt ou tachycardie soutenue",
+        "Contrôle de l'appareil tous les 3 à 6 mois"
+       ],
+       [
+        "Fibrillation atriale",
+        "Apixaban 5 mg deux fois par jour quel que soit le score CHA2DS2-VASc",
+        "Bêtabloquant ou vérapamil pour la fréquence ; amiodarone 200 mg par jour pour le rythme",
+        "Ablation par cathéter si récidives symptomatiques",
+        "DFGe 15 à 29 : apixaban 2,5 mg deux fois par jour ; grossesse : héparine de bas poids moléculaire"
+       ],
+       [
+        "Hypotension liée à l'obstruction",
+        "NaCl 0,9 % 250 à 500 mL IV",
+        "Phényléphrine ou noradrénaline IV",
+        "Échocardiographie urgente, soins intensifs",
+        "Dobutamine et dérivés nitrés contre-indiqués"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "dx14",
+     "type": "rouge",
+     "label": "Dysplasie arythmogène du ventricule droit (DAVD)",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie ventriculaire à retard gauche chez un jeune sportif est une dysplasie arythmogène du ventricule droit jusqu'à preuve du contraire.",
+     "si": "Un jeune sportif présente des palpitations ou une syncope d'effort, avec des ondes T négatives en précordiales droites ou une onde epsilon.",
+     "geste": "Le médecin cardioverse une TV mal tolérée sous sédation, arrête le sport, demande l'IRM cardiaque et discute le défibrillateur ; il prévient les récidives par bisoprolol ou sotalol.",
+     "mecanisme": {
+      "declencheur": "Une mutation des desmosomes fragilise la jonction des cardiomyocytes.",
+      "cascade": "Le myocarde du ventricule droit est remplacé par du tissu fibro-adipeux.",
+      "consequence_cible": "Des circuits de réentrée provoquent la tachycardie ventriculaire et la mort subite, surtout à l'effort."
+     },
+     "src": "DX.14",
+     "faits_fiche_auditee": {
+      "cim": "I42.8",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une TV à retard gauche chez un jeune sportif est une DAVD jusqu'à preuve du contraire et impose une IRM.",
+       "Une syncope d'effort impose l'arrêt immédiat du sport et une évaluation cardiologique urgente.",
+       "Une TV soutenue, un arrêt récupéré ou une fraction d'éjection inférieure à 35 % justifient un défibrillateur.",
+       "Plus de 500 extrasystoles ventriculaires par 24 heures représentent un critère diagnostique mineur."
+      ],
+      "diagnostic": [
+       "Le diagnostic certain exige deux critères majeurs, un majeur et deux mineurs, ou quatre mineurs.",
+       "Une akinésie régionale du ventricule droit avec dilatation ou une FEVD inférieure ou égale à 40 % est un critère majeur.",
+       "Les ondes T négatives de V1 à V3 après 14 ans et l'onde epsilon sont des critères ECG importants."
+      ],
+      "conduite_aigue": [
+       "La réanimation associe Alerte du 144, compressions, défibrillation, adrénaline 1 mg et amiodarone 300 mg.",
+       "Une TV mal tolérée impose une cardioversion électrique synchronisée immédiate sous sédation.",
+       "Le bisoprolol ou le sotalol préviennent les récidives après la réduction de la TV.",
+       "L'insuffisance cardiaque aiguë relève de la position assise, de la CPAP et du furosémide 40 à 80 mg IV."
+      ],
+      "protocole_lignes": [
+       "Arrêt cardiaque par FV ou TV sans pouls | Compressions, défibrillation, adrénaline 1 mg IV après le 3e choc | Amiodarone 300 mg IV puis 150 mg | ECMO de sauvetage en centre spécialisé | Défibrillateur implantable ensuite ; sujet âgé : même protocole",
+       "TV mal tolérée | Cardioversion électrique synchronisée sous sédation | Amiodarone 300 mg IV en 20 à 60 minutes | Ablation en urgence si orage rythmique | Soins intensifs 48 heures ; grossesse : cardioversion sûre",
+       "Prévention des récidives de TV | Bisoprolol 2,5 mg puis jusqu'à 10 mg par jour | Sotalol 80 à 160 mg deux fois par jour ou amiodarone 200 mg par jour | Ablation endo-épicardique | DFGe inférieur à 30 : sotalol contre-indiqué ; sujet âgé : surveiller la bradycardie",
+       "Insuffisance cardiaque aiguë biventriculaire | Furosémide 40 à 80 mg IV et CPAP 5 à 10 cmH2O | Trinitrine IV si PAS supérieure à 110 mmHg | Assistance circulatoire et transplantation | Pesée quotidienne ; DFGe inférieur à 30 : doses de furosémide plus élevées"
+      ],
+      "pkpd": [
+       "Bisoprolol (Concor et génériques) — 2,5 mg par jour, titré jusqu'à 10 mg par jour ; DFGe inférieur à 20 : maximum 10 mg ; sujet âgé : titration lente ; grossesse : utilisable avec surveillance fœtale",
+       "Sotalol (Sotalex) — 80 mg deux fois par jour, jusqu'à 160 mg deux fois par jour ; DFGe 30 à 60 : intervalle de 24 heures ; DFGe inférieur à 30 : contre-indiqué ; sujet âgé : surveillance du QT ; …",
+       "Amiodarone (Cordarone et génériques) — Arrêt : 300 mg IV puis 150 mg ; TV : 300 mg IV en 20 à 60 minutes ; entretien 200 mg par jour PO après charge ; DFGe inférieur à 30 : pas d'adaptation ; sujet …",
+       "Furosémide (Lasix et génériques) — 40 à 80 mg IV en aigu, ou une à deux fois et demie la dose orale habituelle ; DFGe inférieur à 30 : doses plus élevées nécessaires ; sujet âgé : surveillance de la …",
+       "Sacubitril-valsartan (Entresto) — 24/26 mg deux fois par jour, titré toutes les 2 à 4 semaines jusqu'à 97/103 mg deux fois par jour ; DFGe inférieur à 30 : débuter à 24/26 mg ; sujet âgé : titration …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : bisoprolol, sotalol, amiodarone, furosémide, sacubitril-valsartan",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antiarythmiques, bêtabloquants et traitements de l'insuffisance cardiaque",
+       "Swiss Olympic et Société suisse de médecine du sport : Examen médical préparticipatif des sportifs de compétition avec ECG"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la DAVD (1re, 2e et 3e ligne, escalade et adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Arrêt cardiaque par FV ou TV sans pouls",
+        "Compressions, défibrillation, adrénaline 1 mg IV après le 3e choc",
+        "Amiodarone 300 mg IV puis 150 mg",
+        "ECMO de sauvetage en centre spécialisé",
+        "Défibrillateur implantable ensuite ; sujet âgé : même protocole"
+       ],
+       [
+        "TV mal tolérée",
+        "Cardioversion électrique synchronisée sous sédation",
+        "Amiodarone 300 mg IV en 20 à 60 minutes",
+        "Ablation en urgence si orage rythmique",
+        "Soins intensifs 48 heures ; grossesse : cardioversion sûre"
+       ],
+       [
+        "Prévention des récidives de TV",
+        "Bisoprolol 2,5 mg puis jusqu'à 10 mg par jour",
+        "Sotalol 80 à 160 mg deux fois par jour ou amiodarone 200 mg par jour",
+        "Ablation endo-épicardique",
+        "DFGe inférieur à 30 : sotalol contre-indiqué ; sujet âgé : surveiller la bradycardie"
+       ],
+       [
+        "Insuffisance cardiaque aiguë biventriculaire",
+        "Furosémide 40 à 80 mg IV et CPAP 5 à 10 cmH2O",
+        "Trinitrine IV si PAS supérieure à 110 mmHg",
+        "Assistance circulatoire et transplantation",
+        "Pesée quotidienne ; DFGe inférieur à 30 : doses de furosémide plus élevées"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "dx13",
+     "type": "rouge",
+     "label": "Syndrome du QT long congénital avec torsades de pointes",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une syncope convulsivante avec QTc allongé ne doit pas être prise pour une épilepsie ; l'ECG est obligatoire.",
+     "si": "Un jeune fait une syncope à l'effort, à l'émotion, au bruit ou au repos, parfois avec des mouvements convulsifs, ou sous un médicament allongeant le QT.",
+     "geste": "Le médecin injecte le sulfate de magnésium 2 g IV en 1 à 2 minutes devant une torsade, défibrille une torsade sans pouls, corrige la kaliémie entre 4,5 et 5 mmol/L et arrête tous les médicaments allongeant le QT.",
+     "mecanisme": {
+      "declencheur": "Une mutation des canaux potassiques ou sodiques prolonge la repolarisation.",
+      "cascade": "Des post-dépolarisations précoces déclenchent des torsades de pointes.",
+      "consequence_cible": "La torsade dégénère en fibrillation ventriculaire ; le magnésium et le bêtabloquant la préviennent."
+     },
+     "src": "DX.13",
+     "faits_fiche_auditee": {
+      "cim": "I45.8",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une syncope convulsivante anoxique ne doit pas être prise pour une épilepsie ; l'ECG est obligatoire.",
+       "Un QTc supérieur à 500 ms impose l'arrêt des médicaments allongeant le QT et la correction ionique.",
+       "Une gastro-entérite avec hypokaliémie est une urgence chez le patient porteur.",
+       "Le site CredibleMeds recense les médicaments à éviter, et le patient porte une carte de diagnostic."
+      ],
+      "diagnostic": [
+       "Le QT est mesuré manuellement en D2 ou V5 et corrigé par la formule de Bazett.",
+       "Un QTc d'au moins 480 ms sur des ECG répétés suffit au diagnostic.",
+       "Un score de Schwartz supérieur à 3 indique un diagnostic probable ou certain."
+      ],
+      "conduite_aigue": [
+       "Une torsade sans pouls ou une FV impose une défibrillation immédiate.",
+       "Le sulfate de magnésium 2 g IV en une à deux minutes est le traitement de première ligne.",
+       "La kaliémie est corrigée entre 4,5 et 5 mmol/L, et tous les médicaments allongeant le QT sont arrêtés.",
+       "La stimulation rapide traite les torsades dépendantes des pauses ; l'isoprénaline est à éviter dans les types 1 et 2."
+      ],
+      "protocole_lignes": [
+       "Torsade de pointes avec pouls | Sulfate de magnésium 2 g IV en 1 à 2 minutes | Seconde dose de 2 g puis perfusion de 3 à 20 mg par minute | Stimulation temporaire à 90 à 110 par minute | DFGe inférieur à 30 : surveiller la magnésémie ; grossesse : magnésium sûr",
+       "Torsade sans pouls ou FV | Défibrillation immédiate et compressions | Magnésium 2 g IV et correction du potassium | ECMO de sauvetage en centre spécialisé | Sujet âgé : même protocole ; arrêt de tous les médicaments allongeant le QT",
+       "Hypokaliémie associée | KCl IV 10 à 20 mmol par heure jusqu'à 4,5 à 5 mmol/L | KCl oral en relais | Voie centrale si besoin élevé | DFGe inférieur à 30 : prudence et contrôle toutes les 2 heures",
+       "Traitement de fond types 1 et 2 | Nadolol 1 à 2 mg/kg par jour ou propranolol 2 à 4 mg/kg par jour | Défibrillateur si syncope sous bêtabloquant | Dénervation sympathique cardiaque gauche | À vie ; grossesse : poursuite obligatoire ; sujet âgé : surveiller la bradycardie"
+      ],
+      "pkpd": [
+       "Sulfate de magnésium — 2 g IV en 1 à 2 minutes, renouvelable une fois, puis 3 à 20 mg par minute ; DFGe inférieur à 30 : surveiller la magnésémie ; sujet âgé : même dose ; grossesse : utilisable",
+       "Propranolol (Inderal) — 2 à 4 mg/kg par jour en 3 à 4 prises ou forme retard ; DFGe inférieur à 30 : pas d'adaptation majeure ; sujet âgé : débuter à faible dose ; grossesse : poursuite avec …",
+       "Nadolol (Corgard) — 1 à 2 mg/kg par jour en une prise, typiquement 40 à 160 mg par jour chez l'adulte ; DFGe inférieur à 30 : espacer les prises ; sujet âgé : débuter à faible dose ; grossesse : …",
+       "Chlorure de potassium (KCl Bichsel) — 10 à 20 mmol par heure IV, maximum 20 mmol par heure en périphérie ; cible 4,5 à 5 mmol/L ; DFGe inférieur à 30 : prudence et contrôle rapproché ; sujet âgé : …",
+       "Mexilétine — 200 à 600 mg par jour PO en 2 à 3 prises, après test sous ECG ; DFGe inférieur à 30 : réduire la dose ; sujet âgé : prudence ; grossesse : seulement si bénéfice supérieur au risque"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : sulfate de magnésium, propranolol, KCl Bichsel (n° 56471), clarithromycine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des bêtabloquants et des antiarythmiques",
+       "Swiss Resuscitation Council : Directives de réanimation adaptées des recommandations européennes",
+       "CredibleMeds — Arizona Center for Education and Research on Therapeutics : QTdrugs List"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique du QT long congénital et des torsades de pointes (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Torsade de pointes avec pouls",
+        "Sulfate de magnésium 2 g IV en 1 à 2 minutes",
+        "Seconde dose de 2 g puis perfusion de 3 à 20 mg par minute",
+        "Stimulation temporaire à 90 à 110 par minute",
+        "DFGe inférieur à 30 : surveiller la magnésémie ; grossesse : magnésium sûr"
+       ],
+       [
+        "Torsade sans pouls ou FV",
+        "Défibrillation immédiate et compressions",
+        "Magnésium 2 g IV et correction du potassium",
+        "ECMO de sauvetage en centre spécialisé",
+        "Sujet âgé : même protocole ; arrêt de tous les médicaments allongeant le QT"
+       ],
+       [
+        "Hypokaliémie associée",
+        "KCl IV 10 à 20 mmol par heure jusqu'à 4,5 à 5 mmol/L",
+        "KCl oral en relais",
+        "Voie centrale si besoin élevé",
+        "DFGe inférieur à 30 : prudence et contrôle toutes les 2 heures"
+       ],
+       [
+        "Traitement de fond types 1 et 2",
+        "Nadolol 1 à 2 mg/kg par jour ou propranolol 2 à 4 mg/kg par jour",
+        "Défibrillateur si syncope sous bêtabloquant",
+        "Dénervation sympathique cardiaque gauche",
+        "À vie ; grossesse : poursuite obligatoire ; sujet âgé : surveiller la bradycardie"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "dx12",
+     "type": "rouge",
+     "label": "Syndrome de Brugada (canalopathie arythmogène)",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une syncope nocturne ou fébrile avec aspect de type 1 spontané en V1-V2 oriente vers un syndrome de Brugada.",
+     "si": "Un homme jeune fait une syncope ou un arrêt au repos, la nuit ou pendant une fièvre, avec des antécédents familiaux de mort subite.",
+     "geste": "Le médecin traite la fièvre par paracétamol dès 38 °C sous ECG et télémétrie, traite l'orage rythmique par isoprénaline IV 1 à 3 microgrammes par minute et quinidine, et évalue le défibrillateur implantable.",
+     "mecanisme": {
+      "declencheur": "Une perte de fonction du canal sodique SCN5A modifie la repolarisation de la chambre de chasse droite.",
+      "cascade": "Un gradient de repolarisation transmurale crée une réentrée de phase 2, aggravée par la fièvre.",
+      "consequence_cible": "La fibrillation ventriculaire survient au repos ; le défibrillateur et l'éviction des médicaments interdits la préviennent."
+     },
+     "src": "DX.12",
+     "faits_fiche_auditee": {
+      "cim": "I49.8",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "La fièvre est une urgence antipyrétique absolue : paracétamol dès 38 °C, ECG et télémétrie si patient symptomatique.",
+       "Une syncope inexpliquée avec aspect type 1 spontané impose l'évaluation d'un défibrillateur implantable.",
+       "L'orage rythmique impose isoprénaline IV, quinidine et correction des facteurs déclenchants en soins intensifs.",
+       "Le site Brugadadrugs.org recense les médicaments interdits, et le patient porte une carte de diagnostic."
+      ],
+      "diagnostic": [
+       "Un aspect de type 1 spontané suffit au diagnostic selon les recommandations européennes de 2022.",
+       "Un aspect induit exige des éléments cliniques ou familiaux, pondérés par le score de Shanghai.",
+       "Un variant SCN5A soutient le diagnostic mais n'est présent que chez une minorité de patients."
+      ],
+      "conduite_aigue": [
+       "La réanimation associe Alerte du 144, compressions, défibrillation, adrénaline 1 mg et amiodarone 300 mg après trois chocs.",
+       "Après le retour de la circulation, toute hyperthermie est évitée pendant au moins 72 heures.",
+       "L'orage rythmique impose isoprénaline IV 1 à 3 microgrammes par minute et quinidine orale.",
+       "Le décès inexpliqué impose l'annonce aux autorités et la conservation d'un prélèvement génétique."
+      ],
+      "protocole_lignes": [
+       "Arrêt cardiaque par FV | Compressions, défibrillation immédiate, adrénaline 1 mg IV après le 3e choc | Amiodarone 300 mg IV après 3 chocs, puis 150 mg | ECMO de sauvetage en centre spécialisé | Contrôle de la température 72 heures ; sujet âgé : même protocole",
+       "Orage rythmique | Isoprénaline IV 1 à 3 microgrammes par minute | Quinidine 600 à 1500 mg par jour PO | Ablation épicardique de la chambre de chasse du ventricule droit | Soins intensifs jusqu'à 48 heures sans arythmie ; DFGe inférieur à 30 : quinidine à dose réduite",
+       "Fièvre chez un patient porteur | Paracétamol 1 g PO ou IV toutes les 6 heures dès 38 °C | Refroidissement externe et ECG répété | Télémétrie hospitalière si type 1 ou syncope | Jusqu'à l'apyrexie ; grossesse : paracétamol sûr ; sujet âgé : maximum 3 g par jour",
+       "Arrêt récupéré ou syncope arythmique | Défibrillateur implantable endocavitaire ou sous-cutané | Quinidine si chocs répétés | Ablation épicardique | Télésurveillance et consultation annuelle"
+      ],
+      "pkpd": [
+       "Isoprénaline (isoprotérénol) — 1 à 3 microgrammes par minute IV en perfusion continue, titrée sur la fréquence cardiaque ; sujet âgé : débuter à 0,5 microgramme par minute ; DFGe inférieur à 30 : pas …",
+       "Quinidine (sulfate de quinidine) — 600 à 1500 mg par jour PO en plusieurs prises ; DFGe inférieur à 30 : réduire la dose ; sujet âgé : débuter à la dose basse ; grossesse : seulement si bénéfice …",
+       "Paracétamol (Dafalgan) — 1 g PO ou IV toutes les 6 heures dès 38 °C, maximum 4 g par jour ; sujet âgé ou poids inférieur à 50 kg : maximum 3 g par jour ; DFGe inférieur à 30 : intervalle de 6 heures …",
+       "Flécaïnide (Tambocor) — Test : 2 mg/kg IV en 10 minutes, maximum 150 mg, sous monitorage ; traitement : 50 à 150 mg deux fois par jour PO, contre-indiqué chez le patient Brugada ; DFGe inférieur à 30 …",
+       "Adrénaline (épinéphrine) — 1 mg IV après le 3e choc dans un rythme choquable, puis toutes les 3 à 5 minutes ; même dose chez le sujet âgé ; aucune adaptation si DFGe inférieur à 30 ; grossesse : même …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : isoprénaline, flécaïnide, adrénaline, amiodarone, Dafalgan (n° 47503)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antiarythmiques et des catécholamines",
+       "Swiss Resuscitation Council : Directives de réanimation adaptées des recommandations européennes"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique du syndrome de Brugada (1re, 2e et 3e ligne, escalade et adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Arrêt cardiaque par FV",
+        "Compressions, défibrillation immédiate, adrénaline 1 mg IV après le 3e choc",
+        "Amiodarone 300 mg IV après 3 chocs, puis 150 mg",
+        "ECMO de sauvetage en centre spécialisé",
+        "Contrôle de la température 72 heures ; sujet âgé : même protocole"
+       ],
+       [
+        "Orage rythmique",
+        "Isoprénaline IV 1 à 3 microgrammes par minute",
+        "Quinidine 600 à 1500 mg par jour PO",
+        "Ablation épicardique de la chambre de chasse du ventricule droit",
+        "Soins intensifs jusqu'à 48 heures sans arythmie ; DFGe inférieur à 30 : quinidine à dose réduite"
+       ],
+       [
+        "Fièvre chez un patient porteur",
+        "Paracétamol 1 g PO ou IV toutes les 6 heures dès 38 °C",
+        "Refroidissement externe et ECG répété",
+        "Télémétrie hospitalière si type 1 ou syncope",
+        "Jusqu'à l'apyrexie ; grossesse : paracétamol sûr ; sujet âgé : maximum 3 g par jour"
+       ],
+       [
+        "Arrêt récupéré ou syncope arythmique",
+        "Défibrillateur implantable endocavitaire ou sous-cutané",
+        "Quinidine si chocs répétés",
+        "Ablation épicardique",
+        "Télésurveillance et consultation annuelle"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titre": "Branche 5 · Épilepsie, nourrisson et décès sans cause évidente",
+   "question": "Une épilepsie, un nourrisson ou l'absence de cause imposent-ils une démarche spécifique et médico-légale ?",
+   "noeuds": [
+    {
+     "id": "dx11",
+     "type": "rouge",
+     "label": "Mort subite inattendue dans l'épilepsie (SUDEP)",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Le décès inexpliqué d'un épileptique, souvent la nuit et seul, après une crise tonico-clonique, oriente vers une SUDEP.",
+     "si": "Un patient épileptique mal contrôlé est retrouvé mort dans son lit, souvent en décubitus ventral, sans autre cause.",
+     "geste": "Le médecin réanime sans signe de mort certaine, traite toute crise de plus de cinq minutes par lorazépam 0,1 mg/kg IV, maximum 4 mg, puis lévétiracétam, et ne signe pas de mort naturelle sans cause établie ; il avise les autorités.",
+     "mecanisme": {
+      "declencheur": "Une crise tonico-clonique généralisée déprime le tronc cérébral.",
+      "cascade": "Une apnée centrale, une dépression cardiaque et une absence de réveil se succèdent après la crise.",
+      "consequence_cible": "Le décès survient sans témoin ; le contrôle des crises et la surveillance nocturne réduisent le risque."
+     },
+     "src": "DX.11",
+     "faits_fiche_auditee": {
+      "cim": "G40.9",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Plus de trois crises tonico-cloniques par an ou l'échec de deux antiépileptiques imposent l'orientation vers un centre spécialisé.",
+       "Les crises nocturnes chez un patient qui dort seul échappent à tout témoin et justifient une détection nocturne.",
+       "Toute crise convulsive de plus de cinq minutes impose une Alerte du 144 et une benzodiazépine immédiate.",
+       "Une syncope convulsivante d'effort ou au réveil impose un ECG avant de conclure à une épilepsie."
+      ],
+      "diagnostic": [
+       "Le diagnostic exige une épilepsie connue, un décès soudain non traumatique sans noyade et une autopsie sans autre cause.",
+       "Un œdème pulmonaire modéré est fréquent dans la SUDEP et ne prouve pas une cause cardiaque primitive.",
+       "Un taux d'antiépileptique infrathérapeutique ou nul à l'autopsie indique une non-observance probable."
+      ],
+      "conduite_aigue": [
+       "Sans signe de mort certaine, la réanimation débute avec Alerte du 144 et défibrillateur automatisé externe.",
+       "Le décès inexpliqué d'un sujet jeune impose l'annonce aux autorités ; aucun certificat de mort naturelle sans cause établie.",
+       "Lorazépam 0,1 mg/kg IV, maximum 4 mg, puis lévétiracétam 60 mg/kg IV traitent l'état de mal épileptique.",
+       "L'état de mal réfractaire impose intubation, anesthésie continue et monitorage EEG en soins intensifs."
+      ],
+      "protocole_lignes": [
+       "État de mal convulsif de l'adulte | Lorazépam 0,1 mg/kg IV, maximum 4 mg, renouvelable une fois à 5 minutes ; midazolam 10 mg IM sans voie veineuse | Lévétiracétam 60 mg/kg IV, maximum 4500 mg en 10 minutes | Propofol ou midazolam en perfusion continue après intubation, sous EEG continu | Escalade …",
+       "Épilepsie généralisée de la femme en âge de procréer | Lamotrigine titrée sur 6 à 8 semaines jusqu'à 100 à 200 mg par jour | Lévétiracétam 500 à 1500 mg deux fois par jour | Centre d'épilepsie et évaluation d'une association | Grossesse : dosages sériques mensuels et hausse des doses ; valproate …",
+       "Épilepsie focale de l'adulte | Lévétiracétam 500 mg deux fois par jour, puis jusqu'à 1500 mg deux fois par jour | Lamotrigine ou lacosamide 100 à 200 mg deux fois par jour | Évaluation préchirurgicale après échec de deux molécules | DFGe inférieur à 30 : lévétiracétam 250 à 500 mg deux fois par jour",
+       "Épilepsie généralisée de l'homme | Valproate 500 à 1000 mg deux fois par jour | Lévétiracétam ou lamotrigine en association | Centre spécialisé, stimulation du nerf vague | Contrôle des enzymes hépatiques et de la formule sanguine à 3 mois"
+      ],
+      "pkpd": [
+       "Lorazépam (Temesta) — 0,1 mg/kg IV lente, maximum 4 mg par dose, renouvelable une fois à 5 minutes ; sujet âgé : réduire la dose ; DFGe inférieur à 30 : pas d'adaptation de la dose unique ; grossesse …",
+       "Lévétiracétam (Keppra et génériques) — État de mal : 60 mg/kg IV, maximum 4500 mg en 10 minutes ; fond : 500 mg deux fois par jour, jusqu'à 1500 mg deux fois par jour ; DFGe inférieur à 30 : 250 à …",
+       "Lamotrigine (Lamictal et génériques) — 25 mg par jour deux semaines, puis 50 mg deux semaines, puis paliers jusqu'à 100 à 200 mg par jour ; moitié des doses avec valproate ; DFGe inférieur à 30 : …",
+       "Acide valproïque (Depakine et génériques) — État de mal : 40 mg/kg IV, maximum 3000 mg ; fond : 500 à 1000 mg deux fois par jour ; DFGe inférieur à 30 : surveiller la fraction libre ; sujet âgé : …",
+       "Midazolam (Dormicum, Buccolam) — 10 mg IM chez l'adulte de plus de 40 kg, 5 mg entre 13 et 40 kg ; voie buccale chez l'enfant selon l'âge ; perfusion continue en soins intensifs ; sujet âgé et DFGe …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : lorazépam (Temesta n° 36203), lévétiracétam, lamotrigine, valproate, midazolam",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antiépileptiques et des benzodiazépines",
+       "Ligue suisse contre l'épilepsie (Epi-Suisse et Epilepsie-Liga) : Informations sur la SUDEP, recommandations sur la conduite automobile et le traitement des …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'état de mal et de la prévention de la SUDEP (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "État de mal convulsif de l'adulte",
+        "Lorazépam 0,1 mg/kg IV, maximum 4 mg, renouvelable une fois à 5 minutes ; midazolam 10 mg IM sans voie veineuse",
+        "Lévétiracétam 60 mg/kg IV, maximum 4500 mg en 10 minutes",
+        "Propofol ou midazolam en perfusion continue après intubation, sous EEG continu",
+        "Escalade à 5, 20 et 40 minutes ; sujet âgé : lorazépam 0,05 à 0,1 mg/kg et surveillance respiratoire"
+       ],
+       [
+        "Épilepsie généralisée de la femme en âge de procréer",
+        "Lamotrigine titrée sur 6 à 8 semaines jusqu'à 100 à 200 mg par jour",
+        "Lévétiracétam 500 à 1500 mg deux fois par jour",
+        "Centre d'épilepsie et évaluation d'une association",
+        "Grossesse : dosages sériques mensuels et hausse des doses ; valproate contre-indiqué"
+       ],
+       [
+        "Épilepsie focale de l'adulte",
+        "Lévétiracétam 500 mg deux fois par jour, puis jusqu'à 1500 mg deux fois par jour",
+        "Lamotrigine ou lacosamide 100 à 200 mg deux fois par jour",
+        "Évaluation préchirurgicale après échec de deux molécules",
+        "DFGe inférieur à 30 : lévétiracétam 250 à 500 mg deux fois par jour"
+       ],
+       [
+        "Épilepsie généralisée de l'homme",
+        "Valproate 500 à 1000 mg deux fois par jour",
+        "Lévétiracétam ou lamotrigine en association",
+        "Centre spécialisé, stimulation du nerf vague",
+        "Contrôle des enzymes hépatiques et de la formule sanguine à 3 mois"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "dx8",
+     "type": "rouge",
+     "label": "Syndrome de mort subite du nourrisson (MSN / MIN)",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Le décès soudain et inexpliqué d'un nourrisson pendant le sommeil impose la réanimation pédiatrique, l'avis au ministère public et la recherche de sévices ou d'une maladie métabolique.",
+     "si": "Un nourrisson est retrouvé sans vie dans son lit, sans maladie connue.",
+     "geste": "Le médecin débute la réanimation pédiatrique par 5 insufflations puis 15 compressions pour 2 insufflations, alerte le 144, qualifie le décès d'indéterminé, avise la police ou le ministère public et accompagne les parents.",
+     "mecanisme": {
+      "declencheur": "Un nourrisson vulnérable rencontre un stress exogène pendant une période critique du développement.",
+      "cascade": "Le décubitus ventral, la literie molle ou une infection perturbent la ventilation et l'éveil.",
+      "consequence_cible": "L'enfant ne se réveille pas face à l'asphyxie ; l'autopsie écarte sévices et maladie métabolique."
+     },
+     "src": "DX.8",
+     "faits_fiche_auditee": {
+      "cim": "R95",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Fractures métaphysaires ou costales postérieures sont très spécifiques de sévices.",
+       "Le syndrome du bébé secoué associe hématome sous-dural, hémorragies rétiniennes et lésions hypoxiques.",
+       "Un saignement nasal chez un nourrisson de moins de 6 mois peut traduire une suffocation.",
+       "Le déficit en MCAD provoque une hypoglycémie hypocétosique lors d'un jeûne ou d'une infection."
+      ],
+      "diagnostic": [
+       "Le diagnostic exige autopsie complète, enquête de scène et revue du dossier, tous négatifs.",
+       "Un décès non autopsié ne peut pas recevoir le diagnostic de syndrome de mort subite.",
+       "Les pétéchies intrathoraciques sont fréquentes mais non spécifiques."
+      ],
+      "conduite_aigue": [
+       "La réanimation pédiatrique débute par 5 insufflations, puis 15 compressions pour 2 insufflations.",
+       "Le décès est qualifié d'indéterminé et la police ou le ministère public est avisé.",
+       "Les parents peuvent voir et tenir leur enfant si les autorités l'autorisent.",
+       "Une inhibition de la lactation par cabergoline est proposée à la mère qui allaite."
+      ],
+      "protocole_lignes": [
+       "Découverte récente sans signe certain de mort | 5 insufflations puis 15 compressions pour 2 insufflations ; Alerte du 144 | Adrénaline 10 µg/kg IV ou intraosseuse toutes les 3 à 5 minutes | Défibrillation 4 J/kg si rythme choquable ; soins intensifs pédiatriques | Arrêt de la réanimation discuté …",
+       "Décès constaté | Constat de décès, qualification indéterminée, avis au ministère public | Prélèvements conservatoires selon le protocole cantonal | Autopsie médico-légale et pédiatrique dans les 24 à 48 heures | Résultats transmis aux parents lors d'un entretien dédié",
+       "Mère allaitante endeuillée | Cabergoline 1 mg en dose unique dans les 24 heures | Bandage, glace et antalgie si engorgement | Avis gynécologique si mastite | Contre-indiquée en cas d'hypertension non contrôlée ; DFGe inférieur à 30 : prudence",
+       "Parent présentant une dépression caractérisée | Psychothérapie de soutien | Sertraline 50 mg par jour puis 100 mg | Avis psychiatrique si idées suicidaires | Traitement 6 à 12 mois après rémission ; allaitement : sertraline compatible"
+      ],
+      "pkpd": [
+       "Adrénaline (épinéphrine) 1 mg/mL ampoules — 10 µg/kg IV ou intraosseuse, soit 0,1 mL/kg d'une solution à 0,1 mg/mL, toutes les 3 à 5 minutes ; maximum 1 mg par dose ; DFGe inférieur à 30 : sans …",
+       "Cabergoline (Dostinex) — 1 mg en dose unique dans les 24 heures ; si lactation établie : 0,25 mg toutes les 12 heures pendant 2 jours ; insuffisance hépatique : réduire ; DFGe inférieur à 30 : sans …",
+       "Caféine citrate (Peyona) — Charge de 20 mg/kg de caféine citrate IV puis 5 mg/kg par jour ; adaptation à la fonction rénale et hépatique immature",
+       "Sertraline (Zoloft) — 50 mg par jour puis 100 à 200 mg ; DFGe inférieur à 30 : sans adaptation ; allaitement : compatible ; grossesse : option possible",
+       "Nicotine (Nicorette et autres) — Patch de 21 mg par 24 heures si plus de 20 cigarettes par jour, puis réduction sur 8 à 12 semaines ; forme orale de 2 à 4 mg selon les envies ; grossesse : préférable …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : adrénaline, Dostinex, Peyona, Zoloft (n° 52251), substituts nicotiniques",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des catécholamines, agonistes dopaminergiques, méthylxanthines, antidépresseurs et substituts …",
+       "Pédiatrie suisse (Société suisse de pédiatrie) : Recommandations sur le sommeil sécurisé du nourrisson et la prévention de la mort subite",
+       "Société suisse de médecine légale (SSML) : Recommandations pour la prise en charge médico-légale des décès inattendus du nourrisson"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique et conduite lors d'une mort inattendue du nourrisson (1re, 2e et 3e ligne)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Découverte récente sans signe certain de mort",
+        "5 insufflations puis 15 compressions pour 2 insufflations ; Alerte du 144",
+        "Adrénaline 10 µg/kg IV ou intraosseuse toutes les 3 à 5 minutes",
+        "Défibrillation 4 J/kg si rythme choquable ; soins intensifs pédiatriques",
+        "Arrêt de la réanimation discuté après 20 à 30 minutes sans retour de circulation"
+       ],
+       [
+        "Décès constaté",
+        "Constat de décès, qualification indéterminée, avis au ministère public",
+        "Prélèvements conservatoires selon le protocole cantonal",
+        "Autopsie médico-légale et pédiatrique dans les 24 à 48 heures",
+        "Résultats transmis aux parents lors d'un entretien dédié"
+       ],
+       [
+        "Mère allaitante endeuillée",
+        "Cabergoline 1 mg en dose unique dans les 24 heures",
+        "Bandage, glace et antalgie si engorgement",
+        "Avis gynécologique si mastite",
+        "Contre-indiquée en cas d'hypertension non contrôlée ; DFGe inférieur à 30 : prudence"
+       ],
+       [
+        "Parent présentant une dépression caractérisée",
+        "Psychothérapie de soutien",
+        "Sertraline 50 mg par jour puis 100 mg",
+        "Avis psychiatrique si idées suicidaires",
+        "Traitement 6 à 12 mois après rémission ; allaitement : sertraline compatible"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "dx22",
+     "type": "rouge",
+     "label": "Prise en charge d'un décès subit sans cause évidente (indication d'autopsie médicale ou médico-légale)",
+     "dx": [
+      "DX.22"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Tout doute sur une mort non naturelle impose de ne pas signer de mort naturelle et d'aviser la police.",
+     "si": "Le décès reste inexpliqué, ou il touche un enfant, un sujet jeune, une personne détenue, ou survient pendant un soin ou avec des indices suspects.",
+     "geste": "Le médecin qualifie le décès de mort extraordinaire, avise la police, laisse le corps en place et les dispositifs en place, conserve tous les prélèvements ante-mortem dont le sang sur EDTA, et annonce le décès à la famille dans un lieu calme.",
+     "mecanisme": {
+      "declencheur": "Une cause cachée, génétique, toxique ou violente peut expliquer le décès.",
+      "cascade": "Sans autopsie ni prélèvement, la cause disparaît avec le corps.",
+      "consequence_cible": "L'autopsie et la génétique protègent la vérité judiciaire et dépistent la famille à risque."
+     },
+     "src": "DX.22",
+     "faits_fiche_auditee": {
+      "cim": "R96.0",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Tout doute sur une mort non naturelle impose de ne pas signer de mort naturelle et d'aviser la police.",
+       "Décès d'enfants, de jeunes inexpliqués, en détention ou liés aux soins sont des morts extraordinaires.",
+       "Sillon, pétéchies, lésions de défense ou substances à proximité imposent l'annonce immédiate.",
+       "La pression des proches ou des institutions ne doit jamais modifier la qualification du décès."
+      ],
+      "diagnostic": [
+       "La procédure pénale de l'article 253 concerne les morts non naturelles ou indéterminées.",
+       "La levée de corps et l'autopsie médico-légale sont ordonnées par le Ministère public, sans consentement des proches.",
+       "Une mort naturelle inexpliquée avant 40 à 50 ans justifie une autopsie médicale avec prélèvement d'ADN."
+      ],
+      "conduite_aigue": [
+       "La réanimation impose adrénaline 1 mg toutes les 3 à 5 minutes et amiodarone 300 mg après le troisième choc.",
+       "Tous les prélèvements ante-mortem sont conservés, y compris le sang sur EDTA pour l'analyse génétique.",
+       "Le corps reste sur place au domicile, et les dispositifs restent en place à l'hôpital.",
+       "L'annonce utilise le mot décès, dans un lieu calme, avec soutien et suite expliquée."
+      ],
+      "protocole_lignes": [
+       "Arrêt cardiaque en fibrillation ventriculaire | Défibrillation immédiate et réanimation de haute qualité | Adrénaline 1 mg IV toutes les 3 à 5 minutes après le troisième choc | Amiodarone 300 mg IV, puis 150 mg ; assistance extracorporelle si réfractaire | Grossesse : déplacement utérin manuel ; …",
+       "Apparenté porteur d'un syndrome du QT long | Propranolol 2 à 4 mg/kg par jour en 2 à 3 prises | Éviction des médicaments allongeant le QT et correction du potassium | Défibrillateur implantable ou dénervation sympathique gauche si événement sous traitement | Traitement à vie ; grossesse : poursuite …",
+       "Apparenté avec syndrome de Brugada | Éviction des médicaments contre-indiqués et traitement rapide de la fièvre | Quinidine dans les formes avec arythmies récidivantes | Défibrillateur implantable si syncope arythmique ou arrêt récupéré | Suivi annuel ; grossesse : traitement précoce de la fièvre ; …",
+       "Réaction de stress aiguë majeure d'un proche | Soutien, présence et information claire | Lorazépam 1 mg, une à deux prises au maximum | Évaluation psychiatrique en urgence si risque suicidaire | Durée de 1 à 3 jours ; sujet âgé : 0,5 mg ; grossesse : éviter ; DFGe inférieur à 30 : prudence"
+      ],
+      "pkpd": [
+       "Adrénaline (épinéphrine, solution à 1 mg/mL) — 1 mg IV toutes les 3 à 5 minutes ; rythme non choquable : dès que possible ; fibrillation : après le troisième choc ; grossesse : même dose ; DFGe …",
+       "Amiodarone (Cordarone et génériques) — 300 mg IV après le troisième choc, puis 150 mg après le cinquième ; grossesse : utilisable en urgence vitale ; DFGe inférieur à 30 : pas d'adaptation",
+       "Propranolol (Inderal et génériques) — 2 à 4 mg/kg par jour en 2 à 3 prises, adulte souvent 80 à 160 mg par jour ; grossesse : poursuite recommandée ; DFGe inférieur à 30 : pas d'adaptation ; sujet …",
+       "Lorazépam (Temesta, n° 36203) — 1 mg une à deux fois au maximum, sur 1 à 3 jours ; sujet âgé : 0,5 mg ; grossesse : à éviter ; DFGe inférieur à 30 : prudence",
+       "Sertraline (Zoloft, n° 52251) — 50 mg par jour, augmentation progressive jusqu'à 150 à 200 mg ; sujet âgé : 25 mg au début ; grossesse : utilisable ; DFGe inférieur à 30 : pas d'adaptation"
+      ],
+      "sources_suisses": [
+       "Swissmedic – Information professionnelle suisse : Notices officielles : adrénaline, amiodarone, propranolol, Temesta (n° 36203), Zoloft (n° 52251)",
+       "HCI Solutions – Compendium suisse des médicaments : Monographies des antiarythmiques, bêtabloquants, benzodiazépines et antidépresseurs",
+       "Confédération suisse – Fedlex : Code de procédure pénale suisse, article 253 : décès suspects",
+       "Office fédéral de la statistique : Statistique des causes de décès et certificat médical de décès"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique autour d'une mort subite (réanimation, prévention familiale et soutien des proches)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Arrêt cardiaque en fibrillation ventriculaire",
+        "Défibrillation immédiate et réanimation de haute qualité",
+        "Adrénaline 1 mg IV toutes les 3 à 5 minutes après le troisième choc",
+        "Amiodarone 300 mg IV, puis 150 mg ; assistance extracorporelle si réfractaire",
+        "Grossesse : déplacement utérin manuel ; sujet âgé : décision d'arrêt selon le contexte ; DFGe inférieur à 30 : pas d'adaptation en urgence"
+       ],
+       [
+        "Apparenté porteur d'un syndrome du QT long",
+        "Propranolol 2 à 4 mg/kg par jour en 2 à 3 prises",
+        "Éviction des médicaments allongeant le QT et correction du potassium",
+        "Défibrillateur implantable ou dénervation sympathique gauche si événement sous traitement",
+        "Traitement à vie ; grossesse : poursuite du bêtabloquant ; DFGe inférieur à 30 : propranolol sans adaptation"
+       ],
+       [
+        "Apparenté avec syndrome de Brugada",
+        "Éviction des médicaments contre-indiqués et traitement rapide de la fièvre",
+        "Quinidine dans les formes avec arythmies récidivantes",
+        "Défibrillateur implantable si syncope arythmique ou arrêt récupéré",
+        "Suivi annuel ; grossesse : traitement précoce de la fièvre ; sujet âgé : même éviction"
+       ],
+       [
+        "Réaction de stress aiguë majeure d'un proche",
+        "Soutien, présence et information claire",
+        "Lorazépam 1 mg, une à deux prises au maximum",
+        "Évaluation psychiatrique en urgence si risque suicidaire",
+        "Durée de 1 à 3 jours ; sujet âgé : 0,5 mg ; grossesse : éviter ; DFGe inférieur à 30 : prudence"
+       ]
+      ],
+      "fichier": "DX.22.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune cause réversible"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de douleur ni de sus-décalage"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "pas de prodrome neurologique ni respiratoire"
+  },
+  {
+   "de": "@5",
+   "vers": "@6",
+   "type": "non",
+   "label": "aucune cause arythmique"
+  },
+  {
+   "de": "dx16",
+   "vers": "dx1",
+   "type": "transverse",
+   "label": "infarctus des jours précédents"
+  },
+  {
+   "de": "dx3",
+   "vers": "dx16",
+   "type": "transverse",
+   "label": "hémopéricarde"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx15",
+   "type": "suite",
+   "label": "retour de circulation"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx15",
+   "type": "transverse",
+   "label": "scanner avant coronarographie"
+  },
+  {
+   "de": "dx18",
+   "vers": "dx19",
+   "type": "transverse",
+   "label": "bronchospasme"
+  },
+  {
+   "de": "dx20",
+   "vers": "dx18",
+   "type": "transverse",
+   "label": "stridor"
+  },
+  {
+   "de": "dx13",
+   "vers": "dx11",
+   "type": "transverse",
+   "label": "syncope convulsivante"
+  },
+  {
+   "de": "dx12",
+   "vers": "dx13",
+   "type": "transverse",
+   "label": "canalopathie"
+  },
+  {
+   "de": "dx6",
+   "vers": "dx14",
+   "type": "transverse",
+   "label": "syncope d'effort du jeune"
+  },
+  {
+   "de": "dx22",
+   "vers": "dx12",
+   "type": "retour",
+   "label": "génétique familiale"
+  },
+  {
+   "de": "dx22",
+   "vers": "dx13",
+   "type": "retour",
+   "label": "génétique familiale"
+  },
+  {
+   "de": "dx8",
+   "vers": "dx22",
+   "type": "suite",
+   "label": "démarche médico-légale"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

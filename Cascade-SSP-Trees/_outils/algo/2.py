@@ -1,10 +1,10 @@
 SSP = (2, "G2")
 # Algorithme décisionnel du SSP G2 (tuméfaction, tumeur, adénopathie) : questions oui/non, étages communicants, sorties de contrôle.
 ETAGES = [
- {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord la rupture vasculaire, la compression des voies aériennes et l'ischémie d'un organe, qui imposent un geste dans l'heure.", "entree": "q_aaa"},
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord la rupture vasculaire, la compression des voies aériennes, l'ischémie d'un organe et la maladie de Kawasaki, qui imposent un geste sans délai.", "entree": "q_aaa"},
  {"id": "E2", "n": "É2", "titre": "Classer la tuméfaction", "but": "Le médecin sépare le ganglion de la masse, puis le ganglion suspect du ganglion inflammatoire et la masse d'organe de la masse des tissus mous.", "entree": "q_gg"},
  {"id": "E3A", "n": "É3A", "titre": "Ganglion suspect de néoplasie", "but": "Le médecin cherche un lymphome, une métastase ou une maladie granulomateuse, qui imposent une preuve histologique.", "entree": "q_lymph"},
- {"id": "E3B", "n": "É3B", "titre": "Ganglion inflammatoire", "but": "Le médecin cherche une suppuration, puis une cause infectieuse précise, avant de retenir un ganglion réactionnel.", "entree": "q_phleg"},
+ {"id": "E3B", "n": "É3B", "titre": "Ganglion inflammatoire", "but": "Le médecin cherche une suppuration, une hypersensibilité médicamenteuse et une infection à dépister d'emblée, puis une cause infectieuse précise, avant de retenir un ganglion réactionnel.", "entree": "q_phleg"},
  {"id": "E3C", "n": "É3C", "titre": "Masse d'un organe repérable", "but": "Le médecin identifie l'organe porteur, car chaque organe a sa propre filière d'imagerie et de cytologie.", "entree": "q_thyro"},
  {"id": "E3D", "n": "É3D", "titre": "Masse des membres et du tronc", "but": "Le médecin écarte l'hématome et la thrombose, puis le sarcome, avant de retenir une masse bénigne.", "entree": "q_hemat"},
 ]
@@ -23,11 +23,11 @@ Q = {
  # É1
  "q_aaa": {"e": "E1", "q": "La masse abdominale est-elle battante et expansive chez un patient hypotendu ou qui souffre du ventre ou du dos ?",
    "pourquoi": "Un anévrisme aortique qui se fissure saigne dans le rétropéritoine et tue en quelques heures.",
-   "comment": "Le médecin palpe l'abdomen à deux mains, prend la pression aux deux bras et réalise une échographie au lit si elle est disponible.",
+   "comment": "Le médecin palpe l'abdomen à deux mains, prend la pression aux deux bras et réalise une échographie au lit si elle est disponible ; devant une rupture, il pose deux voies veineuses de gros calibre, prépare la transfusion et tolère une hypotension permissive (PAS cible 70 à 90 mmHg) sans remplissage agressif.",
    "oui": "dx:aaa", "non": "q_scs", "lo": "masse battante", "ln": "masse non battante"},
  "q_scs": {"e": "E1", "q": "Le patient présente-t-il un œdème du visage et du cou en pèlerine, avec des veines thoraciques dilatées ou une dyspnée ?",
    "pourquoi": "Une masse médiastinale qui comprime la veine cave supérieure menace aussi la trachée.",
-   "comment": "Le médecin inspecte le visage, le cou et la paroi thoracique, cherche une turgescence jugulaire et un stridor, garde le patient assis et n'impose ni décubitus ni sédation.",
+   "comment": "Le médecin inspecte le visage, le cou et la paroi thoracique, cherche une turgescence jugulaire, un stridor et une confusion, garde le patient demi-assis et n'impose ni décubitus ni sédation ; aux grades 3–4 de Yu (stridor, détresse respiratoire, œdème cérébral, instabilité), il fait poser une endoprothèse cave en urgence avec des corticoïdes IV simultanés ; aux grades 1–2, il ne donne aucun corticoïde avant la biopsie.",
    "oui": "dx:scs", "non": "q_hern_e", "lo": "œdème en pèlerine", "ln": "pas d'œdème"},
  "q_hern_e": {"e": "E1", "q": "Une tuméfaction de l'aine, de l'ombilic ou d'une cicatrice, connue ou non, est-elle devenue douloureuse, tendue et irréductible ?",
    "pourquoi": "Le collet serre l'anse herniée, qui se nécrose en quelques heures.",
@@ -39,8 +39,12 @@ Q = {
    "oui": "dx:abces", "non": "q_torsion", "lo": "trismus ou stridor", "ln": "voies libres"},
  "q_torsion": {"e": "E1", "q": "La bourse est-elle devenue brutalement douloureuse et gonflée ?",
    "pourquoi": "La torsion du cordon coupe la vascularisation du testicule, qui se perd en quelques heures.",
-   "comment": "Le médecin examine les deux bourses, cherche un testicule ascensionné et l'abolition du réflexe crémastérien, et appelle le chirurgien sans attendre l'imagerie.",
-   "oui": "dx:torsion", "non": "q_gg", "lo": "bourse aiguë", "ln": "bourse normale"},
+   "comment": "Le médecin examine les deux bourses, cherche un testicule ascensionné et l'abolition du réflexe crémastérien, et appelle le chirurgien sans attendre l'imagerie, quel que soit le délai : au-delà de 6 heures, l'urgence reste maximale.",
+   "oui": "dx:torsion", "non": "q_kawa", "lo": "bourse aiguë", "ln": "bourse normale"},
+ "q_kawa": {"e": "E1", "q": "Un enfant est-il fébrile depuis au moins 5 jours, avec au moins 4 critères de Kawasaki ou une forme incomplète avec CRP élevée ?",
+   "pourquoi": "La vascularite de Kawasaki touche les artères coronaires et crée des anévrismes si le traitement manque avant le dixième jour.",
+   "comment": "Le médecin cherche une conjonctivite bilatérale non exsudative, une atteinte buccale, un érythème des extrémités, un exanthème polymorphe et une adénopathie cervicale, puis demande l'échocardiographie et les immunoglobulines intraveineuses avec acide acétylsalicylique avant le dixième jour.",
+   "oui": "dx:kawa", "non": "q_gg", "lo": "Kawasaki", "ln": "profil absent"},
  # É2
  "q_gg": {"e": "E2", "q": "La tuméfaction siège-t-elle dans une aire ganglionnaire, avec la forme ovoïde d'un ganglion ?",
    "pourquoi": "Un ganglion relève d'un raisonnement propre, qui oppose cause néoplasique et cause inflammatoire.",
@@ -61,7 +65,7 @@ Q = {
    "oui": "dx:lymph", "non": "q_meta", "lo": "polyadénopathie", "ln": "aire unique"},
  "q_meta": {"e": "E3A", "q": "Le ganglion est-il dur comme de la pierre chez un fumeur, un buveur ou un patient qui a eu un cancer ?",
    "pourquoi": "Un ganglion pierreux draine souvent un cancer ORL, pulmonaire, mammaire ou digestif.",
-   "comment": "Le médecin examine la cavité buccale, le pharynx, les seins et le thorax dans le territoire de drainage, puis adresse pour cytoponction.",
+   "comment": "Le médecin examine la cavité buccale, le pharynx, les seins et le thorax dans le territoire de drainage, puis fait réaliser une cytoponction ou une microbiopsie échoguidée et le bilan ORL (nasofibroscopie, panendoscopie) ; il proscrit la biopsie-exérèse ouverte en première intention.",
    "oui": "dx:meta", "non": "q_kiku", "lo": "ganglion pierreux", "ln": "terrain neutre"},
  "q_kiku": {"e": "E3A", "q": "Une femme jeune présente-t-elle des ganglions cervicaux douloureux avec fièvre et leucopénie ?",
    "pourquoi": "La lymphadénite nécrosante de Kikuchi imite un lymphome et ne se confirme que par biopsie-exérèse.",
@@ -75,10 +79,18 @@ Q = {
  "q_phleg": {"e": "E3B", "q": "Le ganglion est-il rouge, chaud et fluctuant, avec une cellulite qui s'étend autour ?",
    "pourquoi": "Un ganglion suppuré avec cellulite extensive ne guérit pas sans drainage.",
    "comment": "Le médecin palpe une fluctuation, délimite l'érythème au feutre et demande une échographie.",
-   "oui": "dx:phleg", "non": "q_mono", "lo": "suppuration", "ln": "pas de pus"},
+   "oui": "dx:phleg", "non": "q_dress", "lo": "suppuration", "ln": "pas de pus"},
+ "q_dress": {"e": "E3B", "q": "Un médicament a-t-il été introduit 2 à 8 semaines avant les ganglions, avec fièvre et exanthème ?",
+   "pourquoi": "Phénytoïne, carbamazépine, allopurinol, sulfamides et bêta-lactamines peuvent déclencher une hypersensibilité retardée (DRESS) qui atteint le foie et le rein.",
+   "comment": "Le médecin dresse l'inventaire médicamenteux complet et récent, arrête immédiatement le médicament suspect et surveille les fonctions hépatique et rénale.",
+   "oui": "dx:dress", "non": "q_vih", "lo": "médicament à risque", "ln": "aucun médicament"},
+ "q_vih": {"e": "E3B", "q": "Les adénopathies touchent-elles au moins deux régions non contiguës, ou s'accompagnent-elles d'un chancre, d'une éruption palmo-plantaire ou d'un contage tuberculeux ?",
+   "pourquoi": "Le VIH, la syphilis et la tuberculose donnent des adénopathies diffuses ou un ganglion froid et relèvent d'un dépistage d'emblée.",
+   "comment": "Le médecin demande un test VIH de 4e génération, une sérologie syphilis et, si le ganglion est froid ou fistulisé, une PCR et une culture mycobactériennes.",
+   "oui": "dx:vih", "non": "q_mono", "lo": "dépistage indiqué", "ln": "aucun contexte"},
  "q_mono": {"e": "E3B", "q": "Un adolescent ou un adulte jeune présente-t-il une angine, une fatigue marquée et des ganglions cervicaux bilatéraux ?",
    "pourquoi": "Le virus d'Epstein-Barr provoque un syndrome mononucléosique avec polyadénopathie et parfois une splénomégalie.",
-   "comment": "Le médecin examine la gorge et la rate, demande une formule sanguine avec lymphocytes atypiques et une sérologie EBV.",
+   "comment": "Le médecin examine la gorge et la rate, demande une formule sanguine avec lymphocytes atypiques et une sérologie EBV ; il surveille le stridor et la douleur de l'hypocondre ou de l'épaule gauche avec pâleur (rupture splénique), proscrit l'amoxicilline et interdit les sports de contact pendant au moins 3 à 4 semaines.",
    "oui": "dx:mono", "non": "q_griffe", "lo": "angine et fatigue", "ln": "pas d'angine"},
  "q_griffe": {"e": "E3B", "q": "Le patient a-t-il été griffé ou mordu par un chat, avec une adénopathie dans le territoire de drainage ?",
    "pourquoi": "Bartonella henselae inoculée par la griffure provoque une adénopathie régionale quelques semaines plus tard.",
@@ -95,7 +107,7 @@ Q = {
  # É3C
  "q_thyro": {"e": "E3C", "q": "La masse cervicale antérieure monte-t-elle avec la déglutition ?",
    "pourquoi": "La thyroïde suit le larynx pendant la déglutition ; un nodule se classe par la TSH, l'échographie et la cytologie.",
-   "comment": "Le médecin fait boire une gorgée d'eau en palpant la masse, puis demande la TSH et une échographie classée EU-TIRADS.",
+   "comment": "Le médecin fait boire une gorgée d'eau en palpant la masse, puis demande la TSH et une échographie classée EU-TIRADS ; si la TSH est basse, il demande une scintigraphie avant toute cytoponction, car un nodule chaud ne se ponctionne pas.",
    "oui": "dx:thyro", "non": "q_parot", "lo": "suit la déglutition", "ln": "fixe"},
  "q_parot": {"e": "E3C", "q": "La masse siège-t-elle devant l'oreille ou à l'angle de la mandibule ?",
    "pourquoi": "Une masse parotidienne est le plus souvent un adénome pléomorphe, mais une paralysie faciale fait craindre une tumeur maligne.",
@@ -133,7 +145,7 @@ Q = {
 }
 
 IMPASSES = {
- "ganglion": {"titre": "Aucune cause néoplasique ne se confirme", "texte": "Le médecin adresse le patient pour une biopsie-exérèse du ganglion le plus suspect, sans corticoïde préalable."},
+ "ganglion": {"titre": "Aucune cause néoplasique ne se confirme", "texte": "Le médecin adresse le patient pour une biopsie-exérèse du ganglion le plus suspect, sans corticoïde préalable ; devant un ganglion cervical latéral chez un fumeur ou un patient à risque ORL, il fait d'abord réaliser une cytoponction ou une microbiopsie et le bilan ORL, avant toute exérèse ouverte."},
  "masse": {"titre": "Aucune masse typique ne se confirme", "texte": "Le médecin demande une échographie puis une IRM et adresse le patient à un centre spécialisé avant toute exérèse."},
 }
 

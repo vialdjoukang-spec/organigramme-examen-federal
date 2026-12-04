@@ -1,0 +1,2756 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel G5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 5,
+  "code": "G5",
+  "titre": "Sensation de maladie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/1_G_Symptomes_Generaux/5_SSP_G5_Aud_Neon1/json_G5_audité_1X_neon",
+  "regle_or": "Le médecin écarte d'abord les urgences vitales par les constantes, la glycémie et l'ECG, puis oriente par la fièvre, le foyer et le bilan de base, et ne retient une cause bénigne ou psychique qu'après cette exclusion.",
+  "passation": "Orcha_2 → Orcha_1, faits tirés des fiches auditées (la fiche fait foi)"
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une sensation de maladie.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "G5 · Sensation de maladie",
+     "src": "Phase_A",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "La sensation de maladie traduit le plus souvent le comportement de maladie induit par les cytokines, parfois une hypoxie, une hypoperfusion ou un désordre métabolique.",
+     "si": "Le patient décrit un malaise général, une impression d'être malade sans plainte d'organe précise.",
+     "geste": "Le médecin mesure les constantes et la glycémie, enregistre un ECG si le terrain l'exige, puis classe la plainte selon la fièvre et la durée.",
+     "mecanisme": {
+      "declencheur": "Une infection, une inflammation, une hypoxie ou un désordre hormonal agresse l'organisme.",
+      "cascade": "Les cytokines IL-1 bêta, IL-6 et TNF-alpha agissent sur l'hypothalamus et produisent fièvre, anorexie et asthénie.",
+      "consequence_cible": "Le patient se sent malade ; le médecin cherche la cause et ne traite jamais le malaise seul."
+     },
+     "faits_fiche_auditee": {
+      "cim": "R53/R68.8",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Sept urgences vitales doivent être exclues avant toute orientation vers une cause bénigne.",
+       "Un qSOFA de 2 ou plus et un lactate supérieur à 2 mmol/L orientent vers un sepsis grave.",
+       "Un malaise inexpliqué chez la femme, le diabétique ou le sujet âgé impose un ECG en 10 minutes.",
+       "La saturation pulsée reste faussement normale dans l'intoxication au monoxyde de carbone."
+      ],
+      "diagnostic": [
+       "Le regroupement syndromique précède le choix des examens.",
+       "La virose respiratoire et la cystite simple relèvent d'un diagnostic clinique ou par bandelette.",
+       "Le PHQ-9 et le GAD-7 dépistent dépression et anxiété au cabinet."
+      ],
+      "conduite_aigue": [
+       "Sept urgences vitales doivent être exclues avant toute orientation vers une cause bénigne.",
+       "Un qSOFA de 2 ou plus et un lactate supérieur à 2 mmol/L orientent vers un sepsis grave.",
+       "Un malaise inexpliqué chez la femme, le diabétique ou le sujet âgé impose un ECG en 10 minutes.",
+       "La saturation pulsée reste faussement normale dans l'intoxication au monoxyde de carbone."
+      ],
+      "protocole_lignes": [
+       "Infection virale respiratoire ou digestive | Paracétamol 500 mg à 1 g toutes les 6 heures, maximum 4 g/j ; réhydratation orale | Ibuprofène 400 mg toutes les 8 heures pendant 3 jours au maximum si fièvre mal tolérée | Réévaluation si symptômes au-delà de 10 jours ou aggravation secondaire | 3 à 7 …",
+       "Cystite simple de la femme | Fosfomycine-trométamol 3 g en dose unique | Nitrofurantoïne 100 mg 2 fois par jour pendant 5 jours | Culture d'urine et antibiotique selon antibiogramme en cas d'échec | Grossesse : culture obligatoire ; DFGe inférieur à 30 : nitrofurantoïne contre-indiquée",
+       "Sepsis et choc septique | Hémocultures puis bêtalactamine IV dans l'heure, cristalloïdes 30 mL/kg | Noradrénaline pour une pression artérielle moyenne de 65 mmHg ou plus | Hydrocortisone 200 mg/24 h si choc réfractaire, soins intensifs | Adaptation rénale des antibiotiques ; sujet âgé : remplissage …",
+       "Crise addisonienne | Hydrocortisone 100 mg IV ou IM immédiate, NaCl 0,9 % 1 000 mL en 1 heure | Hydrocortisone 200 mg/24 h en continu ou 50 mg toutes les 6 heures | Avis endocrinologique et soins intensifs | Relais oral en 24 à 72 heures ; grossesse : même dose"
+      ],
+      "pkpd": [
+       "Paracétamol (Dafalgan) — 500 mg à 1 g toutes les 6 heures, maximum 4 g/j chez l'adulte ; 3 g/j chez le sujet âgé fragile, le patient de moins de 50 kg ou l'hépatopathe ; DFGe inférieur à 30 : …",
+       "Sertraline (Zoloft) — 50 mg/j le matin, augmentation par paliers de 50 mg toutes les 1 à 2 semaines jusqu'à 200 mg/j ; sujet âgé : même posologie avec contrôle de la natrémie ; DFGe inférieur à 30 : …",
+       "Carboxymaltose ferrique (Ferinject) — 1 000 mg en perfusion de 15 minutes au maximum par semaine, dose totale selon le poids et l'hémoglobine ; DFGe inférieur à 30 : aucune adaptation ; grossesse : …",
+       "Lévothyroxine sodique (Euthyrox) — Environ 1,6 µg/kg/j chez l'adulte jeune ; 25 à 50 µg/j initialement chez le sujet âgé ou coronarien, augmentation de 12,5 à 25 µg toutes les 4 à 6 semaines ; DFGe …",
+       "Hydrocortisone succinate sodique (Solu-Cortef) — 100 mg en bolus IV ou IM, puis 200 mg/24 h en perfusion continue ou 50 mg toutes les 6 heures ; DFGe inférieur à 30 : aucune adaptation ; grossesse : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Dafalgan (n° 47503), Zoloft (n° 52251), Ferinject (n° 57851), Euthyrox (n° 54949), …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies du paracétamol, de la sertraline, du carboxymaltose ferrique, de la lévothyroxine et de …",
+       "Smarter Medicine — Choosing Wisely Switzerland, Société suisse de médecine interne générale : Listes Top 5 de médecine interne générale ambulatoire et …",
+       "Office fédéral de la santé publique (OFSP) : Plan de vaccination suisse et recommandations sur la grippe saisonnière"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une urgence vitale est-elle présente ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · glycémie · ECG · ionogramme",
+     "src": "Phase_A",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un qSOFA de 2 ou plus, un lactate élevé, une hypoxie ou un ECG anormal imposent les urgences.",
+     "si": "Le patient présente une hypotension, une saturation inférieure à 92 %, une confusion, un qSOFA de 2 ou plus, un lactate de 4 mmol/L ou plus, un ECG ischémique, ou une natrémie inférieure à 125 mmol/L avec symptômes neurologiques, ou il vomit alors qu'il est diabétique ou sous corticoïdes.",
+     "geste": "Le médecin applique l'approche ABCDE, appelle le 144, pose une voie veineuse et débute le traitement étiologique sans attendre tous les résultats ; il enregistre l'ECG dans les 10 minutes chez la femme, le diabétique ou le sujet âgé.",
+     "mecanisme": {
+      "declencheur": "Une défaillance circulatoire, respiratoire ou métabolique s'installe derrière un malaise banal.",
+      "cascade": "L'hypoperfusion, l'hypoxie ou le désordre ionique compromettent le cerveau, le cœur et le rein.",
+      "consequence_cible": "La sensation de maladie devient un signe d'alarme ; la stabilisation précède tout bilan étiologique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Drapeaux rouges (du plus grave au moins grave)",
+   "noeuds": [
+    {
+     "id": "dx15",
+     "type": "rouge",
+     "label": "Sepsis et choc septique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une infection avec dysfonction d'organe impose les hémocultures puis l'antibiothérapie dans l'heure.",
+     "si": "Le patient infecté présente un qSOFA de 2 ou plus, des lactates supérieurs à 2 mmol/L, une confusion, une oligurie ou des marbrures.",
+     "geste": "Le médecin prélève les hémocultures, débute la bêtalactamine IV dans l'heure, perfuse 30 mL/kg de cristalloïdes et ajoute la noradrénaline pour une pression artérielle moyenne d'au moins 65 mmHg.",
+     "mecanisme": {
+      "declencheur": "Un agent infectieux déclenche une réponse inflammatoire dérégulée de l'hôte.",
+      "cascade": "La vasodilatation, la fuite capillaire et l'atteinte microcirculatoire réduisent la perfusion des organes.",
+      "consequence_cible": "La défaillance multiviscérale menace ; l'antibiotique précoce et le remplissage restaurent la perfusion."
+     },
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "A41.9",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'anamnèse recherche fièvre ou hypothermie, frissons solennels, sueurs froides profuses, confusion aiguë et oligurie.",
+       "L'identification du foyer potentiel explore systématiquement les sphères pulmonaire, urinaire, abdominale, cutanée, méningée et les accès vasculaires.",
+       "La notion de splénectomie, de neutropénie ou de matériel prothétique représente un facteur majeur de bactériémie fulminante et de mortalité accélérée.",
+       "Les drapeaux rouges incluent un score qSOFA supérieur ou égal à 2, des lactates supérieurs à 2 mmol/L et la nécessité de vasopresseurs pour maintenir une pression artérielle moyenne d'au moins 65 mmHg."
+      ],
+      "diagnostic": [
+       "Le diagnostic de sepsis exige une infection suspectée ou prouvée et une augmentation du score SOFA supérieure ou égale à 2 points sur les six systèmes d'organes.",
+       "Le diagnostic positif de choc septique requiert un besoin de vasopresseurs pour une pression artérielle moyenne d'au moins 65 mmHg et des lactates supérieurs à 2 mmol/L après remplissage.",
+       "Un score qSOFA supérieur ou égal à 2 constitue un drapeau rouge pronostique majeur mais ne doit pas être utilisé seul pour exclure un sepsis débutant."
+      ],
+      "protocole_lignes": [
+       "1re ligne — Expansion volémique (Heure 1-3) | Hypoperfusion septique (PAM < 65 mmHg ou lactates > 2 mmol/L) | Cristalloïdes balancés (Ringer Lactate ou Plasma-Lyte) : 30 mL/kg IV en bolus de 250-500 mL sur 15-30 min (par exemple 2 100 mL pour 70 kg) | Réévaluation dynamique après chaque bolus …",
+       "1re ligne — Vasopresseur (Heure 1) | PAM < 65 mmHg persistante ou PAD < 40 mmHg malgré remplissage | Noradrénaline IV continue : débuter à 0,05-0,1 µg/kg/min (sur VVP proximale sécurisée puis VVC), titrer jusqu'à 0,5-2 µg/kg/min | Objectif PAM >= 65 mmHg (65-75 mmHg si HTA chronique). Pose de …",
+       "1re ligne — Antibiothérapie empirique communautaire ou abdominale (Heure 1) | Choc septique foyer pulmonaire/abdominal/urinaire ou inconnu sans risque BLSE/SARM | Pipéracilline/Tazobactam 4,5 g IV en 30 min puis toutes les 6 h en perfusion étendue (ou Céfépime 2 g IV q8h + Métronidazole 500 mg IV …",
+       "1re ligne — Situations spéciales infectieuses (Heure 1) | Purpura fulminans / Méningococcémie / Choc toxique ou fasciite / Risque BLSE-SARM | Méningococcémie : Ceftriaxone 2 g IV q12h (+ Dexaméthasone 10 mg IV q6h si méningite). Choc toxique : bêta-lactamine + Clindamycine 600-900 mg IV q8h. Risque …"
+      ],
+      "pkpd": [
+       "Noradrénaline — Perfusion intraveineuse continue par pousse-seringue électrique : débuter à 0,05-0,1 µg/kg/min, titrer toutes les 2 à 5 minutes (habituellement 0,1-1,5 µg/kg/min) pour cibler PAM >= …",
+       "Pipéracilline / Tazobactam — Dose de charge initiale de 4,5 g IV en 30 minutes puis 4,5 g IV toutes les 6 heures (idéalement en perfusion étendue sur 3-4 heures ou continue 18 g/24 h) ; ne pas …",
+       "Méropénème — 1 g IV toutes les 8 heures (2 g IV toutes les 8 heures si méningite ou infection du système nerveux central) ; administration de la première dose en 15-30 min puis perfusions étendues …",
+       "Argipressine — Perfusion IV continue à débit fixe de 0,01 à 0,03 unités internationales par minute (soit 0,6 à 1,8 UI/h), sans dépasser 0,03 UI/min en routine ; à associer à la noradrénaline dès que …",
+       "Hydrocortisone — 200 mg par 24 heures par voie IV, soit 50 mg en bolus IV toutes les 6 heures, soit en perfusion continue de 200 mg/24 h précédée d'un bolus de 50-100 mg ; durée de 5 à 7 jours ou …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Institut suisse des produits thérapeutiques : Information professionnelle officielle des médicaments (Noradrénaline, Pipéracilline/Tazobactam, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies pharmacologiques suisses et fiches d'administration intraveineuse en médecine aiguë",
+       "Programme suisse d'action contre le sepsis (SSAP) / SSMI-SGI / HUG / CHUV / USZ : Recommandations suisses pour le dépistage, la prise en charge précoce du …",
+       "Office fédéral de la santé publique (OFSP) & Smarter Medicine Switzerland : Plan de vaccination suisse (asplénie, méningocoque, pneumocoque), déclaration …"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique du Choc Septique et de la Bactériémie Fulminante",
+      "colonnes": [
+       "Ligne / Phase",
+       "Indication clinique précise",
+       "Molécule ou intervention & posologie exacte",
+       "Escalade / Durée / Suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Expansion volémique (Heure 1-3)",
+        "Hypoperfusion septique (PAM < 65 mmHg ou lactates > 2 mmol/L)",
+        "Cristalloïdes balancés (Ringer Lactate ou Plasma-Lyte) : 30 mL/kg IV en bolus de 250-500 mL sur 15-30 min (par exemple 2 100 mL pour 70 kg)",
+        "Réévaluation dynamique après chaque bolus (lever de jambe passif, VTI, crépitants). Arrêt si signes de surcharge pulmonaire."
+       ],
+       [
+        "1re ligne — Vasopresseur (Heure 1)",
+        "PAM < 65 mmHg persistante ou PAD < 40 mmHg malgré remplissage",
+        "Noradrénaline IV continue : débuter à 0,05-0,1 µg/kg/min (sur VVP proximale sécurisée puis VVC), titrer jusqu'à 0,5-2 µg/kg/min",
+        "Objectif PAM >= 65 mmHg (65-75 mmHg si HTA chronique). Pose de cathéter artériel invasif pour suivi continu."
+       ],
+       [
+        "1re ligne — Antibiothérapie empirique communautaire ou abdominale (Heure 1)",
+        "Choc septique foyer pulmonaire/abdominal/urinaire ou inconnu sans risque BLSE/SARM",
+        "Pipéracilline/Tazobactam 4,5 g IV en 30 min puis toutes les 6 h en perfusion étendue (ou Céfépime 2 g IV q8h + Métronidazole 500 mg IV q8h)",
+        "Pleine dose de charge 24 h même si IRA. Désescalade à 48-72 h selon hémocultures ; durée habituelle 5-7 jours après contrôle du foyer."
+       ],
+       [
+        "1re ligne — Situations spéciales infectieuses (Heure 1)",
+        "Purpura fulminans / Méningococcémie / Choc toxique ou fasciite / Risque BLSE-SARM",
+        "Méningococcémie : Ceftriaxone 2 g IV q12h (+ Dexaméthasone 10 mg IV q6h si méningite). Choc toxique : bêta-lactamine + Clindamycine 600-900 mg IV q8h. Risque BLSE/SARM : Méropénème 1 g IV q8h + Vancomycine charge 25-30 mg/kg IV puis 15-20 mg/kg q8-12h",
+        "Débridement chirurgical immédiat si fasciite ; contrôle microbiologique à 48-72 h ; suivi Cmin vancomycine 15-20 mg/L (ou AUC/CMI)."
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "dx16",
+     "type": "rouge",
+     "label": "Syndrome coronarien aigu (SCA) à présentation atypique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un malaise isolé avec sueurs ou nausées peut révéler un infarctus chez la femme, le diabétique ou le sujet âgé.",
+     "si": "Le patient présente des sueurs froides, des nausées, une épigastralgie ou une douleur rétrosternale constrictive, même sans douleur thoracique typique.",
+     "geste": "Le médecin enregistre l'ECG à 12 dérivations, dose la troponine ultrasensible, donne l'acide acétylsalicylique 150 à 300 mg à croquer, appelle le 144 et vérifie l'absence d'inhibiteur de la PDE5 avant toute nitroglycérine.",
+     "mecanisme": {
+      "declencheur": "Une plaque coronaire se rompt et un thrombus occlut l'artère.",
+      "cascade": "L'ischémie myocardique évolue vers la nécrose ; la neuropathie diabétique et l'âge émoussent la douleur.",
+      "consequence_cible": "Le myocarde se nécrose ; la reperfusion rapide sauve le muscle et le rythme."
+     },
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "I21.9",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'heure exacte du début de la douleur rétrosternale constrictive (> 20 minutes) conditionne l'ensemble de la stratégie de revascularisation.",
+       "Les sueurs froides profuses, les nausées et l'épigastralgie aiguë doivent faire suspecter un infarctus même en l'absence de douleur thoracique chez la femme, le diabétique et le senior.",
+       "L'interrogatoire vérifie impérativement l'absence de prise d'inhibiteurs de la PDE5 dans les 24 à 48 heures précédentes avant toute administration de nitroglycérine.",
+       "Les antécédents d'AVC, de saignement actif ou d'anticoagulation chronique orientent immédiatement le choix de l'inhibiteur P2Y12 et excluent la fibrinolyse."
+      ],
+      "diagnostic": [
+       "Le diagnostic de STEMI associe une clinique ischémique aiguë à un sus-décalage du point J >= 1 mm dans deux dérivations contiguës (ou >= 2 mm homme >= 40 ans, >= 2,5 mm homme < 40 ans et >= 1,5 mm femme en V2-V3).",
+       "Les équivalents STEMI (infarctus basal V7-V9, critères de Sgarbossa modifiés sur BBG, motif de de Winter, sus-décalage aVR avec sous-décalage diffus) imposent la même urgence coronarographique.",
+       "L'algorithme ESC 0h/1h par troponine ultrasensible permet d'inclure ou d'exclure rapidement un NSTEMI tout en distinguant une nécrose aiguë d'une élévation chronique."
+      ],
+      "protocole_lignes": [
+       "Phase aiguë immédiate : antiagrégation plaquettaire (STEMI ou PCI NSTE-ACS) | Acide acétylsalicylique 150–300 mg PO à croquer (ou 250–500 mg IV Aspégic), puis 100 mg/j à vie + Prasugrel 60 mg charge PO puis 10 mg/j (ou Ticagrélor 180 mg charge PO puis 90 mg 2x/j) au moment de la PCI en NSTE-ACS ou …",
+       "Anticoagulation parentérale aiguë (PCI / NSTE-ACS / Fibrinolyse) | PCI primaire ou NSTE-ACS invasif : Héparine non fractionnée (HNF) 70–100 UI/kg IV en bolus (50–70 UI/kg si anti-GP IIb/IIIa) ; NSTE-ACS médical/différé : Fondaparinux 2,5 mg SC 1x/j | Énoxaparine 0,5 mg/kg IV en PCI ou 1 mg/kg SC/12 …",
+       "Symptômes aigus : douleur, hypoxémie et surcharge (MONA actualisé) | Oxygène uniquement si SpO2 < 90 % (objectif 94–98 %) ; Trinitrate de glycéryle 0,4–0,8 mg SL (ou 10–200 µg/min IV) si douleur persistante, HTA ou OAP ; Morphine 2–4 mg IV lents si douleur réfractaire | Métoclopramide 10 mg IV ou …",
+       "Reperfusion par fibrinolyse (uniquement si STEMI et délai PCI > 120 min) | Ténectéplase IV bolus unique selon poids (30 mg < 60 kg jusqu'à 50 mg >= 90 kg ; demi-dose si >= 75 ans) + Aspirine + Clopidogrel 300 mg (75 mg si >= 75 ans) + Énoxaparine 30 mg IV puis 1 mg/kg SC/12 h | Altéplase (rt-PA) …"
+      ],
+      "pkpd": [
+       "Acide acétylsalicylique — Dose de charge immédiate : 150 à 300 mg par voie orale à croquer (comprimés non gastro-résistants) ou 250 à 500 mg IV (Aspégic Inject), suivie d'un entretien de 100 mg/jour …",
+       "Prasugrel — Dose de charge unique de 60 mg per os, suivie de 10 mg/jour en 1 prise ; selon l'information professionnelle Swissmedic, réduire l'entretien à 5 mg/jour si poids corporel < 60 kg OU âge …",
+       "Ticagrélor — Dose de charge de 180 mg per os (2 comprimés de 90 mg), suivie d'un entretien de 90 mg deux fois par jour pendant 12 mois (possibilité de 60 mg 2x/j au-delà de 12 mois chez des patients …",
+       "Héparine sodique — Angioplastie coronaire : bolus intraveineux de 70 à 100 UI/kg (réduit à 50–70 UI/kg en cas d'utilisation d'un anti-GP IIb/IIIa) pour maintenir un temps de coagulation activé (ACT) …",
+       "Trinitrate de glycéryle — Voie sublinguale (spray ou capsule 0,4 à 0,8 mg) renouvelable toutes les 5 minutes (maximum 3 doses) si PAS >= 90 mmHg ; ou perfusion intraveineuse continue (Nitroglycérine …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Institut suisse des produits thérapeutiques : Information professionnelle officielle des spécialités autorisées en Suisse (Aspégic, …",
+       "HCI Solutions / Compendium.ch : Monographies suisses des antiagrégants plaquettaires, anticoagulants parentéraux, dérivés nitrés et hypolipémiants",
+       "Société Suisse de Cardiologie (SSC) / Groupe de travail Lipides et Athérosclérose (AGLA) / Registre AMIS Plus : Recommandations suisses pour la prise en charge …",
+       "Smarter Medicine — Choosing Wisely Switzerland / SSMIG : Recommandations suisses de sobriété diagnostique et thérapeutique en médecine interne et cardiologie"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique et Escalade Pharmacologique du Syndrome Coronarien Aigu",
+      "colonnes": [
+       "Phase / Indication clinique",
+       "1re ligne & posologie exacte (Suisse)",
+       "2e / 3e ligne, escalade & alternatives",
+       "Contre-indications & précautions",
+       "Durée & surveillance"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë immédiate : antiagrégation plaquettaire (STEMI ou PCI NSTE-ACS)",
+        "Acide acétylsalicylique 150–300 mg PO à croquer (ou 250–500 mg IV Aspégic), puis 100 mg/j à vie + Prasugrel 60 mg charge PO puis 10 mg/j (ou Ticagrélor 180 mg charge PO puis 90 mg 2x/j) au moment de la PCI en NSTE-ACS ou d'emblée en STEMI",
+        "En cas de CI au prasugrel/ticagrélor, de fibrinolyse ou d'anticoagulation orale chronique : Clopidogrel 600 mg charge PO (300 mg si fibrinolyse < 75 ans, 75 mg si >= 75 ans) puis 75 mg/j ; Cangrélor IV si voie orale impossible en salle PCI",
+        "Prasugrel : CI absolue si antécédent AVC/AIT ; réduire à 5 mg/j si poids < 60 kg ou âge >= 75 ans (Swissmedic). Ticagrélor : CI si hémorragie intracrânienne, dyspnée/bradycardie fréquentes",
+        "DAPT 12 mois par défaut ; raccourcissement 1–6 mois si haut risque hémorragique (ARC-HBR) ; surveillance saignements et NFS"
+       ],
+       [
+        "Anticoagulation parentérale aiguë (PCI / NSTE-ACS / Fibrinolyse)",
+        "PCI primaire ou NSTE-ACS invasif : Héparine non fractionnée (HNF) 70–100 UI/kg IV en bolus (50–70 UI/kg si anti-GP IIb/IIIa) ; NSTE-ACS médical/différé : Fondaparinux 2,5 mg SC 1x/j",
+        "Énoxaparine 0,5 mg/kg IV en PCI ou 1 mg/kg SC/12 h en NSTE-ACS ; Bivalirudine IV en alternative si thrombopénie induite à l'héparine (TIH)",
+        "Fondaparinux CI si DFGe < 20 mL/min/1,73 m² et nécessite un bolus complémentaire d'HNF au moment de la PCI (risque thrombose de cathéter) ; réduire énoxaparine à 1 mg/kg/24 h si DFGe 15–29 mL/min",
+        "Arrêt dès la fin de la PCI non compliquée (sauf autre indication : thrombus VG, FA, MTEV) ; surveillance aPTT/ACT, plaquettes et fonction rénale"
+       ],
+       [
+        "Symptômes aigus : douleur, hypoxémie et surcharge (MONA actualisé)",
+        "Oxygène uniquement si SpO2 < 90 % (objectif 94–98 %) ; Trinitrate de glycéryle 0,4–0,8 mg SL (ou 10–200 µg/min IV) si douleur persistante, HTA ou OAP ; Morphine 2–4 mg IV lents si douleur réfractaire",
+        "Métoclopramide 10 mg IV ou ondansétron 4 mg IV si nausées/vomissements vagaux ; remplissage prudent NaCl 0,9 % 250 mL IV si infarctus du ventricule droit hypotensif",
+        "Nitrés formellement CI si PAS < 90 mmHg, bradycardie < 50/min, infarctus du VD (V3R-V4R) ou prise de sildénafil/tadalafil < 24–48 h ; morphine retarde l'effet P2Y12",
+        "Scope continu, SpO2, PA horaire, surveillance de la sédation et de la résolution du sus-décalage ST"
+       ],
+       [
+        "Reperfusion par fibrinolyse (uniquement si STEMI et délai PCI > 120 min)",
+        "Ténectéplase IV bolus unique selon poids (30 mg < 60 kg jusqu'à 50 mg >= 90 kg ; demi-dose si >= 75 ans) + Aspirine + Clopidogrel 300 mg (75 mg si >= 75 ans) + Énoxaparine 30 mg IV puis 1 mg/kg SC/12 h",
+        "Altéplase (rt-PA) schéma accéléré sur 90 min (15 mg bolus + 0,75 mg/kg sur 30 min max 50 mg + 0,5 mg/kg sur 60 min max 35 mg) ; angioplastie de sauvetage immédiate si échec à 60–90 min",
+        "CI absolues : antécédent d'hémorragie intracrânienne, AVC ischémique < 6 mois, néoplasie ou MAV cérébrale, trauma crânien ou chirurgie majeure < 1 mois, hémorragie digestive < 1 mois, dissection aortique",
+        "Administration <= 10 min après diagnostic ; évaluation clinique et ECG à 60–90 min (baisse ST >= 50 %) ; coronarographie systématique entre 2 et 24 h si succès"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "dx17",
+     "type": "rouge",
+     "label": "Crise addisonienne (insuffisance surrénalienne aiguë)",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une hypotension avec vomissements et hyponatrémie impose l'hydrocortisone avant toute confirmation.",
+     "si": "Le patient présente un choc, des vomissements, une hyponatrémie, une hyperkaliémie ou une hypoglycémie, souvent au cours d'une infection ou d'un arrêt de corticoïdes.",
+     "geste": "Le médecin prélève cortisol et ACTH, injecte immédiatement 100 mg d'hydrocortisone IV ou IM, perfuse 1 000 mL de NaCl 0,9 % en 1 heure et corrige l'hypoglycémie.",
+     "mecanisme": {
+      "declencheur": "Les surrénales ne couvrent plus le besoin en cortisol face à un stress.",
+      "cascade": "La carence en cortisol supprime l'effet permissif sur les récepteurs vasculaires et provoque une vasoplégie ; le déficit en aldostérone ajoute l'hypovolémie.",
+      "consequence_cible": "Le choc devient réfractaire ; l'hydrocortisone restaure le tonus vasculaire."
+     },
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "E27.2",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Choc, hyponatrémie, hyperkaliémie et hypoglycémie forment la tétrade de la crise primaire.",
+       "Une hypotension persistante après hydrocortisone et 2 litres de remplissage impose les soins intensifs.",
+       "Le patient s'injecte 100 mg d'hydrocortisone et appelle le 144 en cas de vomissements.",
+       "La règle cardinale reste de traiter d'abord et de confirmer ensuite."
+      ],
+      "diagnostic": [
+       "Le diagnostic repose sur la clinique et sur l'amélioration rapide sous hydrocortisone.",
+       "Un tube pour le cortisol et l'ACTH se prélève avant l'injection, sans attendre le résultat.",
+       "Un cortisol inférieur à 500 nmol/L en situation de stress est inapproprié."
+      ],
+      "conduite_aigue": [
+       "La carence en cortisol supprime l'effet permissif sur les récepteurs vasculaires et provoque une vasoplégie.",
+       "Le déficit en aldostérone ajoute une hypovolémie et une hyperkaliémie dans la forme primaire.",
+       "L'hypoglycémie impose une glycémie capillaire immédiate chez tout patient suspect.",
+       "La reprise brutale de la diurèse aqueuse sous hydrocortisone expose à une correction trop rapide de la natrémie."
+      ],
+      "protocole_lignes": [
+       "Glucocorticoïde immédiat | Hydrocortisone 100 mg en bolus IV ou IM ; enfant 50 mg/m² | Hydrocortisone 200 mg/24 h en perfusion continue ou 50 mg toutes les 6 heures | Avis endocrinologique et soins intensifs si choc persistant | Réduction après 24 à 72 heures ; aucune adaptation si DFGe inférieur à …",
+       "Remplissage | NaCl 0,9 % 1 000 mL en 1 heure | 2 à 3 litres sur 24 heures selon l'hémodynamique | Bolus de 250 à 500 mL avec échographie si sujet âgé ou insuffisant cardiaque | Diurèse supérieure à 0,5 mL/kg/h ; soluté hypotonique proscrit",
+       "Hypoglycémie | Glucose 20 % 50 à 100 mL IV ; enfant 0,5 g/kg | Perfusion de glucose 5 à 10 % associée au NaCl 0,9 % | Glucagon inefficace si réserves épuisées, poursuivre le glucose IV | Glycémie capillaire toutes les 1 à 2 heures",
+       "Hyperkaliémie avec anomalies électrocardiographiques | Gluconate de calcium 10 % 10 mL IV en 3 minutes | Insuline rapide 10 UI avec 25 g de glucose IV | Dialyse si hyperkaliémie réfractaire avec insuffisance rénale | Électrocardiogramme continu ; kaliémie toutes les 2 heures"
+      ],
+      "pkpd": [
+       "Hydrocortisone succinate sodique (Solu-Cortef 100 mg) — 100 mg en bolus IV ou IM puis 200 mg/24 h en perfusion continue ou 50 mg toutes les 6 heures ; enfant 50 mg/m² puis 50 à 100 mg/m²/j ; aucune …",
+       "Chlorure de sodium 0,9 % (NaCl 0,9 % Fresenius) — 1 000 mL en 1 heure puis 2 à 3 litres sur 24 heures ; bolus de 250 à 500 mL avec réévaluation chez le sujet âgé, l'insuffisant cardiaque ou si DFGe …",
+       "Glucose 20 % (Glucose B. Braun 20 %) — 50 à 100 mL de glucose 20 % IV, soit 10 à 20 g, puis perfusion de glucose 5 à 10 % ; enfant 0,5 g/kg ; prudence si surcharge volumique",
+       "Dexaméthasone (Fortecortin 4 mg/mL) — 4 mg IV en dose unique chez le patient stable avant test diagnostique ; ne remplace pas l'hydrocortisone dans la crise avec choc ; pas d'adaptation rénale",
+       "Hydrocortisone (Hydrocortisone Galepharm 10 mg) — Relais à 40 à 50 mg/j en 3 prises puis retour à 15 à 25 mg/j en 2 à 3 prises ; doubler si fièvre supérieure à 38 °C, tripler si supérieure à 39 °C ; …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Solu-Cortef (n° 23533), Hydrocortisone Galepharm (n° 57970), Fortecortin (n° 48669), …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies de l'hydrocortisone injectable, de la dexaméthasone et des solutions de glucose",
+       "Société suisse d'endocrinologie et de diabétologie (SSED) : Carte d'urgence pour patients atteints d'insuffisance surrénalienne",
+       "Society for Endocrinology : Society for Endocrinology Endocrine Emergency Guidance: Emergency management of acute adrenal insufficiency (adrenal crisis) in …"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la crise addisonienne (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Étape",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Glucocorticoïde immédiat",
+        "Hydrocortisone 100 mg en bolus IV ou IM ; enfant 50 mg/m²",
+        "Hydrocortisone 200 mg/24 h en perfusion continue ou 50 mg toutes les 6 heures",
+        "Avis endocrinologique et soins intensifs si choc persistant",
+        "Réduction après 24 à 72 heures ; aucune adaptation si DFGe inférieur à 30 mL/min/1,73 m² ; grossesse : même dose"
+       ],
+       [
+        "Remplissage",
+        "NaCl 0,9 % 1 000 mL en 1 heure",
+        "2 à 3 litres sur 24 heures selon l'hémodynamique",
+        "Bolus de 250 à 500 mL avec échographie si sujet âgé ou insuffisant cardiaque",
+        "Diurèse supérieure à 0,5 mL/kg/h ; soluté hypotonique proscrit"
+       ],
+       [
+        "Hypoglycémie",
+        "Glucose 20 % 50 à 100 mL IV ; enfant 0,5 g/kg",
+        "Perfusion de glucose 5 à 10 % associée au NaCl 0,9 %",
+        "Glucagon inefficace si réserves épuisées, poursuivre le glucose IV",
+        "Glycémie capillaire toutes les 1 à 2 heures"
+       ],
+       [
+        "Hyperkaliémie avec anomalies électrocardiographiques",
+        "Gluconate de calcium 10 % 10 mL IV en 3 minutes",
+        "Insuline rapide 10 UI avec 25 g de glucose IV",
+        "Dialyse si hyperkaliémie réfractaire avec insuffisance rénale",
+        "Électrocardiogramme continu ; kaliémie toutes les 2 heures"
+       ]
+      ],
+      "fichier": "DX.17.json"
+     }
+    },
+    {
+     "id": "dx18",
+     "type": "rouge",
+     "label": "Acidocétose diabétique",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un diabétique qui vomit avec polyurie et haleine cétonique impose la cétonémie et le remplissage.",
+     "si": "Le patient diabétique présente une polyurie, une soif, des vomissements, une douleur abdominale, une respiration ample ou un traitement par gliflozine.",
+     "geste": "Le médecin perfuse 1000 mL de NaCl 0,9 % sur la première heure, contrôle la kaliémie, diffère l'insuline si K+ < 3,3 mmol/L et la débute ensuite en perfusion continue sans bolus.",
+     "mecanisme": {
+      "declencheur": "Une carence en insuline libère la lipolyse et la cétogenèse.",
+      "cascade": "Les corps cétoniques acidifient le sang et la glycosurie entraîne une diurèse osmotique.",
+      "consequence_cible": "La déshydratation et l'acidose menacent ; le remplissage, le potassium puis l'insuline les corrigent."
+     },
+     "src": "DX.18",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "E10.1",
+      "urgence_fiche": "immediate",
+      "conduite_aigue": [
+       "La réhydratation intraveineuse immédiate par 1000 mL de chlorure de sodium à 0,9 % sur la première heure précède toujours l'insuline.",
+       "Une kaliémie inférieure à 3,3 mmol/L contre-indique le démarrage immédiat de l'insuline tant qu'une recharge potassique n'a pas corrigé ce seuil.",
+       "La perfusion continue d'insuline humaine soluble à 0,1 unité/kg/heure s'administre sans bolus initial et ne s'arrête pas lorsque la glycémie descend sous 14 mmol/L mais s'accompagne d'un soluté glucosé.",
+       "L'insuline intraveineuse est poursuivie jusqu'à normalisation de la cétonémie et du pH, et non de la seule glycémie."
+      ],
+      "protocole_lignes": [
+       "1re heure — Expansion volémique initiale | Chlorure de sodium 0,9 % ou Ringer lactate 1000 mL sur 60 min (15 à 20 mL/kg) IV; chez l'enfant 10 à 20 mL/kg sur 1 à 2 h si absence de choc | Restauration de la pression artérielle, reprise de la diurèse et baisse glycémique de 2 à 4 mmol/L avant toute …",
+       "Correction potassique pré-insuline et entretien | Si K+ < 3,3 mmol/L : différer l'insuline et perfuser 20 à 40 mmol/h de KCl (ampoules 7,45 %) IV sur voie dédiée; si K+ 3,3 à 5,2 mmol/L : 20 à 30 mmol KCl par litre de soluté | Maintien strict de la kaliémie entre 4,0 et 5,0 mmol/L avant et pendant …",
+       "1re ligne — Insulinothérapie continue IV | Insuline humaine soluble (Actrapid HM) 0,1 UI/kg/h en perfusion continue IV (par exemple 7 UI/h pour 70 kg), SANS bolus IV initial; ajouter Glucose 5 % ou 10 % à 100 à 125 mL/h dès glycémie < 14,0 mmol/L | Baisse du bêta-hydroxybutyrate >= 0,5 mmol/L/h, …",
+       "2e ligne — Acidocétose euglycémique (iSGLT2) | Arrêt immédiat de la gliflozine, insuline IV 0,1 UI/kg/h associée D'EMBLÉE à une perfusion de Glucose 5 % ou 10 % à 100 à 125 mL/h dès la 1re heure | Maintien glycémique sécuritaire entre 8,0 et 12,0 mmol/L permettant le blocage de la cétogenèse | Si …"
+      ],
+      "pkpd": [
+       "Insuline humaine recombinante soluble — Perfusion IV continue à 0,1 UI/kg/h (sans bolus initial en acidocétose) diluée en seringue électrique à 1 UI/mL dans NaCl 0,9 %; adapter de +1 UI/h si baisse …",
+       "Chlorure de sodium 9 g/L (154 mmol/L Na+, 154 mmol/L Cl-) — 1000 mL sur la 1re heure (15 à 20 mL/kg chez l'adulte; 10 à 20 mL/kg sur 1 à 2 h chez l'enfant), puis 250 à 500 mL/h tant que la natrémie …",
+       "Chlorure de potassium (1 mmol/mL de K+ et Cl-) — TOUJOURS dilué (jamais en bolus IV pur) : 20 à 30 mmol/L de perfusion si K+ entre 3,3 et 5,2 mmol/L; 20 à 40 mmol/h si K+ < 3,3 mmol/L sous monitorage …",
+       "Mannitol (200 g/L, osmolarité théorique 1098 mOsm/L) — 0,5 à 1,0 g/kg IV rapide sur 10 à 15 minutes (soit 2,5 à 5 mL/kg de solution à 20 %) dès suspicion clinique avant tout scanner; renouvelable …",
+       "Empagliflozine — 10 mg à 25 mg une fois par jour par voie orale; SUSPENSION OBLIGATOIRE 3 jours avant toute chirurgie programmée et arrêt immédiat devant fièvre, vomissements, jeûne ou BHB >= 0,6 …"
+      ],
+      "sources_suisses": [
+       "Swissmedic : Information professionnelle officielle — Actrapid HM, Chlorure de sodium 0,9 % Baxter, Kaliumchlorid B.Braun, Mannitol 20 % B.Braun et Jardiance",
+       "HCI Solutions / Compendium.ch : Monographies hospitalières et interactions des solutés de réanimation et insulines en Suisse",
+       "Ebrahimi F et al. / Swiss Medical Weekly / OFS : Epidemiology of diabetic ketoacidosis in Switzerland 2010-2018 et Statistique suisse de la santé OFS 2022",
+       "Société Suisse d'Endocrinologie et de Diabétologie (SSED / SGED) : Directives concernant l'aptitude à la conduite des patients diabétiques et prise en charge …"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique d'Urgence et d'Escalade de l'Acidocétose Diabétique Sévère",
+      "colonnes": [
+       "Phase / Indication",
+       "Intervention et Posologie Exacte",
+       "Objectifs et Seuils de Réglage",
+       "Escalade, Relais et Surveillance"
+      ],
+      "lignes": [
+       [
+        "1re heure — Expansion volémique initiale",
+        "Chlorure de sodium 0,9 % ou Ringer lactate 1000 mL sur 60 min (15 à 20 mL/kg) IV; chez l'enfant 10 à 20 mL/kg sur 1 à 2 h si absence de choc",
+        "Restauration de la pression artérielle, reprise de la diurèse et baisse glycémique de 2 à 4 mmol/L avant toute insuline",
+        "Poursuivre 250 à 500 mL/h de NaCl 0,9 % si natrémie corrigée < 135 mmol/L ou passer à NaCl 0,45 % si >= 135 mmol/L; réduire de 50 % si insuffisance cardiaque ou rénale"
+       ],
+       [
+        "Correction potassique pré-insuline et entretien",
+        "Si K+ < 3,3 mmol/L : différer l'insuline et perfuser 20 à 40 mmol/h de KCl (ampoules 7,45 %) IV sur voie dédiée; si K+ 3,3 à 5,2 mmol/L : 20 à 30 mmol KCl par litre de soluté",
+        "Maintien strict de la kaliémie entre 4,0 et 5,0 mmol/L avant et pendant toute l'insulinothérapie",
+        "Si K+ >= 5,3 mmol/L : ne pas supplémenter, recontrôler K+ toutes les 2 h et introduire KCl dès descente sous 5,3 mmol/L sous diurèse vérifiée"
+       ],
+       [
+        "1re ligne — Insulinothérapie continue IV",
+        "Insuline humaine soluble (Actrapid HM) 0,1 UI/kg/h en perfusion continue IV (par exemple 7 UI/h pour 70 kg), SANS bolus IV initial; ajouter Glucose 5 % ou 10 % à 100 à 125 mL/h dès glycémie < 14,0 mmol/L",
+        "Baisse du bêta-hydroxybutyrate >= 0,5 mmol/L/h, hausse HCO3- >= 3,0 mmol/L/h, baisse glycémique 3,0 à 4,0 mmol/L/h (cible 8,0 à 12,0 mmol/L)",
+        "Escalade si BHB baisse < 0,5 mmol/L/h : vérifier la pompe et augmenter le débit de +1 UI/h; maintenir l'insuline basale SC habituelle si déjà prescrite"
+       ],
+       [
+        "2e ligne — Acidocétose euglycémique (iSGLT2)",
+        "Arrêt immédiat de la gliflozine, insuline IV 0,1 UI/kg/h associée D'EMBLÉE à une perfusion de Glucose 5 % ou 10 % à 100 à 125 mL/h dès la 1re heure",
+        "Maintien glycémique sécuritaire entre 8,0 et 12,0 mmol/L permettant le blocage de la cétogenèse",
+        "Si hypoglycémie < 4,0 mmol/L malgré Glucose 10 % : passer au Glucose 20 % ou réduire transitoirement l'insuline à 0,05 UI/kg/h sans l'arrêter totalement"
+       ]
+      ],
+      "fichier": "DX.18.json"
+     }
+    },
+    {
+     "id": "dx19",
+     "type": "rouge",
+     "label": "Intoxication au monoxyde de carbone (CO)",
+     "dx": [
+      "DX.19"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Des cas groupés ou un chauffage à combustion imposent la CO-oxymétrie, car la saturation pulsée reste normale.",
+     "si": "Plusieurs personnes du même lieu souffrent de céphalées, de nausées ou de malaise, ou le patient a perdu connaissance près d'une source de combustion.",
+     "geste": "Le médecin évacue le local, administre l'oxygène à 15 L/min au masque à réservoir pendant au moins 6 heures, mesure l'HbCO et discute l'oxygénothérapie hyperbare avec Tox Info Suisse.",
+     "mecanisme": {
+      "declencheur": "Le monoxyde de carbone se fixe sur l'hémoglobine avec une affinité bien supérieure à celle de l'oxygène.",
+      "cascade": "La carboxyhémoglobine bloque le transport d'oxygène et le CO inhibe la respiration mitochondriale.",
+      "consequence_cible": "Le cerveau et le cœur souffrent d'hypoxie ; l'oxygène à haute concentration accélère l'élimination du CO."
+     },
+     "src": "DX.19",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "T58.9",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une perte de connaissance même brève constitue le principal critère de gravité.",
+       "La grossesse impose une prise en charge intensive quel que soit le taux d'HbCO.",
+       "Une troponine élevée prédit une mortalité accrue à long terme.",
+       "Le taux d'HbCO corrèle mal avec la gravité clinique."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe exposition, symptômes et HbCO élevée.",
+       "L'HbCO est anormale au-delà de 3 % chez le non-fumeur et de 10 % chez le fumeur.",
+       "Un prélèvement veineux suffit pour la CO-oxymétrie."
+      ],
+      "conduite_aigue": [
+       "L'évacuation du local et l'oxygène à 15 L/min au masque à réservoir débutent immédiatement.",
+       "L'oxygène normobare se poursuit au moins 6 heures.",
+       "L'oxygénothérapie hyperbare se réalise idéalement dans les 6 heures.",
+       "Une suspicion de cyanure après un incendie justifie l'hydroxocobalamine 5 g IV."
+      ],
+      "protocole_lignes": [
+       "Toute intoxication suspectée | Évacuation du local ; oxygène 15 L/min au masque à haute concentration avec réservoir, FiO2 proche de 100 % | Ventilation non invasive ou intubation à FiO2 100 % si trouble de conscience | Discussion avec le centre hyperbare et Tox Info Suisse | Au moins 6 heures et …",
+       "Forme grave : perte de connaissance, signes neurologiques ou cardiaques, HbCO supérieure à 25 % | Oxygène normobare 100 % sans interruption | Oxygénothérapie hyperbare à 2,5 à 3 atmosphères absolues, idéalement dans les 6 heures | Jusqu'à 3 séances en 24 heures ; soins intensifs si instabilité | …",
+       "Grossesse | Oxygène normobare 100 % prolongé, souvent au-delà de 6 heures | Oxygénothérapie hyperbare quel que soit le taux d'HbCO en cas de symptômes ou d'HbCO supérieure à 15 % | Surveillance obstétricale et monitorage fœtal | Échographie fœtale de suivi ; oxygène prolongé environ 5 fois la durée …",
+       "Incendie avec suspicion de cyanure | Hydroxocobalamine 5 g IV en 15 minutes | Deuxième dose de 5 g si instabilité persistante | Soins intensifs, prise en charge des brûlures et des voies aériennes | Coloration rouge des urines et de la peau attendue ; aucune adaptation rénale pour la dose unique"
+      ],
+      "pkpd": [
+       "Oxygène médicinal (gaz comprimé ou liquide) — 15 L/min au masque à haute concentration avec réservoir, FiO2 proche de 100 %, au moins 6 heures et jusqu'à HbCO inférieure à 3 % ; aucune adaptation …",
+       "Oxygène médicinal administré en caisson hyperbare — Séances de 90 à 120 minutes à 2,5 à 3 atmosphères absolues ; 1 à 3 séances dans les 24 premières heures, idéalement dans les 6 heures ; aucune …",
+       "Hydroxocobalamine (Cyanokit 5 g) — 5 g IV en 15 minutes chez l'adulte, deuxième dose de 5 g possible ; enfant : 70 mg/kg ; aucune adaptation rénale pour la dose unique ; grossesse : indiquée si …",
+       "Lorazépam (Temesta) — 2 à 4 mg IV lentement, renouvelable une fois après 10 minutes ; sujet âgé : 1 à 2 mg ; aucune adaptation rénale ; grossesse : utiliser si indispensable",
+       "Paracétamol (Dafalgan) — 1 g PO ou IV jusqu'à 4 fois par jour, maximum 4 g par jour ; 3 g si poids inférieur à 50 kg ou sujet âgé fragile ; intervalle d'au moins 6 heures si DFGe inférieur à 30 ; …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : oxygène médicinal, Cyanokit, Temesta (n° 36203), Dafalgan (n° 47503)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies de l'oxygène médicinal, de l'hydroxocobalamine et des benzodiazépines injectables",
+       "Tox Info Suisse : Monoxyde de carbone : informations pour les professionnels et liste suisse des antidotes",
+       "Hôpitaux universitaires de Genève — Centre de médecine hyperbare : Indications et modalités de l'oxygénothérapie hyperbare en urgence"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'intoxication au monoxyde de carbone (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Toute intoxication suspectée",
+        "Évacuation du local ; oxygène 15 L/min au masque à haute concentration avec réservoir, FiO2 proche de 100 %",
+        "Ventilation non invasive ou intubation à FiO2 100 % si trouble de conscience",
+        "Discussion avec le centre hyperbare et Tox Info Suisse",
+        "Au moins 6 heures et jusqu'à HbCO inférieure à 3 % et disparition des symptômes"
+       ],
+       [
+        "Forme grave : perte de connaissance, signes neurologiques ou cardiaques, HbCO supérieure à 25 %",
+        "Oxygène normobare 100 % sans interruption",
+        "Oxygénothérapie hyperbare à 2,5 à 3 atmosphères absolues, idéalement dans les 6 heures",
+        "Jusqu'à 3 séances en 24 heures ; soins intensifs si instabilité",
+        "Contrôle neurologique à 1 mois ; sujet âgé : risque accru de séquelles"
+       ],
+       [
+        "Grossesse",
+        "Oxygène normobare 100 % prolongé, souvent au-delà de 6 heures",
+        "Oxygénothérapie hyperbare quel que soit le taux d'HbCO en cas de symptômes ou d'HbCO supérieure à 15 %",
+        "Surveillance obstétricale et monitorage fœtal",
+        "Échographie fœtale de suivi ; oxygène prolongé environ 5 fois la durée maternelle nécessaire"
+       ],
+       [
+        "Incendie avec suspicion de cyanure",
+        "Hydroxocobalamine 5 g IV en 15 minutes",
+        "Deuxième dose de 5 g si instabilité persistante",
+        "Soins intensifs, prise en charge des brûlures et des voies aériennes",
+        "Coloration rouge des urines et de la peau attendue ; aucune adaptation rénale pour la dose unique"
+       ]
+      ],
+      "fichier": "DX.19.json"
+     }
+    },
+    {
+     "id": "dx20",
+     "type": "rouge",
+     "label": "Embolie pulmonaire aiguë",
+     "dx": [
+      "DX.20"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une dyspnée brutale, une douleur pleurale ou une syncope avec facteur thromboembolique imposent la probabilité clinique.",
+     "si": "Le patient présente une dyspnée brutale, une douleur basithoracique, une hémoptysie ou une syncope, après une chirurgie, une immobilisation, un cancer ou des œstrogènes.",
+     "geste": "Le médecin calcule le score de Wells ou de Genève avant les D-dimères, demande l'angioscanner thoracique, débute l'anticoagulation et thrombolyse en cas de pression systolique inférieure à 90 mmHg.",
+     "mecanisme": {
+      "declencheur": "Un thrombus veineux migre dans l'artère pulmonaire.",
+      "cascade": "L'obstruction élève la postcharge du ventricule droit et crée un espace mort.",
+      "consequence_cible": "Le ventricule droit se dilate et le débit chute ; l'anticoagulation ou la thrombolyse lèvent l'obstacle."
+     },
+     "src": "DX.20",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "I26.9",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'anamnèse doit rechercher un début brutal associant dyspnée, douleur basithoracique pleurale, hémoptysie et sueurs froides inexpliquées.",
+       "Le clinicien doit explorer systématiquement les facteurs de risque thromboemboliques des trois derniers mois, notamment chirurgie, immobilisation, cancer et œstrogènes.",
+       "Les drapeaux rouges majeurs comprennent une pression systolique inférieure à 90 mmHg, un choc obstructif et une syncope inaugurale.",
+       "La syncope même brève suivie d'une récupération complète demeure un marqueur clinique fort d'embolie pulmonaire à risque élevé ou intermédiaire-élevé."
+      ],
+      "diagnostic": [
+       "L'évaluation structurée par le score de Wells ou de Genève révisé précède obligatoirement toute demande de D-dimères ou d'imagerie thoracique.",
+       "Le seuil des D-dimères ajusté à l'âge correspond à l'âge multiplié par 10 microgrammes par litre à partir de 50 ans.",
+       "Le diagnostic positif de certitude repose sur la visualisation d'un défect endoluminal artériel pulmonaire à l'angioscanner thoracique."
+      ],
+      "protocole_lignes": [
+       "Haut risque vital (choc obstructif, PAS < 90 mmHg ou arrêt cardiaque) | 1re ligne : héparine non fractionnée intraveineuse + thrombolyse systémique (altéplase). 2e/3e ligne si échec ou contre-indication absolue à la fibrinolyse : thrombectomie mécanique par cathéter ou embolectomie chirurgicale …",
+       "Risque intermédiaire-élevé (sPESI >= 1, dysfonction VD et troponine positive) | 1re ligne : énoxaparine sous-cutanée ou héparine non fractionnée IV (si risque de décompensation imminente), ou rivaroxaban / apixaban après observation. Escalade : thrombolyse de sauvetage par altéplase si apparition …",
+       "Bas risque ou risque intermédiaire-bas (stable, DFGe >= 30 mL/min) | 1re ligne : rivaroxaban ou apixaban d'emblée. 2e ligne : énoxaparine au moins 5 jours puis édoxaban ou dabigatran. 3e ligne : antivitamine K (acénocoumarol ou phenprocoumone) avec chevauchement HBPM >= 5 jours. | Rivaroxaban 15 mg …",
+       "Terrains particuliers : DFGe < 30 mL/min, grossesse ou cancer digestif/urothélial | DFGe < 30 mL/min : héparine non fractionnée IV (relais AVK si < 15 mL/min). Grossesse et cancer digestif/urothélial muqueux : HBPM (énoxaparine ou daltéparine). Contre-indication absolue AOD et AVK pendant la …"
+      ],
+      "pkpd": [
+       "Rivaroxaban — Phase d'attaque : 15 mg deux fois par jour par voie orale pendant 21 jours impérativement au cours d'un repas, puis phase d'entretien : 20 mg une fois par jour au cours d'un repas …",
+       "Apixaban — Phase d'attaque : 10 mg deux fois par jour par voie orale pendant 7 jours (indépendamment des repas), puis phase d'entretien : 5 mg deux fois par jour; prévention secondaire prolongée …",
+       "Énoxaparine sodique — Dose curative : 1 mg/kg (100 UI/kg) par voie sous-cutanée toutes les 12 heures, ou 1,5 mg/kg (150 UI/kg) une fois par jour chez le patient stable sans cancer ni obésité morbide; …",
+       "Héparine sodique (Héparine non fractionnée) — Voie intraveineuse continue : bolus initial de 80 UI/kg IV suivi d'une perfusion continue à 18 UI/kg/h, adaptée toutes les 4 à 6 heures selon un …",
+       "Altéplase (rt-PA) — Schéma standard en embolie pulmonaire à haut risque : 100 mg par voie intraveineuse sur 2 heures (bolus IV de 10 mg sur 1 à 2 minutes suivi de 90 mg en perfusion continue sur 2 …"
+      ],
+      "sources_suisses": [
+       "Swissmedic (AIPS) : Informations professionnelles suisses officielles : Xarelto (rivaroxaban), Eliquis (apixaban), Clexane (énoxaparine), Liquemin/Héparine …",
+       "HCI Solutions / Compendium.ch : Monographies pharmacologiques suisses et fiches d'interactions médicamenteuses des anticoagulants oraux directs, héparines et …",
+       "Hôpitaux Universitaires de Genève (HUG) : Stratégies diagnostiques et prise en charge de la maladie thromboembolique veineuse aux urgences et en médecine …",
+       "Smarter Medicine / SSMIG : Recommandations Top 5 en médecine interne hospitalière et ambulatoire suisse concernant le diagnostic et les bilans en pathologie …"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique de l'Embolie Pulmonaire Aiguë (Cascade Suisse)",
+      "colonnes": [
+       "Situation clinique et strate de risque",
+       "Ligne thérapeutique et molécules (DCI)",
+       "Posologie exacte et modalités d'escalade",
+       "Durée et suivi suisse"
+      ],
+      "lignes": [
+       [
+        "Haut risque vital (choc obstructif, PAS < 90 mmHg ou arrêt cardiaque)",
+        "1re ligne : héparine non fractionnée intraveineuse + thrombolyse systémique (altéplase). 2e/3e ligne si échec ou contre-indication absolue à la fibrinolyse : thrombectomie mécanique par cathéter ou embolectomie chirurgicale sous ECMO via équipe PERT.",
+        "Héparine non fractionnée bolus 80 UI/kg IV puis perfusion continue 18 UI/kg/h (cible TCA 1,5 à 2,5 fois le témoin ou anti-Xa 0,3 à 0,7 UI/mL) + altéplase 100 mg IV sur 2 heures (ou 0,6 mg/kg maximum 50 mg en 15 min si arrêt cardiaque) + noradrénaline si hypotension; remplissage maximal 500 mL.",
+        "Monitorage continu en soins intensifs 48 à 72 h; relais vers HBPM puis anticoagulant oral direct dès stabilisation hémodynamique et régression de la dysfonction ventriculaire droite."
+       ],
+       [
+        "Risque intermédiaire-élevé (sPESI >= 1, dysfonction VD et troponine positive)",
+        "1re ligne : énoxaparine sous-cutanée ou héparine non fractionnée IV (si risque de décompensation imminente), ou rivaroxaban / apixaban après observation. Escalade : thrombolyse de sauvetage par altéplase si apparition d'un choc.",
+        "Énoxaparine 1 mg/kg SC deux fois par jour (ou HNF 80 UI/kg puis 18 UI/kg/h IV) ou rivaroxaban 15 mg deux fois par jour PO pendant 21 jours / apixaban 10 mg deux fois par jour PO pendant 7 jours.",
+        "Hospitalisation en soins continus 24 à 48 h avec surveillance continue SpO2, fréquence cardiaque et pression artérielle; relais oral prolongé selon l'étiologie."
+       ],
+       [
+        "Bas risque ou risque intermédiaire-bas (stable, DFGe >= 30 mL/min)",
+        "1re ligne : rivaroxaban ou apixaban d'emblée. 2e ligne : énoxaparine au moins 5 jours puis édoxaban ou dabigatran. 3e ligne : antivitamine K (acénocoumarol ou phenprocoumone) avec chevauchement HBPM >= 5 jours.",
+        "Rivaroxaban 15 mg 2x/j PO x 21 j puis 20 mg 1x/j PO avec repas; apixaban 10 mg 2x/j PO x 7 j puis 5 mg 2x/j PO; édoxaban 60 mg 1x/j (30 mg si <= 60 kg ou DFGe 30-50 mL/min); dabigatran 150 mg 2x/j; AVK cible INR 2,0 à 3,0; bas de compression classe II (20-30 mmHg) si TVP.",
+        "Sortie précoce sous 24 h si sPESI = 0 et critères Hestia négatifs; durée 3 à 6 mois si provoquée ou au long cours si non provoquée/récidive/cancer; contrôle hémoglobine et créatinine à M1 et M3."
+       ],
+       [
+        "Terrains particuliers : DFGe < 30 mL/min, grossesse ou cancer digestif/urothélial",
+        "DFGe < 30 mL/min : héparine non fractionnée IV (relais AVK si < 15 mL/min). Grossesse et cancer digestif/urothélial muqueux : HBPM (énoxaparine ou daltéparine). Contre-indication absolue AOD et AVK pendant la grossesse.",
+        "DFGe < 30 mL/min : HNF 80 UI/kg IV puis 18 UI/kg/h ajustée au TCA. Grossesse : énoxaparine 1 mg/kg SC 2x/j (ou daltéparine 100 UI/kg 2x/j) avec contrôle anti-Xa pic à 4 h cible 0,6 à 1,0 UI/mL selon poids.",
+        "Grossesse : maintien HBPM jusqu'au travail avec fenêtre péridurale puis poursuite 6 semaines en post-partum (durée totale minimale 3 mois); cancer actif : poursuite tant que la néoplasie ou son traitement reste actif."
+       ]
+      ],
+      "fichier": "DX.20.json"
+     }
+    },
+    {
+     "id": "dx12",
+     "type": "rouge",
+     "label": "Maladie d'Addison (insuffisance surrénalienne chronique)",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une asthénie avec hypotension, hyperpigmentation et hyponatrémie fait doser cortisol et ACTH.",
+     "si": "Le patient présente une asthénie, une perte de poids, une hypotension orthostatique, une mélanodermie, une hyponatrémie ou une hyperkaliémie.",
+     "geste": "Le médecin dose cortisol matinal et ACTH, traite d'abord par 100 mg d'hydrocortisone si le patient est instable, puis substitue par hydrocortisone 15 à 25 mg/j et éduque le patient à doubler la dose en cas de fièvre.",
+     "mecanisme": {
+      "declencheur": "Une destruction auto-immune ou infectieuse détruit le cortex surrénalien.",
+      "cascade": "Le déficit en cortisol et en aldostérone réduit le tonus vasculaire et la réabsorption de sodium ; l'ACTH élevée pigmente la peau.",
+      "consequence_cible": "L'asthénie s'installe ; un stress ou des vomissements précipitent la crise addisonienne."
+     },
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "E27.1",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Les vomissements répétés empêchent l'absorption orale et annoncent une crise addisonienne.",
+       "Une natrémie inférieure à 125 mmol/L ou une kaliémie supérieure à 6,0 mmol/L signe une forme grave.",
+       "Le clinicien traite d'abord par hydrocortisone et confirme ensuite le diagnostic chez le patient instable.",
+       "L'introduction de lévothyroxine avant l'hydrocortisone peut précipiter une crise chez un patient non diagnostiqué."
+      ],
+      "diagnostic": [
+       "Un cortisol matinal inférieur à 100 à 140 nmol/L rend le diagnostic très probable, au-delà de 500 nmol/L il l'exclut pratiquement.",
+       "Une ACTH supérieure à 2 fois la norme signe l'origine surrénalienne primaire.",
+       "Un pic de cortisol inférieur à 500 nmol/L après 250 µg de tétracosactide confirme le diagnostic."
+      ],
+      "conduite_aigue": [
+       "Le clinicien prélève cortisol et ACTH puis injecte 100 mg d'hydrocortisone sans attendre les résultats.",
+       "Le remplissage débute par 1 000 mL de NaCl 0,9 % en 1 heure, avec glucose si hypoglycémie.",
+       "La natrémie ne doit pas remonter de plus de 8 à 10 mmol/L par 24 heures.",
+       "La fludrocortisone est inutile tant que l'hydrocortisone dépasse 50 mg/j."
+      ],
+      "protocole_lignes": [
+       "Substitution glucocorticoïde d'entretien | Hydrocortisone 15 à 25 mg/j en 2 à 3 prises, par exemple 10 mg au réveil, 5 mg à midi, 5 mg à 16 heures | Hydrocortisone à libération modifiée 20 à 30 mg en une prise matinale si observance difficile ou fatigue matinale | Prednisolone 3 à 5 mg/j si prises …",
+       "Substitution minéralocorticoïde | Fludrocortisone 0,1 mg/j le matin | Ajustement de 0,05 mg par palier toutes les 2 à 4 semaines selon pression artérielle, kaliémie et rénine, fourchette 0,05 à 0,2 mg/j | Réduction si hypertension, œdèmes ou hypokaliémie ; avis endocrinologique si hypertension …",
+       "Maladie intercurrente fébrile | Doubler l'hydrocortisone si fièvre supérieure à 38 °C | Tripler l'hydrocortisone si fièvre supérieure à 39 °C | Hydrocortisone 100 mg IM ou sous-cutanée et urgences si vomissements ou diarrhée profuse | Pendant toute la maladie puis 1 à 2 jours ; retour progressif à …",
+       "Chirurgie majeure ou accouchement | Hydrocortisone 100 mg IV à l'induction ou au début du travail actif | Hydrocortisone 200 mg/24 h en perfusion continue ou 50 mg toutes les 6 heures | Réduction de moitié chaque jour jusqu'à la dose d'entretien après reprise alimentaire | Grossesse : augmentation …"
+      ],
+      "pkpd": [
+       "Hydrocortisone (Hydrocortisone Galepharm 10 mg) — 15 à 25 mg/j chez l'adulte en 2 à 3 prises, dose principale au réveil ; doubler si fièvre supérieure à 38 °C, tripler si supérieure à 39 °C ; pas …",
+       "Fludrocortisone (Florinef 0,1 mg) — 0,05 à 0,2 mg/j en une prise matinale, dose initiale usuelle 0,1 mg/j ; titration par paliers de 0,05 mg selon pression artérielle, kaliémie et rénine",
+       "Hydrocortisone succinate sodique (Solu-Cortef 100 mg) — 100 mg en bolus IV ou IM, puis 200 mg/24 h en perfusion continue ou 50 mg toutes les 6 heures ; enfant 50 mg/m² en bolus ; auto-injection IM ou …",
+       "Tétracosactide (Synacthen 0,25 mg) — 250 µg IV ou IM avec dosage du cortisol à 0, 30 et 60 minutes ; seuil de réponse normale à 500 nmol/L ou selon le dosage du laboratoire",
+       "Chlorure de sodium 0,9 % (NaCl 0,9 % Fresenius) — 1 000 mL en 1 heure puis 2 à 3 litres sur 24 heures selon l'hémodynamique ; prudence chez le sujet âgé, l'insuffisant cardiaque et en cas de DFGe …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Hydrocortisone Galepharm (n° 57970), Solu-Cortef (n° 23533), Synacthen (n° 31723), NaCl …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies de l'hydrocortisone, de la fludrocortisone et du tétracosactide",
+       "Société suisse d'endocrinologie et de diabétologie (SSED) : Carte d'urgence pour patients atteints d'insuffisance surrénalienne et recommandations d'adaptation …",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes de recommandations de la médecine interne générale ambulatoire"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la maladie d'Addison (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Substitution glucocorticoïde d'entretien",
+        "Hydrocortisone 15 à 25 mg/j en 2 à 3 prises, par exemple 10 mg au réveil, 5 mg à midi, 5 mg à 16 heures",
+        "Hydrocortisone à libération modifiée 20 à 30 mg en une prise matinale si observance difficile ou fatigue matinale",
+        "Prednisolone 3 à 5 mg/j si prises multiples impossibles, sous avis endocrinologique",
+        "À vie ; dose minimale efficace ; sujet âgé à la limite inférieure ; aucune adaptation si DFGe inférieur à 30 mL/min/1,73 m²"
+       ],
+       [
+        "Substitution minéralocorticoïde",
+        "Fludrocortisone 0,1 mg/j le matin",
+        "Ajustement de 0,05 mg par palier toutes les 2 à 4 semaines selon pression artérielle, kaliémie et rénine, fourchette 0,05 à 0,2 mg/j",
+        "Réduction si hypertension, œdèmes ou hypokaliémie ; avis endocrinologique si hypertension persistante",
+        "Rénine dans la moitié supérieure de la norme ; prudence si DFGe inférieur à 30 mL/min/1,73 m² ou insuffisance cardiaque"
+       ],
+       [
+        "Maladie intercurrente fébrile",
+        "Doubler l'hydrocortisone si fièvre supérieure à 38 °C",
+        "Tripler l'hydrocortisone si fièvre supérieure à 39 °C",
+        "Hydrocortisone 100 mg IM ou sous-cutanée et urgences si vomissements ou diarrhée profuse",
+        "Pendant toute la maladie puis 1 à 2 jours ; retour progressif à la dose habituelle"
+       ],
+       [
+        "Chirurgie majeure ou accouchement",
+        "Hydrocortisone 100 mg IV à l'induction ou au début du travail actif",
+        "Hydrocortisone 200 mg/24 h en perfusion continue ou 50 mg toutes les 6 heures",
+        "Réduction de moitié chaque jour jusqu'à la dose d'entretien après reprise alimentaire",
+        "Grossesse : augmentation de 20 à 40 % au troisième trimestre ; éviter la dexaméthasone"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "dx14",
+     "type": "rouge",
+     "label": "Endocardite infectieuse subaiguë",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre prolongée avec valvulopathie, prothèse ou geste invasif récent impose les hémocultures avant tout antibiotique.",
+     "si": "Le patient présente une fièvre prolongée, des sueurs nocturnes, un amaigrissement, un souffle cardiaque nouveau ou des phénomènes emboliques.",
+     "geste": "Le médecin prélève plusieurs paires d'hémocultures avant toute antibiothérapie, demande l'échocardiographie et hospitalise en urgence en cas de dyspnée, de déficit neurologique ou de syncope.",
+     "mecanisme": {
+      "declencheur": "Une bactériémie colonise un endothélium valvulaire lésé ou un matériel prothétique.",
+      "cascade": "La végétation libère des bactéries et des emboles et détruit la valve.",
+      "consequence_cible": "L'insuffisance valvulaire et les embolies menacent ; l'antibiothérapie ciblée prolongée et parfois la chirurgie stérilisent le foyer."
+     },
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "I33.0",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "L'anamnèse recherche systématiquement une fièvre prolongée, des sueurs nocturnes mouillant les draps, une asthénie, un amaigrissement et des soins dentaires ou gestes invasifs dans les trois mois précédents.",
+       "La notion de valvulopathie préalable, de prothèse cardiaque, de dispositif implanté ou de prise récente d'antibiotiques à l'aveugle oriente immédiatement la stratégie de prélèvement.",
+       "Toute dyspnée aiguë, tout déficit neurologique transitoire ou permanent, toute syncope et toute douleur aiguë du flanc représentent des drapeaux rouges imposant l'hospitalisation urgente."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur les critères de Duke modifiés par la Société Européenne de Cardiologie en 2023 : deux majeurs, un majeur plus trois mineurs ou cinq mineurs définissent l'endocardite certaine.",
+       "Les deux critères majeurs concernent l'isolement microbiologique typique sur hémocultures et les lésions caractéristiques à l'échocardiographie, au scanner cardiaque ou au PET-CT au 18F-FDG.",
+       "Les critères mineurs rassemblent la prédisposition cardiaque, la fièvre supérieure ou égale à 38 degrés Celsius, les phénomènes vasculaires et les phénomènes immunologiques."
+      ],
+      "protocole_lignes": [
+       "Stabilisation aiguë (< 24 heures) et soins de support | Paracétamol 1 g par voie orale ou intraveineuse toutes les 6 heures (maximum 4 g/jour) ; hydratation adaptée 1,5 à 2 litres/jour par voie orale ou NaCl 0,9 % 500 à 1000 mL intraveineux si absence de surcharge | Réduction de dose de paracétamol …",
+       "Probabiliste subaiguë sur valve native communautaire | Amoxicilline 2 g intraveineux toutes les 4 heures (12 g/jour) + Gentamicine 3 mg/kg/jour intraveineux en 1 dose (+ Flucloxacilline 2 g/4 h si S. aureus non exclu selon ESC 2023) | Vancomycine 15–20 mg/kg intraveineux toutes les 8–12 heures …",
+       "Probabiliste sur prothèse valvulaire précoce (< 12 mois) ou dispositif | Vancomycine 15–20 mg/kg toutes les 8–12 heures (charge 25–30 mg/kg) + Gentamicine 3 mg/kg/jour + Rifampicine 900–1200 mg/jour (débutée après 3–5 jours selon ESC 2023) | Daptomycine 10 mg/kg/jour intraveineux en remplacement de …",
+       "Ciblée — Streptocoques oraux ou S. gallolyticus sensibles (CMI pénicilline <= 0,125 mg/L) | Amoxicilline 2 g intraveineux toutes les 4 heures ou Ceftriaxone 2 g/jour intraveineux en dose unique pendant 4 semaines (ou 2 semaines si bithérapie avec Gentamicine 3 mg/kg/jour sur valve native non …"
+      ],
+      "pkpd": [
+       "Amoxicilline — Endocardite : 2 g par voie intraveineuse toutes les 4 heures (12 g/jour en 6 injections ou perfusion continue selon schéma) pendant 4 à 6 semaines ; prophylaxie dentaire : 2 g par voie …",
+       "Ceftriaxone — Streptocoques et HACEK : 2 g par voie intraveineuse une fois par jour pendant 4 à 6 semaines ; bithérapie Enterococcus faecalis : 2 g par voie intraveineuse toutes les 12 heures (4 …",
+       "Gentamicine — 3 mg/kg/jour par voie intraveineuse en perfusion de 30 minutes en dose quotidienne unique (ou parfois fractionnée selon protocole spécifique) ; durée limitée habituellement à 2 semaines …",
+       "Vancomycine — Dose de charge de 25 à 30 mg/kg intraveineux suivie de 15 à 20 mg/kg toutes les 8 à 12 heures en perfusion lente d'au moins 60 à 120 minutes, adaptée ensuite selon les concentrations …",
+       "Paracétamol — Adulte de plus de 50 kg : 1 g par voie orale ou intraveineuse (en perfusion de 15 minutes) toutes les 6 heures, sans dépasser 4 g par jour ; chez le sujet de moins de 50 kg, dénutri ou …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle des médicaments (AIPS) : Informations professionnelles officielles : Amoxicilline IV, Rocéphine® (ceftriaxone), …",
+       "Compendium suisse des médicaments (HCI Solutions) : Monographies pharmacologiques suisses des anti-infectieux parentéraux et antalgiques",
+       "Société Suisse d'Infectiologie (SSI) & Société Suisse de Cardiologie (SSC) : Recommandations suisses pour la prophylaxie de l'endocardite infectieuse et prise …",
+       "Hôpitaux Universitaires de Genève (HUG) & Centre Hospitalier Universitaire Vaudois (CHUV) : Protocoles institutionnels de médecine interne et infectiologie : …"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique — Antibiothérapie Probabiliste, Ciblée, Relais Oral et Indications Chirurgicales (Suisse / ESC 2023)",
+      "colonnes": [
+       "Situation clinique / Phase",
+       "Schéma thérapeutique de référence (1re ligne suisse)",
+       "Alternatives (allergie bêta-lactamines ou DFGe < 30 mL/min/1,73 m²)",
+       "Durée et critères d'escalade ou de relais",
+       "Suivi et points de sécurité"
+      ],
+      "lignes": [
+       [
+        "Stabilisation aiguë (< 24 heures) et soins de support",
+        "Paracétamol 1 g par voie orale ou intraveineuse toutes les 6 heures (maximum 4 g/jour) ; hydratation adaptée 1,5 à 2 litres/jour par voie orale ou NaCl 0,9 % 500 à 1000 mL intraveineux si absence de surcharge",
+        "Réduction de dose de paracétamol à maximum 2 à 3 g/jour en cas d'hépatopathie ou de dénutrition sévère ; restriction hydrosodée si signes d'œdème pulmonaire",
+        "Instauration immédiate après 3 paires d'hémocultures ; évaluation chirurgicale si décompensation hémodynamique",
+        "Surveillance des constantes vitales, diurèse, bilan hépatique et tolérance respiratoire"
+       ],
+       [
+        "Probabiliste subaiguë sur valve native communautaire",
+        "Amoxicilline 2 g intraveineux toutes les 4 heures (12 g/jour) + Gentamicine 3 mg/kg/jour intraveineux en 1 dose (+ Flucloxacilline 2 g/4 h si S. aureus non exclu selon ESC 2023)",
+        "Vancomycine 15–20 mg/kg intraveineux toutes les 8–12 heures (après dose de charge 25–30 mg/kg) + Gentamicine ; si DFGe < 30 mL/min/1,73 m², discuter Amoxicilline à dose adaptée + Ceftriaxone ou Daptomycine",
+        "Réévaluation et désescalade ciblée à 48–72 heures selon l'antibiogramme et la concentration minimale inhibitrice",
+        "Hémocultures de contrôle à 48–72 heures ; dosage résiduel gentamicine (< 1 mg/L) et fonction rénale"
+       ],
+       [
+        "Probabiliste sur prothèse valvulaire précoce (< 12 mois) ou dispositif",
+        "Vancomycine 15–20 mg/kg toutes les 8–12 heures (charge 25–30 mg/kg) + Gentamicine 3 mg/kg/jour + Rifampicine 900–1200 mg/jour (débutée après 3–5 jours selon ESC 2023)",
+        "Daptomycine 10 mg/kg/jour intraveineux en remplacement de la vancomycine en cas d'intolérance ou d'insuffisance rénale sévère",
+        "Durée totale minimale de 6 semaines sur prothèse ; discussion chirurgicale systématique en équipe d'endocardite",
+        "Taux résiduel vancomycine cible 15–20 mg/L ; bilan hépatique et surveillance des interactions médicamenteuses sous rifampicine"
+       ],
+       [
+        "Ciblée — Streptocoques oraux ou S. gallolyticus sensibles (CMI pénicilline <= 0,125 mg/L)",
+        "Amoxicilline 2 g intraveineux toutes les 4 heures ou Ceftriaxone 2 g/jour intraveineux en dose unique pendant 4 semaines (ou 2 semaines si bithérapie avec Gentamicine 3 mg/kg/jour sur valve native non compliquée)",
+        "Vancomycine 15–20 mg/kg toutes les 8–12 heures pendant 4 semaines si allergie vraie sévère aux bêta-lactamines",
+        "Sur prothèse valvulaire : poursuivre 6 semaines (bithérapie avec gentamicine les 2 premières semaines) ; relais oral POET possible après 10 jours d'IV si critères stricts remplis",
+        "Coloscopie impérative si S. gallolyticus ; bilan stomatologique avant sortie"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "dx21",
+     "type": "rouge",
+     "label": "Pyélonéphrite aiguë obstructive",
+     "dx": [
+      "DX.21"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Un malaise fébrile avec frissons et douleur lombaire impose l'échographie pour chercher un obstacle.",
+     "si": "Le patient présente une fièvre, des frissons, une douleur lombaire ou une colique néphrétique, parfois une anurie ou une grossesse.",
+     "geste": "Le médecin prélève ECBU et hémocultures, débute la ceftriaxone 2 g IV et fait drainer l'obstacle en urgence par sonde double J ou néphrostomie.",
+     "mecanisme": {
+      "declencheur": "Un calcul ou un obstacle bloque l'écoulement de l'urine infectée.",
+      "cascade": "L'urine sous pression infecte le parenchyme et passe dans le sang.",
+      "consequence_cible": "Le sepsis menace ; l'antibiotique seul ne suffit pas et le drainage lève l'obstacle."
+     },
+     "src": "DX.21",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "N10",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Le sepsis impose antibiothérapie dans l'heure et drainage en urgence absolue.",
+       "L'anurie traduit un obstacle bilatéral ou sur rein unique.",
+       "La grossesse constitue une indication absolue de dérivation urgente.",
+       "La pyélonéphrite emphysémateuse du diabétique engage le pronostic vital."
+      ],
+      "diagnostic": [
+       "Le sepsis impose antibiothérapie dans l'heure et drainage en urgence absolue.",
+       "L'anurie traduit un obstacle bilatéral ou sur rein unique.",
+       "La grossesse constitue une indication absolue de dérivation urgente."
+      ],
+      "conduite_aigue": [
+       "Un malaise intense fébrile avec frissons peut révéler une pyélonéphrite obstructive.",
+       "Le calcul urétéral représente la cause la plus fréquente de l'obstacle.",
+       "L'obstacle rend l'antibiothérapie seule insuffisante et impose le drainage.",
+       "La pyonéphrose et la pyélonéphrite emphysémateuse constituent les formes les plus graves."
+      ],
+      "protocole_lignes": [
+       "Pyélonéphrite obstructive communautaire sans choc | Ceftriaxone 2 g IV une fois par jour après ECBU et hémocultures | Adaptation à l'antibiogramme à 48 heures | Méropénème 1 g IV toutes les 8 heures si BLSE | 7 jours si évolution rapidement favorable, 10 à 14 jours sinon ; ceftriaxone sans …",
+       "Choc septique d'origine urinaire | Ceftriaxone 2 g IV et gentamicine 5 mg/kg IV en dose unique ; NaCl ou Ringer 30 mL/kg en 3 heures | Noradrénaline pour une pression artérielle moyenne d'au moins 65 mmHg | Soins intensifs, hydrocortisone 200 mg par jour si choc réfractaire | Gentamicine limitée à …",
+       "Risque de BLSE ou infection associée aux soins | Méropénème 1 g IV toutes les 8 heures ou pipéracilline-tazobactam 4,5 g IV toutes les 8 heures | Désescalade selon l'antibiogramme | Avis infectiologique pour les bactéries multirésistantes | DFGe 26 à 50 : méropénème 1 g toutes les 12 heures ; DFGe …",
+       "Drainage urinaire | Sonde urétérale double J ou néphrostomie percutanée en urgence | Néphrostomie si échec de la voie rétrograde | Drainage d'un abcès ou néphrectomie si pyonéphrose destructrice | Retrait ou changement de la sonde dans les 3 à 6 mois ; grossesse : changement plus fréquent"
+      ],
+      "pkpd": [
+       "Ceftriaxone (Rocephin et génériques) — 2 g IV une fois par jour en 30 minutes ; aucune adaptation si DFGe inférieur à 30 isolé ; maximum 2 g par jour si insuffisance rénale et hépatique associées ; …",
+       "Gentamicine (Garamycin et génériques) — 5 mg/kg IV une fois par jour en 30 minutes, poids ajusté chez l'obèse ; durée de 1 à 3 jours ; DFGe inférieur à 30 : dose unique puis taux résiduel ; grossesse …",
+       "Méropénème (Meronem et génériques) — 1 g IV toutes les 8 heures ; DFGe 26 à 50 : 1 g toutes les 12 heures ; DFGe 10 à 25 : 500 mg toutes les 12 heures ; grossesse : si indispensable",
+       "Ciprofloxacine (Ciproxin et génériques) — 500 mg PO 2 fois par jour, ou 400 mg IV toutes les 12 heures ; DFGe inférieur à 30 : 500 mg par jour ; durée de 7 jours si évolution rapide ; grossesse et …",
+       "Métamizole (Novalgin) — 500 mg à 1 g PO ou IV lente jusqu'à 4 fois par jour, maximum 4 g par jour ; DFGe inférieur à 30 : éviter les doses élevées répétées ; grossesse : contre-indiqué au troisième …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : ceftriaxone, gentamicine, méropénème, ciprofloxacine, Novalgin (n° 16951)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des céphalosporines, aminosides, carbapénèmes et fluoroquinolones",
+       "Société suisse d'infectiologie : Recommandations suisses pour le traitement des infections urinaires",
+       "anresis.ch — Centre suisse pour le contrôle de l'antibiorésistance : Données nationales de résistance des entérobactéries urinaires"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la pyélonéphrite aiguë obstructive (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Pyélonéphrite obstructive communautaire sans choc",
+        "Ceftriaxone 2 g IV une fois par jour après ECBU et hémocultures",
+        "Adaptation à l'antibiogramme à 48 heures",
+        "Méropénème 1 g IV toutes les 8 heures si BLSE",
+        "7 jours si évolution rapidement favorable, 10 à 14 jours sinon ; ceftriaxone sans adaptation si DFGe inférieur à 30 ; grossesse : 1re intention"
+       ],
+       [
+        "Choc septique d'origine urinaire",
+        "Ceftriaxone 2 g IV et gentamicine 5 mg/kg IV en dose unique ; NaCl ou Ringer 30 mL/kg en 3 heures",
+        "Noradrénaline pour une pression artérielle moyenne d'au moins 65 mmHg",
+        "Soins intensifs, hydrocortisone 200 mg par jour si choc réfractaire",
+        "Gentamicine limitée à 1 à 3 jours ; DFGe inférieur à 30 : dose unique puis taux résiduel ; grossesse : éviter la gentamicine sauf urgence vitale"
+       ],
+       [
+        "Risque de BLSE ou infection associée aux soins",
+        "Méropénème 1 g IV toutes les 8 heures ou pipéracilline-tazobactam 4,5 g IV toutes les 8 heures",
+        "Désescalade selon l'antibiogramme",
+        "Avis infectiologique pour les bactéries multirésistantes",
+        "DFGe 26 à 50 : méropénème 1 g toutes les 12 heures ; DFGe 10 à 25 : 500 mg toutes les 12 heures"
+       ],
+       [
+        "Drainage urinaire",
+        "Sonde urétérale double J ou néphrostomie percutanée en urgence",
+        "Néphrostomie si échec de la voie rétrograde",
+        "Drainage d'un abcès ou néphrectomie si pyonéphrose destructrice",
+        "Retrait ou changement de la sonde dans les 3 à 6 mois ; grossesse : changement plus fréquent"
+       ]
+      ],
+      "fichier": "DX.21.json"
+     }
+    },
+    {
+     "id": "dx22",
+     "type": "rouge",
+     "label": "Hyponatrémie sévère symptomatique",
+     "dx": [
+      "DX.22"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hyponatrémie avec signes neurologiques impose le bolus de NaCl 3 % sans attendre le bilan.",
+     "si": "Le patient présente des nausées, une confusion, une somnolence ou des convulsions avec une natrémie basse.",
+     "geste": "Le médecin administre 150 mL de NaCl 3 % en 20 minutes en cas de symptômes sévères, contrôle la natrémie et ne dépasse pas 8 mmol/L par 24 heures.",
+     "mecanisme": {
+      "declencheur": "Un excès d'eau libre, souvent sous l'effet de la vasopressine, dilue le sodium.",
+      "cascade": "L'hypotonie plasmatique fait entrer l'eau dans les neurones et provoque un œdème cérébral.",
+      "consequence_cible": "Le cerveau gonfle ; la correction prudente évite la démyélinisation osmotique."
+     },
+     "src": "DX.22",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "E87.1",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Les symptômes sévères imposent un bolus de NaCl 3 % sans attendre le bilan étiologique.",
+       "Une natrémie inférieure ou égale à 105 mmol/L associe risque d'œdème cérébral et de démyélinisation.",
+       "Une polyurie aqueuse brutale annonce une correction trop rapide.",
+       "La gravité dépend des symptômes, de la rapidité d'installation et des facteurs de risque."
+      ],
+      "diagnostic": [
+       "L'hyponatrémie du SIADH est hypotonique avec une osmolalité plasmatique inférieure à 275 mOsm/kg.",
+       "Une osmolalité urinaire supérieure à 100 mOsm/kg indique une action de la vasopressine.",
+       "Une uricémie inférieure à 240 µmol/L soutient le diagnostic de SIADH."
+      ],
+      "conduite_aigue": [
+       "Les symptômes sévères imposent 150 mL de NaCl 3 % en 20 minutes, répétables deux fois.",
+       "L'objectif initial vise une hausse de 4 à 6 mmol/L sans dépasser 8 mmol/L par 24 heures.",
+       "Le NaCl 0,9 % peut aggraver l'hyponatrémie d'un SIADH à urines concentrées.",
+       "La correction excessive se traite par glucose 5 % et desmopressine."
+      ],
+      "protocole_lignes": [
+       "Symptômes sévères | NaCl 3 % 150 mL IV en 20 minutes, natrémie contrôlée à 20 minutes | Répétition 2 fois jusqu'à une hausse de 5 mmol/L ou amélioration des symptômes | Soins intensifs, intubation si convulsions réfractaires | Puis arrêt du NaCl hypertonique ; limite 8 mmol/L par 24 heures ; sujet …",
+       "Symptômes modérés | NaCl 3 % 100 à 150 mL IV en 20 minutes en bolus unique | Restriction hydrique et arrêt du médicament imputable | Avis néphrologique ou endocrinologique | Natrémie toutes les 4 à 6 heures pendant 24 à 48 heures",
+       "SIADH chronique sans symptôme sévère | Restriction hydrique 500 à 1 000 mL par jour et arrêt du médicament imputable | Urée orale 15 à 30 g par jour en 1 à 2 prises | Tolvaptan 15 mg par jour à l'hôpital, maximum 60 mg par jour, en milieu spécialisé | Natrémie à 1 semaine puis tous les 1 à 3 mois ; …",
+       "Correction excessive | Arrêt du sodium et glucose 5 % 3 mL/kg en 1 heure | Desmopressine 2 µg IV ou sous-cutanée toutes les 6 à 8 heures | Soins intensifs si démyélinisation suspectée | Natrémie toutes les 1 à 2 heures jusqu'au retour sous la limite"
+      ],
+      "pkpd": [
+       "Chlorure de sodium à 3 %, préparé à partir de NaCl concentré 11,7 % — 150 mL IV en 20 minutes, répétable 2 fois selon la natrémie mesurée à 20 minutes ; 100 mL chez le sujet de petit poids ; objectif …",
+       "Urée orale en sachets ou préparation magistrale — 15 à 30 g par jour PO en 1 à 2 prises, dissous dans un jus ou une boisson aromatisée ; DFGe inférieur à 30 mL/min/1,73 m² : dose réduite et …",
+       "Tolvaptan (Samsca) — 15 mg PO 1 fois par jour, à débuter à l'hôpital, augmentation à 30 puis 60 mg selon la natrémie ; pas de restriction hydrique pendant les 24 premières heures ; natrémie contrôlée …",
+       "Desmopressine (Minirin) — 2 µg IV ou sous-cutané toutes les 6 à 8 heures, associé au glucose 5 % 3 mL/kg en 1 heure pour ramener la natrémie sous la limite de correction ; usage exclusivement …",
+       "Sertraline (Zoloft) — 50 mg par jour, maximum 200 mg par jour ; chez la personne âgée, début prudent et natrémie contrôlée 2 à 4 semaines après l'introduction ; arrêt en cas de SIADH symptomatique"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Zoloft (n° 52251), Samsca, Minirin, solutés de chlorure de sodium",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antagonistes de la vasopressine, de la desmopressine, des ISRS et des solutés hypertoniques",
+       "Société Suisse d'Endocrinologie et de Diabétologie (SSED) : Ressources professionnelles sur les troubles de la natrémie et l'insuffisance surrénalienne",
+       "Société suisse de néphrologie : Ressources professionnelles sur les troubles hydro-électrolytiques"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'hyponatrémie sévère symptomatique, aiguë ou par SIADH (1re, 2e et 3e ligne)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Symptômes sévères",
+        "NaCl 3 % 150 mL IV en 20 minutes, natrémie contrôlée à 20 minutes",
+        "Répétition 2 fois jusqu'à une hausse de 5 mmol/L ou amélioration des symptômes",
+        "Soins intensifs, intubation si convulsions réfractaires",
+        "Puis arrêt du NaCl hypertonique ; limite 8 mmol/L par 24 heures ; sujet âgé de petit poids : bolus de 100 mL"
+       ],
+       [
+        "Symptômes modérés",
+        "NaCl 3 % 100 à 150 mL IV en 20 minutes en bolus unique",
+        "Restriction hydrique et arrêt du médicament imputable",
+        "Avis néphrologique ou endocrinologique",
+        "Natrémie toutes les 4 à 6 heures pendant 24 à 48 heures"
+       ],
+       [
+        "SIADH chronique sans symptôme sévère",
+        "Restriction hydrique 500 à 1 000 mL par jour et arrêt du médicament imputable",
+        "Urée orale 15 à 30 g par jour en 1 à 2 prises",
+        "Tolvaptan 15 mg par jour à l'hôpital, maximum 60 mg par jour, en milieu spécialisé",
+        "Natrémie à 1 semaine puis tous les 1 à 3 mois ; DFGe inférieur à 30 : urée à dose réduite et surveillance de l'urée plasmatique"
+       ],
+       [
+        "Correction excessive",
+        "Arrêt du sodium et glucose 5 % 3 mL/kg en 1 heure",
+        "Desmopressine 2 µg IV ou sous-cutanée toutes les 6 à 8 heures",
+        "Soins intensifs si démyélinisation suspectée",
+        "Natrémie toutes les 1 à 2 heures jusqu'au retour sous la limite"
+       ]
+      ],
+      "fichier": "DX.22.json"
+     }
+    }
+   ],
+   "question": "Une cause grave explique-t-elle le malaise ?"
+  },
+  {
+   "n": 3,
+   "titre": "Profils",
+   "noeuds": [
+    {
+     "id": "dx1",
+     "type": "profil",
+     "label": "Infection virale des voies respiratoires supérieures (rhinopharyngite / syndrome viral)",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une atteinte simultanée du nez, du pharynx et une toux orientent vers une virose.",
+     "si": "Le patient présente une rhinorrhée, une odynophagie, une toux et des courbatures avec une fièvre modérée.",
+     "geste": "Le médecin pose le diagnostic par l'anamnèse et l'examen, prescrit le paracétamol sans dépasser 4 g par jour et explique les signes qui imposent une nouvelle consultation.",
+     "mecanisme": {
+      "declencheur": "Un virus respiratoire infecte la muqueuse des voies aériennes supérieures.",
+      "cascade": "L'inflammation locale et les cytokines produisent rhinorrhée, toux, fièvre et asthénie.",
+      "consequence_cible": "La guérison est spontanée ; le traitement reste symptomatique sans antibiotique."
+     },
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "J06.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une saturation inférieure à 92 % ou une tachypnée imposent de rechercher une pneumonie.",
+       "Un stridor avec hypersalivation oriente vers une épiglottite et impose un transfert immédiat.",
+       "Une douleur faciale unilatérale avec signes orbitaires oriente vers une sinusite compliquée.",
+       "Une fièvre persistante avec tuméfaction cervicale après angine oriente vers un syndrome de Lemierre."
+      ],
+      "diagnostic": [
+       "Le diagnostic repose uniquement sur l'anamnèse et l'examen clinique.",
+       "Une atteinte simultanée du nez, du pharynx et une toux orientent vers un virus.",
+       "Un score de Centor de 3 ou plus justifie un test rapide streptococcique."
+      ],
+      "conduite_aigue": [
+       "Le paracétamol se prescrit jusqu'à 4 g par jour chez l'adulte et 3 g chez le sujet fragile.",
+       "L'ibuprofène se limite à quelques jours en l'absence de contre-indication rénale ou digestive.",
+       "La xylométazoline ne dépasse pas 5 à 7 jours pour éviter une rhinite médicamenteuse.",
+       "La codéine n'a pas d'efficacité démontrée dans la toux virale."
+      ],
+      "protocole_lignes": [
+       "Fièvre, céphalées, courbatures | Paracétamol 500 mg à 1 g toutes les 6 heures, maximum 4 g/j | Ibuprofène 400 mg toutes les 8 heures pendant 3 à 5 jours | Réévaluation médicale si fièvre au-delà de 4 jours | Grossesse : paracétamol seul ; sujet âgé : 3 g/j ; DFGe inférieur à 30 : AINS proscrits",
+       "Congestion nasale | Lavage au NaCl 0,9 % 3 à 6 fois par jour | Xylométazoline 0,1 % une pulvérisation 2 à 3 fois par jour, 5 à 7 jours au maximum | Corticoïde nasal si rhinite allergique associée | Enfant de 2 à 11 ans : forme à 0,05 % ; grossesse : lavage salin préféré",
+       "Toux sèche gênante | Hydratation, miel chez l'enfant de plus de 1 an | Dextrométhorphane le soir en cure courte chez l'adulte | Évaluation pulmonaire si toux au-delà de 3 semaines | Codéine déconseillée, contre-indiquée avant 12 ans et pendant l'allaitement",
+       "Angine avec Centor de 3 ou plus et test rapide positif | Amoxicilline 50 mg/kg/j en 2 prises, maximum 2 g/j, pendant 6 jours | Céphalosporine de 1re génération si allergie non sévère | Clarithromycine 250 mg 2 fois par jour pendant 5 jours si allergie sévère | Grossesse : amoxicilline sûre ; DFGe …"
+      ],
+      "pkpd": [
+       "Paracétamol (Dafalgan) — 500 mg à 1 g toutes les 6 heures, maximum 4 g/j chez l'adulte ; 3 g/j chez le sujet âgé fragile, le patient de moins de 50 kg ou l'hépatopathe ; enfant 15 mg/kg toutes les 6 …",
+       "Ibuprofène (Brufen) — 400 mg toutes les 8 heures pendant 3 à 5 jours, maximum 1 200 mg/j en automédication ; enfant 10 mg/kg toutes les 8 heures ; DFGe inférieur à 30 : contre-indiqué ; grossesse : …",
+       "Xylométazoline (Otrivin) — Solution à 0,1 % : 1 pulvérisation par narine 2 à 3 fois par jour chez l'adulte, au maximum 5 à 7 jours ; solution à 0,05 % chez l'enfant de 2 à 11 ans ; DFGe inférieur à …",
+       "Amoxicilline — Angine : 50 mg/kg/j en 2 prises, maximum 2 g/j, pendant 6 jours ; sinusite : 1 g 3 fois par jour pendant 5 à 7 jours ; DFGe inférieur à 30 : espacer à 2 prises par jour ; grossesse : …",
+       "Oseltamivir (Tamiflu) — 75 mg 2 fois par jour pendant 5 jours chez l'adulte ; DFGe de 30 à 60 : 30 mg 2 fois par jour ; DFGe de 10 à 30 : 30 mg 1 fois par jour ; grossesse : utilisable en cas de …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Dafalgan (n° 47503), Brufen (n° 45031), xylométazoline, amoxicilline et oseltamivir",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies du paracétamol, de l'ibuprofène, de la xylométazoline, de l'amoxicilline et de l'oseltamivir",
+       "Société suisse d'infectiologie (SSI) : Guidelines suisses des infections des voies respiratoires supérieures : pharyngite et rhinosinusite aiguës",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes Top 5 de médecine interne générale ambulatoire et de pédiatrie"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'infection virale des voies respiratoires supérieures et de ses complications (1re, 2e et 3e ligne)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Fièvre, céphalées, courbatures",
+        "Paracétamol 500 mg à 1 g toutes les 6 heures, maximum 4 g/j",
+        "Ibuprofène 400 mg toutes les 8 heures pendant 3 à 5 jours",
+        "Réévaluation médicale si fièvre au-delà de 4 jours",
+        "Grossesse : paracétamol seul ; sujet âgé : 3 g/j ; DFGe inférieur à 30 : AINS proscrits"
+       ],
+       [
+        "Congestion nasale",
+        "Lavage au NaCl 0,9 % 3 à 6 fois par jour",
+        "Xylométazoline 0,1 % une pulvérisation 2 à 3 fois par jour, 5 à 7 jours au maximum",
+        "Corticoïde nasal si rhinite allergique associée",
+        "Enfant de 2 à 11 ans : forme à 0,05 % ; grossesse : lavage salin préféré"
+       ],
+       [
+        "Toux sèche gênante",
+        "Hydratation, miel chez l'enfant de plus de 1 an",
+        "Dextrométhorphane le soir en cure courte chez l'adulte",
+        "Évaluation pulmonaire si toux au-delà de 3 semaines",
+        "Codéine déconseillée, contre-indiquée avant 12 ans et pendant l'allaitement"
+       ],
+       [
+        "Angine avec Centor de 3 ou plus et test rapide positif",
+        "Amoxicilline 50 mg/kg/j en 2 prises, maximum 2 g/j, pendant 6 jours",
+        "Céphalosporine de 1re génération si allergie non sévère",
+        "Clarithromycine 250 mg 2 fois par jour pendant 5 jours si allergie sévère",
+        "Grossesse : amoxicilline sûre ; DFGe inférieur à 30 : espacer les prises d'amoxicilline"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "dx2",
+     "type": "profil",
+     "label": "Gastro-entérite aiguë virale",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des vomissements et une diarrhée aiguë orientent vers une gastro-entérite virale.",
+     "si": "Le patient présente une diarrhée aqueuse aiguë, des vomissements et des crampes, sans sang dans les selles.",
+     "geste": "Le médecin évalue la déshydratation, prescrit le soluté de réhydratation orale et recherche une bactérie invasive si la diarrhée devient sanglante.",
+     "mecanisme": {
+      "declencheur": "Un virus entérique infecte les entérocytes.",
+      "cascade": "L'atteinte des villosités réduit l'absorption et provoque une perte hydro-électrolytique.",
+      "consequence_cible": "La déshydratation menace l'enfant et le sujet âgé ; la réhydratation orale la prévient."
+     },
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "A08.4",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une diarrhée sanglante oriente vers une bactérie invasive ou entérohémorragique.",
+       "Une fièvre au retour de zone tropicale impose de rechercher un paludisme.",
+       "Des vomissements bilieux imposent de rechercher une occlusion.",
+       "Des vomissements sans diarrhée doivent faire rechercher une acidocétose ou une crise addisonienne."
+      ],
+      "diagnostic": [
+       "Le diagnostic de gastro-entérite virale simple est clinique.",
+       "Les critères de Kaplan attribuent un foyer épidémique au norovirus.",
+       "Le rotavirus provoque plus souvent une déshydratation que le norovirus chez l'enfant."
+      ],
+      "conduite_aigue": [
+       "La réhydratation orale par soluté à osmolarité réduite constitue le traitement central.",
+       "L'ondansétron 0,15 mg/kg en dose unique facilite la réhydratation de l'enfant qui vomit.",
+       "La réhydratation intraveineuse se réserve à la déshydratation sévère ou à l'échec oral.",
+       "Le lopéramide est contre-indiqué en cas de fièvre ou de sang dans les selles."
+      ],
+      "protocole_lignes": [
+       "Adulte sans déshydratation | Soluté de réhydratation orale 200 à 400 mL après chaque selle, paracétamol 1 g si besoin, maximum 3 à 4 g/j | Lopéramide 4 mg puis 2 mg après chaque selle, maximum 16 mg/j, sans fièvre ni sang | Consultation si durée supérieure à 5 jours | Grossesse : réhydratation et …",
+       "Enfant avec déshydratation modérée | Soluté de réhydratation orale 50 à 100 mL/kg en 3 à 4 heures | Ondansétron 0,15 mg/kg per os en dose unique si vomissements | Sonde nasogastrique ou perfusion si échec | Poursuite de l'allaitement ; reprise alimentaire précoce",
+       "Déshydratation sévère ou choc | Ringer lactate ou NaCl 0,9 % 20 mL/kg en bolus chez l'enfant, 500 à 1 000 mL chez l'adulte | Répétition des bolus selon l'hémodynamique, supplémentation en potassium | Soins intensifs si choc persistant ou troubles ioniques graves | Sujet âgé et insuffisant cardiaque …",
+       "Vomissements chez l'adulte | Ondansétron 4 à 8 mg per os ou IV | Métoclopramide 10 mg, au maximum 3 fois par jour pendant 5 jours | Hospitalisation si vomissements incoercibles | Allongement du QT à vérifier ; grossesse : avis spécialisé"
+      ],
+      "pkpd": [
+       "Soluté de réhydratation orale à osmolarité réduite (glucose, chlorure de sodium, citrate, potassium) — Adulte : 200 à 400 mL après chaque selle liquide ; enfant avec déshydratation modérée : 50 à 100 …",
+       "Ondansétron (Zofran) — Enfant de plus de 6 mois : 0,15 mg/kg per os en dose unique, maximum 8 mg ; adulte : 4 à 8 mg per os ou IV ; insuffisance hépatique sévère : maximum 8 mg/j ; DFGe inférieur à …",
+       "Lopéramide (Imodium) — 4 mg initialement puis 2 mg après chaque selle liquide, maximum 16 mg/j, pendant 2 jours au plus ; DFGe inférieur à 30 : aucune adaptation ; grossesse : éviter ; contre-indiqué …",
+       "Solution de Ringer lactate — Enfant : bolus de 20 mL/kg en 15 à 20 minutes, répété selon l'état ; adulte : 500 à 1 000 mL puis selon le bilan ; sujet âgé et insuffisant cardiaque : bolus de 250 à 500 …",
+       "Azithromycine (Zithromax) — 500 mg/j pendant 3 jours ou 1 g en dose unique ; enfant 10 mg/kg/j pendant 3 jours ; DFGe inférieur à 30 : prudence ; grossesse : utilisable si nécessaire"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles des solutés de réhydratation orale, de l'ondansétron, du lopéramide, du Ringer lactate et …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des solutions de réhydratation, de l'ondansétron, du lopéramide et de l'azithromycine",
+       "Office fédéral de la santé publique (OFSP) : Norovirus : recommandations pour la prévention et le contrôle des flambées et déclaration des foyers",
+       "Swissnoso : Recommandations pour la gestion des flambées de norovirus dans les établissements de soins"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la gastro-entérite aiguë selon la déshydratation (1re, 2e et 3e ligne)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Adulte sans déshydratation",
+        "Soluté de réhydratation orale 200 à 400 mL après chaque selle, paracétamol 1 g si besoin, maximum 3 à 4 g/j",
+        "Lopéramide 4 mg puis 2 mg après chaque selle, maximum 16 mg/j, sans fièvre ni sang",
+        "Consultation si durée supérieure à 5 jours",
+        "Grossesse : réhydratation et paracétamol ; sujet âgé : contrôle de la créatinine sous traitement néphrotoxique"
+       ],
+       [
+        "Enfant avec déshydratation modérée",
+        "Soluté de réhydratation orale 50 à 100 mL/kg en 3 à 4 heures",
+        "Ondansétron 0,15 mg/kg per os en dose unique si vomissements",
+        "Sonde nasogastrique ou perfusion si échec",
+        "Poursuite de l'allaitement ; reprise alimentaire précoce"
+       ],
+       [
+        "Déshydratation sévère ou choc",
+        "Ringer lactate ou NaCl 0,9 % 20 mL/kg en bolus chez l'enfant, 500 à 1 000 mL chez l'adulte",
+        "Répétition des bolus selon l'hémodynamique, supplémentation en potassium",
+        "Soins intensifs si choc persistant ou troubles ioniques graves",
+        "Sujet âgé et insuffisant cardiaque : bolus de 250 à 500 mL ; DFGe inférieur à 30 : potassium prudent"
+       ],
+       [
+        "Vomissements chez l'adulte",
+        "Ondansétron 4 à 8 mg per os ou IV",
+        "Métoclopramide 10 mg, au maximum 3 fois par jour pendant 5 jours",
+        "Hospitalisation si vomissements incoercibles",
+        "Allongement du QT à vérifier ; grossesse : avis spécialisé"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "dx3",
+     "type": "profil",
+     "label": "Épisode dépressif majeur / trouble anxieux généralisé",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une humeur triste ou une anxiété avec perte d'intérêt depuis des semaines orientent vers une dépression ou un trouble anxieux.",
+     "si": "Le patient décrit une tristesse, une anhédonie, une anxiété diffuse, des troubles du sommeil et une fatigue, avec un bilan somatique normal.",
+     "geste": "Le médecin dépiste par PHQ-9 et GAD-7, évalue directement le risque suicidaire, prescrit la sertraline 50 mg/j si l'épisode est modéré et associe la psychothérapie.",
+     "mecanisme": {
+      "declencheur": "Un stress, une vulnérabilité ou une inflammation dérèglent les circuits monoaminergiques.",
+      "cascade": "La transmission sérotoninergique et noradrénergique baisse et l'axe du stress s'active.",
+      "consequence_cible": "La sensation de maladie et l'anhédonie s'installent ; l'antidépresseur et la psychothérapie restaurent l'élan."
+     },
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "F32.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Un scénario précis avec moyen accessible et date fixée signe un risque suicidaire imminent.",
+       "La dépression avec symptômes psychotiques impose un antidépresseur associé à un antipsychotique et souvent une hospitalisation.",
+       "La catatonie constitue une urgence qui répond au lorazépam et, en cas d'échec, à l'électroconvulsivothérapie.",
+       "Toute réponse positive à la question 9 du PHQ-9 exige une évaluation suicidaire structurée."
+      ],
+      "diagnostic": [
+       "Le diagnostic repose sur l'entretien clinique et non sur un score isolé.",
+       "Un PHQ-9 de 10 ou plus indique un épisode modéré, et un score de 20 ou plus un épisode sévère.",
+       "Le bilan d'exclusion comprend formule sanguine, TSH, glycémie, ionogramme, calcémie et créatinine."
+      ],
+      "conduite_aigue": [
+       "Le plan de sécurité écrit et la restriction des moyens létaux réduisent le risque de passage à l'acte.",
+       "Le placement à des fins d'assistance selon l'article 426 du Code civil permet l'hospitalisation en cas de danger grave.",
+       "L'agitation sévère se traite par lorazépam 1 à 2,5 mg, associé si besoin à l'halopéridol ou à l'olanzapine.",
+       "L'électroconvulsivothérapie reste le traitement le plus rapide des formes psychotiques ou catatoniques."
+      ],
+      "protocole_lignes": [
+       "Épisode léger, PHQ-9 de 5 à 9 | Psychoéducation, activation comportementale, activité physique 150 minutes par semaine, TCC | ISRS si persistance après 4 à 6 semaines ou antécédent d'épisode modéré | Avis psychiatrique si aggravation ou idées suicidaires | Grossesse : psychothérapie privilégiée ; …",
+       "Épisode modéré, PHQ-9 de 10 à 19 | Sertraline 50 mg/j, paliers de 50 mg, maximum 200 mg/j, ou escitalopram 10 mg/j, maximum 20 mg/j, associés à une psychothérapie | Après 4 à 6 semaines sans réponse : changement pour mirtazapine 15 à 45 mg le soir, venlafaxine 75 à 225 mg/j ou duloxétine 60 mg/j | …",
+       "Épisode sévère sans symptôme psychotique, PHQ-9 de 20 ou plus | Antidépresseur à dose efficace et psychothérapie intensive, arrêt de travail, suivi hebdomadaire | Hospitalisation ou hôpital de jour si échec ambulatoire ou risque suicidaire | Électroconvulsivothérapie, eskétamine intranasale en …",
+       "Épisode sévère avec symptômes psychotiques | Antidépresseur associé à rispéridone 2 à 6 mg/j ou quétiapine 300 à 600 mg/j en milieu hospitalier | Changement d'antipsychotique ou d'antidépresseur après 4 semaines | Électroconvulsivothérapie de première intention si risque vital ou refus alimentaire …"
+      ],
+      "pkpd": [
+       "Sertraline (Zoloft) — 50 mg une fois par jour, augmentation par paliers de 50 mg après au moins 1 semaine, maximum 200 mg/j ; pas d'adaptation si DFGe inférieur à 30 ; contre-indiquée en insuffisance …",
+       "Escitalopram (Cipralex) — 10 mg une fois par jour, maximum 20 mg/j ; après 65 ans 5 mg/j au début puis maximum 10 mg/j ; prudence si DFGe inférieur à 30 ; maximum 10 mg/j en insuffisance hépatique",
+       "Mirtazapine (Remeron) — 15 mg le soir, augmentation à 30 puis 45 mg/j au maximum ; clairance réduite d'environ 50 % si DFGe inférieur à 40, d'où une titration prudente",
+       "Venlafaxine (Efexor ER) — 75 mg/j en forme à libération prolongée, augmentation par paliers de 75 mg jusqu'à 225 mg/j en ambulatoire ; réduction de 50 % si DFGe inférieur à 30 ou en hémodialyse",
+       "Carbonate de lithium (Lithiofor) — Début à 12 à 18 mmol/j en 1 à 2 prises, adaptation selon la lithémie résiduelle : 0,5 à 0,8 mmol/L en augmentation, 0,6 à 1,0 mmol/L en prophylaxie bipolaire ; à …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Zoloft (n° 52251), Cipralex (n° 55961), Remeron (n° 54447), Efexor ER (n° 54168), …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antidépresseurs, thymorégulateurs et antipsychotiques",
+       "Société suisse de psychiatrie et psychothérapie (SSPP), Société suisse d'anxiété et de dépression et Société suisse de psychiatrie biologique : Recommandations …",
+       "Office fédéral de la santé publique (OFSP) : Plan d'action national de prévention du suicide et nouvelle réglementation de la psychothérapie pratiquée par des …"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'épisode dépressif selon la sévérité (1re, 2e et 3e ligne)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Adaptations grossesse, sujet âgé et DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "Épisode léger, PHQ-9 de 5 à 9",
+        "Psychoéducation, activation comportementale, activité physique 150 minutes par semaine, TCC",
+        "ISRS si persistance après 4 à 6 semaines ou antécédent d'épisode modéré",
+        "Avis psychiatrique si aggravation ou idées suicidaires",
+        "Grossesse : psychothérapie privilégiée ; sujet âgé : soutien social renforcé"
+       ],
+       [
+        "Épisode modéré, PHQ-9 de 10 à 19",
+        "Sertraline 50 mg/j, paliers de 50 mg, maximum 200 mg/j, ou escitalopram 10 mg/j, maximum 20 mg/j, associés à une psychothérapie",
+        "Après 4 à 6 semaines sans réponse : changement pour mirtazapine 15 à 45 mg le soir, venlafaxine 75 à 225 mg/j ou duloxétine 60 mg/j",
+        "Augmentation par lithium avec lithémie de 0,5 à 0,8 mmol/L, quétiapine LP 150 à 300 mg/j ou aripiprazole 2 à 10 mg/j",
+        "Grossesse : sertraline préférée, paroxétine évitée ; sujet âgé : escitalopram maximum 10 mg/j ; DFGe inférieur à 30 : duloxétine contre-indiquée, venlafaxine réduite de 50 %"
+       ],
+       [
+        "Épisode sévère sans symptôme psychotique, PHQ-9 de 20 ou plus",
+        "Antidépresseur à dose efficace et psychothérapie intensive, arrêt de travail, suivi hebdomadaire",
+        "Hospitalisation ou hôpital de jour si échec ambulatoire ou risque suicidaire",
+        "Électroconvulsivothérapie, eskétamine intranasale en milieu spécialisé, stimulation magnétique transcrânienne",
+        "Sujet âgé : dose initiale réduite de moitié et contrôle du sodium à 2 à 4 semaines"
+       ],
+       [
+        "Épisode sévère avec symptômes psychotiques",
+        "Antidépresseur associé à rispéridone 2 à 6 mg/j ou quétiapine 300 à 600 mg/j en milieu hospitalier",
+        "Changement d'antipsychotique ou d'antidépresseur après 4 semaines",
+        "Électroconvulsivothérapie de première intention si risque vital ou refus alimentaire",
+        "Grossesse : électroconvulsivothérapie possible et sûre ; sujet âgé : surveillance extrapyramidale et chutes"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "dx4",
+     "type": "profil",
+     "label": "Syndrome d'épuisement professionnel (burnout) et stress chronique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un épuisement lié au travail avec cynisme et perte d'efficacité oriente vers un burnout.",
+     "si": "Le patient décrit un épuisement, une distance cynique envers son travail et un sentiment d'inefficacité, sans anhédonie généralisée.",
+     "geste": "Le médecin évalue le risque suicidaire, déculpabilise, prescrit un arrêt de travail total ou partiel de 2 à 4 semaines et réévalue régulièrement.",
+     "mecanisme": {
+      "declencheur": "Un stress professionnel prolongé dépasse les ressources de la personne.",
+      "cascade": "L'activation chronique de l'axe du stress épuise la récupération et le sommeil.",
+      "consequence_cible": "L'épuisement s'installe ; l'arrêt, la psychothérapie et l'aménagement du travail permettent la reprise."
+     },
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "Z73.0",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Les idées suicidaires exigent une question directe, en particulier chez les soignants épuisés.",
+       "L'anhédonie généralisée et la culpabilité signent une décompensation dépressive à traiter.",
+       "L'alcool, les benzodiazépines et les stimulants aggravent le pronostic de l'épuisement.",
+       "Le harcèlement ou la violence au travail imposent une protection et parfois une évaluation psychiatrique."
+      ],
+      "diagnostic": [
+       "Le diagnostic reste clinique et exige un lien direct avec le contexte professionnel.",
+       "Le Maslach Burnout Inventory objective les trois dimensions sans poser seul le diagnostic.",
+       "Le bilan minimal comprend formule sanguine, TSH, ferritine et glycémie."
+      ],
+      "conduite_aigue": [
+       "Le médecin évalue d'emblée le risque suicidaire et déculpabilise le patient.",
+       "L'arrêt de travail, total ou partiel, dure initialement 2 à 4 semaines et doit être réévalué.",
+       "Les benzodiazépines doivent être évitées ou limitées à quelques jours.",
+       "Le certificat d'incapacité de travail transmis à l'employeur ne mentionne pas le diagnostic."
+      ],
+      "protocole_lignes": [
+       "Épuisement léger sans comorbidité | Psychoéducation, réduction de la charge, hygiène du sommeil, activité physique 150 minutes par semaine | TCC ou gestion du stress, arrêt partiel de 20 à 50 % si nécessaire | Programme ambulatoire spécialisé en épuisement | Grossesse : mesures non pharmacologiques …",
+       "Épuisement sévère | Arrêt de travail total ou partiel de 2 à 4 semaines renouvelable, suivi toutes les 2 à 4 semaines | Psychothérapie hebdomadaire et coordination avec l'employeur | Programme hospitalier ou de jour en clinique psychosomatique de 4 à 8 semaines | Sujet âgé : recherche d'une cause …",
+       "Épisode dépressif modéré à sévère associé | Sertraline 50 mg/j jusqu'à 200 mg/j ou escitalopram 10 mg/j jusqu'à 20 mg/j avec psychothérapie | Changement pour mirtazapine 15 à 45 mg le soir ou venlafaxine 75 à 225 mg/j après 4 à 6 semaines d'échec | Avis psychiatrique, augmentation ou …",
+       "Insomnie associée | TCC de l'insomnie et hygiène du sommeil | Trazodone 50 à 100 mg le soir ou mirtazapine 7,5 à 15 mg le soir | Mélatonine à libération prolongée 2 mg après 55 ans pendant 13 semaines au maximum | Benzodiazépines limitées à 7 à 14 jours au maximum, évitées chez le sujet âgé"
+      ],
+      "pkpd": [
+       "Sertraline (Zoloft) — 50 mg une fois par jour, augmentation par paliers de 50 mg après au moins 1 semaine, maximum 200 mg/j ; pas d'adaptation si DFGe inférieur à 30 ; contre-indiquée en insuffisance …",
+       "Escitalopram (Cipralex) — 10 mg une fois par jour, maximum 20 mg/j ; 5 mg puis maximum 10 mg/j après 65 ans ; prudence si DFGe inférieur à 30",
+       "Trazodone (Trittico) — 50 à 100 mg le soir pour le sommeil ; 150 mg/j puis jusqu'à 300 mg/j en ambulatoire comme antidépresseur ; réduction prudente chez le sujet âgé et en insuffisance hépatique",
+       "Mirtazapine (Remeron) — 7,5 à 15 mg le soir pour le sommeil, 15 à 45 mg le soir comme antidépresseur ; titration prudente si DFGe inférieur à 40",
+       "Mélatonine à libération prolongée (Circadin) — 2 mg 1 à 2 heures avant le coucher après le repas, pendant 13 semaines au maximum ; pas d'adaptation rénale établie, prudence si DFGe inférieur à 30"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Zoloft (n° 52251), Cipralex (n° 55961), Trittico (n° 46559), Remeron (n° 54447), …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antidépresseurs et des hypnotiques",
+       "Swiss Expert Network on Burnout : Burnout-Behandlung Teil 1 : Grundlagen et Teil 2 : Praktische Empfehlungen",
+       "Promotion Santé Suisse : Job Stress Index et gestion de la santé en entreprise"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'épuisement professionnel et de ses comorbidités (1re, 2e et 3e ligne)",
+      "colonnes": [
+       "Situation",
+       "1re ligne",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Adaptations grossesse, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "Épuisement léger sans comorbidité",
+        "Psychoéducation, réduction de la charge, hygiène du sommeil, activité physique 150 minutes par semaine",
+        "TCC ou gestion du stress, arrêt partiel de 20 à 50 % si nécessaire",
+        "Programme ambulatoire spécialisé en épuisement",
+        "Grossesse : mesures non pharmacologiques et protection de la maternité"
+       ],
+       [
+        "Épuisement sévère",
+        "Arrêt de travail total ou partiel de 2 à 4 semaines renouvelable, suivi toutes les 2 à 4 semaines",
+        "Psychothérapie hebdomadaire et coordination avec l'employeur",
+        "Programme hospitalier ou de jour en clinique psychosomatique de 4 à 8 semaines",
+        "Sujet âgé : recherche d'une cause somatique renforcée"
+       ],
+       [
+        "Épisode dépressif modéré à sévère associé",
+        "Sertraline 50 mg/j jusqu'à 200 mg/j ou escitalopram 10 mg/j jusqu'à 20 mg/j avec psychothérapie",
+        "Changement pour mirtazapine 15 à 45 mg le soir ou venlafaxine 75 à 225 mg/j après 4 à 6 semaines d'échec",
+        "Avis psychiatrique, augmentation ou hospitalisation",
+        "Escitalopram maximum 10 mg/j après 65 ans ; sertraline sans adaptation si DFGe inférieur à 30 ; sertraline préférée pendant la grossesse"
+       ],
+       [
+        "Insomnie associée",
+        "TCC de l'insomnie et hygiène du sommeil",
+        "Trazodone 50 à 100 mg le soir ou mirtazapine 7,5 à 15 mg le soir",
+        "Mélatonine à libération prolongée 2 mg après 55 ans pendant 13 semaines au maximum",
+        "Benzodiazépines limitées à 7 à 14 jours au maximum, évitées chez le sujet âgé"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "dx5",
+     "type": "profil",
+     "label": "Infection urinaire basse (cystite aiguë)",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des brûlures mictionnelles et une pollakiurie sans fièvre orientent vers une cystite.",
+     "si": "La patiente présente des brûlures mictionnelles, une pollakiurie et des urgenturies, sans fièvre ni douleur lombaire.",
+     "geste": "Le médecin confirme par la bandelette, prescrit la fosfomycine 3 g en dose unique ou la nitrofurantoïne 100 mg 2 fois par jour pendant 5 jours et demande une culture chez l'homme ou la femme enceinte.",
+     "mecanisme": {
+      "declencheur": "Une bactérie digestive remonte l'urètre et colonise la vessie.",
+      "cascade": "L'inflammation de la muqueuse vésicale provoque brûlures et besoins fréquents.",
+      "consequence_cible": "La cystite guérit sous antibiotique court ; la fièvre signe une atteinte haute."
+     },
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "N30.0",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Fièvre, frissons, douleur lombaire, grossesse, sexe masculin et immunosuppression définissent les drapeaux rouges.",
+       "Une pyélonéphrite avec colique ou anurie impose une échographie urgente.",
+       "Toute bactériurie de la femme enceinte doit être traitée selon la culture.",
+       "Une hématurie persistante après guérison impose une exploration urologique."
+      ],
+      "diagnostic": [
+       "Symptômes typiques et bandelette positive confirment une cystite simple chez la femme jeune.",
+       "Les nitrites présentent une spécificité supérieure à 90 % mais une sensibilité d'environ 50 %.",
+       "Un seuil de 10^3 UFC/mL suffit chez la femme symptomatique."
+      ],
+      "conduite_aigue": [
+       "Fosfomycine 3 g en dose unique ou nitrofurantoïne 100 mg 2 fois par jour pendant 5 jours constituent la première ligne.",
+       "La nitrofurantoïne est contre-indiquée si le DFGe est inférieur à 30.",
+       "Les fluoroquinolones ne doivent pas être prescrites dans une cystite simple.",
+       "La bactériurie asymptomatique ne se traite que pendant la grossesse ou avant un geste urologique."
+      ],
+      "protocole_lignes": [
+       "Cystite simple de la femme | Fosfomycine-trométamol 3 g en dose unique le soir, ou nitrofurantoïne 100 mg 2 fois par jour pendant 5 jours | Pivmécillinam ou cotrimoxazole 160/800 mg 2 fois par jour pendant 3 jours si résistance inférieure à 20 % | Culture et antibiotique selon l'antibiogramme en …",
+       "Cystite de la femme enceinte | Fosfomycine 3 g en dose unique ou amoxicilline selon l'antibiogramme | Céphalosporine orale selon l'antibiogramme | Avis obstétrical en cas de récidive | Culture avant et après traitement ; nitrofurantoïne évitée en fin de grossesse",
+       "Infection urinaire de l'homme sans fièvre | Culture puis cotrimoxazole 160/800 mg 2 fois par jour pendant 7 jours | Fluoroquinolone selon l'antibiogramme pendant 7 jours | Avis urologique en cas de récidive | 14 jours si fièvre ou prostatite ; DFGe inférieur à 30 : adaptation du cotrimoxazole",
+       "Bactériurie asymptomatique | Aucun traitement | Traitement selon la culture si grossesse | Traitement avant une intervention urologique avec effraction muqueuse | Personne âgée : abstention"
+      ],
+      "pkpd": [
+       "Fosfomycine-trométamol (Monuril) — 3 g en dose unique le soir au coucher, vessie vide, à distance d'un repas ; DFGe inférieur à 10 : contre-indiquée ; grossesse : utilisable ; sujet âgé : même dose …",
+       "Nitrofurantoïne (Uvamin retard) — 100 mg 2 fois par jour pendant 5 jours au cours des repas ; prophylaxie : 50 à 100 mg le soir ou après un rapport ; DFGe inférieur à 30 : contre-indiquée ; grossesse …",
+       "Triméthoprime-sulfaméthoxazole (Bactrim forte) — 160/800 mg 2 fois par jour pendant 3 jours chez la femme si germe sensible, 7 jours chez l'homme et 14 jours en cas de fièvre ou de prostatite ; DFGe …",
+       "Estriol (Ovestin) — 0,5 mg par voie vaginale chaque soir pendant 2 semaines puis 2 fois par semaine ; DFGe inférieur à 30 : aucune adaptation ; grossesse : sans objet ; femme âgée : même posologie",
+       "Ibuprofène (Brufen) — 400 mg toutes les 8 heures pendant 2 à 3 jours en complément de l'antibiotique ; DFGe inférieur à 30 : contre-indiqué ; grossesse : contre-indiqué au 3e trimestre ; sujet âgé : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles de la fosfomycine-trométamol, de la nitrofurantoïne, du cotrimoxazole, de l'estriol et de …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antibiotiques urinaires et des œstrogènes vaginaux",
+       "Société suisse d'infectiologie (SSI) : Guidelines suisses : infections urinaires, cystite simple, pyélonéphrite et infection urinaire de l'homme",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes Top 5 de médecine interne générale et de gériatrie"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la cystite aiguë selon le terrain (1re, 2e et 3e ligne)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Cystite simple de la femme",
+        "Fosfomycine-trométamol 3 g en dose unique le soir, ou nitrofurantoïne 100 mg 2 fois par jour pendant 5 jours",
+        "Pivmécillinam ou cotrimoxazole 160/800 mg 2 fois par jour pendant 3 jours si résistance inférieure à 20 %",
+        "Culture et antibiotique selon l'antibiogramme en cas d'échec",
+        "DFGe inférieur à 30 : nitrofurantoïne contre-indiquée ; sujet âgé : contrôle de la fonction rénale"
+       ],
+       [
+        "Cystite de la femme enceinte",
+        "Fosfomycine 3 g en dose unique ou amoxicilline selon l'antibiogramme",
+        "Céphalosporine orale selon l'antibiogramme",
+        "Avis obstétrical en cas de récidive",
+        "Culture avant et après traitement ; nitrofurantoïne évitée en fin de grossesse"
+       ],
+       [
+        "Infection urinaire de l'homme sans fièvre",
+        "Culture puis cotrimoxazole 160/800 mg 2 fois par jour pendant 7 jours",
+        "Fluoroquinolone selon l'antibiogramme pendant 7 jours",
+        "Avis urologique en cas de récidive",
+        "14 jours si fièvre ou prostatite ; DFGe inférieur à 30 : adaptation du cotrimoxazole"
+       ],
+       [
+        "Bactériurie asymptomatique",
+        "Aucun traitement",
+        "Traitement selon la culture si grossesse",
+        "Traitement avant une intervention urologique avec effraction muqueuse",
+        "Personne âgée : abstention"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "dx6",
+     "type": "profil",
+     "label": "Anémie ferriprive ou carentielle",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une asthénie avec pâleur et dyspnée d'effort oriente vers une anémie.",
+     "si": "Le patient présente une pâleur, une dyspnée d'effort, des palpitations ou une ferritine basse, parfois un saignement digestif ou gynécologique.",
+     "geste": "Le médecin dose hémoglobine et ferritine, cherche la cause du saignement, prescrit le fer oral et réserve la transfusion à un seuil restrictif de 70 g/L.",
+     "mecanisme": {
+      "declencheur": "Une perte de sang ou une carence réduit la production d'hémoglobine.",
+      "cascade": "Le transport d'oxygène baisse et le cœur accélère pour compenser.",
+      "consequence_cible": "L'asthénie et la dyspnée apparaissent ; le fer et le traitement de la cause restaurent l'hémoglobine."
+     },
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "D50.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une hémoglobine inférieure à 70 à 80 g/L mal tolérée impose une évaluation hospitalière urgente.",
+       "Un méléna ou une hématémèse imposent une hospitalisation et une endoscopie urgente.",
+       "Une anémie ferriprive de l'homme ou de la femme ménopausée impose une gastroscopie et une coloscopie.",
+       "Une neutropénie, une thrombopénie ou des cellules anormales orientent vers une hémopathie."
+      ],
+      "diagnostic": [
+       "Une ferritine inférieure à 30 µg/L affirme la carence martiale avec une spécificité d'environ 98 %.",
+       "En cas d'inflammation, le seuil de ferritine monte à 100 µg/L et la saturation de la transferrine devient décisive.",
+       "Le fer sérique isolé ne doit jamais être interprété seul."
+      ],
+      "conduite_aigue": [
+       "Le patient instable reçoit deux voies veineuses, un bilan transfusionnel et une endoscopie rapide.",
+       "Le seuil transfusionnel restrictif est de 70 g/L, et de 80 g/L chez le coronarien.",
+       "Smarter Medicine recommande de transfuser un seul concentré à la fois chez le patient stable.",
+       "Le carboxymaltose ferrique s'administre à 500 à 1 000 mg sans dépasser 20 mg par kilogramme."
+      ],
+      "protocole_lignes": [
+       "Carence martiale sans anémie, ferritine inférieure à 30 µg/L, fatigue | Fer oral 80 à 100 mg de fer élément un jour sur deux à jeun (Tardyferon 80 mg, Maltofer 100 mg) pendant 3 mois | Changement de sel si intolérance ; fer IV si échec documenté | Recherche d'une malabsorption si absence de …",
+       "Anémie ferriprive légère à modérée stable | Fer oral 80 à 100 mg de fer élément par jour ou un jour sur deux, traitement de la cause | Carboxymaltose ferrique 500 à 1 000 mg IV, maximum 20 mg/kg et 1 000 mg par semaine, si échec ou intolérance | Hydroxyde de fer saccharose 200 mg IV par injection, …",
+       "Malabsorption, maladie inflammatoire intestinale, chirurgie bariatrique | Fer IV d'emblée, carboxymaltose ferrique 1 000 mg puis 500 mg selon le déficit calculé | Répétition selon ferritine et hémoglobine à 8 à 12 semaines | Avis gastro-entérologique et traitement de la maladie sous-jacente | …",
+       "Anémie sévère mal tolérée, angor ou décompensation | Transfusion d'un concentré érythrocytaire puis réévaluation, seuil 70 g/L ou 80 g/L si coronarien | Seconde unité seulement si symptômes persistants | Fer IV après stabilisation pour reconstituer les réserves | Insuffisance cardiaque : …"
+      ],
+      "pkpd": [
+       "Sulfate ferreux (Tardyferon) — 1 comprimé de 80 mg de fer élément par jour ou un jour sur deux à jeun ; jusqu'à 2 comprimés par jour dans les carences sévères chez l'adulte ; pas d'adaptation rénale",
+       "Complexe d'hydroxyde de fer(III) polymaltose (Maltofer) — 100 mg de fer élément une fois par jour, jusqu'à 200 mg/j dans les carences sévères, pendant ou après le repas",
+       "Carboxymaltose ferrique (Ferinject) — 500 à 1 000 mg par perfusion d'au moins 15 minutes, maximum 20 mg/kg par administration et 1 000 mg par semaine ; dose totale selon le poids et l'hémoglobine ; …",
+       "Complexe d'hydroxyde de fer(III) saccharose (Venofer) — 100 à 200 mg par injection lente ou perfusion, au maximum 200 mg par administration et trois fois par semaine ; dose totale calculée selon le …",
+       "Acide tranexamique (Cyklokapron) — 1 g trois fois par jour par voie orale pendant les règles, au maximum 4 à 5 jours ; réduction de la dose lorsque le DFGe est inférieur à 30"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Tardyferon (n° 37448), Maltofer (n° 30124), Ferinject (n° 57851), Venofer (n° 15398)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des préparations martiales et de l'acide tranexamique",
+       "Forum Médical Suisse et Société suisse d'hématologie : Articles de synthèse sur le diagnostic et le traitement de la carence martiale en médecine de premier …",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes Top 5 de la médecine interne générale et de l'hématologie"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la carence martiale et de l'anémie ferriprive (1re, 2e et 3e ligne)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Adaptations grossesse, enfant, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "Carence martiale sans anémie, ferritine inférieure à 30 µg/L, fatigue",
+        "Fer oral 80 à 100 mg de fer élément un jour sur deux à jeun (Tardyferon 80 mg, Maltofer 100 mg) pendant 3 mois",
+        "Changement de sel si intolérance ; fer IV si échec documenté",
+        "Recherche d'une malabsorption si absence de remontée de la ferritine",
+        "Grossesse : fer oral 60 à 100 mg/j ; enfant : 3 à 6 mg/kg/j"
+       ],
+       [
+        "Anémie ferriprive légère à modérée stable",
+        "Fer oral 80 à 100 mg de fer élément par jour ou un jour sur deux, traitement de la cause",
+        "Carboxymaltose ferrique 500 à 1 000 mg IV, maximum 20 mg/kg et 1 000 mg par semaine, si échec ou intolérance",
+        "Hydroxyde de fer saccharose 200 mg IV par injection, au maximum trois fois par semaine",
+        "Sujet âgé : doses plus faibles mieux tolérées ; grossesse : fer IV seulement au 2e ou 3e trimestre"
+       ],
+       [
+        "Malabsorption, maladie inflammatoire intestinale, chirurgie bariatrique",
+        "Fer IV d'emblée, carboxymaltose ferrique 1 000 mg puis 500 mg selon le déficit calculé",
+        "Répétition selon ferritine et hémoglobine à 8 à 12 semaines",
+        "Avis gastro-entérologique et traitement de la maladie sous-jacente",
+        "Contrôle du phosphate si perfusions répétées de carboxymaltose"
+       ],
+       [
+        "Anémie sévère mal tolérée, angor ou décompensation",
+        "Transfusion d'un concentré érythrocytaire puis réévaluation, seuil 70 g/L ou 80 g/L si coronarien",
+        "Seconde unité seulement si symptômes persistants",
+        "Fer IV après stabilisation pour reconstituer les réserves",
+        "Insuffisance cardiaque : transfusion lente et furosémide si surcharge"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "dx7",
+     "type": "profil",
+     "label": "Hypothyroïdie primaire",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une asthénie avec frilosité, prise de poids et constipation oriente vers une hypothyroïdie.",
+     "si": "Le patient présente une asthénie, une frilosité, une prise de poids, une constipation et une peau sèche.",
+     "geste": "Le médecin dose la TSH puis la T4 libre et substitue par lévothyroxine, à dose réduite chez le sujet âgé ou coronarien.",
+     "mecanisme": {
+      "declencheur": "Une thyroïdite auto-immune détruit la glande thyroïde.",
+      "cascade": "La baisse des hormones thyroïdiennes ralentit le métabolisme basal.",
+      "consequence_cible": "Le patient se sent ralenti ; la lévothyroxine corrige le déficit."
+     },
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "E03.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Le coma myxœdémateux associe hypothermie, bradycardie, troubles de conscience et hyponatrémie.",
+       "Une substitution trop rapide chez le coronarien peut provoquer un angor ou un infarctus.",
+       "L'hydrocortisone précède la lévothyroxine en cas d'insuffisance surrénalienne suspectée.",
+       "Une femme traitée qui découvre une grossesse augmente sa dose d'environ 25 à 30 % sans attendre."
+      ],
+      "diagnostic": [
+       "Une TSH élevée avec une T4 libre basse affirme l'hypothyroïdie primaire avérée.",
+       "L'hypothyroïdie infraclinique doit être confirmée par un second dosage après 6 à 12 semaines.",
+       "La biotine à forte dose fausse les immunodosages thyroïdiens."
+      ],
+      "conduite_aigue": [
+       "Le coma myxœdémateux impose une hospitalisation en soins intensifs et un traitement sans attendre les résultats.",
+       "L'hydrocortisone 100 mg IV précède la lévothyroxine intraveineuse à dose de charge de 200 à 400 µg.",
+       "Le réchauffement doit rester passif, car le réchauffement actif provoque un collapsus.",
+       "L'hyponatrémie se corrige sans dépasser 8 à 10 mmol/L par 24 heures."
+      ],
+      "protocole_lignes": [
+       "Hypothyroïdie avérée de l'adulte jeune sans cardiopathie | Lévothyroxine 1,6 µg/kg/j le matin à jeun (Euthyrox, Eltroxin-LF) | Ajustement par paliers de 12,5 à 25 µg selon la TSH à 6 à 8 semaines | Forme en capsule molle Tirosint si malabsorption, café ou IPP indispensables | DFGe inférieur à 30 : …",
+       "Sujet âgé ou coronarien | Lévothyroxine 12,5 à 25 µg/j | Paliers de 12,5 à 25 µg toutes les 6 à 8 semaines selon tolérance | Avis cardiologique et endocrinologique si angor, revascularisation à discuter | Cible TSH 4 à 6 mU/L acceptable après 70 à 80 ans",
+       "Hypothyroïdie infraclinique avec TSH supérieure à 10 mU/L ou symptômes nets chez le jeune | Lévothyroxine 25 à 50 µg/j | Réévaluation des symptômes après 3 à 6 mois de TSH normalisée | Arrêt si absence de bénéfice dans la forme légère | Plus de 70 ans et TSH inférieure à 10 mU/L : surveillance sans …",
+       "Grossesse chez une femme traitée | Augmentation de 25 à 30 % de la dose dès la confirmation, soit environ 2 comprimés supplémentaires par semaine | TSH toutes les 4 semaines jusqu'à 20 semaines, cible inférieure à 2,5 mU/L au premier trimestre | Suivi endocrinologique et obstétrical conjoint | …"
+      ],
+      "pkpd": [
+       "Lévothyroxine sodique (Euthyrox) — 1,6 µg/kg/j chez l'adulte jeune ; 12,5 à 25 µg/j chez le sujet âgé ou coronarien avec paliers de 12,5 à 25 µg toutes les 6 à 8 semaines ; prise le matin à jeun 30 …",
+       "Lévothyroxine sodique en capsules molles (Tirosint) — Même dose que la lévothyroxine en comprimés, soit environ 1,6 µg/kg/j, adaptée selon la TSH ; contrôle de la TSH 6 à 8 semaines après un …",
+       "Lévothyroxine sodique (Eltroxin-LF) — Dose identique à celle des autres lévothyroxines, adaptée selon la TSH ; début à 12,5 à 25 µg/j chez le sujet âgé ou coronarien",
+       "Hydrocortisone (Solu-Cortef) — 100 mg IV en bolus puis 50 à 100 mg IV toutes les 6 à 8 heures, avant ou en même temps que la lévothyroxine IV, jusqu'à exclusion d'une insuffisance surrénalienne",
+       "Tétracosactide (Synacthen) — 250 µg IV ou IM, cortisol mesuré avant puis 30 et 60 minutes après l'injection ; pas d'adaptation rénale"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Euthyrox (n° 54949), Eltroxin-LF (n° 29812), Tirosint (n° 57455), Solu-Cortef (n° …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des hormones thyroïdiennes et des glucocorticoïdes",
+       "Université de Berne et consortium TRUST : Thyroid hormone therapy for older adults with subclinical hypothyroidism (essai TRUST)",
+       "Office fédéral de la sécurité alimentaire et des affaires vétérinaires (OSAV) : Iodation du sel et monitorage national du statut iodé de la population suisse"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'hypothyroïdie primaire (1re, 2e et 3e ligne)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Adaptations grossesse, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "Hypothyroïdie avérée de l'adulte jeune sans cardiopathie",
+        "Lévothyroxine 1,6 µg/kg/j le matin à jeun (Euthyrox, Eltroxin-LF)",
+        "Ajustement par paliers de 12,5 à 25 µg selon la TSH à 6 à 8 semaines",
+        "Forme en capsule molle Tirosint si malabsorption, café ou IPP indispensables",
+        "DFGe inférieur à 30 : pas d'adaptation spécifique, besoins augmentés si syndrome néphrotique"
+       ],
+       [
+        "Sujet âgé ou coronarien",
+        "Lévothyroxine 12,5 à 25 µg/j",
+        "Paliers de 12,5 à 25 µg toutes les 6 à 8 semaines selon tolérance",
+        "Avis cardiologique et endocrinologique si angor, revascularisation à discuter",
+        "Cible TSH 4 à 6 mU/L acceptable après 70 à 80 ans"
+       ],
+       [
+        "Hypothyroïdie infraclinique avec TSH supérieure à 10 mU/L ou symptômes nets chez le jeune",
+        "Lévothyroxine 25 à 50 µg/j",
+        "Réévaluation des symptômes après 3 à 6 mois de TSH normalisée",
+        "Arrêt si absence de bénéfice dans la forme légère",
+        "Plus de 70 ans et TSH inférieure à 10 mU/L : surveillance sans traitement"
+       ],
+       [
+        "Grossesse chez une femme traitée",
+        "Augmentation de 25 à 30 % de la dose dès la confirmation, soit environ 2 comprimés supplémentaires par semaine",
+        "TSH toutes les 4 semaines jusqu'à 20 semaines, cible inférieure à 2,5 mU/L au premier trimestre",
+        "Suivi endocrinologique et obstétrical conjoint",
+        "Retour à la dose antérieure après l'accouchement et TSH à 6 semaines"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "dx8",
+     "type": "profil",
+     "label": "Effet indésirable médicamenteux (polymédication / iatrogénie)",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un malaise apparu après une modification de traitement oriente vers un effet indésirable médicamenteux.",
+     "si": "Le patient polymédiqué présente un malaise, une confusion, une bradycardie ou une chute après l'introduction ou l'augmentation d'un médicament.",
+     "geste": "Le médecin relit la liste des médicaments, dose natrémie, kaliémie et créatinine, suspend le médicament imputable et n'arrête jamais brutalement un bêtabloquant, une benzodiazépine ou un corticoïde.",
+     "mecanisme": {
+      "declencheur": "Un médicament s'accumule ou interagit avec un autre chez un patient fragile.",
+      "cascade": "L'effet pharmacologique excessif provoque hyponatrémie, bradycardie, insuffisance rénale ou hyperkaliémie.",
+      "consequence_cible": "Le malaise s'installe ; la révision du traitement le corrige."
+     },
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "T88.7",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une bradycardie inférieure à 40/min ou un bloc de haut degré impose l'hospitalisation.",
+       "Un délirium sous traitement fait rechercher hyponatrémie, hypoglycémie et rétention urinaire.",
+       "Une chute sous anticoagulant impose d'exclure une hémorragie intracrânienne.",
+       "Une toxidermie bulleuse impose l'arrêt de tous les suspects et l'hospitalisation."
+      ],
+      "diagnostic": [
+       "Une bradycardie inférieure à 40/min ou un bloc de haut degré impose l'hospitalisation.",
+       "Un délirium sous traitement fait rechercher hyponatrémie, hypoglycémie et rétention urinaire.",
+       "Une chute sous anticoagulant impose d'exclure une hémorragie intracrânienne."
+      ],
+      "conduite_aigue": [
+       "Un bêtabloquant, une benzodiazépine ou un corticoïde ne s'arrêtent jamais brutalement.",
+       "Une hyponatrémie sévère symptomatique reçoit 150 mL de NaCl 3 % en 20 minutes.",
+       "Une bradycardie symptomatique reçoit atropine 0,5 mg IV jusqu'à 3 mg.",
+       "Le « triple whammy » impose l'arrêt de l'AINS et la suspension de l'IEC et du diurétique."
+      ],
+      "protocole_lignes": [
+       "Hyponatrémie sous thiazidique ou ISRS | Arrêt du thiazidique ou de l'ISRS ; restriction hydrique à 800 à 1 000 mL par jour si euvolémie | NaCl 3 % 150 mL IV en 20 minutes si symptômes sévères, jusqu'à 3 fois | Soins intensifs si convulsions ou coma ; avis néphrologique | Correction de 10 mmol/L par …",
+       "Bradycardie sous bêtabloquant ou digoxine | Suspension du médicament ; atropine 0,5 mg IV toutes les 3 à 5 minutes, maximum 3 mg | Isoprénaline ou adrénaline 2 à 10 µg/min IV ; glucagon 5 mg IV si surdosage en bêtabloquant | Entraînement électrosystolique ; fragments Fab antidigoxine si …",
+       "Insuffisance rénale aiguë du « triple whammy » | Arrêt de l'AINS ; suspension de l'IEC ou du sartan, du diurétique et de la metformine | Réhydratation par NaCl 0,9 % 500 à 1 000 mL selon la volémie | Avis néphrologique si oligurie ou potassium supérieur à 6,5 mmol/L | Créatinine à 48 heures puis à …",
+       "Hyperkaliémie médicamenteuse | Arrêt de la spironolactone, du triméthoprime ou de l'IEC ; gluconate de calcium 10 % 10 mL IV si ECG anormal | Insuline rapide 10 UI dans 50 mL de glucose 50 % ; salbutamol 10 à 20 mg en nébulisation | Hémodialyse si hyperkaliémie réfractaire ou insuffisance rénale …"
+      ],
+      "pkpd": [
+       "Ibuprofène (Brufen) — 400 mg PO jusqu'à 3 fois par jour, maximum 1 200 mg en automédication et 2 400 mg sur prescription ; durée la plus courte possible ; contre-indiqué si DFGe inférieur à 30 et dès …",
+       "Hydrochlorothiazide (Esidrex et associations fixes) — 12,5 à 25 mg PO une fois par jour le matin ; efficacité réduite si DFGe inférieur à 30 ; sujet âgé : débuter à 12,5 mg ; grossesse : à éviter",
+       "Digoxine (Digoxin Sandoz) — 0,125 mg PO par jour chez le sujet âgé, 0,0625 mg si insuffisance rénale ; dose divisée par 2 si association à l'amiodarone ; DFGe inférieur à 30 : avis spécialisé et …",
+       "Sertraline (Zoloft) — Début à 25 mg PO par jour chez le sujet âgé, puis 50 mg ; maximum 200 mg par jour ; aucune adaptation rénale nécessaire ; insuffisance hépatique : dose réduite",
+       "Paracétamol (Dafalgan) — 1 g PO jusqu'à 3 à 4 fois par jour, intervalle d'au moins 4 heures, maximum 4 g par jour ; 3 g si sujet âgé fragile, poids inférieur à 50 kg ou consommation d'alcool ; …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Brufen (n° 45031), Zoloft (n° 52251), Dafalgan (n° 47503), hydrochlorothiazide et …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies et contrôle des interactions des médicaments cités",
+       "Swissmedic — Pharmacovigilance : Annonce des effets indésirables des médicaments par le portail ElViS",
+       "smarter medicine — Choosing Wisely Switzerland : Listes Top 5 de médecine interne générale ambulatoire et de gériatrie"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique des effets indésirables médicamenteux fréquents (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Hyponatrémie sous thiazidique ou ISRS",
+        "Arrêt du thiazidique ou de l'ISRS ; restriction hydrique à 800 à 1 000 mL par jour si euvolémie",
+        "NaCl 3 % 150 mL IV en 20 minutes si symptômes sévères, jusqu'à 3 fois",
+        "Soins intensifs si convulsions ou coma ; avis néphrologique",
+        "Correction de 10 mmol/L par 24 heures au maximum ; sujet âgé et dénutri : 8 mmol/L ; grossesse : même règle"
+       ],
+       [
+        "Bradycardie sous bêtabloquant ou digoxine",
+        "Suspension du médicament ; atropine 0,5 mg IV toutes les 3 à 5 minutes, maximum 3 mg",
+        "Isoprénaline ou adrénaline 2 à 10 µg/min IV ; glucagon 5 mg IV si surdosage en bêtabloquant",
+        "Entraînement électrosystolique ; fragments Fab antidigoxine si intoxication digitalique grave",
+        "ECG continu 24 heures ; DFGe inférieur à 30 : digoxine contre-indiquée ou dose réduite de moitié"
+       ],
+       [
+        "Insuffisance rénale aiguë du « triple whammy »",
+        "Arrêt de l'AINS ; suspension de l'IEC ou du sartan, du diurétique et de la metformine",
+        "Réhydratation par NaCl 0,9 % 500 à 1 000 mL selon la volémie",
+        "Avis néphrologique si oligurie ou potassium supérieur à 6,5 mmol/L",
+        "Créatinine à 48 heures puis à 7 jours ; reprise progressive de l'IEC après normalisation"
+       ],
+       [
+        "Hyperkaliémie médicamenteuse",
+        "Arrêt de la spironolactone, du triméthoprime ou de l'IEC ; gluconate de calcium 10 % 10 mL IV si ECG anormal",
+        "Insuline rapide 10 UI dans 50 mL de glucose 50 % ; salbutamol 10 à 20 mg en nébulisation",
+        "Hémodialyse si hyperkaliémie réfractaire ou insuffisance rénale anurique",
+        "Contrôle du potassium à 1, 2 et 4 heures ; sujet âgé : surveillance glycémique après l'insuline"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "dx9",
+     "type": "profil",
+     "label": "Mononucléose infectieuse (primo-infection EBV)",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une angine avec adénopathies cervicales et grande asthénie chez l'adulte jeune oriente vers une mononucléose.",
+     "si": "Le patient présente une angine, des adénopathies cervicales, une fièvre et une asthénie marquée, parfois un exanthème après amoxicilline.",
+     "geste": "Le médecin demande la formule sanguine et la sérologie EBV, prescrit le paracétamol et recherche une obstruction des voies aériennes ou une cytopénie.",
+     "mecanisme": {
+      "declencheur": "Le virus d'Epstein-Barr infecte les lymphocytes B.",
+      "cascade": "Les lymphocytes T cytotoxiques prolifèrent et infiltrent ganglions, rate et foie.",
+      "consequence_cible": "L'asthénie dure des semaines ; le traitement reste symptomatique."
+     },
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "B27.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "L'anamnèse recherche systématiquement la prise préalable d'amoxicilline (déclenchant un exanthème dans > 90 % des cas) afin d'éviter un faux diagnostic d'allergie.",
+       "L'interrogatoire explore les conduites à risque VIH, la grossesse, le contact avec la viande crue ou les chats et les traitements anticonvulsivants.",
+       "La pratique de sports de contact ou d'efforts intenses doit être recensée d'emblée pour instaurer une éviction d'au moins 3 semaines.",
+       "La recherche active des signes de rupture splénique, d'obstruction pharyngée, d'hémolyse et d'immunodépression sécurise la prise en charge ambulatoire."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif associe clinique évocatrice, lymphocytose >= 40–50 % avec > 10 % de lymphocytes atypiques et positivité du test hétérophile ou de la sérologie EBV.",
+       "Le test hétérophile a une sensibilité de 87 % et une spécificité de 91 %, mais donne souvent des faux négatifs durant la 1re semaine et avant 5 ans.",
+       "Le profil sérologique de primo-infection EBV associe VCA-IgM positif, VCA-IgG positif et EBNA-IgG négatif."
+      ],
+      "protocole_lignes": [
+       "1re ligne — Fièvre et douleur pharyngée (mononucléose non compliquée) | Paracétamol (Paracetamol Stada, AIPS 58530 / Dafalgan, AIPS 47503) + hydratation orale | Adulte et > 40 kg : 500 à 1000 mg PO toutes les 4 à 8 h, max 4 g/j ; Enfant 9–12 ans (30–40 kg) : 400–600 mg/prise, max 2 g/j | Durée …",
+       "2e ligne — Odynophagie intense insuffisamment soulagée par paracétamol | Ibuprofène (Ibuprofen-Mepha Teva, AIPS 49156) | Adulte : 400 mg PO en dose simple, max 2400 mg/j ; Enfant dès 6 ans : 20 mg/kg/j répartis en plusieurs prises | Durée courte (3–7 j) pendant les repas ; éviter si thrombopénie, …",
+       "3e ligne (Urgence compliquée uniquement) — Obstruction des voies aériennes, AHAI ou thrombopénie < 30 G/L | Prednisone (Prednisone Streuli, AIPS 29349) ou méthylprednisolone IV hospitalière | Forme aiguë sans risque vital immédiat (hématologie) : 15 à 30 mg/j PO (dose usuelle 5–60 mg/j selon avis …",
+       "Co-infection streptococcique documentée (test rapide positif) | Phénoxyméthylpénicilline (Pénicilline V) ou Clarithromycine si allergie vraie — PROSCRIRE Amoxicilline (AIPS 49923) | Pénicilline V 1 Mio UI PO 3x/j pendant 10 j (ou selon schéma suisse pédiatrique) ; JAMAIS d'amoxicilline (> 90 % …"
+      ],
+      "pkpd": [
+       "Paracétamol — Adulte et adolescent > 40 kg : 500 à 1000 mg PO toutes les 4 à 8 heures, maximum 4 g par jour ; Enfant 9 à 12 ans (30 à 40 kg) : 400 à 600 mg par prise, maximum 2 g par jour.",
+       "Ibuprofène — Adulte : 400 mg PO en dose unitaire toutes les 6 à 8 heures, maximum 2400 mg par jour ; Enfant dès 6 ans : 20 mg/kg par jour répartis en 3 à 4 prises.",
+       "Prednisone — Maladie aiguë sans risque vital (complication hématologique modérée) : 15 à 30 mg/j PO (plage générale 5 à 60 mg/j ; seuil de Cushing 7,5 mg/j). En cas d'obstruction aiguë des voies …",
+       "Amoxicilline — Aucune posologie dans la mononucléose infectieuse : molécule à proscrire formellement (posologie usuelle hors EBV chez l'adulte > 40 kg : 1500 à 3000 mg/j en 3 à 4 prises).",
+       "Valaciclovir (prodrogue de l'aciclovir) — Non indiqué en routine dans la mononucléose infectieuse (à titre indicatif AIPS hors EBV : zona 1000 mg 3 fois/j pendant 7 jours ; herpès 500 mg 2 fois/j …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle des médicaments (AIPS) : Monographies officielles Paracetamol Stada (58530), Ibuprofen-Mepha Teva (49156), Prednisone …",
+       "Swiss Medical Weekly (SMW) : Splenic rupture or infarction associated with Epstein-Barr virus infectious mononucleosis: a systematic literature review (Toti …",
+       "Office fédéral de la santé publique (OFSP) & Cohorte pédiatrique suisse (Bronz et al.) : Plan de vaccination suisse 2026 (absence de vaccin EBV) et étude …",
+       "Compendium Suisse des Médicaments (HCI Solutions) & Ultravist AIPS : Fiches pharmacologiques antalgiques, corticoïdes et précautions des produits de contraste …"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique : 1re, 2e et 3e Ligne, Posologies Suisses et Suivi",
+      "colonnes": [
+       "Ligne / Contexte Clinique",
+       "Molécule / Intervention (DCI / Spécialité)",
+       "Posologie & Modalités Suisses (AIPS / Compendium)",
+       "Durée, Escalade & Critères de Suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Fièvre et douleur pharyngée (mononucléose non compliquée)",
+        "Paracétamol (Paracetamol Stada, AIPS 58530 / Dafalgan, AIPS 47503) + hydratation orale",
+        "Adulte et > 40 kg : 500 à 1000 mg PO toutes les 4 à 8 h, max 4 g/j ; Enfant 9–12 ans (30–40 kg) : 400–600 mg/prise, max 2 g/j",
+        "Durée selon fièvre/douleur (habituellement 5–14 j) ; prudence et réduction de dose si cytolyse hépatique EBV marquée (contre-indiqué si insuffisance hépatique sévère)"
+       ],
+       [
+        "2e ligne — Odynophagie intense insuffisamment soulagée par paracétamol",
+        "Ibuprofène (Ibuprofen-Mepha Teva, AIPS 49156)",
+        "Adulte : 400 mg PO en dose simple, max 2400 mg/j ; Enfant dès 6 ans : 20 mg/kg/j répartis en plusieurs prises",
+        "Durée courte (3–7 j) pendant les repas ; éviter si thrombopénie, insuffisance rénale ou grossesse (contre-indiqué au 3e trimestre)"
+       ],
+       [
+        "3e ligne (Urgence compliquée uniquement) — Obstruction des voies aériennes, AHAI ou thrombopénie < 30 G/L",
+        "Prednisone (Prednisone Streuli, AIPS 29349) ou méthylprednisolone IV hospitalière",
+        "Forme aiguë sans risque vital immédiat (hématologie) : 15 à 30 mg/j PO (dose usuelle 5–60 mg/j selon avis spécialisé) ; voie IV si dysphagie/stridor",
+        "Durée courte de 5 à 10 j avec décroissance rapide ; jamais en routine pour une angine simple (Cochrane) ; avis ORL/anesthésie si stridor"
+       ],
+       [
+        "Co-infection streptococcique documentée (test rapide positif)",
+        "Phénoxyméthylpénicilline (Pénicilline V) ou Clarithromycine si allergie vraie — PROSCRIRE Amoxicilline (AIPS 49923)",
+        "Pénicilline V 1 Mio UI PO 3x/j pendant 10 j (ou selon schéma suisse pédiatrique) ; JAMAIS d'amoxicilline (> 90 % d'exanthème)",
+        "Contrôle clinique à 48–72 h et suivi de la tolérance cutanée"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "dx10",
+     "type": "profil",
+     "label": "Hépatite virale aiguë (VHA / VHB / VHE)",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un malaise pseudo-grippal suivi d'un ictère oriente vers une hépatite virale aiguë.",
+     "si": "Le patient présente une asthénie, des nausées, des urines foncées puis un ictère, après un voyage, un aliment à risque ou une exposition sexuelle.",
+     "geste": "Le médecin dose les transaminases, la bilirubine et le TP, demande les sérologies virales et transfère en centre de transplantation si une insuffisance hépatique aiguë apparaît.",
+     "mecanisme": {
+      "declencheur": "Un virus hépatotrope infecte les hépatocytes.",
+      "cascade": "La réponse immunitaire détruit les hépatocytes infectés.",
+      "consequence_cible": "La cytolyse provoque l'ictère ; une nécrose massive menace la fonction hépatique."
+     },
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "B17.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "L'ictère scléral apparaît au-delà d'une bilirubine d'environ 40 à 50 µmol/L.",
+       "Un foie qui diminue rapidement de taille signe une nécrose massive.",
+       "L'astérixis et la confusion annoncent une hépatite fulminante.",
+       "Les stigmates de cirrhose aggravent le pronostic d'une hépatite A ou E."
+      ],
+      "diagnostic": [
+       "Un INR supérieur à 1,5 ou un TP inférieur à 50 % impose l'hospitalisation.",
+       "Toute encéphalopathie impose le transfert en centre de transplantation.",
+       "L'hypoglycémie constitue un signe majeur d'hépatite fulminante."
+      ],
+      "conduite_aigue": [
+       "Une sensation de maladie pseudo-grippale précède souvent l'ictère de plusieurs jours.",
+       "Les virus A et E se transmettent par voie entérale, les virus B, C et D par voie parentérale ou sexuelle.",
+       "L'hépatite A ne se chronicise jamais, l'hépatite E seulement chez l'immunodéprimé.",
+       "L'insuffisance hépatique aiguë associe coagulopathie et encéphalopathie."
+      ],
+      "protocole_lignes": [
+       "Hépatite A ou E non compliquée | Repos, hydratation, arrêt de l'alcool ; paracétamol 500 mg à 1 g, maximum 2 g par jour ; métoclopramide 10 mg jusqu'à 3 fois par jour | Hospitalisation si vomissements incoercibles ou INR supérieur à 1,5 | Centre de transplantation si encéphalopathie | Contrôle …",
+       "Hépatite B aiguë sévère | Entécavir 0,5 mg PO par jour ou ténofovir disoproxil 245 mg PO par jour | Évaluation pour transplantation si encéphalopathie ou INR en hausse | Transplantation hépatique en urgence selon les critères du King's College | Poursuite au moins 3 mois après séroconversion HBs ; …",
+       "Insuffisance hépatique aiguë | Transfert en centre de transplantation ; glucose 10 % IV pour maintenir la glycémie au-dessus de 4 mmol/L | Acétylcystéine IV 150 mg/kg en 1 heure puis 12,5 mg/kg/h pendant 4 heures puis 6,25 mg/kg/h aux stades précoces | Transplantation hépatique en super-urgence | …",
+       "Hépatite E chronique de l'immunodéprimé | Réduction de l'immunosuppression, notamment du tacrolimus | Ribavirine 600 à 1 000 mg PO par jour pendant 3 mois | Prolongation à 6 mois si PCR positive dans les selles | Hémoglobine contrôlée chaque semaine ; DFGe inférieur à 30 : 200 mg par jour ; …"
+      ],
+      "pkpd": [
+       "Entécavir (Baraclude) — 0,5 mg PO une fois par jour à jeun ; 1 mg en cas de résistance à la lamivudine ; DFGe 30 à 49 : 0,25 mg par jour ; DFGe 10 à 29 : 0,15 mg par jour ; grossesse : non recommandé",
+       "Ténofovir disoproxil (Viread) — 245 mg PO une fois par jour avec un repas ; DFGe 30 à 49 : toutes les 48 heures ; DFGe inférieur à 30 : préférer le ténofovir alafénamide ou l'entécavir ; grossesse : …",
+       "Ribavirine (Copegus et génériques) — 600 à 1 000 mg PO par jour en 2 prises pendant 3 mois ; DFGe inférieur à 30 : 200 mg par jour ou un jour sur deux selon l'hémoglobine ; contre-indiquée pendant la …",
+       "Vaccin inactivé contre l'hépatite A (Havrix 1440, Havrix 720 junior) — Adulte : 1 dose IM de 1440 unités, rappel à 6 à 12 mois ; enfant de 1 à 15 ans : 720 unités ; après exposition : 1 dose dans les …",
+       "Vaccin recombinant contre l'hépatite B (Engerix-B 20 µg et 10 µg) — Adulte : 20 µg IM à 0, 1 et 6 mois ; adolescent de 11 à 15 ans : 2 doses de 20 µg à 0 et 4 à 6 mois ; dialysé : 40 µg selon un …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Baraclude, Viread, ribavirine, Havrix, Engerix-B, Dafalgan (n° 47503)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antiviraux contre le VHB et des vaccins contre les hépatites A et B",
+       "Office fédéral de la santé publique et Commission fédérale pour les vaccinations : Plan de vaccination suisse et recommandations de vaccination contre les …",
+       "European Association for the Study of the Liver : EASL 2017 Clinical Practice Guidelines on the management of hepatitis B virus infection"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'hépatite virale aiguë (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Hépatite A ou E non compliquée",
+        "Repos, hydratation, arrêt de l'alcool ; paracétamol 500 mg à 1 g, maximum 2 g par jour ; métoclopramide 10 mg jusqu'à 3 fois par jour",
+        "Hospitalisation si vomissements incoercibles ou INR supérieur à 1,5",
+        "Centre de transplantation si encéphalopathie",
+        "Contrôle hebdomadaire jusqu'à normalisation ; sujet âgé : surveillance rapprochée ; métoclopramide réduit de moitié si DFGe inférieur à 30"
+       ],
+       [
+        "Hépatite B aiguë sévère",
+        "Entécavir 0,5 mg PO par jour ou ténofovir disoproxil 245 mg PO par jour",
+        "Évaluation pour transplantation si encéphalopathie ou INR en hausse",
+        "Transplantation hépatique en urgence selon les critères du King's College",
+        "Poursuite au moins 3 mois après séroconversion HBs ; DFGe inférieur à 30 : entécavir 0,15 mg par jour ; grossesse : ténofovir disoproxil"
+       ],
+       [
+        "Insuffisance hépatique aiguë",
+        "Transfert en centre de transplantation ; glucose 10 % IV pour maintenir la glycémie au-dessus de 4 mmol/L",
+        "Acétylcystéine IV 150 mg/kg en 1 heure puis 12,5 mg/kg/h pendant 4 heures puis 6,25 mg/kg/h aux stades précoces",
+        "Transplantation hépatique en super-urgence",
+        "Surveillance neurologique horaire ; aucun sédatif ; grossesse : extraction fœtale discutée"
+       ],
+       [
+        "Hépatite E chronique de l'immunodéprimé",
+        "Réduction de l'immunosuppression, notamment du tacrolimus",
+        "Ribavirine 600 à 1 000 mg PO par jour pendant 3 mois",
+        "Prolongation à 6 mois si PCR positive dans les selles",
+        "Hémoglobine contrôlée chaque semaine ; DFGe inférieur à 30 : 200 mg par jour ; grossesse : ribavirine contre-indiquée"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "dx11",
+     "type": "profil",
+     "label": "Polymyalgia rheumatica (pseudopolyarthrite rhizomélique)",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur et une raideur matinale des ceintures chez le sujet âgé orientent vers une polymyalgia rheumatica.",
+     "si": "Le patient âgé présente une douleur et une raideur des épaules et du bassin avec un syndrome inflammatoire.",
+     "geste": "Le médecin recherche une artérite à cellules géantes, prescrit la prednisone 12,5 à 25 mg par jour dans la forme isolée et 40 à 60 mg par jour en cas de suspicion d'artérite.",
+     "mecanisme": {
+      "declencheur": "Une inflammation auto-immune touche les bourses et les synoviales des ceintures.",
+      "cascade": "Les cytokines inflammatoires produisent raideur, douleur et altération de l'état général.",
+      "consequence_cible": "La raideur cède rapidement sous corticoïdes ; l'artérite menace la vision."
+     },
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "M35.3",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une suspicion d'artérite à cellules géantes impose la prednisone 40 à 60 mg par jour le jour même.",
+       "Des troubles visuels imposent un bolus de méthylprednisolone de 250 à 1 000 mg IV pendant 3 jours.",
+       "L'échographie ou la biopsie temporale reste contributive 1 à 2 semaines après le début des corticoïdes.",
+       "L'absence de réponse à 20 mg de prednisone après 1 semaine doit faire reconsidérer le diagnostic."
+      ],
+      "diagnostic": [
+       "Le diagnostic repose sur un faisceau d'arguments, en l'absence de test spécifique.",
+       "Un score ACR et EULAR d'au moins 4 sans échographie ou d'au moins 5 avec échographie permet la classification.",
+       "Une amélioration d'au moins 70 % en 48 à 72 heures sous prednisone conforte le diagnostic."
+      ],
+      "conduite_aigue": [
+       "La pseudopolyarthrite isolée justifie une prednisone de 12,5 à 25 mg par jour.",
+       "Une suspicion de maladie de Horton impose 40 à 60 mg par jour et un bolus IV en cas de trouble visuel.",
+       "Les AINS ne sont pas recommandés comme traitement de fond.",
+       "La prévention de l'ostéoporose cortisonique débute dès l'introduction des glucocorticoïdes."
+      ],
+      "protocole_lignes": [
+       "Pseudopolyarthrite isolée | Prednisone 12,5 à 25 mg/j le matin, réduction à 10 mg/j en 4 à 8 semaines puis 1 mg toutes les 4 semaines | Méthotrexate 7,5 à 15 mg par semaine avec acide folique 5 mg par semaine si rechute ou risque élevé d'effets indésirables | Tocilizumab ou sarilumab en centre de …",
+       "Rechute | Retour à la dernière dose efficace précédant la rechute | Décroissance sur 4 à 8 semaines jusqu'à la dose de rechute | Ajout de méthotrexate ou d'un inhibiteur de l'interleukine 6 | Contrôle clinique et CRP à 4 semaines",
+       "Suspicion d'artérite à cellules géantes sans trouble visuel | Prednisone 40 à 60 mg/j, soit 0,75 à 1 mg/kg, débutée le jour même | Filière rapide avec échographie vasculaire ou biopsie temporale dans les 7 jours | Tocilizumab 162 mg SC par semaine pour épargner les corticoïdes | Décroissance …",
+       "Artérite à cellules géantes avec trouble visuel | Méthylprednisolone 250 à 1 000 mg IV par jour pendant 3 jours | Relais par prednisone 1 mg/kg/j, maximum 60 mg/j | Avis ophtalmologique et rhumatologique urgent | Acuité visuelle quotidienne pendant l'hospitalisation"
+      ],
+      "pkpd": [
+       "Prednisone (Prednisone Streuli) — 12,5 à 25 mg/j le matin dans la pseudopolyarthrite ; 40 à 60 mg/j dans la maladie de Horton ; décroissance jusqu'à 10 mg/j en 4 à 8 semaines puis 1 mg toutes les 4 …",
+       "Méthylprednisolone (Solu-Medrol) — 250 à 1 000 mg IV par jour en 30 à 60 minutes pendant 3 jours, puis relais par prednisone 1 mg/kg/j, maximum 60 mg/j",
+       "Méthotrexate — 7,5 à 15 mg une fois par semaine PO ou SC, associé à l'acide folique 5 mg une fois par semaine à distance ; réduction de 50 % si DFGe de 30 à 59 ; contre-indiqué si DFGe inférieur à 30",
+       "Tocilizumab (RoActemra) — 162 mg SC une fois par semaine en association à une décroissance de la prednisone dans la maladie de Horton",
+       "Alendronate (Fosamax) — 70 mg une fois par semaine à jeun avec un grand verre d'eau, en position debout ou assise pendant 30 minutes ; déconseillé si DFGe inférieur à 35"
+      ],
+      "sources_suisses": [
+       "Swissmedic, information professionnelle suisse : Notices officielles : Prednisone Streuli (n° 29349), Solu-Medrol (n° 35112), Spiricort (n° 38840) et notices …",
+       "HCI Solutions, Compendium suisse des médicaments : Monographies des glucocorticoïdes, des immunomodulateurs et des bisphosphonates",
+       "Association suisse contre l'ostéoporose : Recommandations 2020 pour la prise en charge de l'ostéoporose, incluant l'ostéoporose induite par les glucocorticoïdes",
+       "Société suisse de rhumatologie : Informations et recommandations sur la pseudopolyarthrite rhizomélique et l'artérite à cellules géantes"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la pseudopolyarthrite rhizomélique (1re, 2e et 3e ligne)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Pseudopolyarthrite isolée",
+        "Prednisone 12,5 à 25 mg/j le matin, réduction à 10 mg/j en 4 à 8 semaines puis 1 mg toutes les 4 semaines",
+        "Méthotrexate 7,5 à 15 mg par semaine avec acide folique 5 mg par semaine si rechute ou risque élevé d'effets indésirables",
+        "Tocilizumab ou sarilumab en centre de rhumatologie selon l'autorisation en vigueur",
+        "CRP et clinique avant chaque palier ; durée totale de 12 à 18 mois"
+       ],
+       [
+        "Rechute",
+        "Retour à la dernière dose efficace précédant la rechute",
+        "Décroissance sur 4 à 8 semaines jusqu'à la dose de rechute",
+        "Ajout de méthotrexate ou d'un inhibiteur de l'interleukine 6",
+        "Contrôle clinique et CRP à 4 semaines"
+       ],
+       [
+        "Suspicion d'artérite à cellules géantes sans trouble visuel",
+        "Prednisone 40 à 60 mg/j, soit 0,75 à 1 mg/kg, débutée le jour même",
+        "Filière rapide avec échographie vasculaire ou biopsie temporale dans les 7 jours",
+        "Tocilizumab 162 mg SC par semaine pour épargner les corticoïdes",
+        "Décroissance jusqu'à 15 à 20 mg/j en 2 à 3 mois"
+       ],
+       [
+        "Artérite à cellules géantes avec trouble visuel",
+        "Méthylprednisolone 250 à 1 000 mg IV par jour pendant 3 jours",
+        "Relais par prednisone 1 mg/kg/j, maximum 60 mg/j",
+        "Avis ophtalmologique et rhumatologique urgent",
+        "Acuité visuelle quotidienne pendant l'hospitalisation"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "dx13",
+     "type": "profil",
+     "label": "Lymphome malin (Hodgkin ou non-hodgkinien)",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Des symptômes B avec adénopathies persistantes orientent vers un lymphome.",
+     "si": "Le patient présente une fièvre, des sueurs nocturnes, une perte de poids, des adénopathies indolores persistantes ou un prurit.",
+     "geste": "Le médecin demande la formule sanguine, les LDH et l'imagerie, puis adresse le patient pour une biopsie ganglionnaire diagnostique.",
+     "mecanisme": {
+      "declencheur": "Un clone lymphocytaire échappe au contrôle de la prolifération.",
+      "cascade": "Les cellules tumorales infiltrent les ganglions et libèrent des cytokines.",
+      "consequence_cible": "Les symptômes B apparaissent ; la chimiothérapie adaptée au type histologique vise la guérison."
+     },
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "C85.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "L'interrogatoire quantifie précisément la triade des symptômes B : fièvre > 38 °C, sueurs nocturnes trempant les draps et perte de poids > 10 % en 6 mois.",
+       "Un prurit sine materia chronique et une douleur ganglionnaire déclenchée par l'alcool orientent spécifiquement vers un lymphome de Hodgkin.",
+       "Une toux sèche ou une orthopnée fait rechercher une masse médiastinale compressive, fréquente dans le Hodgkin nodulaire sclérosant.",
+       "L'ancienneté supérieure à 4 semaines d'un ganglion indolore et croissant interdit l'expectative et impose la biopsie."
+      ],
+      "diagnostic": [
+       "Seule l'histologie avec immunohistochimie sur biopsie-exérèse d'un ganglion entier permet de poser le diagnostic positif et le sous-type OMS de lymphome.",
+       "La cytoponction à l'aiguille fine (précision 84 %) est insuffisante pour le diagnostic initial de lymphome et ne doit pas retarder la biopsie chirurgicale.",
+       "Il ne faut jamais prescrire de corticoïde avant la biopsie ganglionnaire hors urgence vitale décidée avec l'hématologue."
+      ],
+      "protocole_lignes": [
+       "1re ligne Urgence — Prévention/Traitement du syndrome de lyse tumorale (forte masse) | Hydratation IV + Allopurinol (Zyloric, AIPS 32917) ou Rasburicase (Fasturtec, AIPS 55789) | Allopurinol : début 100 mg/j PO puis 300–600 mg/j adulte (10–20 mg/kg/j max 400 mg/j enfant < 15 ans) ; OU Rasburicase : …",
+       "1re ligne Curative — Lymphome diffus à grandes cellules B CD20+ (protocole R-CHOP) | Rituximab (MabThera, AIPS 54378) + Cyclophosphamide (Endoxan, AIPS 25441) + Doxorubicine (Adriblastin, AIPS 50357) + Vincristine (AIPS 48000) + Prednisone (AIPS 69640) | Rituximab 375 mg/m² IV J1 (prémédication …",
+       "1re ligne Curative — Lymphome de Hodgkin CD30+ stade IV avancé | Brentuximab védotine (Adcetris, AIPS 62132) + AVD (ou ABVD / BrECADD selon stade Onkopedia) | Brentuximab védotine 1,2 mg/kg IV en 30 min aux J1 et J15 de cycles de 28 j + prophylaxie primaire G-CSF ; si ABVD : Bléomycine (AIPS 35856) …",
+       "2e ligne / Rechute — Lymphome de Hodgkin ou DLBCL réfractaire | Chimiothérapie de rattrapage + Autogreffe de cellules souches ou Thérapie CAR-T / anticorps bispécifiques | Protocoles hospitaliers universitaires (CHUV, HUG, USZ, Inselspital, USB) validés en tumor board SAKK | Évaluation par TEP-TDM …"
+      ],
+      "pkpd": [
+       "Rituximab — 375 mg/m² en perfusion intraveineuse (ou dose fixe SC après 1re perfusion IV tolérée selon schéma) au jour 1 de chaque cycle de CHOP pendant 6 à 8 cycles, précédée d'une prémédication par …",
+       "Doxorubicine (chlorhydrate) — En polychimiothérapie (R-CHOP, ABVD) : 30 à 60 mg/m² IV toutes les 2 à 3 semaines (monothérapie 75 mg/m² toutes les 3 semaines). Dose cumulée maximale absolue à vie : …",
+       "Vincristine (sulfate) — Adulte : 1,0 à 1,4 mg/m² une fois par cycle/semaine (plafond usuel à 2 mg par dose dans le R-CHOP) par voie intraveineuse STRICTE. Réduire la dose initiale de 50 % si la …",
+       "Brentuximab védotine — 1,2 mg/kg en perfusion intraveineuse de 30 minutes aux jours 1 et 15 de chaque cycle de 28 jours pendant 6 cycles avec AVD (doxorubicine, vinblastine, dacarbazine), avec …",
+       "Rasburicase — 0,20 mg/kg par jour en perfusion intraveineuse de 30 minutes diluée dans 50 mL de NaCl 0,9 %, pendant 1 à 7 jours maximum selon l'évolution de l'uricémie (principalement étudiée en …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle des médicaments (AIPS) : Monographies officielles MabThera (54378), Endoxan (25441), Adriblastin (50357), …",
+       "Office fédéral de la statistique (OFS) & NICER : Schweizerischer Krebsbericht 2021 (Rapport suisse sur le cancer, tableaux T 4.21.1 et T 4.22.1)",
+       "DGHO — Société allemande d'hématologie et d'oncologie médicale (référentiel Onkopedia adopté en Suisse) : Onkopedia Guidelines : Hodgkin Lymphom (2023) et …",
+       "International Conference on Malignant Lymphoma (Lugano) & Littérature diagnostique : Recommendations for initial evaluation, staging, and response assessment …"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole Thérapeutique : 1re, 2e et 3e Ligne, Posologies Suisses et Suivi",
+      "colonnes": [
+       "Ligne / Contexte Clinique",
+       "Molécule / Intervention (DCI / Spécialité)",
+       "Posologie & Modalités Suisses (AIPS / Compendium)",
+       "Durée, Escalade & Critères de Suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne Urgence — Prévention/Traitement du syndrome de lyse tumorale (forte masse)",
+        "Hydratation IV + Allopurinol (Zyloric, AIPS 32917) ou Rasburicase (Fasturtec, AIPS 55789)",
+        "Allopurinol : début 100 mg/j PO puis 300–600 mg/j adulte (10–20 mg/kg/j max 400 mg/j enfant < 15 ans) ; OU Rasburicase : 0,20 mg/kg/j IV en 30 min dans 50 mL NaCl 0,9 %",
+        "Rasburicase max 7 jours selon uricémie (contre-indiquée si déficit en G6PD !) ; contrôle kaliémie, uricémie, phosphatémie, créatinine toutes les 6–12 h"
+       ],
+       [
+        "1re ligne Curative — Lymphome diffus à grandes cellules B CD20+ (protocole R-CHOP)",
+        "Rituximab (MabThera, AIPS 54378) + Cyclophosphamide (Endoxan, AIPS 25441) + Doxorubicine (Adriblastin, AIPS 50357) + Vincristine (AIPS 48000) + Prednisone (AIPS 69640)",
+        "Rituximab 375 mg/m² IV J1 (prémédication paracétamol 1 g + antihistaminique) ; Doxorubicine 50 mg/m² IV J1 (cumul max 550 mg/m², ou 400 si RT médiastinale) ; Vincristine 1,4 mg/m² IV STRICTE (max 2 mg) ; Prednisone 5–60 mg/j selon schéma",
+        "6 à 8 cycles tous les 21 j ; contrôle NFS avant chaque cycle, sérologie VHB préalable obligatoire, FEVG régulière, TEP-TDM d'évaluation selon Lugano"
+       ],
+       [
+        "1re ligne Curative — Lymphome de Hodgkin CD30+ stade IV avancé",
+        "Brentuximab védotine (Adcetris, AIPS 62132) + AVD (ou ABVD / BrECADD selon stade Onkopedia)",
+        "Brentuximab védotine 1,2 mg/kg IV en 30 min aux J1 et J15 de cycles de 28 j + prophylaxie primaire G-CSF ; si ABVD : Bléomycine (AIPS 35856) 5–10 x 10³ UI/m² (JAMAIS avec Adcetris)",
+        "6 cycles de 28 jours ; surveillance neuropathie périphérique et toxicité pulmonaire ; escalade vers chimiothérapie de rattrapage + autogreffe en cas de rechute"
+       ],
+       [
+        "2e ligne / Rechute — Lymphome de Hodgkin ou DLBCL réfractaire",
+        "Chimiothérapie de rattrapage + Autogreffe de cellules souches ou Thérapie CAR-T / anticorps bispécifiques",
+        "Protocoles hospitaliers universitaires (CHUV, HUG, USZ, Inselspital, USB) validés en tumor board SAKK",
+        "Évaluation par TEP-TDM (Deauville <= 3 avant autogreffe) ; suivi infectieux et hématologique spécialisé"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    }
+   ],
+   "question": "Quel profil explique la sensation de maladie ?"
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "urgence présente"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucun drapeau rouge"
+  },
+  {
+   "de": "dx21",
+   "vers": "dx15",
+   "type": "transverse",
+   "label": "obstacle infecté : sepsis"
+  },
+  {
+   "de": "dx14",
+   "vers": "dx15",
+   "type": "transverse",
+   "label": "bactériémie : sepsis"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx9",
+   "type": "transverse",
+   "label": "angine et adénopathies"
+  },
+  {
+   "de": "dx3",
+   "vers": "dx4",
+   "type": "transverse",
+   "label": "travail seul ou toutes sphères"
+  },
+  {
+   "de": "dx10",
+   "vers": "dx9",
+   "type": "transverse",
+   "label": "cytolyse fébrile"
+  },
+  {
+   "de": "dx11",
+   "vers": "dx13",
+   "type": "transverse",
+   "label": "syndrome inflammatoire persistant"
+  },
+  {
+   "de": "dx6",
+   "vers": "dx13",
+   "type": "transverse",
+   "label": "anémie et symptômes B"
+  },
+  {
+   "de": "dx12",
+   "vers": "dx17",
+   "type": "retour",
+   "label": "vomissements : crise aiguë"
+  },
+  {
+   "de": "dx5",
+   "vers": "dx21",
+   "type": "retour",
+   "label": "fièvre et douleur lombaire"
+  },
+  {
+   "de": "dx8",
+   "vers": "dx22",
+   "type": "retour",
+   "label": "thiazidique ou ISRS : natrémie"
+  },
+  {
+   "de": "dx2",
+   "vers": "dx18",
+   "type": "retour",
+   "label": "diabétique qui vomit"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx3",
+   "type": "retour",
+   "label": "évaluer le risque suicidaire"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>
