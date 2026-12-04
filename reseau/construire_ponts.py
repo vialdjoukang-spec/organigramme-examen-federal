@@ -325,6 +325,29 @@ def main():
         if lien and lien["u"] not in {x["u"] for x in g["liens"][pf]}:
             g["liens"][pf].append(lien)
 
+    # Nom générique ← formes précisées : « Hyperkaliémie » reçoit les cascades, cours et atlas
+    # d'« Hyperkaliémie sévère… » (sens unique : la forme précisée garde ses seuls liens).
+    gl = list(grappes.values())
+    prefixes = defaultdict(set)
+    for i, g in enumerate(gl):
+        for v in g["alias"]:
+            m = v.split()
+            for k in (1, 2):
+                if len(m) > k:
+                    prefixes[" ".join(m[:k])].add(i)
+    for i, g in enumerate(gl):
+        for v in sorted(g["alias"]):
+            if len(v.split()) > 2 or len(v) < 8 or v in VIDES:
+                continue
+            for j in sorted(prefixes.get(v, ())):
+                if j == i:
+                    continue
+                for pf in ("cascade", "cours", "cs"):
+                    for l in gl[j]["liens"][pf]:
+                        if len(g["liens"][pf]) < MAX_PAR_PLATEFORME and l["u"] not in {x["u"] for x in g["liens"][pf]}:
+                            g["liens"][pf].append(l)
+                g["ssp"] |= gl[j]["ssp"]
+
     # Transversal : leçon dont le titre contient le nom (≥ 6 caractères)
     jt = J + "jeux/transversal-site/index.html"
     lecons = []
