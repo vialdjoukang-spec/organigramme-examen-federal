@@ -49,6 +49,11 @@ table.bio th{background:#f3f8fd}
 .corr .src{font-size:12.5px;color:var(--doux);margin-top:8px}
 .vide-msg{color:var(--doux);text-align:center;padding:60px 20px}
 .vide-msg b{color:var(--encre)}
+.cumul{background:#fff;border:1.5px solid var(--bord);border-radius:14px;padding:12px 14px;font-size:13.5px}
+.cumul h2{margin:0 0 6px;font:800 14.5px "Atkinson Hyperlegible Next",sans-serif;color:#0b1220}
+.cumul .ln{display:grid;grid-template-columns:86px 1fr 62px;gap:8px;align-items:center;margin:5px 0}
+.cumul .bar{height:9px;border-radius:5px;background:#e6edf4;overflow:hidden}.cumul .bar i{display:block;height:100%;border-radius:5px}
+.cumul .v{font:600 12.5px "Atkinson Hyperlegible Mono",monospace;text-align:right;color:#1d2733}.cumul a{color:#1f4f86;font-weight:700}
 @media (max-width:820px){main{grid-template-columns:1fr}aside{position:static}}
 </style></head>
 <body>
@@ -68,6 +73,7 @@ table.bio th{background:#f3f8fd}
   <label><input type="checkbox" id="fAlea" style="width:auto"> Ordre aléatoire</label>
   <div class="score" id="score">Score : 0 / 0</div>
  </div>
+ <div class="cumul" id="cumul" hidden></div>
 </aside>
 <section class="carte" id="carte"><div class="vide-msg">Chargement…</div></section>
 </main>
@@ -115,7 +121,7 @@ function afficher(){
   <p class="vignette">${esc(q.vignette)}</p>${bio(q.biologie)}<p class="question">${esc(q.question)}</p>${corps}
   <div class="actions"><button class="btn" id="valider">Valider</button><button class="btn sec" id="prec">← Précédente</button><button class="btn sec" id="suiv">Suivante →</button></div>
   <div class="corr" id="corr"></div>`;
-  lienSSP(q);
+  lienSSP(q);cumul(codeSSP(q.ssp));
   let choix=null;
   z.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{z.querySelectorAll(".opt").forEach(x=>x.classList.remove("choisi"));b.classList.add("choisi");choix=b.dataset.l;});
   z.querySelectorAll(".kp .vf button").forEach(b=>b.onclick=()=>{b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");});
@@ -127,7 +133,7 @@ function afficher(){
       juste=bons===q.kprime.length;rep=q.kprime.map((k,j)=>String.fromCharCode(97+j)+" "+(k.vrai?"+":"−")).join(" · ");}
     else if(q.format==="LongMenu"){const v=($("#lm").value||"").trim().toLowerCase();const ac=[q.longmenu.reponse,...(q.longmenu.acceptes||[])].map(x=>String(x).toLowerCase());juste=!!v&&ac.some(a=>a===v||a.includes(v)&&v.length>5);rep=q.longmenu.reponse;}
     else{if(!choix){alert("Choisissez une réponse.");return;}juste=choix===q.bonne;z.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.l===q.bonne)b.classList.add("juste");else if(b.dataset.l===choix)b.classList.add("faux");});rep=q.bonne;}
-    ETAT.fait++;if(juste)ETAT.ok++;$("#score").textContent=`Score : ${ETAT.ok} / ${ETAT.fait}`;
+    ETAT.fait++;if(juste)ETAT.ok++;try{window.VialProg&&VialProg.score(ETAT.p,q.id,codeSSP(q.ssp),juste)}catch(e){}$("#score").textContent=`Score : ${ETAT.ok} / ${ETAT.fait}`;
     const c=$("#corr");c.className="corr"+(juste?"":" ko");c.style.display="block";
     c.innerHTML=`<h3>${juste?"✔ Juste":"✘ Pas juste"} — réponse attendue : <span class="rep">${esc(rep)}</span></h3><pre>${esc(q.explication)}</pre>${q.details?`<details><summary>Détails de la correction</summary><pre>${esc(q.details)}</pre></details>`:""}${q.sources&&q.sources.length?`<div class="src">Sources : ${q.sources.map(esc).join(" · ")}</div>`:""}`;
     $("#valider").disabled=true;
@@ -138,6 +144,12 @@ function lienSSP(q){const c=codeSSP(q.ssp);if(!c)return;const go=()=>{const e=PO
   const L=PONTS.liens(e).filter(([g])=>g==="cascade"||g==="cours"||g==="cs");if(!L.length)return;
   z.innerHTML="Aller à : "+L.slice(0,3).map(([g,l])=>`<a href="${esc(l.u)}" title="${esc(l.t)}">${{cascade:"🧭",cours:"📘",cs:"🩺"}[g]} ${esc(l.t)}</a>`).join(" · ");z.hidden=false;};
   window.PONTS?PONTS.pret.then(go):window.addEventListener("ponts:pret",go,{once:true});}
+/* Score cumulé par SSP (toutes sessions, mémoire commune progression.js) : barre verte ≥ 80 %, grise 60–79 %, rouge < 60 %. */
+function cumul(c){const z=$("#cumul");c=ETAT.ssp||c;if(!window.VialProg||!c){z.hidden=true;return;}const Q=VialProg.etat().qcm[c]||{};const L=Object.entries(Q).filter(([,x])=>x.n);
+  if(!L.length){z.hidden=false;z.innerHTML=`<h2>Score cumulé · ${esc(c)}</h2><p style="margin:0">Vous n'avez encore répondu à aucune question de ce SSP.</p>`;return;}
+  let n=0,ok=0;L.forEach(([,x])=>{n+=x.n;ok+=x.ok});const col=t=>t>=.8?"#0f7a4b":t>=.6?"#7b8794":"#b3261e";
+  z.hidden=false;z.innerHTML=`<h2>Score cumulé · ${esc(c)} : ${Math.round(ok/n*100)} %</h2>`+L.map(([s,x])=>{const t=x.ok/x.n;return`<div class="ln" title="${x.ok} justes sur ${x.n} réponses, dernière le ${esc(x.d)}"><span>${esc(VialProg.SOURCES[s]||s)}</span><span class="bar"><i style="width:${Math.round(t*100)}%;background:${col(t)}"></i></span><span class="v">${x.ok}/${x.n}</span></div>`}).join("")+`<a href="${VialProg.PROGRES}">Ma progression et conseils →</a>`;}
+addEventListener("vialprog:change",()=>{const q=ETAT.liste[ETAT.i];cumul(q&&codeSSP(q.ssp))});addEventListener("vialprog:pret",()=>{const q=ETAT.liste[ETAT.i];cumul(q&&codeSSP(q.ssp))});
 ["#fCat","#fFmt","#fAlea"].forEach(s=>$(s).onchange=filtrer);$("#fTxt").oninput=()=>{clearTimeout(window._t);window._t=setTimeout(filtrer,250);};
 /* Hash lu par les ponts entre plateformes : #gemini&q=dyspnée (recherche texte) ou #xai&ssp=S4.16 (SSP exact). */
 const codeSSP=s=>{s=String(s||"").replace(/SSP/i,"").trim().toUpperCase();let m;if((m=s.match(/^([GSFO])(\d)\.(\d{1,2})$/)))return m[1]+m[2]+"."+(+m[3]);if((m=s.match(/^([SFO])(\d)(\d{2})$/)))return m[1]+m[2]+"."+(+m[3]);if((m=s.match(/^G(\d{1,2})$/)))return"G"+(+m[1]);return null;};
@@ -148,6 +160,7 @@ function montrerSSP(){const z=$("#fSSP");z.hidden=!ETAT.ssp;if(ETAT.ssp){z.inner
 window.addEventListener("hashchange",appliquerHash);
 (async()=>{await dessinerProds();await appliquerHash();})();
 </script>
+<script src="progression.js" defer></script>
 <script src="barre-commune.js" defer></script>
 <script src="ponts.js" data-zone="#corr" defer></script>
 </body></html>

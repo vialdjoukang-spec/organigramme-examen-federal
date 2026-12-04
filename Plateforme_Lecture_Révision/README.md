@@ -49,6 +49,18 @@ La plateforme réunit en un seul réseau tout ce que Vial lit et révise : les c
 - **Pages branchées :** toutes les cascades (injection au déploiement dans `pages.yml`), `reseau/qcm.html` (lien vers la cascade du SSP de la question ; hash `#gemini&q=mot` ou `#xai&ssp=S4.16`), Pentade, Paraclinique, Biologie, Sciences transversales (`#lecon=<id>`), plan Pharmacologie et corrections de l'Arène 45. Le réseau `pharmaco-reseau` reste à brancher par son agent (il lit déjà `#ouvrir=<id>`).
 - **Relancer :** `python3 reseau/construire_ponts.py --jeux <clone propre de Jeux_45_Spec>`, puis `python3 reseau/tester_ponts.py --http 120` après le déploiement.
 
+## 2 ter. Progression unifiée (5 décembre 2026)
+Une seule mémoire de progression sert toutes les plateformes, sans serveur : les deux sites GitHub Pages partagent l'origine `vialdjoukang-spec.github.io`, donc le même IndexedDB et le même localStorage.
+- **Module** : `reseau/progression.js`, chargé partout par `barre-commune.js` (une ligne suffit ailleurs). Stockage IndexedDB `vialprog` + miroir localStorage `vialprog-etat`, horodaté Europe/Zurich. Le préfixe n'est pas `orga-` : l'export, l'import et la restauration de l'organigramme n'y touchent jamais.
+- **API** : `VialProg.lu(plateforme, id, ssp, secondes)`, `VialProg.score(source, id, ssp, juste)`, `VialProg.etat()`, plus `section`, `cascade`, `exporter`, `importer`, `conseils`, `plan14`.
+- **Enregistré automatiquement** : temps de lecture réel par page (onglet visible et activité dans les 5 dernières minutes) ; parties vues dans le lecteur de cours (≥ 3 s dans la bande de lecture) ; réponses de l'Espace QCMs, des vignettes des cours et de l'arène 45 ; cascades menées jusqu'à une conclusion (vue A ou carte jouée).
+- **Organigramme** : `progression.js` est chargé en tête de `app_v2.html` ; à son ouverture, chaque journée où un cours audité a été lu ≥ 5 min devient une séance « Cours CK » accomplie (`vp-<SSP>-<date>`), ce qui alimente « SSP couverts » ; le plan de 14 jours s'ajoute en séances non accomplies. Rien n'est écrit si `orga-ef` n'existe pas encore ; une séance supprimée n'est jamais recréée. Un bloc « Conseils du jour » s'affiche sous les indicateurs.
+- **Tableau de bord** : `reseau/progres.html` (couverture G/S/F/O et grille des 248 SSP, lecture sur 14 jours, scores par SSP et producteur, SSP faibles, conseils R1–R7, plan de 14 jours, export/import). Accès : pastille 📈 de la tuile Lanceur dans la barre commune et bouton « Ma progression » du lanceur.
+- **Encarts** : jauge par carte du lanceur, barre de progression du SSP dans le lecteur, score cumulé par SSP dans l'Espace QCMs, conseils du jour dans l'organigramme.
+- **Index léger** : `reseau/construire_index_progression.py` produit `progression-index.json` (248 SSP : titres, cascades, QCM par producteur, fichiers de cours) au déploiement.
+- **Contrôle** : `python3 reseau/tester_progression.py [--base /tmp/site]` (lecture → QCM → cascade → arène 45 → tableau de bord → conseil → cours → organigramme ; captures 1440 et 390 px).
+- **Limites** : la mémoire vit dans un seul navigateur (exporter chaque semaine) ; les QCM Anthropic n'ont pas de code SSP exploitable ; la banque ChatGPT, Clinical Skills et les pages de Jeux_45_Spec autres que l'arène n'enregistrent que le temps de lecture.
+
 ## 3. Les six plateformes
 | Onglet | Adresse publiée | Dépôt et données | État |
 |---|---|---|---|

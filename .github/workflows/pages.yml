@@ -64,6 +64,8 @@ jobs:
           for d in atlas_shards atlas_shards_js status_media; do [ -d "$CS/data/$d" ] && cp -r "$CS/data/$d" _site/clinical-skills/data/; done
           sed -i 's#</body>#<script src="../../reseau/barre-commune.js" defer></script></body>#' _site/clinical-skills/app/index.html
           python3 reseau/construire_cours_audites.py 1_Master_EFMH_Situations_Starting_Point _site/cours-ssp _site/reseau/ponts.json
+          # Progression unifiée (reseau/progression.js) : index léger des 248 SSP (titres, cascades, QCM par producteur, fichiers de cours).
+          python3 reseau/construire_index_progression.py _site/reseau/ponts.json _site/cours-ssp/manifeste.json _site/reseau/progression-index.json
           mkdir -p _site/cascades && cp -r Cascade-SSP-Trees/. _site/cascades/ && rm -rf _site/cascades/_outils _site/cascades/_pilotes
           # Ponts entre plateformes (reseau/ponts.js + ponts.json) : branchés sur chaque cascade, juste après la barre commune.
           P='<script src="https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/ponts.js" defer></script>'

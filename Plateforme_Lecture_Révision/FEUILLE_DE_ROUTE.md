@@ -40,6 +40,11 @@
 - **Reste :** brancher `pharmaco-reseau` quand son agent aura fini (lien déjà prêt : `#ouvrir=<id>`) ; relancer `construire_ponts.py` après chaque lot de cascades, de cours ou de QCM (une action GitHub pourra le faire quand les deux dépôts seront lus ensemble) ; donner aux cours et à l'atlas Clinical Skills une ancre par diagnostic pour que le lien ouvre la section exacte.
 - **Fait quand :** chaque diagnostic d'une cascade ouvre son cours, sa pharmacologie, sa paraclinique et ses QCM en un survol.
 
+## Étape 6 ter — Progression unifiée (socle livré le 5 décembre 2026)
+- **Fait :** `reseau/progression.js` (mémoire unique IndexedDB + localStorage), tableau de bord `reseau/progres.html`, conseils R1–R7, plan de 14 jours versé dans l'organigramme, encarts (lanceur, lecteur, Espace QCMs, organigramme), test `reseau/tester_progression.py`.
+- **Reste :** enregistrer les scores de la banque ChatGPT et de Clinical Skills ; relier chaque QCM à son DD pour cibler la relecture ; donner un code SSP aux QCM Anthropic.
+- **Fait quand :** chaque plateforme qui pose une question appelle `VialProg.score`.
+
 ## Étape 7 — Lanceur vivant
 - **Quoi :** faire calculer par la CI, à chaque publication, l'état réel de chaque plateforme (nombre de SSP avec cascade, leçons auditées, pages en ligne) et l'écrire dans `registre.json` ; le lanceur l'affiche en jauges.
 - **Fait quand :** le lanceur se met à jour seul, sans édition manuelle.
@@ -60,4 +65,5 @@
 | Outils de cascade | `Cascade-SSP-Trees/_outils/` (copie) ; atelier du nuage `/home/claude/atelier/outils/` |
 | Réseau | `reseau/registre.json`, `reseau/barre-commune.js`, `reseau/index.html` |
 | Ponts | `reseau/construire_ponts.py` → `reseau/ponts.json` ; `reseau/ponts.js` ; contrôle `reseau/tester_ponts.py` |
+| Progression | `reseau/progression.js`, `reseau/progres.html`, `reseau/construire_index_progression.py`, contrôle `reseau/tester_progression.py` |
 | Coordination | `1_Master_EFMH_Situations_Starting_Point/_coordination_audit_cascades/` |

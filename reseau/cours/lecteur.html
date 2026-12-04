@@ -18,6 +18,9 @@ body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#e9f3ff 0,#f5f
 #nav a.dd .n{font:800 12px "Atkinson Hyperlegible Mono",monospace;color:#fff;background:linear-gradient(160deg,#3b475a,#131c2b);border-radius:8px;padding:3px 0;text-align:center;box-shadow:0 2px 0 #000,0 4px 8px -4px rgba(0,0,0,.5)}
 #nav a.dd.on{background:linear-gradient(135deg,var(--pale),var(--vifclair));color:var(--noir);outline:2px solid var(--pale2);box-shadow:0 8px 18px -10px var(--vif)}
 #nav a.dd.on .n{background:var(--noir);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#nav .prg{margin:8px 6px 10px;padding:9px 10px;border-radius:12px;background:#f5f8fc;border:1px solid var(--bord);font-size:12.5px;font-weight:700;color:var(--n2)}
+#nav .prg .bar{height:8px;border-radius:5px;background:#e3e8ef;margin:6px 0 4px;overflow:hidden}#nav .prg .bar i{display:block;height:100%;background:var(--vif);border-radius:5px;transition:width .4s}
+#nav .prg a{color:var(--fonce)}#nav a.dd .pc{display:block;font:700 11px "Atkinson Hyperlegible Mono",monospace;color:var(--fonce);margin-top:2px}
 #nav .casc{margin-top:12px;border-top:1px solid var(--bord);padding-top:10px}
 #nav .casc a{display:block;padding:7px 9px;border-radius:10px;color:var(--bleu);font-weight:800;text-decoration:none;font-size:14px}
 #nav .casc a:hover{background:#eef5ff}
@@ -95,7 +98,7 @@ async function go(){
     (SSP.cascade.length?`<div class="casc">${SSP.cascade.map(c=>`<a href="${esc(c.u)}">🧭 ${esc(c.t)}</a>`).join("")}</div>`:"");
   const k=SSP.code+"/"+fi.id;if(!CACHE[k])CACHE[k]=await (await fetch(`data/${encodeURIComponent(SSP.code)}/${fi.id}.json`)).json();
   {const i=SSP.fichiers.findIndex(x=>x.id===fi.id);let hs=0;for(const ch of SSP.code)hs=(hs*31+ch.charCodeAt(0))%360;document.documentElement.style.setProperty("--h",String((hs+i*67)%360));}
-  rendre(CACHE[k],fi);window.scrollTo(0,0);document.title=`${SSP.code} · ${fi.titre}`;
+  rendre(CACHE[k],fi);progresSSP();window.scrollTo(0,0);document.title=`${SSP.code} · ${fi.titre}`;
 }
 function marquer(txt,whys){let h=esc(txt);
   for(const w of whys){const t=w.terme.replace(/^Terme\s*/i,"").replace(/[«»"]/g,"").trim();if(t.length<4)continue;
@@ -137,8 +140,17 @@ function zoom(d){z=Math.max(-2,Math.min(4,z+d));R.setProperty("--fs",(16+z*1.5)+
 zoom(0);document.getElementById("plus").onclick=()=>zoom(1);document.getElementById("moins").onclick=()=>zoom(-1);
 const espion=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting){document.querySelectorAll("#plan a").forEach(a=>a.classList.toggle("vu",a.dataset.go===e.target.id));}}),{rootMargin:"-35% 0px -60% 0px"});
 new MutationObserver(()=>{espion.disconnect();document.querySelectorAll("#art section").forEach(x=>espion.observe(x));}).observe(document.getElementById("art"),{childList:true});
+/* Barre de progression du SSP (mémoire commune progression.js) : un fichier compte comme lu dès que 80 % de ses parties ont été vues ≥ 3 s. */
+function progresSSP(){const P=window.VialProg;if(!P||!SSP||!SSP.fichiers.length)return;const e=P.etat(),S=e.ssp[SSP.code]||{c:{}};let lus=0,vu=0,tot=0;
+  SSP.fichiers.forEach(x=>{const F=S.c[x.id],t=(F&&F.n)||x.sections||14,n=F?Object.keys(F.vu||{}).length:0;vu+=Math.min(n,t);tot+=t;const pc=t?Math.min(1,n/t):0;if(pc>=.8)lus++;
+    const a=document.querySelector(`#nav a.dd[href="#${SSP.code}/${x.id}"] span:last-child`);if(a){let m=a.querySelector(".pc");if(!m){m=document.createElement("small");m.className="pc";a.appendChild(m);}m.textContent=pc>=.8?"✓ lu":n?Math.round(pc*100)+" % vu":"";}});
+  let z=document.querySelector("#nav .prg");if(!z){z=document.createElement("div");z.className="prg";document.querySelector("#nav .ssp").after(z);}
+  const min=Math.round(Object.values(S.c).reduce((a,F)=>a+(F.s||0),0)/60);
+  z.innerHTML=`Progression du SSP : ${lus} / ${SSP.fichiers.length} fichiers lus<div class="bar" title="${vu} parties vues sur ${tot}"><i style="width:${tot?Math.round(vu/tot*100):0}%"></i></div>${Math.round(vu/Math.max(1,tot)*100)} % des parties vues · ${min} min de lecture · <a href="${P.PROGRES}">Ma progression</a>`;}
+addEventListener("vialprog:change",()=>{clearTimeout(window._pg);window._pg=setTimeout(progresSSP,300)});addEventListener("vialprog:pret",progresSSP);
 addEventListener("hashchange",go);go();
 </script>
+<script src="../reseau/progression.js" defer></script>
 <script src="../reseau/barre-commune.js" defer></script>
 <script src="../reseau/ponts.js" defer></script>
 </body></html>
