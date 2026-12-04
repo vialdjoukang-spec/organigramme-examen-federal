@@ -68,23 +68,6 @@ La fiche auditée fait foi. Chaque écart est à corriger dans la cascade par Or
 | 141 | F1.12 | 18 | 461 | 0 / 0 / 0 / 0 / 0 |
 | 142 | F1.13 | 17 | 453 | 0 / 0 / 0 / 0 / 0 |
 | 143 | F1.14 | 18 | 476 | 0 / 0 / 0 / 0 / 0 |
-| 144 | F1.15 | 20 | 91 | 0 / 0 / 0 / 3 / 0 |
-| 145 | F1.16 | 19 | 79 | 0 / 0 / 1 / 3 / 0 |
+| 144 | F1.15 | 20 | 720 | 0 / 0 / 0 / 0 / 0 |
+| 145 | F1.16 | 19 | 643 | 0 / 0 / 0 / 0 / 0 |
 | 146 | F1.17 | 19 | 551 | 0 / 0 / 0 / 0 / 0 |
-
-## SSP_144 F1.15 — Altération ou perte de conscience, coma
-
-| Type | Nœud | Fiche | Détail |
-|---|---|---|---|
-| ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.15_à_Auditer) : à reconstruire depuis les fiches auditées |
-| ALGO | algorithme | toutes | « 0.2–0.3 mg/kg » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 100 UI » absent des fiches auditées |
-
-## SSP_145 F1.16 — Œdème
-
-| Type | Nœud | Fiche | Détail |
-|---|---|---|---|
-| CHIFFRE | cirrhose | DX.4 | « 1–2 semaines » absent de la fiche |
-| ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.16_à_Auditer) : à reconstruire depuis les fiches auditées |
-| ALGO | algorithme | toutes | « 5.0–7.0 mmol/L » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 133–177 µmol/L » absent des fiches auditées |
