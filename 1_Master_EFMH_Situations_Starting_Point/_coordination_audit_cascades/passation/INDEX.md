@@ -5,6 +5,3 @@ Champs « À RÉDIGER » : à écrire par Orcha_1 sous sa porte des skills ; `fa
 
 | SSP | Code | Titre | DX | Drapeaux rouges |
 |---|---|---|---|---|
-| 053 | S3.2 | Distension abdominale | 15 | 9 |
-| 054 | S3.3 | Masse abdominale | 15 | 9 |
-| 055 | S3.4 | Modification du transit intestinal, incontinence anale | 16 | 7 |

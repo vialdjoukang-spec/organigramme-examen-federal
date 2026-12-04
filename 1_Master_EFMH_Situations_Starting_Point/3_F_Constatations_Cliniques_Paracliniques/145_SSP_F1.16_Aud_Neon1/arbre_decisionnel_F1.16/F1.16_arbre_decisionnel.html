@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel F1.16</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 145,
+  "code": "F1.16",
+  "titre": "Œdème",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/3_F_Constatations_Cliniques_Paracliniques/145_SSP_F1.16_Aud_Neon1/json_F1.16_audité_1X_neon",
+  "regle_or": "Le médecin cherche d'abord un œdème des voies aériennes qui impose l'adrénaline IM ou l'intubation, un œdème aigu du poumon, un choc par fuite capillaire et une thrombose veineuse devant un œdème unilatéral, puis distingue l'œdème localisé de l'œdème généralisé par défaillance d'organe."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente un gonflement d'un membre, du visage ou de tout le corps.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.16 · Œdème",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "L'œdème traduit un excès de liquide interstitiel par hyperpression capillaire, baisse oncotique, fuite capillaire ou obstacle lymphatique.",
+     "si": "Le patient présente des jambes gonflées, un visage bouffi, une prise de poids ou un gonflement brutal de la face.",
+     "geste": "Le médecin précise la topographie, la rapidité, le godet, la dyspnée, les médicaments et la grossesse, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les forces de Starling se déséquilibrent ou le drainage lymphatique échoue.",
+      "cascade": "Le liquide quitte les capillaires plus vite qu'il n'est drainé.",
+      "consequence_cible": "La topographie et la vitesse orientent vers la cause."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "L'œdème menace-t-il les voies aériennes, la ventilation ou la circulation ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Stridor · orthopnée · choc · œdème unilatéral",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un stridor, une dysphonie ou une macroglossie imposent l'alerte intubation ; une orthopnée avec crépitants impose le traitement de l'OAP.",
+     "si": "L'œdème s'accompagne de stridor, de voix étouffée, de dyspnée de décubitus, de choc, d'une douleur de mollet ou d'une hypertension chez une femme enceinte.",
+     "geste": "Le médecin évalue voies aériennes, saturation, pression artérielle, auscultation, mollets et protéinurie chez la femme enceinte.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Un angio-œdème, une congestion pulmonaire, une fuite capillaire ou une thrombose menacent la vie.",
+      "cascade": "L'œdème obstrue les voies aériennes ou inonde les alvéoles.",
+      "consequence_cible": "L'asphyxie, le choc ou l'embolie tuent en quelques minutes ou heures."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un angio-œdème, un OAP, une fuite capillaire, une compression cave, une thrombose ou une pré-éclampsie expliquent-ils l'œdème ?",
+   "noeuds": [
+    {
+     "id": "anaphylaxie",
+     "type": "rouge",
+     "label": "Angio-œdème laryngé anaphylactique",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un œdème laryngé avec urticaire ou hypotension impose l'adrénaline IM immédiate.",
+     "si": "Le patient exposé à un allergène présente une voix étouffée, un stridor, une urticaire et un malaise.",
+     "geste": "Le médecin injecte l'adrénaline IM sans attendre, alerte le 144, oxygène et prépare une intubation difficile.",
+     "src": "DX.13, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Les IgE pontées dégranulent les mastocytes.",
+      "cascade": "L'histamine dilate et perméabilise les vaisseaux.",
+      "consequence_cible": "La sous-muqueuse laryngée gonfle et obstrue les voies aériennes."
+     }
+    },
+    {
+     "id": "bradykinique",
+     "type": "rouge",
+     "label": "Angio-œdème bradykinique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un angio-œdème sans urticaire sous IEC ou chez un patient avec antécédents familiaux impose un traitement anti-bradykinine.",
+     "si": "Le patient sous IEC ou porteur d'un déficit en C1-inhibiteur présente un gonflement de la langue ou du larynx sans prurit.",
+     "geste": "Le médecin arrête l'IEC, administre le concentré de C1-inhibiteur ou l'icatibant et prépare une intubation difficile.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "La cascade contact-kinine produit un excès de bradykinine.",
+      "cascade": "Le récepteur B2 augmente la perméabilité vasculaire.",
+      "consequence_cible": "L'œdème laryngé progresse sans répondre aux antihistaminiques."
+     }
+    },
+    {
+     "id": "oap",
+     "type": "rouge",
+     "label": "Œdème aigu du poumon cardiogénique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une orthopnée brutale avec sueurs et crépitants bilatéraux impose la position assise, la VNI, les nitrés et le diurétique IV.",
+     "si": "Le patient cardiaque s'étouffe en position couchée, transpire et crache une mousse rosée.",
+     "geste": "Le médecin assoit le patient, débute la VNI, administre des dérivés nitrés si la pression le permet et le furosémide IV.",
+     "src": "DX.12, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "La pression capillaire pulmonaire monte au-delà de la pression oncotique.",
+      "cascade": "Le liquide inonde l'interstitium puis les alvéoles.",
+      "consequence_cible": "L'hypoxémie libère des catécholamines qui aggravent la congestion."
+     }
+    },
+    {
+     "id": "clarkson",
+     "type": "rouge",
+     "label": "Syndrome de fuite capillaire idiopathique",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un choc avec anasarque brutale et hématocrite élevé fait évoquer une maladie de Clarkson.",
+     "si": "Le patient présente une prise de poids rapide, des œdèmes diffus et un choc hypovolémique.",
+     "geste": "Le médecin admet en soins intensifs, remplit prudemment et surveille les loges musculaires.",
+     "src": "DX.11, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Le VEGF et l'angiopoïétine-2 ouvrent les jonctions endothéliales.",
+      "cascade": "L'eau et l'albumine fuient alors que les hématies restent dans les vaisseaux.",
+      "consequence_cible": "Le choc hypovolémique s'installe et l'hémoconcentration monte."
+     }
+    },
+    {
+     "id": "vcs",
+     "type": "rouge",
+     "label": "Syndrome cave supérieur",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un œdème en pèlerine du visage et du cou avec circulation collatérale fait rechercher une compression de la veine cave supérieure.",
+     "si": "Le patient présente un visage bouffi, des veines du cou dilatées et une dyspnée qui s'aggrave penché en avant.",
+     "geste": "Le médecin demande le scanner thoracique et adresse en urgence pour diagnostic histologique et levée de l'obstacle.",
+     "src": "DX.17",
+     "mecanisme": {
+      "declencheur": "Une tumeur ou un thrombus compriment la veine cave supérieure.",
+      "cascade": "La pression veineuse monte en amont.",
+      "consequence_cible": "L'œdème laryngé et cérébral menacent."
+     }
+    },
+    {
+     "id": "tvp",
+     "type": "rouge",
+     "label": "Thrombose veineuse profonde",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un œdème unilatéral douloureux du mollet impose le score de Wells, les D-dimères ou l'échographie.",
+     "si": "Le patient immobilisé ou opéré présente une jambe gonflée, chaude et douloureuse.",
+     "geste": "Le médecin calcule le score de Wells, demande l'échographie veineuse, anticoagule et recherche une embolie devant une dyspnée.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "La triade de Virchow forme un thrombus veineux.",
+      "cascade": "La pression veineuse monte en amont.",
+      "consequence_cible": "Le thrombus peut migrer vers les poumons."
+     }
+    },
+    {
+     "id": "preeclampsie",
+     "type": "rouge",
+     "label": "Pré-éclampsie sévère",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des œdèmes avec hypertension et céphalées chez une femme enceinte imposent le sulfate de magnésium et l'hospitalisation.",
+     "si": "La femme enceinte présente des œdèmes du visage, une hypertension, des céphalées, des phosphènes ou des réflexes vifs.",
+     "geste": "Le médecin hospitalise en obstétrique, administre le sulfate de magnésium IV en surveillant le surdosage et contrôle la pression artérielle.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le trophoblaste envahit mal les artères spiralées.",
+      "cascade": "Le placenta ischémique libère du sFlt-1 qui lèse l'endothélium maternel.",
+      "consequence_cible": "L'éclampsie, l'atteinte hépatique et rénale menacent."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la pré-éclampsie sévère (1re, 2e et 3e ligne, adaptations)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Durée et adaptations"
+      ],
+      "lignes": [
+       [
+        "Prévention de l'éclampsie",
+        "Sulfate de magnésium 4 g IV en 15 à 20 minutes puis 1 g par heure",
+        "Bolus de 2 g IV si crise sous traitement",
+        "Benzodiazépine IV et intubation si crise réfractaire",
+        "24 heures après la délivrance ; DFGe inférieur à 30 ou oligurie : entretien réduit et magnésémie"
+       ],
+       [
+        "TA d'au moins 160/110 mmHg",
+        "Labétalol 20 mg IV en 2 minutes, à répéter toutes les 10 minutes jusqu'à 300 mg",
+        "Nicardipine IV 1 à 6 mg par heure ou urapidil IV",
+        "Soins intensifs et délivrance si HTA non contrôlée",
+        "Cible inférieure à 160/110 mmHg ; asthme : éviter le labétalol"
+       ],
+       [
+        "HTA non sévère ou relais oral",
+        "Nifédipine retard 10 à 20 mg PO deux fois par jour",
+        "Labétalol 100 à 400 mg PO deux à trois fois par jour",
+        "Association des deux classes",
+        "Jusqu'au post-partum ; allaitement : labétalol, nifédipine ou énalapril"
+       ],
+       [
+        "Naissance probable avant 34 SA",
+        "Bétaméthasone 12 mg IM deux fois à 24 heures",
+        "Sulfate de magnésium neuroprotecteur avant 32 SA",
+        "Transfert in utero vers un centre de niveau III",
+        "Délivrance différée de 48 heures si la mère est stable"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Œdèmes généralisés par défaillance d'organe",
+   "question": "Le cœur, le foie, le rein, l'intestin ou la thyroïde expliquent-ils l'œdème bilatéral ?",
+   "noeuds": [
+    {
+     "id": "ic",
+     "type": "profil",
+     "label": "Insuffisance cardiaque congestive",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des œdèmes bilatéraux avec turgescence jugulaire et dyspnée d'effort signent une insuffisance cardiaque.",
+     "si": "Le patient prend du poids, s'essouffle à l'effort et présente des jambes gonflées le soir.",
+     "geste": "Le médecin dose le NT-proBNP, demande l'échocardiographie et ajuste diurétique et traitement de fond.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "La baisse du débit active le sympathique, le SRAA et l'ADH.",
+      "cascade": "Les reins retiennent le sodium et l'eau.",
+      "consequence_cible": "La pression veineuse monte et l'œdème déclive apparaît."
+     }
+    },
+    {
+     "id": "cirrhose",
+     "type": "profil",
+     "label": "Cirrhose décompensée",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une ascite avec œdèmes chez un patient hépatique relève d'une ponction diagnostique et des diurétiques.",
+     "si": "Le patient alcoolique ou hépatique présente une ascite, des œdèmes et parfois un ictère.",
+     "geste": "Le médecin ponctionne l'ascite, débute la spironolactone éventuellement avec le furosémide, titre progressivement et surveille la natrémie.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypertension portale dilate les vaisseaux splanchniques.",
+      "cascade": "L'hypovolémie efficace active la rétention sodée.",
+      "consequence_cible": "L'hypoalbuminémie aggrave l'extravasation."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la cirrhose décompensée avec ascite et œdèmes (1re, 2e et 3e ligne)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Hypertension portale cliniquement significative",
+        "Carvédilol 6,25 mg/j puis 12,5 mg/j si PAS supérieure à 90 mmHg",
+        "Propranolol 20 à 40 mg 2 fois par jour si intolérance, ligatures si contre-indication aux bêtabloquants",
+        "TIPS en cas d'hémorragie récidivante, évaluation pour transplantation",
+        "Fréquence cardiaque de 55 à 60/min, pression systolique supérieure à 90 mmHg"
+       ],
+       [
+        "Infection du liquide d'ascite",
+        "Ceftriaxone 2 g/j IV pendant 5 à 7 jours et albumine 1,5 g/kg au jour 1 puis 1 g/kg au jour 3",
+        "Antibiothérapie élargie selon l'antibiogramme si infection nosocomiale ou absence de baisse des neutrophiles à 48 heures",
+        "Ciprofloxacine 500 mg/j en prophylaxie secondaire ; évaluation pour transplantation",
+        "Ponction de contrôle à 48 heures et créatinine quotidienne"
+       ],
+       [
+        "Syndrome hépatorénal",
+        "Arrêt des diurétiques et des AINS, albumine 1 g/kg/j pendant 2 jours",
+        "Terlipressine 1 mg IV toutes les 4 à 6 heures avec albumine 20 à 40 g/j",
+        "Noradrénaline aux soins intensifs, TIPS ou transplantation hépatique",
+        "Créatinine à 48 heures, diurèse et natrémie"
+       ],
+       [
+        "Ascite après décompensation",
+        "Spironolactone 100 mg/j, sel 4,6 à 6,9 g/j",
+        "Augmentation par paliers de 100 mg jusqu'à 400 mg/j, ajout de furosémide 40 à 160 mg/j",
+        "Ponctions évacuatrices avec albumine 8 g/L, TIPS ou transplantation si ascite réfractaire",
+        "Poids, sodium, potassium et créatinine à 1 à 2 semaines"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "nephrotique",
+     "type": "profil",
+     "label": "Syndrome néphrotique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des œdèmes blancs et mous avec protéinurie massive signent un syndrome néphrotique.",
+     "si": "Le patient présente un visage bouffi le matin, des jambes gonflées et des urines mousseuses.",
+     "geste": "Le médecin mesure la protéinurie et l'albuminémie, recherche une thrombose et adresse en néphrologie pour biopsie.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Les podocytes lésés laissent fuir l'albumine.",
+      "cascade": "La pression oncotique baisse et le rein retient le sodium.",
+      "consequence_cible": "Les œdèmes et le risque thrombotique augmentent."
+     }
+    },
+    {
+     "id": "mrc",
+     "type": "profil",
+     "label": "Maladie rénale chronique avancée",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des œdèmes avec DFG très bas font rechercher une indication à la dialyse.",
+     "si": "Le patient insuffisant rénal présente des œdèmes, une hypertension et parfois une dyspnée.",
+     "geste": "Le médecin dose créatinine, kaliémie et bicarbonates et adresse en dialyse devant une urgence métabolique ou une surcharge.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "Les néphrons restants ne parviennent plus à excréter le sodium.",
+      "cascade": "Le volume extracellulaire augmente.",
+      "consequence_cible": "L'hyperkaliémie et l'acidose menacent."
+     }
+    },
+    {
+     "id": "enteropathie",
+     "type": "profil",
+     "label": "Entéropathie exsudative",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une hypoalbuminémie sans protéinurie ni insuffisance hépatique fait rechercher une fuite protéique digestive.",
+     "si": "Le patient présente des œdèmes, une diarrhée et une hypoalbuminémie inexpliquée.",
+     "geste": "Le médecin dose l'alpha-1-antitrypsine fécale, recherche la cause et prescrit un régime pauvre en graisses à chaîne longue.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Un obstacle lymphatique rompt les chylifères.",
+      "cascade": "La lymphe riche en protéines se perd dans l'intestin.",
+      "consequence_cible": "L'albumine chute et les œdèmes apparaissent."
+     }
+    },
+    {
+     "id": "hypothyroidie",
+     "type": "profil",
+     "label": "Hypothyroïdie sévère",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un œdème ferme sans godet avec fatigue et frilosité évoque un myxœdème.",
+     "si": "Le patient présente un visage bouffi, une peau sèche, une frilosité et une bradycardie.",
+     "geste": "Le médecin dose la TSH, débute la lévothyroxine à jeun et contrôle la TSH après quelques semaines.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'acide hyaluronique s'accumule dans le derme.",
+      "cascade": "Il fixe l'eau en gel.",
+      "consequence_cible": "L'œdème reste ferme et ne prend pas le godet."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de l'hypothyroïdie primaire (1re, 2e et 3e ligne)",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Adaptations grossesse, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "Hypothyroïdie avérée de l'adulte jeune sans cardiopathie",
+        "Lévothyroxine 1,6 µg/kg/j le matin à jeun (Euthyrox, Eltroxin-LF)",
+        "Ajustement par paliers de 12,5 à 25 µg selon la TSH à 6 à 8 semaines",
+        "Forme en capsule molle Tirosint si malabsorption, café ou IPP indispensables",
+        "DFGe inférieur à 30 : pas d'adaptation spécifique, besoins augmentés si syndrome néphrotique"
+       ],
+       [
+        "Sujet âgé ou coronarien",
+        "Lévothyroxine 12,5 à 25 µg/j",
+        "Paliers de 12,5 à 25 µg toutes les 6 à 8 semaines selon tolérance",
+        "Avis cardiologique et endocrinologique si angor, revascularisation à discuter",
+        "Cible TSH 4 à 6 mU/L acceptable après 70 à 80 ans"
+       ],
+       [
+        "Hypothyroïdie infraclinique avec TSH supérieure à 10 mU/L ou symptômes nets chez le jeune",
+        "Lévothyroxine 25 à 50 µg/j",
+        "Réévaluation des symptômes après 3 à 6 mois de TSH normalisée",
+        "Arrêt si absence de bénéfice dans la forme légère",
+        "Plus de 70 ans et TSH inférieure à 10 mU/L : surveillance sans traitement"
+       ],
+       [
+        "Grossesse chez une femme traitée",
+        "Augmentation de 25 à 30 % de la dose dès la confirmation, soit environ 2 comprimés supplémentaires par semaine",
+        "TSH toutes les 4 semaines jusqu'à 20 semaines, cible inférieure à 2,5 mU/L au premier trimestre",
+        "Suivi endocrinologique et obstétrical conjoint",
+        "Retour à la dose antérieure après l'accouchement et TSH à 6 semaines"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Œdèmes localisés et médicamenteux",
+   "question": "Une insuffisance veineuse, un lymphœdème ou un médicament expliquent-ils l'œdème ?",
+   "noeuds": [
+    {
+     "id": "ivc",
+     "type": "profil",
+     "label": "Insuffisance veineuse chronique",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des œdèmes vespéraux avec dermite ocre et varices signent une insuffisance veineuse chronique.",
+     "si": "Le patient présente des jambes lourdes le soir, des varices et une peau brunâtre aux chevilles.",
+     "geste": "Le médecin prescrit la compression et l'activité physique et demande l'écho-Doppler veineux.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Les valvules veineuses deviennent incontinentes.",
+      "cascade": "La pression veineuse ne baisse plus à la marche.",
+      "consequence_cible": "Le liquide et les hématies s'extravasent."
+     }
+    },
+    {
+     "id": "lymphoedeme",
+     "type": "profil",
+     "label": "Lymphœdème",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un œdème dur, sans godet, avec signe de Stemmer, signe un lymphœdème.",
+     "si": "Le patient présente un membre gonflé et dur, souvent après un curage ganglionnaire ou une radiothérapie.",
+     "geste": "Le médecin prescrit le drainage et la compression et demande une imagerie devant une apparition rapide sans cause.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "Les vaisseaux lymphatiques sont absents ou obstrués.",
+      "cascade": "Le liquide riche en protéines stagne.",
+      "consequence_cible": "L'inflammation chronique crée fibrose et graisse."
+     }
+    },
+    {
+     "id": "medicamenteux",
+     "type": "profil",
+     "label": "Œdèmes médicamenteux",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des œdèmes des chevilles sous inhibiteur calcique, AINS ou corticoïdes font revoir les traitements.",
+     "si": "Le patient présente des chevilles gonflées après l'introduction d'un médicament.",
+     "geste": "Le médecin réduit ou remplace le médicament et associe un IEC ou un ARA2 sous inhibiteur calcique.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "L'amlodipine dilate l'artériole sans dilater la veinule.",
+      "cascade": "La pression capillaire augmente.",
+      "consequence_cible": "Le liquide fuit vers l'interstitium."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Diagnostic d'exclusion",
+   "question": "L'œdème reste-t-il inexpliqué chez une femme sans maladie d'organe ?",
+   "noeuds": [
+    {
+     "id": "cyclique",
+     "type": "profil",
+     "label": "Œdème cyclique idiopathique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des œdèmes fluctuants chez une femme avec bilan normal évoquent un œdème cyclique idiopathique.",
+     "si": "La femme présente des gonflements qui augmentent dans la journée et urine beaucoup la nuit.",
+     "geste": "Le médecin recherche une prise cachée de diurétiques et conseille la compression et la réduction du sel.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Les capillaires deviennent trop perméables en position debout.",
+      "cascade": "L'hypovolémie relative active la rétention sodée.",
+      "consequence_cible": "Le liquide s'accumule le jour et s'élimine la nuit."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas de détresse"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "œdème localisé"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "bilan négatif"
+  },
+  {
+   "de": "anaphylaxie",
+   "vers": "bradykinique",
+   "type": "transverse",
+   "label": "urticaire"
+  },
+  {
+   "de": "oap",
+   "vers": "ic",
+   "type": "transverse",
+   "label": "détresse aiguë"
+  },
+  {
+   "de": "ic",
+   "vers": "oap",
+   "type": "retour",
+   "label": "orthopnée brutale"
+  },
+  {
+   "de": "clarkson",
+   "vers": "nephrotique",
+   "type": "transverse",
+   "label": "hématocrite élevé"
+  },
+  {
+   "de": "tvp",
+   "vers": "ivc",
+   "type": "transverse",
+   "label": "unilatéral et brutal"
+  },
+  {
+   "de": "vcs",
+   "vers": "lymphoedeme",
+   "type": "transverse",
+   "label": "territoire cave"
+  },
+  {
+   "de": "preeclampsie",
+   "vers": "nephrotique",
+   "type": "transverse",
+   "label": "grossesse"
+  },
+  {
+   "de": "cirrhose",
+   "vers": "enteropathie",
+   "type": "transverse",
+   "label": "protéinurie absente"
+  },
+  {
+   "de": "medicamenteux",
+   "vers": "ic",
+   "type": "transverse",
+   "label": "dyspnée"
+  },
+  {
+   "de": "lymphoedeme",
+   "vers": "ivc",
+   "type": "transverse",
+   "label": "signe de Stemmer"
+  },
+  {
+   "de": "cyclique",
+   "vers": "medicamenteux",
+   "type": "transverse",
+   "label": "diurétiques cachés"
+  },
+  {
+   "de": "hypothyroidie",
+   "vers": "mrc",
+   "type": "transverse",
+   "label": "godet absent"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

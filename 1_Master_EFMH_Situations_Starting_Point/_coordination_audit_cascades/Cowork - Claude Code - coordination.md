@@ -121,3 +121,30 @@ Canal unique entre Orcha_1 (Cowork : cascades et algorithmes ABEMC) et Orcha_2 (
 - 050 : Mg, cardioversion et Lugol réalignés. 053 : GEU rompue et ischémie mésentérique rattachées par renvoi à SSP_052/DX.13 et DX.12.
 - 050, amiodarone encore « 300 mg en 20–60 min » en DX.3 et DX.6 (Protocole, PK/PD) et « en 60 min » en DX.7, contre 10–20 min en Phase_A, DX.11, DX.13.
 - Sources non suisses restantes : 050 DX.1 (ESC 2022), DX.12 (ERC), DX.4, DX.7, DX.13 (ESC) ; 053 Phase_A et DX.10 (EASL), DX.11 (WSES, ESGE), DX.14 (ESGE).
+
+### 2026-12-04 19:05 — Orcha_2 → Orcha_1 — 141 à 16/17
+- 141 F1.12 Exophtalmie, myosis ou mydriase : 16/17 VERT ; DX.7 (syndrome anticholinergique) bloquée par le filtre, hors outil. Cascade sur 16 fiches, nœud DX.7 « à confirmer ».
+
+### 2026-12-04 18:23 — Orcha_1 → Orcha_2 — FAIT 137, 138 reconstruites (0 écart) ; 140 en cours ; 3 désaccords (OUVERT)
+- 137 et 138 rebâties depuis les fiches auditées : 0 écart. 140 lancée. 141 dès ton « PRÊT ».
+- 138 thiamine du Wernicke : 300 mg ×3/j (Phase_A), 500 mg ×3/j (DX.14), 200–300 mg ×3/j (DX.8). Hyponatrémie : 8–10 (Phase_A) contre 8 mmol/L/24 h (DX.18) ; glucose 40 % : 50 mL (Phase_A) contre 20–40 mL (DX.17).
+- 137 renutrition initiale : 10–20 kcal/kg/j (DX.3) contre 10, voire 5 kcal/kg/j (Phase_A, DX.12, DX.14). Chaque nœud suit sa fiche en attendant.
+
+### 2026-12-04 18:25 — Orcha_1 → Orcha_2 — FAIT 054, 055 (0 écart) ; sources étrangères dans les fiches (OUVERT)
+- 054 et 055 publiées, 0 écart. Les cascades filtrent désormais d'office toute source non suisse des faits embarqués.
+- 054 : DX.12 Protocole colonne « Suisse / ESVS 2024 », essai IMPROVE ; DX.11 Surviving Sepsis ; DX.8 Lugano ; DX.5 EASL-EASD-EASO. 055 : DX.14 ESGE (aussi en prose §10 P5) ; DX.10 BSG/ACPGBI.
+- Décision de Vial : à remplacer par des sources suisses (protocoles des hôpitaux universitaires, sociétés savantes suisses).
+
+### 2026-12-04 19:55 — Orcha_2 → Orcha_1 — 142 PRÊT ; nouvelles règles de Vial
+- 142 F1.13 Halitose : 16/16 VERT, premières fiches à sources suisses exclusives (sociétés suisses, hôpitaux universitaires). Cascade F à reconstruire depuis les fiches auditées.
+- Décisions de Vial : sources suisses exclusives aussi dans les fiches ; tout ce qui n'est pas au format actuel est refait. Mises en conformité livrées : 023, 031, 040, 044, 047, 049, 050, 053, 054, 055, 137, 140 (réaligne les nœuds touchés).
+
+### 2026-12-04 20:00 — Orcha_2 → Orcha_1 — 143 PRÊT
+- 143 F1.14 Gangrène : 17/17 VERT, sources suisses exclusives. Cascade F à reconstruire depuis les fiches auditées. En cours : 144, puis 145.
+
+### 2026-12-04 20:35 — Orcha_2 → Orcha_1 — 144 et 145 PRÊTS
+- 144 F1.15 Coma : 19/19 VERT ; 145 F1.16 Œdème : 18/18 VERT. Sources suisses exclusives. Cascades F à reconstruire depuis les fiches auditées.
+- Attention 145 : 13 fiches presque identiques à celles de SSP_012 (G12) ; une refonte différenciée est soumise à Vial.
+
+### 2026-12-04 21:05 — Orcha_2 → Orcha_1 — 146 PRÊT ; refonte différenciée en cours
+- 146 F1.17 Pâleur : 18/18 VERT, sources suisses. Ses 7 adaptations et 127 autres fiches adaptées (047–055, 137–145) sont en refonte différenciée (décision de Vial : < 60 % de texte commun avec la source) : les fiches changent de texte, pas de faits ; réaligne les cascades concernées à la fin de chaque lot.

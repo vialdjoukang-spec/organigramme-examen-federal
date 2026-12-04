@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel F1.13</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 142,
+  "code": "F1.13",
+  "titre": "Halitose (fetor oris)",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/3_F_Constatations_Cliniques_Paracliniques/142_SSP_F1.13_Aud_Neon1/json_F1.13_audité_1X_neon",
+  "regle_or": "Le médecin reconnaît d'abord les haleines qui signent une urgence, l'acétone de l'acidocétose, le foetor hepaticus de l'encéphalopathie, la fétidité d'un abcès pulmonaire ou d'un phlegmon du plancher buccal, puis il confirme l'halitose vraie par l'examen organoleptique, compare l'air expiré par le nez et par la bouche pour situer la source, cherche d'abord une cause buccale et ne retient une halitophobie qu'après des évaluations négatives.",
+  "passation": "Orcha_2 → Orcha_1, faits tirés des fiches auditées (la fiche fait foi)"
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour : Halitose (fetor oris).",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.13 · Halitose (fetor oris)",
+     "src": "Phase_A",
+     "faits_fiche_auditee": {
+      "cim": "R19.6",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Haleine acétonique avec polypnée impose glycémie et cétonémie immédiates ; une cétonémie de 3 mmol/L ou plus confirme l'acidocétose.",
+       "Foetor hepaticus avec confusion ou astérixis révèle une encéphalopathie hépatique et impose l'hospitalisation.",
+       "Trismus avec tuméfaction du plancher buccal révèle une angine de Ludwig : le 144 et la sécurisation des voies aériennes sont prioritaires.",
+       "Haleine fétide fébrile avec crachats purulents oriente vers un abcès pulmonaire et justifie une imagerie thoracique le jour même."
+      ],
+      "diagnostic": [
+       "Un score de Rosenberg de 2 ou plus, dans de bonnes conditions, confirme une halitose vraie.",
+       "L'halimètre et la chromatographie gazeuse complètent l'examen organoleptique sans le remplacer.",
+       "Méthylmercaptan prédominant oriente vers la parodontite, diméthylsulfure prédominant vers une cause extra-orale ou hématogène."
+      ],
+      "conduite_aigue": [
+       "L'acidocétose est traitée par NaCl 0,9 %, insuline IV 0,1 UI/kg/h après contrôle de la kaliémie et potassium dès 5 mmol/L.",
+       "L'encéphalopathie hépatique est traitée par lactulose titré, rifaximine et correction du facteur déclenchant.",
+       "L'angine de Ludwig impose voies aériennes, amoxicilline et acide clavulanique IV et drainage chirurgical.",
+       "Une halitose buccale non compliquée ne justifie aucun antibiotique : nettoyage, bain de bouche court et orientation dentaire."
+      ],
+      "protocole_lignes": [
+       "Halitose linguale ou gingivale | Nettoyage lingual matin et soir, fil dentaire, dentifrice fluoré 1450 ppm | Chlorhexidine 0,1 à 0,2 %, 10 à 15 mL en bain de bouche 1 minute deux fois par jour | Détartrage et surfaçage par le médecin-dentiste et l'hygiéniste dentaire | Chlorhexidine 2 semaines au …",
+       "Abcès dentaire ou parodontal avec fièvre ou extension | Drainage et traitement de la dent causale | Amoxicilline 1 g trois fois par jour PO pendant 5 à 7 jours | Amoxicilline et acide clavulanique IV et chirurgie si cellulite cervico-faciale | Amoxicilline : DFGe < 30, 500 mg deux fois par jour ; …",
+       "Acidocétose diabétique | NaCl 0,9 % 1 L la première heure puis selon l'état hémodynamique | Insuline rapide IV 0,1 UI/kg/h après kaliémie ; potassium si kaliémie < 5 mmol/L | Soins intensifs si pH < 7,0, coma ou hypokaliémie grave | Glucose 5 % ajouté quand la glycémie descend vers 14 mmol/L ; …",
+       "Encéphalopathie hépatique | Lactulose 20 à 30 mL deux à quatre fois par jour, titré pour 2 à 3 selles molles | Rifaximine 550 mg deux fois par jour en prévention secondaire | Soins intensifs et centre de transplantation si insuffisance hépatique aiguë | Correction du facteur déclenchant ; …"
+      ],
+      "pkpd": [
+       "Digluconate de chlorhexidine 0,1 à 0,2 % en bain de bouche — 10 à 15 mL deux fois par jour pendant 30 à 60 secondes, sans rinçage à l'eau, 2 semaines au maximum ; aucune adaptation rénale ; grossesse …",
+       "Insuline humaine rapide (Actrapid HM) — 0,1 UI/kg/h IV en continu après contrôle de la kaliémie ; glucose ajouté quand la glycémie descend vers 14 mmol/L ; arrêt après résolution de la cétose et …",
+       "Lactulose sirop — 20 à 30 mL deux à quatre fois par jour, titré pour 2 à 3 selles molles par jour ; aucune adaptation rénale ; grossesse possible",
+       "Amoxicilline et acide clavulanique (Augmentin et génériques) — 2,2 g IV trois fois par jour dans l'angine de Ludwig ou l'abcès pulmonaire, relais 1 g PO deux à trois fois par jour ; réduction si DFGe …",
+       "Rifaximine (Xifaxan) — 550 mg deux fois par jour PO, en association au lactulose ; aucune adaptation rénale ; prudence en cas d'insuffisance hépatique sévère ; grossesse déconseillée"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : chlorhexidine, Actrapid HM (n° 44610), lactulose, rifaximine, amoxicilline et acide …",
+       "HCI Solutions — Compendium suisse des médicaments : Compendium.ch : monographies des antiseptiques buccaux, de l'insuline et des traitements de …",
+       "Société suisse des médecins-dentistes SSO : Informations professionnelles et destinées aux patients sur la mauvaise haleine et l'hygiène buccodentaire",
+       "Universitäres Zentrum für Zahnmedizin Basel (UZB) : Consultation spécialisée de l'halitose"
+      ]
+     },
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "L'halitose vraie naît le plus souvent de la bouche, où des bactéries anaérobies libèrent des composés sulfurés volatils, et plus rarement du nez, des bronches, de l'œsophage ou du sang.",
+     "si": "Le patient ou son entourage se plaint d'une mauvaise haleine, constante ou matinale, parfois sans que l'odeur soit perçue par autrui.",
+     "geste": "Le médecin caractérise l'odeur, la note selon l'échelle de Rosenberg, qui confirme une halitose vraie dès un score de 2 ou plus, compare l'air expiré par le nez et par la bouche, examine la langue, les gencives, les dents, les amygdales et le nez, puis entre par le tri.",
+     "mecanisme": {
+      "declencheur": "Des bactéries anaérobies dégradent la cystéine et la méthionine dans la bouche, le nez, les bronches ou l'œsophage, ou un trouble métabolique libère un composé volatil dans le sang.",
+      "cascade": "Le méthylmercaptan prédomine dans la parodontite, alors que le diméthylsulfure et l'acétone passent par le sang et sortent par les poumons.",
+      "consequence_cible": "La nature de l'odeur et le test bouche-nez désignent la source, qui seule guide le traitement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "L'haleine traduit-elle une urgence métabolique, hépatique ou une infection profonde ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Acétone · foetor hepaticus · plancher buccal · crachats fétides fébriles",
+     "src": "Phase_A",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une haleine acétonique avec polypnée, un foetor hepaticus avec confusion ou astérixis, un trismus avec tuméfaction du plancher buccal ou une haleine fétide fébrile avec crachats purulents imposent une prise en charge urgente avant toute recherche de cause buccale.",
+     "si": "Le patient présente une haleine acétonique avec polypnée, une confusion avec haleine douceâtre, un trismus ou un plancher buccal tuméfié, ou une fièvre avec crachats purulents. Les formes graves d'une cause moins urgente relèvent aussi de ce tri immédiat : une hémoptysie massive sur bronchectasies, une douleur thoracique fébrile après endoscopie d'un diverticule de Zenker, une pile bouton dans le nez d'un enfant, des idées suicidaires chez un patient convaincu de sentir mauvais.",
+     "geste": "Le médecin mesure la glycémie et la cétonémie capillaires, car une cétonémie de 3 mmol/L ou plus confirme l'acidocétose, qu'il traite par NaCl 0,9 % 1 L la première heure puis insuline IV 0,1 UI/kg/h après contrôle de la kaliémie ; il compose le 144 et sécurise les voies aériennes devant un trismus avec tuméfaction du plancher buccal, hospitalise une encéphalopathie hépatique, demande une imagerie thoracique le jour même devant une haleine fétide fébrile, couche le patient qui saigne massivement sur le côté atteint et fait retirer sans délai une pile bouton nasale.",
+     "mecanisme": {
+      "declencheur": "Un trouble métabolique, une défaillance hépatique ou une infection anaérobie profonde libèrent des composés volatils dans l'air expiré.",
+      "cascade": "L'acidose, l'ammoniaque ou la diffusion de l'infection dans les espaces du cou et du poumon progressent en quelques heures.",
+      "consequence_cible": "Le coma, l'obstruction des voies aériennes ou le sepsis tuent si le tri ne précède pas l'examen de la bouche."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Drapeaux rouges (du plus grave au moins grave)",
+   "question": "Une acidocétose, un phlegmon du plancher buccal, une encéphalopathie hépatique ou un abcès pulmonaire expliquent-ils l'haleine ?",
+   "noeuds": [
+    {
+     "id": "dx11",
+     "type": "rouge",
+     "label": "Acidocétose diabétique (haleine acétonémique)",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une haleine acétonique avec polypnée, vomissements et soif signe une acidocétose diabétique, qui impose la réhydratation avant l'insuline et le 144.",
+     "si": "Le patient, souvent diabétique de type 1 ou sous gliflozine, respire vite et profondément, vomit, a soif et s'obnubile ; la gazométrie veineuse et le bêta-hydroxybutyrate capillaire confirment l'acidocétose, avec un trou anionique supérieur à 12 mmol/L.",
+     "geste": "Le médecin appelle le 144, perfuse 1000 mL de chlorure de sodium à 0,9 % sur la première heure avant l'insuline, diffère l'insuline et perfuse 20 à 40 mmol/h de KCl si la kaliémie est inférieure à 3,3 mmol/L, débute l'insuline humaine soluble à 0,1 UI/kg/h sans bolus initial, ajoute un soluté glucosé dès que la glycémie descend sous 14 mmol/L sans arrêter l'insuline, la poursuit jusqu'à normalisation de la cétonémie et du pH, arrête immédiatement une gliflozine et donne le mannitol 0,5 à 1,0 g/kg devant des signes d'œdème cérébral.",
+     "mecanisme": {
+      "declencheur": "L'effondrement de l'insuline libère la lipolyse et la cétogenèse hépatique.",
+      "cascade": "L'acétone, volatile, s'élimine par les poumons, tandis que les acides cétoniques consomment les bicarbonates et que la glycosurie déshydrate.",
+      "consequence_cible": "L'acidose, l'hypokaliémie démasquée par l'insuline et l'œdème cérébral menacent la vie."
+     },
+     "src": "DX.11",
+     "faits_fiche_auditee": {
+      "cim": "E10.1",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une haleine acétonique avec polypnée, vomissements et obnubilation impose le 144 et un transfert médicalisé.",
+       "L'apparition de céphalées brutales, de vomissements récurrents ou d'une bradycardie avec hypertension artérielle signale un œdème cérébral imminent.",
+       "Les gliflozines maintiennent une normoglycémie relative par glycosurie forcée tout en stimulant le glucagon et la réabsorption rénale des cétones.",
+       "Les inhibiteurs du cotransporteur sodium-glucose de type 2, les corticostéroïdes et les immunothérapies oncologiques représentent des déclencheurs iatrogènes majeurs à rechercher à l'anamnèse."
+      ],
+      "diagnostic": [
+       "La gazométrie veineuse associée au dosage capillaire du bêta-hydroxybutyrate constitue le standard diagnostique initial et de suivi sans ponction artérielle répétée.",
+       "Le trou anionique élevé supérieur à 12 mmol/L et la natrémie corrigée pour la glycémie guident l'interprétation des désordres hydro-électrolytiques.",
+       "La potentiométrie directe sur gazomètre évite le piège de la pseudo-hyponatrémie secondaire à l'hypertriglycéridémie de carence insulinique."
+      ],
+      "conduite_aigue": [
+       "La réhydratation intraveineuse immédiate par 1000 mL de chlorure de sodium à 0,9 % sur la première heure précède toujours l'insuline.",
+       "Une kaliémie inférieure à 3,3 mmol/L contre-indique le démarrage immédiat de l'insuline tant qu'une recharge potassique n'a pas corrigé ce seuil.",
+       "La perfusion continue d'insuline humaine soluble à 0,1 unité/kg/heure s'administre sans bolus initial et ne s'arrête pas lorsque la glycémie descend sous 14 mmol/L mais s'accompagne d'un soluté glucosé.",
+       "L'insuline intraveineuse est poursuivie jusqu'à normalisation de la cétonémie et du pH, et non de la seule glycémie."
+      ],
+      "protocole_lignes": [
+       "1re heure — Expansion volémique initiale | Chlorure de sodium 0,9 % ou Ringer lactate 1000 mL sur 60 min (15 à 20 mL/kg) IV; chez l'enfant 10 à 20 mL/kg sur 1 à 2 h si absence de choc | Restauration de la pression artérielle, reprise de la diurèse et baisse glycémique de 2 à 4 mmol/L avant toute …",
+       "Correction potassique pré-insuline et entretien | Si K+ < 3,3 mmol/L : différer l'insuline et perfuser 20 à 40 mmol/h de KCl (ampoules 7,45 %) IV sur voie dédiée; si K+ 3,3 à 5,2 mmol/L : 20 à 30 mmol KCl par litre de soluté | Maintien strict de la kaliémie entre 4,0 et 5,0 mmol/L avant et pendant …",
+       "1re ligne — Insulinothérapie continue IV | Insuline humaine soluble (Actrapid HM) 0,1 UI/kg/h en perfusion continue IV (par exemple 7 UI/h pour 70 kg), SANS bolus IV initial; ajouter Glucose 5 % ou 10 % à 100 à 125 mL/h dès glycémie < 14,0 mmol/L | Baisse du bêta-hydroxybutyrate >= 0,5 mmol/L/h, …",
+       "2e ligne — Acidocétose euglycémique (iSGLT2) | Arrêt immédiat de la gliflozine, insuline IV 0,1 UI/kg/h associée D'EMBLÉE à une perfusion de Glucose 5 % ou 10 % à 100 à 125 mL/h dès la 1re heure | Maintien glycémique sécuritaire entre 8,0 et 12,0 mmol/L permettant le blocage de la cétogenèse | Si …"
+      ],
+      "pkpd": [
+       "Insuline humaine recombinante soluble — Perfusion IV continue à 0,1 UI/kg/h (sans bolus initial en acidocétose) diluée en seringue électrique à 1 UI/mL dans NaCl 0,9 %; adapter de +1 UI/h si baisse …",
+       "Chlorure de sodium 9 g/L (154 mmol/L Na+, 154 mmol/L Cl-) — 1000 mL sur la 1re heure (15 à 20 mL/kg chez l'adulte; 10 à 20 mL/kg sur 1 à 2 h chez l'enfant), puis 250 à 500 mL/h tant que la natrémie …",
+       "Chlorure de potassium (1 mmol/mL de K+ et Cl-) — TOUJOURS dilué (jamais en bolus IV pur) : 20 à 30 mmol/L de perfusion si K+ entre 3,3 et 5,2 mmol/L; 20 à 40 mmol/h si K+ < 3,3 mmol/L sous monitorage …",
+       "Mannitol (200 g/L, osmolarité théorique 1098 mOsm/L) — 0,5 à 1,0 g/kg IV rapide sur 10 à 15 minutes (soit 2,5 à 5 mL/kg de solution à 20 %) dès suspicion clinique avant tout scanner; renouvelable …",
+       "Empagliflozine — 10 mg à 25 mg une fois par jour par voie orale; SUSPENSION OBLIGATOIRE 3 jours avant toute chirurgie programmée et arrêt immédiat devant fièvre, vomissements, jeûne ou BHB >= 0,6 …"
+      ],
+      "sources_suisses": [
+       "Swissmedic : Information professionnelle officielle — Actrapid HM, Chlorure de sodium 0,9 % Baxter, Kaliumchlorid B.Braun, Mannitol 20 % B.Braun et Jardiance",
+       "HCI Solutions / Compendium.ch : Monographies hospitalières et interactions des solutés de réanimation et insulines en Suisse",
+       "Ebrahimi F et al. / Swiss Medical Weekly / OFS : Epidemiology of diabetic ketoacidosis in Switzerland 2010-2018 et Statistique suisse de la santé OFS 2022",
+       "Société Suisse d'Endocrinologie et de Diabétologie (SSED / SGED) : Directives concernant l'aptitude à la conduite des patients diabétiques et prise en charge …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.11",
+      "colonnes": [
+       "Phase / Indication",
+       "Intervention et Posologie Exacte",
+       "Objectifs et Seuils de Réglage",
+       "Escalade, Relais et Surveillance"
+      ],
+      "lignes": [
+       [
+        "1re heure — Expansion volémique initiale",
+        "Chlorure de sodium 0,9 % ou Ringer lactate 1000 mL sur 60 min (15 à 20 mL/kg) IV; chez l'enfant 10 à 20 mL/kg sur 1 à 2 h si absence de choc",
+        "Restauration de la pression artérielle, reprise de la diurèse et baisse glycémique de 2 à 4 mmol/L avant toute insuline",
+        "Poursuivre 250 à 500 mL/h de NaCl 0,9 % si natrémie corrigée < 135 mmol/L ou passer à NaCl 0,45 % si >= 135 mmol/L; réduire de 50 % si insuffisance cardiaque ou rénale"
+       ],
+       [
+        "Correction potassique pré-insuline et entretien",
+        "Si K+ < 3,3 mmol/L : différer l'insuline et perfuser 20 à 40 mmol/h de KCl (ampoules 7,45 %) IV sur voie dédiée; si K+ 3,3 à 5,2 mmol/L : 20 à 30 mmol KCl par litre de soluté",
+        "Maintien strict de la kaliémie entre 4,0 et 5,0 mmol/L avant et pendant toute l'insulinothérapie",
+        "Si K+ >= 5,3 mmol/L : ne pas supplémenter, recontrôler K+ toutes les 2 h et introduire KCl dès descente sous 5,3 mmol/L sous diurèse vérifiée"
+       ],
+       [
+        "1re ligne — Insulinothérapie continue IV",
+        "Insuline humaine soluble (Actrapid HM) 0,1 UI/kg/h en perfusion continue IV (par exemple 7 UI/h pour 70 kg), SANS bolus IV initial; ajouter Glucose 5 % ou 10 % à 100 à 125 mL/h dès glycémie < 14,0 mmol/L",
+        "Baisse du bêta-hydroxybutyrate >= 0,5 mmol/L/h, hausse HCO3- >= 3,0 mmol/L/h, baisse glycémique 3,0 à 4,0 mmol/L/h (cible 8,0 à 12,0 mmol/L)",
+        "Escalade si BHB baisse < 0,5 mmol/L/h : vérifier la pompe et augmenter le débit de +1 UI/h; maintenir l'insuline basale SC habituelle si déjà prescrite"
+       ],
+       [
+        "2e ligne — Acidocétose euglycémique (iSGLT2)",
+        "Arrêt immédiat de la gliflozine, insuline IV 0,1 UI/kg/h associée D'EMBLÉE à une perfusion de Glucose 5 % ou 10 % à 100 à 125 mL/h dès la 1re heure",
+        "Maintien glycémique sécuritaire entre 8,0 et 12,0 mmol/L permettant le blocage de la cétogenèse",
+        "Si hypoglycémie < 4,0 mmol/L malgré Glucose 10 % : passer au Glucose 20 % ou réduire transitoirement l'insuline à 0,05 UI/kg/h sans l'arrêter totalement"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "dx13",
+     "type": "rouge",
+     "label": "Phlegmon du plancher buccal (angine de Ludwig)",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une cellulite bilatérale indurée du plancher buccal avec langue refoulée signe une angine de Ludwig, qui menace les voies aériennes avant toute imagerie.",
+     "si": "Le patient, souvent après une infection d'une molaire inférieure, présente un plancher buccal dur et gonflé des deux côtés, un trismus, une dysphagie salivaire, une voix étouffée ou un stridor.",
+     "geste": "Le médecin appelle le 144, sécurise les voies aériennes en premier par intubation vigile sous fibroscopie ou trachéotomie préventive, débute l'amoxicilline-clavulanate 2,2 g IV toutes les 8 heures, ou la pipéracilline-tazobactam 4,5 g IV toutes les 8 heures avec la clindamycine 600 mg IV toutes les 8 heures, fait drainer chirurgicalement et extraire la dent causale, demande le scanner cervicothoracique injecté sans retarder les voies aériennes, proscrit les AINS et soulage par le paracétamol.",
+     "mecanisme": {
+      "declencheur": "Une infection d'une molaire inférieure franchit la corticale et gagne l'espace sous-mandibulaire.",
+      "cascade": "Elle diffuse sans barrière aux espaces sublingual et sous-mentonnier des deux côtés et refoule la langue vers le haut et l'arrière.",
+      "consequence_cible": "L'obstruction des voies aériennes, la fasciite nécrosante et la médiastinite tuent si le geste tarde."
+     },
+     "src": "DX.13",
+     "faits_fiche_auditee": {
+      "cim": "K12.2",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Le stridor, le tirage et la position penchée en avant imposent la sécurisation des voies aériennes avant tout.",
+       "La dysphagie salivaire, la voix étouffée et la langue protruse sont des signes d'extension oropharyngée.",
+       "La crépitation et la douleur thoracique évoquent une fasciite nécrosante et une médiastinite.",
+       "Le sepsis et le terrain diabétique imposent des soins intensifs."
+      ],
+      "diagnostic": [
+       "Le diagnostic est clinique : cellulite bilatérale indurée du plancher buccal avec menace des voies aériennes.",
+       "L'imagerie ne retarde jamais la sécurisation des voies aériennes.",
+       "Le scanner cervicothoracique injecté confirme l'extension et recherche une médiastinite."
+      ],
+      "conduite_aigue": [
+       "Les voies aériennes sont sécurisées en premier : intubation vigile sous fibroscopie ou trachéotomie préventive.",
+       "L'antibiothérapie est l'amoxicilline-clavulanate 2,2 g IV toutes les 8 heures ou la pipéracilline-tazobactam, avec la clindamycine.",
+       "Le drainage chirurgical et l'extraction de la dent causale sont des temps essentiels.",
+       "Les AINS sont contre-indiqués et le paracétamol est l'antalgique de base."
+      ],
+      "protocole_lignes": [
+       "Menace des voies aériennes (stridor, langue protruse) | Intubation vigile sous fibroscopie nasale en bloc opératoire | Trachéotomie préventive sous anesthésie locale | Cricotomie de sauvetage en cas d'échec | Soins intensifs ; extubation après test de fuite, en général 2 à 5 jours",
+       "Antibiothérapie probabiliste IV | Amoxicilline-clavulanate 2,2 g IV toutes les 8 heures | Pipéracilline-tazobactam 4,5 g IV toutes les 8 heures, avec clindamycine 600 mg IV toutes les 8 heures | Méropénème 1 g IV toutes les 8 heures si sepsis grave ou échec | Relais oral après 48 à 72 heures …",
+       "Allergie aux pénicillines | Allergie non sévère : ceftriaxone 2 g IV par jour avec métronidazole 500 mg IV toutes les 8 heures | Allergie sévère : clindamycine 600 mg IV toutes les 8 heures avec avis infectiologique | Avis d'allergologie pour un test ultérieur | Grossesse : amoxicilline-clavulanate …",
+       "Collection, gaz ou absence d'amélioration à 48 heures | Drainage chirurgical sous-mentonnier et sous-mandibulaire avec extraction de la dent causale | Débridement large et reprises itératives si nécrose | Chirurgie thoracique en cas de médiastinite | Lavage et drains pendant plusieurs jours ; sujet …"
+      ],
+      "pkpd": [
+       "Amoxicilline et acide clavulanique (Co-Amoxi, Augmentin) — 2,2 g IV toutes les 8 heures puis relais oral de 1 g trois fois par jour ; durée totale de 10 à 14 jours ; DFGe inférieur à 30 : intervalle …",
+       "Pipéracilline et tazobactam (Tazobac et génériques) — 4,5 g IV toutes les 8 heures, voire toutes les 6 heures dans les formes graves ; DFGe inférieur à 30 : dose réduite ; grossesse : utilisable ; …",
+       "Clindamycine (Dalacin C) — 600 mg IV toutes les 8 heures puis 300 à 450 mg PO trois fois par jour ; grossesse : utilisable ; sujet âgé : surveillance digestive ; DFGe inférieur à 30 : pas …",
+       "Métronidazole (Flagyl et génériques) — 500 mg IV ou PO toutes les 8 heures ; grossesse : éviter au premier trimestre ; sujet âgé : surveillance neurologique ; DFGe inférieur à 30 : pas d'adaptation …",
+       "Paracétamol (Dafalgan) — 1 g IV ou PO toutes les 6 heures, maximum 3 à 4 g par jour ; 3 g par jour chez le sujet âgé ou de moins de 50 kg ; DFGe inférieur à 30 : intervalle de 8 heures ; grossesse : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : amoxicilline-clavulanate, pipéracilline-tazobactam, clindamycine, métronidazole, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antibiotiques et antiseptiques buccaux",
+       "Société suisse d'infectiologie (SSI) : Recommandations suisses pour l'antibiothérapie des infections de la peau et des tissus mous",
+       "Société suisse des médecins-dentistes (SSO) : Informations sur les urgences dentaires et l'hygiène bucco-dentaire"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.13",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Menace des voies aériennes (stridor, langue protruse)",
+        "Intubation vigile sous fibroscopie nasale en bloc opératoire",
+        "Trachéotomie préventive sous anesthésie locale",
+        "Cricotomie de sauvetage en cas d'échec",
+        "Soins intensifs ; extubation après test de fuite, en général 2 à 5 jours"
+       ],
+       [
+        "Antibiothérapie probabiliste IV",
+        "Amoxicilline-clavulanate 2,2 g IV toutes les 8 heures",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 8 heures, avec clindamycine 600 mg IV toutes les 8 heures",
+        "Méropénème 1 g IV toutes les 8 heures si sepsis grave ou échec",
+        "Relais oral après 48 à 72 heures d'amélioration ; durée totale de 10 à 14 jours ; DFGe inférieur à 30 : intervalle allongé"
+       ],
+       [
+        "Allergie aux pénicillines",
+        "Allergie non sévère : ceftriaxone 2 g IV par jour avec métronidazole 500 mg IV toutes les 8 heures",
+        "Allergie sévère : clindamycine 600 mg IV toutes les 8 heures avec avis infectiologique",
+        "Avis d'allergologie pour un test ultérieur",
+        "Grossesse : amoxicilline-clavulanate possible, fluoroquinolones évitées"
+       ],
+       [
+        "Collection, gaz ou absence d'amélioration à 48 heures",
+        "Drainage chirurgical sous-mentonnier et sous-mandibulaire avec extraction de la dent causale",
+        "Débridement large et reprises itératives si nécrose",
+        "Chirurgie thoracique en cas de médiastinite",
+        "Lavage et drains pendant plusieurs jours ; sujet âgé : évaluation anesthésique rapide"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "dx12",
+     "type": "rouge",
+     "label": "Encéphalopathie hépatique aiguë (foetor hepaticus)",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un foetor hepaticus avec confusion et astérixis chez un patient cirrhotique signe une encéphalopathie hépatique, dont le facteur déclenchant se traite en premier.",
+     "si": "Le patient cirrhotique devient confus, somnolent ou agité, présente un astérixis et une haleine douceâtre ; une ammoniémie normale rend le diagnostic peu probable.",
+     "geste": "Le médecin admet aux soins intensifs et protège les voies aériennes si le Glasgow est de 8 ou moins, traite le facteur déclenchant, infection, hémorragie ou hypokaliémie, donne la lactulose 20 à 30 mL toutes les 1 à 2 heures jusqu'à la première selle molle puis pour 2 à 3 selles molles par jour, par sonde ou en lavement si la voie orale est impossible, associe la rifaximine 550 mg deux fois par jour, donne la thiamine 100 à 300 mg IV avant ou avec le glucose chez le patient alcoolique ou dénutri, maintient 1,2 à 1,5 g de protéines par kilo et par jour et contacte un centre de transplantation si l'INR atteint 1,5 ou plus dans une insuffisance hépatique aiguë.",
+     "mecanisme": {
+      "declencheur": "Le foie défaillant et les shunts portosystémiques n'épurent plus l'ammoniaque ni les mercaptans d'origine intestinale.",
+      "cascade": "L'ammoniaque franchit la barrière hémato-encéphalique, les astrocytes la transforment en glutamine et gonflent, et le diméthylsulfure sort par l'haleine.",
+      "consequence_cible": "La vigilance s'effondre jusqu'au coma, avec un risque d'inhalation et de décès."
+     },
+     "src": "DX.12",
+     "faits_fiche_auditee": {
+      "cim": "K72.0",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Un Glasgow de 8 ou moins impose une protection des voies aériennes et souvent une intubation.",
+       "L'hémorragie digestive active impose terlipressine, ceftriaxone et endoscopie dans les 12 heures.",
+       "La fièvre avec ascite ou ictère impose hémocultures, ponction d'ascite et antibiothérapie précoce.",
+       "L'insuffisance hépatique aiguë avec INR de 1,5 ou plus impose un contact précoce avec un centre de transplantation."
+      ],
+      "diagnostic": [
+       "Le diagnostic est clinique et associe troubles neuropsychiatriques, astérixis et foetor hepaticus.",
+       "Une ammoniémie normale rend le diagnostic peu probable, mais une valeur élevée ne le confirme pas seule.",
+       "Le prélèvement d'ammoniémie se fait sans garrot prolongé, sur glace, et s'analyse dans les 30 minutes."
+      ],
+      "conduite_aigue": [
+       "Un Glasgow de 8 ou moins impose une admission aux soins intensifs et une protection des voies aériennes.",
+       "Le traitement du facteur déclenchant, infection, hémorragie ou hypokaliémie, est la mesure la plus efficace.",
+       "La lactulose vise 2 à 3 selles molles par jour, par voie orale, par sonde ou en lavement.",
+       "La restriction protéique est abandonnée au profit de 1,2 à 1,5 g de protéines par kilo et par jour."
+      ],
+      "protocole_lignes": [
+       "Épisode manifeste de grade II | Lactulose 20 à 30 mL PO toutes les 1 à 2 heures jusqu'à la première selle molle, puis 2 à 3 selles molles par jour | Rifaximine 550 mg PO deux fois par jour associée | Recherche d'un facteur persistant et TDM cérébrale si absence de réponse à 48 heures | Lactulose …",
+       "Grade III ou IV, voie orale impossible | Lavement de lactulose 300 mL dans 700 mL d'eau toutes les 6 à 8 heures ou lactulose par sonde nasogastrique | Intubation si Glasgow de 8 ou moins, admission aux soins intensifs | Avis hépatologique et centre de transplantation | Réévaluation plusieurs fois …",
+       "Péritonite bactérienne spontanée déclenchante | Ceftriaxone 2 g IV une fois par jour | Albumine 20 % 1,5 g/kg au jour 1 puis 1 g/kg au jour 3 | Méropénème si infection nosocomiale ou germe résistant | 5 à 7 jours ; ponction de contrôle à 48 heures si évolution défavorable",
+       "Patient alcoolique ou dénutri | Thiamine 100 à 300 mg IV avant ou avec le glucose | Glucose IV si hypoglycémie | Avis addictologique pour le sevrage | Thiamine 3 à 5 jours puis relais oral ; grossesse : mêmes principes"
+      ],
+      "pkpd": [
+       "Lactulose (Duphalac et génériques) — 20 à 30 mL PO toutes les 1 à 2 heures jusqu'à la première selle molle, puis 15 à 30 mL 2 à 3 fois par jour pour 2 à 3 selles molles ; lavement 300 mL dans 700 mL …",
+       "Rifaximine (Xifaxan 550 mg) — 550 mg PO deux fois par jour, en association à la lactulose ; pas d'adaptation si DFGe inférieur à 30 ; prudence si insuffisance hépatique Child-Pugh C",
+       "Ceftriaxone (Rocephin et génériques) — 2 g IV une fois par jour pour la péritonite ; 1 g IV par jour pendant 7 jours en prophylaxie de l'hémorragie variqueuse ; pas d'adaptation si DFGe inférieur à …",
+       "Albumine humaine 20 % (solution pour perfusion) — 1,5 g/kg IV au jour 1 puis 1 g/kg au jour 3 dans la péritonite spontanée ; 6 à 8 g par litre d'ascite retiré au-delà de 5 litres ; aucune adaptation …",
+       "Thiamine (vitamine B1, Benerva) — 100 à 300 mg IV par jour pendant 3 à 5 jours avant ou avec le glucose, puis relais oral ; jusqu'à 500 mg trois fois par jour si Wernicke avéré ; aucune adaptation si …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : lactulose, rifaximine (Xifaxan), ceftriaxone, albumine humaine, thiamine (Benerva)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des traitements de l'encéphalopathie hépatique et des complications de la cirrhose",
+       "Swiss Association for the Study of the Liver (SASL) et Société suisse de gastroentérologie (SSG) : Recommandations et formation continue sur les complications …",
+       "Hôpitaux universitaires de Genève (HUG) — Service de gastroentérologie et d'hépatologie et Service de transplantation : Prise en charge de la cirrhose …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.12",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Épisode manifeste de grade II",
+        "Lactulose 20 à 30 mL PO toutes les 1 à 2 heures jusqu'à la première selle molle, puis 2 à 3 selles molles par jour",
+        "Rifaximine 550 mg PO deux fois par jour associée",
+        "Recherche d'un facteur persistant et TDM cérébrale si absence de réponse à 48 heures",
+        "Lactulose poursuivie après l'épisode ; DFGe inférieur à 30 : pas d'adaptation, surveillance hydrique"
+       ],
+       [
+        "Grade III ou IV, voie orale impossible",
+        "Lavement de lactulose 300 mL dans 700 mL d'eau toutes les 6 à 8 heures ou lactulose par sonde nasogastrique",
+        "Intubation si Glasgow de 8 ou moins, admission aux soins intensifs",
+        "Avis hépatologique et centre de transplantation",
+        "Réévaluation plusieurs fois par jour ; sujet âgé : surveillance du sodium et de la volémie"
+       ],
+       [
+        "Péritonite bactérienne spontanée déclenchante",
+        "Ceftriaxone 2 g IV une fois par jour",
+        "Albumine 20 % 1,5 g/kg au jour 1 puis 1 g/kg au jour 3",
+        "Méropénème si infection nosocomiale ou germe résistant",
+        "5 à 7 jours ; ponction de contrôle à 48 heures si évolution défavorable"
+       ],
+       [
+        "Patient alcoolique ou dénutri",
+        "Thiamine 100 à 300 mg IV avant ou avec le glucose",
+        "Glucose IV si hypoglycémie",
+        "Avis addictologique pour le sevrage",
+        "Thiamine 3 à 5 jours puis relais oral ; grossesse : mêmes principes"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "dx14",
+     "type": "rouge",
+     "label": "Abcès pulmonaire / pneumopathie nécrosante",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une haleine putride avec fièvre et crachats purulents fétides, après une inhalation, signe un abcès pulmonaire, que la TDM thoracique injectée confirme.",
+     "si": "Le patient, souvent alcoolique, épileptique ou au mauvais état dentaire, tousse depuis plusieurs jours, crache un pus nauséabond et maigrit ; une cavité avec niveau hydro-aérique apparaît à l'imagerie.",
+     "geste": "Le médecin prélève les hémocultures et les expectorations, débute l'amoxicilline-clavulanate 2,2 g IV toutes les 8 heures, dans l'heure en cas de choc avec remplissage de 30 mL/kg, relaie par 1 g PO trois fois par jour après 48 à 72 heures d'apyrexie pour 4 à 6 semaines au total, ne donne jamais le métronidazole seul, prescrit la kinésithérapie de drainage postural, fait drainer un empyème si le pH pleural est inférieur à 7,2 et discute un drainage percutané en cas d'échec ou de cavité de plus de 6 à 8 cm.",
+     "mecanisme": {
+      "declencheur": "Le patient inhale des anaérobies buccaux dans les segments pulmonaires déclives.",
+      "cascade": "Une nécrose de liquéfaction creuse le parenchyme et la cavité se draine dans les bronches.",
+      "consequence_cible": "L'hémoptysie massive, l'empyème et le choc septique compliquent l'abcès non traité."
+     },
+     "src": "DX.14",
+     "faits_fiche_auditee": {
+      "cim": "J85.2",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "L'hémoptysie massive menace par asphyxie et impose un décubitus latéral du côté atteint.",
+       "Un pH pleural inférieur à 7,2 ou un pus pleural imposent un drainage thoracique.",
+       "Le choc septique impose hémocultures, antibiotiques dans l'heure et remplissage de 30 mL/kg.",
+       "Céphalées ou déficit focal orientent vers un abcès cérébral métastatique et imposent une imagerie."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe un tableau infectieux subaigu, une haleine putride et une cavité avec niveau hydro-aérique.",
+       "La TDM thoracique injectée est l'examen de référence et distingue l'abcès d'un empyème.",
+       "Les crachats ne permettent pas une culture anaérobie fiable, contrairement aux prélèvements protégés."
+      ],
+      "conduite_aigue": [
+       "Les hémocultures et les expectorations précèdent l'antibiothérapie, débutée dans l'heure en cas de choc.",
+       "L'amoxicilline-clavulanate 2,2 g IV toutes les 8 heures est le traitement de première ligne.",
+       "Le métronidazole seul est insuffisant, car il ne couvre pas les streptocoques microaérophiles.",
+       "La kinésithérapie de drainage postural favorise l'évacuation du pus de la cavité."
+      ],
+      "protocole_lignes": [
+       "Abcès primaire par inhalation | Amoxicilline-clavulanate 2,2 g IV toutes les 8 heures | Relais PO 1 g trois fois par jour après 48 à 72 heures d'apyrexie | Drainage percutané si échec à 10 à 14 jours ou cavité de plus de 6 à 8 cm | 4 à 6 semaines au total ; DFGe inférieur à 30 : 1,2 g IV toutes les …",
+       "Allergie vraie à la pénicilline | Clindamycine 600 mg IV toutes les 8 heures | Relais PO 300 à 450 mg toutes les 6 à 8 heures | Avis infectiologique si intolérance ou échec | 4 à 6 semaines ; pas d'adaptation rénale ; surveillance de la diarrhée",
+       "Abcès nosocomial, ventilé ou choc septique | Pipéracilline-tazobactam 4,5 g IV toutes les 6 à 8 heures | Ajout de vancomycine si suspicion de SARM | Méropénème 1 g IV toutes les 8 heures selon l'antibiogramme | DFGe inférieur à 30 : pipéracilline-tazobactam 4,5 g toutes les 12 heures ; adaptation à …",
+       "Alternative par céphalosporine | Ceftriaxone 2 g IV par jour et métronidazole 500 mg IV ou PO toutes les 8 heures | Relais PO par amoxicilline-clavulanate si possible | Avis infectiologique | Grossesse : amoxicilline-clavulanate et ceftriaxone utilisables, métronidazole après le premier trimestre …"
+      ],
+      "pkpd": [
+       "Amoxicilline et acide clavulanique (Co-Amoxi, Augmentin et génériques) — 2,2 g IV toutes les 8 heures, puis 1 g PO trois fois par jour ; DFGe 10 à 30 : 1,2 g IV toutes les 12 heures ; grossesse : …",
+       "Clindamycine (Dalacin C et génériques) — 600 mg IV toutes les 8 heures, puis 300 à 450 mg PO toutes les 6 à 8 heures ; aucune adaptation si DFGe inférieur à 30 ; réduction si insuffisance hépatique …",
+       "Pipéracilline et tazobactam (Tazobac et génériques) — 4,5 g IV toutes les 6 à 8 heures, perfusion prolongée possible ; DFGe 20 à 40 : 4,5 g toutes les 8 heures ; DFGe inférieur à 20 : 4,5 g toutes …",
+       "Métronidazole (Flagyl et génériques) — 500 mg IV ou PO toutes les 8 heures, toujours associé à une bêta-lactamine ; pas d'adaptation si DFGe inférieur à 30 ; réduction si insuffisance hépatique …",
+       "Ceftriaxone (Rocephin et génériques) — 2 g IV une fois par jour, associé au métronidazole pour couvrir les anaérobies ; pas d'adaptation si DFGe inférieur à 30 isolé ; grossesse : utilisable"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : amoxicilline-clavulanate, clindamycine, pipéracilline-tazobactam, métronidazole, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antibiotiques anti-anaérobies disponibles en Suisse",
+       "Société suisse d'infectiologie (SSI) : Recommandations suisses pour le traitement des infections des voies respiratoires inférieures",
+       "Centre hospitalier universitaire vaudois (CHUV) — Service des maladies infectieuses : Guide d'antibiothérapie empirique chez l'adulte"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.14",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Abcès primaire par inhalation",
+        "Amoxicilline-clavulanate 2,2 g IV toutes les 8 heures",
+        "Relais PO 1 g trois fois par jour après 48 à 72 heures d'apyrexie",
+        "Drainage percutané si échec à 10 à 14 jours ou cavité de plus de 6 à 8 cm",
+        "4 à 6 semaines au total ; DFGe inférieur à 30 : 1,2 g IV toutes les 12 heures"
+       ],
+       [
+        "Allergie vraie à la pénicilline",
+        "Clindamycine 600 mg IV toutes les 8 heures",
+        "Relais PO 300 à 450 mg toutes les 6 à 8 heures",
+        "Avis infectiologique si intolérance ou échec",
+        "4 à 6 semaines ; pas d'adaptation rénale ; surveillance de la diarrhée"
+       ],
+       [
+        "Abcès nosocomial, ventilé ou choc septique",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6 à 8 heures",
+        "Ajout de vancomycine si suspicion de SARM",
+        "Méropénème 1 g IV toutes les 8 heures selon l'antibiogramme",
+        "DFGe inférieur à 30 : pipéracilline-tazobactam 4,5 g toutes les 12 heures ; adaptation à la microbiologie"
+       ],
+       [
+        "Alternative par céphalosporine",
+        "Ceftriaxone 2 g IV par jour et métronidazole 500 mg IV ou PO toutes les 8 heures",
+        "Relais PO par amoxicilline-clavulanate si possible",
+        "Avis infectiologique",
+        "Grossesse : amoxicilline-clavulanate et ceftriaxone utilisables, métronidazole après le premier trimestre si possible"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Causes bucco-dentaires",
+   "question": "L'odeur sort-elle par la bouche, et la bouche montre-t-elle une lésion qui l'explique ?",
+   "noeuds": [
+    {
+     "id": "dx2",
+     "type": "profil",
+     "label": "Maladie parodontale chronique (gingivite, parodontite)",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des gencives qui saignent au sondage avec poches de 4 mm ou plus et perte d'attache signent une parodontite, source buccale fréquente de méthylmercaptan.",
+     "si": "Le patient saigne au brossage, ses gencives se rétractent, ses dents deviennent mobiles et son haleine est plus forte à l'expiration buccale.",
+     "geste": "Le médecin adresse au médecin-dentiste pour bilan parodontal, détartrage et surfaçage radiculaire, renforce le brossage biquotidien et les brossettes, limite la chlorhexidine 0,1 à 0,2 % à 2 semaines, ne prescrit aucun antibiotique sans abcès ni signe général, fait drainer un abcès parodontal le jour même avec amoxicilline 1 g deux à trois fois par jour pendant 5 à 7 jours seulement en cas de fièvre ou d'extension, demande une sérologie VIH devant une maladie nécrosante et une formule sanguine devant une hyperplasie gingivale avec pétéchies ; la maintenance suit tous les 3 à 6 mois.",
+     "mecanisme": {
+      "declencheur": "La plaque calcifiée crée une niche anaérobie sous la gencive.",
+      "cascade": "Les anaérobies Gram négatif de la poche parodontale produisent du méthylmercaptan et détruisent l'attache et l'os alvéolaire.",
+      "consequence_cible": "L'odeur persiste tant que la poche existe, et l'abcès peut gagner les espaces du cou."
+     },
+     "src": "DX.2",
+     "faits_fiche_auditee": {
+      "cim": "K05.3",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Fièvre et tuméfaction gingivale fluctuante avec pus signent un abcès parodontal à drainer le jour même.",
+       "Trismus ou tuméfaction du plancher buccal traduisent une cellulite cervico-faciale qui menace les voies aériennes.",
+       "Papilles décapitées, douleur vive et odeur très fétide signent une maladie nécrosante qui impose de rechercher le VIH.",
+       "Hyperplasie gingivale rapide avec pétéchies impose une formule sanguine pour exclure une leucémie aiguë."
+      ],
+      "diagnostic": [
+       "La gingivite saigne au sondage sans perte d'attache et disparaît en une à deux semaines d'hygiène correcte.",
+       "La parodontite associe poches de 4 mm ou plus, perte d'attache clinique et alvéolyse radiologique.",
+       "Le bilan parodontal complet mesure six points par dent, les indices de saignement et de plaque, la mobilité et les furcations."
+      ],
+      "conduite_aigue": [
+       "La parodontite chronique n'est pas une urgence et ne justifie aucun antibiotique sans abcès ni signe général.",
+       "L'abcès parodontal est drainé le jour même ; l'amoxicilline est ajoutée seulement en cas de fièvre ou d'extension.",
+       "Paracétamol 1 g jusqu'à quatre fois par jour et ibuprofène 400 mg trois fois par jour soulagent la douleur ; ibuprofène contre-indiqué si DFGe inférieur à 30.",
+       "La maladie nécrosante nécessite débridement, chlorhexidine, métronidazole si atteinte générale et sérologie VIH."
+      ],
+      "protocole_lignes": [
+       "Gingivite | Brossage biquotidien, brossettes interdentaires, détartrage | Chlorhexidine 0,1 à 0,2 %, 10 à 15 mL deux fois par jour | Recherche d'une cause générale si échec | Chlorhexidine 2 semaines au maximum ; grossesse : détartrage au deuxième trimestre de préférence",
+       "Parodontite stade I à II | Instruction d'hygiène, détartrage, contrôle du tabac et du diabète | Surfaçage radiculaire sous anesthésie locale | Réévaluation à 3 mois puis maintenance | Maintenance tous les 3 à 6 mois ; aucune adaptation rénale",
+       "Parodontite stade III à IV, grade C | Surfaçage radiculaire complet | Amoxicilline 500 mg et métronidazole 500 mg trois fois par jour pendant 7 jours en adjuvant | Chirurgie parodontale des poches résiduelles par le parodontologue | Métronidazole : alcool interdit ; DFGe < 30 : amoxicilline 500 mg …",
+       "Abcès parodontal | Drainage et débridement le jour même | Amoxicilline 1 g deux à trois fois par jour pendant 5 à 7 jours si fièvre ou extension | Amoxicilline et acide clavulanique IV et chirurgie si cellulite | Ibuprofène 400 mg trois fois par jour sauf DFGe < 30 et troisième trimestre ; …"
+      ],
+      "pkpd": [
+       "Digluconate de chlorhexidine 0,1 à 0,2 % en bain de bouche, gel 1 % — 10 à 15 mL deux fois par jour pendant 1 minute, 2 semaines au maximum ; grossesse possible ; aucune adaptation rénale",
+       "Amoxicilline — Abcès avec fièvre ou extension : 1 g deux à trois fois par jour pendant 5 à 7 jours ; adjuvant : 500 mg trois fois par jour pendant 7 jours avec métronidazole ; prophylaxie : 2 g PO 30 …",
+       "Métronidazole — 500 mg trois fois par jour pendant 3 à 7 jours selon l'indication ; aucune adaptation si DFGe < 30 hors dialyse ; réduction en insuffisance hépatique sévère ; grossesse : éviter au …",
+       "Ibuprofène (Brufen) — 400 mg trois fois par jour pendant 3 à 5 jours, 1200 mg par jour au maximum en automédication ; contre-indiqué si DFGe < 30 et au troisième trimestre de grossesse ; sujet âgé : …",
+       "Paracétamol (Dafalgan) — 1 g jusqu'à quatre fois par jour, 4 g par jour au maximum chez l'adulte de plus de 50 kg ; 2 à 3 g par jour en cas d'hépatopathie, d'alcoolisme ou de dénutrition ; intervalle …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : chlorhexidine, amoxicilline, métronidazole, Brufen (n° 45031), Dafalgan (n° 47503)",
+       "HCI Solutions — Compendium suisse des médicaments : Compendium.ch : antiseptiques buccaux, antibiotiques et antalgiques",
+       "Société suisse de parodontologie (SSP) : Informations professionnelles sur le diagnostic, la classification et le traitement de la parodontite",
+       "Société suisse des médecins-dentistes SSO : Informations sur la gingivite, la parodontite et la mauvaise haleine"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.2",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe < 30)"
+      ],
+      "lignes": [
+       [
+        "Gingivite",
+        "Brossage biquotidien, brossettes interdentaires, détartrage",
+        "Chlorhexidine 0,1 à 0,2 %, 10 à 15 mL deux fois par jour",
+        "Recherche d'une cause générale si échec",
+        "Chlorhexidine 2 semaines au maximum ; grossesse : détartrage au deuxième trimestre de préférence"
+       ],
+       [
+        "Parodontite stade I à II",
+        "Instruction d'hygiène, détartrage, contrôle du tabac et du diabète",
+        "Surfaçage radiculaire sous anesthésie locale",
+        "Réévaluation à 3 mois puis maintenance",
+        "Maintenance tous les 3 à 6 mois ; aucune adaptation rénale"
+       ],
+       [
+        "Parodontite stade III à IV, grade C",
+        "Surfaçage radiculaire complet",
+        "Amoxicilline 500 mg et métronidazole 500 mg trois fois par jour pendant 7 jours en adjuvant",
+        "Chirurgie parodontale des poches résiduelles par le parodontologue",
+        "Métronidazole : alcool interdit ; DFGe < 30 : amoxicilline 500 mg deux fois par jour ; grossesse : avis spécialisé"
+       ],
+       [
+        "Abcès parodontal",
+        "Drainage et débridement le jour même",
+        "Amoxicilline 1 g deux à trois fois par jour pendant 5 à 7 jours si fièvre ou extension",
+        "Amoxicilline et acide clavulanique IV et chirurgie si cellulite",
+        "Ibuprofène 400 mg trois fois par jour sauf DFGe < 30 et troisième trimestre ; paracétamol 1 g quatre fois par jour au maximum"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "dx3",
+     "type": "profil",
+     "label": "Caries dentaires profondes et restaurations défectueuses",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des caries cavitaires ou des restaurations débordantes retiennent des débris qui se putréfient, et une infection péri-apicale peut gagner le plancher buccal.",
+     "si": "Le patient présente des dents cariées, une douleur au froid ou une douleur pulsatile insomniante, ou des obturations défectueuses ; les radiographies rétro-coronaires révèlent les caries cachées.",
+     "geste": "Le médecin adresse au médecin-dentiste pour éviction de la carie et obturation, fait réaliser en urgence la pulpectomie d'une pulpite irréversible et le drainage d'un abcès péri-apical, soulage par paracétamol 1 g jusqu'à quatre fois par jour et ibuprofène 400 mg trois fois par jour, réserve l'amoxicilline 1 g 2 à 3 fois par jour pendant 5 à 7 jours à la fièvre ou à l'extension sans jamais remplacer le geste dentaire, et compose le 144 devant un trismus, une dysphagie ou une tuméfaction du plancher buccal.",
+     "mecanisme": {
+      "declencheur": "Les streptocoques fermentent les sucres et déminéralisent l'émail.",
+      "cascade": "Les anaérobies colonisent ensuite la cavité rétentive, puis la pulpe nécrosée et la région péri-apicale.",
+      "consequence_cible": "Les débris se putréfient, et l'infection péri-apicale peut diffuser en cellulite cervico-faciale."
+     },
+     "src": "DX.3",
+     "faits_fiche_auditee": {
+      "cim": "K02.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une douleur pulsatile insomniante nécessite des soins dentaires urgents ; l'antibiotique ne soulage pas la pulpite irréversible.",
+       "Une tuméfaction génienne fébrile indique une cellulite d'origine dentaire qui impose antibiothérapie, drainage et traitement de la dent.",
+       "Trismus, dysphagie ou tuméfaction du plancher buccal imposent le 144 en raison de la menace sur les voies aériennes.",
+       "Valve prothétique, neutropénie, greffe et traitement antirésorptif peuvent transformer une infection dentaire banale en infection grave."
+      ],
+      "diagnostic": [
+       "Le diagnostic repose sur des caries cavitaires ou des foyers péri-apicaux objectivés cliniquement et radiologiquement.",
+       "Les radiographies rétro-coronaires révèlent les caries interproximales cachées et les débordements des obturations.",
+       "Les tests de vitalité distinguent pulpe vivante, pulpite irréversible et nécrose pulpaire."
+      ],
+      "conduite_aigue": [
+       "La carie non compliquée n'est pas une urgence et ne justifie aucun antibiotique.",
+       "Paracétamol 1 g jusqu'à quatre fois par jour et ibuprofène 400 mg trois fois par jour soulagent la douleur dentaire.",
+       "Pulpite irréversible et abcès péri-apical nécessitent des soins dentaires urgents : pulpectomie, drainage ou extraction.",
+       "L'amoxicilline est réservée aux signes généraux ou à l'extension et ne remplace jamais le geste dentaire."
+      ],
+      "protocole_lignes": [
+       "Carie cavitaire sans atteinte pulpaire | Éviction de la carie et obturation, dentifrice 1450 ppm | Dentifrice 5000 ppm ou gel fluoré hebdomadaire si haut risque | Vernis fluoré 2 à 4 fois par an | Grossesse : soins conservateurs possibles, de préférence au deuxième trimestre",
+       "Pulpite irréversible | Pulpectomie en urgence ; paracétamol 1 g jusqu'à 4 fois par jour et ibuprofène 400 mg 3 fois par jour | Traitement endodontique complet | Extraction si dent non conservable | Ibuprofène contre-indiqué si DFGe < 30 et au troisième trimestre ; paracétamol 2 à 3 g par jour chez …",
+       "Abcès péri-apical localisé | Drainage par la racine ou incision | Amoxicilline 1 g 2 à 3 fois par jour pendant 5 à 7 jours si fièvre ou extension | Extraction de la dent causale | Amoxicilline : DFGe < 30, 500 mg deux fois par jour ; grossesse autorisée",
+       "Cellulite cervico-faciale étendue | Amoxicilline et acide clavulanique 2,2 g IV trois fois par jour | Drainage chirurgical | Soins intensifs si atteinte des voies aériennes | Relais oral selon évolution ; réduction de dose si DFGe < 30"
+      ],
+      "pkpd": [
+       "Fluorure d'amine et fluorure de sodium en gel dentaire 12,5 mg de fluorure par gramme — Gel appliqué une fois par semaine par brossage pendant 2 minutes chez l'adulte ; dentifrice à 5000 ppm deux …",
+       "Paracétamol (Dafalgan) — 1 g jusqu'à quatre fois par jour, 4 g par jour au maximum chez l'adulte de plus de 50 kg ; 2 à 3 g par jour en cas d'hépatopathie, d'alcoolisme ou de dénutrition ; intervalle …",
+       "Ibuprofène (Brufen) — 400 mg trois fois par jour pendant 3 à 5 jours ; contre-indiqué si DFGe < 30 et au troisième trimestre de grossesse ; sujet âgé : dose minimale et durée courte avec protection …",
+       "Amoxicilline — 1 g deux à trois fois par jour pendant 5 à 7 jours ; prophylaxie : 2 g PO 30 à 60 minutes avant le geste chez l'adulte à haut risque ; DFGe < 30 : 500 mg deux fois par jour ; grossesse …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : préparations fluorées, Dafalgan (n° 47503), Brufen (n° 45031), amoxicilline",
+       "HCI Solutions — Compendium suisse des médicaments : Compendium.ch : préparations fluorées, antalgiques et antibiotiques",
+       "Société suisse des médecins-dentistes SSO : Informations professionnelles et destinées aux patients sur la carie, le fluorure et la prévention dentaire",
+       "Clinique universitaire de médecine dentaire de Genève (CUMD) : Soins conservateurs, endodontie et prise en charge des urgences dentaires"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.3",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe < 30)"
+      ],
+      "lignes": [
+       [
+        "Carie cavitaire sans atteinte pulpaire",
+        "Éviction de la carie et obturation, dentifrice 1450 ppm",
+        "Dentifrice 5000 ppm ou gel fluoré hebdomadaire si haut risque",
+        "Vernis fluoré 2 à 4 fois par an",
+        "Grossesse : soins conservateurs possibles, de préférence au deuxième trimestre"
+       ],
+       [
+        "Pulpite irréversible",
+        "Pulpectomie en urgence ; paracétamol 1 g jusqu'à 4 fois par jour et ibuprofène 400 mg 3 fois par jour",
+        "Traitement endodontique complet",
+        "Extraction si dent non conservable",
+        "Ibuprofène contre-indiqué si DFGe < 30 et au troisième trimestre ; paracétamol 2 à 3 g par jour chez le sujet âgé fragile"
+       ],
+       [
+        "Abcès péri-apical localisé",
+        "Drainage par la racine ou incision",
+        "Amoxicilline 1 g 2 à 3 fois par jour pendant 5 à 7 jours si fièvre ou extension",
+        "Extraction de la dent causale",
+        "Amoxicilline : DFGe < 30, 500 mg deux fois par jour ; grossesse autorisée"
+       ],
+       [
+        "Cellulite cervico-faciale étendue",
+        "Amoxicilline et acide clavulanique 2,2 g IV trois fois par jour",
+        "Drainage chirurgical",
+        "Soins intensifs si atteinte des voies aériennes",
+        "Relais oral selon évolution ; réduction de dose si DFGe < 30"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "dx5",
+     "type": "profil",
+     "label": "Amygdalite caséeuse chronique (caséum amygdalien)",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des grains blanchâtres malodorants dans les cryptes amygdaliennes d'un patient apyrétique, sans signe tumoral, expliquent une halitose, mais une asymétrie récente fait exclure un cancer.",
+     "si": "Le patient expulse de petits grains fétides, ressent une gêne de gorge et garde une bouche par ailleurs saine ; la pression du pilier fait sourdre le caséum.",
+     "geste": "Le médecin rassure et explique le mécanisme, conseille les gargarismes à l'eau salée après les repas avec chlorhexidine pendant 1 à 2 semaines si besoin, enseigne l'extraction au coton-tige humide sans objet pointu, ne prescrit aucun antibiotique, adresse à l'ORL pour cryptolyse si la gêne persiste, et demande un avis ORL avec biopsie devant une asymétrie amygdalienne, une otalgie unilatérale ou une adénopathie persistante.",
+     "mecanisme": {
+      "declencheur": "Des débris alimentaires et des cellules desquamées stagnent dans des cryptes amygdaliennes profondes.",
+      "cascade": "Un biofilm anaérobie s'y développe et libère des composés sulfurés.",
+      "consequence_cible": "Le caséum entretient l'odeur, mais il ne l'explique que si la bouche est saine."
+     },
+     "src": "DX.5",
+     "faits_fiche_auditee": {
+      "cim": "J35.0",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une asymétrie amygdalienne récente chez l'adulte impose d'exclure un carcinome ou un lymphome.",
+       "Dysphagie, otalgie réflexe unilatérale et ulcération persistante imposent un avis ORL et une biopsie.",
+       "Une adénopathie cervicale unilatérale persistante, parfois kystique, peut révéler un carcinome lié à HPV.",
+       "Douleur unilatérale fébrile avec trismus et luette déviée révèle un abcès péri-amygdalien à drainer le jour même."
+      ],
+      "diagnostic": [
+       "Le diagnostic repose sur la visualisation de caséum dans les cryptes chez un patient apyrétique sans signe tumoral.",
+       "L'examen ORL complet avec pression du pilier et palpation cervicale est la référence.",
+       "Le caséum n'est retenu comme cause principale de l'odeur que si la bouche est par ailleurs saine."
+      ],
+      "conduite_aigue": [
+       "Le caséum n'est pas une urgence ; la première consultation explique le mécanisme et rassure.",
+       "Aucun antibiotique n'est indiqué ; il est réservé à une angine streptococcique confirmée ou à un abcès.",
+       "Les gargarismes à l'eau salée après les repas sont la première mesure, avec chlorhexidine pendant une à deux semaines si besoin.",
+       "L'extraction se fait avec un coton-tige humide, jamais avec un objet pointu, une pince ou un ongle."
+      ],
+      "protocole_lignes": [
+       "1re ligne | Gargarismes à l'eau salée tiède après les repas, nettoyage lingual, hydratation, arrêt du tabac | Au long cours | Gêne persistante à 4 à 6 semaines | Aucune adaptation en grossesse ni si DFGe < 30",
+       "1re ligne associée | Chlorhexidine 0,1 à 0,2 % en gargarisme, 10 à 15 mL deux fois par jour ; paracétamol 1 g jusqu'à 4 fois par jour si gêne | Chlorhexidine 1 à 2 semaines | Récidive rapide malgré une hygiène correcte | Paracétamol 2 à 3 g par jour chez le sujet âgé fragile ou hépatopathe ; …",
+       "2e ligne | Irrigation des cryptes par hydropulseur à faible pression, extraction douce au coton-tige | Selon besoin | Gêne majeure, retentissement social | Prudence chez le patient sous anticoagulant",
+       "3e ligne | Cryptolyse au laser CO2 ou par radiofréquence par l'ORL | Une à trois séances | Échec de la cryptolyse ou angines récidivantes | Grossesse : report après l'accouchement"
+      ],
+      "pkpd": [
+       "Digluconate de chlorhexidine 0,1 à 0,2 % — 10 à 15 mL en gargarisme deux fois par jour pendant 1 minute, 1 à 2 semaines ; grossesse possible ; aucune adaptation rénale",
+       "Paracétamol (Dafalgan) — 1 g jusqu'à quatre fois par jour, 4 g par jour au maximum chez l'adulte de plus de 50 kg ; 2 à 3 g par jour en cas d'hépatopathie ou de dénutrition ; intervalle de 6 heures …",
+       "Ibuprofène (Brufen) — 400 mg trois fois par jour pendant 5 à 7 jours selon l'avis de l'ORL ; contre-indiqué si DFGe < 30 et au troisième trimestre de grossesse ; sujet âgé : dose minimale et durée …",
+       "Amoxicilline — 50 mg/kg/j en deux prises, au maximum 1 g deux fois par jour, pendant 6 jours selon les recommandations suisses ; DFGe < 30 : espacement des prises ; grossesse possible"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : chlorhexidine, Dafalgan (n° 47503), Brufen (n° 45031), amoxicilline",
+       "HCI Solutions — Compendium suisse des médicaments : Compendium.ch : antiseptiques buccopharyngés, antalgiques et antibiotiques",
+       "Société suisse d'oto-rhino-laryngologie et de chirurgie cervico-faciale (SSORL) : Informations professionnelles sur les maladies des amygdales et les …",
+       "Hôpitaux universitaires de Genève (HUG) — Service d'oto-rhino-laryngologie et de chirurgie cervico-faciale : Prise en charge des pathologies amygdaliennes et …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.5",
+      "colonnes": [
+       "Étape",
+       "Traitement et posologie",
+       "Durée",
+       "Critère d'escalade",
+       "Adaptations (grossesse, sujet âgé, DFGe < 30)"
+      ],
+      "lignes": [
+       [
+        "1re ligne",
+        "Gargarismes à l'eau salée tiède après les repas, nettoyage lingual, hydratation, arrêt du tabac",
+        "Au long cours",
+        "Gêne persistante à 4 à 6 semaines",
+        "Aucune adaptation en grossesse ni si DFGe < 30"
+       ],
+       [
+        "1re ligne associée",
+        "Chlorhexidine 0,1 à 0,2 % en gargarisme, 10 à 15 mL deux fois par jour ; paracétamol 1 g jusqu'à 4 fois par jour si gêne",
+        "Chlorhexidine 1 à 2 semaines",
+        "Récidive rapide malgré une hygiène correcte",
+        "Paracétamol 2 à 3 g par jour chez le sujet âgé fragile ou hépatopathe ; intervalle de 6 heures si DFGe < 30"
+       ],
+       [
+        "2e ligne",
+        "Irrigation des cryptes par hydropulseur à faible pression, extraction douce au coton-tige",
+        "Selon besoin",
+        "Gêne majeure, retentissement social",
+        "Prudence chez le patient sous anticoagulant"
+       ],
+       [
+        "3e ligne",
+        "Cryptolyse au laser CO2 ou par radiofréquence par l'ORL",
+        "Une à trois séances",
+        "Échec de la cryptolyse ou angines récidivantes",
+        "Grossesse : report après l'accouchement"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "dx4",
+     "type": "profil",
+     "label": "Xérostomie (hyposialie médicamenteuse, syndrome de Sjögren)",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une bouche sèche avec un flux salivaire non stimulé inférieur à 0,1 mL par minute favorise l'halitose et fait rechercher un médicament ou un syndrome de Sjögren.",
+     "si": "Le patient a la bouche sèche, avale mal les aliments secs, souffre parfois d'une candidose ou des yeux secs, et prend souvent des anticholinergiques, des antidépresseurs ou des diurétiques.",
+     "geste": "Le médecin revoit et déprescrit les médicaments asséchants, conseille l'hydratation fractionnée, les gommes au xylitol, les substituts salivaires et le gratte-langue 2 fois par jour, prescrit la pilocarpine 5 mg 3 à 4 fois par jour, jusqu'à 30 mg par jour, en deuxième ligne, traite une candidose par miconazole gel buccal 4 fois par jour pendant 7 à 14 jours, recherche un Sjögren par le test de Schirmer, les anti-SSA et la biopsie des glandes accessoires, et fait biopsier une parotidomégalie dure et persistante.",
+     "mecanisme": {
+      "declencheur": "Le blocage muscarinique des glandes salivaires ou l'infiltrat lymphocytaire du Sjögren réduisent la salive.",
+      "cascade": "La bouche perd son lavage mécanique et ses défenses antimicrobiennes, et les anaérobies prolifèrent sur la langue.",
+      "consequence_cible": "L'halitose, les caries et les candidoses progressent."
+     },
+     "src": "DX.4",
+     "faits_fiche_auditee": {
+      "cim": "K11.7",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une parotidomégalie dure et persistante impose de chercher un lymphome MALT par imagerie et biopsie.",
+       "Des ulcérations chroniques ou une leucoplasie imposent une biopsie et un avis ORL.",
+       "Une haleine acétonique avec polypnée impose le 144, et un foetor hepaticus avec confusion impose une prise en charge hospitalière.",
+       "Une haleine fétide avec fièvre et crachats purulents, ou un trismus avec tuméfaction du plancher buccal, est une urgence."
+      ],
+      "diagnostic": [
+       "Le diagnostic repose sur un flux salivaire non stimulé inférieur à 0,1 mL par minute, rattaché à une cause.",
+       "L'imputabilité médicamenteuse repose sur la chronologie et la réversibilité à l'arrêt.",
+       "Le syndrome de Sjögren associe sicca, test de Schirmer, anti-SSA et biopsie des glandes accessoires."
+      ],
+      "conduite_aigue": [
+       "Aucune urgence n'existe sans drapeau rouge : il faut rassurer, hydrater et soulager les symptômes.",
+       "La candidose est traitée par miconazole en gel buccal 4 fois par jour pendant 7 à 14 jours.",
+       "Le gratte-langue deux fois par jour et la chlorhexidine sans alcool, limitée à deux semaines, réduisent l'odeur.",
+       "Une haleine acétonique avec polypnée ou un trismus avec tuméfaction du plancher buccal impose le 144."
+      ],
+      "protocole_lignes": [
+       "1re ligne | Revue médicamenteuse et déprescription ; hydratation fractionnée ; gommes au xylitol ; substituts salivaires à la demande ; gratte-langue 2 fois par jour | Dès la consultation ; réévaluation à 2 à 6 semaines | Grossesse : mesures locales et fluor sans restriction ; sujet âgé : priorité …",
+       "2e ligne | Pilocarpine (Salagen) 5 mg 3 à 4 fois par jour aux repas, jusqu'à 30 mg par jour | Évaluation à 6 semaines ; arrêt si échec à 2 à 3 mois | Grossesse : à éviter, données insuffisantes ; sujet âgé : prudence, sudation et bradycardie ; DFGe < 30 : prudence, contre-indiquée en dialyse …",
+       "3e ligne | Candidose : miconazole gel buccal 4 fois par jour pendant 7 à 14 jours ; fluconazole 50 à 100 mg par jour en cas d'échec | 7 à 14 jours ; traitement d'entretien si récidive | Grossesse : privilégier le gel local, éviter le fluconazole ; sujet âgé : vérifier les interactions ; DFGe < 30 : …",
+       "Escalade 1 | Sialadénite aiguë : amoxicilline-acide clavulanique 1 g 2 fois par jour, hydratation, massage et sialagogues | 7 à 10 jours ; avis ORL à 48 à 72 heures sans amélioration | Grossesse : utilisable ; sujet âgé : adapter à la fonction rénale ; DFGe < 30 : réduire la dose | Fièvre, pus au …"
+      ],
+      "pkpd": [
+       "Pilocarpine (Salagen) — Sjögren : 5 mg 4 fois par jour aux repas avec un grand verre d'eau ; après radiothérapie : 5 mg 3 fois par jour, jusqu'à 30 mg par jour ; évaluation complète à 6 semaines et …",
+       "Oxybutynine (Oxybutynin Macure) — Adulte : 2,5 mg 3 fois par jour, titration jusqu'à 5 mg 2 à 3 fois par jour, maximum 20 mg par jour ; à éviter chez le sujet âgé fragile",
+       "Mirabégron (Betmiga) — 50 mg une fois par jour ; 25 mg par jour en cas de DFGe de 15 à 29 mL/min ou d'insuffisance hépatique modérée",
+       "Miconazole (Daktarin gel buccal) — Adulte : environ 2,5 mL de gel 4 fois par jour, gardé en bouche, pendant 7 à 14 jours et au moins une semaine après la guérison clinique",
+       "Chlorhexidine 0,12 à 0,2 % sans alcool (Chlorhexamed et génériques) — 10 mL 2 fois par jour pendant 30 à 60 secondes, à distance du dentifrice, pendant 2 semaines au maximum"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Salagen (n° 55901), Oxybutynin Macure (n° 70200), mirabégron, miconazole gel buccal",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des parasympathomimétiques, des antimuscariniques et des antifongiques buccaux",
+       "Société suisse des médecins-dentistes (SSO) : Hygiène bucco-dentaire, caries, halitose et patients à bouche sèche",
+       "Société suisse de rhumatologie (SSR) : Syndrome de Sjögren : diagnostic, suivi et complications"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.4",
+      "colonnes": [
+       "Ligne",
+       "Intervention et posologie",
+       "Durée et escalade",
+       "Adaptations grossesse, sujet âgé, DFGe < 30",
+       "Surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne",
+        "Revue médicamenteuse et déprescription ; hydratation fractionnée ; gommes au xylitol ; substituts salivaires à la demande ; gratte-langue 2 fois par jour",
+        "Dès la consultation ; réévaluation à 2 à 6 semaines",
+        "Grossesse : mesures locales et fluor sans restriction ; sujet âgé : priorité à la déprescription ; DFGe < 30 : adapter la dose des médicaments de remplacement",
+        "Flux salivaire, caries, halitose"
+       ],
+       [
+        "2e ligne",
+        "Pilocarpine (Salagen) 5 mg 3 à 4 fois par jour aux repas, jusqu'à 30 mg par jour",
+        "Évaluation à 6 semaines ; arrêt si échec à 2 à 3 mois",
+        "Grossesse : à éviter, données insuffisantes ; sujet âgé : prudence, sudation et bradycardie ; DFGe < 30 : prudence, contre-indiquée en dialyse terminale",
+        "Sudation, fréquence cardiaque, asthme"
+       ],
+       [
+        "3e ligne",
+        "Candidose : miconazole gel buccal 4 fois par jour pendant 7 à 14 jours ; fluconazole 50 à 100 mg par jour en cas d'échec",
+        "7 à 14 jours ; traitement d'entretien si récidive",
+        "Grossesse : privilégier le gel local, éviter le fluconazole ; sujet âgé : vérifier les interactions ; DFGe < 30 : réduire la dose de fluconazole",
+        "Interactions CYP3A4, bilan hépatique"
+       ],
+       [
+        "Escalade 1",
+        "Sialadénite aiguë : amoxicilline-acide clavulanique 1 g 2 fois par jour, hydratation, massage et sialagogues",
+        "7 à 10 jours ; avis ORL à 48 à 72 heures sans amélioration",
+        "Grossesse : utilisable ; sujet âgé : adapter à la fonction rénale ; DFGe < 30 : réduire la dose",
+        "Fièvre, pus au canal, échographie"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "dx1",
+     "type": "profil",
+     "label": "Halitose d'origine linguale (enduit saburral)",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un test buccal positif, un test nasal négatif et un enduit malodorant sur le tiers postérieur de la langue signent l'halitose linguale, la cause la plus fréquente.",
+     "si": "Le patient présente un dépôt blanchâtre ou jaunâtre sur l'arrière de la langue et une haleine surtout matinale, sans autre cause à l'examen dentaire et ORL.",
+     "geste": "Le médecin montre l'enduit et enseigne le raclage lingual d'arrière en avant environ une minute matin et soir, avec brossage fluoré 1450 ppm et fil dentaire, ajoute un bain de bouche aux sels de zinc ou au chlorure de cétylpyridinium, limite la chlorhexidine 0,1 à 0,2 % à 2 semaines au maximum, ne prescrit ni antibiotique ni antiacide, et fait biopsier une ulcération buccale de plus de 15 jours ou une induration linguale.",
+     "mecanisme": {
+      "declencheur": "Le tiers postérieur de la langue échappe au frottement du palais et retient cellules et débris.",
+      "cascade": "Les anaérobies de l'enduit dégradent la cystéine et la méthionine en sulfure d'hydrogène.",
+      "consequence_cible": "Les composés sulfurés volatils sortent par la bouche, surtout après la nuit."
+     },
+     "src": "DX.1",
+     "faits_fiche_auditee": {
+      "cim": "R19.6",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Perte de poids, dysphagie, hémoptysie ou masse cervicale imposent un bilan avant de retenir une cause linguale.",
+       "Une ulcération buccale de plus de 15 jours ou une induration linguale impose une biopsie.",
+       "Une odeur fruitée, douceâtre ou urineuse provient du sang et non de la langue.",
+       "Un enduit détachable sur base rouge oriente vers une candidose qui fait rechercher diabète, VIH ou immunosuppression."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe halitose organoleptique, enduit lingual postérieur malodorant et exclusion d'une autre cause.",
+       "L'évaluation organoleptique et l'examen dentaire et ORL complet constituent la référence diagnostique.",
+       "Un sulfure d'hydrogène prédominant à la chromatographie gazeuse oriente vers la langue."
+      ],
+      "conduite_aigue": [
+       "La première consultation explique l'origine de l'odeur, montre l'enduit et enseigne le nettoyage lingual.",
+       "Le gratte-langue est passé d'arrière en avant sur le tiers postérieur, environ une minute matin et soir.",
+       "La chlorhexidine est limitée à deux semaines ; les sels de zinc neutralisent les composés soufrés.",
+       "Aucun antibiotique ni traitement antiacide n'est indiqué dans l'halitose linguale."
+      ],
+      "protocole_lignes": [
+       "1re ligne | Raclage lingual d'arrière en avant matin et soir, brossage fluoré 1450 ppm, fil dentaire quotidien, hydratation | À vie | Score de Rosenberg de 2 ou plus à 4 semaines | Aucune adaptation en grossesse ni si DFGe < 30 ; aide des soignants chez le sujet âgé dépendant",
+       "1re ligne associée | Bain de bouche aux sels de zinc ou au chlorure de cétylpyridinium 0,05 %, 10 mL 30 secondes deux fois par jour | 4 à 8 semaines, puis selon besoin | Odeur persistante malgré langue propre | Sans alcool chez le sujet âgé et en cas de xérostomie",
+       "2e ligne | Chlorhexidine 0,1 à 0,2 %, 10 à 15 mL 1 minute deux fois par jour, 30 minutes après le dentifrice | 2 semaines au maximum | Récidive précoce, gingivite associée | Grossesse possible ; aucune adaptation rénale ; surveillance des colorations",
+       "3e ligne | Détartrage, assainissement parodontal, traitement d'une rhinosinusite associée | Selon bilan dentaire et ORL | Source associée identifiée | Soins dentaires non couverts par la LAMal ; ORL couvert"
+      ],
+      "pkpd": [
+       "Digluconate de chlorhexidine 0,1 à 0,2 % — 10 à 15 mL deux fois par jour pendant 1 minute, 2 semaines au maximum, sans rinçage à l'eau ; grossesse possible ; aucune adaptation rénale",
+       "Chlorure de cétylpyridinium 0,05 à 0,075 % — 10 à 20 mL 30 secondes deux fois par jour ; utilisation prolongée possible ; grossesse possible ; aucune adaptation rénale",
+       "Acétate ou lactate de zinc en bain de bouche, parfois associé à la chlorhexidine faiblement dosée — 10 mL 30 à 60 secondes une à deux fois par jour ; usage prolongé possible ; grossesse possible ; …",
+       "Fluorure d'étain associé au fluorure d'amine — Dentifrice deux fois par jour ; bain de bouche 10 mL 30 secondes une à deux fois par jour ; grossesse possible ; aucune adaptation rénale",
+       "Miconazole gel buccal 20 mg/g — Adulte : environ 2,5 mL quatre fois par jour après les repas, à garder en bouche, poursuivi une semaine après la disparition des lésions ; grossesse : avis spécialisé"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : chlorhexidine, miconazole gel buccal, préparations buccales au fluorure d'étain",
+       "HCI Solutions — Compendium suisse des médicaments : Compendium.ch : antiseptiques buccaux et antifongiques locaux",
+       "Société suisse des médecins-dentistes SSO : Informations sur la mauvaise haleine, le nettoyage de la langue et l'hygiène buccodentaire",
+       "Cliniques de médecine dentaire de l'Université de Berne (zmk bern) : Étude de prévalence de l'halitose dans la population de la ville de Berne, comparant …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.1",
+      "colonnes": [
+       "Étape",
+       "Traitement et posologie",
+       "Durée",
+       "Critère d'escalade",
+       "Adaptations (grossesse, sujet âgé, DFGe < 30)"
+      ],
+      "lignes": [
+       [
+        "1re ligne",
+        "Raclage lingual d'arrière en avant matin et soir, brossage fluoré 1450 ppm, fil dentaire quotidien, hydratation",
+        "À vie",
+        "Score de Rosenberg de 2 ou plus à 4 semaines",
+        "Aucune adaptation en grossesse ni si DFGe < 30 ; aide des soignants chez le sujet âgé dépendant"
+       ],
+       [
+        "1re ligne associée",
+        "Bain de bouche aux sels de zinc ou au chlorure de cétylpyridinium 0,05 %, 10 mL 30 secondes deux fois par jour",
+        "4 à 8 semaines, puis selon besoin",
+        "Odeur persistante malgré langue propre",
+        "Sans alcool chez le sujet âgé et en cas de xérostomie"
+       ],
+       [
+        "2e ligne",
+        "Chlorhexidine 0,1 à 0,2 %, 10 à 15 mL 1 minute deux fois par jour, 30 minutes après le dentifrice",
+        "2 semaines au maximum",
+        "Récidive précoce, gingivite associée",
+        "Grossesse possible ; aucune adaptation rénale ; surveillance des colorations"
+       ],
+       [
+        "3e ligne",
+        "Détartrage, assainissement parodontal, traitement d'une rhinosinusite associée",
+        "Selon bilan dentaire et ORL",
+        "Source associée identifiée",
+        "Soins dentaires non couverts par la LAMal ; ORL couvert"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Causes nasales, respiratoires et digestives",
+   "question": "Le nez, les bronches ou l'œsophage sont-ils la source de l'odeur ?",
+   "noeuds": [
+    {
+     "id": "dx15",
+     "type": "profil",
+     "label": "Corps étranger nasal enclavé (enfant)",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rhinorrhée purulente fétide et unilatérale chez un jeune enfant impose de rechercher un corps étranger nasal, et une pile bouton s'extrait dans les 2 heures.",
+     "si": "Un jeune enfant présente un écoulement nasal d'un seul côté, malodorant et persistant, parfois une épistaxis ; une radiographie normale n'exclut jamais un corps étranger.",
+     "geste": "Le médecin examine la fosse nasale après vasoconstriction et aspiration douce, tente la pression positive dite baiser de la mère, puis le crochet mousse glissé derrière l'objet sans jamais le pousser vers le pharynx, extrait une pile bouton dans les 2 heures sans lavage préalable puis rince au NaCl 0,9 %, retire simultanément deux aimants de part et d'autre du septum, et adresse à l'ORL pour anesthésie générale l'enfant non coopérant ou l'objet postérieur.",
+     "mecanisme": {
+      "declencheur": "Le corps étranger bloque le drainage mucociliaire de la fosse nasale.",
+      "cascade": "Les anaérobies surinfectent la sécrétion stagnante, et une pile bouton libère un courant qui brûle la muqueuse.",
+      "consequence_cible": "L'écoulement devient fétide, la muqueuse s'ulcère et la pile perfore le septum."
+     },
+     "src": "DX.15",
+     "faits_fiche_auditee": {
+      "cim": "T17.1",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Toute pile bouton nasale impose une extraction dans les deux heures, même chez un enfant asymptomatique et sans saignement.",
+       "Deux aimants de part et d'autre du septum compriment le cartilage et imposent une extraction simultanée et un contrôle endoscopique.",
+       "Une toux brutale, un stridor ou une désaturation font craindre une inhalation et imposent une bronchoscopie en milieu spécialisé.",
+       "Des épistaxis bilatérales avec pétéchies orientent vers un trouble de l'hémostase et imposent une numération avant toute conclusion."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur la visualisation du corps étranger, sans aucun examen biologique nécessaire.",
+       "La vasoconstriction et l'aspiration douce augmentent fortement la sensibilité de la rhinoscopie antérieure.",
+       "Une radiographie normale n'exclut jamais un corps étranger, car la plupart des objets ne sont pas radio-opaques."
+      ],
+      "conduite_aigue": [
+       "La technique de pression positive, dite baiser de la mère ou mother's kiss, est efficace dans environ 60 % des cas sans aucun instrument.",
+       "Le crochet mousse est glissé derrière l'objet et ramené vers l'avant, sans jamais pousser l'objet vers le pharynx.",
+       "La pile bouton est retirée sans lavage préalable, puis la fosse nasale est rincée abondamment au NaCl 0,9 %.",
+       "L'anesthésie générale protège les voies aériennes chez l'enfant non coopérant ou en cas d'objet postérieur."
+      ],
+      "protocole_lignes": [
+       "Objet inerte antérieur, enfant coopérant | Pression positive (baiser de la mère) après xylométazoline 0,05 % 1 goutte par narine | Crochet mousse ou pince sous lampe frontale après lidocaïne 10 mg par pulvérisation | Endoscopie par l'ORL si échec après 2 tentatives | Lavages NaCl 0,9 % 3 fois par …",
+       "Pile bouton nasale | Extraction immédiate dans les 2 heures, sans lavage ni gouttes avant le retrait | Transfert immédiat aux urgences pédiatriques ou en ORL si extraction impossible au cabinet | Extraction sous anesthésie générale et endoscopie | Rinçage NaCl 0,9 % après retrait ; endoscopie …",
+       "Aimants appariés de part et d'autre du septum | Extraction simultanée ou rapprochée des deux aimants | Radiographie du massif facial si nombre ou position incertains | Anesthésie générale si aimants enclavés | Contrôle septal à 7 à 14 jours ; IRM contre-indiquée avant retrait",
+       "Enfant non coopérant ou objet postérieur | Midazolam intranasal 0,2 à 0,3 mg/kg, maximum 10 mg, en milieu équipé | Anesthésie générale avec intubation | Bronchoscopie si signes d'inhalation | Paracétamol 15 mg/kg toutes les 6 heures, maximum 60 mg/kg par jour"
+      ],
+      "pkpd": [
+       "Xylométazoline (Otrivin et génériques) — Enfant de 2 à 12 ans : solution à 0,05 %, 1 goutte ou 1 pulvérisation par narine, maximum 3 fois par jour pendant 5 jours ; dès 12 ans : 0,1 %",
+       "Lidocaïne (Xylocaïne spray 10 mg par pulvérisation) — 1 à 2 pulvérisations par narine ; dose maximale 3 mg/kg chez l'enfant ; éviter avant 2 ans sans surveillance",
+       "Paracétamol (Dafalgan, AIPS 47503) — Enfant : 15 mg/kg toutes les 6 heures, maximum 60 mg/kg par jour ; adulte : 1 g toutes les 6 heures, maximum 4 g par jour, 3 g chez le sujet âgé fragile",
+       "Amoxicilline-acide clavulanique (Co-Amoxi, Augmentin et génériques) — Enfant : 50 mg/kg/j d'amoxicilline en 2 à 3 prises pendant 7 jours ; adulte : 1 g deux fois par jour ; DFGe < 30 : espacement …",
+       "Midazolam (Dormicum et génériques) — Intranasal 0,2 à 0,3 mg/kg, maximum 10 mg ; oral 0,5 mg/kg, maximum 15 mg ; en milieu équipé de surveillance et de réanimation"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : xylométazoline, lidocaïne, Dafalgan (n° 47503), amoxicilline-acide clavulanique, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des décongestionnants nasaux, anesthésiques locaux et antibiotiques pédiatriques",
+       "Tox Info Suisse : Piles bouton : conduite à tenir en cas d'ingestion ou d'insertion chez l'enfant",
+       "BPA — Bureau de prévention des accidents : Sécurité des enfants à la maison : petits objets, piles bouton et aimants"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.15",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Objet inerte antérieur, enfant coopérant",
+        "Pression positive (baiser de la mère) après xylométazoline 0,05 % 1 goutte par narine",
+        "Crochet mousse ou pince sous lampe frontale après lidocaïne 10 mg par pulvérisation",
+        "Endoscopie par l'ORL si échec après 2 tentatives",
+        "Lavages NaCl 0,9 % 3 fois par jour pendant 5 à 7 jours ; contrôle si symptômes au-delà de 72 heures"
+       ],
+       [
+        "Pile bouton nasale",
+        "Extraction immédiate dans les 2 heures, sans lavage ni gouttes avant le retrait",
+        "Transfert immédiat aux urgences pédiatriques ou en ORL si extraction impossible au cabinet",
+        "Extraction sous anesthésie générale et endoscopie",
+        "Rinçage NaCl 0,9 % après retrait ; endoscopie septale à 7 à 14 jours"
+       ],
+       [
+        "Aimants appariés de part et d'autre du septum",
+        "Extraction simultanée ou rapprochée des deux aimants",
+        "Radiographie du massif facial si nombre ou position incertains",
+        "Anesthésie générale si aimants enclavés",
+        "Contrôle septal à 7 à 14 jours ; IRM contre-indiquée avant retrait"
+       ],
+       [
+        "Enfant non coopérant ou objet postérieur",
+        "Midazolam intranasal 0,2 à 0,3 mg/kg, maximum 10 mg, en milieu équipé",
+        "Anesthésie générale avec intubation",
+        "Bronchoscopie si signes d'inhalation",
+        "Paracétamol 15 mg/kg toutes les 6 heures, maximum 60 mg/kg par jour"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "dx10",
+     "type": "profil",
+     "label": "Bronchectasies surinfectées chroniques",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une bronchorrhée purulente quotidienne et fétide fait rechercher des bronchectasies par scanner haute résolution, à distance d'une exacerbation.",
+     "si": "Le patient tousse et crache chaque jour des expectorations abondantes ; une exacerbation associe l'aggravation d'au moins trois symptômes pendant au moins 48 heures.",
+     "geste": "Le médecin demande le scanner haute résolution, la formule sanguine, les immunoglobulines et la culture d'expectoration, traite l'exacerbation pendant 14 jours selon l'antibiogramme, par ciprofloxacine 750 mg 2 fois par jour si Pseudomonas, prescrit la physiothérapie de drainage quotidienne et le sérum salé hypertonique 7 % 4 mL nébulisé après bronchodilatateur, évite les antitussifs, recherche les mycobactéries non tuberculeuses avant l'azithromycine 250 mg par jour en cas d'exacerbations fréquentes, et couche sur le côté qui saigne le patient en hémoptysie massive.",
+     "mecanisme": {
+      "declencheur": "Une agression infectieuse initiale altère la clairance mucociliaire et laisse les bactéries coloniser les bronches.",
+      "cascade": "L'élastase des neutrophiles détruit la paroi bronchique, qui se dilate et retient un mucus surinfecté.",
+      "consequence_cible": "Le cercle vicieux d'infection et d'inflammation entretient la bronchorrhée fétide et expose à l'hémoptysie."
+     },
+     "src": "DX.10",
+     "faits_fiche_auditee": {
+      "cim": "J47",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une hémoptysie massive tue par asphyxie et impose un décubitus latéral du côté qui saigne.",
+       "La détresse respiratoire au cours d'une exacerbation impose une hospitalisation.",
+       "Le premier isolement de Pseudomonas aeruginosa justifie un traitement d'éradication.",
+       "Les mycobactéries non tuberculeuses sont recherchées avant tout macrolide au long cours."
+      ],
+      "diagnostic": [
+       "Le scanner haute résolution montre le signe de la bague à chaton et le signe du rail.",
+       "Le scanner est réalisé à distance d'une exacerbation pour confirmer l'irréversibilité.",
+       "Le bilan minimal comprend la formule sanguine, les immunoglobulines, la recherche d'aspergillose et la culture d'expectoration."
+      ],
+      "conduite_aigue": [
+       "Une exacerbation associe l'aggravation d'au moins trois symptômes pendant au moins 48 heures.",
+       "L'antibiothérapie des exacerbations dure 14 jours et suit l'antibiogramme.",
+       "La ciprofloxacine est le traitement oral de référence chez le patient colonisé par Pseudomonas.",
+       "Les antitussifs sont évités, car ils réduisent l'évacuation des sécrétions."
+      ],
+      "protocole_lignes": [
+       "Exacerbation sans Pseudomonas | Amoxicilline-acide clavulanique 875/125 mg 2 à 3 fois par jour selon l'antibiogramme | Doxycycline 100 mg 2 fois par jour ou clarithromycine 500 mg 2 fois par jour | Antibiothérapie intraveineuse si gravité | 14 jours ; doxycycline contre-indiquée pendant la …",
+       "Exacerbation avec Pseudomonas | Ciprofloxacine 750 mg 2 fois par jour | Bithérapie intraveineuse : pipéracilline-tazobactam ou céfépime avec aminoside | Avis infectiologique si multirésistance | 14 jours ; ciprofloxacine 375 à 500 mg 1 à 2 fois par jour si DFGe inférieur à 30 ; prudence tendineuse …",
+       "Exacerbations fréquentes, au moins 3 par an | Azithromycine 250 mg par jour ou 500 mg 3 fois par semaine | Antibiotique inhalé si Pseudomonas : colistine ou gentamicine | Chirurgie si atteinte localisée | Au moins 6 à 12 mois ; ECG et audition ; aucune adaptation rénale de l'azithromycine",
+       "Encombrement important | Physiothérapie de drainage quotidienne | Sérum salé hypertonique 7 % 4 mL nébulisé 1 à 2 fois par jour après bronchodilatateur | Carbocistéine 750 mg 3 fois par jour | Au long cours ; dornase alfa contre-indiquée hors mucoviscidose"
+      ],
+      "pkpd": [
+       "Azithromycine (Zithromax et génériques) — 250 mg PO par jour ou 500 mg 3 fois par semaine, au moins 6 à 12 mois ; aucune adaptation rénale ; utilisable pendant la grossesse si nécessaire",
+       "Amoxicilline-acide clavulanique (Augmentin et génériques) — 875/125 mg PO 2 à 3 fois par jour pendant 14 jours ; DFGe 10 à 30 : 500/125 mg 2 fois par jour ; utilisable pendant la grossesse",
+       "Ciprofloxacine (Ciproxine et génériques) — 750 mg PO 2 fois par jour pendant 14 jours ; DFGe inférieur à 30 : 375 à 500 mg par jour ; évitée pendant la grossesse",
+       "Chlorure de sodium 7 % pour nébulisation — 4 mL nébulisés 1 à 2 fois par jour, précédés de salbutamol ; aucune adaptation rénale ; utilisable pendant la grossesse",
+       "Acide tranexamique (Cyklokapron) — 1 g IV lent puis 1 g PO 3 fois par jour ; DFGe inférieur à 30 : dose réduite selon la créatinine ; utilisation pendant la grossesse si nécessaire"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : azithromycine, amoxicilline-acide clavulanique, ciprofloxacine, acide tranexamique",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antibiotiques, mucoactifs et antifibrinolytiques",
+       "Ligue pulmonaire suisse : Bronchectasies, physiothérapie respiratoire, nébulisation et oxygénothérapie à domicile",
+       "Société suisse de pneumologie : Recommandations et programmes de réadaptation pulmonaire reconnus"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.10",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Exacerbation sans Pseudomonas",
+        "Amoxicilline-acide clavulanique 875/125 mg 2 à 3 fois par jour selon l'antibiogramme",
+        "Doxycycline 100 mg 2 fois par jour ou clarithromycine 500 mg 2 fois par jour",
+        "Antibiothérapie intraveineuse si gravité",
+        "14 jours ; doxycycline contre-indiquée pendant la grossesse ; amoxicilline-clavulanate adaptée si DFGe inférieur à 30"
+       ],
+       [
+        "Exacerbation avec Pseudomonas",
+        "Ciprofloxacine 750 mg 2 fois par jour",
+        "Bithérapie intraveineuse : pipéracilline-tazobactam ou céfépime avec aminoside",
+        "Avis infectiologique si multirésistance",
+        "14 jours ; ciprofloxacine 375 à 500 mg 1 à 2 fois par jour si DFGe inférieur à 30 ; prudence tendineuse chez le sujet âgé ; évitée pendant la grossesse"
+       ],
+       [
+        "Exacerbations fréquentes, au moins 3 par an",
+        "Azithromycine 250 mg par jour ou 500 mg 3 fois par semaine",
+        "Antibiotique inhalé si Pseudomonas : colistine ou gentamicine",
+        "Chirurgie si atteinte localisée",
+        "Au moins 6 à 12 mois ; ECG et audition ; aucune adaptation rénale de l'azithromycine"
+       ],
+       [
+        "Encombrement important",
+        "Physiothérapie de drainage quotidienne",
+        "Sérum salé hypertonique 7 % 4 mL nébulisé 1 à 2 fois par jour après bronchodilatateur",
+        "Carbocistéine 750 mg 3 fois par jour",
+        "Au long cours ; dornase alfa contre-indiquée hors mucoviscidose"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "dx9",
+     "type": "profil",
+     "label": "Diverticule de Zenker",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des régurgitations d'aliments non digérés avec dysphagie haute et haleine fétide chez un sujet âgé évoquent un diverticule de Zenker, que le transit baryté confirme.",
+     "si": "Le patient âgé régurgite des aliments intacts, entend un gargouillement cervical, tousse en se couchant et fait des pneumopathies d'inhalation répétées.",
+     "geste": "Le médecin demande le transit baryté, proscrit toute sonde nasogastrique posée à l'aveugle, prévient l'anesthésiste du risque d'inhalation, adresse pour diverticulotomie endoscopique d'un diverticule symptomatique de 2 à 5 cm ou pour chirurgie cervicale d'un diverticule plus grand, traite une pneumonie d'inhalation par amoxicilline et acide clavulanique 2,2 g IV toutes les 8 heures avec tête du lit relevée, et impose jeûne, pipéracilline-tazobactam et avis chirurgical devant une perforation.",
+     "mecanisme": {
+      "declencheur": "Le muscle cricopharyngien s'ouvre mal lors de la déglutition.",
+      "cascade": "La pression pharyngée fait hernier la muqueuse au-dessus du sphincter, dans le triangle de Killian.",
+      "consequence_cible": "Les aliments stagnent et fermentent dans la poche, puis refluent vers le pharynx et les bronches."
+     },
+     "src": "DX.9",
+     "faits_fiche_auditee": {
+      "cim": "K22.5",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Les pneumopathies d'inhalation répétées constituent le premier drapeau rouge et justifient un traitement du diverticule.",
+       "Une aggravation rapide avec perte de poids impose de rechercher un carcinome épidermoïde dans la poche.",
+       "Une sonde nasogastrique ou un endoscope introduits à l'aveugle peuvent perforer la poche.",
+       "La médiastinite impose jeûne, antibiothérapie large et avis chirurgical, sa mortalité augmente après 24 heures."
+      ],
+      "diagnostic": [
+       "Le transit baryté montre une image d'addition postérieure en regard de C5 et C6, examen de référence.",
+       "La vidéofluoroscopie révèle la barre cricopharyngienne et le reflux du contenu de la poche vers le pharynx.",
+       "L'endoscopie doit être prudente, car l'endoscope pénètre facilement dans la poche et peut la perforer."
+      ],
+      "conduite_aigue": [
+       "Aucune sonde nasogastrique ne doit être posée à l'aveugle chez un patient porteur d'un Zenker, en raison du risque de perforation.",
+       "La pneumonie d'inhalation relève de l'amoxicilline et de l'acide clavulanique et de la tête du lit relevée.",
+       "La perforation impose jeûne strict, pipéracilline-tazobactam, scanner avec opacification et avis chirurgical.",
+       "L'anesthésiste doit connaître le diverticule pour prévenir l'inhalation massive à l'induction."
+      ],
+      "protocole_lignes": [
+       "Diverticule symptomatique de 2 à 5 cm | Diverticulotomie par endoscopie souple sous sédation, ou par endoscopie rigide avec agrafeuse | Nouvelle section du septum en cas de récidive | Chirurgie ouverte avec myotomie et diverticulectomie | Reprise alimentaire à 24 à 48 heures ; sujet âgé fragile : …",
+       "Diverticule de plus de 5 à 6 cm ou patient jeune | Chirurgie cervicale gauche avec myotomie du cricopharyngien et diverticulectomie ou diverticulopexie | Reprise chirurgicale si fistule | Centre spécialisé ORL ou chirurgie thoracique | Hospitalisation de quelques jours ; risque récurrentiel à …",
+       "Patient inopérable et symptomatique | Toxine botulique 50 à 100 unités dans le cricopharyngien | Injections répétées tous les 3 à 6 mois | Gastrostomie si dénutrition sévère | Effet transitoire ; sujet âgé : conseils alimentaires et vidange manuelle de la poche",
+       "Pneumonie d'inhalation associée | Amoxicilline et acide clavulanique 2,2 g IV toutes les 8 heures | Relais oral 1 g deux fois par jour | Pipéracilline-tazobactam si forme nosocomiale | 5 à 7 jours ; DFGe < 30 : espacer les doses ; grossesse : autorisée"
+      ],
+      "pkpd": [
+       "Amoxicilline et acide clavulanique (Augmentin et génériques) — 2,2 g IV toutes les 8 heures puis 1 g PO deux fois par jour, durée totale de 5 à 7 jours ; DFGe < 30 : espacer les doses ; grossesse : …",
+       "Pipéracilline et tazobactam (Tazobac et génériques) — 4,5 g IV toutes les 6 à 8 heures ; DFGe < 30 : 4,5 g toutes les 12 heures ; grossesse : utilisable si nécessaire",
+       "Toxine onabotulinique de type A (Botox) — 50 à 100 unités réparties dans le cricopharyngien sous contrôle endoscopique ou électromyographique ; DFGe < 30 : pas d'adaptation ; grossesse : à éviter",
+       "Paracétamol (Dafalgan) — 1 g jusqu'à 4 fois par jour, maximum 4 g par jour, 3 g chez le sujet âgé ou fragile ; forme liquide ou effervescente si dysphagie ; DFGe < 30 : intervalle d'au moins 6 heures …",
+       "Métamizole (Novalgin) — 500 à 1000 mg jusqu'à 4 fois par jour PO ou IV lent, maximum 4 g par jour ; DFGe < 30 : réduire la dose ; grossesse : éviter au troisième trimestre"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Augmentin, Tazobac, Botox, Dafalgan (n° 47503), Novalgin (n° 16951)",
+       "HCI Solutions — Compendium suisse des médicaments : Compendium.ch : monographies des spécialités disponibles en Suisse",
+       "Société suisse d'oto-rhino-laryngologie et de chirurgie cervico-faciale : Recommandations et formation sur la prise en charge des troubles de la déglutition",
+       "Société suisse de gastroentérologie : Standards suisses d'endoscopie digestive interventionnelle"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.9",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Diverticule symptomatique de 2 à 5 cm",
+        "Diverticulotomie par endoscopie souple sous sédation, ou par endoscopie rigide avec agrafeuse",
+        "Nouvelle section du septum en cas de récidive",
+        "Chirurgie ouverte avec myotomie et diverticulectomie",
+        "Reprise alimentaire à 24 à 48 heures ; sujet âgé fragile : endoscopie souple ; contrôle clinique à 4 à 6 semaines"
+       ],
+       [
+        "Diverticule de plus de 5 à 6 cm ou patient jeune",
+        "Chirurgie cervicale gauche avec myotomie du cricopharyngien et diverticulectomie ou diverticulopexie",
+        "Reprise chirurgicale si fistule",
+        "Centre spécialisé ORL ou chirurgie thoracique",
+        "Hospitalisation de quelques jours ; risque récurrentiel à expliquer ; grossesse : intervention différée"
+       ],
+       [
+        "Patient inopérable et symptomatique",
+        "Toxine botulique 50 à 100 unités dans le cricopharyngien",
+        "Injections répétées tous les 3 à 6 mois",
+        "Gastrostomie si dénutrition sévère",
+        "Effet transitoire ; sujet âgé : conseils alimentaires et vidange manuelle de la poche"
+       ],
+       [
+        "Pneumonie d'inhalation associée",
+        "Amoxicilline et acide clavulanique 2,2 g IV toutes les 8 heures",
+        "Relais oral 1 g deux fois par jour",
+        "Pipéracilline-tazobactam si forme nosocomiale",
+        "5 à 7 jours ; DFGe < 30 : espacer les doses ; grossesse : autorisée"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "dx6",
+     "type": "profil",
+     "label": "Rhinosinusite chronique avec rhinorrhée postérieure",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une odeur plus forte par le nez que par la bouche, avec des symptômes depuis au moins 12 semaines, oriente vers une rhinosinusite chronique avec rhinorrhée postérieure.",
+     "si": "Le patient présente une obstruction nasale, un écoulement dans la gorge et une baisse de l'odorat ; l'endoscopie nasale ou le scanner confirment l'atteinte.",
+     "geste": "Le médecin prescrit les lavages salins de 150 à 250 mL par côté 1 à 2 fois par jour et la mométasone 200 µg par jour, donne la prednisone 0,5 mg/kg par jour pendant 5 à 7 jours lors d'une poussée sévère, sans dépasser 1 à 2 cures par an, évite les AINS en cas d'intolérance à l'aspirine, adresse à l'ORL en cas d'échec et fait biopsier tout polype unilatéral.",
+     "mecanisme": {
+      "declencheur": "Le complexe ostio-méatal s'obstrue par inflammation chronique de la muqueuse.",
+      "cascade": "Le mucus stagne dans les sinus et les anaérobies le dégradent.",
+      "consequence_cible": "Des composés sulfurés s'échappent par le nez et la rhinorrhée postérieure."
+     },
+     "src": "DX.6",
+     "faits_fiche_auditee": {
+      "cim": "J32.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Un polype unilatéral impose une biopsie pour exclure un papillome inversé ou une tumeur maligne.",
+       "Une lésion saignante impose une imagerie avant la biopsie à cause du risque hémorragique.",
+       "L'adénocarcinome ethmoïdal du travailleur du bois est une maladie professionnelle reconnue.",
+       "Des polypes chez l'enfant imposent un test de la sueur."
+      ],
+      "diagnostic": [
+       "Le diagnostic exige des symptômes depuis au moins 12 semaines et des signes endoscopiques ou scanographiques.",
+       "Des éosinophiles sanguins d'au moins 150 par microlitre soutiennent un endotype de type 2.",
+       "Un SNOT-22 supérieur ou égal à 40 indique un retentissement important."
+      ],
+      "conduite_aigue": [
+       "Une poussée sévère justifie une prednisone d'environ 0,5 mg/kg par jour pendant 5 à 7 jours.",
+       "Les recommandations consensuelles limitent les cures de corticoïdes oraux à 1 à 2 par an.",
+       "Une dose cumulée de 500 à 1000 mg de prednisone augmente déjà les effets indésirables.",
+       "Les AINS sont contre-indiqués si une intolérance à l'aspirine est connue."
+      ],
+      "protocole_lignes": [
+       "Rhinosinusite chronique sans polypes | Lavages salins 150 à 250 mL par côté 1 à 2 fois par jour et mométasone 200 µg par jour | Corticoïde nasal en irrigation et avis ORL | Chirurgie endoscopique si échec | Évaluation après 8 à 12 semaines",
+       "Rhinosinusite chronique avec polypes | Lavages et mométasone 200 µg 2 fois par jour | Prednisone 0,5 mg/kg par jour pendant 5 à 7 jours, maximum 2 cures par an | Chirurgie endoscopique ou dupilumab 300 mg toutes les 2 semaines | Évaluation de la biothérapie à 16 semaines puis à 1 an",
+       "Surinfection aiguë | Amoxicilline-clavulanate 875/125 mg 2 fois par jour pendant 5 à 7 jours | Antibiotique guidé par une culture endoscopique | Avis ORL si complication | Adapter la dose si DFGe inférieur à 30",
+       "Maladie respiratoire exacerbée par les AINS | Éviction de l'aspirine et des AINS, paracétamol si douleur | Chirurgie puis désensibilisation à l'aspirine en centre | Biothérapie selon les critères consensuels | Désensibilisation contre-indiquée pendant la grossesse"
+      ],
+      "pkpd": [
+       "Furoate de mométasone en spray nasal (Nasonex et génériques) — Polypes : 2 pulvérisations de 50 µg par narine 1 à 2 fois par jour, soit 200 à 400 µg par jour ; réduire à la dose minimale efficace",
+       "Prednisone (Prednisone Streuli) — 0,5 mg/kg par jour, environ 40 à 50 mg le matin pendant 5 à 7 jours, sans décroissance pour une cure courte ; maximum 1 à 2 cures par an",
+       "Dupilumab (Dupixent) — 300 mg en injection sous-cutanée toutes les 2 semaines ; espacement possible selon la réponse ; aucune adaptation rénale",
+       "Amoxicilline et acide clavulanique (Co-Amoxi et génériques) — 875/125 mg 2 fois par jour pendant 5 à 7 jours ; DFGe 10 à 30 : 500/125 mg 2 fois par jour ; éviter le dosage 875/125 mg si DFGe …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : mométasone nasale, Prednisone Streuli (n° 29349), Dupixent, amoxicilline-clavulanate",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des corticoïdes nasaux et systémiques et des biothérapies",
+       "Office fédéral de la santé publique (OFSP) : Liste des spécialités et limitations de remboursement des biothérapies",
+       "SUVA — Caisse nationale suisse d'assurance en cas d'accidents : Maladies professionnelles des voies respiratoires et cancers liés aux poussières de bois"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.6",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne",
+       "Durée et adaptations"
+      ],
+      "lignes": [
+       [
+        "Rhinosinusite chronique sans polypes",
+        "Lavages salins 150 à 250 mL par côté 1 à 2 fois par jour et mométasone 200 µg par jour",
+        "Corticoïde nasal en irrigation et avis ORL",
+        "Chirurgie endoscopique si échec",
+        "Évaluation après 8 à 12 semaines"
+       ],
+       [
+        "Rhinosinusite chronique avec polypes",
+        "Lavages et mométasone 200 µg 2 fois par jour",
+        "Prednisone 0,5 mg/kg par jour pendant 5 à 7 jours, maximum 2 cures par an",
+        "Chirurgie endoscopique ou dupilumab 300 mg toutes les 2 semaines",
+        "Évaluation de la biothérapie à 16 semaines puis à 1 an"
+       ],
+       [
+        "Surinfection aiguë",
+        "Amoxicilline-clavulanate 875/125 mg 2 fois par jour pendant 5 à 7 jours",
+        "Antibiotique guidé par une culture endoscopique",
+        "Avis ORL si complication",
+        "Adapter la dose si DFGe inférieur à 30"
+       ],
+       [
+        "Maladie respiratoire exacerbée par les AINS",
+        "Éviction de l'aspirine et des AINS, paracétamol si douleur",
+        "Chirurgie puis désensibilisation à l'aspirine en centre",
+        "Biothérapie selon les critères consensuels",
+        "Désensibilisation contre-indiquée pendant la grossesse"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "dx7",
+     "type": "profil",
+     "label": "Reflux gastro-œsophagien chronique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un pyrosis et des régurgitations acides accompagnent parfois une halitose, mais le reflux ne s'accuse qu'après l'examen de la bouche.",
+     "si": "Le patient ressent des brûlures rétrosternales et des remontées acides, surtout la nuit ; avant 50 ans et sans drapeau rouge, un essai thérapeutique de 8 semaines suffit.",
+     "geste": "Le médecin prescrit le pantoprazole 40 mg 30 minutes avant le petit-déjeuner pendant 8 semaines, ajoute les alginates après les repas et au coucher, associe toujours le nettoyage lingual et l'examen dentaire, et demande une endoscopie rapide devant une dysphagie, une odynophagie, une impaction alimentaire, une hémorragie, une anémie ferriprive, un amaigrissement ou un début après 50 ans.",
+     "mecanisme": {
+      "declencheur": "Le sphincter inférieur de l'œsophage se relâche de façon inappropriée.",
+      "cascade": "Le contenu gastrique remonte, surtout la nuit, quand la gravité et la salive ne le chassent plus.",
+      "consequence_cible": "Le reflux irrite l'œsophage et peut altérer l'haleine."
+     },
+     "src": "DX.7",
+     "faits_fiche_auditee": {
+      "cim": "K21.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "La dysphagie, l'odynophagie et l'impaction alimentaire imposent une endoscopie urgente ou rapide.",
+       "L'hématémèse, le méléna et l'anémie ferriprive traduisent un saignement et sortent du reflux simple.",
+       "L'amaigrissement et un début après 50 à 55 ans justifient une endoscopie même sans autre signe.",
+       "Fièvre avec crachats fétides, haleine acétonique, foetor hepaticus confus ou trismus orientent vers une autre urgence."
+      ],
+      "diagnostic": [
+       "Avant 50 ans sans drapeau rouge, un essai de 8 semaines d'IPP suffit à débuter la prise en charge.",
+       "L'œsophagite C ou D, le Barrett prouvé ou la sténose peptique confirment le reflux à l'endoscopie.",
+       "Un temps d'exposition acide supérieur à 6 % en pH-impédancemétrie confirme un reflux pathologique."
+      ],
+      "conduite_aigue": [
+       "Le reflux n'est une urgence qu'en cas d'hémorragie haute, d'impaction ou de dysphagie complète.",
+       "Le pantoprazole 40 mg pris 30 minutes avant le petit-déjeuner pendant 8 semaines est le traitement de référence.",
+       "Les alginates après les repas et au coucher réduisent la poche acide et les régurgitations nocturnes.",
+       "Le nettoyage lingual et l'examen dentaire accompagnent toujours le traitement du reflux en cas d'halitose."
+      ],
+      "protocole_lignes": [
+       "Reflux typique sans drapeau rouge, moins de 50 ans | Pantoprazole 40 mg PO une fois par jour, 30 minutes avant le petit-déjeuner | Pantoprazole 40 mg deux fois par jour si réponse partielle et observance vérifiée | Endoscopie et pH-impédancemétrie si échec après 8 semaines de double dose | 8 …",
+       "Œsophagite de grade C ou D de Los Angeles | Ésoméprazole 40 mg PO une fois par jour | Ésoméprazole 40 mg deux fois par jour si cicatrisation incomplète | Avis gastro-entérologique et contrôle endoscopique | 8 semaines puis contrôle endoscopique ; IPP continu au long cours",
+       "Symptômes post-prandiaux ou nocturnes résiduels | Alginate de sodium 10 à 20 mL après les repas et au coucher | Association alginate et IPP à dose standard | Chirurgie antireflux si reflux prouvé et régurgitations invalidantes | Réévaluation à 4 à 8 semaines ; éviter les antiacides au contact …",
+       "Grossesse | Mesures hygiéno-diététiques, alginate ou antiacide après les repas | Oméprazole 20 mg par jour si symptômes persistants après avis | Avis gynécologique et gastro-entérologique si complication | Traitement limité à la grossesse ; réévaluation après l'accouchement"
+      ],
+      "pkpd": [
+       "Pantoprazole (Pantozol et génériques) — 40 mg PO une fois par jour, 30 minutes avant le petit-déjeuner, pendant 4 à 8 semaines ; entretien 20 à 40 mg par jour ; pas d'adaptation si DFGe inférieur à …",
+       "Ésoméprazole (Nexium et génériques) — 40 mg PO une fois par jour pendant 4 à 8 semaines pour l'œsophagite ; entretien 20 mg par jour ; pas d'adaptation si DFGe inférieur à 30 ; maximum 20 mg par jour …",
+       "Alginate de sodium avec bicarbonate de sodium et carbonate de calcium (Gaviscon) — 10 à 20 mL de suspension après les trois repas et au coucher, au maximum 4 prises par jour ; grossesse : 1re …",
+       "Digluconate de chlorhexidine 0,1 à 0,2 % (solution buccale) — 10 à 15 mL en rinçage de 30 à 60 secondes deux fois par jour, pendant 1 à 2 semaines ; à distance de 30 minutes du dentifrice ; aucune …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : pantoprazole (Pantozol), ésoméprazole (Nexium), Gaviscon, chlorhexidine solution buccale",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des inhibiteurs de la pompe à protons et des antireflux disponibles en Suisse",
+       "Société suisse de gastroentérologie (SSG) et Smarter Medicine – Choosing Wisely Switzerland : Liste Top 5 de gastroentérologie : réévaluation et déprescription …",
+       "Hôpitaux universitaires de Genève (HUG) — Service de médecine de premier recours : Stratégies de prise en charge en médecine de premier recours : reflux …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.7",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Reflux typique sans drapeau rouge, moins de 50 ans",
+        "Pantoprazole 40 mg PO une fois par jour, 30 minutes avant le petit-déjeuner",
+        "Pantoprazole 40 mg deux fois par jour si réponse partielle et observance vérifiée",
+        "Endoscopie et pH-impédancemétrie si échec après 8 semaines de double dose",
+        "8 semaines puis dose minimale efficace ou prise à la demande ; DFGe inférieur à 30 : pas d'adaptation"
+       ],
+       [
+        "Œsophagite de grade C ou D de Los Angeles",
+        "Ésoméprazole 40 mg PO une fois par jour",
+        "Ésoméprazole 40 mg deux fois par jour si cicatrisation incomplète",
+        "Avis gastro-entérologique et contrôle endoscopique",
+        "8 semaines puis contrôle endoscopique ; IPP continu au long cours"
+       ],
+       [
+        "Symptômes post-prandiaux ou nocturnes résiduels",
+        "Alginate de sodium 10 à 20 mL après les repas et au coucher",
+        "Association alginate et IPP à dose standard",
+        "Chirurgie antireflux si reflux prouvé et régurgitations invalidantes",
+        "Réévaluation à 4 à 8 semaines ; éviter les antiacides au contact d'autres médicaments"
+       ],
+       [
+        "Grossesse",
+        "Mesures hygiéno-diététiques, alginate ou antiacide après les repas",
+        "Oméprazole 20 mg par jour si symptômes persistants après avis",
+        "Avis gynécologique et gastro-entérologique si complication",
+        "Traitement limité à la grossesse ; réévaluation après l'accouchement"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Diagnostic d'exclusion",
+   "question": "La plainte persiste-t-elle sans aucune odeur objectivée ?",
+   "noeuds": [
+    {
+     "id": "dx8",
+     "type": "profil",
+     "label": "Halitophobie (pseudo-halitose)",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une plainte persistante de mauvaise haleine sans odeur objective, avec comportements de vérification et d'évitement, signe une halitophobie après deux évaluations organoleptiques négatives.",
+     "si": "Le patient reste convaincu de sentir mauvais, interprète les gestes d'autrui comme un signe de dégoût, multiplie les bains de bouche et évite les contacts sociaux, alors que personne ne perçoit d'odeur.",
+     "geste": "Le médecin écoute sans confronter brutalement, dépiste directement le risque suicidaire, traite d'abord une halitose vraie légère associée, explique le cercle vicieux entre peur, vérifications et évitement, arrête les bains de bouche inutiles, évite antibiotiques, IPP et examens répétés, oriente vers une TCC de 12 à 20 séances avec sertraline 50 mg par jour augmentée jusqu'à 200 mg par jour en cas d'anxiété sociale ou de trouble obsessionnel, demande une évaluation psychiatrique le jour même devant des idées suicidaires avec plan et une IRM devant des fantosmies brèves et stéréotypées.",
+     "mecanisme": {
+      "declencheur": "Une distorsion cognitive attribue les réactions d'autrui à sa propre odeur.",
+      "cascade": "L'anxiété entretient les vérifications, l'évitement et l'assèchement buccal, qui renforcent la conviction.",
+      "consequence_cible": "Le retrait social, la dépression et le risque suicidaire s'installent."
+     },
+     "src": "DX.8",
+     "faits_fiche_auditee": {
+      "cim": "F45.2",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Les idées suicidaires avec plan, tentative récente ou isolement imposent une évaluation psychiatrique le jour même.",
+       "Une dépression sévère, mesurée par un PHQ-9 de 20 ou plus, aggrave le pronostic et impose un traitement.",
+       "Une conviction délirante avec idées de référence étendues oriente vers un trouble psychotique.",
+       "Des fantosmies brèves et stéréotypées orientent vers une épilepsie temporale et imposent une IRM."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe plainte persistante, absence d'odeur objective, comportements de sécurité et retentissement.",
+       "Deux évaluations organoleptiques négatives à des jours différents sont nécessaires après un bilan dentaire normal.",
+       "Une halitose vraie légère peut coexister avec une conviction disproportionnée et doit être traitée d'abord."
+      ],
+      "conduite_aigue": [
+       "L'écoute empathique sans confrontation brutale est la base de l'alliance thérapeutique.",
+       "Le risque suicidaire est dépisté par des questions directes dès le premier entretien.",
+       "Le médecin explique le cercle vicieux entre peur, vérifications et évitement, puis oriente vers la TCC.",
+       "Les antibiotiques, les IPP et les examens répétés sans odeur objective doivent être évités."
+      ],
+      "protocole_lignes": [
+       "Pseudo-halitose avec bonne autocritique | Explication du test organoleptique, conseils d'hygiène douce, arrêt des bains de bouche | Psychoéducation structurée en 2 à 3 consultations | TCC si persistance de la plainte | Contrôle à 4 semaines ; aucun médicament nécessaire",
+       "Halitophobie avec anxiété sociale ou trouble obsessionnel | TCC de 12 à 20 séances et sertraline 50 mg par jour | Sertraline augmentée par paliers de 50 mg jusqu'à 200 mg par jour | Changement pour fluoxétine 20 à 60 mg ou escitalopram 10 à 20 mg | Évaluation de l'effet à 8 à 12 semaines ; …",
+       "Forme résistante à deux ISRS | Clomipramine 25 mg le soir, augmentée jusqu'à 150 à 250 mg par jour | Association TCC intensive et pharmacothérapie | Avis en centre spécialisé du trouble obsessionnel | ECG avant et sous traitement ; prudence chez le sujet âgé",
+       "Conviction délirante | ISRS à dose élevée et aripiprazole 2 à 5 mg par jour | Aripiprazole jusqu'à 15 mg par jour | Hospitalisation si risque suicidaire ou désorganisation | Poids, glycémie et lipides à 3 mois ; réévaluation du diagnostic psychotique"
+      ],
+      "pkpd": [
+       "Sertraline (Zoloft) — 50 mg par jour, augmentation par paliers de 50 mg chaque 1 à 2 semaines jusqu'à 200 mg par jour ; pas d'adaptation si DFGe inférieur à 30 ; dose réduite si insuffisance …",
+       "Escitalopram (Cipralex) — 10 mg par jour, jusqu'à 20 mg par jour ; maximum 10 mg après 65 ans ; prudence si DFGe inférieur à 30 ; 5 mg initial si insuffisance hépatique",
+       "Fluoxétine (Fluctine et génériques) — 20 mg le matin, augmentation jusqu'à 60 mg par jour dans le trouble obsessionnel ; pas d'adaptation nécessaire si DFGe inférieur à 30 ; dose réduite ou espacée …",
+       "Clomipramine (Anafranil) — 25 mg le soir, augmentation progressive jusqu'à 100 à 150 mg par jour, maximum 250 mg par jour ; dose réduite chez le sujet âgé ; prudence si DFGe inférieur à 30",
+       "Aripiprazole (Abilify et génériques) — 2 à 5 mg par jour, augmentation jusqu'à 15 mg par jour selon l'effet ; pas d'adaptation si DFGe inférieur à 30 ; dose réduite de moitié avec un inhibiteur …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Zoloft (n° 52251), Cipralex (n° 55961), fluoxétine, Anafranil, aripiprazole",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des ISRS, de la clomipramine et de l'aripiprazole",
+       "Société suisse de psychiatrie et psychothérapie (SSPP) : Recommandations thérapeutiques et prises de position sur les troubles anxieux et obsessionnels",
+       "Hôpitaux universitaires de Genève (HUG) — Service de psychiatrie de liaison et d'intervention de crise : Psychiatrie de liaison et intervention de crise : …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.8",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Pseudo-halitose avec bonne autocritique",
+        "Explication du test organoleptique, conseils d'hygiène douce, arrêt des bains de bouche",
+        "Psychoéducation structurée en 2 à 3 consultations",
+        "TCC si persistance de la plainte",
+        "Contrôle à 4 semaines ; aucun médicament nécessaire"
+       ],
+       [
+        "Halitophobie avec anxiété sociale ou trouble obsessionnel",
+        "TCC de 12 à 20 séances et sertraline 50 mg par jour",
+        "Sertraline augmentée par paliers de 50 mg jusqu'à 200 mg par jour",
+        "Changement pour fluoxétine 20 à 60 mg ou escitalopram 10 à 20 mg",
+        "Évaluation de l'effet à 8 à 12 semaines ; poursuite 12 mois après rémission"
+       ],
+       [
+        "Forme résistante à deux ISRS",
+        "Clomipramine 25 mg le soir, augmentée jusqu'à 150 à 250 mg par jour",
+        "Association TCC intensive et pharmacothérapie",
+        "Avis en centre spécialisé du trouble obsessionnel",
+        "ECG avant et sous traitement ; prudence chez le sujet âgé"
+       ],
+       [
+        "Conviction délirante",
+        "ISRS à dose élevée et aripiprazole 2 à 5 mg par jour",
+        "Aripiprazole jusqu'à 15 mg par jour",
+        "Hospitalisation si risque suicidaire ou désorganisation",
+        "Poids, glycémie et lipides à 3 mois ; réévaluation du diagnostic psychotique"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucun drapeau rouge"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "bouche saine ou odeur nasale"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucune odeur objectivée"
+  },
+  {
+   "de": "dx11",
+   "vers": "dx12",
+   "type": "transverse",
+   "label": "acétone ou odeur douceâtre"
+  },
+  {
+   "de": "dx14",
+   "vers": "dx10",
+   "type": "transverse",
+   "label": "fièvre aiguë et cavité"
+  },
+  {
+   "de": "dx3",
+   "vers": "dx13",
+   "type": "retour",
+   "label": "trismus ou plancher tuméfié"
+  },
+  {
+   "de": "dx2",
+   "vers": "dx13",
+   "type": "retour",
+   "label": "abcès qui s'étend au cou"
+  },
+  {
+   "de": "dx10",
+   "vers": "dx14",
+   "type": "retour",
+   "label": "fièvre et crachats putrides"
+  },
+  {
+   "de": "dx9",
+   "vers": "dx14",
+   "type": "retour",
+   "label": "inhalations répétées"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx11",
+   "type": "retour",
+   "label": "haleine acétonique avec polypnée"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx6",
+   "type": "transverse",
+   "label": "test bouche-nez"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx1",
+   "type": "transverse",
+   "label": "bouche sèche et enduit"
+  },
+  {
+   "de": "dx5",
+   "vers": "dx6",
+   "type": "transverse",
+   "label": "rhinorrhée postérieure"
+  },
+  {
+   "de": "dx15",
+   "vers": "dx6",
+   "type": "transverse",
+   "label": "écoulement unilatéral de l'enfant"
+  },
+  {
+   "de": "dx9",
+   "vers": "dx7",
+   "type": "transverse",
+   "label": "aliments intacts ou acides"
+  },
+  {
+   "de": "dx8",
+   "vers": "dx1",
+   "type": "transverse",
+   "label": "odeur objectivée"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

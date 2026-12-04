@@ -37,7 +37,7 @@ La fiche auditée fait foi. Chaque écart est à corriger dans la cascade par Or
 | 032 | S1.16 | 17 | 474 | 0 / 0 / 0 / 0 / 0 |
 | 033 | S1.17 | 17 | 389 | 0 / 0 / 0 / 0 / 0 |
 | 034 | S1.18 | 17 | 36 | 0 / 0 / 0 / 0 / 0 |
-| 040 | S2.1 | 15 | 519 | 0 / 0 / 0 / 0 / 0 |
+| 040 | S2.1 | 15 | 521 | 0 / 0 / 0 / 0 / 0 |
 | 041 | S2.2 | 17 | 624 | 0 / 0 / 0 / 0 / 0 |
 | 042 | S2.3 | 17 | 421 | 0 / 0 / 0 / 0 / 0 |
 | 043 | S2.4 | 17 | 565 | 0 / 0 / 0 / 0 / 0 |
@@ -64,39 +64,69 @@ La fiche auditée fait foi. Chaque écart est à corriger dans la cascade par Or
 | 137 | F1.8 | 18 | 693 | 0 / 0 / 0 / 0 / 0 |
 | 138 | F1.9 | 20 | 612 | 0 / 0 / 0 / 0 / 0 |
 | 139 | F1.10 | 19 | 588 | 0 / 0 / 0 / 0 / 0 |
-| 140 | F1.11 | 18 | 11 | 0 / 0 / 1 / 1 / 0 |
+| 140 | F1.11 | 18 | 483 | 0 / 0 / 0 / 0 / 0 |
 | 141 | F1.12 | 17 | 50 | 0 / 1 / 11 / 10 / 0 |
-
-## SSP_140 F1.11 — Parole ou élocution anormale
-
-| Type | Nœud | Fiche | Détail |
-|---|---|---|---|
-| CHIFFRE | laryngite | DX.1 | « 48–72 h » absent de la fiche |
-| ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.11_à_Auditer) : à reconstruire depuis les fiches auditées |
+| 142 | F1.13 | 17 | 453 | 0 / 0 / 0 / 0 / 0 |
+| 143 | F1.14 | 18 | 75 | 0 / 0 / 0 / 10 / 0 |
+| 144 | F1.15 | 20 | 91 | 0 / 0 / 0 / 3 / 0 |
+| 145 | F1.16 | 19 | 79 | 0 / 0 / 1 / 3 / 0 |
+| 146 | F1.17 | 19 | 551 | 0 / 0 / 0 / 0 / 0 |
 
 ## SSP_141 F1.12 — Exophtalmie, myosis ou mydriase
 
 | Type | Nœud | Fiche | Détail |
 |---|---|---|---|
-| CHIFFRE | engagement | DX.11 | « 80–90 mmHg » absent de la fiche |
-| CHIFFRE | engagement | DX.11 | « 95 % » absent de la fiche |
 | CHIFFRE | engagement | DX.11 | « 35–38 mmHg » absent de la fiche |
+| CHIFFRE | engagement | DX.11 | « 95 % » absent de la fiche |
+| CHIFFRE | engagement | DX.11 | « 80–90 mmHg » absent de la fiche |
 | CIM | gpa | DX.10 | code J15 absent de la fiche |
 | CHIFFRE | gpa | DX.10 | « 1 mg/kg/j » absent de la fiche |
-| CHIFFRE | gpa | DX.10 | « 2 mg/kg/j » absent de la fiche |
 | CHIFFRE | gpa | DX.10 | « 500–1000 mg/j » absent de la fiche |
 | CHIFFRE | gpa | DX.10 | « 80 mg/j » absent de la fiche |
-| CHIFFRE | argyll | DX.9 | « 2 g/j » absent de la fiche |
-| CHIFFRE | argyll | DX.9 | « 1–3 j » absent de la fiche |
+| CHIFFRE | gpa | DX.10 | « 2 mg/kg/j » absent de la fiche |
 | CHIFFRE | argyll | DX.9 | « 4 g/j » absent de la fiche |
 | CHIFFRE | argyll | DX.9 | « 40–60 mg/j » absent de la fiche |
+| CHIFFRE | argyll | DX.9 | « 1–3 j » absent de la fiche |
+| CHIFFRE | argyll | DX.9 | « 2 g/j » absent de la fiche |
 | ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.12_à_Auditer) : à reconstruire depuis les fiches auditées |
+| ALGO | algorithme | toutes | « 2 mg/kg/j » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 4 g/j » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 1 mg/kg/j » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 2 g/j » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 35–38 mmHg » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 500–1000 mg/j » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 80 mg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 4 g/j » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 40–60 mg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 2 g/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 2 mg/kg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 35–38 mmHg » absent des fiches auditées |
 | ALGO | algorithme | toutes | code J15 absent des fiches |
+
+## SSP_143 F1.14 — Gangrène
+
+| Type | Nœud | Fiche | Détail |
+|---|---|---|---|
+| ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.14_à_Auditer) : à reconstruire depuis les fiches auditées |
+| ALGO | algorithme | toutes | « 3.0 mmol/L » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 42 °C » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 500–1000 mL » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 1.25 mmol/L » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 1 mL/kg/h » absent des fiches auditées |
+| ALGO | algorithme | toutes | code J14 absent des fiches |
+| ALGO | algorithme | toutes | code T60 absent des fiches |
+| ALGO | algorithme | toutes | code T45 absent des fiches |
+| ALGO | algorithme | toutes | code T20 absent des fiches |
+
+## SSP_144 F1.15 — Altération ou perte de conscience, coma
+
+| Type | Nœud | Fiche | Détail |
+|---|---|---|---|
+| ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.15_à_Auditer) : à reconstruire depuis les fiches auditées |
+| ALGO | algorithme | toutes | « 0.2–0.3 mg/kg » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 100 UI » absent des fiches auditées |
+
+## SSP_145 F1.16 — Œdème
+
+| Type | Nœud | Fiche | Détail |
+|---|---|---|---|
+| CHIFFRE | cirrhose | DX.4 | « 1–2 semaines » absent de la fiche |
+| ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.16_à_Auditer) : à reconstruire depuis les fiches auditées |
+| ALGO | algorithme | toutes | « 133–177 µmol/L » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 5.0–7.0 mmol/L » absent des fiches auditées |

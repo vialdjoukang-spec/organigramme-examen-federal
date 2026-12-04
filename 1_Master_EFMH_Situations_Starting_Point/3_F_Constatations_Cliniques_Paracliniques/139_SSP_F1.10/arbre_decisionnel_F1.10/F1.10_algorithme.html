@@ -150,7 +150,7 @@ main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
 
 .row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
 .cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
-.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.cg{justify-content:flex-end}.rts{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.cd{justify-content:flex-start}
 .qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
 .qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
 .qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
@@ -462,7 +462,7 @@ function bloc(e, cls) {
   qs.forEach((id, k) => {
     const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
     const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
-    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    if (so && so.length) { const pile = el("div", "rts"); so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; pile.appendChild(t); }); cg.appendChild(pile); cg.appendChild(el("i", "lien-r")); }
     const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
     const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
     qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
