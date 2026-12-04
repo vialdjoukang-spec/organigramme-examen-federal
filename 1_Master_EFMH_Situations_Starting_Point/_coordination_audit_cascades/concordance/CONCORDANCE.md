@@ -61,22 +61,18 @@ La fiche auditée fait foi. Chaque écart est à corriger dans la cascade par Or
 | 062 | S4.1 | 17 | 448 | 0 / 0 / 0 / 0 / 0 |
 | 063 | S4.2 | 17 | 457 | 0 / 0 / 0 / 0 / 0 |
 | 137 | F1.8 | 18 | 693 | 0 / 0 / 0 / 0 / 0 |
-| 138 | F1.9 | 20 | 464 | 0 / 0 / 0 / 7 / 0 |
+| 138 | F1.9 | 20 | 612 | 0 / 0 / 0 / 0 / 0 |
 | 139 | F1.10 | 19 | 588 | 0 / 0 / 0 / 0 / 0 |
 | 140 | F1.11 | 11 | 11 | 0 / 0 / 1 / 1 / 0 |
-| 141 | F1.12 | 9 | 34 | 0 / 1 / 4 / 11 / 0 |
+| 140 | F1.11 | 18 | 11 | 0 / 0 / 1 / 1 / 0 |
+| 141 | F1.12 | 17 | 50 | 0 / 1 / 11 / 10 / 0 |
 
-## SSP_138 F1.9 — Troubles cognitifs
+## SSP_140 F1.11 — Parole ou élocution anormale
 
 | Type | Nœud | Fiche | Détail |
 |---|---|---|---|
-| ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.9_à_Auditer) : à reconstruire depuis les fiches auditées |
-| ALGO | algorithme | toutes | « 0.5–2 mg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 100–150 mL/h » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 100–300 mg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 1000 mg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 40–60 mg/kg » absent des fiches auditées |
-| ALGO | algorithme | toutes | code J10 absent des fiches |
+| CHIFFRE | laryngite | DX.1 | « 48–72 h » absent de la fiche |
+| ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.11_à_Auditer) : à reconstruire depuis les fiches auditées |
 
 ## SSP_140 F1.11 — Parole ou élocution anormale
 
@@ -89,19 +85,25 @@ La fiche auditée fait foi. Chaque écart est à corriger dans la cascade par Or
 
 | Type | Nœud | Fiche | Détail |
 |---|---|---|---|
+| CHIFFRE | engagement | DX.11 | « 35–38 mmHg » absent de la fiche |
+| CHIFFRE | engagement | DX.11 | « 95 % » absent de la fiche |
+| CHIFFRE | engagement | DX.11 | « 80–90 mmHg » absent de la fiche |
 | CIM | gpa | DX.10 | code J15 absent de la fiche |
-| CHIFFRE | gpa | DX.10 | « 500–1000 mg/j » absent de la fiche |
-| CHIFFRE | gpa | DX.10 | « 2 mg/kg/j » absent de la fiche |
-| CHIFFRE | gpa | DX.10 | « 80 mg/j » absent de la fiche |
 | CHIFFRE | gpa | DX.10 | « 1 mg/kg/j » absent de la fiche |
+| CHIFFRE | gpa | DX.10 | « 2 mg/kg/j » absent de la fiche |
+| CHIFFRE | gpa | DX.10 | « 500–1000 mg/j » absent de la fiche |
+| CHIFFRE | gpa | DX.10 | « 80 mg/j » absent de la fiche |
+| CHIFFRE | argyll | DX.9 | « 2 g/j » absent de la fiche |
+| CHIFFRE | argyll | DX.9 | « 40–60 mg/j » absent de la fiche |
+| CHIFFRE | argyll | DX.9 | « 1–3 j » absent de la fiche |
+| CHIFFRE | argyll | DX.9 | « 4 g/j » absent de la fiche |
 | ALGO | algorithme | - | algorithme bâti sur des fiches NON auditées (json_F1.12_à_Auditer) : à reconstruire depuis les fiches auditées |
-| ALGO | algorithme | toutes | « 0.5–1 g/kg » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 500–1000 mg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 2 mg/kg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 80 mg/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 35–38 mmHg » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 40–60 mg/j » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 2 mg/kg/j » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 2 g/j » absent des fiches auditées |
-| ALGO | algorithme | toutes | « 4 g/j » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 35–38 mmHg » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 500–1000 mg/j » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 80 mg/j » absent des fiches auditées |
 | ALGO | algorithme | toutes | « 1 mg/kg/j » absent des fiches auditées |
+| ALGO | algorithme | toutes | « 4 g/j » absent des fiches auditées |
 | ALGO | algorithme | toutes | code J15 absent des fiches |
