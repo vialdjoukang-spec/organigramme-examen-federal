@@ -58,24 +58,26 @@ function local(save){if(save){lsSet('orga-ef',JSON.stringify(S));return}try{cons
 function ckDone(code){return Object.values(S.seances).some(x=>x.ssp===code&&x.done&&x.act==='Cours CK')}
 function hl(s,q){if(!q)return esc(s);const n=norm(s),i=n.indexOf(q);return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))}
 function renderList(){const q=norm($('#q').value.trim()),g=$('#grp').value;let h='',n=0;
- for(const f of ['G','S','F','O']){if(famF&&famF!==f)continue;const gs=GKEYS.filter(k=>k[0]===f&&(!g||k===g));let fh='';
-  for(const k of gs){const L=SSP.filter(s=>s[2]===k&&(!q||norm(s[0]+' '+s[1]).includes(q)));if(!L.length)continue;n+=L.length;const cov=L.filter(s=>ckDone(s[0])).length,shut=closed[k]&&!q;
-   fh+=`<div class="grp-h" data-g="${k}"><i style="background:${GCOL[k]}"></i>${k} · ${esc(GROUPES[k])}<small>${cov}/${SSP.filter(s=>s[2]===k).length} ${shut?'▸':'▾'}</small></div>`;
-   if(!shut)fh+=L.map(s=>`<div class="it${sel===s[0]?' sel':''}" style="--gc:${GCOL[k]}" draggable="true" tabindex="0" aria-keyshortcuts="i" data-c="${s[0]}" data-t="s|${s[0]}"><code>${hl(s[0],q)}</code><span><i class="dot${ckDone(s[0])?' on':''}"></i>${hl(s[1],q)}</span><small>${esc(GROUPES[s[2]])}</small></div>`).join('')}
-  if(fh)h+=`<div class="fam-h">${esc(FAM[f])}</div>`+fh}
- $('#list').innerHTML=h||'<p class="st">Aucun chapitre ne correspond.</p>';$('#cnt').textContent=n+' SSP'}
+ const FC={G:'g',S:'s',F:'f',O:'o'};
+ const trouve=s=>{if(!q)return [true,''];if(norm(s[0]+' '+s[1]).includes(q))return [true,''];const dd=((NOT[s[0]]||[[]])[0]||[]).find(t=>t&&norm(t).includes(q));return dd?[true,dd]:[false,'']};
+ for(const f of ['G','S','F','O']){if(famF&&famF!==f)continue;const gs=GKEYS.filter(k=>k[0]===f&&(!g||k===g));let fh='',nf=0;
+  for(const k of gs){const L=[];for(const s of SSP){if(s[2]!==k)continue;const [ok,dd]=trouve(s);if(ok)L.push([s,dd])}if(!L.length)continue;n+=L.length;nf+=L.length;const cov=L.filter(([s])=>ckDone(s[0])).length,shut=closed[k]&&!q;
+   fh+=`<div class="grp-h" data-g="${k}">${k} · ${esc(GROUPES[k])}<small>${cov}/${SSP.filter(s=>s[2]===k).length} ${shut?'▸':'▾'}</small></div>`;
+   if(!shut)fh+=L.map(([s,dd])=>`<div class="it fam-${FC[f]}${sel===s[0]?' sel':''}" draggable="true" tabindex="0" aria-keyshortcuts="i" data-c="${s[0]}" data-t="s|${s[0]}"><code>${hl(s[0],q)}</code><span><i class="dot${ckDone(s[0])?' on':''}"></i>${hl(s[1],q)}${dd?`<em class="dd">↳ ${hl(dd,q)}</em>`:''}</span></div>`).join('')}
+  if(fh)h+=`<section class="fam fam-${FC[f]}"><div class="fam-h">${esc(FAM[f])}<small>${nf} SSP</small></div>${fh}</section>`}
+ $('#list').innerHTML=h||'<p class="st">Aucun SSP ni diagnostic ne correspond.</p>';$('#cnt').textContent=n+' SSP'}
 function days(){if(mode==='d'){const d=new Date(cur);d.setHours(0,0,0,0);return [d]}const m=monday(cur);return [...Array(mode==='q'?14:7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d})}
 function renderGrid(){const D=days(),g=$('#grid');g.className='grid'+(mode==='d'?' day':'');g.style.gridTemplateColumns=`56px repeat(${D.length},minmax(${mode==='d'?0:mode==='q'?62:96}px,1fr))`;
  const t=iso(new Date());let h='<div class="hd"></div>'+D.map(d=>`<div class="hd${iso(d)===t?' today':''}" data-wd="${(d.getDay()+6)%7+1}"><span>${JOURS[d.getDay()]} ${d.getDate()}</span><small>${MOIS[d.getMonth()]}</small></div>`).join('');
- h+='<div class="hours">'+[...Array(H1-H0)].map((_,i)=>`<div class="hl">${pad(H0+i)}:00</div>`).join('')+'</div>';
+ h+='<div class="hours">'+[...Array(H1-H0)].map((_,i)=>`<div class="hl"><b>${pad(H0+i)}:00</b><span>${pad(H0+i)}:30</span></div>`).join('')+'</div>';
  h+=D.map(d=>{const k=iso(d);let prev=-1;const bl=Object.entries(S.seances).filter(([,x])=>x.date===k).sort((a,b)=>a[1].start-b[1].start).map(([id,x])=>{const gi=BY[x.ssp]?GKEYS.indexOf(BY[x.ssp][2])%10:0;let ci=gi;if(ci===prev)ci=(ci+3)%10;prev=ci;const bc='var(--c'+ci+')';const top=(x.start-H0*60)/60*PX,ht=Math.max(12,x.dur/60*PX-2);const s=BY[x.ssp]||[x.ssp,'',''];return `<div class="blk${x.done?' done':''}" tabindex="0" data-id="${id}" data-t="s|${x.ssp}|${id}" style="top:${top}px;height:${ht}px;--bc:${bc}"><b>${hm(x.start)} · ${esc(s[0])}</b><span class="du">${x.dur}′</span><span class="t">${esc(x.act)} · ${esc(s[1])}</span><span class="rz" aria-hidden="true"></span></div>`}).join('');
   const now=new Date();const nl=k===t&&now.getHours()>=H0&&now.getHours()<H1?`<div class="now" style="top:${((now.getHours()-H0)*60+now.getMinutes())/60*PX}px"></div>`:'';
   return `<div class="col" data-d="${k}" data-wd="${(d.getDay()+6)%7+1}" style="height:${(H1-H0)*PX}px">${bl}${nl}</div>`}).join('');
  g.innerHTML=h;blkFit(g);const m0=D[0],m1=D[D.length-1];$('#wlab').textContent=mode==='d'?`${JOURS[m0.getDay()]} ${m0.getDate()} ${MOIS[m0.getMonth()]} ${m0.getFullYear()}`:`${m0.getDate()} ${MOIS[m0.getMonth()]} – ${m1.getDate()} ${MOIS[m1.getMonth()]} ${m1.getFullYear()}`;$('#pick').value=iso(cur);$('#mode').value=mode}
-function minuteAt(col,y){const r=col.getBoundingClientRect();let m=H0*60+Math.round(((y-r.top)/PX*60)/15)*15;return Math.max(H0*60,Math.min(H1*60-15,m))}
+function minuteAt(col,y){const r=col.getBoundingClientRect();let m=H0*60+Math.round(((y-r.top)/PX*60)/5)*5;return Math.max(H0*60,Math.min(H1*60-15,m))}
 function addAt(col,y,code){const id=uid();const x={date:col.dataset.d,start:minuteAt(col,y),dur:+$('#dur').value,ssp:code,act:$('#act').value,done:false,score:0,qcm:null,note:'',maj:new Date().toISOString()};S.seances[id]=x;put('seances',id,x);renderAll();openEdit(id)}
 function calSay(t){const m=document.getElementById('cq-m');if(m)m.textContent=t}
-function calMin(col,y,f){const r=col.getBoundingClientRect(),v=(y-r.top)/PX*4,q=f==='f'?Math.floor(v):f==='c'?Math.ceil(v):Math.round(v);return Math.max(H0*60,Math.min(H1*60,H0*60+q*15))}
+function calMin(col,y,f){const r=col.getBoundingClientRect(),v=(y-r.top)/PX*12,q=f==='f'?Math.floor(v):f==='c'?Math.ceil(v):Math.round(v);return Math.max(H0*60,Math.min(H1*60,H0*60+q*5))}
 function calLab(x){const d=parse(x.date);return JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()]+' à '+hm(x.start)}
 function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
 function fzScore(q,s){const c=norm(s[0]),n=norm(s[1]+' '+(GROUPES[s[2]]||'')),cq=q.replace(/\s+/g,'');if(c===cq)return 1000;if(c.startsWith(cq))return 900-c.length;
@@ -98,11 +100,11 @@ function qpOpen(date,start,dur,code,x,y){const p=$('#qp');start=Math.min(start,H
  p.style.left=Math.max(12,L)+'px';p.style.top=Math.max(12,T)+'px';(code?$('#qp-ok'):$('#qp-q')).focus()}
 function qpClose(){$('#qp').hidden=true;qpCode=null}
 function qpRender(){const q=$('#qp-q').value,R=q.trim()?fz(q,6):[];$('#qp-r').innerHTML=R.map(s=>`<li class="cq-i${qpCode===s[0]?' on':''}" data-c="${esc(s[0])}"><button class="b cq-p" type="button"><code>${esc(s[0])}</code><span>${esc(s[1])}</span></button></li>`).join('');$('#qp-ok').disabled=!qpCode}
-function qpCreate(){if(!qpCode||!BY[qpCode])return;const [h,m]=$('#qp-s').value.split(':').map(Number),st=Math.max(H0*60,Math.min(H1*60-15,h*60+Math.round((m||0)/15)*15)),du=Math.max(15,Math.min(+$('#qp-d').value,H1*60-st));
+function qpCreate(){if(!qpCode||!BY[qpCode])return;const [h,m]=$('#qp-s').value.split(':').map(Number),st=Math.max(H0*60,Math.min(H1*60-15,h*60+Math.round((m||0)/5)*5)),du=Math.max(15,Math.min(+$('#qp-d').value,H1*60-st));
  const id=uid(),x={date:$('#qp-date').value||iso(cur),start:st,dur:du,ssp:qpCode,act:$('#qp-a').value,done:false,score:0,qcm:null,note:'',maj:new Date().toISOString()};
  S.seances[id]=x;put('seances',id,x);qpClose();if(!days().some(d=>iso(d)===x.date))cur=parse(x.date);renderAll();calSay('La séance « '+x.ssp+' » est placée le '+calLab(x)+' pour '+du+' minutes.');const n=$('#grid .blk[data-id="'+id+'"]');if(n)n.focus()}
 function calSupp(){calSup=true;setTimeout(()=>{calSup=false},120)}
-function calRange(P,y){const cm=calMin(P.c,y,'f');return [Math.min(P.m0,cm),Math.min(H1*60,Math.max(P.m0,cm)+15)]}
+function calRange(P,y){const cm=calMin(P.c,y,'f');return [Math.min(P.m0,cm),Math.min(H1*60,Math.max(P.m0,cm)+5)]}
 function openEdit(id){const x=S.seances[id];if(!x)return;editId=id;const s=BY[x.ssp]||[x.ssp,''];$('#e-t').textContent=s[0]+' · '+s[1]+' — '+x.date;$('#e-start').value=hm(x.start);$('#e-dur').value=x.dur;$('#e-act').value=x.act;$('#e-done').checked=!!x.done;$('#e-score').value=x.score||0;$('#e-sv').textContent=x.score||0;$('#e-qcm').value=x.qcm??'';$('#e-note').value=x.note||'';$('#e-not').innerHTML=NOT[x.ssp]?nBlock(x.ssp,true):'';$('#edit').classList.add('on');$('#edit').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function agg(){const per={};SSP.forEach(s=>per[s[0]]={n:0,min:0,ck:0,fp:0,q:[],score:0,last:'',plan:0});
  Object.values(S.seances).forEach(x=>{const p=per[x.ssp];if(!p)return;p.plan++;if(!x.done)return;p.n++;p.min+=x.dur;if(x.act==='Cours CK')p.ck++;if(x.act==='Fondamentaux F′')p.fp++;if(x.qcm!=null)p.q.push(x.qcm);p.score=Math.max(p.score,x.score||0);if(x.date>p.last)p.last=x.date});
@@ -475,3 +477,6 @@ function tipCk(lv,k){TIPEL.classList.toggle('ck',k.split('|')[0] in CK_DEP);TIPE
  if(lv<CK_MAX)gloLink(B,new Set(ex.filter(s=>s.startsWith('glo|')).map(s=>s.split('|')[1])),true);
  ckCtx={lv,ex};B.querySelectorAll('.ck-fig').forEach(f=>ckFig(f))}
 function renderAll(){const A=agg();applyDisp();renderAtt();renderKpis(A);renderList();renderGrid();renderVit(A);renderCalc(A);renderExi();renderMemo();renderCSPlan();renderCSLog();renderNotStats();if(!$('#v-not').hidden)renderNot();if(!$('#v-ges').hidden)renderGes()}
+
+// Recherche rapide : la touche « / » place le curseur dans la recherche des SSP (5.12.2026)
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){const q=document.getElementById('q');if(q){e.preventDefault();q.focus();q.select()}}});
