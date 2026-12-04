@@ -1,0 +1,529 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 68,
+  "code": "S4.7",
+  "titre": "Douleur pelvienne",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S4_Pelvis_Urogenital_Reproduction/68_SSP_S4.7/json_S4.7_à_Auditer",
+  "regle_or": "Le médecin écarte d'abord la grossesse extra-utérine, la torsion gonadique, l'appendicite et la pelvipéritonite, soulage sans masquer les signes péritonéaux, puis aborde la douleur chronique par l'endométriose, la vessie, les veines, les adhérences et le nerf pudendal."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une douleur pelvienne.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S4.7 · Douleur pelvienne",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Le pelvis réunit organes génitaux, vessie, côlon et nerfs pudendaux, qui partagent une innervation viscérale peu localisatrice.",
+     "si": "La patiente ou le patient souffre du bas-ventre, de façon aiguë ou depuis plus de six mois.",
+     "geste": "Le médecin distingue douleur aiguë et chronique, dose la bêta-hCG chez la femme en âge de procréer, examine les bourses chez l'homme et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un organe pelvien s'enflamme, se distend, s'ischémie ou un nerf se comprime.",
+      "cascade": "Les afférences viscérales convergent sur les mêmes segments médullaires.",
+      "consequence_cible": "La douleur reste mal localisée ; l'examen et l'imagerie désignent l'organe."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La douleur relève-t-elle d'une urgence chirurgicale ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Bêta-hCG · constantes · défense · bourses",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "La grossesse extra-utérine, la torsion, l'appendicite et la pelvipéritonite s'excluent en priorité.",
+     "si": "La douleur est brutale, avec malaise, vomissements, fièvre, défense ou douleur scrotale.",
+     "geste": "Le médecin dose la bêta-hCG, soulage par paracétamol ou morphine titrée, demande l'échographie et oriente par le 144 vers un plateau chirurgical devant une torsion ou une hémorragie.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une hémorragie, une ischémie ou une infection atteignent le péritoine.",
+      "cascade": "L'irritation péritonéale provoque la défense.",
+      "consequence_cible": "L'antalgie précoce ne masque pas la défense et soulage sans retarder le diagnostic."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une hémorragie, une torsion ou une infection imposent-elles un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "geu",
+     "type": "rouge",
+     "label": "Grossesse extra-utérine rompue",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur pelvienne avec bêta-hCG positive et choc impose la laparoscopie immédiate.",
+     "si": "Une femme en âge de procréer présente douleur, saignement, malaise et bêta-hCG positive.",
+     "geste": "Le médecin pose une voie de gros calibre, transfuse, adresse pour laparoscopie et administre l'anti-D si besoin.",
+     "src": "Phase_A §4 ; DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le trophoblaste s'implante dans la trompe.",
+      "cascade": "Il érode les vaisseaux sans décidue protectrice.",
+      "consequence_cible": "La trompe se déchire et l'hémopéritoine provoque le choc."
+     }
+    },
+    {
+     "id": "torsion",
+     "type": "rouge",
+     "label": "Torsion d'annexe",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur brutale avec vomissements impose la détorsion cœlioscopique, même avec un Doppler perméable.",
+     "si": "Une douleur pelvienne brutale s'accompagne de vomissements, souvent sur un kyste.",
+     "geste": "Le médecin met à jeun, soulage, traite les nausées et adresse pour détorsion immédiate.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'annexe tourne sur son pédicule.",
+      "cascade": "Le retour veineux se bloque avant l'artère, d'où un œdème majeur.",
+      "consequence_cible": "L'ovaire s'infarcit ; la double vascularisation peut maintenir un Doppler trompeur."
+     }
+    },
+    {
+     "id": "appendicite",
+     "type": "rouge",
+     "label": "Appendicite pelvienne",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur pelvienne droite fébrile avec signes urinaires fait évoquer une appendicite pelvienne.",
+     "si": "Une douleur basse droite ou médiane s'accompagne de fièvre, de dysurie ou de pollakiurie.",
+     "geste": "Le médecin exclut la grossesse, met à jeun et adresse pour appendicectomie sous antibioprophylaxie.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'appendice s'obstrue.",
+      "cascade": "La pression intraluminale bloque le drainage veineux et favorise la pullulation.",
+      "consequence_cible": "L'appendice pelvien irrite la vessie et provoque une leucocyturie aseptique."
+     }
+    },
+    {
+     "id": "salpingite",
+     "type": "rouge",
+     "label": "Salpingite compliquée",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur pelvienne fébrile avec douleur à la mobilisation du col impose la trithérapie IV.",
+     "si": "Une femme jeune présente fièvre, douleurs pelviennes et pertes anormales après les règles.",
+     "geste": "Le médecin exclut la grossesse, hospitalise et prescrit ceftriaxone, doxycycline et métronidazole, puis draine un abcès.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les microbes remontent par le col pendant les règles.",
+      "cascade": "Le pavillon tubaire s'obstrue par l'inflammation.",
+      "consequence_cible": "Un pyosalpinx ou un abcès tubo-ovarien se forment."
+     }
+    },
+    {
+     "id": "endometrite",
+     "type": "rouge",
+     "label": "Endométrite du post-partum",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec utérus mou et lochies fétides après un accouchement impose clindamycine et gentamicine.",
+     "si": "Une accouchée récente ou une patiente après un geste endo-utérin présente fièvre, douleur et lochies fétides.",
+     "geste": "Le médecin examine seins, lombes et cicatrices, puis prescrit clindamycine et gentamicine IV.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les bactéries colonisent les débris déciduaux.",
+      "cascade": "Les anaérobies prolifèrent sur le tissu dévitalisé.",
+      "consequence_cible": "L'utérus reste mou et douloureux ; une fièvre persistante fait rechercher une thrombophlébite pelvienne."
+     }
+    },
+    {
+     "id": "meckel",
+     "type": "rouge",
+     "label": "Diverticule de Meckel compliqué",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur de la fosse iliaque droite avec appendice normal fait rechercher un diverticule de Meckel.",
+     "si": "Un sujet jeune présente une douleur de la fosse iliaque droite, une occlusion ou une rectorragie.",
+     "geste": "Le médecin met à jeun, perfuse et adresse pour résection cœlioscopique.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le diverticule contient une muqueuse gastrique ectopique.",
+      "cascade": "L'acide ulcère l'iléon adjacent.",
+      "consequence_cible": "L'ulcère saigne, perfore ou le diverticule provoque une occlusion."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Douleurs aiguës bénignes",
+   "question": "Une cause aiguë sans urgence chirurgicale explique-t-elle la douleur ?",
+   "noeuds": [
+    {
+     "id": "kyste",
+     "type": "profil",
+     "label": "Kyste ovarien fonctionnel douloureux",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une douleur de milieu ou de fin de cycle sur kyste simple relève des antalgiques.",
+     "si": "Une femme jeune présente une douleur pelvienne latérale sur kyste fonctionnel, sans vomissements.",
+     "geste": "Le médecin soulage par paracétamol et AINS, surveille et propose une contraception combinée en cas de récidive.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La capsule ovarienne s'étire ou un peu de sang irrite le péritoine.",
+      "cascade": "Le corps jaune se vascularise par des néocapillaires fragiles.",
+      "consequence_cible": "La douleur cède en quelques jours ; des vomissements imposent d'exclure une torsion."
+     }
+    },
+    {
+     "id": "cystite",
+     "type": "profil",
+     "label": "Cystite ou vessie douloureuse",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur sus-pubienne avec brûlures sans fièvre relève de la fosfomycine ; une douleur chronique à ECBU stérile oriente vers la vessie douloureuse.",
+     "si": "La douleur sus-pubienne s'accompagne de brûlures et d'envies fréquentes, ou persiste avec des urines stériles.",
+     "geste": "Le médecin traite la cystite par fosfomycine ou nitrofurantoïne et la vessie douloureuse par amitriptyline et instillations.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les bactéries adhèrent à l'urothélium ou la couche de glycosaminoglycanes manque.",
+      "cascade": "Les terminaisons nerveuses sont exposées et sensibilisées.",
+      "consequence_cible": "La douleur vésicale apparaît au remplissage."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Douleurs pelviennes chroniques",
+   "question": "Une cause gynécologique, veineuse, adhérentielle, nerveuse ou digestive explique-t-elle une douleur durable ?",
+   "noeuds": [
+    {
+     "id": "dysmeno",
+     "type": "profil",
+     "label": "Dysménorrhée primaire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une douleur des règles sans lésion cède aux AINS dès le premier jour.",
+     "si": "Une adolescente ou une jeune femme souffre de crampes pelviennes au début de chaque règle.",
+     "geste": "Le médecin prescrit ibuprofène ou acide méfénamique, puis une contraception si la douleur résiste.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La progestérone chute à la fin du cycle.",
+      "cascade": "Les prostaglandines F2 alpha font contracter le myomètre au-delà de la perfusion capillaire.",
+      "consequence_cible": "L'ischémie myométriale provoque la crampe."
+     }
+    },
+    {
+     "id": "endometriose",
+     "type": "profil",
+     "label": "Endométriose",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur cyclique résistante aux AINS avec dyspareunie profonde fait rechercher l'endométriose.",
+     "si": "La douleur s'aggrave pendant les règles, lors des rapports profonds ou à la défécation.",
+     "geste": "Le médecin soulage par AINS, prescrit le diénogest, puis un agoniste de la GnRH avec add-back, et adresse en centre certifié.",
+     "src": "Phase_A §10 ; DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Du tissu endométrial reflue et s'implante.",
+      "cascade": "L'inflammation chronique fait pousser des fibres nerveuses dans les nodules.",
+      "consequence_cible": "La douleur devient chronique et neurogène."
+     }
+    },
+    {
+     "id": "congestion",
+     "type": "profil",
+     "label": "Syndrome de congestion pelvienne",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une pesanteur pelvienne aggravée en fin de journée et en position debout oriente vers des varices pelviennes.",
+     "si": "Une femme multipare se plaint de pesanteur pelvienne qui s'aggrave debout et en fin de journée.",
+     "geste": "Le médecin soulage, propose un progestatif et adresse pour embolisation des veines ovariennes incontinentes.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les valvules des veines ovariennes deviennent incontinentes.",
+      "cascade": "Le sang reflue et stagne dans les plexus pelviens.",
+      "consequence_cible": "La stase s'aggrave debout et sous les œstrogènes."
+     }
+    },
+    {
+     "id": "adherences",
+     "type": "profil",
+     "label": "Adhérences pelviennes",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur pelvienne chronique après chirurgie ou infection oriente vers des adhérences ; des vomissements imposent d'exclure une occlusion.",
+     "si": "La douleur persiste après une chirurgie ou une infection pelvienne, aggravée par les mouvements.",
+     "geste": "Le médecin soulage par paracétamol et amitriptyline et réserve la chirurgie à l'occlusion.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La fibrine se dépose sans être lysée par le mésothélium.",
+      "cascade": "Des ponts fibreux se forment et contiennent des fibres nerveuses.",
+      "consequence_cible": "L'étirement de ces ponts fait souffrir ; l'adhésiolyse ne guérit pas la douleur chronique isolée."
+     }
+    },
+    {
+     "id": "pudendal",
+     "type": "profil",
+     "label": "Névralgie pudendale",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une douleur périnéale aggravée en position assise et soulagée debout oriente vers le nerf pudendal.",
+     "si": "La douleur brûlante du périnée s'aggrave assis et cède debout ou couché.",
+     "geste": "Le médecin prescrit un coussin de décharge, l'amitriptyline ou la prégabaline, puis des infiltrations ; une anesthésie en selle impose l'IRM urgente.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le nerf pudendal se comprime entre les ligaments sacro-épineux et sacro-tubéral.",
+      "cascade": "L'ischémie et la démyélinisation provoquent des décharges ectopiques.",
+      "consequence_cible": "La douleur neuropathique suit le territoire du nerf."
+     }
+    },
+    {
+     "id": "prostatite",
+     "type": "profil",
+     "label": "Prostatite chronique de l'homme",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une douleur pelvienne chronique de l'homme sans fièvre relève de l'alpha-bloquant et de la rééducation.",
+     "si": "Un homme souffre de douleurs périnéales et pelviennes depuis plus de trois mois, sans fièvre.",
+     "geste": "Le médecin prescrit la tamsulosine, l'amitriptyline et la kinésithérapie du plancher pelvien ; une fièvre impose la prise en charge d'une prostatite aiguë.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les muscles du plancher pelvien restent contractés.",
+      "cascade": "Une dyssynergie du col fait refluer l'urine dans la prostate.",
+      "consequence_cible": "La douleur chronique s'entretient sans infection."
+     }
+    },
+    {
+     "id": "crohn",
+     "type": "profil",
+     "label": "Maladie de Crohn iléo-cæcale",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur de la fosse iliaque droite chronique avec diarrhée et amaigrissement fait évoquer une maladie de Crohn.",
+     "si": "Un sujet jeune présente douleurs basses droites, diarrhée, amaigrissement et parfois fièvre.",
+     "geste": "Le médecin prescrit le budésonide pour une poussée légère, draine un abcès et introduit un anti-TNF.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une dysrégulation immunitaire avec variants NOD2 enflamme la muqueuse.",
+      "cascade": "L'inflammation devient transmurale avec ulcères, granulomes et fistules.",
+      "consequence_cible": "Les abcès et sténoses peuvent compliquer la douleur."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence chirurgicale"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "douleur de plus de 6 mois"
+  },
+  {
+   "de": "geu",
+   "vers": "torsion",
+   "type": "transverse",
+   "label": "bêta-hCG sépare"
+  },
+  {
+   "de": "appendicite",
+   "vers": "salpingite",
+   "type": "transverse",
+   "label": "fièvre pelvienne"
+  },
+  {
+   "de": "appendicite",
+   "vers": "meckel",
+   "type": "transverse",
+   "label": "appendice normal"
+  },
+  {
+   "de": "kyste",
+   "vers": "torsion",
+   "type": "retour",
+   "label": "vomissements : torsion"
+  },
+  {
+   "de": "dysmeno",
+   "vers": "endometriose",
+   "type": "suite",
+   "label": "échec des AINS"
+  },
+  {
+   "de": "endometriose",
+   "vers": "adherences",
+   "type": "transverse",
+   "label": "adhérences post-inflammatoires"
+  },
+  {
+   "de": "cystite",
+   "vers": "prostatite",
+   "type": "transverse",
+   "label": "douleur pelvienne et mictionnelle"
+  },
+  {
+   "de": "pudendal",
+   "vers": "prostatite",
+   "type": "transverse",
+   "label": "douleur périnéale"
+  },
+  {
+   "de": "crohn",
+   "vers": "appendicite",
+   "type": "retour",
+   "label": "abcès de fosse iliaque droite"
+  },
+  {
+   "de": "endometrite",
+   "vers": "salpingite",
+   "type": "transverse",
+   "label": "infection ascendante"
+  }
+ ]
+}

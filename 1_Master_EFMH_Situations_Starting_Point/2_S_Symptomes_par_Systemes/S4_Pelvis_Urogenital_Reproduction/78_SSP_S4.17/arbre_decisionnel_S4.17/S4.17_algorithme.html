@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme S4.17</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+.alerte-ssp{max-width:1200px;margin:0 auto 12px;background:#fff;border:2px solid var(--rouge);border-left-width:8px;border-radius:12px;padding:9px 14px;font-size:13px;color:#7a1d24}
+@media print{.alerte-ssp{border-color:#000!important;color:#000!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="alerte-ssp" id="alerteSSP" hidden></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 78, "code": "S4.17", "titre": "Saignement vaginal", "circuit": "MONOGRAPHIQUE", "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S4_Pelvis_Urogenital_Reproduction/78_SSP_S4.17/json_S4.17_à_Auditer", "regle_or": "Le médecin stabilise et dose la bêta-hCG avant tout, n'effectue jamais de toucher vaginal au 2e ou 3e trimestre tant qu'un placenta praevia n'est pas exclu, et considère tout saignement post-ménopausique ou post-coïtal persistant comme un cancer jusqu'à preuve du contraire."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord l'hémorragie de la fin de grossesse, la grossesse extra-utérine et la plaie qui saigne activement.", "entree": "q_t2"}, {"id": "E2", "n": "É2", "titre": "Classer le saignement selon le terrain et le rythme", "but": "Le médecin sépare la grossesse débutante, la femme ménopausée, les règles abondantes et le saignement hors des règles, car chaque profil ouvre son propre étage.", "entree": "q_enceinte"}, {"id": "E3A", "n": "É3A", "titre": "Grossesse du premier trimestre : fausse couche ou môle", "but": "Le médecin cherche une expulsion en cours ou une grossesse molaire.", "entree": "q_debris"}, {"id": "E3B", "n": "É3B", "titre": "Après la ménopause : cancer ou atrophie", "but": "Le médecin écarte un cancer de l'endomètre avant de retenir une atrophie.", "entree": "q_endom"}, {"id": "E3C", "n": "É3C", "titre": "Règles abondantes : hémostase ou utérus", "but": "Le médecin cherche un trouble de l'hémostase, un fibrome ou une adénomyose.", "entree": "q_vwf"}, {"id": "E3D", "n": "É3D", "titre": "Saignement hors des règles : col, polype ou hormones", "but": "Le médecin cherche un cancer du col, une cervicite, un polype, une cause médicamenteuse ou une anovulation.", "entree": "q_col"}], "passages": {"E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe maintenant le saignement selon le terrain et le rythme.", "E2>E3A": "La bêta-hCG est positive avec une grossesse intra-utérine : le médecin cherche une fausse couche ou une môle.", "E2>E3B": "La patiente est ménopausée : le médecin traite le saignement comme un cancer jusqu'à preuve du contraire.", "E2>E3C": "Le saignement suit le rythme des règles : le médecin cherche une cause hémostatique ou utérine.", "E2>E3D": "Le saignement survient hors des règles : le médecin cherche une lésion du col ou de l'endomètre, ou une cause hormonale."}, "q": {"q_t2": {"e": "E1", "q": "La patiente est-elle enceinte de plus de 20 semaines ?", "pourquoi": "Au 2e et 3e trimestre, un placenta praevia ou un hématome rétroplacentaire mettent en jeu la mère et l'enfant en quelques minutes.", "comment": "Le médecin s'interdit tout toucher vaginal, contrôle le rythme cardiaque fœtal, cherche une contracture utérine et déclenche l'alerte obstétricale.", "oui": "dx:placenta", "non": "q_geu", "lo": "fin de grossesse", "ln": "pas de grossesse avancée"}, "q_geu": {"e": "E1", "q": "Chez une femme en âge de procréer, la bêta-hCG est-elle positive avec une douleur pelvienne ou une lipothymie, sans grossesse intra-utérine visible ?", "pourquoi": "Une grossesse extra-utérine rompue saigne dans le ventre plus que dans le vagin et peut tuer par choc hémorragique.", "comment": "Le médecin fait un test de grossesse immédiat, mesure pression et pouls et demande une échographie endovaginale.", "oui": "dx:geu", "non": "q_trauma", "lo": "GEU suspecte", "ln": "GEU écartée"}, "q_trauma": {"e": "E1", "q": "Une plaie vulvo-vaginale saigne-t-elle activement, ou un hématome grossit-il après un traumatisme ou une agression ?", "pourquoi": "Une plaie vaginale profonde ou un hématome expansif peuvent saigner massivement et cacher une lésion viscérale.", "comment": "Le médecin comprime, examine sous bon éclairage, cherche un choc ou une péritonite qui signeraient une perforation, documente les lésions et, en cas d'agression ou chez l'enfant, déclenche le protocole médico-légal et l'aide aux victimes (LAVI).", "oui": "dx:trauma", "non": "q_enceinte", "lo": "plaie", "ln": "pas de traumatisme"}, "q_enceinte": {"e": "E2", "q": "La bêta-hCG est-elle positive ?", "pourquoi": "Toute métrorragie chez une femme en âge de procréer relève d'abord d'une complication de grossesse.", "comment": "Le médecin fait un test urinaire, puis un dosage sanguin et une échographie.", "oui": "q_debris", "non": "q_postmeno", "lo": "enceinte", "ln": "non enceinte"}, "q_postmeno": {"e": "E2", "q": "Le saignement survient-il après 12 mois sans règles ?", "pourquoi": "Un saignement post-ménopausique révèle un cancer de l'endomètre dans une part notable des cas.", "comment": "Le médecin fait dater les dernières règles et demande si un traitement hormonal est en cours.", "oui": "q_endom", "non": "q_cycle", "lo": "post-ménopause", "ln": "encore réglée"}, "q_cycle": {"e": "E2", "q": "Le saignement correspond-il à des règles trop abondantes ou trop longues, au rythme habituel ?", "pourquoi": "Des règles abondantes relèvent de l'utérus ou de l'hémostase, alors qu'un saignement hors des règles relève plutôt du col, d'un polype ou d'un trouble hormonal.", "comment": "Le médecin fait tenir un calendrier des saignements et estime l'abondance par le nombre de protections et les caillots.", "oui": "q_vwf", "non": "q_col", "lo": "règles abondantes", "ln": "hors des règles"}, "q_debris": {"e": "E3A", "q": "Le saignement est-il abondant, avec un col ouvert ou des débris dans le col ?", "pourquoi": "Une fausse couche en cours peut saigner fortement tant que des débris restent dans le col.", "comment": "Le médecin examine au spéculum, retire les débris visibles à la pince et demande une échographie.", "oui": "dx:fcs", "non": "q_mole", "lo": "fausse couche", "ln": "col fermé"}, "q_mole": {"e": "E3A", "q": "La bêta-hCG est-elle très élevée pour le terme, avec un utérus trop gros ou une image en flocons de neige ?", "pourquoi": "Une môle hydatiforme est une prolifération trophoblastique qui peut devenir invasive et exige un suivi de l'hCG.", "comment": "Le médecin compare la hCG au terme, palpe l'utérus et demande une échographie pelvienne.", "oui": "dx:mole", "non": "imp:grossesse", "lo": "môle", "ln": "aucun profil"}, "q_endom": {"e": "E3B", "q": "L'endomètre est-il épaissi à l'échographie endovaginale, ou la biopsie montre-t-elle des cellules malignes ?", "pourquoi": "Un endomètre épais après la ménopause oriente vers une hyperplasie ou un cancer, qui se confirment par la biopsie.", "comment": "Le médecin demande une échographie endovaginale et une biopsie endométriale, ou une hystéroscopie.", "oui": "dx:endometre", "non": "q_atrophie", "lo": "endomètre suspect", "ln": "endomètre fin"}, "q_atrophie": {"e": "E3B", "q": "La muqueuse vaginale est-elle fine, pâle et saigne-t-elle au contact, avec une biopsie rassurante ?", "pourquoi": "Sans œstrogènes, la muqueuse s'amincit et saigne au moindre frottement.", "comment": "Le médecin examine au spéculum et ne retient l'atrophie qu'après une exploration de l'endomètre normale.", "oui": "dx:atrophie", "non": "imp:postmeno", "lo": "atrophie", "ln": "aucun profil"}, "q_vwf": {"e": "E3C", "q": "Les règles sont-elles abondantes depuis la ménarche, avec des ecchymoses ou des saignements faciles ailleurs ?", "pourquoi": "La maladie de von Willebrand, fréquente, se révèle par des règles abondantes dès les premières règles.", "comment": "Le médecin interroge sur les saignements dentaires, les épistaxis et la famille, puis demande un bilan d'hémostase avec facteur von Willebrand.", "oui": "dx:vwf", "non": "q_bossele", "lo": "trouble de l'hémostase", "ln": "pas de saignement ailleurs"}, "q_bossele": {"e": "E3C", "q": "L'utérus est-il augmenté de volume et bosselé au toucher bimanuel ?", "pourquoi": "Un fibrome qui déforme la cavité augmente la surface qui saigne et gêne la contraction utérine.", "comment": "Le médecin palpe l'utérus et demande une échographie pelvienne, qui situe les fibromes par rapport à la cavité.", "oui": "dx:fibrome", "non": "q_globuleux", "lo": "fibrome", "ln": "utérus régulier"}, "q_globuleux": {"e": "E3C", "q": "Les règles sont-elles douloureuses, avec un utérus globuleux et sensible ?", "pourquoi": "De l'endomètre infiltré dans le myomètre saigne à chaque cycle et rend l'utérus gros et douloureux.", "comment": "Le médecin palpe un utérus augmenté de façon homogène et demande une échographie ou une IRM pelvienne.", "oui": "dx:adenomyose", "non": "imp:menorragie", "lo": "adénomyose", "ln": "aucun profil"}, "q_col": {"e": "E3D", "q": "Le saignement survient-il après les rapports de façon répétée, ou le col présente-t-il une lésion visible ?", "pourquoi": "Un cancer du col saigne au contact ; un saignement post-coïtal persistant impose son exclusion.", "comment": "Le médecin examine le col au spéculum, fait un frottis avec test HPV et adresse en colposcopie si le col est anormal.", "oui": "dx:col", "non": "q_glaire", "lo": "col suspect", "ln": "col normal"}, "q_glaire": {"e": "E3D", "q": "Une glaire purulente sort-elle d'un col rouge qui saigne au contact du coton-tige ?", "pourquoi": "Une cervicite à Chlamydia ou à gonocoque rend le col friable et peut remonter vers les trompes.", "comment": "Le médecin prélève une PCR Chlamydia et gonocoque sur le col et traite aussi le partenaire.", "oui": "dx:cervicite", "non": "q_polype", "lo": "cervicite", "ln": "glaire normale"}, "q_polype": {"e": "E3D", "q": "Un polype est-il visible au col, ou l'échographie montre-t-elle une image dans la cavité ?", "pourquoi": "Un polype fragile saigne entre les règles et peut parfois contenir une lésion atypique.", "comment": "Le médecin examine le col, demande une échographie endovaginale et retire le polype par hystéroscopie.", "oui": "dx:polype", "non": "q_contra", "lo": "polype", "ln": "cavité normale"}, "q_contra": {"e": "E3D", "q": "La patiente prend-elle une contraception progestative ou un anticoagulant ?", "pourquoi": "Un progestatif seul rend l'endomètre fin et instable, et un anticoagulant démasque une lésion qui saigne.", "comment": "Le médecin relit l'ordonnance, exclut une grossesse et vérifie l'équilibre de l'anticoagulation.", "oui": "dx:iatrogene", "non": "q_anovul", "lo": "médicament", "ln": "aucun médicament"}, "q_anovul": {"e": "E3D", "q": "Les cycles sont-ils irréguliers, chez une adolescente ou une femme en périménopause ?", "pourquoi": "Sans ovulation, l'endomètre s'épaissit sous les œstrogènes seuls puis saigne de façon anarchique.", "comment": "Le médecin fait tenir un calendrier, dose TSH et prolactine et cherche un syndrome des ovaires polykystiques.", "oui": "dx:anovul", "non": "imp:menorragie", "lo": "anovulation", "ln": "aucun profil"}}, "impasses": {"grossesse": {"titre": "Le saignement de grossesse reste inexpliqué", "texte": "Le médecin contrôle la bêta-hCG à 48 heures et répète l'échographie, car une grossesse de localisation indéterminée peut être extra-utérine."}, "postmeno": {"titre": "Le saignement post-ménopausique reste inexpliqué", "texte": "Le médecin adresse la patiente pour une hystéroscopie avec biopsie dirigée."}, "menorragie": {"titre": "Aucune cause ne se confirme", "texte": "Le médecin dose l'hémoglobine et la ferritine, demande une échographie endovaginale et adresse la patiente au gynécologue."}, "biopsie": {"titre": "Une biopsie de l'endomètre est indiquée", "texte": "Le médecin demande une biopsie endométriale, car une anovulation prolongée expose l'endomètre à l'hyperplasie."}}, "sorties": {"atrophie": [{"q": "Le saignement récidive-t-il malgré l'estriol local ?", "vers": "q_endom", "pourquoi": "Le médecin reprend l'exploration de l'endomètre."}], "anovul": [{"q": "La patiente a-t-elle plus de 45 ans, une obésité ou des saignements qui persistent ?", "vers": "imp:biopsie", "pourquoi": "Une anovulation prolongée expose à l'hyperplasie et au cancer de l'endomètre."}], "iatrogene": [{"q": "Le saignement persiste-t-il plusieurs mois ou survient-il après les rapports ?", "vers": "q_col", "pourquoi": "Le médecin exclut une lésion du col ou un polype."}], "cervicite": [{"q": "Le saignement persiste-t-il après le traitement ?", "vers": "q_col", "pourquoi": "Un cancer du col peut se cacher derrière une cervicite."}], "fcs": [{"q": "La cavité utérine est-elle vide avec une douleur latérale ?", "vers": "q_geu", "pourquoi": "Une grossesse extra-utérine peut imiter une fausse couche."}], "fibrome": [{"q": "Les règles sont-elles abondantes depuis la ménarche ?", "vers": "q_vwf", "pourquoi": "Un trouble de l'hémostase peut s'ajouter au fibrome."}]}, "dx": {"geu": {"id": "geu", "type": "rouge", "label": "Grossesse extra-utérine", "dx": ["DX.11"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Une métrorragie avec douleur et bêta-hCG positive sans grossesse intra-utérine visible impose la GEU jusqu'à preuve du contraire.", "si": "Une femme en âge de procréer saigne avec une douleur pelvienne latérale, parfois un malaise, et une bêta-hCG positive.", "geste": "Le médecin réanime et adresse pour laparoscopie en cas de rupture ; une GEU stable relève du méthotrexate ; l'anti-D protège la patiente Rh négative.", "src": "DX.11", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le transport tubaire retient le blastocyste.", "cascade": "Sans caduque, le trophoblaste envahit les artères tubaires.", "consequence_cible": "La trompe se rompt et l'hémopéritoine provoque le choc."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique d'Urgence, Posologies Compendium et Escalade", "colonnes": ["Situation clinique et priorité", "Traitement et référence Compendium suisse", "Posologie et protocole précis", "Escalade, contre-indications et suivi"], "lignes": [["Urgence vitale : GEU rompue ou instabilité hémodynamique", "Réanimation volémique plus Laparoscopie chirurgicale urgente (salpingectomie ou salpingotomie)", "Deux VVP gros calibre, NaCl 0,9 pour cent 500 à 1000 mL en bolus rapide et transfusion culots O négatif ou isogroupe plus hémostase cœlioscopique immédiate", "Conversion en laparotomie uniquement si hémorragie incoercible ou adhérences majeures ; Ferinject 500 à 1000 mg IV (AIPS 57851) en post-opératoire si anémie"], ["1re ligne médicale chez patiente stable sélectionnée", "Méthotrexate intramusculaire (Compendium suisse)", "1 mg/kg en injection IM unique à J0 (ou 50 mg/m2) après contrôle normal de FSC, ASAT, ALAT et créatinine", "Si baisse bêta-hCG entre J4 et J7 inférieure à 15 pour cent : 2e dose de méthotrexate 1 mg/kg IM ou escalade vers laparoscopie ; éviter AINS et folates"], ["Antalgie sécurisée sans interférence hémostatique", "Paracétamol (AIPS 61442)", "1 g IV ou oral toutes les 6 heures sans dépasser 4 g par jour en phase périopératoire ou sous méthotrexate", "Proscrire formellement les AINS (ibuprofène, diclofénac) qui aggravent le risque hémorragique et la toxicité du méthotrexate"], ["Prophylaxie obligatoire de l'allo-immunisation Rhésus", "Immunoglobulines humaines anti-D (Compendium suisse)", "Dose standard intramusculaire ou intraveineuse (par exemple 300 µg ou 1500 UI selon spécialité suisse) dans les 72 heures chez toute patiente Rhésus négatif", "Vérification préalable des agglutinines irrégulières ; indispensable autant après chirurgie qu'après injection de méthotrexate"]], "fichier": "DX.11.json"}}, "placenta": {"id": "placenta", "type": "rouge", "label": "Placenta praevia ou hématome rétroplacentaire", "dx": ["DX.13"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un saignement au 2e ou 3e trimestre avec contracture ou anomalie du rythme fœtal impose le code rouge obstétrical.", "si": "Une femme enceinte de plus de 24 semaines saigne, sans douleur dans le praevia, avec utérus de bois et douleur atroce dans l'hématome.", "geste": "Le médecin interdit le toucher vaginal, réanime, surveille le rythme fœtal et transfère pour césarienne urgente ; un praevia stable relève de la corticothérapie anténatale.", "src": "Phase_A §10 ; DX.13", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le placenta s'insère sur le segment inférieur ou se décolle.", "cascade": "Le segment se forme et cisaille les sinus, ou les artères spiralées se rompent.", "consequence_cible": "La mère saigne et le fœtus souffre ; la coagulopathie menace dans l'hématome."}, "traitement": {"titre": "Protocole thérapeutique aigu, escalade obstétricale en code rouge et posologies suisses (praevia et HRP)", "colonnes": ["Palier clinique", "Indication obstétricale précise", "Intervention et posologies suisses exactes", "Vigilance, contre-indications et vérifications", "Critère de passage au palier supérieur"], "lignes": [["Palier 0 : Sécurisation immédiate et interdiction du toucher vaginal", "Toute patiente enceinte aux 2e ou 3e trimestres (>= 24 SA) consultant pour saignement vaginal", "Deux voies veineuses périphériques fiables 16G–14G, décubitus latéral gauche, CTG continu immédiat, échographie placentaire abdo/endovaginale prudente, FSC, crase avec fibrinogène, Kleihauer et groupe/RAI", "TOUCHER VAGINAL FORMELLEMENT CONTRE-INDIQUÉ tant que le placenta praevia n'est pas exclu à l'échographie", "Instabilité maternelle (PAS < 90 mmHg), bradycardie fœtale au CTG ou utérus de bois déclenchant les paliers 1 et 2"], ["Palier 1 : Réanimation hémodynamique, oxygénation et antalgie titrée", "Hypotension, douleur atroce d'HRP (EVA >= 7) ou souffrance fœtale débutante", "Cristalloïdes Ringer-Lactate 500 mL IV si PAS < 90 mmHg, O2 titré (cible SpO2 maternelle 92–96 pour cent), paracétamol (Paracetamol, numéro AIPS 61442) 1 g IV toutes les 6 h (max 4 g/j) + morphine titrée 2–3 mg IV/5 min si EVA >= 7", "Proscrire les AINS pendant toute la fin de grossesse (fermeture prématurée du canal artériel) ; surveiller la fréquence respiratoire sous morphine et adapter au DFG et bilan hépatique", "Persistance de choc, aggravation du tracé CTG ou chute du fibrinogène imposant immédiatement le code rouge"], ["Palier 2 : Code rouge chirurgical et réanimation transfusionnelle massive", "HRP avéré, souffrance fœtale sévère au CTG, vasa praevia rompu ou hémorragie maternelle non contrôlée", "Césarienne en code rouge immédiat sans délai ; transfusion équilibrée de culots érythrocytaires, plasma frais congelé (PFC) et concentré de fibrinogène (cible >= 2 g/L) + acide tranexamique (Cyklokapron, numéro AIPS 33741) 1 g IV sur 10 min", "Corriger activement la CIVD par défibrination caractéristique de l'HRP et prévenir l'hypothermie ainsi que l'hypocalcémie transfusionnelle", "Hémorragie de la délivrance réfractaire ou placenta accreta imposant ballon de Bakri, sulprostone ou hystérectomie d'hémostase"], ["Palier 3 : Prise en charge conservatrice hospitalière (praevia stable < 34 SA)", "Placenta praevia hémorragique hémodynamiquement stable, saignement arrêté et CTG normal avant 34 SA", "Hospitalisation continue en maternité de niveau III avec réserve sanguine à jour, cure de maturation pulmonaire fœtale par bêtaméthasone 12 mg IM × 2 à 24 h d'intervalle et tocolyse prudente courte si contractions (atosiban selon protocole suisse)", "Tocolyse formellement contre-indiquée en cas de suspicion d'HRP, de choc ou d'anomalie du CTG ; vérifier l'absence de fièvre et de chorioamniotite", "Récidive hémorragique abondante ou entrée en travail imposant césarienne sans délai"]], "fichier": "DX.13.json"}}, "fcs": {"id": "fcs", "type": "rouge", "label": "Fausse couche hémorragique", "dx": ["DX.12"], "urgence": "urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Une métrorragie abondante du premier trimestre avec débris au col impose leur retrait et l'aspiration.", "si": "Une femme enceinte du premier trimestre saigne abondamment avec crampes et parfois malaise vagal.", "geste": "Le médecin retire les débris du col à la pince, fait réaliser l'aspiration en cas d'hémorragie ou propose le misoprostol si la patiente est stable, et administre l'anti-D.", "src": "DX.12", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Plus de la moitié des embryons portent une anomalie chromosomique.", "cascade": "Le trophoblaste retenu empêche la rétraction du myomètre.", "consequence_cible": "Le saignement persiste jusqu'à l'évacuation."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique d'Urgence, Posologies Compendium AIPS et Escalade", "colonnes": ["Situation clinique et priorité", "Traitement et référence Compendium suisse", "Posologie et protocole précis", "Escalade, contre-indications et suivi"], "lignes": [["Stabilisation immédiate, antalgie et malaise vagal", "Retrait trophoblaste cervical à la pince plus Paracétamol (AIPS 61442) plus NaCl 0,9 pour cent", "Retrait doux au spéculum si enclavement cervical ; paracétamol 1 g PO ou IV toutes les 6 h maximum 4 g par jour ; hydratation 1,5 à 2 L/j oral ou NaCl 0,9 pour cent 500 à 1000 mL IV", "Si choc hémorragique ou hémoglobine basse : deux VVP, culots érythrocytaires et transfert immédiat au bloc pour aspiration ; Ferinject (AIPS 57851) si carence sévère"], ["1re ligne forme hémorragique ou septique", "Aspiration endo-utérine douce sous anesthésie plus antibiothérapie si sepsis (Compendium suisse)", "Évacuation à la canule souple sous contrôle échographique ; si sepsis : amoxicilline-acide clavulanique ou ceftriaxone plus métronidazole IV d'emblée", "Envoyer le produit d'aspiration en anatomopathologie si doute avec une môle hydatiforme ; surveiller NFS, CRP, créatinine et électrolytes à 24 à 72 h"], ["1re ligne forme stable non hémorragique", "Misoprostol Cytotec (AIPS 46945)", "600 µg en prise orale unique ou 400 µg sublingual (ou 800 µg vaginal selon protocole hospitalier) instauré dans les 24 h après vérification DFG, allergie et exclusion GEU", "Contre-indiqué si choc, anémie sévère, sepsis ou grossesse ectopique ; en cas de rétention persistante à J10 à J14 : 2e dose ou aspiration chirurgicale"], ["Prévention immunologique obligatoire", "Immunoglobulines humaines anti-D (Compendium suisse)", "Dose standard intramusculaire ou intraveineuse (300 µg ou 1500 UI selon protocole suisse) dans les 72 heures chez toute patiente Rhésus négatif", "Indispensable quelle que soit la modalité d'évacuation (spontanée, misoprostol ou aspiration) après contrôle des agglutinines irrégulières"]], "fichier": "DX.12.json"}}, "trauma": {"id": "trauma", "type": "rouge", "label": "Plaie vulvo-vaginale ou agression sexuelle", "dx": ["DX.15"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Une plaie vaginale qui saigne activement ou un hématome expansif imposent l'exploration au bloc.", "si": "La patiente saigne après un traumatisme ou rapporte une agression sexuelle.", "geste": "Le médecin accueille dans un cadre confidentiel, soulage, fait explorer au bloc les plaies actives et applique le protocole infectieux, contraceptif et médico-légal.", "src": "DX.15", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Un traumatisme déchire les bulbes vestibulaires ou les plexus péri-vaginaux.", "cascade": "Le tissu lâche de la fosse ischio-rectale laisse l'hématome s'étendre.", "consequence_cible": "L'hémorragie et l'hématome deviennent volumineux."}, "traitement": {"titre": "Protocole thérapeutique aigu, chirurgie hémostatique, PEP VIH et posologies suisses (S31.4)", "colonnes": ["Palier clinique", "Indication exacte", "Intervention et posologies suisses exactes", "Contre-indications et vérifications", "Critère de passage au palier supérieur"], "lignes": [["Palier 0 : Tri vital, accueil confidentiel et préservation des preuves", "Toute patiente consultant pour plaie vulvo-vaginale traumatique ou après agression sexuelle", "Évaluation des constantes vitales, pose de voie veineuse périphérique fiable si saignement abondant, prélèvement FSC, groupe/RAI, crase, bêta-hCG et évaluation initiale de l'EVA douleur", "Ne jamais laver ni désinfecter la zone avant les prélèvements forensiques ADN en cas d'agression ; examen pédiatrique doux différé sous sédation/AG si refus ou douleur", "Choc hémorragique, suspicion de perforation du Douglas ou sommet de plaie invisible imposant passage au bloc opératoire"], ["Palier 1 : Antalgie multimodale graduée et sécurité gastro-rénale", "Douleur vulvo-périnéale ou pelvienne post-traumatique aiguë", "Paracétamol (Paracetamol, numéro AIPS 61442) 1 g 4×/j PO/IV (max 4 g/j) ; si douleur sévère (EVA >= 7) avant bloc : morphine titrée 2–3 mg IV toutes les 5 min ; après hémostase assurée : ibuprofène 400–600 mg 3×/j PO courte durée (<= 5 j) avec oméprazole 20 mg/j si risque gastrique", "Proscrire l'ibuprofène avant contrôle chirurgical du saignement, en cas d'insuffisance rénale (DFG réduit) ou de grossesse confirmée au test bêta-hCG ; écarter totalement les antimigraineux (sumatriptan, propranolol, topiramate) et traitements d'ostéoporose (acide zolédronique) hors sujet", "Persistance d'une EVA élevée ou récidive douloureuse rapide imposant de rechercher un hématome expansif sous tension"], ["Palier 2 : Exploration au bloc opératoire, suture hémostatique et drainage", "Saignement artériolaire actif, hématome vulvo-vaginal expansif ou pôle supérieur non visualisé", "Examen complet sous spéculum au bloc opératoire sous anesthésie générale ou locorégionale, vérification du cul-de-sac de Douglas, suture chirurgicale hémostatique plan par plan au fil résorbable, et incision/drainage d'hématome expansif avec méchage temporaire", "Compléter par CT pelvien injecté en cas de suspicion d'hématome rétro-péritonéal expansif ; vérifier la cloison recto-vaginale et le méat urétral", "Effraction péritonéale du cul-de-sac de Douglas ou éviscération exigeant cœlioscopie ou laparotomie réparatrice urgente"], ["Palier 3 : Protocole infectieux et contraceptif d'urgence (agression sexuelle)", "Toute victime d'agression sexuelle ou rapport non protégé traumatique", "Constat médico-légal standardisé + ADN + sérologies (VIH, VHB, VHC, syphilis) + PCR IST ; prophylaxie post-exposition VIH (PEP VIH) impérativement < 72 heures ; contraception d'urgence (si bêta-hCG négatif) ; vaccination VHB ; antibioprophylaxie IST (ceftriaxone Rocephin AIPS 44625 + azithromycine/doxycycline + métronidazole Flagyl AIPS 26313 selon directives OFSP)", "Vérifier impérativement le DFG, le bilan hépatique et les allergies avant trithérapie PEP VIH ; vérifier le statut vaccinal antitétanique si plaie souillée accidentelle", "Toxicité médicamenteuse ou intolérance à la PEP imposant adaptation rapide avec l'infectiologue de référence"]], "fichier": "DX.15.json"}}, "mole": {"id": "mole", "type": "rouge", "label": "Môle hydatiforme", "dx": ["DX.14"], "urgence": "urgent", "famille": "F10 · Oncogenèse et séquences critiques", "court": "Des métrorragies du premier trimestre avec image en flocons de neige et hCG très élevée signent une môle.", "si": "Une grossesse débutante saigne avec vomissements importants et utérus plus gros que le terme.", "geste": "Le médecin fait aspirer la môle, administre l'anti-D et suit la hCG jusqu'à sa négativation.", "src": "DX.14", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le syncytiotrophoblaste prolifère sans fœtus viable.", "cascade": "Il sécrète souvent plus de 100 000 UI/L de hCG.", "consequence_cible": "Les kystes lutéiniques et l'hyperthyroïdie apparaissent ; une tumeur persistante exige le suivi."}, "traitement": {"titre": "Protocole thérapeutique aigu, suivi trophoblastique suisse et posologies de la môle hydatiforme", "colonnes": ["Palier ou phase", "Indication clinique exacte", "Protocole et posologies suisses", "Vigilance et vérifications 24 h", "Critère de passage au palier suivant"], "lignes": [["Palier 0 : Tri préopératoire, bilan hormonal et sécurisation vitale", "Toute patiente présentant des métrorragies du 1er trimestre avec aspect en tempête de neige et bêta-hCG très élevés", "Sécurisation des constantes vitales, deux voies veineuses fiables si saignement actif, paracétamol (Paracetamol, numéro AIPS 61442) 1 g PO/IV toutes les 6 h (max 4 g/j), hydratation adaptée 1,5–2 L/j PO ou NaCl 0,9 pour cent 500–1000 mL IV si hyperemesis ou jeûne, groupe/RAI, FSC, crase, TSH et Rx thorax", "Vérifier impérativement le DFG, l'absence de grossesse intra-utérine évolutive normale à préserver et les allergies médicamenteuses dans les premières 24 heures ; contrôler l'effet crochet par dilution si doute", "Hyperthyroïdie franche ou crise thyréotoxique imposant contrôle bêta-bloquant et antithyroïdien avant induction"], ["Palier 1 : Évacuation utérine par aspiration chirurgicale échoguidée", "Toute môle hydatiforme complète ou partielle diagnostiquée à l'échographie", "Aspiration utérine douce au bloc opératoire sous contrôle échographique abdominal permanent, perfusion d'ocytocine (Syntocinon, numéro AIPS 25644) débutée pendant l'aspiration principale, acide tranexamique (Cyklokapron, numéro AIPS 33741) 1 g IV si saignement abondant, envoi histologique complet (marquage p57)", "Éviter le misoprostol isolé et proscrire le curetage tranchant agressif (risque de perforation utérine et synéchies d'Asherman) ; ne pas réséquer les kystes ovariens lutéiniques", "Anémie ferriprive sévère post-évacuation relevant de Ferinject IV (AIPS 57851) et prophylaxie anti-D obligatoire si Rhésus négatif (< 72 h)"], ["Palier 2 : Prophylaxie Rhésus et réévaluation précoce 24–72 heures", "Période post-opératoire immédiate et sortie hospitalière", "Immunoglobulines anti-D dans les 72 heures si groupe sanguin Rhésus négatif ; relais oral et ajustement thérapeutique à 48–72 heures selon l'évolution clinique et biologique (réévaluation NFS, CRP, créatinine et électrolytes à 24–72 h), et instauration d'une contraception hormonale efficace dès involutions", "Éviter la pose précoce de stérilet avant négativation des bêta-hCG ; éducation stricte aux drapeaux rouges (hémorragie, fièvre, douleur pelvienne, dyspnée)", "Sortie autorisée avec calendrier écrit des dosages hebdomadaires de bêta-hCG et preuve d'inscription au registre national"], ["Palier 3 : Surveillance structurée au registre des maladies trophoblastiques", "Suivi ambulatoire systématique après toute aspiration de môle complète ou partielle", "Dosage sérique hebdomadaire des bêta-hCG dans le même laboratoire jusqu'à obtention de 3 dosages consécutifs négatifs, puis dosage mensuel pendant 6 mois après négativation pour une môle complète sous contraception fiable continue", "Toute nouvelle grossesse reste formellement déconseillée avant la fin complète des 6 mois négatifs afin de ne pas masquer une réascension maligne", "Plateau sur 3 dosages hebdomadaires ou réascension des bêta-hCG sur 2 dosages imposant le bilan d'extension FIGO et le palier 4"]], "fichier": "DX.14.json"}}, "endometre": {"id": "endometre", "type": "rouge", "label": "Cancer de l'endomètre", "dx": ["DX.7"], "urgence": "semi-urgent", "famille": "F10 · Oncogenèse et séquences critiques", "court": "Tout saignement post-ménopausique impose l'échographie endovaginale et la biopsie.", "si": "Une femme ménopausée, souvent obèse ou diabétique, présente un saignement.", "geste": "Le médecin mesure l'endomètre, fait réaliser la biopsie et adresse pour hystérectomie avec ganglion sentinelle.", "src": "Phase_A §4 ; DX.7", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les œstrogènes stimulent l'endomètre sans progestérone.", "cascade": "L'aromatisation de l'androstènedione en estrone dans le tissu adipeux l'amplifie.", "consequence_cible": "L'hyperplasie atypique évolue en adénocarcinome."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade", "colonnes": ["Ligne thérapeutique et indication", "Molécule ou acte et référence suisse", "Posologie exacte et modalités", "Escalade, contre-indications et suivi"], "lignes": [["1re ligne symptomatique préopératoire (anémie et hémostase)", "Ferinject (AIPS 57851), Cyklokapron (AIPS 33741) et Paracétamol (AIPS 61442)", "Ferinject 500 à 1000 mg IV sur 15 min si carence martiale ; Cyklokapron 1 g 3 fois par jour PO si hémorragie active ; Paracétamol 1 g au besoin maximum 4 g par jour", "Adressage rapide en centre d'oncogynécologie ; Cyklokapron contre-indiqué si thrombose veineuse active ou antécédent convulsif"], ["1re ligne curative standard (hyperplasie atypique ménopausée et carcinome localisé)", "Hystérectomie totale avec annexectomie bilatérale et ganglion sentinelle pelvien", "Voie laparoscopique ou robot-assistée avec repérage au vert d'indocyanine et thromboprophylaxie périopératoire adaptée au poids", "Analyse anatomopathologique définitive, immunohistochimie MMR et p53 et décision adjuvante en tumorboard ESGO"], ["Option conservatrice exceptionnelle (femme < 40 ans avec désir de grossesse)", "Mirena (AIPS 52996) ou progestatifs oraux à forte dose (Compendium suisse)", "Pose de Mirena 52 mg plus mégestrol ou médroxyprogestérone orale selon Compendium suisse pour hyperplasie atypique ou G1 sans invasion myométriale à l'IRM", "Hystéroscopie et biopsie obligatoires tous les 3 mois ; hystérectomie définitive recommandée après grossesse ou échec à 6 mois"], ["2e et 3e lignes adjuvantes et maladies avancées ou récidivantes", "Curiethérapie, radiothérapie, carboplatine-paclitaxel et immunothérapie anti-PD-1 (Compendium suisse)", "Protocoles oncologiques spécialisés selon risque ESGO ; ajout d'immunothérapie anti-PD-1 si tumeur dMMR ou MSI-H avancée ou récidivante", "Suivi clinique au spéculum et toucher recto-vaginal tous les 3 à 4 mois pendant 2 ans puis tous les 6 mois jusqu'à 5 ans"]], "fichier": "DX.7.json"}}, "col": {"id": "col", "type": "rouge", "label": "Cancer du col de l'utérus", "dx": ["DX.9"], "urgence": "semi-urgent", "famille": "F10 · Oncogenèse et séquences critiques", "court": "Un saignement post-coïtal persistant impose l'examen au spéculum, le frottis et la colposcopie.", "si": "La patiente saigne après les rapports ou entre les règles, sans dépistage récent.", "geste": "Le médecin examine au spéculum, fait réaliser frottis et colposcopie avec biopsie, puis adresse au centre oncologique.", "src": "Phase_A §4 ; DX.9", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "HPV 16 et 18 infectent l'épithélium cervical.", "cascade": "E6 inactive p53 et E7 inactive pRb.", "consequence_cible": "Les cellules échappent au contrôle et forment une tumeur qui saigne au contact."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique, Posologies Compendium AIPS et Escalade Oncologique", "colonnes": ["Phase clinique et indication", "Traitement et référence Compendium suisse", "Posologie et protocole précis", "Escalade, contre-indications et suivi"], "lignes": [["Urgence hémorragique vaginale active", "Méchage vaginal hémostatique plus Acide tranexamique Cyklokapron (AIPS 33741)", "Tamponnement compressif vaginal 24 à 48 h associé à acide tranexamique 1 g IV ou oral toutes les 8 h pendant 3 à 5 jours", "En cas de saignement réfractaire ou choc : transfusion culots érythrocytaires, embolisation des artères utérines ou radiothérapie flash hémostatique"], ["Antalgie de palier 1 et correction martiale", "Paracétamol (AIPS 61442) plus Carboxymaltose ferrique Ferinject (AIPS 57851)", "Paracétamol 1 g oral toutes les 6 h maximum 3 à 4 g par jour ; Ferinject 500 à 1000 mg IV sur 15 minutes si anémie ferriprive sévère", "Éviter les AINS avant biopsie ou en cas de saignement actif ; relais morphinique oral si douleurs pelviennes réfractaires ; éviter toute antibiothérapie inutile"], ["1re ligne stades précoces IA à IB2", "Chirurgie oncologique (conisation, trachélectomie élargie ou hystérectomie de Wertheim)", "Biopsie ganglionnaire sentinelle bilatérale plus curage pelvien et résection utéro-paramétriale adaptée par laparotomie", "Si découverte per- ou post-opératoire de marges positives, atteinte paramétriale ou ganglionnaire : escalade vers radio-chimiothérapie adjuvante"], ["1re ligne stades localement avancés IB3 à IVA", "Radio-chimiothérapie concomitante au Cisplatine (Compendium suisse) plus curiethérapie", "Radiothérapie pelvienne externe 45 à 50,4 Gy plus cisplatine 40 mg/m2 IV hebdomadaire pendant 5 à 6 semaines puis curiethérapie utéro-vaginale", "Contre-indication cisplatine si DFG inférieur à 50 à 60 mL/min ou neuropathie sévère : substituer par carboplatine ; néphrostomie ou sonde double J préalable si stade IIIB"]], "fichier": "DX.9.json"}}, "cervicite": {"id": "cervicite", "type": "profil", "label": "Cervicite ou ectropion", "dx": ["DX.8"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Un saignement post-coïtal avec glaire purulente oriente vers une cervicite à Chlamydia.", "si": "La patiente saigne après les rapports, avec pertes muco-purulentes.", "geste": "Le médecin fait la PCR Chlamydia et gonocoque, traite par doxycycline ou ceftriaxone et vérifie le frottis.", "src": "DX.8", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Une infection ou un ectropion exposent un épithélium glandulaire fragile.", "cascade": "L'hypervascularisation et l'œdème rendent le col friable.", "consequence_cible": "Le col saigne au contact."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade", "colonnes": ["Ligne thérapeutique et indication", "Molécule et référence AIPS suisse", "Posologie exacte et modalités", "Escalade, contre-indications et suivi"], "lignes": [["1re ligne cervicite à Chlamydia ou probabiliste non gonococcique", "Doxycycline (Compendium suisse) plus Paracétamol (AIPS 61442) si douleur", "Doxycycline 100 mg 2 fois par jour PO pendant 7 jours au milieu d'un repas avec grand verre d'eau ; Paracétamol 1 g au besoin maximum 4 g par jour", "Contre-indiquée durant la grossesse (utiliser azithromycine 1 g dose unique) ; éviter soleil intense ; abstinence 7 jours et traitement du partenaire"], ["1re ligne cervicite gonococcique ou co-infection suspectée", "Ceftriaxone Rocephin (AIPS 44625) associée à Doxycycline (Compendium suisse)", "Rocephin 1 g en injection IM ou perfusion IV dose unique associée à Doxycycline 100 mg 2 fois par jour pendant 7 jours", "Allergie sévère aux bêta-lactamines : avis infectiologique ; déclaration obligatoire OFSP et contrôle clinique à 3 à 4 semaines"], ["1re ligne Trichomonas vaginalis ou vaginose associée", "Métronidazole Flagyl (AIPS 26313) ou Clindamycine Dalacin V (AIPS 52119) si vaginose", "Flagyl 500 mg 2 fois par jour 7 jours PO pour Trichomonas ; Dalacin V 1 applicateur vaginal par jour 7 jours si vaginose bactérienne", "Proscrire alcool sous Flagyl (effet antabuse) ; Dalacin V fragilise les préservatifs latex ; escalade si échec vers résistance"]], "fichier": "DX.8.json"}}, "fibrome": {"id": "fibrome", "type": "profil", "label": "Fibrome utérin", "dx": ["DX.1"], "urgence": "chronique", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Des règles abondantes avec utérus bosselé orientent vers un fibrome.", "si": "La patiente a des règles abondantes et prolongées avec anémie.", "geste": "Le médecin prescrit acide tranexamique et fer, puis le DIU au lévonorgestrel ou le relugolix, et la chirurgie si nécessaire.", "src": "DX.1", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les cellules musculaires lisses prolifèrent.", "cascade": "Les œstrogènes et la progestérone stimulent conjointement leur croissance.", "consequence_cible": "Le fibrome agrandit la cavité et saigne."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade", "colonnes": ["Palier et indication clinique", "Molécule et référence suisse", "Posologie et durée exactes", "Escalade, contre-indications et suivi"], "lignes": [["1re ligne aiguë antifibrinolytique et antalgique", "Acide tranexamique Cyklokapron (AIPS 33741) et Paracétamol (AIPS 61442)", "Acide tranexamique 1 g PO 3 à 4 fois par jour pendant les 3 à 4 premiers jours des règles ; paracétamol 1 g PO si besoin maximum 3 à 4 g par jour", "Contre-indiqué si antécédent thromboembolique veineux ou artériel actif ; éviter toute antibiothérapie superflue (Smarter Medicine Suisse)"], ["1re ligne martiale (carence ou anémie)", "Fer oral ou Carboxymaltose ferrique Ferinject (AIPS 57851)", "Fer oral 80 à 100 mg par jour à distance du thé pendant 3 mois, ou Ferinject 500 à 1000 mg IV en perfusion unique selon déficit calculé", "Relais IV si hémoglobine < 100 g/L, intolérance digestive ou échec oral ; surveiller ferritine et hémogramme à 3 mois"], ["2e ligne hormonale chronique (cavité régulière)", "DIU Lévonorgestrel Mirena (AIPS 52996), Duphaston (AIPS 28079) ou Utrogestan (AIPS 45351)", "Mirena 20 µg/24 h posé en intracavitaire pour 5 à 8 ans ; ou dydrogestérone 10 mg 2 fois/j du 5e au 25e jour ou progestérone 200 mg/j en 2e partie de cycle", "Contre-indication relative du DIU si myome FIGO 0 à 2 déformant la cavité ; réévaluer tolérance et saignements à 2 à 6 semaines"], ["2e ligne antagoniste GnRH combiné (symptômes modérés à sévères)", "Relugolix combiné (œstradiol / acétate de noréthistérone, Compendium suisse)", "1 comprimé (40 mg relugolix / 1 mg œstradiol / 0,5 mg noréthistérone) une fois par jour en continu", "Exclure grossesse et risque thromboembolique ; surveiller densité osseuse au-delà de 12 mois ; ulipristal réservé aux exceptions sous contrôle hépatique"]], "fichier": "DX.1.json"}}, "polype": {"id": "polype", "type": "profil", "label": "Polype endométrial ou endocervical", "dx": ["DX.3"], "urgence": "chronique", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Un saignement intermenstruel fait rechercher un polype par échographie ou hystéroscopie.", "si": "La patiente saigne entre les règles ou après la ménopause.", "geste": "Le médecin réalise la polypectomie par hystéroscopie et examine le polype en histologie.", "src": "DX.3", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Une hyperplasie focale clonale réagit aux œstrogènes.", "cascade": "Une artère pédiculaire unique la nourrit.", "consequence_cible": "Le polype saigne de façon irrégulière."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade", "colonnes": ["Palier et indication clinique", "Geste ou molécule suisse", "Modalités et posologie exactes", "Escalade, contre-indications et suivi"], "lignes": [["1re ligne ambulatoire immédiate (polype endocervical pédiculé)", "Bistournage doux en consultation + Paracétamol (AIPS 61442)", "Rotation douce du pédicule à la pince mousse jusqu'à exérèse complète avec envoi histologique ; paracétamol 1 g PO si besoin maximum 3 à 4 g par jour", "Si pédicule large, fibreux ou doute sur myome FIGO 0 : différer et programmer une résection hystéroscopique ; aucune antibiothérapie (Smarter Medicine Suisse)"], ["1re ligne symptomatique en attente opératoire (ménorragies abondantes)", "Acide tranexamique Cyklokapron (AIPS 33741) + Fer oral ou Ferinject (AIPS 57851)", "Acide tranexamique 1 g PO 3 à 4 fois/j pendant les règles ; fer oral 80 à 100 mg/j ou Ferinject 500 à 1000 mg IV si anémie ou intolérance", "Contre-indication de l'acide tranexamique si antécédent thromboembolique ; contrôler hémoglobine et ferritine à 3 mois"], ["2e ligne curatrice de référence (polype endométrial)", "Polypectomie par hystéroscopie opératoire", "Résection complète sous contrôle visuel jusqu'au pied vasculaire en chirurgie ambulatoire de jour avec anatomopathologie systématique", "Guérison immédiate des saignements dans > 85 pour cent des cas ; taux de récidive ~10 pour cent ; proscrire le curetage aveugle isolé"], ["3e ligne préventive ou oncologique selon histologie", "DIU Mirena (AIPS 52996), progestatif (Utrogestan AIPS 45351 / Duphaston AIPS 28079) ou avis onco-gynécologique", "Mirena 20 µg/24 h ou progestatif à posologie minimale efficace (Compendium suisse) si récidives ou hyperplasie simple sans récepteurs mammaires positifs contre-indiqués", "Si hyperplasie atypique ou carcinome à l'histologie : escalade immédiate vers concertation multidisciplinaire d'onco-gynécologie"]], "fichier": "DX.3.json"}}, "adenomyose": {"id": "adenomyose", "type": "profil", "label": "Adénomyose", "dx": ["DX.4"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Des règles abondantes et douloureuses avec utérus globuleux sensible orientent vers l'adénomyose.", "si": "La patiente a des règles abondantes avec dysménorrhée croissante et utérus globuleux.", "geste": "Le médecin prescrit AINS et acide tranexamique, puis le DIU au lévonorgestrel.", "src": "DX.4", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'endomètre basal s'invagine dans le myomètre.", "cascade": "Des micro-saignements intramyométriaux enflamment le muscle.", "consequence_cible": "Le saignement et la douleur augmentent."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade", "colonnes": ["Ligne thérapeutique", "Molécule et référence suisse", "Posologie exacte et modalités", "Escalade, contre-indications et suivi"], "lignes": [["1re ligne aiguë menstruelle (flux et douleur)", "AINS (ibuprofène ou acide méfénamique, Compendium suisse) + Cyklokapron (AIPS 33741) + Paracétamol (AIPS 61442)", "Ibuprofène 400 à 600 mg 3 fois/j ou acide méfénamique 500 mg 3 fois/j dès J1 des règles + acide tranexamique 1 g 3 à 4 fois/j sur 3 à 4 jours ; paracétamol 1 g PO si besoin max 3 à 4 g/j", "Éviter AINS si ulcère gastrique ou insuffisance rénale ; proscrire acide tranexamique si antécédent thromboembolique ; zéro antibiothérapie superflue (Smarter Medicine Suisse)"], ["1re ligne martiale associée", "Fer oral ou Carboxymaltose ferrique Ferinject (AIPS 57851)", "Fer oral 80 à 100 mg par jour pendant 3 mois, ou Ferinject 500 à 1000 mg IV en 15 min si anémie modérée à sévère ou intolérance digestive", "Contrôler FSC et ferritine à 3 mois ; objectif ferritine > 30 à 50 µg/L"], ["1re ligne chronique conservatrice", "DIU au lévonorgestrel Mirena (AIPS 52996)", "Pose intra-utérine de Mirena 20 µg/24 h pour 5 à 8 ans (meilleur traitement conservateur des ménorragies et de la dysménorrhée)", "Surveiller le risque majoré d'expulsion si utérus volumineux ; évaluer douleur, flux et fils à 2 à 6 semaines puis à 3 à 6 mois"], ["2e ligne chronique orale (refus ou expulsion du DIU)", "Progestatifs en continu : Diénogest 2 mg ou Désogestrel 75 µg (Compendium suisse)", "Diénogest 2 mg 1 comprimé par jour en continu ou désogestrel 75 µg 1 comprimé par jour en continu sans pause", "Induit une aménorrhée fréquente et atrophie les foyers ; vérifier tolérance (spottings initiaux, humeur) à 2 à 6 semaines et à 3 à 6 mois"]], "fichier": "DX.4.json"}}, "anovul": {"id": "anovul", "type": "profil", "label": "Dysfonction ovulatoire", "dx": ["DX.2"], "urgence": "chronique", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Des saignements irréguliers chez l'adolescente ou en périménopause traduisent l'absence d'ovulation.", "si": "Les cycles deviennent irréguliers avec saignements abondants et imprévisibles.", "geste": "Le médecin exclut une grossesse, prescrit un œstroprogestatif ou un progestatif à forte dose avec acide tranexamique, puis le DIU au lévonorgestrel.", "src": "DX.2", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'ovulation manque.", "cascade": "L'endomètre prolifère sans progestérone.", "consequence_cible": "Il desquame de façon asynchrone."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade", "colonnes": ["Situation et ligne thérapeutique", "Molécule et référence suisse", "Posologie et durée exactes", "Escalade, contre-indications et suivi"], "lignes": [["1re ligne aiguë si saignement abondant stable", "Œstroprogestatif combiné (Compendium suisse) ou Progestatif forte dose + Cyklokapron (AIPS 33741)", "Pilule 30 µg EE / 150 µg LNG à dose dégressive sur 10 à 21 jours ou Duphaston 10 mg 2 fois/j pendant 10 à 21 jours + acide tranexamique 1 g 3 fois/j sur 3 à 4 jours", "Vérifier absence d'antécédent thromboembolique et exclure grossesse ; paracétamol 1 g PO si besoin max 3 à 4 g/j (AIPS 61442) sans antibiothérapie"], ["1re ligne martiale associée", "Fer oral ou Carboxymaltose ferrique Ferinject (AIPS 57851)", "Fer oral 80 à 100 mg par jour pendant 3 mois, ou Ferinject 500 à 1000 mg IV en perfusion de 15 min si intolérance ou Hb < 100 g/L", "Contrôler hémoglobine et ferritine à 3 mois ; éviter la reprise du fer oral pendant 5 jours après perfusion"], ["2e ligne chronique sans désir contraceptif ou si œstrogènes contre-indiqués", "Duphaston (AIPS 28079) ou Utrogestan (AIPS 45351) en schéma séquentiel", "Dydrogestérone 10 mg 2 fois/j ou progestérone micronisée 200 mg/j au coucher pendant 10 à 14 jours par mois en 2e partie de cycle (J15 à J25)", "Induit une hémorragie de privation régulière et protège l'endomètre ; réévaluer tolérance et observance à 2 à 6 semaines"], ["2e ligne chronique avec contraception ou en périménopause", "DIU Lévonorgestrel Mirena (AIPS 52996) ou Pilule œstroprogestative (Compendium suisse)", "Mirena 20 µg/24 h posé en intracavitaire pour 5 à 8 ans après biopsie normale si >= 45 ans ; ou contraception orale combinée 21/7 ou continue", "Escalade vers hystéroscopie diagnostique si saignements persistants sous traitement après 3 à 6 mois ou si endomètre épaissi"]], "fichier": "DX.2.json"}}, "vwf": {"id": "vwf", "type": "profil", "label": "Maladie de von Willebrand", "dx": ["DX.10"], "urgence": "chronique", "famille": "F2 · Coagulation et thrombose", "court": "Des ménorragies dès la ménarche imposent le bilan d'hémostase.", "si": "Une adolescente a des règles très abondantes depuis ses premières règles.", "geste": "Le médecin dose le facteur von Willebrand, prescrit l'acide tranexamique et la desmopressine.", "src": "DX.10", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le facteur von Willebrand manque.", "cascade": "Les plaquettes n'adhèrent plus au sous-endothélium.", "consequence_cible": "Les artérioles spiralées saignent sans clou plaquettaire."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade Hémostatique", "colonnes": ["Phase clinique et indication", "Molécule et référence Compendium suisse", "Posologie et protocole précis", "Escalade, contre-indications et suivi"], "lignes": [["1re ligne aiguë antifibrinolytique et antalgie sûre", "Acide tranexamique Cyklokapron (AIPS 33741) plus Paracétamol (AIPS 61442)", "Acide tranexamique 1 g trois fois par jour oral pendant 4 à 5 jours ou 1 g IV lent toutes les 8 h ; paracétamol 1 g oral toutes les 6 h maximum 4 g par jour", "Contre-indication si thrombose active ou CIVD ; éviter formellement tous les AINS et l'aspirine ; adapter la dose à la fonction rénale"], ["1re ligne aiguë hormonale et correction martiale", "Contraception œstroprogestative (Compendium suisse) plus Carboxymaltose ferrique Ferinject (AIPS 57851)", "Œstroprogestatif monophasique (par exemple 1 comprimé 2 à 3 fois par jour 48 h puis relais 1 comprimé par jour) plus Ferinject 500 à 1000 mg IV sur 15 minutes si ferritine ou Hb basse", "Contre-indication œstrogènes si migraine avec aura ou risque thromboembolique ; surveiller l'hypophosphatémie si perfusions répétées de fer"], ["2e ligne aiguë hémostatique spécifique (type 1 répondeur)", "Desmopressine DDAVP (Compendium suisse)", "0,3 µg/kg en perfusion IV lente sur 30 minutes (maximum 20 à 30 µg) ou spray nasal concentré selon protocole du centre d'hémostase", "Contre-indiquée dans le type 2B (risque de thrombopénie) et inefficace dans le type 3 ; restriction hydrique 24 h contre l'hyponatrémie ; tachyphylaxie après 3 doses"], ["3e ligne / urgence hémorragique grave ou type 2 et 3", "Concentrés de facteur von Willebrand et facteur VIII (Compendium suisse)", "40 à 60 UI/kg de vWF par voie IV en urgence puis relais selon taux résiduels cibles vWF:RCo et FVIII fixés par l'hématologue", "Indiqués si choc hypovolémique, Hb inférieure à 70 g/L, hémorragie du post-partum ou échec médical ; associée à transfusion culots si nécessaire"]], "fichier": "DX.10.json"}}, "atrophie": {"id": "atrophie", "type": "profil", "label": "Atrophie vaginale post-ménopausique", "dx": ["DX.5"], "urgence": "chronique", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Après exclusion d'un cancer, un saignement sur muqueuse fine et pâle relève de l'estriol local.", "si": "Une femme ménopausée présente un petit saignement avec sécheresse.", "geste": "Le médecin exclut d'abord un cancer de l'endomètre, puis prescrit l'estriol vaginal.", "src": "DX.5", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "L'estradiol chute.", "cascade": "Le glycogène et les lactobacilles disparaissent.", "consequence_cible": "La muqueuse devient fine, fragile et saigne au contact."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade", "colonnes": ["Ligne thérapeutique et indication", "Molécule et référence AIPS suisse", "Posologie exacte et modalités", "Escalade, contre-indications et suivi"], "lignes": [["1re ligne après exclusion oncologique : traitement symptomatique et trophique de base", "Hydratants vaginaux à l'acide hyaluronique et Paracétamol (AIPS 61442) si gêne aiguë", "Hydratant vaginal bioadhésif 3 fois par semaine plus lubrifiant aqueux lors des rapports ; paracétamol 1 g PO au besoin maximum 3 à 4 g par jour", "Option de base seule si cancer du sein hormono-dépendant ou refus hormonal ; contrôle clinique à 2 à 6 semaines"], ["1re ligne étiologique locale (standard du syndrome génito-urinaire)", "Estriol ovules vaginaux Ovestin (AIPS 47183) ou crème vaginale estriol", "1 ovule à 0,5 mg le soir au coucher pendant 14 à 21 jours puis 1 ovule 2 fois par semaine en entretien continu au long cours", "Contre-indiqué si saignement non diagnostiqué ou tumeur œstrogéno-dépendante ; escalade par hystéroscopie si récidive hémorragique"], ["Alternative orale (uniquement si voie vaginale impossible ou symptômes généraux)", "Estriol comprimés Ovestin (AIPS 24122) ou estradiol local faible dose (Compendium suisse)", "Estriol oral 1 à 2 mg par jour selon Compendium suisse uniquement après échec ou impossibilité de la voie vaginale locale", "Voie vaginale toujours préférée pour le syndrome génito-urinaire afin de minimiser l'exposition systémique et hépatique"]], "fichier": "DX.5.json"}}, "iatrogene": {"id": "iatrogene", "type": "profil", "label": "Saignement sous contraception ou anticoagulant", "dx": ["DX.6"], "urgence": "chronique", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Un spotting sous progestatif ou un saignement sous anticoagulant justifient d'abord l'exclusion d'une grossesse.", "si": "La patiente saigne sous pilule, implant, DIU ou anticoagulant.", "geste": "Le médecin exclut une grossesse, ajuste la contraception, propose le DIU au lévonorgestrel sous anticoagulant et corrige l'anémie.", "src": "DX.6", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les progestatifs continus atrophient l'endomètre et forment des néovaisseaux fragiles.", "cascade": "Les anticoagulants empêchent l'hémostase.", "consequence_cible": "Le saignement survient sans lésion."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium AIPS et Escalade", "colonnes": ["Ligne thérapeutique et indication", "Molécule et référence AIPS suisse", "Posologie exacte et modalités", "Escalade, contre-indications et suivi"], "lignes": [["1re ligne aiguë : antalgie simple et correction comportementale", "Paracétamol (AIPS 61442) plus éducation sur oubli et éviction des AINS sous anticoagulants", "Paracétamol 1 g par voie orale toutes les 6 à 8 h maximum 3 à 4 g par jour ; rattrapage immédiat de pilule oubliée avec préservatif 7 jours", "Si grossesse ou Chlamydia détectée : prise en charge dédiée urgente ; proscrire absolument ibuprofène ou aspirine sous anticoagulants"], ["1re ligne chronique contraceptive : stabilisation d'un spotting persistant", "AINS courte durée hors anticoagulants ou ajustement œstroprogestatif (Compendium suisse)", "Ibuprofène 400 mg 3 fois par jour pendant 5 jours (si absence d'anticoagulant) ou passage d'une pilule à 20 µg vers 30 µg d'éthinylestradiol", "Si échec sous progestatif seul et absence de contre-indication vasculaire : cure courte d'œstrogènes 7 à 14 jours ou relais contraceptif"], ["1re ligne de fond sous anticoagulants oraux et correction martiale", "Système intra-utérin lévonorgestrel Mirena (AIPS 52996) plus Carboxymaltose ferrique Ferinject (AIPS 57851)", "Mirena 52 mg libérant 20 µg par 24 h en intracavitaire pour 5 à 8 ans ; Ferinject 500 à 1000 mg IV sur 15 minutes selon déficit martial", "Ne majore pas le risque thrombotique ; réduit le flux de 80 à 95 pour cent ; contrôler ferritine et hémoglobine à 6 à 12 semaines"], ["2e et 3e lignes hémostatiques et réversion d'urgence vitale", "Acide tranexamique Cyklokapron (AIPS 33741) et Idarucizumab (Compendium suisse)", "Cyklokapron 1 g 3 fois par jour par voie orale 3 à 4 jours dès J1 des règles ; Idarucizumab 5 g IV en bolus hospitalier si hémorragie vitale sous dabigatran", "Cyklokapron contre-indiqué en phase aiguë thromboembolique ou antécédent convulsif ; avis cardiologique si relais rivaroxaban vers apixaban"]], "fichier": "DX.6.json"}}}, "versions": ["D"], "alerte": "Fiches de ce SSP non encore auditées : questions, seuils et traitements restent provisoires."};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+if (D.alerte) { const a = $("#alerteSSP"); a.textContent = D.alerte; a.hidden = false; }
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

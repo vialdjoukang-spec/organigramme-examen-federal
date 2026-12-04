@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme S5.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+.alerte-ssp{max-width:1200px;margin:0 auto 12px;background:#fff;border:2px solid var(--rouge);border-left-width:8px;border-radius:12px;padding:9px 14px;font-size:13px;color:#7a1d24}
+@media print{.alerte-ssp{border-color:#000!important;color:#000!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="alerte-ssp" id="alerteSSP" hidden></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 85, "code": "S5.6", "titre": "Articulations gonflées ou douloureuses, raideur matinale, diminution de la mobilité articulaire", "circuit": "MONOGRAPHIQUE", "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S5_Locomoteur_Dos_Articulations/85_SSP_S5.6/json_S5.6_à_Auditer", "regle_or": "Le médecin considère toute monoarthrite aiguë fébrile comme septique jusqu'à la ponction, corrige l'hémostase avant tout geste sur une hémarthrose, puis sépare monoarthrite cristalline, polyarthrite virale et polyarthrite chronique à adresser en moins de six semaines."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence", "but": "Le médecin élimine d'abord l'infection de prothèse, l'arthrite septique, la gonococcie disséminée et l'hémarthrose.", "entree": "q_prothese"}, {"id": "E2", "n": "É2", "titre": "Classer l'atteinte selon le nombre d'articulations et la durée", "but": "Le médecin sépare la mono- ou oligoarthrite avec ou sans cristaux, la polyarthrite récente et la polyarthrite chronique, car chaque profil ouvre son propre étage.", "entree": "q_mono"}, {"id": "E3A", "n": "É3A", "titre": "Arthrite à cristaux", "but": "Le médecin identifie le cristal au microscope polarisé.", "entree": "q_urate"}, {"id": "E3B", "n": "É3B", "titre": "Polyarthrite récente de moins de 6 semaines", "but": "Le médecin cherche un rhumatisme post-streptococcique avant de retenir une polyarthrite virale.", "entree": "q_angine"}, {"id": "E3C", "n": "É3C", "titre": "Polyarthrite chronique", "but": "Le médecin cherche un psoriasis, un lupus ou une polyarthrite rhumatoïde.", "entree": "q_lupus"}, {"id": "E3D", "n": "É3D", "titre": "Mono- ou oligoarthrite sans cristaux", "but": "Le médecin cherche une arthrite réactionnelle, une borréliose ou une arthrose congestive.", "entree": "q_reac"}], "passages": {"E1>E2": "Aucune urgence ne se dessine : le médecin compte les articulations atteintes et date l'atteinte.", "E2>E3A": "La ponction montre des cristaux : le médecin identifie lequel.", "E2>E3B": "Plusieurs articulations sont atteintes depuis moins de 6 semaines : le médecin cherche une cause post-infectieuse.", "E2>E3C": "Plusieurs articulations sont atteintes depuis plus de 6 semaines : le médecin cherche un rhumatisme inflammatoire chronique.", "E2>E3D": "Une à quatre articulations sont atteintes sans cristaux : le médecin cherche une cause infectieuse indirecte ou mécanique.", "E3A>E3D": "Le cristal ne se confirme pas : le médecin cherche une autre cause d'oligoarthrite."}, "q": {"q_prothese": {"e": "E1", "q": "Une articulation prothétique est-elle devenue douloureuse, chaude ou gonflée ?", "pourquoi": "Une infection de prothèse forme un biofilm qui résiste aux antibiotiques et impose un geste chirurgical.", "comment": "Le médecin ponctionne l'articulation avant tout antibiotique et adresse le patient à l'orthopédiste.", "oui": "dx:prothese", "non": "q_septique", "lo": "prothèse infectée", "ln": "pas de prothèse"}, "q_septique": {"e": "E1", "q": "Une seule articulation est-elle devenue chaude, gonflée et très douloureuse, avec fièvre ou liquide trouble ?", "pourquoi": "Une arthrite septique détruit le cartilage en quelques jours ; toute monoarthrite aiguë fébrile est septique jusqu'à la ponction.", "comment": "Le médecin ponctionne avant l'antibiotique, demande cellularité, Gram, culture et cristaux et prélève des hémocultures.", "oui": "dx:septique", "non": "q_gono", "lo": "septique", "ln": "pas de sepsis"}, "q_gono": {"e": "E1", "q": "Un adulte sexuellement actif a-t-il des douleurs articulaires migratrices, une ténosynovite et des pustules cutanées ?", "pourquoi": "Le gonocoque disséminé ensemence les gaines des tendons, les articulations et la peau.", "comment": "Le médecin examine les poignets, les chevilles et la peau et prélève PCR urétrale, pharyngée, anale et hémocultures.", "oui": "dx:gonocoque", "non": "q_hemarthrose", "lo": "gonococcie", "ln": "pas de pustule"}, "q_hemarthrose": {"e": "E1", "q": "Chez un patient anticoagulé ou hémophile, une articulation est-elle tendue et gonflée sans traumatisme important ?", "pourquoi": "Un saignement articulaire détruit le cartilage par le fer ; il impose la correction de l'hémostase avant tout geste.", "comment": "Le médecin contrôle INR ou taux de facteur, corrige l'hémostase et évite les AINS.", "oui": "dx:hemarthrose", "non": "q_trauma", "lo": "hémarthrose", "ln": "hémostase normale"}, "q_trauma": {"e": "E1", "q": "Un genou a-t-il gonflé en moins de deux heures après un traumatisme ?", "pourquoi": "Un gonflement rapide traduit un saignement intra-articulaire par rupture ligamentaire ou fracture.", "comment": "Le médecin applique les règles d'Ottawa, demande une radiographie et ponctionne si l'épanchement est tendu.", "oui": "dx:trauma", "non": "q_mono", "lo": "hémarthrose traumatique", "ln": "pas de traumatisme"}, "q_mono": {"e": "E2", "q": "Une à quatre articulations seulement sont-elles atteintes ?", "pourquoi": "Une mono- ou oligoarthrite oriente vers les cristaux, l'infection indirecte ou l'arthrose, une polyarthrite vers une maladie systémique.", "comment": "Le médecin compte les articulations gonflées et douloureuses sur un schéma.", "oui": "q_cristaux", "non": "q_recente", "lo": "mono ou oligo", "ln": "polyarthrite"}, "q_cristaux": {"e": "E2", "q": "La ponction articulaire montre-t-elle des cristaux au microscope polarisé ?", "pourquoi": "Des cristaux d'urate ou de pyrophosphate déclenchent une inflammation intense qui imite l'infection.", "comment": "Le médecin envoie le liquide pour cellularité, Gram, culture et recherche de cristaux ; la présence de cristaux n'exclut jamais une infection associée, et la culture reste systématique.", "oui": "q_urate", "non": "q_reac", "lo": "cristaux", "ln": "pas de cristaux"}, "q_recente": {"e": "E2", "q": "La polyarthrite dure-t-elle depuis moins de 6 semaines ?", "pourquoi": "Une polyarthrite récente est souvent post-infectieuse et transitoire, alors qu'une polyarthrite qui dure relève d'un rhumatisme chronique.", "comment": "Le médecin fait dater le début des gonflements articulaires.", "oui": "q_angine", "non": "q_lupus", "lo": "récente", "ln": "chronique"}, "q_urate": {"e": "E3A", "q": "Les cristaux sont-ils en aiguilles fortement biréfringentes, avec une atteinte brutale du gros orteil ou du pied ?", "pourquoi": "L'urate de sodium précipite dans les articulations froides du pied et déclenche la crise de goutte.", "comment": "Le médecin lit le cristal au microscope polarisé et dose l'uricémie à distance de la crise.", "oui": "dx:goutte", "non": "q_pyro", "lo": "goutte", "ln": "autre cristal"}, "q_pyro": {"e": "E3A", "q": "Les cristaux sont-ils rhomboïdes faiblement biréfringents, chez une personne âgée avec un genou ou un poignet atteint ?", "pourquoi": "Le pyrophosphate de calcium se dépose dans le cartilage du sujet âgé et déclenche une pseudo-goutte.", "comment": "Le médecin lit le cristal, cherche un liseré calcique sur la radiographie et dose calcium, magnésium, phosphate et ferritine.", "oui": "dx:cca", "non": "q_reac", "lo": "chondrocalcinose", "ln": "aucun cristal typique"}, "q_angine": {"e": "E3B", "q": "Une polyarthrite migratrice a-t-elle suivi une angine de quelques semaines, avec un souffle cardiaque ?", "pourquoi": "Des anticorps dirigés contre le streptocoque croisent avec le cœur et les articulations.", "comment": "Le médecin ausculte le cœur, dose les antistreptolysines et demande un ECG et une échocardiographie.", "oui": "dx:raa", "non": "q_virale", "lo": "RAA", "ln": "pas d'angine"}, "q_virale": {"e": "E3B", "q": "La polyarthrite a-t-elle suivi une virose, une éruption ou un contact avec un enfant malade ?", "pourquoi": "Le parvovirus, la rubéole ou les hépatites provoquent une polyarthrite qui cède en quelques semaines.", "comment": "Le médecin interroge sur l'entourage et demande les sérologies orientées.", "oui": "dx:virale", "non": "imp:arthrite", "lo": "virale", "ln": "aucun profil"}, "q_lupus": {"e": "E3C", "q": "La polyarthrite s'accompagne-t-elle d'une éruption photosensible, d'aphtes, d'une alopécie ou d'anticorps antinucléaires ?", "pourquoi": "Le lupus provoque une polyarthrite non érosive avec une atteinte de plusieurs organes.", "comment": "Le médecin examine la peau et les muqueuses, cherche une protéinurie et dose anticorps antinucléaires et anti-ADN.", "oui": "dx:lupus", "non": "q_pr", "lo": "lupus", "ln": "pas de signe systémique"}, "q_pr": {"e": "E3C", "q": "Les synovites touchent-elles de façon symétrique les poignets et les articulations proximales des doigts, avec des anti-CCP positifs ?", "pourquoi": "La polyarthrite rhumatoïde érode rapidement les articulations ; un traitement précoce limite les destructions.", "comment": "Le médecin fait le test de compression des métacarpo-phalangiennes, dose facteur rhumatoïde, anti-CCP et CRP et adresse rapidement au rhumatologue.", "oui": "dx:pr", "non": "q_psor", "lo": "polyarthrite rhumatoïde", "ln": "profil non rhumatoïde"}, "q_psor": {"e": "E3C", "q": "Le patient a-t-il un psoriasis, une atteinte des ongles ou des articulations distales des doigts ?", "pourquoi": "Le rhumatisme psoriasique touche les enthèses et les articulations distales et peut précéder la peau.", "comment": "Le médecin examine la peau, le cuir chevelu, l'ombilic et les ongles et cherche une dactylite.", "oui": "dx:psoriasique", "non": "imp:arthrite", "lo": "psoriasique", "ln": "aucun profil"}, "q_reac": {"e": "E3D", "q": "Une oligoarthrite des membres inférieurs a-t-elle suivi une diarrhée ou une urétrite de quelques semaines ?", "pourquoi": "Une infection digestive ou urogénitale déclenche une réaction immunitaire dans les articulations sans germe vivant.", "comment": "Le médecin interroge sur une diarrhée ou une urétrite récentes, cherche une conjonctivite et demande une PCR Chlamydia.", "oui": "dx:reactionnelle", "non": "q_lyme", "lo": "réactionnelle", "ln": "pas d'infection récente"}, "q_lyme": {"e": "E3D", "q": "Un genou volumineux et peu douloureux s'est-il gonflé chez un patient exposé aux tiques ?", "pourquoi": "Borrelia burgdorferi peut provoquer des épanchements récidivants du genou des mois après la piqûre.", "comment": "Le médecin interroge sur une piqûre ou un érythème migrant et demande une sérologie avec immunoblot et une PCR du liquide.", "oui": "dx:lyme", "non": "q_meca", "lo": "borréliose", "ln": "pas d'exposition"}, "q_meca": {"e": "E3D", "q": "Chez un sujet âgé, l'épanchement du genou ou de la hanche est-il mécanique, avec un liquide pauvre en cellules ?", "pourquoi": "L'arthrose connaît des poussées congestives qui produisent un épanchement non inflammatoire.", "comment": "Le médecin ponctionne, vérifie un liquide clair pauvre en cellules et demande une radiographie en charge.", "oui": "dx:arthrose", "non": "imp:arthrite", "lo": "arthrose", "ln": "aucun profil"}}, "impasses": {"arthrite": {"titre": "Aucun profil ne se confirme", "texte": "Le médecin ponctionne toute articulation gonflée, demande CRP, facteur rhumatoïde, anti-CCP et anticorps antinucléaires, et adresse le patient au rhumatologue."}, "spa": {"titre": "Une spondyloarthrite doit être recherchée", "texte": "Le médecin recherche HLA-B27, une lombalgie inflammatoire et une atteinte oculaire, et adresse au rhumatologue."}, "lyme": {"titre": "L'arthrite de Lyme persiste", "texte": "Le médecin adresse le patient au rhumatologue, car une arthrite peut persister après l'éradication de la bactérie."}}, "sorties": {"virale": [{"q": "La polyarthrite persiste-t-elle plus de 6 semaines ?", "vers": "q_pr", "pourquoi": "Une polyarthrite rhumatoïde peut débuter comme une polyarthrite virale."}], "arthrose": [{"q": "Le genou devient-il chaud, fébrile, avec un liquide trouble ?", "vers": "q_septique", "pourquoi": "Une infection doit être exclue avant toute infiltration."}], "goutte": [{"q": "La fièvre est-elle élevée ou le liquide franchement purulent ?", "vers": "q_septique", "pourquoi": "Une arthrite septique peut coexister avec des cristaux."}], "cca": [{"q": "La fièvre est-elle élevée ou le liquide franchement purulent ?", "vers": "q_septique", "pourquoi": "Une arthrite septique peut coexister avec des cristaux."}], "reactionnelle": [{"q": "L'arthrite persiste-t-elle, avec une lombalgie inflammatoire ?", "vers": "imp:spa", "pourquoi": "Une arthrite réactionnelle peut évoluer vers une spondyloarthrite."}], "lyme": [{"q": "L'arthrite persiste-t-elle après l'antibiothérapie ?", "vers": "imp:lyme", "pourquoi": "Une arthrite post-infectieuse peut persister."}]}, "dx": {"septique": {"id": "septique", "type": "rouge", "label": "Arthrite septique", "dx": ["DX.11"], "urgence": "immédiat", "famille": "F5 · Immunité et inflammation", "court": "Une monoarthrite fébrile avec liquide purulent impose antibiothérapie IV et lavage articulaire.", "si": "Une articulation, souvent le genou, devient chaude, rouge et très douloureuse, avec fièvre.", "geste": "Le médecin ponctionne, débute flucloxacilline ou amoxicilline-clavulanate IV et adresse pour lavage articulaire.", "src": "Phase_A §4 ; DX.11", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Une bactérie prolifère dans la synoviale.", "cascade": "Les neutrophiles libèrent des enzymes protéolytiques.", "consequence_cible": "Les protéoglycanes se perdent et les chondrocytes meurent en 24 à 48 heures."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Antibiothérapie et Réanimation", "colonnes": ["Phase et situation clinique", "Molécule ou geste (Compendium.ch)", "Posologie chiffrée et durée", "Escalade, contre-indications et surveillance"], "lignes": [["Réanimation initiale et antalgie d'urgence", "Ringer-Lactate, oxygène, paracétamol IV et morphine titrée", "Ringer-Lactate 500 mL IV si PAS < 90 mmHg ; O2 cible SpO2 92-96 pour cent ; paracétamol 1 g IV + morphine 2-3 mg IV/5 min si EVA >= 7", "Monitorage continu PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h et bilan biologique SI à H2-H6 ; proscrire AINS."], ["1re ligne probabiliste communautaire (après ponction)", "Flucloxacilline (Floxapen) ou Amoxicilline-acide clavulanique (Augmentin IV)", "Flucloxacilline 2 g IV toutes les 6 h OU amoxicilline-acide clavulanique 2,2 g IV toutes les 8 h", "Jamais avant ponction et hémocultures ; adapter au DFG et bilan hépatique ; allergie grave : vancomycine + ciprofloxacine ou ceftriaxone selon avis."], ["Escalade si risque SARM, BGN ou suspicion gonocoque", "Vancomycine (Vancocin) ou Ceftriaxone (Rocephin)", "Vancomycine dose de charge 25-30 mg/kg IV puis 15-20 mg/kg/12 h ; Ceftriaxone 2 g/j IV si gonocoque ou BGN", "Suivre vancomycénémie résiduelle cible 15-20 mg/L et créatinine ; associer lavage chirurgical arthroscopique ou arthrotomie urgent."], ["Relais ciblé, durée totale et thromboprophylaxie", "Antibiotique oral ciblé et Énoxaparine (Clexane)", "Durée totale 4 semaines (relais oral après 7-14 j IV si bonne évolution) ; Énoxaparine 40 mg/j SC si alitement", "Adapter toutes les doses au DFG ; jamais d'infiltration cortisonée ; contrôler CRP quotidienne puis hebdomadaire."]], "fichier": "DX.11.json"}}, "prothese": {"id": "prothese", "type": "rouge", "label": "Infection de prothèse articulaire", "dx": ["DX.12"], "urgence": "immédiat", "famille": "F5 · Immunité et inflammation", "court": "Une prothèse douloureuse et chaude impose la ponction avant tout antibiotique et le geste chirurgical.", "si": "Une articulation prothétique devient douloureuse, gonflée ou fistulisée, avec ou sans fièvre.", "geste": "Le médecin ponctionne, débute vancomycine et un bêta-lactamine après prélèvement, et adresse pour lavage avec rétention de l'implant ou changement.", "src": "Phase_A §10 ; DX.12", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les bactéries forment un biofilm sur l'implant.", "cascade": "La matrice bloque les antibiotiques et les défenses.", "consequence_cible": "Les bactéries dormantes résistent ; la rifampicine pénètre le biofilm."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Anti-Biofilm et Réanimation", "colonnes": ["Situation clinique et phase", "Molécules ou geste (Compendium.ch)", "Posologie chiffrée et durée", "Contre-indications, interactions et surveillance"], "lignes": [["Urgence vitale si sepsis sur prothèse", "Ringer-Lactate, oxygène, paracétamol IV, morphine titrée et ATB IV après prélèvements", "Ringer-Lactate 500 mL IV si PAS < 90 mmHg ; O2 SpO2 92-96 pour cent ; paracétamol 1 g IV + morphine 2-3 mg IV/5 min si EVA >= 7", "Monitorage continu PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h et bilan biologique à H2-H6."], ["Antibiothérapie IV initiale post-ponction (sepsis ou bloc)", "Vancomycine (ou daptomycine) + Amoxicilline-acide clavulanique ou Céfépime", "Vancomycine charge 25-30 mg/kg IV puis 15-20 mg/kg/12 h + amoxicilline-clavulanate 2,2 g IV/8 h ou céfépime 2 g IV/8 h pendant 7-14 jours", "Jamais chez patient stable avant ponction aseptique ; ajuster au DFG et suivre vancomycénémie résiduelle 15-20 mg/L."], ["Relais anti-biofilm ciblé Staphylococcus aureus sensible", "Rifampicine (Rimactan) + Lévofloxacine (Tavanic) ou Ciprofloxacine", "Rifampicine 600 mg/j PO (ou 450 mg 2x/j) + lévofloxacine 500 mg 1-2x/j ou ciprofloxacine 500-750 mg 2x/j pendant 12 semaines au total", "Jamais rifampicine en monothérapie ni avant retrait des drains et plaie sèche ; vérifier interactions CYP3A4 (AVK, AOD), QTc, transaminases et tendons."], ["Thromboprophylaxie et adaptation d'organe", "Énoxaparine (Clexane) et adaptation selon Compendium.ch", "Énoxaparine 40 mg/j SC si alitement ou décharge (20 mg/j si DFG 15-30 mL/min)", "Vérifier absence d'interaction rifampicine avec anticoagulants oraux ; contrôle NFS, CRP et bilan hépatique régulier."]], "fichier": "DX.12.json"}}, "gonocoque": {"id": "gonocoque", "type": "rouge", "label": "Arthrite gonococcique disséminée", "dx": ["DX.14"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Une polyarthralgie migratrice avec ténosynovite et pustules chez un adulte sexuellement actif impose la ceftriaxone.", "si": "Un adulte jeune présente fièvre, arthralgies migratrices, ténosynovite et pustules cutanées.", "geste": "Le médecin prélève hémocultures, articulations et muqueuses, hospitalise et administre la ceftriaxone avec doxycycline.", "src": "DX.14", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Des souches invasives de Neisseria résistent au complément.", "cascade": "La bactériémie intermittente sème micro-emboles et inflammation des gaines.", "consequence_cible": "La triade arthrite, ténosynovite et dermatite apparaît."}, "traitement": {"titre": "Fenêtre 1 — Synthèse, Tri d'Urgence et Protocole Thérapeutique", "colonnes": ["Niveau de priorité", "Situation clinique identifiée", "Signes d'alerte ou critères discriminants", "Action immédiate et orientation"], "lignes": [["Urgence vitale immédiate", "Suspicion d'endocardite ou de méningite gonococcique", "Souffle cardiaque nouveau, dyspnée aiguë, choc, céphalées sévères, raideur de nuque ou purpura étendu.", "Admission en soins continus, hémocultures et PL urgentes, échocardiographie immédiate et ceftriaxone 2 g IV sans délai."], ["Urgence hospitalière", "Monoarthrite aiguë purulente ou syndrome arthrite-dermatite fébrile", "Ténosynovite fébrile, pustules acrales indolores ou genou/poignet tendu chez un adulte jeune sexuellement actif.", "Hospitalisation initiale recommandée de 48–72 h, ponction articulaire, prélèvements multisites et ceftriaxone 1 g IV/j."], ["Urgence chirurgicale locale", "Arthrite purulente sous tension ou résistante à 48 heures", "Persistance de la fièvre, douleur incoercible, épanchement récidivant ou atteinte d'une articulation profonde comme la hanche.", "Avis orthopédique urgent pour drainage itératif ou lavage arthroscopique au bloc opératoire sous couverture ceftriaxone."]], "fichier": "DX.14.json"}}, "hemarthrose": {"id": "hemarthrose", "type": "rouge", "label": "Hémarthrose chez l'hémophile ou l'anticoagulé", "dx": ["DX.10"], "urgence": "urgent", "famille": "F2 · Coagulation et thrombose", "court": "Une hémarthrose sous anticoagulant ou chez un hémophile impose la correction de l'hémostase, sans AINS.", "si": "Une articulation gonfle brutalement chez un hémophile ou un patient anticoagulé.", "geste": "Le médecin administre le facteur manquant ou antagonise l'anticoagulant, soulage par paracétamol ou morphine et proscrit les AINS.", "src": "Phase_A §10 ; DX.10", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le sang remplit l'articulation.", "cascade": "La pression bloque l'articulation et le fer de l'hémoglobine tue les chondrocytes.", "consequence_cible": "Les saignements répétés détruisent le cartilage."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Antagonisation et Antalgie Sûre", "colonnes": ["Situation clinique et ligne", "Molécule suisse (Compendium.ch)", "Posologie chiffrée et durée", "Contre-indications absolues et surveillance"], "lignes": [["1re ligne antalgique sûre (douleur légère à modérée)", "Paracétamol (Dafalgan, comprimés ou solution IV)", "Paracétamol 1 g 4 fois par jour PO ou IV (maximum 4 g par jour)", "L'ibuprofène et tous les AINS ainsi que l'aspirine sont formellement contre-indiqués ; adapter si poids < 50 kg ou hépatopathie."], ["Escalade antalgique (douleur sévère EVA >= 7)", "Morphine chlorhydrate (Morphin Sintetica IV)", "Morphine titrée 2 à 3 mg IV toutes les 5 minutes jusqu'à soulagement", "Jamais d'injection intramusculaire ; surveiller fréquence respiratoire, sédation et saturation en oxygène."], ["Correction urgente hémophilie A ou B", "Facteur VIII ou facteur IX recombinant (ou FEIBA / rFVIIa si inhibiteur)", "Facteur VIII 25 à 50 UI/kg IV (cible 40 à 100 pour cent) ; Facteur IX 40 à 60 UI/kg IV", "Perfuser immédiatement sans attendre le laboratoire ; vérifier taux résiduel et inhibiteur si réponse insuffisante ; prophylaxie ultérieure."], ["Antagonisation surdosage AVK ou AOD", "Phytoménadione (Konakion MM), CCP 4 facteurs (Beriplex) ou Idarucizumab (Praxbind)", "Vitamine K1 5 à 10 mg IV lente + CCP 25 à 50 UI/kg IV selon INR ; Idarucizumab 5 g IV si dabigatran", "Contrôler INR à 30 minutes puis 6 heures ; réévaluer balance thrombotique et reprendre anticoagulant dès stabilisation."]], "fichier": "DX.10.json"}}, "trauma": {"id": "trauma", "type": "rouge", "label": "Hémarthrose post-traumatique", "dx": ["DX.15"], "urgence": "urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un genou gonflé en moins de deux heures après traumatisme signe une hémarthrose et fait rechercher une fracture.", "si": "Un genou gonfle très vite après une torsion ou un choc.", "geste": "Le médecin demande les radiographies, recherche une luxation et un syndrome des loges, et adresse pour chirurgie si fragment ou fracture déplacée.", "src": "DX.15", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Le ligament croisé ou une fracture saignent dans l'articulation.", "cascade": "Une fracture libère de la graisse médullaire.", "consequence_cible": "Le niveau graisse-sang signe la fracture intra-articulaire."}, "traitement": {"titre": "Fenêtre 1 — Synthèse, Tri d'Urgence et Protocole Thérapeutique", "colonnes": ["Niveau d'urgence", "Présentation clinique critique", "Signes d'alarme à dépister", "Conduite immédiate et orientation"], "lignes": [["Urgence vitale du membre", "Luxation du genou réduite spontanément ou syndrome des loges", "Pouls distal diminué ou absent, pied froid, paresthésies, loges tendues ou douleur résistante à la morphine.", "Angio-TDM sans délai, avis vasculaire et orthopédique immédiat, revascularisation ou fasciotomie en urgence absolue."], ["Urgence chirurgicale hospitalière", "Fracture du plateau tibial, fracture ouverte ou fragment ostéochondral bloquant", "Lipo-hémarthrose, plaie communiquant avec l'articulation, marche d'escalier articulaire ou flessum bloqué irréductible.", "Hospitalisation immédiate, décharge stricte, antibioprophylaxie si plaie ouverte, TDM et prise en charge chirurgicale orthopédique."], ["Urgence ambulatoire organisée", "Hémarthrose isolée avec radiographies sans fracture déplacée", "Gonflement en moins de 2 heures, examen vasculonerveux normal, choc rotulien tendu sans signes d'infection.", "Attelle de repos, cannes anglaises, protocole GREC, paracétamol 1 g 4×/j (max 4 g/j), ibuprofène 400–600 mg 3×/j <= 5 j + oméprazole 20 mg/j si licite (morphine titrée 2–3 mg IV/5 min si EVA >= 7), IRM semi-urgente et contrôle à J7–J10."]], "fichier": "DX.15.json"}}, "goutte": {"id": "goutte", "type": "profil", "label": "Crise de goutte", "dx": ["DX.2"], "urgence": "urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une monoarthrite brutale du gros orteil avec cristaux d'urate relève de la colchicine ou d'un AINS dans les 24 heures.", "si": "Une articulation, souvent le gros orteil, devient brutalement rouge, chaude et très douloureuse, la nuit.", "geste": "Le médecin ponctionne en cas de doute, prescrit colchicine, naproxène ou prednisone, puis l'allopurinol avec prophylaxie.", "src": "DX.2", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'urate dépasse son seuil de saturation et précipite.", "cascade": "Les macrophages phagocytent les cristaux et activent l'inflammasome NLRP3.", "consequence_cible": "L'IL-1 bêta déclenche une inflammation brutale."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Phase et ligne de traitement", "Molécule (Compendium.ch)", "Posologie chiffrée, voie et durée", "Contre-indications, cible et surveillance"], "lignes": [["1re ligne crise aiguë (< 24–36 h) — Colchicine ou AINS", "Colchicine (Colchicine Streuli) OU naproxène (Apranax)", "Colchicine 1 mg PO puis 0,5 mg 1 h plus tard, puis 0,5 mg 1 à 2 fois par jour pendant 3 à 7 j ; OU naproxène 500 mg 2 fois par jour PO pendant 5 à 7 j.", "Colchicine contre-indiquée si DFG < 30 mL/min ou clarithromycine ; naproxène contre-indiqué si IRC ou ulcère (oméprazole 20 mg/j si risque)."], ["Alternative 1re ligne crise aiguë — Corticothérapie", "Prednisone (Prednison Streuli) OU triamcinolone intra-articulaire", "Prednisone 30 à 35 mg par jour PO le matin pendant 5 jours consécutifs sans décroissance ; ou ponction puis infiltration si monoarticulaire stérile.", "Privilégiée chez l'insuffisant rénal chronique ou le patient sous anticoagulant ; exclure infection avant infiltration."], ["Traitement de fond hypo-uricémiant (1re intention)", "Allopurinol (Zyloric) avec prophylaxie colchicine", "Débuter à distance (>= 2 semaines après crise) à 100 mg par jour PO ; paliers de 100 mg toutes les 2 à 4 semaines + colchicine 0,5 mg 1 à 2 fois par jour pendant 3 à 6 mois.", "Cible uricémie < 360 µmol/L (< 300 µmol/L si tophus) ; arrêt immédiat si éruption cutanée ; contrôle uricémie toutes les 2 à 4 semaines."], ["2e ligne de fond et escalade crise réfractaire", "Fébuxostat (Adenuric) ; anti-IL-1 sur avis spécialisé", "Fébuxostat 40 à 80 mg par jour PO sous prophylaxie colchicine 3 à 6 mois en cas d'intolérance ou échec de l'allopurinol.", "Prudence avec le fébuxostat en cas de maladie cardiovasculaire majeure ; suivi ALAT, créatinine et uricémie."]], "fichier": "DX.2.json"}}, "cca": {"id": "cca", "type": "profil", "label": "Chondrocalcinose aiguë", "dx": ["DX.3"], "urgence": "urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une monoarthrite du genou ou du poignet chez une personne âgée avec cristaux de pyrophosphate signe une pseudo-goutte.", "si": "Une personne âgée présente une monoarthrite aiguë du genou ou du poignet, parfois après une chirurgie.", "geste": "Le médecin ponctionne, infiltre de la triamcinolone ou prescrit la prednisone courte, et recherche hémochromatose, hyperparathyroïdie et hypomagnésémie.", "src": "DX.3", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les fibrocartilages se calcifient.", "cascade": "Le fer, le calcium ou le magnésium dérèglent l'équilibre du pyrophosphate.", "consequence_cible": "Les cristaux libérés déclenchent l'arthrite."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Ligne thérapeutique et phase", "Molécule ou geste (Compendium.ch)", "Posologie chiffrée, voie et durée", "Contre-indications, surveillance et règle CPPD"], "lignes": [["1re ligne crise aiguë monoarticulaire stérile", "Ponction évacuatrice + triamcinolone intra-articulaire + glaçage", "Évacuation complète puis triamcinolone 40 mg intra-articulaire au genou (10 à 20 mg au poignet) + glaçage 15 min 3 à 4 fois/j.", "Exclure formellement une arthrite septique avant toute infiltration ; réévaluation à J5–J7."], ["1re ligne systémique — Patient âgé, fragile ou IRC", "Prednisone (Prednison Streuli) orale courte", "Prednisone 30 à 35 mg par jour PO le matin pendant 5 jours sans sevrage progressif.", "Option la plus sûre si DFG < 60 mL/min ou risque ulcéreux ; surveiller glycémie si diabète."], ["Alternative 1re ligne crise aiguë (DFG > 60 et sans ulcère)", "Colchicine (Colchicine Streuli) OU naproxène (Apranax)", "Colchicine 1 mg PO puis 0,5 mg 1 h plus tard, puis 0,5 mg 2 à 3 fois/j pendant 3 à 5 j ; OU naproxène 500 mg 2 fois/j PO pendant 5 à 7 j (+ oméprazole 20 mg/j si risque).", "Vérifier créatinine/DFG et ALAT ; colchicine contre-indiquée si DFG < 30 ou macrolides ; naproxène contre-indiqué si IRC ou ulcère."], ["Prise en charge chronique — Absence de dissolvant et prophylaxie", "Colchicine prophylactique uniquement si crises fréquentes (>= 3/an) ; AUCUN allopurinol", "Colchicine 0,5 mg par jour PO au long cours (0,5 mg 1 j/2 si DFG 30–50) ; traitement étiologique si cause métabolique < 55 ans.", "Aucun médicament ne dissout les cristaux de CPPD ; allopurinol et hypo-uricémiants formellement inutiles et erronés."]], "fichier": "DX.3.json"}}, "reactionnelle": {"id": "reactionnelle", "type": "profil", "label": "Arthrite réactionnelle", "dx": ["DX.5"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Une oligoarthrite des membres inférieurs quelques semaines après une infection digestive ou urogénitale oriente vers une arthrite réactionnelle.", "si": "Une oligoarthrite des genoux ou des chevilles suit une diarrhée ou une urétrite, parfois avec conjonctivite.", "geste": "Le médecin exclut une arthrite septique, prescrit les AINS, traite une infection à Chlamydia par doxycycline et infiltre en cas d'échec.", "src": "DX.5", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Des antigènes bactériens persistent dans l'articulation.", "cascade": "Les macrophages les transportent depuis la muqueuse.", "consequence_cible": "Une réaction immunitaire croisée enflamme la synoviale."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Ligne thérapeutique et indication", "Molécule suisse (Compendium.ch)", "Posologie chiffrée et durée", "Contre-indications, escalade et suivi"], "lignes": [["1re ligne symptomatique aiguë (arthrite et enthésite)", "Naproxène ou ibuprofène avec protection gastrique par oméprazole si risque ; paracétamol en appoint", "Naproxène 500 mg 2 fois par jour PO ou ibuprofène 600 mg 3 fois par jour PO pendant 2 à 4 semaines avec oméprazole 20 mg/j si indiqué ; paracétamol 1 g 3 à 4 fois par jour PO (max 4 g/j).", "Éviter les AINS si DFG inférieur à 30 mL/min, ulcère actif ou grossesse ; surveillance créatinine et tolérance digestive à 2 à 6 semaines."], ["Traitement ciblé si Chlamydia trachomatis actif documenté", "Doxycycline (ou azithromycine si grossesse ou allergie)", "Doxycycline 100 mg 2 fois par jour PO pendant 7 jours ; alternative par azithromycine 1 g PO en dose unique.", "Pas d'antibiotique dans les formes post-entériques sans diarrhée active ; traiter simultanément les partenaires et contrôler par PCR à 3 mois."], ["2e ligne — Monoarthrite ou oligoarthrite stérile persistante", "Infiltration intra-articulaire d'acétonide de triamcinolone (Kenacort)", "Triamcinolone 40 mg en intra-articulaire dans le genou ou 20 à 40 mg dans la cheville après ponction stérile confirmée.", "Formellement contre-indiquée si doute infectieux ; limiter à 3 infiltrations par an et par articulation."], ["3e ligne — Forme chronique supérieure à 6 mois ou spondyloarthrite", "Sulfasalazine puis méthotrexate ou biothérapie anti-TNF alpha", "Sulfasalazine 500 mg/j PO augmentée progressivement à 2 à 3 g/j ; si échec : méthotrexate 15 à 20 mg par semaine avec acide folique 5 mg.", "Surveillance mensuelle FSC et transaminases les 3 premiers mois ; escalade vers anti-TNF sous contrôle du rhumatologue."]], "fichier": "DX.5.json"}}, "lyme": {"id": "lyme", "type": "profil", "label": "Arthrite de Lyme", "dx": ["DX.8"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Une monoarthrite du genou volumineuse et peu douloureuse en zone d'endémie oriente vers une borréliose.", "si": "Un patient présente un genou très gonflé mais peu douloureux, plusieurs mois après une piqûre de tique.", "geste": "Le médecin dose la sérologie, ponctionne et prescrit la doxycycline 28 jours.", "src": "DX.8", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Borrelia burgdorferi persiste dans l'articulation.", "cascade": "Elle entretient une synovite chronique sans toxine lytique.", "consequence_cible": "L'articulation gonfle beaucoup mais reste longtemps préservée."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Ligne thérapeutique et indication", "Molécule suisse (Compendium.ch)", "Posologie chiffrée et durée", "Contre-indications, escalade et suivi"], "lignes": [["Geste aigu de confort et antalgie d'attente", "Ponction évacuatrice et paracétamol ou ibuprofène bref", "Ponction évacuatrice aseptique unique ; paracétamol 1 g toutes les 6 h PO (max 4 g/j) ou ibuprofène 400 mg 3 fois/j PO sur quelques jours.", "Aucune infiltration cortisonée avant antibiothérapie ; éviter les AINS si insuffisance rénale ou ulcère."], ["1re ligne curative orale (adulte et enfant >= 8 ans)", "Doxycycline (Vibramycin)", "Doxycycline 100 mg 2 fois par jour PO pendant 28 jours ; chez la femme enceinte ou enfant < 8 ans : amoxicilline 500 mg 3 fois/j PO (50 mg/kg/j) pendant 28 jours.", "Grand verre d'eau assis et protection solaire ; contrôle clinique à J28 puis à 3 mois sans répéter la sérologie."], ["2e ligne ou forme avec neuroborréliose ou cardite", "Ceftriaxone (Rocephin)", "Ceftriaxone 2 g une fois par jour IV pendant 14 à 28 jours (28 jours si échec articulaire après doxycycline).", "Hospitalisation avec monitorage télémétrique si BAV symptomatique ; perfusion à domicile CMS possible si forme articulaire isolée."], ["3e ligne — Synovite chronique post-infectieuse stérile", "AINS puis infiltration triamcinolone ou méthotrexate / hydroxychloroquine", "Triamcinolone 40 mg intra-articulaire après PCR négative prouvée ; si persistance : méthotrexate 15 mg par semaine ou hydroxychloroquine 200 à 400 mg/j.", "Aucune cure antibiotique supplémentaire ; prise en charge conjointe avec le rhumatologue et l'infectiologue."]], "fichier": "DX.8.json"}}, "raa": {"id": "raa", "type": "rouge", "label": "Rhumatisme articulaire aigu", "dx": ["DX.13"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Une polyarthrite migratrice après une angine avec souffle cardiaque impose la pénicilline et l'échocardiographie.", "si": "Un enfant ou un adulte jeune présente une polyarthrite migratrice quelques semaines après une angine, avec fièvre et parfois souffle.", "geste": "Le médecin prescrit la pénicilline et l'aspirine, ajoute la prednisone en cas de cardite et organise la prophylaxie secondaire.", "src": "DX.13", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La protéine M streptococcique ressemble à la myosine et aux valves.", "cascade": "Les anticorps croisés attaquent cœur et articulations.", "consequence_cible": "La cardite peut laisser des valves détruites."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Antalgie et Prophylaxie", "colonnes": ["Objectif thérapeutique et palier", "Molécules de référence (Compendium.ch)", "Posologie chiffrée et durée exacte", "Contre-indications, précautions et relais"], "lignes": [["Éradication aiguë SGA et prophylaxie secondaire", "Pénicilline V orale (Ospen) ou benzathine-pénicilline G IM", "Benzathine-pénicilline G 1,2 million UI IM (> 27 kg) ou 600 000 UI (< 27 kg) toutes les 3–4 semaines >= 5–10 ans.", "Vérifier allergie aux pénicillines (macrolide si allergie) ; ne jamais attendre en cas de cardite."], ["Traitement anti-inflammatoire (arthrite contre cardite)", "Acide acétylsalicylique ou naproxène ; prednisone si cardite", "Aspirine 50–80 mg/kg/j (max 4–6 g/j) ou prednisone 1–2 mg/kg/j (max 60–80 mg/j) 2–3 sem puis décroissance.", "Surveiller salicylisme et protéger l'estomac par oméprazole ; exclure endocardite avant début."], ["Soins aigus, antalgie et réhydratation (< 24 h)", "Paracétamol (Dafalgan) et hydratation adaptée PO ou NaCl 0,9 % IV", "Paracétamol 1 g PO/IV toutes les 6 h (max 4 g/j) ; hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV.", "Vérifier DFG, grossesse et allergies ; relais oral ou ajustement à 48–72 h selon évolution."], ["Insuffisance cardiaque et chorée de Sydenham", "Furosémide, énalapril ; acide valproïque ou carbamazépine si chorée sévère", "Traitement cardiologique titré en hospitalisation ; antiépileptique à faible dose si chorée invalidante.", "Repos strict au lit en phase aiguë de cardite et surveillance échocardiographique rapprochée."]], "fichier": "DX.13.json"}}, "virale": {"id": "virale", "type": "profil", "label": "Polyarthrite virale", "dx": ["DX.7"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Une polyarthrite récente après une virose relève de la surveillance si elle cède en moins de 6 semaines.", "si": "Une polyarthrite des petites articulations survient avec une éruption, après un contact avec un enfant malade ou un voyage.", "geste": "Le médecin dose sérologies parvovirus B19, VHB et VHC, prescrit paracétamol ou AINS et réévalue à 6 semaines.", "src": "Phase_A §4 ; DX.7", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Des complexes immuns circulants se déposent dans la synoviale.", "cascade": "Le complément s'active.", "consequence_cible": "La synovite cède avec la clairance virale."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Ligne thérapeutique et indication", "Molécule suisse (Compendium.ch)", "Posologie chiffrée et durée", "Contre-indications, escalade et suivi"], "lignes": [["1re ligne antalgique universelle (dont grossesse et doute hépatique léger)", "Paracétamol (Dafalgan)", "Paracétamol 1 g toutes les 6 heures PO selon besoin pendant 5 à 14 jours (max 3 à 4 g par jour).", "Réduire ou éviter si cytolyse hépatique sévère ou alcoolisme ; sûr pendant la grossesse."], ["1re ligne anti-inflammatoire si transaminases normales et hors grossesse", "Ibuprofène ou naproxène avec oméprazole si risque gastrique", "Ibuprofène 400 à 600 mg 3 fois par jour PO ou naproxène 500 mg 2 fois par jour PO pendant 5 à 10 jours ; oméprazole 20 mg/j si indiqué.", "Contre-indiqué si cytolyse d'hépatite aiguë, DFG inférieur à 30 mL/min par 1,73 m², ulcère ou grossesse."], ["Abstention et orientation antivirale si VHB, VHC ou VIH", "Pas de DMARD ni corticoïde ; antiviraux spécialisés si VHC chronique ou VIH", "Suivi hépatologique ou infectiologique rapide ; antiviraux à action directe sur VHC ou trithérapie antirétrovirale sur VIH selon bilan.", "Éviter toute antibiothérapie inutile et toute corticothérapie systémique en phase aiguë."], ["Escalade si persistance au-delà de 6 semaines (réévaluation rhumatologique)", "Bilan de rhumatisme chronique ou prise en charge spécialisée post-Chikungunya", "Réévaluation clinique à 4 à 6 semaines ; avis rhumatologique rapide si synovites persistantes pour discuter méthotrexate ou courte cure ciblée.", "Vérifier tolérance et absence d'automédication prolongée en AINS lors du contrôle."]], "fichier": "DX.7.json"}}, "pr": {"id": "pr", "type": "profil", "label": "Polyarthrite rhumatoïde débutante", "dx": ["DX.4"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Une polyarthrite symétrique des mains au-delà de 6 semaines impose l'adressage rhumatologique rapide et le méthotrexate.", "si": "Le patient présente une polyarthrite symétrique des mains et des pieds avec raideur matinale prolongée.", "geste": "Le médecin dose FR, anti-CCP et CRP, adresse au rhumatologue en moins de six semaines et débute le méthotrexate avec acide folique.", "src": "Phase_A §10 ; DX.4", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Une synovite lymphoplasmocytaire prolifère.", "cascade": "Le TNF et l'IL-6 entretiennent le pannus.", "consequence_cible": "L'os s'érode dès les premiers mois sans traitement."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Ligne thérapeutique et phase", "Molécule (Compendium.ch)", "Posologie chiffrée, voie et durée", "Contre-indications, surveillance et cible"], "lignes": [["Antalgie d'attente sobre et pont éventuel", "Paracétamol (Dafalgan) ; prednisone pont courte uniquement sur accord spécialisé", "Paracétamol 1 g PO au besoin (max 3 à 4 g/j) ; si invalidant après bilan : prednisone 10 à 20 mg/j PO sevrée en 3 à 4 mois.", "Éviter corticoïdes avant l'avis rhumatologique ; aucune antibiothérapie ni examen superflu (Smarter Medicine)."], ["1re ligne traitement de fond (Treat-to-Target)", "Méthotrexate (Methotrexat Sandoz) + acide folique (Acidum folicum)", "Méthotrexate 10 à 15 mg 1 fois/semaine PO ou SC, augmenté à 20–25 mg/semaine ; acide folique 5 mg 24 à 48 h après.", "Contre-indiqué en grossesse, IRC sévère ou hépatopathie ; FSC, transaminases et créatinine mensuelles ; DAS28 < 2,6."], ["Alternatives csDMARD (si contre-indication au méthotrexate)", "Léflunomide (Arava) OU sulfasalazine (Salazopyrin)", "Léflunomide 20 mg/j PO (sans dose de charge) OU sulfasalazine 2 à 3 g/j PO en paliers.", "Sulfasalazine utilisable en cas de désir de grossesse ; surveiller tension, FSC et transaminases."], ["Escalade à 3–6 mois si échec ou cible non atteinte", "Biothérapie (anti-TNF, anti-IL-6, abatacept, rituximab) ou inhibiteur de JAK", "Adalimumab 40 mg SC/2 sem, étanercept 50 mg SC/sem, tocilizumab 162 mg SC/sem ou baricitinib 4 mg/j PO.", "Bilan VHB/VHC/VIH et Quantiféron négatifs requis ; prudence inhibiteurs de JAK si > 65 ans ou fumeur."]], "fichier": "DX.4.json"}}, "psoriasique": {"id": "psoriasique", "type": "profil", "label": "Arthrite psoriasique", "dx": ["DX.6"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Une atteinte des interphalangiennes distales avec atteinte unguéale oriente vers l'arthrite psoriasique.", "si": "Le patient porteur de psoriasis présente une oligoarthrite, une dactylite ou une atteinte des articulations distales et des ongles.", "geste": "Le médecin prescrit les AINS, puis le méthotrexate et une biothérapie anti-TNF ou anti-IL-17.", "src": "DX.6", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'axe IL-23 et IL-17 enflamme enthèses et synoviale.", "cascade": "L'enthèse de l'extenseur est continue avec l'articulation distale et l'ongle.", "consequence_cible": "L'ongle et l'articulation distale sont atteints ensemble."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Ligne thérapeutique et indication", "Molécule suisse (Compendium.ch)", "Posologie chiffrée et durée", "Contre-indications, escalade et suivi"], "lignes": [["1re ligne symptomatique (oligoarthrite débutante et enthésite)", "Naproxène ou ibuprofène avec oméprazole si risque ; paracétamol en appoint", "Naproxène 500 mg 2 fois par jour PO ou ibuprofène 400 à 600 mg 3 fois par jour PO sur 2 à 4 semaines avec oméprazole 20 mg/j ; paracétamol 1 g 3 à 4 fois par jour PO (max 4 g/j).", "Infiltration de triamcinolone 20 à 40 mg si monoarthrite persistante sans plaque psoriasique en regard ; éviter la corticothérapie orale prolongée."], ["2e ligne — Traitement de fond périphérique et cutané", "Méthotrexate (ou apremilast si forme modérée sans érosion sévère)", "Méthotrexate 15 à 25 mg une fois par semaine PO ou SC avec acide folique 5 mg 24 à 48 h après ; ou apremilast titré à 30 mg 2 fois par jour PO.", "Méthotrexate contre-indiqué en grossesse et hépatopathie ou stéatose sévère ; contrôler FSC, ALAT et créatinine chaque mois puis tous les 3 mois."], ["3e ligne — Biothérapie anti-TNF ou anti-IL-17", "Adalimumab ou étanercept ; sécukinumab ou ixékizumab", "Adalimumab 40 mg SC toutes les 2 semaines ; étanercept 50 mg SC par semaine ; sécukinumab 150 à 300 mg SC mensuel après charge.", "Dépistage préalable tuberculose latente, VHB, VHC et VIH ; éviter les anti-IL-17 en cas de maladie de Crohn active ; garantie LAMal préalable."], ["3e ligne alternative — Anti-IL-23 ou inhibiteur JAK", "Guselkumab ou risankizumab ; upadacitinib si forme réfractaire", "Guselkumab 100 mg SC à S0, S4 puis toutes les 8 semaines ; upadacitinib 15 mg par jour PO après échec des biothérapies.", "Évaluer la réponse DAPSA et PASI à 3 et 6 mois ; tenir compte du risque cardiovasculaire et thromboembolique avant inhibiteur JAK."]], "fichier": "DX.6.json"}}, "lupus": {"id": "lupus", "type": "profil", "label": "Lupus articulaire", "dx": ["DX.9"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Une polyarthrite non érosive avec atteinte cutanée et anticorps antinucléaires oriente vers le lupus.", "si": "Une femme jeune présente une polyarthrite, une éruption photosensible, une fatigue ou des ulcérations buccales.", "geste": "Le médecin dose AAN, anti-ADN et complément, recherche une atteinte rénale et prescrit l'hydroxychloroquine.", "src": "DX.9", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les débris apoptotiques sont mal éliminés.", "cascade": "L'interféron de type I active les lymphocytes B.", "consequence_cible": "Les auto-anticorps forment des complexes immuns qui enflamment plusieurs organes."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Ligne thérapeutique et indication", "Molécule suisse (Compendium.ch)", "Posologie chiffrée et durée", "Escalade, contre-indications et surveillance"], "lignes": [["1re ligne universelle — Traitement de fond de tout lupus", "Hydroxychloroquine (Plaquenil, comprimés 200 mg)", "200 à 400 mg par jour PO (maximum 5 mg/kg de poids réel par jour) au long cours", "Contre-indication si rétinopathie préalable ; contrôle ophtalmologique initial puis annuel dès 5 ans (ou d'emblée si risque) ; arrêt du tabac impératif."], ["1re ligne symptomatique — Poussée articulaire modérée", "Paracétamol (Dafalgan) puis prednisone en pont court", "Paracétamol 1 g 3 à 4 fois/j PO (max 4 g/j) ; prednisone 10 à 20 mg/j PO décroissance vers cible <= 5 mg/j puis sevrage", "Éviter les AINS si protéinurie ou baisse du DFG ; supplémentation vitamine D3 800 UI/j et calcium si corticoïdes prolongés."], ["2e ligne — Arthrite réfractaire ou cortico-dépendance", "Méthotrexate (Methotrexat Sandoz) ou azathioprine (Imurek)", "Méthotrexate 10 à 20 mg/semaine PO ou SC avec acide folique 5 mg ; ou azathioprine 1 à 2,5 mg/kg/j PO", "Contraception stricte sous méthotrexate (tératogène) ; surveiller NFS et transaminases tous les 1 à 3 mois ; azathioprine compatible grossesse."], ["3e ligne et atteintes d'organes — Néphrite ou lupus actif sévère", "Méthylprednisolone IV, mycophénolate mofétil (CellCept) ou bélimumab (Benlysta)", "Méthylprednisolone 250 à 1000 mg/j IV pendant 1 à 3 j puis mycophénolate 2 à 3 g/j PO ou bélimumab 10 mg/kg IV ou 200 mg/semaine SC", "Contraception obligatoire sous mycophénolate ; bélimumab ou anifrolumab en cas de cortico-dépendance persistante ; suivi trimestriel C3, C4, anti-dsDNA et urines."]], "fichier": "DX.9.json"}}, "arthrose": {"id": "arthrose", "type": "profil", "label": "Arthrose en poussée congestive", "dx": ["DX.1"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Un épanchement mécanique du genou ou de la hanche chez l'âgé relève de la ponction et de l'infiltration après exclusion d'une infection.", "si": "Une personne âgée présente une douleur mécanique avec épanchement du genou ou de la hanche.", "geste": "Le médecin ponctionne pour exclure une infection, infiltre de la triamcinolone, prescrit paracétamol, AINS courts et physiothérapie.", "src": "DX.1", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Les métalloprotéinases dégradent le cartilage.", "cascade": "Les débris irritent la synoviale.", "consequence_cible": "Une synovite réactionnelle produit l'épanchement."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Ligne thérapeutique et indication", "Molécule ou geste (Compendium suisse)", "Posologie chiffrée, voie et durée", "Contre-indications, surveillance et escalade"], "lignes": [["1re ligne — Antalgie de base en poussée congestive", "Paracétamol (Dafalgan) et AINS topique (diclofénac gel)", "Paracétamol 1000 mg (1 g) 4 fois par jour PO ou IV (maximum 4 g par jour) ; gel topique 2 à 3 fois par jour pendant 7 à 14 jours.", "Réduire le paracétamol à 3 g par jour si poids inférieur à 50 kg ou hépatopathie ; réévaluer l'EVA douleur à J7."], ["2e ligne — Poussée congestive inflammatoire modérée à sévère", "Ibuprofène (Brufen) associé à oméprazole si risque gastrique", "Ibuprofène 400 à 600 mg 3 fois par jour PO pour une courte durée inférieure ou égale à 5 jours avec oméprazole 20 mg par jour PO.", "Contre-indiqué en insuffisance rénale, ulcère actif, insuffisance cardiaque sévère et grossesse ; surveiller créatinine et tolérance digestive."], ["Geste local ciblé — Poussée congestive stérile avec épanchement", "Ponction évacuatrice puis hexacétonide de triamcinolone (Lederspan)", "Évacuation complète du liquide clair puis infiltration intra-articulaire de 40 mg au genou (maximum 3 injections par an et par articulation).", "Exclure formellement une infection au préalable ; proscrire dans les 3 mois précédant une prothèse ; consulter en urgence si fièvre dans les 72 heures."]], "fichier": "DX.1.json"}}}, "versions": ["D"], "alerte": "Fiches de ce SSP non encore auditées : questions, seuils et traitements restent provisoires."};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+if (D.alerte) { const a = $("#alerteSSP"); a.textContent = D.alerte; a.hidden = false; }
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

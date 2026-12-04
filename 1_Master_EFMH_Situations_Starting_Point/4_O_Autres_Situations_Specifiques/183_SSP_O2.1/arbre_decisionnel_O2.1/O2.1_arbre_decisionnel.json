@@ -1,0 +1,460 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 183,
+  "code": "O2.1",
+  "titre": "Croissance anormale, puberté précoce ou retardée, retard staturopondéral",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/4_O_Autres_Situations_Specifiques/183_SSP_O2.1/json_O2.1_à_Auditer",
+  "regle_or": "Le médecin reconstruit la courbe de croissance, calcule la taille cible, cote le stade de Tanner et recherche en priorité une tumeur hypothalamo-hypophysaire, une insuffisance surrénale néonatale et une tumeur sécrétante, avant de retenir une variante de la normale."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "La croissance ou la puberté de l'enfant sont-elles anormales ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O2.1 · Croissance et puberté anormales",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une croissance ou une puberté anormales traduisent une variante familiale, un défaut d'apport, une maladie chronique, un trouble hormonal ou une tumeur.",
+     "si": "Les parents consultent pour une petite taille, une stagnation du poids, une puberté trop tôt ou trop tard.",
+     "geste": "Le médecin reconstruit la courbe depuis la naissance, mesure les parents, cote Tanner et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'axe GH, la thyroïde, les stéroïdes sexuels, la nutrition ou les gènes règlent la croissance.",
+      "cascade": "Les cartilages de croissance répondent aux hormones et aux apports.",
+      "consequence_cible": "Une cassure de courbe signe une cause acquise."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une tumeur, une décompensation surrénalienne ou une dénutrition sévère menacent-elles l'enfant ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Courbe · taille cible · Tanner · constantes",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une cassure de courbe avec céphalées, troubles visuels, polyurie, choc du nourrisson ou puberté rapide impose un bilan urgent.",
+     "si": "L'enfant présente des céphalées, une polyurie, des vomissements, une déshydratation ou des signes pubertaires qui évoluent vite.",
+     "geste": "Le médecin trace poids, taille et vitesse de croissance, mesure les constantes, examine thyroïde, proportions et testicules à l'orchidomètre.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une tumeur ou une crise hormonale perturbent l'axe hypothalamo-hypophysaire ou surrénalien.",
+      "cascade": "L'hormone manque ou s'emballe.",
+      "consequence_cible": "Les cartilages se soudent de façon irréversible sous les œstrogènes et la vie peut être menacée."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une tumeur, une insuffisance surrénale, une mucoviscidose ou un hypercortisolisme expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "tumeur_hh",
+     "type": "rouge",
+     "label": "Tumeur hypothalamo-hypophysaire",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une cassure staturale avec céphalées, troubles visuels ou diabète insipide impose l'IRM cérébrale.",
+     "si": "L'enfant grandit moins, prend du poids, boit la nuit, fait une énurésie ou se plaint de céphalées.",
+     "geste": "Le médecin demande l'IRM, le champ visuel et le bilan hypophysaire et adresse en neurochirurgie pédiatrique.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "Un craniopharyngiome ou un germinome se développe près de l'hypophyse.",
+      "cascade": "Il comprime l'hypothalamus, la tige et le chiasma.",
+      "consequence_cible": "Les hormones manquent et la vision se perd."
+     }
+    },
+    {
+     "id": "hcs",
+     "type": "rouge",
+     "label": "Hyperplasie congénitale des surrénales en décompensation",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un nourrisson de 2 à 3 semaines qui vomit, perd du poids et devient léthargique impose la recherche d'une perte de sel.",
+     "si": "Le nourrisson, souvent un garçon aux organes génitaux normaux, refuse le biberon et vomit.",
+     "geste": "Le médecin alerte le 144, dose natrémie, kaliémie et glycémie, remplit et administre l'hydrocortisone.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Le déficit en 21-hydroxylase bloque cortisol et aldostérone.",
+      "cascade": "Le rein perd du sel et le potassium monte.",
+      "consequence_cible": "Le choc hypovolémique s'installe."
+     }
+    },
+    {
+     "id": "muco",
+     "type": "rouge",
+     "label": "Mucoviscidose",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une cassure pondérale avec appétit vorace et selles grasses fait réaliser un test de la sueur.",
+     "si": "L'enfant mange beaucoup mais ne grossit pas, a des selles grasses et nauséabondes, parfois un prolapsus rectal.",
+     "geste": "Le médecin réalise le test de la sueur, corrige la déshydratation et adresse en centre spécialisé.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "Le canal CFTR fonctionne mal.",
+      "cascade": "Les sécrétions s'épaississent et le pancréas ne libère plus ses enzymes.",
+      "consequence_cible": "La malabsorption et la perte de sel entraînent dénutrition et alcalose."
+     }
+    },
+    {
+     "id": "cushing",
+     "type": "rouge",
+     "label": "Syndrome de Cushing pédiatrique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une prise de poids avec arrêt de la croissance staturale signe un Cushing jusqu'à preuve du contraire.",
+     "si": "L'enfant grossit, ne grandit plus, présente un faciès lunaire et des vergetures pourpres.",
+     "geste": "Le médecin recherche des corticoïdes cachés, dose le cortisol et adresse en endocrinologie pédiatrique.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "Le cortisol est en excès.",
+      "cascade": "Il freine les cartilages de croissance et stocke les graisses.",
+      "consequence_cible": "L'enfant grossit tout en cessant de grandir."
+     }
+    },
+    {
+     "id": "tumeur_sec",
+     "type": "rouge",
+     "label": "Tumeur gonadique ou surrénalienne sécrétante",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une puberté rapide et dissociée ou une asymétrie testiculaire imposent l'imagerie.",
+     "si": "L'enfant présente des métrorragies sans seins proportionnés, une virilisation ou un testicule plus gros.",
+     "geste": "Le médecin réalise l'orchidométrie comparative, dose les stéroïdes et demande l'échographie.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "Une tumeur produit des stéroïdes sexuels sans commande hypophysaire.",
+      "cascade": "Les hormones agissent directement sur les organes cibles.",
+      "consequence_cible": "La puberté avance vite et de façon dissociée."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Retard staturo-pondéral organique",
+   "question": "Une malabsorption, un défaut d'apport ou un déficit hormonal ou génétique expliquent-ils la cassure ?",
+   "noeuds": [
+    {
+     "id": "nutrition",
+     "type": "profil",
+     "label": "Retard pondéral nutritionnel",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une cassure pondérale avec apports insuffisants relève d'abord d'une correction alimentaire.",
+     "si": "Le nourrisson prend mal du poids et ses biberons sont parfois mal préparés.",
+     "geste": "Le médecin fait décrire la préparation des biberons, calcule les apports en kcal par kilo et pèse l'enfant nu.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "Les apports caloriques ne couvrent pas les besoins.",
+      "cascade": "Le corps puise dans ses réserves.",
+      "consequence_cible": "Le poids casse avant la taille."
+     }
+    },
+    {
+     "id": "coeliaque",
+     "type": "profil",
+     "label": "Maladie cœliaque",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une cassure pondérale après l'introduction du gluten avec diarrhée et abdomen distendu évoque une maladie cœliaque.",
+     "si": "L'enfant présente une diarrhée chronique, une anorexie, une irritabilité et une fonte fessière.",
+     "geste": "Le médecin dose les anticorps anti-transglutaminase avec les IgA totales et adresse en gastroentérologie.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Le gluten déclenche une réaction immunitaire intestinale.",
+      "cascade": "Les villosités s'atrophient.",
+      "consequence_cible": "La malabsorption casse le poids puis la taille."
+     }
+    },
+    {
+     "id": "hypothyroidie",
+     "type": "profil",
+     "label": "Hypothyroïdie acquise",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une cassure de taille avec prise de poids, frilosité et constipation fait doser la TSH.",
+     "si": "L'enfant se fatigue, a froid, est constipé et fléchit à l'école, parfois avec un goitre.",
+     "geste": "Le médecin dose TSH, T4 libre et anticorps et substitue par lévothyroxine.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "L'auto-immunité détruit la thyroïde.",
+      "cascade": "Les hormones thyroïdiennes manquent.",
+      "consequence_cible": "La croissance et le métabolisme ralentissent."
+     }
+    },
+    {
+     "id": "gh",
+     "type": "profil",
+     "label": "Déficit en hormone de croissance",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une cassure staturale progressive avec poids préservé et faciès poupin évoque un déficit en GH.",
+     "si": "L'enfant grandit peu, reste potelé et a présenté des hypoglycémies néonatales ou un micropénis.",
+     "geste": "Le médecin dose IGF-1, demande l'âge osseux et adresse en endocrinologie pour tests de stimulation.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "L'hypophyse produit trop peu de GH.",
+      "cascade": "Le foie produit peu d'IGF-1.",
+      "consequence_cible": "Les cartilages croissent lentement."
+     }
+    },
+    {
+     "id": "turner",
+     "type": "profil",
+     "label": "Syndrome de Turner",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Toute fille de petite taille inexpliquée doit avoir un caryotype.",
+     "si": "La fille grandit moins que sa taille cible et présente parfois un cou palmé ou un cubitus valgus.",
+     "geste": "Le médecin demande le caryotype, recherche les atteintes cardiaques et rénales et adresse en endocrinologie.",
+     "src": "DX.9, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Un chromosome X manque en tout ou en partie.",
+      "cascade": "Le gène SHOX est haplo-insuffisant et les ovaires s'épuisent.",
+      "consequence_cible": "La taille reste petite et la puberté manque."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Puberté anormale et variantes de la normale",
+   "question": "Une puberté précoce, un hypogonadisme ou une variante normale expliquent-ils la situation ?",
+   "noeuds": [
+    {
+     "id": "ppc",
+     "type": "profil",
+     "label": "Puberté précoce centrale",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des signes pubertaires précoces avec accélération de la vitesse de croissance signent une puberté précoce centrale.",
+     "si": "La fille développe ses seins tôt et grandit vite.",
+     "geste": "Le médecin date les signes, demande l'âge osseux et le test LHRH et adresse en endocrinologie, avec IRM selon le contexte.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "L'axe gonadotrope se réactive trop tôt.",
+      "cascade": "La LH et la FSH stimulent les gonades.",
+      "consequence_cible": "Les œstrogènes accélèrent la croissance puis soudent les cartilages."
+     }
+    },
+    {
+     "id": "adrenarche",
+     "type": "profil",
+     "label": "Prémature thélarche ou adrénarche bénigne",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un signe pubertaire isolé sans accélération de croissance relève d'une variante bénigne.",
+     "si": "L'enfant présente des seins ou une pilosité isolés sans poussée de croissance ni métrorragie.",
+     "geste": "Le médecin recherche une exposition à des crèmes hormonales, reporte la vitesse de croissance et surveille.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "Une sécrétion isolée et partielle d'hormones apparaît.",
+      "cascade": "Elle stimule un seul organe cible.",
+      "consequence_cible": "La croissance reste normale et la puberté vient à l'âge habituel."
+     }
+    },
+    {
+     "id": "hypogonadisme",
+     "type": "profil",
+     "label": "Hypogonadisme congénital ou Klinefelter",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des testicules petits et fermes chez un garçon grand avec gynécomastie évoquent un Klinefelter ; une anosmie oriente vers un Kallmann.",
+     "si": "L'adolescent n'entre pas en puberté ou présente de petits testicules, parfois avec antécédent de cryptorchidie.",
+     "geste": "Le médecin mesure les testicules à l'orchidomètre, dose LH, FSH et testostérone et demande le caryotype.",
+     "src": "DX.10, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "L'hypothalamus ne produit pas de GnRH ou les testicules sont dysgénétiques.",
+      "cascade": "Les stéroïdes sexuels manquent.",
+      "consequence_cible": "La puberté et le pic de masse osseuse font défaut."
+     }
+    },
+    {
+     "id": "rccp",
+     "type": "profil",
+     "label": "Retard constitutionnel de croissance et de puberté",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un enfant petit et prépubère avec âge osseux retardé et antécédent familial présente souvent un retard constitutionnel.",
+     "si": "L'adolescent reste petit et prépubère alors qu'un parent a eu une puberté tardive.",
+     "geste": "Le médecin calcule la taille cible, demande l'âge osseux et rassure en surveillant la courbe.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "L'axe gonadotrope s'active plus tard que la moyenne.",
+      "cascade": "La croissance pubertaire démarre en retard.",
+      "consequence_cible": "L'enfant rattrape sa taille cible à l'âge adulte."
+     }
+    },
+    {
+     "id": "familiale",
+     "type": "profil",
+     "label": "Petite taille familiale",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un enfant petit dont la vitesse de croissance reste normale et parallèle aux courbes présente une petite taille familiale.",
+     "si": "L'enfant grandit régulièrement dans l'intervalle de sa taille cible.",
+     "geste": "Le médecin mesure les parents, vérifie la vitesse de croissance et rassure.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "L'enfant hérite de gènes de petite taille.",
+      "cascade": "Ses cartilages fonctionnent normalement.",
+      "consequence_cible": "Sa taille adulte correspond à sa taille cible."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de cassure"
+  },
+  {
+   "de": "tumeur_hh",
+   "vers": "gh",
+   "type": "transverse",
+   "label": "diabète insipide"
+  },
+  {
+   "de": "cushing",
+   "vers": "hypothyroidie",
+   "type": "transverse",
+   "label": "cortisol"
+  },
+  {
+   "de": "tumeur_sec",
+   "vers": "ppc",
+   "type": "transverse",
+   "label": "LH basse"
+  },
+  {
+   "de": "muco",
+   "vers": "coeliaque",
+   "type": "transverse",
+   "label": "test de la sueur"
+  },
+  {
+   "de": "nutrition",
+   "vers": "coeliaque",
+   "type": "transverse",
+   "label": "gluten"
+  },
+  {
+   "de": "gh",
+   "vers": "hypothyroidie",
+   "type": "transverse",
+   "label": "TSH"
+  },
+  {
+   "de": "turner",
+   "vers": "familiale",
+   "type": "transverse",
+   "label": "taille cible"
+  },
+  {
+   "de": "ppc",
+   "vers": "adrenarche",
+   "type": "transverse",
+   "label": "vitesse de croissance"
+  },
+  {
+   "de": "rccp",
+   "vers": "hypogonadisme",
+   "type": "transverse",
+   "label": "âge osseux"
+  },
+  {
+   "de": "rccp",
+   "vers": "familiale",
+   "type": "transverse",
+   "label": "âge osseux"
+  },
+  {
+   "de": "gh",
+   "vers": "tumeur_hh",
+   "type": "retour",
+   "label": "céphalées"
+  },
+  {
+   "de": "hcs",
+   "vers": "tumeur_sec",
+   "type": "transverse",
+   "label": "virilisation"
+  }
+ ]
+}

@@ -1,0 +1,548 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 98,
+  "code": "S7.4",
+  "titre": "Troubles de la parole ou du langage",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S7_Systeme_Nerveux_Neurologie/98_SSP_S7.4/json_S7.4_à_Auditer",
+  "regle_or": "Le médecin note l'heure du dernier moment vu normal, mesure la glycémie en trente secondes, active le code AVC devant tout trouble brutal, écarte l'encéphalite herpétique, la crise myasthénique et l'obstruction laryngée, puis sépare aphasie, dysarthrie, dysphonie et trouble développemental."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient parle ou comprend mal.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S7.4 · Parole et langage",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Le langage dépend des aires corticales dominantes, la parole des voies motrices et du larynx.",
+     "si": "Le patient cherche ses mots, ne comprend plus, articule mal, a une voix modifiée ou l'enfant parle peu.",
+     "geste": "Le médecin distingue aphasie, dysarthrie et dysphonie, précise l'heure de début et la vitesse d'installation, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une lésion touche les aires du langage, les voies motrices de la parole ou le larynx.",
+      "cascade": "L'aphasie altère le contenu, la dysarthrie l'articulation, la dysphonie la voix.",
+      "consequence_cible": "La cinétique d'installation oriente vers la cause vasculaire, infectieuse, tumorale ou dégénérative."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le trouble est-il brutal, fébrile, avec stridor, dysphagie ou hypoglycémie ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Heure de début · glycémie · stridor · fièvre",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un trouble brutal impose le code AVC après une glycémie capillaire ; un stridor ou une voix étouffée imposent la protection des voies aériennes.",
+     "si": "Le trouble apparaît brutalement, avec fièvre et céphalée, avec voix étouffée et bavage, ou avec voix nasonnée et fausses routes.",
+     "geste": "Le médecin mesure la glycémie en trente secondes, note la dernière heure vue normale, appelle la filière AVC, n'utilise jamais d'abaisse-langue devant une épiglottite et dépiste la dysphagie avant toute prise orale.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une ischémie, une hypoglycémie, une infection ou un œdème atteignent le langage ou les voies aériennes.",
+      "cascade": "La pénombre ischémique meurt en heures et le larynx peut se fermer.",
+      "consequence_cible": "La rapidité du tri sauve le cerveau ou la respiration."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un AVC, une hypoglycémie, une encéphalite, une crise myasthénique ou une épiglottite expliquent-ils le trouble ?",
+   "noeuds": [
+    {
+     "id": "avc",
+     "type": "rouge",
+     "label": "AVC ischémique aigu",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une aphasie ou une dysarthrie brutales imposent l'imagerie et la thrombolyse dans les 4 h 30.",
+     "si": "Le patient perd brutalement la parole ou articule mal, souvent avec faiblesse d'un côté.",
+     "geste": "Le médecin active le code AVC, demande l'imagerie, administre l'altéplase si l'hémorragie est exclue et prévient les fausses routes.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une artère sylvienne gauche s'occlut.",
+      "cascade": "La pénombre reste viable quelques heures.",
+      "consequence_cible": "L'aire de Broca ou de Wernicke meurt sans reperfusion."
+     }
+    },
+    {
+     "id": "ait",
+     "type": "rouge",
+     "label": "AIT",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une aphasie transitoire régressive en moins d'une heure impose le bilan vasculaire dans les 24 heures.",
+     "si": "Le patient a perdu la parole quelques minutes puis l'a retrouvée.",
+     "geste": "Le médecin débute la double antiagrégation après imagerie en cas de haut risque, recherche une sténose carotide et une fibrillation auriculaire.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un embole bloque puis libère une artère cérébrale.",
+      "cascade": "L'ischémie ne dure pas assez pour créer un infarctus.",
+      "consequence_cible": "Le risque d'AVC dans les jours suivants est élevé."
+     }
+    },
+    {
+     "id": "hypogly",
+     "type": "rouge",
+     "label": "Hypoglycémie sévère",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une aphasie ou une dysarthrie avec glycémie basse se corrige par le glucose IV ou le glucagon.",
+     "si": "Un diabétique sous insuline ou sulfamide présente brutalement une aphasie, une confusion ou un déficit.",
+     "geste": "Le médecin administre le glucose IV, ou le glucagon sans voie veineuse, puis recherche la cause.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cerveau manque de glucose.",
+      "cascade": "Les neurones cessent de fonctionner, parfois de façon focale.",
+      "consequence_cible": "Le déficit cède dès la correction ; il mime un AVC."
+     }
+    },
+    {
+     "id": "encephalite",
+     "type": "rouge",
+     "label": "Encéphalite herpétique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une aphasie fébrile installée en quelques jours impose l'aciclovir IV avant tout résultat.",
+     "si": "Le patient présente fièvre, céphalée, confusion et aphasie progressive sur quelques jours.",
+     "geste": "Le médecin débute l'aciclovir IV dès la suspicion, couvre une méningite bactérienne, demande l'IRM et la ponction lombaire.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "HSV-1 gagne le lobe temporal par les nerfs olfactif ou trijumeau.",
+      "cascade": "La réplication virale et l'inflammation nécrosent le cortex temporal.",
+      "consequence_cible": "L'aphasie et les crises apparaissent ; le retard d'aciclovir aggrave les séquelles."
+     }
+    },
+    {
+     "id": "myasthenie",
+     "type": "rouge",
+     "label": "Crise myasthénique",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une voix nasonnée avec dysphagie et orthopnée impose la mesure de la capacité vitale et l'immunomodulation.",
+     "si": "Un myasthénique présente une voix nasonnée qui s'éteint, des fausses routes, une faiblesse du cou et un essoufflement couché.",
+     "geste": "Le médecin mesure la capacité vitale, intube si elle tombe sous 15 à 20 mL/kg, administre immunoglobulines ou plasmaphérèse et traite le facteur déclenchant.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les anticorps bloquent les récepteurs de l'acétylcholine.",
+      "cascade": "La jonction neuromusculaire bulbaire s'épuise.",
+      "consequence_cible": "La parole, la déglutition et la respiration défaillent."
+     }
+    },
+    {
+     "id": "epiglottite",
+     "type": "rouge",
+     "label": "Épiglottite ou œdème laryngé",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une voix de patate chaude avec bavage et position du trépied impose la sécurisation des voies aériennes au bloc.",
+     "si": "Le patient présente une voix étouffée, une odynophagie atroce, un bavage et se tient assis penché en avant.",
+     "geste": "Le médecin ne couche pas le patient, n'examine pas la gorge à l'abaisse-langue et organise l'intubation au bloc, puis l'antibiothérapie.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une infection ou une allergie font gonfler l'épiglotte.",
+      "cascade": "L'œdème obstrue progressivement le larynx.",
+      "consequence_cible": "L'asphyxie peut survenir brutalement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Aphasies subaiguës et progressives",
+   "question": "Une tumeur, une maladie dégénérative ou une migraine expliquent-elles le trouble du langage ?",
+   "noeuds": [
+    {
+     "id": "sequelle",
+     "type": "profil",
+     "label": "Aphasie vasculaire séquellaire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une aphasie après AVC relève de la logopédie intensive et de la prévention secondaire.",
+     "si": "Le patient garde une aphasie de Broca, de Wernicke ou globale après un AVC.",
+     "geste": "Le médecin prescrit la logopédie intensive, l'aspirine et l'atorvastatine, ou un anticoagulant en cas de fibrillation auriculaire.",
+     "src": "DX.1",
+     "lignes": [
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un infarctus détruit les aires du langage.",
+      "cascade": "Broca donne une aphasie non fluente, Wernicke une aphasie fluente avec anosognosie.",
+      "consequence_cible": "La récupération dépend de la plasticité et de la rééducation."
+     }
+    },
+    {
+     "id": "tumeur",
+     "type": "rouge",
+     "label": "Aphasie sur tumeur cérébrale",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un manque du mot progressif sur quelques semaines impose l'IRM cérébrale.",
+     "si": "Le patient cherche de plus en plus ses mots depuis quelques semaines, parfois avec céphalées ou crises.",
+     "geste": "Le médecin demande l'IRM, prescrit la dexaméthasone en cas d'œdème et le lévétiracétam en cas de crise, puis adresse en neurochirurgie.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une tumeur infiltre les faisceaux du langage.",
+      "cascade": "L'œdème vasogénique comprime les aires voisines.",
+      "consequence_cible": "La dexaméthasone améliore vite la part liée à l'œdème."
+     }
+    },
+    {
+     "id": "app",
+     "type": "profil",
+     "label": "Aphasie primaire progressive",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un trouble du langage isolé qui s'aggrave sur des années avec autonomie conservée oriente vers une aphasie primaire progressive.",
+     "si": "Le patient perd progressivement les mots ou la grammaire depuis des années, en restant autonome.",
+     "geste": "Le médecin demande IRM et bilan neuropsychologique, prescrit la logopédie et un inhibiteur de cholinestérase dans la variante logopénique.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des protéines s'agrègent dans le réseau périsylvien ou temporal gauche.",
+      "cascade": "Le cortex s'atrophie de façon focale.",
+      "consequence_cible": "Le langage se dégrade avant les autres fonctions."
+     }
+    },
+    {
+     "id": "aura",
+     "type": "profil",
+     "label": "Aura migraineuse dysphasique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une dysphasie qui s'installe progressivement en 5 à 20 minutes puis cède avant une céphalée évoque une aura.",
+     "si": "Le patient présente un trouble du langage progressif, souvent précédé de signes visuels, suivi d'une céphalée.",
+     "geste": "Le médecin distingue l'installation progressive de l'aura du début brutal de l'AIT et prescrit une prophylaxie si les crises sont fréquentes.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une dépression corticale envahissante traverse le cortex.",
+      "cascade": "Elle atteint les aires du langage de l'hémisphère dominant.",
+      "consequence_cible": "La dysphasie apparaît puis disparaît en une heure."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Dysarthries et dysphonies",
+   "question": "Une atteinte neuromusculaire, laryngée ou fonctionnelle explique-t-elle la parole ou la voix ?",
+   "noeuds": [
+    {
+     "id": "dysarthrie",
+     "type": "profil",
+     "label": "Dysarthrie chronique ou progressive",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une voix qui s'éteint oriente vers Parkinson, une parole nasonnée épuisable vers la myasthénie, une dysarthrie avec fasciculations linguales vers la SLA.",
+     "si": "Le patient articule de plus en plus mal, avec voix faible, nasonnée ou scandée.",
+     "geste": "Le médecin recherche la cause neurologique, prescrit la lévodopa, la pyridostigmine ou le riluzole selon le cas et la logopédie.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les voies motrices de la parole sont atteintes.",
+      "cascade": "La rigidité, la faiblesse ou l'incoordination perturbent l'articulation.",
+      "consequence_cible": "Le type de dysarthrie désigne le niveau de l'atteinte."
+     }
+    },
+    {
+     "id": "dysphonie",
+     "type": "profil",
+     "label": "Dysphonie chronique",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une dysphonie de plus de trois semaines chez un fumeur impose la laryngoscopie.",
+     "si": "Le patient a une voix enrouée depuis plus de trois semaines, souvent fumeur ou buveur.",
+     "geste": "Le médecin adresse pour laryngoscopie, traite un reflux et accompagne le sevrage tabagique ; une paralysie récurrentielle fait rechercher une tumeur.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une lésion modifie la masse ou la fermeture des cordes vocales.",
+      "cascade": "La vague muqueuse vibre mal.",
+      "consequence_cible": "La voix s'altère ; un cancer laryngé doit être exclu."
+     }
+    },
+    {
+     "id": "fonctionnel",
+     "type": "profil",
+     "label": "Aphonie fonctionnelle",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une aphonie brutale avec toux sonore conservée dans un contexte de stress relève d'une approche fonctionnelle positive.",
+     "si": "Le patient chuchote brutalement sans douleur ni dyspnée, alors que sa toux reste sonore.",
+     "geste": "Le médecin vérifie l'examen laryngé, explique le mécanisme fonctionnel et prescrit la logopédie.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'adduction glottique volontaire est inhibée.",
+      "cascade": "Une modulation limbique excessive freine l'initiation de la voix.",
+      "consequence_cible": "La voix disparaît alors que les cordes fonctionnent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Enfant",
+   "question": "L'enfant présente-t-il un retard de langage ou un bégaiement ?",
+   "noeuds": [
+    {
+     "id": "retard",
+     "type": "profil",
+     "label": "Retard de langage de l'enfant",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Peu de mots à 2 ans ou une parole incompréhensible à 3 ans imposent l'audiogramme et la logopédie.",
+     "si": "Un enfant parle peu ou mal pour son âge.",
+     "geste": "Le médecin vérifie l'audition, pose des aérateurs en cas d'otite séromuqueuse et prescrit la logopédie précoce.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'émergence du langage exige une audition et des réseaux périsylviens intacts.",
+      "cascade": "Une otite séromuqueuse fait perdre 20 à 40 dB.",
+      "consequence_cible": "Le langage se construit mal sans stimulation auditive."
+     }
+    },
+    {
+     "id": "begaiement",
+     "type": "profil",
+     "label": "Bégaiement",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un bégaiement qui persiste plus de 6 à 12 mois chez l'enfant relève du programme Lidcombe.",
+     "si": "Un enfant répète des syllabes ou bloque sur certains mots.",
+     "geste": "Le médecin donne des conseils parentaux et adresse en logopédie si le bégaiement persiste ou fait souffrir l'enfant.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La planification motrice et l'exécution de la parole se désynchronisent.",
+      "cascade": "Les boucles cortico-striatales régulent mal le rythme.",
+      "consequence_cible": "Les répétitions et blocages apparaissent."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas d'aphasie"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "enfant"
+  },
+  {
+   "de": "avc",
+   "vers": "hypogly",
+   "type": "transverse",
+   "label": "glycémie d'abord"
+  },
+  {
+   "de": "avc",
+   "vers": "ait",
+   "type": "transverse",
+   "label": "régression"
+  },
+  {
+   "de": "encephalite",
+   "vers": "tumeur",
+   "type": "transverse",
+   "label": "aphasie subaiguë"
+  },
+  {
+   "de": "myasthenie",
+   "vers": "dysarthrie",
+   "type": "transverse",
+   "label": "voix nasonnée"
+  },
+  {
+   "de": "epiglottite",
+   "vers": "dysphonie",
+   "type": "transverse",
+   "label": "voix modifiée"
+  },
+  {
+   "de": "aura",
+   "vers": "ait",
+   "type": "transverse",
+   "label": "progressif ou brutal"
+  },
+  {
+   "de": "app",
+   "vers": "tumeur",
+   "type": "transverse",
+   "label": "IRM"
+  },
+  {
+   "de": "ait",
+   "vers": "sequelle",
+   "type": "transverse",
+   "label": "prévention secondaire"
+  },
+  {
+   "de": "fonctionnel",
+   "vers": "myasthenie",
+   "type": "retour",
+   "label": "exclure la myasthénie"
+  },
+  {
+   "de": "retard",
+   "vers": "begaiement",
+   "type": "transverse",
+   "label": "fluence ou retard"
+  }
+ ]
+}

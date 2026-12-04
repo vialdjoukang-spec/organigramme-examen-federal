@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme F1.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+.alerte-ssp{max-width:1200px;margin:0 auto 12px;background:#fff;border:2px solid var(--rouge);border-left-width:8px;border-radius:12px;padding:9px 14px;font-size:13px;color:#7a1d24}
+@media print{.alerte-ssp{border-color:#000!important;color:#000!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="alerte-ssp" id="alerteSSP" hidden></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 131, "code": "F1.2", "titre": "Variations des organes génitaux externes", "circuit": "MONOGRAPHIQUE", "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/131_SSP_F1.2/json_F1.2_à_Auditer", "regle_or": "Le médecin écarte d'abord la torsion du cordon, le paraphimosis, la gangrène de Fournier, le priapisme ischémique et la fracture de verge, traite la perte de sel d'un DSD néonatal sans assigner le sexe à la hâte, puis rassure devant une variation physiologique sans examen inutile."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale ou fonctionnelle", "but": "Le médecin élimine les cinq urgences qui tuent ou détruisent un organe génital en quelques heures.", "entree": "q_fournier"}, {"id": "E2", "n": "É2", "titre": "Classer la variation", "but": "Le médecin sépare l'enfant de l'adulte, puis la masse, la lésion de peau et la plainte fonctionnelle.", "entree": "q_enfant"}, {"id": "E3A", "n": "É3A", "titre": "Variation chez le nouveau-né ou l'enfant", "but": "Le médecin distingue l'ambiguïté sexuelle, l'hypospadias et le phimosis physiologique.", "entree": "q_ambigu"}, {"id": "E3B", "n": "É3B", "titre": "Tuméfaction ou masse", "but": "Le médecin distingue l'abcès de Bartholin des tuméfactions scrotales bénignes.", "entree": "q_bartholin"}, {"id": "E3C", "n": "É3C", "titre": "Lésion de la peau ou de la muqueuse", "but": "Le médecin distingue le lichen scléreux, les condylomes et les variantes normales.", "entree": "q_lichen"}, {"id": "E3D", "n": "É3D", "titre": "Plainte fonctionnelle chez la femme adulte", "but": "Le médecin cherche une séquelle de mutilation ou une atrophie hormonale.", "entree": "q_mgf"}], "passages": {"E1>E2": "Aucune urgence ne se dessine : le médecin classe maintenant la variation selon l'âge et la plainte.", "E2>E3A": "Le patient est un nouveau-né ou un jeune enfant : le médecin cherche une variation du développement.", "E2>E3B": "Une masse ou une tuméfaction se palpe : le médecin précise sa nature.", "E2>E3C": "La plainte porte sur une lésion de la peau ou de la muqueuse : le médecin l'identifie.", "E2>E3D": "Aucune masse ni lésion ne se voit : le médecin cherche une cause fonctionnelle chez la femme."}, "q": {"q_fournier": {"e": "E1", "q": "Le patient présente-t-il une douleur périnéale disproportionnée, une crépitation sous la peau ou des signes de choc ?", "pourquoi": "La gangrène de Fournier détruit les fascias en quelques heures et tue sans débridement chirurgical.", "comment": "Le médecin palpe le périnée à la recherche de crépitation, mesure les constantes, débute les antibiotiques et appelle le chirurgien.", "oui": "dx:fournier", "non": "q_bourse", "lo": "nécrose", "ln": "pas de nécrose"}, "q_bourse": {"e": "E1", "q": "Une bourse est-elle devenue brutalement douloureuse, chez un garçon, un adolescent ou un adulte ?", "pourquoi": "La torsion du cordon coupe la vascularisation du testicule, qui meurt en quelques heures.", "comment": "Le médecin examine la position du testicule et le réflexe crémastérien, met à jeun et adresse pour exploration chirurgicale en moins de six heures.", "oui": "dx:torsion", "non": "q_priapisme", "lo": "bourse aiguë", "ln": "pas de douleur"}, "q_priapisme": {"e": "E1", "q": "Une érection douloureuse et rigide, avec gland mou, dure-t-elle depuis plus de quatre heures ?", "pourquoi": "Le priapisme ischémique prive les corps caverneux d'oxygène et laisse une fibrose et une impuissance.", "comment": "Le médecin palpe le gland, réalise une gazométrie caverneuse et organise la ponction-lavage.", "oui": "dx:priapisme", "non": "q_paraph", "lo": "priapisme ischémique", "ln": "pas d'érection"}, "q_paraph": {"e": "E1", "q": "Le prépuce rétracté reste-t-il bloqué derrière un gland œdématié ?", "pourquoi": "L'anneau préputial étrangle le gland, qui gonfle et risque la nécrose.", "comment": "Le médecin comprime l'œdème puis réduit manuellement le prépuce sans attendre.", "oui": "dx:paraphimosis", "non": "q_fracture", "lo": "prépuce bloqué", "ln": "prépuce libre"}, "q_fracture": {"e": "E1", "q": "Un craquement en érection a-t-il été suivi d'une détumescence immédiate et d'un hématome de la verge ?", "pourquoi": "La rupture de l'albuginée laisse une courbure et une impuissance sans réparation chirurgicale, et peut léser l'urètre.", "comment": "Le médecin examine l'hématome en aubergine, recherche du sang au méat et adresse en urologie pour chirurgie.", "oui": "dx:fracture", "non": "q_enfant", "lo": "fracture", "ln": "pas de traumatisme"}, "q_enfant": {"e": "E2", "q": "Le patient est-il un nouveau-né ou un jeune enfant ?", "pourquoi": "Chez l'enfant, la variation relève souvent du développement et se gère sans geste précipité.", "comment": "Le médecin note l'âge et reprend la naissance et la croissance.", "oui": "q_ambigu", "non": "q_masse", "lo": "enfant", "ln": "adulte"}, "q_masse": {"e": "E2", "q": "Une tuméfaction ou une masse se palpe-t-elle au niveau d'une grande lèvre ou de la bourse ?", "pourquoi": "Une masse oriente vers un kyste, un abcès, une collection ou une tumeur.", "comment": "Le médecin palpe la masse, mesure sa taille et cherche une douleur ou une chaleur.", "oui": "q_bartholin", "non": "q_peau", "lo": "masse", "ln": "pas de masse"}, "q_peau": {"e": "E2", "q": "La plainte porte-t-elle sur une lésion visible de la peau ou de la muqueuse ?", "pourquoi": "Une lésion visible se diagnostique souvent à l'œil, avec ou sans biopsie.", "comment": "Le médecin inspecte la vulve ou la verge sous bon éclairage et décrit la lésion.", "oui": "q_lichen", "non": "q_mgf", "lo": "lésion visible", "ln": "aucune lésion"}, "q_ambigu": {"e": "E3A", "q": "Les organes génitaux du nouveau-né sont-ils ambigus, ou les gonades ne se palpent-elles pas ?", "pourquoi": "Une variation du développement sexuel peut cacher une hyperplasie congénitale des surrénales avec perte de sel mortelle.", "comment": "Le médecin demande caryotype, 17-OHP et ionogramme, et adresse à une équipe spécialisée sans assigner le sexe à la hâte.", "oui": "dx:dsd", "non": "q_meat", "lo": "ambiguïté", "ln": "organes typiques"}, "q_meat": {"e": "E3A", "q": "Le méat urétral s'ouvre-t-il sur la face ventrale de la verge, avec un prépuce en tablier dorsal ?", "pourquoi": "Un défaut de fermeture de l'urètre place le méat en position ventrale, ce qui signe l'hypospadias.", "comment": "Le médecin repère la position du méat, cherche une courbure et adresse en chirurgie pédiatrique sans circoncision préalable.", "oui": "dx:hypospadias", "non": "q_prepuce", "lo": "méat ventral", "ln": "méat normal"}, "q_prepuce": {"e": "E3A", "q": "Le prépuce ne se rétracte-t-il pas chez ce jeune enfant, sans gêne ni infection ?", "pourquoi": "Les adhérences préputiales sont physiologiques chez le jeune enfant et se libèrent avec l'âge.", "comment": "Le médecin examine sans forcer et rassure les parents.", "oui": "dx:phimosis", "non": "imp:enfant", "lo": "physiologique", "ln": "symptomatique"}, "q_bartholin": {"e": "E3B", "q": "La tuméfaction siège-t-elle dans une grande lèvre, chaude et douloureuse ?", "pourquoi": "L'obstruction du canal de la glande de Bartholin forme un kyste qui s'infecte en abcès.", "comment": "Le médecin palpe la partie postérieure de la grande lèvre et draine l'abcès.", "oui": "dx:bartholin", "non": "q_scrotum", "lo": "abcès vulvaire", "ln": "autre siège"}, "q_scrotum": {"e": "E3B", "q": "La tuméfaction scrotale est-elle indolore, et transillumine-t-elle ou forme-t-elle un paquet de veines ?", "pourquoi": "Le liquide de l'hydrocèle laisse passer la lumière ; les veines dilatées de la varicocèle se palpent comme des vers.", "comment": "Le médecin éclaire la bourse, palpe debout puis couché et demande une échographie si le testicule ne se palpe pas bien.", "oui": "dx:hydrocele", "non": "imp:masse", "lo": "liquide ou veines", "ln": "masse solide"}, "q_lichen": {"e": "E3C", "q": "Un prurit nocturne s'accompagne-t-il de plaques blanc nacré qui résistent aux antifongiques ?", "pourquoi": "Le lichen scléreux atrophie la muqueuse et expose au carcinome épidermoïde.", "comment": "Le médecin inspecte la vulve ou le gland, prescrit un dermocorticoïde puissant et biopsie toute lésion suspecte.", "oui": "dx:lichen", "non": "q_condylomes", "lo": "plaques nacrées", "ln": "pas de plaque"}, "q_condylomes": {"e": "E3C", "q": "Les lésions sont-elles exophytiques, indolores, en crête de coq ?", "pourquoi": "Les HPV 6 et 11 provoquent des proliférations épithéliales bénignes et contagieuses.", "comment": "Le médecin inspecte toute la région anogénitale, propose un dépistage des IST et traite localement.", "oui": "dx:condylomes", "non": "q_variantes", "lo": "crêtes de coq", "ln": "autre aspect"}, "q_variantes": {"e": "E3C", "q": "Les papules sont-elles petites, régulières, stables depuis la puberté et sans symptôme ?", "pourquoi": "Les papules perlées et les grains de Fordyce sont des structures normales qui ne demandent aucun traitement.", "comment": "Le médecin reconnaît l'aspect régulier, vérifie la stabilité et rassure sans examen inutile.", "oui": "dx:variantes", "non": "imp:lesion", "lo": "stable", "ln": "évolutive"}, "q_mgf": {"e": "E3D", "q": "La patiente infibulée urine-t-elle goutte à goutte, souffre-t-elle de règles bloquées ou la pénétration est-elle impossible ?", "pourquoi": "L'infibulation ferme l'orifice vulvaire et retient l'urine et le sang menstruel.", "comment": "Le médecin interroge avec tact sur l'origine et les symptômes, examine et propose une désinfibulation en centre spécialisé.", "oui": "dx:mgf", "non": "q_atrophie", "lo": "séquelle", "ln": "non concernée"}, "q_atrophie": {"e": "E3D", "q": "La patiente ménopausée ou sous traitement hormonal souffre-t-elle de sécheresse vaginale, de dyspareunie ou de cystites récidivantes ?", "pourquoi": "Le manque d'œstrogènes amincit la muqueuse vaginale et urétrale.", "comment": "Le médecin inspecte la muqueuse pâle et fine et propose un traitement local.", "oui": "dx:hormonal", "non": "imp:fonction", "lo": "atrophie", "ln": "muqueuse normale"}}, "impasses": {"enfant": {"titre": "La variation de l'enfant reste inexpliquée", "texte": "Le médecin adresse l'enfant en chirurgie ou en endocrinologie pédiatrique."}, "masse": {"titre": "Une masse solide reste inexpliquée", "texte": "Le médecin demande une échographie scrotale et adresse en urologie pour exclure une tumeur du testicule."}, "lesion": {"titre": "La lésion reste inexpliquée", "texte": "Le médecin biopsie toute lésion qui grandit, saigne ou s'ulcère et adresse en dermatologie."}, "fonction": {"titre": "La plainte fonctionnelle reste inexpliquée", "texte": "Le médecin recherche une infection, une dermatose ou une dyspareunie d'origine psychique et adresse en gynécologie."}, "retro": {"titre": "Une compression rétropéritonéale reste possible", "texte": "Le médecin demande une imagerie abdominale pour exclure une tumeur rénale ou rétropéritonéale."}, "sel": {"titre": "Une perte de sel menace le nouveau-né", "texte": "Le médecin dose sodium, potassium et glycémie, corrige la perte de sel en urgence et adresse en néonatologie."}}, "sorties": {"variantes": [{"q": "La lésion grandit-elle, saigne-t-elle ou s'ulcère-t-elle ?", "vers": "imp:lesion", "pourquoi": "Une biopsie s'impose."}], "hydrocele": [{"q": "La varicocèle est-elle à droite isolée, ou ne se vide-t-elle pas en position couchée ?", "vers": "imp:retro", "pourquoi": "Une tumeur peut comprimer la veine."}], "phimosis": [{"q": "Le prépuce gonfle-t-il à la miction ou s'infecte-t-il à répétition ?", "vers": "imp:enfant", "pourquoi": "Un phimosis symptomatique demande un avis spécialisé."}], "bartholin": [{"q": "La douleur devient-elle disproportionnée avec crépitation ou fièvre élevée ?", "vers": "q_fournier", "pourquoi": "Une gangrène de Fournier doit être exclue."}], "lichen": [{"q": "Une ulcération ou un nodule apparaît-il sur la plaque ?", "vers": "imp:lesion", "pourquoi": "Un carcinome épidermoïde doit être recherché par biopsie."}], "dsd": [{"q": "Le nouveau-né vomit-il, se déshydrate-t-il ou présente-t-il une hyponatrémie ?", "vers": "imp:sel", "pourquoi": "Une crise de perte de sel menace sa vie."}]}, "dx": {"torsion": {"id": "torsion", "type": "rouge", "label": "Torsion du cordon spermatique", "dx": ["DX.11"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Une bourse aiguë douloureuse chez l'adolescent impose l'exploration chirurgicale en moins de six heures.", "si": "L'adolescent ressent une douleur testiculaire brutale avec nausées et un testicule ascensionné.", "geste": "Le médecin met à jeun, appelle l'urologue, explore au bloc en moins de six heures et fixe les deux testicules.", "src": "DX.11", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le testicule en battant de cloche tourne librement.", "cascade": "La rotation comprime d'abord les veines puis les artères.", "consequence_cible": "Le testicule se nécrose après six heures."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique d'urgence chirurgicale, analgésie adaptée SwissPedDose et gestes", "colonnes": ["Phase de prise en charge", "Mesures immédiates et posologies suisses (AIPS / SwissPedDose)", "Stratégie chirurgicale et escalade", "Erreurs critiques et gestes proscrits"], "lignes": [["Accueil aux urgences (T0)", "Mise à jeun strict immédiate, appel urologue/chirurgien pédiatre et bloc opératoire ; pose VVP fiable pour antalgie sans remplir ni oxygéner inutilement un jeune sujet stable.", "Si douleur intense pendant acheminement : paracétamol 1 g IV (15 mg/kg/6 h chez enfant < 50 kg) + morphine IV titrée si EVA >= 7 (2-3 mg/5 min adulte ou 0,05-0,1 mg/kg pédiatrique) + ondansétron 4 mg IV (0,1 mg/kg enfant) si vomissements.", "NE JAMAIS RETARDER LE BLOC PAR UNE ÉCHOGRAPHIE si suspicion clinique forte ; proscrire AINS préopératoires immédiats (risque hémorragique)."], ["Bloc opératoire urgent (< 6 heures)", "Anesthésie générale rapide ; abord scrotal médian sur le raphé ; détorsion et réchauffement 10-15 minutes dans sérum physiologique tiède à 37 °C.", "Si testicule viable : orchidopexie bilatérale par fils non résorbables ; si nécrose irréversible : orchidectomie + orchidopexie préventive controlatérale.", "NE JAMAIS OMETTRE L'ORCHIDOPEXIE CONTROLATÉRALE (anomalie en battant de cloche bilatérale) ; éviter énoxaparine systématique inutile en ambulatoire jeune."], ["Détorsion manuelle (uniquement si délai bloc > 1-2 h)", "Sous analgésie efficace : manœuvre en livre ouvert (rotation du testicule de dedans en dehors vers la cuisse) sous contrôle de la disparition douloureuse.", "Même si la douleur cède complètement après détorsion manuelle externe : exploration chirurgicale et orchidopexie bilatérale obligatoires rapidement.", "NE JAMAIS CONSIDÉRER LA DÉTORSION MANUELLE COMME DÉFINITIVE ni renvoyer le patient sans fixation bilatérale."], ["Postopératoire immédiat et à distance", "Relais antalgique 3-5 jours : paracétamol 1 g/6 h PO (15 mg/kg/6 h SwissPedDose) +/- ibuprofène 400 mg 3×/j après H24 si œdème sans hématome.", "Contrôle clinique à J10-J15 puis volume testiculaire à 3-6 mois ; prothèse testiculaire en silicone à froid à 3-6 mois si orchidectomie.", "Pas d'antibiotique postopératoire prolongé sur torsion simple sans infection ; pas de pose de prothèse en urgence septique."]], "fichier": "DX.11.json"}}, "paraphimosis": {"id": "paraphimosis", "type": "rouge", "label": "Paraphimosis étranglé", "dx": ["DX.12"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un prépuce rétracté qui ne revient pas avec un gland œdématié impose la réduction manuelle urgente.", "si": "Le patient a décalotté et ne parvient plus à recalotter, le gland gonfle et devient douloureux.", "geste": "Le médecin pratique un bloc pénien sans adrénaline, réduit manuellement, incise l'anneau en cas d'ischémie et propose une circoncision à distance.", "src": "DX.12", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'anneau préputial forme un garrot.", "cascade": "Le drainage lymphatique et veineux se bloque tandis que le sang artériel arrive.", "consequence_cible": "L'œdème puis l'ischémie du gland s'installent."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet : bloc pénien sans adrénaline, réduction, incision dorsale et circoncision à froid", "colonnes": ["Indication et phase", "Prescription et geste de 1re ligne (AIPS / SwissPedDose)", "Escalade chirurgicale et posologies post-geste", "Contre-indications absolues et règles de sécurité"], "lignes": [["Réduction manuelle urgente (stade congestif)", "Bloc pénien à la lidocaïne 1 % pure sans adrénaline (3-5 mL à 10 h et 2 h, max 4,5 mg/kg adulte ou 3-4 mg/kg enfant SwissPedDose) + compression continue 5-10 minutes (+ glace protégée ou sucre granulé si besoin) + manœuvre bimanuelle.", "Si échec après compression et méthode osmotique : incision dorsale longitudinale urgente à 12 heures (under bloc pénien ou AG).", "ADRÉNALINE FORMELLEMENT CONTRE-INDIQUÉE (nécrose terminale du gland) ; PROSCRIRE Ringer-Lactate, oxygène et énoxaparine systématiques."], ["Forme ischémique critique (gland noirâtre / phlyctènes)", "Incision dorsale urgente immédiate de l'anneau constricteur sans perte de temps en manœuvres osmotiques longues.", "Exploration de la vitalité du gland et débridement limité si nécrose superficielle ; antalgie par paracétamol 1 g/6 h PO (15 mg/kg/6 h enfant).", "Ne jamais s'acharner sur une réduction manuelle brutale au risque de déchirer la muqueuse ou d'aggraver l'ischémie."], ["Post-réduction et surinfection éventuelle", "Maintien du prépuce recalotté 7-10 jours ; paracétamol 1 g/6 h PO 24-72 h si douleur résiduelle ; aucune antibiothérapie systématique sur forme non infectée.", "Uniquement si balanite purulente ou ulcère surinfecté : co-amoxicilline 1 g (875/125 mg) 2-3×/j PO 5-7 j (clindamycine si allergie) ou clotrimazole topique si candidose.", "Éviter l'ibuprofène en cas de saignement actif post-incision dorsale ou d'insuffisance rénale (DFG < 30 mL/min)."], ["Prévention des récidives à froid (4-6 semaines)", "Une fois l'œdème résorbé : circoncision (posthectomie) ou plastie préputiale programmée à froid (ou dermocorticoïde bétaméthasone 0,05 % 4-8 sem. si anneau modéré non fibreux).", "Résection histologique systématique de la pièce opératoire si plaques blanchâtres évocatrices de lichen scléreux.", "Ne pas réaliser de circoncision définitive en phase aiguë très œdémateuse (lâchage fréquent des sutures après dégonflement)."]], "fichier": "DX.12.json"}}, "fournier": {"id": "fournier", "type": "rouge", "label": "Gangrène de Fournier", "dx": ["DX.13"], "urgence": "immédiat", "famille": "F5 · Immunité et inflammation", "court": "Une douleur périnéale disproportionnée avec crépitation et choc impose le débridement chirurgical immédiat.", "si": "Le patient, souvent diabétique, présente une douleur intense du périnée, une peau violacée, une crépitation et de la fièvre.", "geste": "Le médecin réanime, prélève les hémocultures, débute une antibiothérapie large et adresse pour débridement radical au bloc avec second look.", "src": "DX.13", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Des bactéries aérobies et anaérobies agissent en synergie.", "cascade": "Les aérobies abaissent l'oxygène et les anaérobies prolifèrent le long des fascias.", "consequence_cible": "La nécrose s'étend vite et le choc septique menace la vie."}, "traitement": {"titre": "Fenêtre 1 — Protocole médico-chirurgical suisse chiffré de la gangrène de Fournier (Compendium)", "colonnes": ["Phase clinique aiguë", "Intervention chirurgicale et réanimatoire urgente", "Antibiothérapie et pharmacothérapie chiffrée", "Contre-indications et surveillance"], "lignes": [["Accueil urgences / déchoquage (H0-H1)", "2 VVP gros calibre, O2 titré (SpO2 92-96 %), 2 séries hémocultures, remplissage Ringer-Lactate 30 mL/kg en 3 h + noradrénaline si PAM < 65 mmHg", "Pipéracilline-tazobactam 4,5 g IV/6 h (ou méropénème 1-2 g IV/8 h) + clindamycine 600-900 mg IV/8 h + vancomycine 25-30 mg/kg charge (ou linézolide 600 mg/12 h)", "PROSCRIRE formellement les AINS ; ne jamais retarder antibiothérapie ni bloc opératoire pour imagerie ou score LRINEC"], ["Bloc opératoire initial d'urgence", "Débridement radical complet de tous fascias et peaux nécrotiques grisâtres jusqu'en berge saine saignante + préservation testicules sains + prélèvements profonds", "Poursuite antibiothérapie IV large + analgésie paracétamol 1 g IV/6 h + morphine titrée 2-3 mg IV/5 min ; rappel antitétanique si besoin", "Colostomie ou cathéter sus-pubien si souillure fécale ou atteinte urétrale ; jamais de simple incision limitée"], ["Second look (H24-H48) et soins intensifs", "Révision chirurgicale systématique au bloc à 24-48 h ; excision de toute nécrose résiduelle ; mise en place de pansement VAC (-75 à -125 mmHg) après contrôle septique", "Désescalade antibiotique ciblée à 48-72 h sur cultures profondes (durée totale 7-14 j post-dernier débridement sain) + insuline IV (cible 6-10 mmol/L) + énoxaparine 40 mg/j SC post-hémostase", "Arrêt définitif des inhibiteurs SGLT2 ; monitorage continu lactates, créatinine, diurèse > 0,5 mL/kg/h et résiduels vancomycine"], ["Phase de reconstruction et cicatrisation", "Renouvellement VAC tous les 2-3 jours jusqu'à bourgeonnement propre puis greffes cutanées minces ou lambeaux fasciocutanés plastiques", "Relais analgésique oral adapté sans AINS, hyperalimentation protéino-énergétique (diététicien ASDD), optimisation glycémique sans iSGLT2", "Surveillance infectieuse locale, reprise progressive mobilité et soins à domicile coordonnés Spitex/CMS"]], "fichier": "DX.13.json"}}, "priapisme": {"id": "priapisme", "type": "rouge", "label": "Priapisme ischémique", "dx": ["DX.14"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Une érection douloureuse, rigide, avec gland mou depuis plus de quatre heures impose la ponction-lavage.", "si": "Le patient drépanocytaire ou sous trazodone ou antipsychotique présente une érection douloureuse prolongée.", "geste": "Le médecin pratique la gazométrie caverneuse, la ponction-lavage au trocart 19G, la phényléphrine intracaverneuse et adresse au bloc en cas d'échec.", "src": "DX.14", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le blocage alpha-1 ou une occlusion microvasculaire empêchent la détumescence.", "cascade": "Le sang stagne et devient hypoxique et acide.", "consequence_cible": "Les corps caverneux se fibrosent et la fonction érectile se perd."}, "traitement": {"titre": "Fenêtre 1 — Protocole d'urgence suisse du priapisme ischémique et escalade chirurgicale (Compendium)", "colonnes": ["Palier temporel ou sévérité", "Geste technique et posologie chiffrée", "Alternative ou escalade thérapeutique", "Contre-indications et surveillance"], "lignes": [["Priapisme ischémique > 4 h (étape 1 : installation et analgésie)", "Monitorage continu PA + ECG + VVP + paracétamol 1 g IV +/- morphine titrée 2-3 mg IV/5 min + bloc pénien dorsal lidocaïne 1 % (10-20 mL) SANS adrénaline", "Hydratation IV + O2 si hypoxémie dès l'accueil en cas de drépanocytose sans retarder la ponction", "CONTRE-INDICATION ABSOLUE à l'adrénaline dans l'anesthésie locale pénienne ; proscrire l'attente passive sous glace seule"], ["Étape 2 : décompression et lavage caverneux", "Ponction latérale 19G à 3 h ou 9 h : prélever 5 mL pour gazométrie immédiate puis aspirer 30-100 mL de sang noirâtre + lavage fractionné 20 mL NaCl 0,9 % stérile", "Répéter l'aspiration douce et le lavage salin jusqu'à obtenir un retour sanguin rouge mieux oxygéné", "Éviter le paquet dorsal à 12 h et l'urètre à 6 h ; interrompre la phényléphrine si le sang initial montre pO2 > 90 mmHg (haut débit)"], ["Étape 3 : phényléphrine intracaverneuse titrée", "Phényléphrine diluée à 100 µg/mL : bolus intracaverneux de 100 à 200 µg (1-2 mL) toutes les 3-5 minutes jusqu'à détumescence complète (dose maximale 1 mg / 1 h)", "Si HTA sévère pendant titration : espacer ou réduire à 50-100 µg par bolus et anticiper le recours chirurgical", "Surveillance PA toutes les 2 min et ECG continu ; CI si HTA maligne incontrôlée, coronaropathie instable grave ou IMAO récent"], ["Échec après 60 minutes ou cause hématologique", "Transfert immédiat au bloc opératoire pour shunt distal cavernoglandulaire (Winter / T-shunt Al-Ghorab) ou proximal (Quackels) si échec distal", "LMC hyperleucocytaire : hydroxyurée 50 mg/kg/j +/- leucaphérèse urgente ; si vu > 36-48 h avec fibrose : discuter implant pénien", "Surveillance 2-4 h après détumescence réussie sous pansement léger non constrictif avant sortie ; arrêt du médicament inducteur"]], "fichier": "DX.14.json"}}, "fracture": {"id": "fracture", "type": "rouge", "label": "Fracture des corps caverneux ou avulsion génitale", "dx": ["DX.15"], "urgence": "urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un craquement en érection suivi d'une détumescence immédiate et d'un hématome en aubergine signe une fracture de verge.", "si": "Le patient entend un craquement pendant un rapport, perd son érection et présente une verge gonflée et violacée.", "geste": "Le médecin met à jeun, recherche une atteinte urétrale par urétrocystographie et adresse pour réparation chirurgicale.", "src": "DX.15", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'albuginée s'amincit en érection.", "cascade": "Une hyperflexion brutale la déchire.", "consequence_cible": "L'hématome et la courbure séquellaire menacent la fonction."}, "traitement": {"titre": "Fenêtre 1 — Protocole médico-chirurgical suisse chiffré des traumatismes génitaux aigus (Compendium)", "colonnes": ["Tableau traumatique aigu", "Prise en charge immédiate aux urgences", "Traitement chirurgical urgent et postopératoire", "Contre-indications et surveillance"], "lignes": [["Fracture des corps caverneux isolée (< 24 h)", "À jeun + VVP + paracétamol 1 g IV/6 h +/- morphine titrée 2-3 mg IV/5 min si EVA >= 7 ; pas de retard d'imagerie si triade typique", "Exploration chirurgicale < 24 h : céfazoline 2 g IV induction + évacuation hématome + suture albuginée fil résorbable lent", "Éviter AINS en préopératoire ; abstinence sexuelle stricte 4-6 semaines ; contrôle douleur EVA H1/J7 et suivi urologique M1 et M3"], ["Fracture de verge avec suspicion d'atteinte urétrale (10-20 %)", "Même préparation urgente + urétrocystographie rétrograde prudente ou urétroscopie au bloc ; amoxicilline-clavulanate 2,2 g IV si brèche confirmée", "Réparation chirurgicale concomitante de la brèche albuginéale et de l'urètre sur sonde tuteur 16 Ch (10-14 j) ou cystostomie sus-pubienne", "CONTRE-INDICATION ABSOLUE AU SONDAGE VÉSICAL AVEUGLE ; surveiller sténose urétrale et jet urinaire à M1 et M3"], ["Avulsion cutanée ou plaie ouverte des OGE / morsure", "Compression douce par compresses stériles humides + bilan tétanos + amoxicilline-clavulanate 2,2 g IV puis 1 g 3x/j PO 5-7 j + antalgie titrée", "Parage économe au bloc sous anesthésie, vérification testiculaire et urétrale, fermeture sans tension ou enfouissement/greffe cutanée", "Surveillance infectieuse locale précoce ; mobilisation précoce ; énoxaparine 40 mg/j SC uniquement si alitement prolongé post-hémostase"], ["Rupture veine dorsale superficielle ou hématome vulvaire", "Veine dorsale (albuginée intacte prouvée) : repos, froid doux, paracétamol ; Hématome vulvaire expansif : contrôle PA/Hb + bilan sous AG", "Hémostase sélective et évacuation uniquement si hématome vulvaire expansif instable ou rupture d'albuginée découverte", "Contrôler méat urétral, vagin et sphincters chez la femme ; dépister violences conjugales ou sexuelles en entretien privé"]], "fichier": "DX.15.json"}}, "dsd": {"id": "dsd", "type": "profil", "label": "Variations du développement sexuel (DSD)", "dx": ["DX.8"], "urgence": "semi-urgent", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Des organes génitaux ambigus à la naissance imposent le caryotype, la 17-OHP et l'ionogramme, sans assignation hâtive.", "si": "Le nouveau-né présente une clitoromégalie, une fusion labio-scrotale, un hypospadias proximal ou des testicules non palpés.", "geste": "Le médecin traite immédiatement une perte de sel par remplissage et hydrocortisone, réalise caryotype, SRY et 17-OHP, et réunit une équipe spécialisée.", "src": "DX.8", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le déficit en 21-hydroxylase bloque cortisol et aldostérone.", "cascade": "L'ACTH dévie la synthèse vers les androgènes.", "consequence_cible": "La virilisation et la perte de sel apparaissent."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique d'urgence et chronique chiffré (SwissPedDose / Swissmedic)", "colonnes": ["Situation clinique", "Traitement d'attaque chiffré", "Traitement de fond et relais chronique", "Interdits absolus et surveillance"], "lignes": [["Urgence vitale : syndrome de perte de sel néonatale (HCS) J7-J14", "Remplissage NaCl 0,9 % 20 mL/kg IV rapide + hydrocortisone 25 mg IV bolus immédiat puis 25 à 50 mg/j IV (50-100 mg/m2/j)", "Relais oral dès stabilisation : hydrocortisone 10-15 mg/m2/j en 3 prises + fludrocortisone 0,05-0,2 mg/j + NaCl oral 1-2 g/j chez le nourrisson", "Ne jamais attendre le caryotype pour traiter la perte de sel ; monitorage ECG continu si hyperkaliémie >= 6,5 mmol/L."], ["Éducation d'urgence et prophylaxie des crises surrénaliennes", "Doubler ou tripler immédiatement la dose d'hydrocortisone orale dès fièvre >= 38,5 °C, infection ou traumatisme", "Injection IM immédiate d'hydrocortisone 25 mg (nourrisson), 50 mg (enfant) ou 100 mg (adulte) si vomissements + appel 144", "Toujours porter la carte d'urgence surrénalienne ; ne jamais interrompre brutalement les corticoïdes."], ["Induction pubertaire et substitution hormonale à long terme", "Féminine : œstradiol transdermique progressif (1/8 à 1/4 de patch 25 microgrammes/24 h) ; Masculine : énanthate testostérone 25-50 mg IM/4 semaines", "Paliers sur 2-3 ans puis dose adulte ; ajouter progestérone micronisée 200 mg/j 12 j/mois uniquement si utérus présent ; vitamine D3 400-800 UI/j", "Aucune hormonothérapie irréversible sans consentement informé ; contrôler âge osseux annuel et DEXA."], ["Décision chirurgicale et surveillance tumorale (gonadoblastome)", "Abstention chirurgicale cosmétique durant la petite enfance (génitoplastie féminisante différée)", "Surveillance IRM/échographie annuelle si gonade conservée avec chromosome Y ; gonadectomie ciblée si haut risque tumoral avéré", "INTERDICTION ÉTHIQUE de toute chirurgie irréversible non urgente avant capacité de discernement (NEK/CNE, CC article 16)."]], "fichier": "DX.8.json"}}, "hypospadias": {"id": "hypospadias", "type": "profil", "label": "Hypospadias et anomalies mineures de la verge", "dx": ["DX.7"], "urgence": "chronique", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Un méat urétral ventral avec tablier préputial dorsal signe un hypospadias.", "si": "Le nouveau-né présente un prépuce ouvert en dessous et un méat situé sur la face ventrale de la verge.", "geste": "Le médecin interdit la circoncision, planifie la chirurgie et recherche un DSD si l'hypospadias est proximal ou associé à une cryptorchidie.", "src": "DX.7", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La dihydrotestostérone ferme normalement l'urètre pénien.", "cascade": "La fusion de la gouttière urétrale reste incomplète.", "consequence_cible": "Le méat s'ouvre en position ventrale."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré pédiatrique (SwissPedDose / Swissmedic)", "colonnes": ["Axe thérapeutique", "Conduite et posologie exacte (SwissPedDose)", "Prise en charge chirurgicale et soins locaux", "Contre-indications absolues et surveillance"], "lignes": [["Règle néonatale et calendrier chirurgical", "Préservation absolue du tablier préputial dorsal dès la salle de naissance ; annonce précoce à l'AI (OIC)", "Urétroplastie idéale entre 6 et 18 mois ; orchidopexie associée idéale avant 12 à 18 mois (au mieux 6-12 mois)", "CONTRE-INDICATION FORMELLE à la circoncision néonatale (même rituelle) avant avis urologique pédiatrique."], ["Analgésie postopératoire pédiatrique (SwissPedDose)", "Paracétamol 15 mg/kg/prise PO/IR toutes les 6 h (max 60 mg/kg/j) + ibuprofène 5-10 mg/kg/prise PO toutes les 6-8 h dès 6 mois (max 30 mg/kg/j)", "Bloc caudal ou pénien peropératoire par ropivacaïne ; oxybutynine 0,2 mg/kg/prise 2-3x/j uniquement si spasmes vésicaux sur sonde", "Jamais de posologie adulte chez le nourrisson ; vérifier l'hydratation avant ibuprofène."], ["Soins de la sonde et pansement post-urétroplastie", "Maintien de la sonde tuteur 3 à 10 jours en double couche ; vaseline stérile ou dexpanthénol à chaque change", "Bains de siège tièdes quotidiens dès retrait de sonde ; érythème mycosique traité par nystatine ou clotrimazole topique", "Éviter jeux à cheval 4 semaines ; surveiller fuite ventrale (fistule) et calibre du jet (sténose)."], ["Urgence métabolique si forme DSD / HCS décompensée", "Remplissage NaCl 0,9 % 20 mL/kg IV en bolus renouvelable + hydrocortisone IV 25 mg bolus puis 25-50 mg/j en perfusion ou fractionné", "Correction progressive de l'hyponatrémie et surveillance de l'hyperkaliémie à l'ECG en soins intensifs néonatals", "Ne jamais laisser sortir un nouveau-né avec hypospadias proximal et bourses vides sans ionogramme et 17-OHP."]], "fichier": "DX.7.json"}}, "hormonal": {"id": "hormonal", "type": "profil", "label": "Atrophie génito-urinaire ou effets hormonaux d'affirmation de genre", "dx": ["DX.5"], "urgence": "chronique", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une sécheresse vaginale avec dyspareunie et cystites récidivantes après la ménopause signe une atrophie génito-urinaire.", "si": "La femme ménopausée ou la personne trans sous hormones présente sécheresse, brûlures, fissures ou modifications génitales.", "geste": "Le médecin propose des hydratants vaginaux, l'œstriol vaginal et accompagne l'hormonothérapie d'affirmation de genre.", "src": "DX.5", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les œstrogènes manquent.", "cascade": "L'épithélium s'amincit et les lactobacilles disparaissent.", "consequence_cible": "Les infections et la dyspareunie s'installent."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré des modifications hormonales génitales (Swissmedic/AIPS)", "colonnes": ["Indication clinique", "Prescription de première ligne (posologie exacte)", "Escalade et situations particulières", "Contre-indications et suivi"], "lignes": [["Syndrome génito-urinaire de la ménopause — volet non hormonal", "Hydratants vaginaux à l'acide hyaluronique ou polycarbophile 2 à 3 fois par semaine au coucher + lubrifiant aqueux ou siliconé avant les rapports", "Associés aux œstrogènes locaux si symptômes modérés à sévères ou cystites récidivantes ; dilatateurs vaginaux progressifs si sténose", "Éviter les lubrifiants gras avec préservatifs en latex ; aucune contre-indication oncologique."], ["Syndrome génito-urinaire de la ménopause — œstrogènes vaginaux", "Œstriol vaginal 0,5 mg (ovule ou crème) 1 fois par jour pendant 14 à 21 jours puis 0,5 mg 2 fois par semaine ; ou œstradiol comprimé vaginal 10 microgrammes par jour 14 jours puis 2 fois par semaine", "Formulation ultra-faible d'œstriol 0,03 mg 1 ovule par jour puis 2 fois par semaine si patiente très âgée ; progestatif inutile aux faibles doses", "Contre-indiqué si métrorragies non explorées ou cancer hormonodépendant actif ; accord oncologue requis si antécédent de cancer du sein."], ["Atrophie vaginale de l'homme transgenre sous testostérone", "Œstriol vaginal 0,5 mg ou œstradiol 10 microgrammes vaginal 1 fois par jour 14 jours puis 2 fois par semaine en entretien", "Privilégier ovule ou comprimé vaginal peu contraignant ; compatibilité complète avec le maintien de la testostérone systémique", "Réévaluation clinique à 4 à 8 semaines ; poursuivre le frottis cervical SSGO si le col utérin reste présent."], ["Hormonothérapie masculinisante d'affirmation de genre", "Testostérone gel transdermique 20 à 60 mg/jour ou énanthate de testostérone 250 mg IM toutes les 2 à 4 semaines ou undécanoate 1000 mg IM toutes les 10 à 14 semaines après dose de charge", "Relais de l'énanthate vers l'undécanoate ou le gel si fluctuations d'humeur ou élévation excessive de l'hématocrite", "Contre-indiqué si grossesse ou hématocrite supérieur à 54 % ; bilan trimestriel an 1 puis semestriel/annuel."]], "fichier": "DX.5.json"}}, "bartholin": {"id": "bartholin", "type": "profil", "label": "Kyste ou abcès de la glande de Bartholin", "dx": ["DX.10"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Une tuméfaction douloureuse et chaude d'une grande lèvre signe un abcès de Bartholin.", "si": "La patiente ressent une masse douloureuse à la partie inférieure de la vulve qui gêne la marche.", "geste": "Le médecin incise et draine l'abcès, ajoute un antibiotique si une cellulite existe et recherche une IST par PCR.", "src": "DX.10", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le canal excréteur s'obstrue et le mucus s'accumule.", "cascade": "Les bactéries colonisent le kyste.", "consequence_cible": "L'abcès se forme et devient douloureux."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet, analgésie, drainage et antibiothérapie ciblée AIPS", "colonnes": ["Situation clinique", "1re ligne urgente et gestes (AIPS / SGGG)", "Escalade, relais et posologies suisses exactes", "Contre-indications absolues et règles de sécurité"], "lignes": [["Kyste asymptomatique (< 40 ans)", "Abstention thérapeutique complète, réassurance claire et bains de siège tièdes 10-15 minutes si gêne minime.", "Si gêne mécanique persistante ou dyspareunie : marsupialisation ou cathéter de Word électif.", "Ne pas opérer inutilement un petit kyste asymptomatique ; pas d'antibiotique ni antalgique systématique."], ["Abcès collecté non compliqué (immunocompétente)", "Incision-drainage sous anesthésie locale (lidocaïne 1 % pure après crème EMLA) ou bloc pudendal + pose cathéter de Word (gonflé 2-3 mL NaCl 0,9 %) ou marsupialisation + prélèvement pus et PCR IST.", "Antalgie post-drainage 48-72 h : paracétamol 1 g/6 h PO (max 4 g/j) + ibuprofène 400-600 mg 3×/j PO <= 5 j (hors grossesse/IR) ; tramadol 50 mg si EVA >= 7 avant drainage.", "JAMAIS D'ANTIBIOTHÉRAPIE SEULE SUR ABCÈS COLLECTÉ ; pas d'antibiotique post-drainage systématique si absence de cellulite, fièvre ou IST."], ["Abcès avec cellulite étendue, fièvre, grossesse ou diabète", "Drainage chirurgical urgent + co-amoxicilline 1 g (875/125 mg) 2 à 3 fois par jour PO pendant 5 à 7 jours (ou 1,2 g IV/8 h si hospitalisation).", "Si allergie bêta-lactamines : clindamycine 300-600 mg 3×/j PO (ou 600 mg IV/8 h) ; si sepsis sévère ou fasciite suspectée : bloc opératoire urgent + pipéracilline-tazobactam.", "Proscrire doxycycline et fluoroquinolones durant la grossesse ; contrôler la glycémie chez toute patiente diabétique."], ["PCR IST positive ou bartholinite chronique / > 40 ans", "Si gonocoque : ceftriaxone 1 g IV/IM dose unique + doxycycline 100 mg 2×/j 7 j ; si Chlamydia seul : doxycycline 100 mg 2×/j 7 j (azithromycine 1 g DU si grossesse).", "Si bartholinite chronique récidivante : bartholinectomie complète à froid ; si > 40-45 ans : biopsie systématique ou exérèse complète.", "JAMAIS de bartholinectomie en phase aiguë abcédée ; traiter obligatoirement le partenaire si IST confirmée."]], "fichier": "DX.10.json"}}, "condylomes": {"id": "condylomes", "type": "profil", "label": "Condylomes acuminés", "dx": ["DX.3"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Des lésions exophytiques indolores en crête de coq signent des condylomes à HPV 6 et 11.", "si": "Le patient remarque des excroissances génitales ou anales indolores après des partenaires multiples.", "geste": "Le médecin réalise le bilan IST, traite par imiquimod ou cryothérapie et biopsie une lésion atypique.", "src": "DX.3", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le HPV pénètre les kératinocytes basaux par des micro-abrasions.", "cascade": "L'ADN viral reste épisomal et stimule la prolifération.", "consequence_cible": "Les verrues se forment sans transformation maligne."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué des condylomes acuminés, grossesse et escalade suisse", "colonnes": ["Profil clinique du patient", "Traitement de 1re ligne (posologies AIPS)", "Escalade en 2e ligne / récidive", "Contre-indications absolues et surveillance"], "lignes": [["Adulte immunocompétent avec petites lésions externes accessibles", "Imiquimod 5 % crème 3x/semaine au coucher (laver après 6-10 h, max 16 sem.) OU podophyllotoxine 0,15 % crème 2x/j 3 j/semaine (max 4 cycles) OU sinécatéchines 10 % 3x/j", "En cas d'échec partiel ou persistance à 4-8 semaines : relais vers cryothérapie à l'azote liquide ou acide trichloroacétique 80-90 % au cabinet", "Proscrire paracétamol inutile et dermocorticoïdes ; contraception obligatoire sous podophyllotoxine."], ["Lésions kératinisées, peu nombreuses ou préférence pour geste rapide", "Cryothérapie à l'azote liquide (10-20 s, double cycle) toutes les 1-3 semaines OU TCA 80-90 % hebdomadaire avec vaseline péri-lésionnelle", "Si lésions volumineuses ou récidives > 3 séances : exérèse tangentielle, électrocoagulation ou vaporisation laser CO2 sous anesthésie locale", "Lidocaïne sans adrénaline uniquement sur le pénis ; protéger la peau saine autour du TCA."], ["Femme enceinte porteuse de condylomes vulvo-vaginaux", "Cryothérapie à l'azote liquide ou TCA 80-90 % appliqué avec précision sur chaque lésion jusqu'à blanchiment (option sûre pendant la grossesse)", "Si lésions volumineuses obstructives : exérèse chirurgicale ou laser CO2 au 2e-3e trimestre ; césarienne uniquement si obstacle mécanique majeur", "CONTRE-INDICATION ABSOLUE : podophyllotoxine (tératogène), imiquimod et sinécatéchines."], ["Atteinte intra-méatique, intra-anale ou patient immunodéprimé", "Bilan spécialisé (urétroscopie / anuscopie haute résolution), biopsie des zones suspectes et destruction dirigée au cabinet/bloc (laser CO2 ou exérèse)", "Suivi rapproché trimestriel et optimisation immunitaire (antirétroviraux VIH) ; imiquimod adjuvant externe après cicatrisation", "Ne jamais appliquer de topique caustique aveuglément dans le méat urétral ou le canal anal."]], "fichier": "DX.3.json"}}, "lichen": {"id": "lichen", "type": "profil", "label": "Lichen scléreux génital", "dx": ["DX.4"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Un prurit vulvaire nocturne avec plaques blanc nacré résistant aux antifongiques signe un lichen scléreux.", "si": "La patiente souffre de démangeaisons intenses la nuit, ou l'homme présente un phimosis récent avec une peau blanchâtre.", "geste": "Le médecin traite par clobétasol en attaque puis en entretien et assure un suivi annuel pour dépister un carcinome.", "src": "DX.4", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les lymphocytes T et les anticorps anti-ECM1 attaquent le derme.", "cascade": "Les fibres élastiques disparaissent et le derme se sclérose.", "consequence_cible": "La peau devient pâle, fragile et se rétracte."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet du lichen scléreux génital (AIPS, schéma dégressif 3 mois et escalade)", "colonnes": ["Phase thérapeutique", "Prescription de 1re intention (posologies suisses AIPS)", "2e ligne et prise en charge chirurgicale", "Précautions, tolérance et suivi obligatoire"], "lignes": [["Attaque initiale (mois 1 à 3) — Femme, homme et enfant", "Propionate de clobétasol 0,05 % pommade (demi-phalangette ~0,25-0,5 g le soir) : 1x/j durant le 1er mois, puis 1 jour sur 2 durant le 2e mois, puis 2x/semaine durant le 3e mois + émollients neutres 2x/j", "Si intolérance documentée aux dermocorticoïdes : tacrolimus 0,1 % pommade (0,03 % si enfant >= 2 ans) 2x/j pendant 8-12 semaines sous suivi spécialisé", "Préférer la pommade à la crème (zéro alcool irritant) ; vérifier contrôle clinique obligatoire à 3 mois."], ["Entretien au long cours (après 3 mois et à vie)", "Propionate de clobétasol 0,05 % pommade : 1 à 2 applications par semaine au long cours sur les zones antérieurement atteintes + soins barrières quotidiens (vaseline ou dexpanthénol)", "En cas de poussée aiguë de prurit ou fissures sous entretien : reprise temporaire 1x/j pendant 2-4 semaines puis retour à 1-2x/semaine", "Ne jamais interrompre définitivement l'entretien : réduit rechutes, synéchies et risque de carcinome (4-5 %)."], ["Atteinte masculine préputiale ou sténose méatique", "Essai de clobétasol 0,05 % 1x/j 4-8 semaines si phimosis débutant ; si sténose fixée ou échec : circoncision (posthectomie) souvent curative", "Si sténose méatique ou urétrale serrée : méatoplastie ou urétroplastie par greffe muqueuse buccale + suivi débitmétrique", "Histologie systématique de la pièce de circoncision ; surveiller le gland à long terme."], ["Complication infectieuse ou atrophie vaginale associée", "Si candidose surajoutée : clotrimazole 1 % crème 2x/j 7-10 j (ou fluconazole 150 mg PO unique) ; si SGUM interne ménopausique : œstriol ovules ou crème vaginale", "Si sténose introïtale sévère persistante après refroidissement complet : périnéotomie / désynéchie sous couverture de clobétasol post-opératoire", "Ne jamais opérer les synéchies vulvaires en phase inflammatoire active sans encadrement cortisonique."]], "fichier": "DX.4.json"}}, "hydrocele": {"id": "hydrocele", "type": "profil", "label": "Hydrocèle et varicocèle", "dx": ["DX.9"], "urgence": "chronique", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Une tuméfaction scrotale indolore qui transillumine signe une hydrocèle ; une masse de veines à gauche signe une varicocèle.", "si": "Le patient ressent une pesanteur scrotale ou remarque une bourse augmentée de volume sans douleur aiguë.", "geste": "Le médecin réalise l'échographie, surveille l'hydrocèle du nourrisson et recherche une tumeur rénale devant une varicocèle droite ou non réductible.", "src": "DX.9", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le canal péritonéo-vaginal persiste ou la veine spermatique gauche draine à angle droit.", "cascade": "Le liquide ou le sang veineux s'accumulent dans le scrotum.", "consequence_cible": "La bourse grossit sans douleur."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué, gestes de référence et prescriptions suisses raisonnées", "colonnes": ["Situation clinique et stade", "Stratégie de 1re intention (références suisses)", "Escalade interventionnelle et posologies post-geste", "Contre-indications absolues et gestes à proscrire"], "lignes": [["Hydrocèle du nourrisson (< 2 ans)", "Abstention thérapeutique, réassurance parentale et surveillance clinique de la fermeture spontanée du canal péritonéo-vaginal.", "Si persistance au-delà de 2 ans ou hernie inguinale associée : cure chirurgicale par abord inguinal avec ligature du canal.", "Ne jamais opérer précocement une hydrocèle isolée < 1-2 ans ; éviter toute ponction à l'aiguille."], ["Hydrocèle vaginale de l'adulte", "Abstention si petite et asymptomatique après exclusion échographique d'une tumeur testiculaire ; pas d'antalgique systématique.", "Si gêne mécanique : cure chirurgicale scrotale ambulatoire (plicature de Lord ou résection-retournement de Jaboulay) ; paracétamol 1 g/6 h PO 48-72 h si douleur postopératoire (max 4 g/j).", "PROSCRIRE la ponction évacuatrice itérative (récidive quasi certaine, hématocèle, surinfection, risque d'essaimage si tumeur méconnue) ; jamais d'antibiotique sans infection."], ["Varicocèle symptomatique, hypotrophie ou fertilité", "Si asymptomatique : abstention ; si pesanteur légère : suspensoir ou sous-vêtement ajusté, repos en décubitus, éviction chaleur scrotale.", "Si douleur réfractaire, hypotrophie > 20 % ou hypofertilité avec spermogramme altéré : embolisation percutanée sous lidocaïne 1 % (coils/polidocanol) ou varicocélectomie microchirurgicale sub-inguinale ; paracétamol 1 g/6 h +/- ibuprofène 400 mg 3×/j <= 5 j si douleur post-opératoire.", "Ne pas traiter les varicocèles infracliniques ; ne jamais prescrire de paracétamol ou antibiotique systématique hors période postopératoire ; arrêt AINS si DFG < 30 mL/min ou ulcère."], ["Varicocèle droite ou non réductible couché (Drapeau rouge)", "Échographie abdominale et rénale urgente suivie de TDM abdomino-pelvienne injectée pour rechercher tumeur rénale ou thrombus VCI.", "Prise en charge onco-urologique spécialisée de la lésion primitive en centre tertiaire avant tout geste veineux scrotal isolé.", "ERREUR FATALE : programmer une embolisation ou ligature scrotale sans imagerie rénale devant une varicocèle droite ou fixe."]], "fichier": "DX.9.json"}}, "variantes": {"id": "variantes", "type": "profil", "label": "Variations anatomiques physiologiques", "dx": ["DX.1"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Des papules perlées ou des grains de Fordyce stables depuis la puberté et asymptomatiques sont des variantes normales.", "si": "Le patient s'inquiète de petites papules régulières sur la couronne du gland ou de points jaunâtres sur les muqueuses.", "geste": "Le médecin rassure loyalement sans examen ni traitement et fait arrêter tout produit irritant appliqué par automédication.", "src": "DX.1", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Les papules perlées sont des angiofibromes bénins.", "cascade": "Les grains de Fordyce sont des glandes sébacées ectopiques.", "consequence_cible": "Ces structures restent stables et sans danger."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique de réassurance, sobriété pharmacologique et escalade exceptionnelle", "colonnes": ["Situation clinique", "1re intention (abstention et soins de confort)", "2e intention ou cas mécanique documenté", "Traitements formellement proscrits et règles suisses"], "lignes": [["Papules perlées ou grains de Fordyce typiques asymptomatiques", "Aucune prescription médicamenteuse : réassurance orale loyale, schéma anatomique et explication du caractère non contagieux dès la 1re visite", "En cas de détresse psychologique majeure persistante : orientation psychosexuelle plutôt qu'ablation laser esthétique (hors LAMal)", "PROSCRIRE podophyllotoxine, imiquimod, azote liquide, antibiothérapie et paracétamol 1 g inutile (aucune douleur ni infection)."], ["Asymétrie ou protrusion physiologique des petites lèvres sans lésion", "Éducation anatomique positive, hygiène douce à l'eau tiède ou syndet pH neutre sans parfum et sous-vêtements en coton souple", "En cas de friction sportive passagère : émollient barrière neutre (dexpanthénol 5 % ou vaseline pure) avant l'effort + selle ergonomique", "DÉCONSEILLER toute labiaplastie esthétique injustifiée (risque douloureux et perte sensitive) ; chirurgie non couverte LAMal si purement cosmétique."], ["Automédication caustique ou irritante antérieure par le patient", "Arrêt immédiat de tout produit irritant (antiseptique, alcool, antifongique, rétinoïde) et application d'émollient apaisant neutre pendant 7 jours", "Si érosion chimique sévère provoquée : réévaluation unique de cicatrisation muqueuse et exclusion d'une surinfection secondaire", "Ne jamais prescrire de dermocorticoïde classe IV sur une variante physiologique saine et ne jamais programmer de suivi systématique sans symptôme."]], "fichier": "DX.1.json"}}, "phimosis": {"id": "phimosis", "type": "profil", "label": "Phimosis et adhérences préputiales physiologiques", "dx": ["DX.2"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Un prépuce non rétractable chez le jeune enfant sans symptôme est physiologique.", "si": "Les parents s'inquiètent de ne pas pouvoir décalotter leur jeune garçon.", "geste": "Le médecin interdit le décalottage forcé, applique un dermocorticoïde si le phimosis persiste et recherche un lichen chez l'adulte.", "src": "DX.2", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'épithélium préputial reste fusionné après la naissance.", "cascade": "Les érections et le smegma décollent progressivement le prépuce.", "consequence_cible": "Le décalottage devient possible avec l'âge."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué du phimosis et urgence du paraphimosis (posologies suisses)", "colonnes": ["Stade ou urgence", "1re intention médicamenteuse ou manuelle", "Escalade en 2e intention / échec", "Contre-indications et surveillance"], "lignes": [["Phimosis physiologique (< 4-5 ans asymptomatique)", "Abstention médicamenteuse complète ; toilette douce externe à l'eau tiède sans traction", "Si persistance symptomatique ou gêne après 4-5 ans : passage au protocole dermocorticoïde", "PROSCRIRE tout décalottage forcé ; rassurer les parents sur l'évolution naturelle (99 % à 17 ans)."], ["Phimosis non cicatriciel persistant ou gênant", "Bétaméthasone 0,05 % crème ou pommade : 1 fine application 2x/j sur l'anneau distal pendant 4 à 8 semaines + étirements doux dès S2", "Si réponse partielle : 2e cure courte de 4 semaines ; si échec ou rechute : plastie préputiale ou circoncision", "Succès > 80 % ; contrôle clinique obligatoire à 4-8 semaines ; traiter d'abord toute balanite active."], ["Phimosis adulte avec candidose / lichen scléreux", "Si candidose : clotrimazole 1 % crème 2x/j 7-14 j (ou fluconazole 150 mg PO dose unique) + dépistage HbA1c ; si lichen scléreux : clobétasol 0,05 % dégressif", "Si anneau fibreux rigide fixé ou récidivant : circoncision complète avec analyse histopathologique", "Vérifier arrêt ou hygiène stricte sous gliflozines ; écarter carcinome sous-jacent si induration."], ["Paraphimosis aigu (urgence immédiate)", "Analgésie (gel lidocaïne 2 % + bloc dorsal pénien lidocaïne 1 % SANS adrénaline + paracétamol 1 g adulte / 15 mg/kg enfant), froid protégé, compression continue 5-10 min puis réduction", "Si échec manuel : ponction décompressive à l'aiguille fine ou incision dorsale d'urgence de l'anneau constricteur", "JAMAIS d'adrénaline sur le pénis ; programmer ensuite le traitement du phimosis causal."]], "fichier": "DX.2.json"}}, "mgf": {"id": "mgf", "type": "profil", "label": "Séquelles de mutilations génitales féminines", "dx": ["DX.6"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Une miction en goutte-à-goutte, une dysménorrhée obstructive ou une pénétration impossible chez une femme infibulée signent une séquelle de type III.", "si": "La patiente originaire d'un pays où l'on pratique l'excision présente des infections urinaires, des règles douloureuses ou un kyste vulvaire.", "geste": "Le médecin propose la désinfibulation, draine un kyste infecté et oriente vers une reconstruction et un soutien spécialisés.", "src": "DX.6", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La cicatrice fibreuse ferme le méat et l'introït.", "cascade": "L'urine et le sang menstruel stagnent.", "consequence_cible": "Les infections, les kystes et les douleurs apparaissent."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chirurgical et pharmacologique chiffré (Swissmedic/AIPS)", "colonnes": ["Situation clinique", "Traitement chirurgical ou local de référence", "Prescriptions médicamenteuses chiffrées", "Interdits et précautions obligatoires"], "lignes": [["Infibulation Type III symptomatique ou grossesse", "Désinfibulation médiane libérant le méat urétral et l'introït avec suture séparée des berges (polyglactine 4-0) au 2e trimestre ou hors grossesse", "Gel de lidocaïne 2 % avant mictions pendant 7-10 jours + ibuprofène 400 mg 3 fois par jour 3-5 jours (hors grossesse) + bains de siège tièdes 2 fois par jour", "INTERDICTION ABSOLUE de ré-infibuler après accouchement (article 124 Code pénal) ; pas d'antibiotiques si tissu sain."], ["Abcès ou surinfection de kyste épidermoïde cicatriciel", "Incision-drainage en urgence puis exérèse complète à froid de la coque kystique pour prévenir la récidive", "Co-amoxicilline 875/125 mg PO 2 à 3 fois par jour pendant 5 à 7 jours (ou clindamycine 300 mg PO toutes les 8 heures 5-7 jours si allergie pénicilline)", "Ne jamais limiter le geste à une simple ponction sans exérèse différée de la paroi kystique."], ["Chéloïde vulvaire ou névrome cicatriciel douloureux", "Exérèse chirurgicale prudente ou plastie d'élargissement de la fourchette postérieure selon l'extension", "Triamcinolone acétonide intralésionnel 10-40 mg/mL mensuel (3-6 séances) pour chéloïde ; lidocaïne 5 % topique ou amitriptyline 10-25 mg/soir si douleur neuropathique", "Une exérèse isolée d'une chéloïde sans corticoïde intralésionnel expose à une récidive plus volumineuse."], ["Reconstruction clitoridienne et soins post-vaginoplastie", "Libération du moignon clitoridien profond enfoui et transposition anatomique (technique de Foldès) ; cautérisation au nitrate d'argent des granulomes néovaginaux", "Dilatations néovaginales quotidiennes avec lubrifiant aqueux abondant ; œstriol vaginal 0,5 mg 2 fois par semaine si cicatrice d'épisiotomie atrophique", "Informer clairement sur la récupération sensorielle en 3 à 12 mois ; garantir consentement libre (CC article 16)."]], "fichier": "DX.6.json"}}}, "versions": ["D"], "alerte": "Fiches de ce SSP non encore auditées : questions, seuils et traitements restent provisoires."};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+if (D.alerte) { const a = $("#alerteSSP"); a.textContent = D.alerte; a.hidden = false; }
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

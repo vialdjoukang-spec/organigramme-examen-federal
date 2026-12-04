@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S7.8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 102,
+  "code": "S7.8",
+  "titre": "Parésie, paralysie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S7_Systeme_Nerveux_Neurologie/102_SSP_S7.8/json_S7.8_à_Auditer",
+  "regle_or": "Le médecin alerte le 144 devant tout déficit moteur brutal de moins de 24 heures, fait décomprimer sans délai une moelle ou une queue de cheval comprimée et mesure la capacité vitale devant toute paralysie ascendante, descendante ou fluctuante."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une faiblesse ou une paralysie motrice.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S7.8 · Parésie, paralysie",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "La topographie du déficit et la vitesse d'installation situent la lésion du cortex au muscle.",
+     "si": "Le patient ne peut plus bouger un membre, un hémicorps, les deux jambes ou le visage.",
+     "geste": "Le médecin précise l'heure de début, la topographie, les réflexes, la sensibilité, les sphincters et la respiration, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le cortex, la moelle, la racine, le nerf, la jonction neuromusculaire ou le muscle sont atteints.",
+      "cascade": "La lésion interrompt la commande motrice à son niveau.",
+      "consequence_cible": "Le syndrome central ou périphérique oriente le niveau lésionnel."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le déficit menace-t-il le cerveau, la moelle ou la respiration ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Heure de début · niveau sensitif · capacité vitale",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un déficit brutal de moins de 24 heures, un niveau sensitif avec rétention ou une atteinte bulbaire et respiratoire imposent l'urgence.",
+     "si": "Le patient présente un déficit brutal, une paraplégie avec troubles sphinctériens, une faiblesse ascendante ou une dysphagie avec dyspnée.",
+     "geste": "Le médecin alerte le 144 pour un code AVC, demande l'IRM médullaire en urgence et mesure la capacité vitale forcée.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une ischémie, une compression ou une atteinte neuromusculaire diffuse progressent vite.",
+      "cascade": "La pénombre cérébrale et la moelle comprimée meurent en quelques heures.",
+      "consequence_cible": "Une capacité vitale inférieure à 20 mL/kg annonce l'arrêt respiratoire."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un AVC, une compression médullaire, un Guillain-Barré, un botulisme ou une crise myasthénique expliquent-ils la paralysie ?",
+   "noeuds": [
+    {
+     "id": "avc",
+     "type": "rouge",
+     "label": "AVC ischémique ou hémorragique aigu",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un déficit focal brutal de moins de 24 heures impose le code AVC.",
+     "si": "Le patient présente brutalement une hémiparésie, une aphasie ou une paralysie faciale centrale.",
+     "geste": "Le médecin alerte le 144, oriente en Stroke Center pour scanner, thrombolyse ou thrombectomie, et antagonise un anticoagulant en cas d'hémorragie.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une artère s'occlut ou se rompt.",
+      "cascade": "Un cœur nécrosé s'entoure d'une pénombre sauvable.",
+      "consequence_cible": "La pénombre dépend de la pression et du délai."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique hyperaigu différencié (ischémie vs hémorragie) selon les standards suisses",
+      "colonnes": [
+       "Situation clinique",
+       "Protocole médicamenteux et interventionnel exact",
+       "Contre-indications absolues",
+       "Surveillance et relais"
+      ],
+      "lignes": [
+       [
+        "AVC ischémique aigu (< 4.5 h et < 24 h)",
+        "Altéplase 0.9 mg/kg IV (max 90 mg : 10 % bolus 1 min puis 90 % sur 60 min) si < 4.5 h ; thrombectomie mécanique (< 6–24 h) si occlusion carotide M1/M2 ou basilaire ; puis aspirine 160–300 mg (24 h après altéplase)",
+        "Hémorragie au TDM/IRM, PA non contrôlée > 185/110 mmHg, AOD récent non antagonisé, chirurgie majeure ou traumatisme crânien < 3 mois, hypoglycémie non corrigée",
+        "NIHSS horaire x 24 h, PA < 180/105 mmHg post-altéplase, TDM de contrôle à 24 h avant aspirine"
+       ],
+       [
+        "AVC hémorragique aigu (hématome confirmé)",
+        "Antagonisation immédiate : PCC 25–50 UI/kg + vitamine K 10 mg IV (AVK), idarucizumab 5 g IV (dabigatran), andexanet alfa ou PCC haute dose (anti-Xa) ; labétalol 10–20 mg IV pour cible PAS < 140 mmHg",
+        "CONTRE-INDICATION FORMELLE à altéplase, aspirine, clopidogrel, héparine curative et tout AOD ; éviter solutés glucosés hypotoniques",
+        "Soins intensifs ou Stroke Unit, avis neurochirurgical si hématome cérébelleux ou hydrocéphalie, contrôle TDM précoce"
+       ],
+       [
+        "Mesures communes et prévention secondaire",
+        "NaCl 0.9 % IV isotonique, normothermie < 37.5 degrés Celsius (paracétamol 1 g IV si fièvre), normoglycémie 4–8 mmol/L ; puis atorvastatine 40–80 mg/j et contrôle TA < 130/80 mmHg (+ AOD si FA après délai adapté)",
+        "Toute alimentation ou comprimé oral avant réussite du test formel de l'eau et de déglutition ; baisse PA avant imagerie hors > 220/120 mmHg",
+        "Télémétrie ECG 48–72 h, bilan carotidien, rééducation précoce J1–J2"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "moelle",
+     "type": "rouge",
+     "label": "Compression médullaire aiguë",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une paraparésie avec niveau sensitif et rétention urinaire impose l'IRM et la décompression en urgence.",
+     "si": "Le patient présente une faiblesse des deux jambes, un niveau sensitif, une rétention ou une douleur rachidienne, parfois sur cancer connu.",
+     "geste": "Le médecin demande l'IRM médullaire, prescrit la dexaméthasone si la cause est tumorale et adresse en neurochirurgie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une tumeur, un hématome, un abcès ou un traumatisme comprime la moelle.",
+      "cascade": "L'écrasement s'ajoute à la congestion veineuse ischémique.",
+      "consequence_cible": "Le choc spinal masque les signes pyramidaux au début."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique d'urgence absolue et contre-indication critique de l'énoxaparine",
+      "colonnes": [
+       "Volet thérapeutique",
+       "Posologies et protocoles exacts (Compendium suisse)",
+       "Contre-indications critiques absolues",
+       "Surveillance et relais en centre spécialisé"
+      ],
+      "lignes": [
+       [
+        "Réanimation initiale et antalgie",
+        "Voie veineuse fiable, Ringer-Lactate 500 mL IV si PAS < 90 mmHg (cible PAM >= 85 mmHg), O2 titré SpO2 92–96 %, paracétamol 1 g IV/6 h + morphine titrée 2–3 mg IV/5 min si EVA >= 7 (SwissPedDose en pédiatrie)",
+        "Éviter toute hypotension < 90 mmHg qui aggrave l'ischémie médullaire ; proscrire la ponction lombaire sous obstacle ; maintenir à jeun",
+        "Monitorage continu PA, FC, SpO2, conscience, diurèse > 0.5 mL/kg/h et bilan biologique H2–H6"
+       ],
+       [
+        "Traitement étiologique et décompression (< 12–24 h)",
+        "Tumoral : dexaméthasone 10–16 mg IV puis 4 mg/6 h (+ pantoprazole 40 mg/j) ; Abcès : vancomycine + ceftriaxone 2 g IV après hémocultures ; Hématome : PCC 25–50 UI/kg + vit K 10 mg IV ou idarucizumab 5 g IV ; Trauma : immobilisation stricte ; Décompression neurochirurgicale < 12–24 h",
+        "ÉNOXAPARINE 40 mg/j SC FORMELLEMENT CONTRE-INDIQUÉE en aigu devant un hématome épidural compressif ou avant hémostase chirurgicale",
+        "Prophylaxie TVP mécanique (compression pneumatique intermittente) en aigu ; avis neurochirurgie et réanimation immédiat"
+       ],
+       [
+        "Relais post-opératoire et centre de paraplégiques",
+        "Après validation chirurgicale de l'hémostase hors hématome épidural actif : énoxaparine 40 mg/j SC préventive (adaptée DFG) ; baclofène ou prégabaline si spasticité/douleur neuropathique",
+        "Ne jamais introduire d'héparine avant feu vert écrit du neurochirurgien et contrôle d'hémostase",
+        "Transfert précoce vers centre suisse de paraplégiques (Nottwil, Balgrist, Sion, Bâle)"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "gbs",
+     "type": "rouge",
+     "label": "Syndrome de Guillain-Barré",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une parésie ascendante aréflexique après une infection impose la mesure répétée de la capacité vitale.",
+     "si": "Le patient présente des paresthésies puis une faiblesse ascendante des jambes, sans réflexes, après une diarrhée ou une infection.",
+     "geste": "Le médecin hospitalise, administre les immunoglobulines IV, prévient la thrombose et intube si la capacité vitale baisse.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des anticorps croisés ciblent les gangliosides nerveux.",
+      "cascade": "Le complément et les macrophages démyélinisent les nerfs.",
+      "consequence_cible": "Les blocs de conduction paralysent jusqu'aux muscles respiratoires."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocoles thérapeutiques aigus, soins de support et contre-indications (Compendium suisse)",
+      "colonnes": [
+       "Volet thérapeutique",
+       "Prescription exacte et posologie",
+       "Contre-indications absolues",
+       "Surveillance et relais"
+      ],
+      "lignes": [
+       [
+        "Immunothérapie spécifique de référence",
+        "Immunoglobulines IV (Privigen) 0.4 g/kg/jour IV lente pendant 5 jours (total 2 g/kg) OU 4–5 séances d'échanges plasmatiques sur 7–14 jours",
+        "Proscrire formellement toute corticothérapie (prednisone ou méthylprednisolone inefficaces) ; ne jamais combiner IgIV suivies de plasmaphérèse",
+        "Vérifier DFG, hydratation préalable, taux d'IgA et surveiller céphalées ou tolérance perfusionnelle"
+       ],
+       [
+        "Sécurisation respiratoire et thromboembolique",
+        "Intubation sous propofol/étomidate + rocuronium 0.6–1.2 mg/kg IV ; énoxaparine 40 mg/j SC + bas de compression dès absence d'hématome après PL",
+        "Contre-indication absolue de la succinylcholine (risque d'hyperkaliémie mortelle sur muscles dénervés)",
+        "CVF toutes les 4–6 h jusqu'au plateau moteur ; télémétrie ECG continue ; trachéotomie si ventilation > 10–14 j"
+       ],
+       [
+        "Analgie neuropathique des rachialgies",
+        "Gabapentine (initiation 300 mg/j titrée jusqu'à 900–1800 mg/j) ou prégabaline 75 mg 2×/j PO selon Compendium suisse (adaptation pédiatrique SwissPedDose si enfant)",
+        "Éviter les opioïdes forts sédatifs en ventilation spontanée pour ne pas précipiter une hypercapnie",
+        "Réévaluation quotidienne de l'EVA douleur et adaptation au débit de filtration glomérulaire"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "botulisme",
+     "type": "rouge",
+     "label": "Botulisme aigu",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une paralysie descendante apyrétique avec diplopie, mydriase et dysphagie impose l'antitoxine.",
+     "si": "Le patient présente ptosis, diplopie, troubles de déglutition puis faiblesse descendante, après une conserve ou une plaie.",
+     "geste": "Le médecin administre l'antitoxine IV sans attendre la confirmation, intube en réanimation si besoin et déclare le cas.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La toxine clive les protéines SNARE.",
+      "cascade": "L'acétylcholine ne se libère plus aux synapses motrices et autonomes.",
+      "consequence_cible": "Le diaphragme se paralyse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique d'urgence vitale, réanimation et santé publique en Suisse",
+      "colonnes": [
+       "Intervention",
+       "Posologie et modalité exactes (Compendium / Tox Info 145 / OFSP)",
+       "Contre-indications absolues",
+       "Surveillance et coordination"
+      ],
+      "lignes": [
+       [
+        "Antitoxine botulique IV et santé publique",
+        "Antitoxine botulique équine polyvalente IV lente dès suspicion clinique sans attendre les dosages (BIG-IV / protocole pédiatrique SwissPedDose chez le nourrisson) + déclaration téléphonique immédiate au médecin cantonal et OFSP",
+        "Retarder l'injection dans l'attente de résultats biologiques ; réaliser débridement chirurgical d'une plaie infectée AVANT injection d'antitoxine",
+        "Prélèvements sérum/selles/aliments AVANT perfusion ; surveillance réaction anaphylactique équine et dépistage des co-convives"
+       ],
+       [
+        "Sécurisation respiratoire et plaie",
+        "Intubation trachéale préventive en réanimation dès CVF < 20 mL/kg ou dysphagie/dysphonie ; pénicilline G IV ou métronidazole 500 mg IV/8 h + débridement si botulisme sur plaie",
+        "Proscrire absolument les aminosides (gentamicine) et polymyxines qui potentialisent gravement le bloc neuromusculaire ; éviter antibiotiques oraux dans botulisme infantile",
+        "Spirométrie CVF répétée toutes les 2–4 h, monitoring continu PA/FC/SpO2, trachéotomie si ventilation > 2 semaines"
+       ],
+       [
+        "Soins de support prolongés en réanimation",
+        "Nutrition entérale hyperprotidique dès reprise du transit ; énoxaparine 40 mg/j SC si adulte alité sans risque hémorragique ; larmes artificielles et soins buccaux pour xérostomie",
+        "Omettre protection cornéenne ou prévention thromboembolique ; prescrire doses adultes chez nourrisson < 1 an",
+        "Bilan hépatique et DFG réguliers, nursing anti-escarres et évaluation quotidienne du sevrage ventilatoire"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "myasthenie",
+     "type": "rouge",
+     "label": "Myasthénie grave",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une faiblesse fluctuante aggravée à l'effort avec ptosis signe une myasthénie ; une dysphagie avec dyspnée signe une crise.",
+     "si": "Le patient présente ptosis, diplopie et faiblesse qui augmente en fin de journée.",
+     "geste": "Le médecin prescrit la pyridostigmine, hospitalise en réanimation en cas de crise et instaure un immunosuppresseur de fond.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des anticorps anti-RACh ou anti-MuSK ciblent la plaque motrice.",
+      "cascade": "La membrane post-synaptique perd ses récepteurs.",
+      "consequence_cible": "La transmission s'épuise à l'effort répété."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet : symptomatique, crise myasthénique et fond",
+      "colonnes": [
+       "Situation clinique",
+       "Protocole médicamenteux selon le Compendium suisse",
+       "Contre-indications absolues",
+       "Surveillance et escalade"
+      ],
+      "lignes": [
+       [
+        "Traitement symptomatique de première intention",
+        "Pyridostigmine (Mestinon) 30 à 60 mg PO toutes les 4 à 6 heures pendant l'éveil (maximum usuel 360–480 mg/j), adaptée à la prise des repas si dysphagie modérée",
+        "Proscrire en cas de crise cholinergique, d'obstruction mécanique digestive ou urinaire ; inefficacité fréquente dans la forme anti-MuSK",
+        "Ne pas augmenter les doses de façon anarchique en cas d'aggravation bulbaire (risque de surdosage cholinergique)"
+       ],
+       [
+        "Crise myasthénique en urgence (réanimation)",
+        "Intubation oro-trachéale ou VNI précoce si CVF < 15–20 mL/kg, suspension temporaire de la pyridostigmine sous ventilation, et IgIV 0.4 g/kg/j pendant 5 jours (total 2 g/kg) OU 5 séances d'échanges plasmatiques",
+        "Proscription absolue des aminosides, fluoroquinolones, curares et Mg2+ IV ; proscrire antalgiques sédatifs dépresseurs respiratoires",
+        "Monitorage continu CVF, déglutition et sepsis ; reprise progressive de la pyridostigmine au sevrage ventilatoire"
+       ],
+       [
+        "Traitement de fond immunosuppresseur et chirurgie",
+        "Prednisone orale à introduction prudente (paliers progressifs ou surveillance hospitalière si dose élevée) + azathioprine 2–3 mg/kg/j (ou mycophénolate mofétil 1 g 2×/j) ; rituximab si anti-MuSK ; éculizumab/ravulizumab ou efgartigimod si anti-RACh réfractaire ; thymectomie si thymome ou forme généralisée précoce",
+        "Proscrire mycophénolate mofétil pendant la grossesse ; contrôler TPMT avant azathioprine et vaccins méningocoques avant anti-C5",
+        "Suivi trimestriel NFS, transaminases, ostéodensitométrie sous corticoïdes et scores QMG / MG-ADL"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Déficits centraux non vasculaires aigus",
+   "question": "Une démyélinisation, une crise épileptique, une séquelle d'AVC ou un trouble fonctionnel expliquent-ils le déficit ?",
+   "noeuds": [
+    {
+     "id": "sep",
+     "type": "profil",
+     "label": "Sclérose en plaques en poussée",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un déficit central installé en quelques jours chez un adulte jeune fait évoquer une poussée de sclérose en plaques.",
+     "si": "Le patient jeune présente une faiblesse d'un ou deux membres, parfois après une névrite optique ou des paresthésies.",
+     "geste": "Le médecin demande l'IRM, prescrit la méthylprednisolone IV, propose les échanges plasmatiques si la poussée résiste et instaure un traitement de fond.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des lymphocytes T et B attaquent la myéline.",
+      "cascade": "La barrière hémato-encéphalique se rompt et la plaque prend le contraste.",
+      "consequence_cible": "La conduction s'interrompt puis l'axone se perd."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet de la poussée motrice et escalade de fond",
+      "colonnes": [
+       "Étape thérapeutique",
+       "Posologie et modalités selon le Compendium suisse",
+       "Conditions et contre-indications",
+       "Critères d'escalade et relais"
+      ],
+      "lignes": [
+       [
+        "Traitement de la poussée aiguë (1re intention)",
+        "Méthylprednisolone 1 g/jour IV en perfusion matinale unique de 30 à 60 minutes pendant 3 à 5 jours consécutifs, sans décroissance orale systématique",
+        "Exclure impérativement infection active (bandelette urinaire, CRP, clinique fébrile) et compression médullaire avant la première dose ; surveiller glycémie et tension",
+        "Réévaluation motrice et EDSS à J7–J14 ; couverture gastrique uniquement si facteur de risque ulcéreux"
+       ],
+       [
+        "Escalade de poussée corticorésistante (2e intention)",
+        "Échanges plasmatiques (5 à 7 séances sur 10 à 14 jours en centre hospitalier tertiaire) devant une poussée motrice ou optique grave sans amélioration",
+        "Abord veineux adapté et contrôle de la crase sanguine et du fibrinogène avant chaque séance d'aphérèse",
+        "Relais immédiat vers un traitement de fond de haute efficacité après stabilisation"
+       ],
+       [
+        "Traitement de fond précoce et symptomatique",
+        "Anti-CD20 (ocrélizumab 600 mg IV/6 mois après doses initiales 300 mg J1–J15, ou ofatumumab 20 mg SC/mois), anti-S1P, natalizumab 300 mg IV/4 semaines ou diméthylfumarate 240 mg 2×/j ; spasticité par baclofène 10–80 mg/j ou marche par fampridine 10 mg 2×/j",
+        "Proscrire les vaccins vivants atténués sous immunosuppresseurs ; éviter tériflunomide et anti-S1P en projet de grossesse ; contrôler DFG pour fampridine (risque convulsif)",
+        "Suivi clinique EDSS tous les 3–6 mois et IRM cérébrale annuelle ; escalade vers anti-CD20 ou natalizumab si activité résiduelle"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "todd",
+     "type": "profil",
+     "label": "Paralysie de Todd post-critique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une hémiparésie transitoire après une crise épileptique évoque une paralysie de Todd, mais un déficit au-delà de 24 heures impose l'imagerie.",
+     "si": "Le patient présente une faiblesse d'un hémicorps juste après une crise convulsive, qui régresse en quelques heures.",
+     "geste": "Le médecin traite un état de mal par benzodiazépine puis lévétiracétam IV, demande l'imagerie et prescrit un traitement de fond.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les neurones épuisent leur ATP pendant la crise.",
+      "cascade": "Le cortex reste hyperpolarisé et hypoperfusé.",
+      "consequence_cible": "Le déficit régresse en moins de 48 heures."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole d'urgence d'état de mal épileptique et traitement antiépileptique de fond (Compendium)",
+      "colonnes": [
+       "Phase thérapeutique",
+       "Molécules et posologies exactes (Compendium / SwissPedDose)",
+       "Contre-indications et précautions",
+       "Surveillance critique"
+      ],
+      "lignes": [
+       [
+        "État de mal > 5 min : 1re ligne + thiamine",
+        "Lorazépam 0.1 mg/kg IV lente (max 4 mg, renouvelable 1 fois à 5 min) OU midazolam 10 mg IM / intranasal si absence de VVP ; thiamine 100 mg IV avant glucose si éthylisme/dénutrition",
+        "Éviter surdosage benzodiazépines entraînant apnée ; ne jamais perfuser de glucose chez un alcoolique sans thiamine préalable",
+        "Monitoring continu SpO2, PA, FC, glycémie capillaire immédiate et matériel de ventilation prêt"
+       ],
+       [
+        "État de mal établi : 2e ligne IV",
+        "Lévétiracétam 60 mg/kg IV (max 4500 mg) en 10 minutes OU acide valproïque 40 mg/kg IV (max 3000 mg) sur 10 minutes",
+        "Proscrire le valproate chez la femme en âge de procréer, pendant la grossesse et en cas d'hépatopathie sévère ou mitochondriopathie",
+        "Surveillance respiratoire et hémodynamique continue ; intubation si réfractaire à 30 minutes"
+       ],
+       [
+        "Traitement de fond et relais ambulatoire",
+        "Lévétiracétam 500–1500 mg deux fois par jour PO OU lamotrigine (titration lente stricte 25 mg/j vers 200 mg/j PO selon Compendium suisse)",
+        "Proscrire toute ascension rapide de la lamotrigine (risque syndrome de Stevens-Johnson) ; proscrire valproate chez femme jeune",
+        "Contrôle du taux sérique si doute d'observance, éducation facteurs déclenchants et interdiction conduite OAC"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "postavc",
+     "type": "profil",
+     "label": "Hémiparésie séquellaire post-AVC",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une hémiparésie ancienne et stable relève de la rééducation et de la prévention secondaire.",
+     "si": "Le patient garde une faiblesse spastique d'un hémicorps après un AVC ancien.",
+     "geste": "Le médecin prescrit l'antiagrégant et la statine, traite la spasticité par toxine botulique et alerte le 144 seulement devant un nouveau déficit.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les motoneurones corticaux ont disparu.",
+      "cascade": "Les réflexes médullaires se désinhibent et la spasticité s'installe.",
+      "consequence_cible": "La réorganisation synaptique permet encore des progrès."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chronique et conduite d'urgence en cas de récidive Code AVC",
+      "colonnes": [
+       "Contexte clinique et ligne",
+       "Protocole médicamenteux et interventionnel suisse",
+       "Contre-indications absolues",
+       "Surveillance et relais"
+      ],
+      "lignes": [
+       [
+        "Suivi chronique : prévention secondaire ischémique (1re ligne)",
+        "Aspirine 100 mg/jour PO (ou clopidogrel 75 mg/jour PO) PLUS atorvastatine 80 mg/jour PO PLUS contrôle HTA (< 130/80 mmHg) ; si FA détectée : relais par AOD apixaban 5 mg 2×/jour PO selon délai lésionnel",
+        "Contre-indication des antithrombotiques après AVC hémorragique spontané ; adapter apixaban si âge >= 80 ans, poids <= 60 kg ou créatinine >= 133 µmol/L",
+        "Contrôle annuel TA, LDL-cholestérol (< 1,4 mmol/L), HbA1c, ECG/Holter et fonction rénale sous AOD"
+       ],
+       [
+        "Suivi chronique : traitement de la spasticité (2e ligne ciblée)",
+        "Injections intramusculaires focales de toxine botulique de type A (Botox / Dysport) guidées par échographie ou EMG ; baclofène ou tizanidine faible dose en 2e intention si spasticité diffuse",
+        "Éviter doses excessives de myorelaxants oraux majorant la sédation, l'hypotension et la faiblesse du côté sain",
+        "Réévaluation fonctionnelle à 4–6 semaines puis réinjection tous les 3–4 mois couplée à la physiothérapie"
+       ],
+       [
+        "Urgence Code AVC (UNIQUEMENT si nouveau déficit brutal)",
+        "Alerte Stroke Center (< 4,5 h) + TDM non injecté immédiat : si ischémique sans CI -> altéplase 0,9 mg/kg IV (max 90 mg : 10 % bolus puis 90 % sur 60 min) et thrombectomie mécanique (< 6–24 h) si occlusion proximale (PAS < 185/110 mmHg) ; si hémorragique -> PAS < 140 mmHg par labétalol 10–20 mg IV",
+        "Contre-indication absolue à la thrombolyse, à l'aspirine et aux anticoagulants en cas d'hémorragie cérébrale au TDM",
+        "NIHSS horaire × 24 h, dépistage dysphagie avant toute prise orale, normothermie < 37,5 degrés Celsius, normoglycémie 4–8 mmol/L et rééducation précoce"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "fonctionnel",
+     "type": "profil",
+     "label": "Parésie fonctionnelle",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un déficit incohérent avec signe de Hoover positif oriente vers une parésie fonctionnelle, après exclusion d'une cause organique.",
+     "si": "Le patient présente une faiblesse qui varie selon l'attention, sans signe pyramidal ni atteinte des réflexes.",
+     "geste": "Le médecin exclut AVC, compression et myasthénie, annonce le diagnostic avec empathie et prescrit physiothérapie et psychothérapie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'initiation motrice corticale se dérègle.",
+      "cascade": "Les voies motrices restent anatomiquement intactes.",
+      "consequence_cible": "Le mouvement automatique reste possible alors que le mouvement volontaire échoue."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet et prescriptions ciblées (zéro traitement inutile)",
+      "colonnes": [
+       "Ligne de prise en charge",
+       "Modalités exactes et posologies (Compendium suisse)",
+       "Traitements et actes formellement proscrits",
+       "Critères d'escalade et suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Prise en charge de base du trouble moteur",
+        "Annonce diagnostique empathique, arrêt des examens redondants, physiothérapie motrice spécialisée précoce (3–5×/semaine au début) avec mouvements automatiques",
+        "Proscription stricte d'antibiothérapie, de paracétamol 1 g systématique, d'opioïdes, de benzodiazépines chroniques et de fauteuil roulant prolongé",
+        "Réévaluation à 2–6 semaines ; si progrès nets, espacement progressif vers autonomisation"
+       ],
+       [
+        "2e ligne — Traitement d'une comorbidité anxio-dépressive avérée",
+        "Sertraline 50 mg/j le matin PO (titration jusqu'à 100–150 mg/j) OU escitalopram 10 mg/j PO (max 20 mg/j) si dépression ou trouble panique associé ; SwissPedDose si pédiatrie",
+        "Éviter les neuroleptiques sédatifs et les benzodiazépines au long cours qui majorent le ralentissement psychomoteur et la dépendance",
+        "Contrôle de tolérance clinique à 2 semaines et efficacité thérapeutique à 4–6 semaines"
+       ],
+       [
+        "3e ligne — Escalade en cas de forme réfractaire > 3 mois",
+        "Orientation vers programme stationnaire multidisciplinaire suisse de réadaptation neurologique (2–4 semaines intensives) avec physiothérapie quotidienne et psychothérapie",
+        "Proscription de répétition d'IRM cérébrale ou médullaire en l'absence de nouveau signe clinique objectif pyramidal ou bulbaire",
+        "Suivi coordonné médecin de famille, neurologue et psychiatre à 3 et 6 mois"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Déficits périphériques et musculaires",
+   "question": "Une racine, un nerf, la corne antérieure ou le muscle expliquent-ils la faiblesse ?",
+   "noeuds": [
+    {
+     "id": "periodique",
+     "type": "profil",
+     "label": "Paralysie périodique hypokaliémique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une paralysie flasque des quatre membres au réveil avec potassium bas signe une paralysie périodique.",
+     "si": "Le patient jeune se réveille paralysé après un repas riche en sucres ou un effort, avec une kaliémie basse.",
+     "geste": "Le médecin réalise l'ECG, corrige le potassium par voie orale, dose la TSH et prescrit le propranolol en cas de thyrotoxicose.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'insuline et les catécholamines font entrer le potassium dans les cellules.",
+      "cascade": "Une mutation des canaux dépolarise durablement le muscle.",
+      "consequence_cible": "Le muscle devient inexcitable et le cœur risque l'arythmie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet : urgence sans glucose, propranolol et prophylaxie",
+      "colonnes": [
+       "Phase clinique",
+       "Protocole médicamenteux exact selon le Compendium suisse",
+       "Proscriptions vitales absolues",
+       "Surveillance et relais"
+      ],
+      "lignes": [
+       [
+        "Correction aiguë de l'accès hypokaliémique",
+        "Privilégier chlorure de potassium PO 20–40 mmol (1.5–3 g KCl dans eau non sucrée), répétable toutes les 30–60 min si besoin (max usuel 100–200 mmol/24 h). Si voie orale impossible ou arythmie : KCl IV lent 10–20 mmol/h dilué EXCLUSIVEMENT dans NaCl 0.9 % SANS GLUCOSE",
+        "PROSCRIPTION ABSOLUE DE TOUT SOLUTÉ GLUCOSÉ (G5 %, boissons sucrées) qui déclenche un pic d'insuline aggravant l'hypokaliémie ; supprimer paracétamol systématique inutile",
+        "Monitorage ECG continu et kaliémie toutes les 1–2 h ; stopper K+ dès récupération pour éviter rebond hyperkaliémique"
+       ],
+       [
+        "Paralysie périodique thyrotoxique (TSH effondrée)",
+        "Propranolol 1–3 mg IV lents (ou 40–80 mg PO toutes les 6–8 h) pour bloquer la Na+/K+-ATPase bêta-2 dépendante + doses minimales prudentes de KCl sans glucose + carbimazole (ou propylthiouracile)",
+        "Éviter les fortes charges potassiques qui provoquent un rebond hyperkaliémique massif dès que le propranolol inverse le transfert ; vigilance asthme/BAV pour bêta-bloquant",
+        "Poursuivre propranolol jusqu'à euthyroïdie stable sous contrôle endocrinologique rapproché"
+       ],
+       [
+        "Prophylaxie chronique des formes primaires",
+        "Acétazolamide 125–250 mg 2–3×/j PO (250–750 mg/j, maximum 1000 mg/j ; SwissPedDose en pédiatrie) ; alternative si échec ou mutation SCN4A aggravée : dichlorphénamide ou spironolactone 50–200 mg/j",
+        "Contre-indication si insuffisance rénale/hépatique sévère, allergie sulfamides ou acidose métabolique sévère ; éviter repas riches en glucides le soir et efforts violents",
+        "Contrôle semestriel ionogramme, réserve alcaline, créatinine et dépistage lithiases rénales"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "radiculo",
+     "type": "profil",
+     "label": "Radiculopathie déficitaire sur hernie discale",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une sciatique ou une névralgie cervicale avec déficit de 3/5 ou moins impose l'IRM et l'avis neurochirurgical.",
+     "si": "Le patient ressent une douleur radiculaire avec faiblesse dans un myotome et réflexe diminué.",
+     "geste": "Le médecin demande l'IRM en urgence devant un déficit marqué ou une queue de cheval et prescrit une antalgie multimodale.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une hernie discale comprime la racine.",
+      "cascade": "Les cytokines du nucléus enflamment la racine et l'ischémient.",
+      "consequence_cible": "Le bloc de conduction devient perte axonale si la décompression tarde."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique aigu, chirurgie urgente et antalgie multimodale",
+      "colonnes": [
+       "Situation clinique et ligne",
+       "Protocole thérapeutique et posologies suisses",
+       "Contre-indications absolues et précautions",
+       "Surveillance et critères d'escalade"
+      ],
+      "lignes": [
+       [
+        "Urgence chirurgicale : déficit <= 3/5, évolutif ou queue de cheval",
+        "IRM rachidienne en urgence et avis neurochirurgical immédiat pour décompression chirurgicale (microdiscectomie / laminectomie) sans retard",
+        "Ne jamais attendre l'ENMG ni différer l'IRM en cas de paralysie sévère récente ou de signes sphinctériens",
+        "Surveillance motrice horaire préopératoire et BladderScan ; rééducation postopératoire précoce"
+       ],
+       [
+        "1re ligne antalgique multimodale (déficit > 3/5 stable)",
+        "Paracétamol 1000 mg 4×/j PO/IV (maximum 4 g/j) PLUS ibuprofène 400–600 mg 3×/j PO sur courte durée <= 5 jours avec oméprazole 20 mg/j si risque gastrique",
+        "Ibuprofène contre-indiqué en insuffisance rénale, ulcère actif, grossesse 3e trimestre ; aucun rôle pour traitements vasoconstricteurs ni osseux",
+        "Réévaluation de l'EVA douleur à H1 et J7, contrôle fonction rénale et tolérance digestive, testing moteur hebdomadaire"
+       ],
+       [
+        "2e ligne douleur hyperalgique ou composante neuropathique",
+        "Morphine titrée 2–3 mg IV toutes les 5 minutes si douleur sévère hospitalière ; corticoïdes brefs ou infiltration guidée si douleur rebelle ; prégabaline/gabapentine si neuropathie persistante",
+        "Vérifier crase et anticoagulants avant toute infiltration périradiculaire ; prévenir constipation et sédation sous opioïdes",
+        "Escalade chirurgicale élective si échec à 4–6 semaines ou apparition d'un déficit moteur progressif"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "bell",
+     "type": "profil",
+     "label": "Paralysie faciale périphérique idiopathique",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une paralysie de toute l'hémiface, front compris, signe une paralysie faciale périphérique.",
+     "si": "Le patient ne peut plus fermer l'œil ni plisser le front d'un côté, installé en quelques heures.",
+     "geste": "Le médecin prescrit la prednisone avant 72 heures, protège l'œil et ajoute le valaciclovir si des vésicules suggèrent un zona.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le nerf facial gonfle dans son canal osseux.",
+      "cascade": "La compression crée une neurapraxie puis une perte axonale.",
+      "consequence_cible": "L'œil exposé risque la kératite."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique aigu et protection oculaire dans la paralysie de Bell",
+      "colonnes": [
+       "Ligne et situation clinique",
+       "Protocole médicamenteux et posologies suisses",
+       "Contre-indications et précautions",
+       "Surveillance et critères d'escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne idiopathique (< 72 h)",
+        "Prednisone 60 mg/jour PO pendant 5 à 7 jours (ou 1 mg/kg/jour pendant 10 jours avec décroissance selon protocole, SwissPedDose chez l'enfant)",
+        "Vérifier glycémie si diabète ; gastroprotection par pantoprazole 20–40 mg/j si antécédent ulcéreux ou AINS associé",
+        "Contrôle clinique à 3 semaines et 3 mois ; pas de répétition de cure si échec tardif, mais bilan IRM"
+       ],
+       [
+        "1re ligne protection oculaire (obligatoire)",
+        "Larmes artificielles sans conservateur toutes les 1 à 2 heures le jour, pommade ophtalmique vitamine A le soir et occlusion palpébrale nocturne mécanique",
+        "Interdire le port de lentilles de contact tant que la fermeture palpébrale reste incomplète ; éviter frottement du pansement sur la cornée",
+        "Avis ophtalmologique le jour même si douleur, rougeur ou baisse visuelle ; barrette d'or si lagophtalmie chronique réfractaire"
+       ],
+       [
+        "2e ligne ciblée si vésicules (Ramsay-Hunt) ou Lyme",
+        "Ajout de valaciclovir 1000 mg 3×/j PO pendant 7 jours si VZV ; relais doxycycline 100 mg 2×/j PO 14–21 jours (ou ceftriaxone IV) si Lyme confirmé",
+        "Adapter la dose de valaciclovir à la fonction rénale ; proscrire doxycycline chez la femme enceinte et l'enfant < 8 ans",
+        "Audiogramme ORL si hypoacousie ou vertige ; escalade vers toxine botulique à distance si syncinésies gênantes"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "radial",
+     "type": "profil",
+     "label": "Paralysie radiale",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une main tombante au réveil après un appui prolongé signe une paralysie radiale compressive.",
+     "si": "Le patient se réveille sans pouvoir étendre le poignet ni les doigts, après une nuit d'alcool ou un sommeil sur le bras.",
+     "geste": "Le médecin rassure, prescrit une orthèse dynamique et la rééducation et corrige une carence chez l'alcoolique.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le nerf radial s'écrase dans la gouttière humérale.",
+      "cascade": "L'ischémie démyélinise le nerf sans couper l'axone.",
+      "consequence_cible": "La récupération survient avec la remyélinisation."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique fonctionnel, appareillage et indications ciblées",
+      "colonnes": [
+       "Phase et situation clinique",
+       "Mesure thérapeutique prioritaire et posologies",
+       "Ce qui est inutile ou contre-indiqué",
+       "Surveillance et critères d'escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne aiguë (neurapraxie positionnelle typique)",
+        "Réassurance claire sur le pronostic (> 90 % de guérison en 4–12 semaines), éviction de toute compression du bras et pose sans délai d'une orthèse dynamique d'extension du poignet et des doigts",
+        "Aucun médicament antalgique systématique ni aucun traitement anti-infectieux ; éviter toute immobilisation rigide prolongée sans mobilisation",
+        "Contrôle clinique programmé à 4–6 semaines ; si 0 récupération à 3–4 semaines -> ENMG"
+       ],
+       [
+        "1re ligne appareillage et rééducation (maintien tendineux)",
+        "Orthèse dynamique maintenant le poignet à 20–30 degrés d'extension (prévenant l'enraidissement en flexion et permettant la préhension immédiate) plus physiothérapie douce quotidienne",
+        "Ne jamais laisser la main tomber sans attelle au risque de rétraction des fléchisseurs et d'étirement des extenseurs",
+        "Vérifier tolérance cutanée de l'attelle et amplitudes passives à chaque visite"
+       ],
+       [
+        "2e ligne ciblée si cofacteur carentiel, douleur neuropathique ou échec",
+        "Si alcoolisme chronique : thiamine 100–300 mg/j PO et vitamine B12 ; si dysesthésies de repousse gênantes : prégabaline 75–150 mg 2×/j PO ou lidocaïne topique 5 % ; avis chirurgical si non-récupération à 3–6 mois ou fracture",
+        "Ne pas prescrire de traitement médicamenteux systématique en l'absence de douleur neuropathique ou de carence",
+        "Échographie nerveuse si absence de récupération à 6–8 semaines pour exclure une compression extrinsèque"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "ulnaire",
+     "type": "profil",
+     "label": "Mononeuropathie ulnaire ou fibulaire",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une faiblesse de la main ou un steppage avec troubles sensitifs dans un territoire tronculaire signe une compression nerveuse chronique.",
+     "si": "Le patient présente une maladresse de la main avec fourmillements des derniers doigts, ou un pied tombant après croisement des jambes.",
+     "geste": "Le médecin conseille l'éviction des appuis et une attelle, prescrit la prégabaline en cas de douleur et adresse pour neurolyse si l'amyotrophie progresse.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le nerf se comprime au coude ou au col de la fibula.",
+      "cascade": "L'ischémie microcirculatoire démyélinise puis lèse l'axone.",
+      "consequence_cible": "L'amyotrophie signe la perte axonale."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique conservateur, pharmacologique et chirurgical en Suisse",
+      "colonnes": [
+       "Palier thérapeutique",
+       "Mesure ou posologie exacte (Compendium suisse)",
+       "Indications et contre-indications",
+       "Suivi et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Traitement mécanique et postural",
+        "Éviction appuis du coude et croisement de jambes ; attelle nocturne de coude à 30–45 degrés pendant 6–12 semaines ; orthèse releveur de pied immédiate si steppage",
+        "Systématique dès le diagnostic ; proscription de toute antibiothérapie ou paracétamol systématique sans cause algique distincte",
+        "Réévaluation clinique à 2–6 semaines ; si aggravation motrice, passage rapide en neurochirurgie"
+       ],
+       [
+        "2e ligne — Antalgie ciblée si douleur neuropathique",
+        "Prégabaline 75 mg le soir puis 150–300 mg/j en 2 prises, OU gabapentine 300 mg puis 900–1800 mg/j en 3 prises, OU duloxétine 30–60 mg/j, ou emplâtre lidocaïne 5 % 12 h/24 h",
+        "Réservée aux brûlures ou dysesthésies nocturnes rebelles ; adaptation stricte à la clairance rénale et prudence si insuffisance rénale ou sujet âgé",
+        "Contrôle tolérance (sédation, vertiges) à 14 jours et recherche de la dose minimale efficace"
+       ],
+       [
+        "3e ligne — Décompression chirurgicale (neurolyse)",
+        "Neurolyse ulnaire in situ au coude (ou transposition si nerf instable) ; libération du nerf fibulaire sous l'arcade du long fibulaire ou exérèse de kyste synovial",
+        "Amyotrophie rapide, déficit moteur <= 3/5, perte axonale croissante à l'ENMG ou échec du traitement conservateur à 3–6 mois ; prudence dans la HNPP",
+        "Mobilisation douce précoce à J14, suivi ENMG à 3–6 mois si récupération lente ; transfert tendineux si échec définitif > 12–18 mois"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "sla",
+     "type": "profil",
+     "label": "Sclérose latérale amyotrophique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une faiblesse progressive avec amyotrophie, fasciculations et réflexes vifs signe une SLA.",
+     "si": "Le patient perd progressivement la force d'une main, présente des crampes, des fasciculations et parfois des troubles de la parole.",
+     "geste": "Le médecin confirme par ENMG, prescrit le riluzole, met en route la VNI et la nutrition entérale à temps.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La protéine TDP-43 s'agrège dans les motoneurones.",
+      "cascade": "L'excitotoxicité glutamatergique détruit les motoneurones centraux et périphériques.",
+      "consequence_cible": "L'insuffisance respiratoire survient."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet : traitements de fond, VNI, PEG et soins symptomatiques",
+      "colonnes": [
+       "Volet thérapeutique",
+       "Posologie et modalités selon le Compendium suisse",
+       "Contre-indications et précautions",
+       "Surveillance et coordination"
+      ],
+      "lignes": [
+       [
+        "Traitement de fond neuroprotecteur et génétique",
+        "Riluzole 50 mg 2×/jour PO (100 mg/j) à jeun ou hors repas gras ; si mutation SOD1 confirmée : tofersen 100 mg intrathécal (3 doses à 14 j d'intervalle puis toutes les 4 semaines)",
+        "Contre-indication si transaminases > 5× la limite supérieure ou insuffisance hépatique sévère ; proscrire antibiothérapie ou paracétamol systématique injustifiés",
+        "Bilan hépatique ALAT/ASAT mensuel pendant 3 mois puis trimestriel sous riluzole ; suivi des neurofilaments sous tofersen"
+       ],
+       [
+        "Assistance ventilatoire et nutrition entérale",
+        "VNI précoce par masque nasal/facial dès orthopnée, hypercapnie ou baisse CVF/SNIP (< 40 cmH2O) + insufflateur-exsufflateur si toux < 270 L/min ; gastrostomie PEG anticipée avant CVF < 50 %",
+        "Proscrire l'oxygénothérapie isolée à haut débit sans VNI en décompensation hypercapnique ; éviter une anesthésie lourde tardive lorsque la CVF < 50 %",
+        "Suivi trimestriel pneumologique EFR, Ligue pulmonaire cantonale et diététicien"
+       ],
+       [
+        "Traitements symptomatiques ciblés",
+        "Sialorrhée : amitriptyline 10–50 mg/j ou atropine sublinguale ou toxine botulique parotidienne ; spasticité : baclofène 10–60 mg/j ; crampes : méxilétine ou magnésium ; syndrome pseudobulbaire : citalopram 10–20 mg/j ; dyspnée palliative : morphine titrée 2.5–5 mg SC/PO",
+        "Éviter un excès de myorelaxants aggravant la faiblesse utile de soutien ; prudence anticholinergique chez le sujet âgé (glaucome, rétention)",
+        "Réévaluation mensuelle de la tolérance au cabinet et adaptation palliative à domicile selon directives anticipées"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "imagerie et CVF rassurantes"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "syndrome périphérique"
+  },
+  {
+   "de": "avc",
+   "vers": "todd",
+   "type": "transverse",
+   "label": "crise inaugurale"
+  },
+  {
+   "de": "gbs",
+   "vers": "botulisme",
+   "type": "transverse",
+   "label": "ascendant ou descendant"
+  },
+  {
+   "de": "botulisme",
+   "vers": "myasthenie",
+   "type": "transverse",
+   "label": "pupilles"
+  },
+  {
+   "de": "moelle",
+   "vers": "gbs",
+   "type": "transverse",
+   "label": "niveau sensitif"
+  },
+  {
+   "de": "sep",
+   "vers": "moelle",
+   "type": "retour",
+   "label": "rétention urinaire"
+  },
+  {
+   "de": "postavc",
+   "vers": "avc",
+   "type": "retour",
+   "label": "nouveau déficit"
+  },
+  {
+   "de": "fonctionnel",
+   "vers": "avc",
+   "type": "transverse",
+   "label": "signe de Hoover"
+  },
+  {
+   "de": "radiculo",
+   "vers": "ulnaire",
+   "type": "transverse",
+   "label": "radiculaire ou tronculaire"
+  },
+  {
+   "de": "radial",
+   "vers": "radiculo",
+   "type": "transverse",
+   "label": "C7 ou radial"
+  },
+  {
+   "de": "periodique",
+   "vers": "gbs",
+   "type": "transverse",
+   "label": "kaliémie"
+  },
+  {
+   "de": "sla",
+   "vers": "radiculo",
+   "type": "transverse",
+   "label": "fasciculations"
+  },
+  {
+   "de": "bell",
+   "vers": "avc",
+   "type": "transverse",
+   "label": "front épargné"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

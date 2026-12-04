@@ -1,0 +1,562 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 120,
+  "code": "S9.4",
+  "titre": "Modification du comportement alimentaire",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/120_SSP_S9.4/json_S9.4_à_Auditer",
+  "regle_or": "Le médecin mesure d'abord la glycémie capillaire, les constantes et l'ECG, écarte la dénutrition extrême, le syndrome de renutrition, l'hypokaliémie maligne, la rupture œsophagienne et la crise addisonienne, puis cherche une cause organique avant de retenir un trouble des conduites alimentaires."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient mange beaucoup moins, beaucoup plus ou autrement qu'avant.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.4 · Comportement alimentaire",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une modification de l'alimentation traduit un trouble psychique, une maladie endocrinienne, une néoplasie ou une complication de la dénutrition.",
+     "si": "Le patient ou son entourage signale une restriction, des crises de boulimie, des vomissements, un amaigrissement ou une polyphagie.",
+     "geste": "Le médecin précise le poids, la vitesse de perte, la peur de grossir, les purges, les signes généraux et l'humeur, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'hypothalamus, les axes hormonaux, le circuit de la récompense ou une maladie organique dérèglent la faim.",
+      "cascade": "La faim, la satiété et le contrôle cognitif se désaccordent.",
+      "consequence_cible": "Le poids, les électrolytes et le cœur subissent les conséquences."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une complication vitale de la dénutrition, des purges ou d'une crise hormonale menace-t-elle le patient ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Glycémie · constantes · ECG · ionogramme",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une bradycardie extrême, un QTc allongé, une hypokaliémie profonde, une hypoglycémie ou une hypotension imposent l'hospitalisation immédiate.",
+     "si": "Le patient se présente très amaigri, hypotendu, bradycarde, confus, ou il vomit de façon répétée.",
+     "geste": "Le médecin mesure la glycémie capillaire, les constantes et l'ECG avant toute consultation, puis dose kaliémie, magnésémie, phosphorémie et natrémie.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "La dénutrition, les purges ou un déficit hormonal épuisent les réserves.",
+      "cascade": "Les électrolytes chutent et le myocarde s'atrophie.",
+      "consequence_cible": "Une arythmie, un collapsus ou une hypoglycémie peuvent tuer."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales",
+   "question": "Une dénutrition gravissime, une renutrition mal conduite, une hypokaliémie, une rupture œsophagienne ou une crise addisonienne menacent-elles la vie ?",
+   "noeuds": [
+    {
+     "id": "denut",
+     "type": "rouge",
+     "label": "Dénutrition gravissime sur anorexie mentale",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un QTc allongé, une hypokaliémie sévère, une hypoglycémie ou une bradycardie extrême chez une anorexique imposent l'hospitalisation immédiate.",
+     "si": "La patiente anorexique présente une maigreur extrême, une bradycardie, une hypotension ou des troubles électrolytiques.",
+     "geste": "Le médecin hospitalise en médecine interne ou aux soins intensifs, corrige doucement les électrolytes par voie IV et démarre une renutrition basse et progressive.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La dénutrition détruit la masse maigre et le myocarde.",
+      "cascade": "Le cœur atrophié tolère mal le remplissage et les électrolytes s'épuisent.",
+      "consequence_cible": "La mort subite par arythmie menace la patiente."
+     }
+    },
+    {
+     "id": "refeeding",
+     "type": "rouge",
+     "label": "Syndrome de renutrition inappropriée",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une chute du phosphore avec insuffisance cardiaque ou détresse respiratoire après la reprise alimentaire signe le refeeding syndrome.",
+     "si": "Le patient dénutri développe dans les premiers jours de renutrition des œdèmes, une dyspnée, une faiblesse ou une confusion.",
+     "geste": "Le médecin ralentit ou stoppe l'apport calorique, corrige phosphore, potassium et magnésium, et administre la thiamine avant toute calorie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le pic d'insuline fait entrer phosphore, potassium et magnésium dans les cellules.",
+      "cascade": "L'ATP s'effondre dans le cœur, le diaphragme et le cerveau.",
+      "consequence_cible": "L'insuffisance cardiaque, la détresse respiratoire ou l'encéphalopathie surviennent."
+     }
+    },
+    {
+     "id": "hypok",
+     "type": "rouge",
+     "label": "Hypokaliémie maligne par purges",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hypokaliémie profonde avec troubles du rythme chez un patient qui vomit ou abuse de laxatifs ou de diurétiques impose le scope et la correction IV.",
+     "si": "Le patient qui se purge présente faiblesse musculaire, palpitations ou malaise, avec un QT allongé.",
+     "geste": "Le médecin place le scope, prépare le défibrillateur, corrige le magnésium en même temps que le potassium et dose le chlore urinaire.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les vomissements créent une alcalose et un hyperaldostéronisme secondaire.",
+      "cascade": "Le rein perd le potassium et la repolarisation se prolonge.",
+      "consequence_cible": "Des torsades de pointes peuvent survenir."
+     }
+    },
+    {
+     "id": "boerhaave",
+     "type": "rouge",
+     "label": "Rupture spontanée de l'œsophage (Boerhaave)",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur thoracique brutale après des vomissements violents impose le scanner thoracique et la chirurgie urgente.",
+     "si": "Le patient ressent une douleur thoracique ou épigastrique violente après un effort de vomissement, parfois avec emphysème sous-cutané.",
+     "geste": "Le médecin met à jeun strict, pose deux voies veineuses, débute l'antibiothérapie et l'antifongique IV et adresse en chirurgie thoracique.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'œsophage subit une surpression brutale contre un sphincter fermé.",
+      "cascade": "La paroi postéro-latérale gauche se déchire.",
+      "consequence_cible": "La médiastinite et le choc septique menacent la vie."
+     }
+    },
+    {
+     "id": "crise_add",
+     "type": "rouge",
+     "label": "Crise addisonienne mimant un trouble alimentaire",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des vomissements avec hypotension, hyponatrémie et hyperkaliémie imposent l'hydrocortisone IV avant les résultats.",
+     "si": "Le patient amaigri vomit, s'effondre en pression, présente des douleurs abdominales et une peau pigmentée.",
+     "geste": "Le médecin prélève cortisol et ACTH, injecte l'hydrocortisone 100 mg IV sans attendre et remplit par voie veineuse.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les surrénales cessent de produire cortisol et aldostérone.",
+      "cascade": "Le rein perd le sodium et les vaisseaux ne répondent plus aux catécholamines.",
+      "consequence_cible": "Le collapsus réfractaire menace la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Causes organiques",
+   "question": "Une maladie endocrinienne, une néoplasie ou une malabsorption expliquent-elles le changement d'appétit ?",
+   "noeuds": [
+    {
+     "id": "dt1",
+     "type": "profil",
+     "label": "Diabète de type 1 inaugural",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une polyphagie avec amaigrissement rapide impose la glycémie capillaire et la recherche de cétose.",
+     "si": "Le patient mange plus, maigrit vite, boit beaucoup et urine souvent.",
+     "geste": "Le médecin mesure la glycémie et la cétonémie, réhydrate, contrôle le potassium avant l'insuline et adresse en urgence.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'insuline manque et le glucose n'entre plus dans les cellules.",
+      "cascade": "La lipolyse et la cétogenèse s'emballent.",
+      "consequence_cible": "L'acidocétose s'installe si l'on tarde."
+     }
+    },
+    {
+     "id": "addison",
+     "type": "profil",
+     "label": "Maladie d'Addison avec anorexie",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une anorexie avec épuisement, appétence pour le sel et pigmentation, sans peur de grossir, oriente vers l'Addison.",
+     "si": "Le patient perd l'appétit et du poids, se sent épuisé, recherche le sel et présente une peau bronzée.",
+     "geste": "Le médecin dose cortisol et ACTH, substitue par hydrocortisone et fludrocortisone et enseigne les règles des jours de maladie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cortisol manque et l'ACTH s'élève.",
+      "cascade": "L'aldostérone manque et le sodium fuit par le rein.",
+      "consequence_cible": "L'hypovolémie, l'hyponatrémie et la mélanodermie apparaissent."
+     }
+    },
+    {
+     "id": "hyperthyr",
+     "type": "profil",
+     "label": "Hyperthyroïdie avec hyperphagie",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une faim accrue avec perte de poids, palpitations et thermophobie impose le dosage de la TSH.",
+     "si": "Le patient mange davantage mais maigrit, se sent nerveux, a chaud et va souvent à selle.",
+     "geste": "Le médecin dose TSH et T4 libre, contrôle les symptômes par propranolol et débute un antithyroïdien de synthèse.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La T3 accélère le métabolisme de base.",
+      "cascade": "La thermogenèse et le catabolisme dépassent l'apport alimentaire.",
+      "consequence_cible": "Le poids baisse malgré l'hyperphagie."
+     }
+    },
+    {
+     "id": "neo",
+     "type": "profil",
+     "label": "Néoplasie occulte ou maladie cœliaque",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une perte d'appétit avec regret de maigrir, sueurs nocturnes ou carences impose la recherche d'une néoplasie ou d'une malabsorption.",
+     "si": "Le patient perd l'appétit sans le vouloir, ressent une satiété précoce, un dégoût des viandes ou présente une anémie.",
+     "geste": "Le médecin réalise le bilan carentiel, les sérologies cœliaques et le bilan néoplasique, prévient la renutrition et traite la cause.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cytokines tumorales ou la malabsorption épuisent l'organisme.",
+      "cascade": "La protéolyse musculaire et les carences s'installent.",
+      "consequence_cible": "La cachexie ne se corrige pas par la seule réalimentation."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Troubles des conduites alimentaires",
+   "question": "Une peur de grossir, des crises ou une restriction sélective expliquent-elles le comportement ?",
+   "noeuds": [
+    {
+     "id": "anorexie",
+     "type": "profil",
+     "label": "Anorexie mentale",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une restriction volontaire avec peur intense de grossir et distorsion de l'image corporelle signe l'anorexie mentale.",
+     "si": "La patiente jeune restreint son alimentation, maigrit, pratique parfois des purges et présente une aménorrhée.",
+     "geste": "Le médecin évalue la gravité somatique, prévient la renutrition par thiamine et électrolytes et organise une prise en charge spécialisée.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La restriction abaisse la leptine.",
+      "cascade": "L'axe gonadotrope se bloque et le cortisol s'élève.",
+      "consequence_cible": "L'aménorrhée, la bradycardie et l'ostéoporose s'installent."
+     }
+    },
+    {
+     "id": "boulimie",
+     "type": "profil",
+     "label": "Boulimie nerveuse",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des crises de boulimie suivies de vomissements ou de laxatifs, avec un poids souvent normal, signent la boulimie.",
+     "si": "Le patient décrit des crises de perte de contrôle suivies de vomissements provoqués, de laxatifs ou de jeûne.",
+     "geste": "Le médecin dose la kaliémie, corrige l'hypokaliémie, prescrit la fluoxétine et la psychothérapie et encadre le sevrage des laxatifs.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La restriction diurne favorise la perte de contrôle.",
+      "cascade": "Les vomissements créent une alcalose hypochlorémique.",
+      "consequence_cible": "Le rein perd le potassium."
+     }
+    },
+    {
+     "id": "arfid",
+     "type": "profil",
+     "label": "Trouble de restriction ou d'évitement alimentaire (ARFID)",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une alimentation limitée à quelques aliments, sans peur de grossir, signe l'ARFID.",
+     "si": "L'enfant ou l'adulte refuse les aliments nouveaux, mange peu par dégoût sensoriel ou par peur d'étouffer.",
+     "geste": "Le médecin corrige les carences, enrichit les aliments acceptés et hospitalise si la dénutrition devient critique.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypersensibilité sensorielle active les circuits du dégoût.",
+      "cascade": "La peur conditionnée renforce l'évitement.",
+      "consequence_cible": "Les carences et la dénutrition s'installent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Causes réactionnelles et périodiques",
+   "question": "Une dépression, une hyperphagie émotionnelle ou un trouble du sommeil expliquent-ils le changement ?",
+   "noeuds": [
+    {
+     "id": "depression",
+     "type": "profil",
+     "label": "Anorexie réactionnelle à une dépression ou un stress",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une perte d'appétit avec tristesse, anhédonie et insomnie oriente vers une dépression ou un stress aigu.",
+     "si": "Le patient mange peu depuis un deuil, un stress ou une humeur dépressive, sans peur de grossir.",
+     "geste": "Le médecin évalue le risque suicidaire, prescrit la mirtazapine ou un ISRS et soutient la nutrition.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le stress libère le CRF hypothalamique.",
+      "cascade": "Le CRF coupe l'appétit et l'anhédonie abolit le plaisir de manger.",
+      "consequence_cible": "Le poids baisse avec l'humeur."
+     }
+    },
+    {
+     "id": "bed",
+     "type": "profil",
+     "label": "Trouble d'accès hyperphagiques",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des crises de perte de contrôle sans comportement compensatoire signent le trouble d'accès hyperphagiques.",
+     "si": "Le patient mange de grandes quantités en peu de temps, avec honte, sans se faire vomir.",
+     "geste": "Le médecin évite tout régime drastique, propose une TCC et ajoute un ISRS en cas de comorbidité.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La crise soulage rapidement une émotion par la dopamine.",
+      "cascade": "La répétition affaiblit le contrôle préfrontal.",
+      "consequence_cible": "Le poids augmente et le cycle se renforce."
+     }
+    },
+    {
+     "id": "kleine",
+     "type": "profil",
+     "label": "Syndrome de Kleine-Levin",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des épisodes d'hypersomnie avec hyperphagie chez un adolescent évoquent le Kleine-Levin après exclusion d'une encéphalite.",
+     "si": "L'adolescent dort presque toute la journée pendant des jours, mange de façon compulsive et paraît confus.",
+     "geste": "Le médecin hospitalise au premier épisode pour exclure une encéphalite, puis surveille à domicile et discute le lithium si les accès sont fréquents.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le thalamus et l'hypothalamus deviennent transitoirement hypoperfusés.",
+      "cascade": "La veille et la satiété se dérèglent par épisodes.",
+      "consequence_cible": "Les accès cessent puis reviennent."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "constantes stables"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "bilan organique normal"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "pas de peur de grossir"
+  },
+  {
+   "de": "crise_add",
+   "vers": "addison",
+   "type": "transverse",
+   "label": "décompensation aiguë"
+  },
+  {
+   "de": "crise_add",
+   "vers": "hypok",
+   "type": "transverse",
+   "label": "kaliémie haute ou basse"
+  },
+  {
+   "de": "denut",
+   "vers": "refeeding",
+   "type": "suite",
+   "label": "renutrition"
+  },
+  {
+   "de": "boulimie",
+   "vers": "hypok",
+   "type": "retour",
+   "label": "vomissements répétés"
+  },
+  {
+   "de": "boulimie",
+   "vers": "boerhaave",
+   "type": "retour",
+   "label": "douleur thoracique"
+  },
+  {
+   "de": "anorexie",
+   "vers": "denut",
+   "type": "retour",
+   "label": "QTc allongé"
+  },
+  {
+   "de": "anorexie",
+   "vers": "addison",
+   "type": "transverse",
+   "label": "peur de grossir"
+  },
+  {
+   "de": "dt1",
+   "vers": "hyperthyr",
+   "type": "transverse",
+   "label": "polyphagie amaigrissante"
+  },
+  {
+   "de": "neo",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "signes généraux"
+  },
+  {
+   "de": "boulimie",
+   "vers": "bed",
+   "type": "transverse",
+   "label": "purges"
+  },
+  {
+   "de": "arfid",
+   "vers": "anorexie",
+   "type": "transverse",
+   "label": "image corporelle"
+  },
+  {
+   "de": "bed",
+   "vers": "kleine",
+   "type": "transverse",
+   "label": "hypersomnie"
+  }
+ ]
+}

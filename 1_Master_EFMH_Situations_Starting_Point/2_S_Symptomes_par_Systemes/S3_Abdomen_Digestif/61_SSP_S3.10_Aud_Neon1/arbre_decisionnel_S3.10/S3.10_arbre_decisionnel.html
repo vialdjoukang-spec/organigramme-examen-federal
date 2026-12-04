@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S3.10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 61,
+  "code": "S3.10",
+  "titre": "Nausées, vomissements",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S3_Abdomen_Digestif/61_SSP_S3.10_Aud_Neon1/json_S3.10_audité_1X_neon",
+  "regle_or": "Le médecin cherche d'abord la cause extra-digestive qui tue : infarctus inférieur, hypertension intracrânienne, acidocétose ou crise surrénalienne ; il traite ensuite l'occlusion et ne retient une cause fonctionnelle qu'en dernier."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour des nausées ou des vomissements.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S3.10 · Nausées, vomissements",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Le vomissement est un réflexe du tronc cérébral que des causes digestives, centrales, métaboliques ou cardiaques peuvent déclencher.",
+     "si": "Le patient a des nausées ou vomit, de façon aiguë ou répétée.",
+     "geste": "Le médecin précise la chronologie entre douleur et vomissements, l'aspect bilieux, la céphalée, la glycémie et une éventuelle grossesse, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Des signaux vagaux, vestibulaires, centraux ou chimiques atteignent le centre du vomissement.",
+      "cascade": "L'area postrema, sans barrière hémato-encéphalique, détecte toxines et métabolites ; le noyau du tractus solitaire intègre les afférences.",
+      "consequence_cible": "Le réflexe vide l'estomac ; les antiémétiques bloquent les récepteurs en cause."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient présente-t-il un signe de gravité extra-digestif ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · ECG · glycémie · vigilance",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des nausées soudaines avec sueurs froides et bradycardie imposent un ECG en moins de dix minutes.",
+     "si": "Les vomissements s'accompagnent de sueurs, de bradycardie, de céphalée brutale, de confusion, d'hypotension ou d'une glycémie anormale.",
+     "geste": "Le médecin protège les voies aériennes, réalise un ECG et une glycémie capillaire, administre la thiamine avant tout glucose chez le patient dénutri ou alcoolique et pose une sonde naso-gastrique en cas d'occlusion.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une cause grave stimule le centre du vomissement.",
+      "cascade": "Les vomissements répétés déshydratent et exposent à l'inhalation.",
+      "consequence_cible": "Le tri précoce repère la cause vitale avant que l'antiémétique ne masque le tableau."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences extra-digestives",
+   "question": "Une cause cardiaque, neurologique ou métabolique explique-t-elle les vomissements ?",
+   "noeuds": [
+    {
+     "id": "idm",
+     "type": "rouge",
+     "label": "Infarctus inférieur",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des vomissements avec sueurs et bradycardie peuvent révéler un infarctus inférieur.",
+     "si": "Des nausées surviennent brutalement avec sueurs froides, malaise ou bradycardie, parfois sans douleur thoracique.",
+     "geste": "Le médecin enregistre l'ECG avec les dérivations droites V3R-V4R, donne l'aspirine et l'anti-P2Y12, traite la bradycardie par atropine et active la filière d'angioplastie sous héparine non fractionnée ; il proscrit les dérivés nitrés, que l'atteinte du ventricule droit contre-indique.",
+     "src": "Phase_A §4 ; DX.14",
+     "lignes": [
+      0,
+      1
+     ],
+     "mecanisme": {
+      "declencheur": "L'artère coronaire droite s'occlut.",
+      "cascade": "Le réflexe de Bezold-Jarisch active les afférences vagales de la paroi inférieure.",
+      "consequence_cible": "La bradycardie, l'hypotension et les vomissements apparaissent ; la reperfusion arrête le réflexe."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Compendium AIPS, Reperfusion et Stratégie BASIC",
+      "colonnes": [
+       "Phase et palier thérapeutique",
+       "Molécules suisses et posologies chiffrées (AIPS)",
+       "Contre-indications et précautions",
+       "Escalade et durée du traitement"
+      ],
+      "lignes": [
+       [
+        "1re ligne urgence pré-angioplastie : double antiagrégation et héparine",
+        "Aspirine 250 à 300 mg PO ou 150 à 250 mg IV plus ticagrélor Brilique AIPS 61557 180 mg PO ou prasugrel Efient AIPS 59195 60 mg PO plus HNF Liquemin AIPS 10726 70 à 100 UI/kg IV max 5000 UI",
+        "Exclure dissection aortique et hémorragie active ; éviter prasugrel si antécédent d'AVC ou âge au moins 75 ans ou poids inférieur à 60 kg",
+        "Coronarographie et angioplastie primaire en moins de 60 à 90 minutes ; morphine titrée 2 à 3 mg IV/5 min si douleur et O2 uniquement si SpO2 inférieure à 90 pour cent"
+       ],
+       [
+        "Gestion hémodynamique et rythmique aiguë du territoire inférieur",
+        "Atropine 0,5 à 1 mg IV directe max 3 mg si bradycardie vagale ; NaCl 0,9 pour cent 250 à 500 mL prudent si choc du ventricule droit",
+        "Contre-indication absolue aux dérivés nitrés et diurétiques en cas d'infarctus du ventricule droit",
+        "Escalade par dobutamine si choc droit réfractaire ou sonde d'entraînement électrosystolique temporaire si BAV complet résistant"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "htic",
+     "type": "rouge",
+     "label": "Hypertension intracrânienne ou méningite",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des vomissements avec céphalée, troubles de la vigilance ou mydriase signent une urgence neurologique ; une méningite suspecte impose l'antibiotique avant l'imagerie.",
+     "si": "Les vomissements s'associent à une céphalée intense, une raideur de nuque, une fièvre ou une baisse de la vigilance.",
+     "geste": "Devant une méningite suspecte ou un purpura fébrile, le médecin injecte immédiatement la ceftriaxone 2 g IV et la dexaméthasone 10 mg, sans attendre le scanner ; il surélève la tête à 30 degrés, demande ensuite le scanner cérébral, qui précède seulement la ponction lombaire, et administre l'osmothérapie en cas d'engagement.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un volume s'ajoute dans la boîte crânienne.",
+      "cascade": "Une fois les tampons saturés, la pression intracrânienne monte selon la loi de Monro-Kellie.",
+      "consequence_cible": "La perfusion cérébrale chute et le tronc cérébral s'engage."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Neuro-Réanimation, Osmothérapie, Dexaméthasone et Neurochirurgie Suisse",
+      "colonnes": [
+       "Palier clinique et étiologie",
+       "Mesures et posologies chiffrées suisses (AIPS)",
+       "Contre-indications et verrous de sécurité",
+       "Escalade et cibles de surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne neuroprotection physique et respiratoire immédiate",
+        "Surélévation tête à 30 degrés en axe neutre sans compression jugulaire ; intubation séquence rapide si GCS inférieur ou égal à 8 ; normoxie SpO2 95 à 99 pour cent et normocapnie PaCO2 35 à 40 mmHg",
+        "Éviter l'hypercapnie vasodilatatrice et les solutés hypotoniques qui aggravent l'œdème cérébral",
+        "Maintien PAM 80 à 90 mmHg par NaCl 0,9 pour cent et noradrénaline pour cible PPC = PAM - PIC de 60 à 70 mmHg"
+       ],
+       [
+        "1re ligne osmothérapie d'urgence si engagement ou HIC menaçante",
+        "Mannitol 20 pour cent IV rapide à 0,5 à 1 g/kg en 15 à 20 minutes ou sérum salé hypertonique NaCl 3 pour cent à 2 à 5 mL/kg IV sur 15 minutes",
+        "Préférer le NaCl hypertonique au mannitol si hypotension ou insuffisance rénale ; maintenir osmolarité inférieure à 320 mOsm/kg et natrémie inférieure à 155 mmol/L",
+        "Relais neurochirurgical immédiat car l'osmothérapie reste un pont temporaire avant décompression"
+       ],
+       [
+        "2e ligne corticothérapie ciblée et anti-infectieuse urgente",
+        "Dexaméthasone Fortecortin AIPS 48670 ou Mephameson AIPS 31890 à 10 mg IV charge puis 4 mg toutes les 6 h si œdème péri-tumoral ou abcès ; si méningite ceftriaxone 2 g IV toutes les 12 h plus dexaméthasone 10 mg toutes les 6 h",
+        "Dexaméthasone contre-indiquée dans le traumatisme crânien grave et l'hémorragie cérébrale isolée ; adapter aciclovir au DFG",
+        "Évaluation réponse œdémateuse à 24 heures et ajustement selon cultures du LCR et PCR"
+       ],
+       [
+        "3e ligne décompression neurochirurgicale définitive",
+        "Pose de dérivation ventriculaire externe DVE si hydrocéphalie, évacuation d'hématome ou exérèse tumorale et craniectomie décompressive si HIC réfractaire",
+        "Correction immédiate des troubles de coagulation et réversion des anticoagulants avant toute incision ou ponction",
+        "Monitorage continu en soins intensifs avec contrôle pupillaire horaire et scanner postopératoire"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "metabo",
+     "type": "rouge",
+     "label": "Acidocétose ou crise surrénalienne",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des vomissements avec choc réfractaire imposent l'hydrocortisone ; une glycémie élevée avec cétose impose le remplissage, puis l'insuline seulement après le contrôle de la kaliémie.",
+     "si": "Le patient vomit avec polyurie, haleine cétonique, douleurs abdominales ou une hypotension qui ne répond pas au remplissage.",
+     "geste": "Le médecin remplit par chlorure de sodium 0,9 pour cent et contrôle la kaliémie avant toute insuline : si le potassium est inférieur à 3,3 mmol/L, il apporte d'abord le chlorure de potassium et diffère l'insuline ; sinon, il perfuse l'insuline IV à 0,1 UI/kg/h. Il traite la crise surrénalienne par hydrocortisone 100 mg IV immédiate et corrige le calcium.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La carence en insuline ou en cortisol dérègle le métabolisme.",
+      "cascade": "Les cétones et l'acidose atteignent l'area postrema ; l'iléus gastrique s'installe.",
+      "consequence_cible": "Les vomissements aggravent la déshydratation et le choc."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Compendium AIPS, Réanimation et Escalade Métabolique",
+      "colonnes": [
+       "Urgence et palier thérapeutique",
+       "Molécules suisses et posologies chiffrées (AIPS)",
+       "Seuils de sécurité et contre-indications",
+       "Escalade, relais et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne acidocétose diabétique : réanimation volémique, insuline et potassium",
+        "Chlorure de sodium 0,9 pour cent 1000 mL sur 1 heure puis 500 mL/h ; insuline rapide Actrapid AIPS 45293 IV continue à 0,1 UI/kg/h ; chlorure de potassium 20 à 30 mmol/L dès que potassium inférieur à 5,0 mmol/L",
+        "Interdiction absolue d'insuline si potassium inférieur à 3,3 mmol/L ; proscription des bicarbonates si pH supérieur à 6,9 ou 7,0 chez l'enfant",
+        "Ajout de glucose 5 pour cent sous glycémie 14 mmol/L ; relais sous-cutané avec chevauchement de 2 heures lorsque cétonémie inférieure à 0,6 mmol/L"
+       ],
+       [
+        "1re ligne crise surrénalienne aiguë : substitution urgente et expansion",
+        "Hydrocortisone Solu-Cortef AIPS 23533 à 100 mg IV flash immédiat puis 200 mg/24 h continu ou 50 mg IV toutes les 6 heures plus chlorure de sodium 0,9 pour cent et glucose si hypoglycémie",
+        "Ne jamais attendre le dosage de cortisolémie ni le test au Synacthène ; surveiller la vitesse de remontée de la natrémie inférieure à 8 à 10 mmol/L par 24 h",
+        "Décroissance orale par Hydrocortisone AIPS 10757 dès reprise alimentaire et ajout de fludrocortisone Florinef AIPS 22923 0,05 à 0,1 mg/j dès que l'hydrocortisone passe sous 50 mg/j si atteinte primaire"
+       ],
+       [
+        "2e et 3e ligne hypercalcémie aiguë sévère et escalade hypocalcémiante",
+        "Chlorure de sodium 0,9 pour cent 200 à 300 mL/h puis calcitonine Miacalcic AIPS 45208 à 4 UI/kg SC ou IM toutes les 12 heures puis acide zolédronique Zometa AIPS 55926 à 4 mg IV sur 15 minutes",
+        "Furosémide Lasix AIPS 31126 contre-indiqué avant réhydratation complète ; éviter acide zolédronique si clairance inférieure à 30 mL/min au profit du dénosumab Xgeva AIPS 61909",
+        "Prednisone 20 à 40 mg/j si mécanisme granulomateux ou lymphomateux ; hémodialyse avec bain pauvre en calcium si choc ou insuffisance rénale anurique"
+       ],
+       [
+        "Protection hyperkaliémique urgente et contrôle antiémétique d'appoint",
+        "Gluconate de calcium 10 pour cent à 10 mL IV lente sous scope plus salbutamol nébulisé puis ondansétron Zofran AIPS 50709 à 4 mg IV après contrôle QTc",
+        "Calcium formellement contre-indiqué si hypercalcémie ou intoxication digitalique ; ondansétron interdit si QTc supérieur à 500 ms",
+        "Transfert immédiat en soins intensifs ou néphrologie pour épuration extrarénale dès persistance d'hyperkaliémie, d'acidose ou de péricardite urémique"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Urgences digestives",
+   "question": "Une occlusion ou une urgence abdominale expliquent-elles les vomissements ?",
+   "noeuds": [
+    {
+     "id": "occlusion",
+     "type": "rouge",
+     "label": "Occlusion du grêle",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur qui précède des vomissements avec arrêt des gaz impose le scanner et la sonde naso-gastrique.",
+     "si": "Le patient opéré auparavant présente des douleurs, des vomissements et un arrêt des gaz.",
+     "geste": "Le médecin met à jeun, pose une sonde naso-gastrique, demande le scanner et propose la Gastrografine ; une défense impose la chirurgie.",
+     "src": "Phase_A §4 ; DX.11",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une bride ou une hernie obstrue le grêle.",
+      "cascade": "L'eau et les électrolytes se séquestrent en amont et les bactéries pullulent.",
+      "consequence_cible": "L'hypovolémie s'installe et la translocation bactérienne menace l'anse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Réanimation, Gastrografine, Antalgie et Chirurgie Suisse",
+      "colonnes": [
+       "Palier thérapeutique et indication",
+       "Protocole et posologies chiffrées suisses",
+       "Contre-indications et précautions",
+       "Escalade et durée maximale de surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne stabilisation immédiate et décompression",
+        "Mise à jeun stricte, voie veineuse périphérique fiable, sonde naso-gastrique en aspiration douce ; Ringer-Lactate bolus 500 mL IV si PAS inférieure à 90 mmHg et oxygène SpO2 92 à 96 pour cent",
+        "Métoclopramide Paspertin AIPS 32733 formellement contre-indiqué devant tout obstacle mécanique digestif",
+        "Compensation volume pour volume des pertes SNG et contrôle biologique ionogramme et lactates à H2 à H6"
+       ],
+       [
+        "2e ligne protocole conservateur Gastrografine (bride simple)",
+        "Après vidange gastrique par SNG, administration de 100 mL de Gastrografine hydrosoluble dans la SNG puis clampage 1 à 2 heures avec contrôle ASP à H8 et H24",
+        "Formellement contre-indiqué en cas de hernie étranglée, de signe de strangulation ou de suspicion de perforation ; zéro baryte",
+        "Durée maximale du traitement médical 48 à 72 heures ; chirurgie immédiate si non-passage colique à H24 ou aggravation"
+       ],
+       [
+        "3e ligne chirurgie urgente et prophylaxie périopératoire",
+        "Laparoscopie ou laparotomie pour section de bride ou résection segmentaire si anse nécrosée ; antibiothérapie IV co-amoxicilline 2,2 g toutes les 8 h ou ceftriaxone 2 g plus métronidazole 500 mg ; énoxaparine 40 mg/j SC",
+        "Adaptation posologique au débit de filtration glomérulaire DFG et au bilan hépatique selon Compendium.ch",
+        "Reprise alimentaire dès émission des gaz et réhabilitation précoce postopératoire"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "biliopancr",
+     "type": "rouge",
+     "label": "Urgence bilio-pancréatique ou péritonéale",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur épigastrique en barre ou de l'hypochondre droit suivie de vomissements fait doser la lipase.",
+     "si": "Les vomissements accompagnent une douleur abdominale intense, de la fièvre ou un ictère.",
+     "geste": "Le médecin réanime par Ringer lactate, soulage, dose la lipase et adresse au chirurgien ou en endoscopie selon la cause ; il traite l'angiocholite par antibiothérapie IV et drainage biliaire urgent par CPRE, et ne prescrit aucune antibioprophylaxie dans la pancréatite sans infection prouvée.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La trypsine s'active dans le pancréas ou un organe s'infecte.",
+      "cascade": "L'autodigestion ou l'inflammation irritent le plexus cœliaque et provoquent un iléus.",
+      "consequence_cible": "Les vomissements suivent la douleur, au contraire des gastro-entérites."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Compendium AIPS, Antibiothérapie et Escalade Interventionnelle",
+      "colonnes": [
+       "Situation et palier thérapeutique",
+       "Molécules suisses et posologies chiffrées (AIPS)",
+       "Contre-indications et précautions",
+       "Escalade, nutrition et geste définitif"
+      ],
+      "lignes": [
+       [
+        "1re ligne réanimation, antalgie et antiémétiques dans la pancréatite aiguë",
+        "Ringer-Lactate 1,5 mL/kg/h (bolus 10 mL/kg seulement si hypovolémie, WATERFALL) ; paracétamol Perfalgan AIPS 56244 1 g IV toutes les 6 h ; morphine titrée 2 à 3 mg IV/5 min ; ondansétron Zofran AIPS 50709 4 à 8 mg IV lente",
+        "Pas d'antibiothérapie prophylactique sans nécrose infectée prouvée ; contrôle QTc avant ondansétron ; éviter AINS si hypovolémie",
+        "Jeûne court avec reprise orale sous 48 h ; nutrition entérale par sonde si intolérance au-delà de 3 à 5 jours et cholécystectomie même séjour si biliaire bénigne"
+       ],
+       [
+        "1re ligne sevrage éthylique aigu et prévention métabolique pancréatique",
+        "Thiamine Benerva AIPS 10989 à 100 à 300 mg par jour IV ou PO avant toute perfusion glucosée ; correction hypertriglycéridémie par insuline IV puis fénofibrate Lipanthyl AIPS 45212",
+        "Ne jamais perfuser de soluté glucosé avant thiamine parentérale pour éviter l'encéphalopathie aiguë de Wernicke",
+        "Supplémentation enzymatique par Créon si insuffisance pancréatique exocrine persistante et suivi addictologique programmé"
+       ],
+       [
+        "2e ligne cholécystite et appendicite aiguë : antibiothérapie et laparoscopie",
+        "Co-amoxicilline Augmentin AIPS 45269 1,2 à 2,2 g IV toutes les 8 h ou ceftriaxone Rocephine AIPS 44643 2 g/j IV plus métronidazole Flagyl AIPS 30113 500 mg IV toutes les 8 h",
+        "Vérifier allergie aux bêtalactamines et fonction rénale avant tout ajustement ; couverture anaérobie indispensable",
+        "Cholécystectomie ou appendicectomie laparoscopique précoce dans les 24 à 72 heures avec relais oral bref si non compliquée"
+       ],
+       [
+        "3e ligne angiocholite grave et nécrose pancréatique infectée",
+        "Pipéracilline-tazobactam Tazobac AIPS 52431 4,5 g IV toutes les 6 à 8 h ou méropénème si choc septique ou germe résistant",
+        "Ne jamais différer la décompression biliaire devant un grade III avec hypotension ou troubles de conscience",
+        "Drainage biliaire urgent par CPRE avec sphinctérotomie dans l'angiocholite ; approche step-up drainage puis nécrosectomie mini-invasive si nécrose infectée"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "volvulus",
+     "type": "rouge",
+     "label": "Volvulus du grêle sur malrotation",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Tout vomissement vert chez le nouveau-né impose d'écarter immédiatement un volvulus.",
+     "si": "Un nouveau-né vomit du liquide vert franc.",
+     "geste": "Le médecin met à jeun, pose une sonde oro-gastrique, perfuse avec un bolus de 10 à 20 mL/kg si l'enfant est en choc, débute l'antibiothérapie IV et adresse au chirurgien pédiatre pour laparotomie immédiate.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La rotation intestinale reste incomplète.",
+      "cascade": "La racine mésentérique est étroite et le grêle tourne autour d'elle.",
+      "consequence_cible": "Le pédicule mésentérique s'étrangle et tout le grêle s'ischémie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Néonatal Chiffré SwissPedDose, Réanimation et Intervention de Ladd",
+      "colonnes": [
+       "Palier et étape thérapeutique néonatale",
+       "Mesures et posologies pondérales strictes (SwissPedDose / AIPS)",
+       "Contre-indications et précautions néonatales",
+       "Escalade chirurgicale et relais nutritionnel"
+      ],
+      "lignes": [
+       [
+        "1re ligne stabilisation immédiate préopératoire au poids du nouveau-né",
+        "Mise à jeun stricte, sonde oro-gastrique aspiration douce, bolus NaCl 0,9 pour cent ou Ringer-Lactate 10 à 20 mL/kg IV si choc puis entretien glucosé 10 pour cent selon poids, O2 titré cible SpO2 92 à 96 pour cent",
+        "Ne jamais poser de dose adulte ni volume de 500 mL chez un nouveau-né ; éviter la voie nasale exclusive pour la sonde et maintenir normothermie sous table radiante",
+        "Si instabilité persistante, rectorragies ou abdomen aigu franc, suppression de toute imagerie pour laparotomie immédiate"
+       ],
+       [
+        "Antalgie et antibiothérapie périopératoire néonatales adaptées au poids",
+        "Paracétamol Perfalgan AIPS 56244 7,5 mg/kg IV toutes les 6 h plus morphine titrée 0,05 à 0,1 mg/kg IV lente ; co-amoxicilline Augmentin AIPS 45269 25 à 30 mg/kg IV toutes les 8 à 12 h ou céfotaxime Claforan AIPS 42823 50 mg/kg plus métronidazole Flagyl AIPS 30113 7,5 mg/kg IV",
+        "Métoclopramide Paspertin formellement contre-indiqué avant 1 an ; monitorage cardiorespiratoire continu obligatoire sous morphine néonatale",
+        "Adaptation de l'antibiothérapie aux hémocultures et aux prélèvements péritonéaux si nécrose ou perforation découverte au bloc"
+       ],
+       [
+        "Intervention chirurgicale curative d'urgence absolue de Ladd",
+        "Laparotomie transversale immédiate avec détorsion anti-horaire, section des brides pré-duodénales de Ladd, élargissement racine mésentère, grêle à droite et côlon à gauche plus appendicectomie de principe",
+        "Ne jamais fixer le côlon ni refermer sans vérifier la recoloration complète du grêle après enveloppement en champs chauds",
+        "Si viabilité douteuse de longues anses, stomie ou reprise chirurgicale planifiée second look à 24 à 48 heures pour épargne intestinale maximale"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "stenoseped",
+     "type": "rouge",
+     "label": "Sténose hypertrophique du pylore",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des vomissements en jet non bilieux chez un nourrisson de quelques semaines font rechercher une olive pylorique.",
+     "si": "Un nourrisson de 2 à 8 semaines vomit en jet après chaque tétée, avec faim persistante.",
+     "geste": "Le médecin corrige d'abord l'alcalose hypochlorémique par NaCl et glucose, confirme à l'échographie, puis adresse pour pyloromyotomie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le pylore manque de monoxyde d'azote synthase neuronale.",
+      "cascade": "Le muscle ne se relâche plus et s'hypertrophie.",
+      "consequence_cible": "Les vomissements d'acide pur provoquent une alcalose hypochlorémique et hypokaliémique."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Réanimation Ionique, Pyloromyotomie et Sécurité Swissmedic",
+      "colonnes": [
+       "Phase de prise en charge",
+       "Protocole chiffré et posologies suisses",
+       "Cibles et contre-indications absolues",
+       "Escalade et durée jusqu'à guérison"
+      ],
+      "lignes": [
+       [
+        "1re ligne stabilisation initiale aux urgences",
+        "Mise à jeun stricte, sonde naso-gastrique déclive ; si choc bolus NaCl 0,9 pour cent 20 mL/kg IV en 20 à 30 minutes puis monitorage continu",
+        "Contre-indication absolue du métoclopramide Paspertin AIPS 32733 avant un an et proscription des antiémétiques à domicile",
+        "Passage immédiat en perfusion de correction hydro-électrolytique continue"
+       ],
+       [
+        "2e ligne correction de l'alcalose hypochlorémique et hypokaliémique",
+        "Perfusion NaCl 0,9 pour cent plus glucose 5 pour cent à 150 à 180 mL/kg/j plus KCl 20 à 30 mmol/L après reprise diurèse ; compensation volume pour volume SNG",
+        "Éviter Ringer-Lactate pur initial qui entretient l'alcalose ; attendre diurèse vérifiée avant KCl",
+        "Durée 24 à 48 heures jusqu'à HCO3- inférieur à 26 à 28 mmol/L, Cl- supérieur à 100 mmol/L et K+ normal"
+       ],
+       [
+        "3e ligne chirurgie curative après normalisation biologique",
+        "Pyloromyotomie extramuqueuse longitudinale de Fredet-Ramstedt par laparoscopie ou voie ombilicale ; analgésie ropivacaïne locale plus paracétamol 15 mg/kg",
+        "Ne jamais opérer tant que l'alcalose persiste afin d'éviter les apnées centrales postopératoires mortelles",
+        "Reprise alimentaire progressive 4 à 6 heures postopératoires et guérison complète en 24 à 48 heures"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "stenosead",
+     "type": "rouge",
+     "label": "Sténose pyloro-duodénale de l'adulte",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des vomissements alimentaires tardifs avec alcalose hypochlorémique signent une sténose pyloro-duodénale.",
+     "si": "L'adulte vomit des aliments ingérés la veille, avec amaigrissement, souvent sur ulcère ou cancer.",
+     "geste": "Le médecin décomprime par sonde naso-gastrique, perfuse NaCl et potassium, prescrit l'IPP IV et fait réaliser l'endoscopie avec biopsies.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le pylore se rétrécit sur un ulcère ou un cancer.",
+      "cascade": "Le patient perd du suc gastrique acide sans bile.",
+      "consequence_cible": "L'alcalose hypochlorémique et l'hyperaldostéronisme secondaire vident le potassium."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Compendium AIPS, Réanimation Ionique et Levée d'Obstacle",
+      "colonnes": [
+       "Phase de prise en charge",
+       "Protocole chiffré suisse et spécialités AIPS",
+       "Contre-indications absolues et sécurité",
+       "Escalade et durée de surveillance"
+      ],
+      "lignes": [
+       [
+        "Urgence immédiate décompression et réanimation ionique",
+        "Jeûne strict, SNG gros calibre 16 à 18 F en aspiration douce 24 à 48 h ; NaCl 0,9 % IV plus KCl à forte dose selon kaliémie et thiamine 100 à 300 mg/j IV si dénutrition avant tout glucose",
+        "Proscrire formellement métoclopramide Paspertin et dompéridone Motilium devant tout obstacle mécanique ; éviter Ringer-Lactate seul",
+        "Ionogramme sanguin biquotidien et compensation volume pour volume du liquide aspiré"
+       ],
+       [
+        "Traitement antisécrétoire aigu et relais ulcéreux",
+        "Pantoprazole Pantozol IV AIPS 55551 à 40 mg 1 à 2 fois par jour puis Pantozol oral AIPS 52710 à 40 mg/j ; si Helicobacter pylori positif quadrithérapie bismuthée ou concomitante 10 à 14 jours",
+        "Vérifier absence d'allergie aux IPP et interactions clopidogrel ou méthotrexate ; arrêt définitif des AINS",
+        "Contrôle d'éradication à au moins 4 semaines après antibiotiques et 2 semaines sans IPP"
+       ],
+       [
+        "Traitement endoscopique bénin et antiémétique prudent",
+        "Dilatation endoscopique au ballonnet progressive de 10 à 20 mm en 2 à 3 séances espacées de 1 à 3 semaines ; ondansétron Zofran AIPS 50709 à 4 mg IV si nausées persistantes après correction K+ et QTc",
+        "Jamais de dilatation ou d'OGD sur estomac non aspiré au risque de syndrome de Mendelson et perforation",
+        "Si échec après dilatations répétées, escalade vers chirurgie par antrectomie ou pyloroplastie"
+       ],
+       [
+        "Traitement oncologique résécable ou palliatif",
+        "Résection carcinologique plus chimiothérapie périopératoire ; si palliatif prothèse duodénale métallique auto-expansible ou gastro-entéro-anastomose écho-endoscopique LAMS",
+        "Vérifier l'état nutritionnel préalable avec support jéjunal ou parentéral 7 à 14 jours si dénutrition sévère",
+        "Reprise liquide à 24 heures puis alimentation lisse sans fibres longues sur prothèse"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Causes médicamenteuses, gravidiques et neurologiques",
+   "question": "Un médicament, une grossesse, un vertige ou une migraine expliquent-ils les nausées ?",
+   "noeuds": [
+    {
+     "id": "medic",
+     "type": "profil",
+     "label": "Nausées médicamenteuses et chimiothérapie",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Les nausées sous chimiothérapie se préviennent par un sétron, la dexaméthasone et un anti-NK1.",
+     "si": "Les nausées suivent une chimiothérapie, l'introduction d'un opioïde ou d'un agoniste du GLP-1.",
+     "geste": "Le médecin prévient les nausées de chimiothérapie par sétron et dexaméthasone, traite celles des opioïdes par métoclopramide, et recherche une pancréatite sous GLP-1.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chimiothérapie libère la sérotonine ; les opioïdes stimulent les récepteurs D2 de l'area postrema.",
+      "cascade": "La sérotonine active les récepteurs 5-HT3 vagaux, la substance P prolonge la phase retardée.",
+      "consequence_cible": "Chaque phase répond à l'antagoniste de son médiateur."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Compendium AIPS, Prophylaxie NVIC et Escalade",
+      "colonnes": [
+       "Situation clinique et niveau",
+       "Molécules suisses et posologie chiffrée (AIPS)",
+       "Contre-indications et adaptations métaboliques",
+       "Escalade, durée et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne chimiothérapie hautement émétisante quadrithérapie",
+        "Palonosétron Aloxi 0,25 mg IV ou ondansétron Zofran AIPS 50709 8 mg IV au J1 plus aprépitant Emend AIPS 56359 125 mg J1 puis 80 mg J2 à J3 plus dexaméthasone Fortecortin AIPS 48670 12 mg J1 puis 8 mg J2 à J4 plus olanzapine Zyprexa AIPS 53709 5 à 10 mg au coucher J1 à J4",
+        "Réduire de moitié la dexaméthasone avec aprépitant inhibiteur du CYP3A4 et surveiller l'INR sous antivitamines K ; surveiller le QTc sous ondansétron et olanzapine",
+        "Si échec ou vomissement de secours, ajouter métoclopramide Paspertin ou halopéridol sans répéter la même classe"
+       ],
+       [
+        "1re ligne nausées induites par opioïdes",
+        "Métoclopramide Paspertin AIPS 32733 ou 42894 à 10 mg jusqu'à 3 fois par jour pendant 5 jours maximum, ou halopéridol 0,5 à 1,5 mg deux fois par jour, ou ondansétron Zofran 4 à 8 mg toutes les 8 heures",
+        "Paspertin contre-indiqué avant un an, en maladie de Parkinson, épilepsie ou obstacle mécanique ; contrôler QTc avant halopéridol ou ondansétron",
+        "Accoutumance attendue en 5 à 7 jours permettant arrêt de l'antiémétique ; si échec, rotation d'opioïdes"
+       ],
+       [
+        "2e ligne nausées anticipatoires et secours réfractaire",
+        "Lorazépam Temesta AIPS 35002 à 1 mg la veille et 1 à 2 heures avant perfusion, ou olanzapine Zyprexa 5 à 10 mg si non incluse au J1, ou dompéridone Motilium AIPS 41903 10 mg maximum 3 fois par jour",
+        "Motilium limité à 30 mg/j sur 7 jours maximum et contre-indiqué si QTc allongé, hépatopathie ou inhibiteur CYP3A4",
+        "Réévaluation avec l'oncologue avant le cycle suivant et orientation psychothérapeutique TCC"
+       ],
+       [
+        "Traitement d'urgence du syndrome extrapyramidal sous Paspertin",
+        "Arrêt immédiat et définitif du métoclopramide puis bipéridène Akineton 2,5 à 5 mg IV lente ou IM répétable une fois après 30 minutes",
+        "Prudence en cas de glaucome à angle fermé, adénome prostatique obstructif ou myasthénie grave",
+        "Surveillance clinique deux heures puis substitution définitive par anti-5-HT3 après contrôle QTc"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "grossesse",
+     "type": "profil",
+     "label": "Nausées gravidiques et hyperémèse",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une perte de poids supérieure à cinq pour cent ou une intolérance aux liquides définissent l'hyperémèse et imposent l'hospitalisation.",
+     "si": "Une femme enceinte du premier trimestre vomit, parfois au point de ne plus garder les liquides.",
+     "geste": "Le médecin calcule le score PUQE, prescrit doxylamine et pyridoxine, puis hospitalise l'hyperémèse avec thiamine avant toute perfusion glucosée.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le trophoblaste sécrète GDF15 et la bêta-hCG atteint son pic.",
+      "cascade": "GDF15 active les récepteurs GFRAL du tronc cérébral ; l'hCG stimule le récepteur de la TSH.",
+      "consequence_cible": "Les nausées culminent au premier trimestre ; une thyrotoxicose transitoire peut s'y associer."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Compendium AIPS et Escalade Obstétricale",
+      "colonnes": [
+       "Palier thérapeutique gradué",
+       "Spécialités suisses et posologies chiffrées (AIPS)",
+       "Précautions fœtales et maternelles",
+       "Escalade, relais et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne ambulatoire grossesse",
+        "Doxylamine 10 mg plus pyridoxine 10 mg Cariban AIPS 67670 de 2 gélules au coucher jusqu'à 4 gélules/j, ou Itinerol B6 AIPS 40770 gélules ou suppositoires 1 à 4 fois/j",
+        "Somnolence possible sous doxylamine ou méclozine ; arrêt transitoire du fer oral en maintenant l'acide folique ; éviter AINS",
+        "Réévaluation du score PUQE à 48 à 72 heures ; si persistance sévère, passage au palier 2"
+       ],
+       [
+        "2e ligne si échec du palier 1",
+        "Métoclopramide Paspertin AIPS 32733 ou 42894 à 10 mg jusqu'à 3 fois/j PO ou IV pendant 5 jours maximum, ou méclozine seule ; pantoprazole Pantozol AIPS 52710 40 mg/j si pyrosis",
+        "Surveiller tout signe dystonique extrapyramidal chez la femme jeune et limiter le métoclopramide à 5 jours",
+        "Si échec oral ou intolérance aux liquides, admission pour hydratation IV et thiamine"
+       ],
+       [
+        "Hyperémèse hospitalière et réhydratation sécurisée",
+        "Thiamine Benerva AIPS 10989 ou 25636 à 100 à 300 mg/j IV avant toute perfusion glucosée, plus NaCl 0,9 pour cent et KCl 20 à 40 mmol/L ; HBPM préventive",
+        "Ne jamais perfuser de glucose avant la thiamine ; correction lente de l'hyponatrémie inférieure à 8 mmol/L par 24 h ; thromboprophylaxie obligatoire",
+        "Relais oral progressif après 24 heures sans vomissement et contrôle quotidien de la kaliémie et de la cétonurie"
+       ],
+       [
+        "3e ligne et dernier recours réfractaire",
+        "Ondansétron Zofran AIPS 50709 IV ou 54157 Zydis 4 à 8 mg toutes les 8 heures de préférence après 10 SA ; en dernier recours méthylprednisolone Solu-Medrol AIPS 26836 40 à 48 mg/j 3 jours puis décroissance",
+        "Contrôle ECG du QTc avant ondansétron ; information éclairée si exposition avant 10 SA ; réserver les corticoïdes au-delà de 10 SA",
+        "Si échec total avec perte pondérale continue, discuter nutrition entérale naso-jéjunale"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "vestib",
+     "type": "profil",
+     "label": "Syndrome vestibulaire et cinétose",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un vertige rotatoire avec nausées impose l'examen HINTS pour écarter un AVC.",
+     "si": "Les nausées accompagnent un vertige rotatoire, un nystagmus ou surviennent en transport.",
+     "geste": "Le médecin réalise l'examen HINTS, traite le vertige positionnel par manœuvre d'Epley et la névrite par diménhydrinate de courte durée.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le système vestibulaire envoie un signal asymétrique.",
+      "cascade": "Les noyaux vestibulaires stimulent le noyau du tractus solitaire.",
+      "consequence_cible": "Les nausées apparaissent ; un HINTS central oriente vers un AVC du tronc cérébral."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Compendium AIPS et Escalade Antiémétique Vestibulaire",
+      "colonnes": [
+       "Indication et palier thérapeutique",
+       "Spécialités suisses AIPS et posologies chiffrées",
+       "Contre-indications et précautions de sécurité",
+       "Escalade, durée maximale et suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne VPPB et nausées positionnelles brèves",
+        "Manœuvre d'Epley ou de Sémont sans médicament ; si intolérance au geste diménhydrinate Trawell AIPS 43194 à 50 mg dose unique 30 minutes avant",
+        "Prudence en cas de sténose carotidienne serrée, de traumatisme cervical instable ou de glaucome à angle fermé",
+        "Réévaluation clinique après manœuvre ; répétition si Dix-Hallpike reste positif sans traitement au long cours"
+       ],
+       [
+        "1re ligne névrite vestibulaire et cinétose adulte",
+        "Diménhydrinate Trawell AIPS 43194 à 50 mg toutes les 4 à 6 heures au maximum 400 mg par jour ; ou méclozine Itinerol B6 AIPS 40770 à 1 ou 2 gélules toutes les 12 heures au maximum 4 gélules par jour ; paracétamol 1 g au maximum 3 à 4 g par jour si besoin",
+        "Risque de somnolence, d'effets anticholinergiques, de rétention urinaire et de chutes chez le senior ; conduite interdite",
+        "Arrêt impératif des vestibulo-suppresseurs à 48 à 72 heures au plus pour ne pas freiner la compensation centrale"
+       ],
+       [
+        "2e ligne vomissements incoercibles ou intolérance orale",
+        "Ondansétron Zofran AIPS 50709 injectable ou 54157 orodispersible 4 à 8 mg toutes les 8 heures en cure brève plus réhydratation IV Ringer-Lactate 500 à 1000 mL",
+        "Allongement du QTc surtout si hypokaliémie ; contre-indiqué avec l'apomorphine ou le syndrome du QT long",
+        "Relais oral fractionné dès tolérance liquidienne et contrôle de la marche avant sortie"
+       ],
+       [
+        "Traitement de fond névrite et maladie de Menière",
+        "Prednison Streuli AIPS 22418 à 1 mg/kg/j soit 50 à 60 mg le matin pendant 5 jours puis décroissance sur 5 à 7 jours dans la névrite dans les 72 heures ; bétahistine 16 à 24 mg 2 fois par jour dans la maladie de Menière",
+        "Surveiller glycémie et tension artérielle sous prednisone ; bétahistine contre-indiquée en cas de phéochromocytome ou ulcère actif",
+        "Réévaluation à 2 à 6 semaines avec médecin traitant et ORL pour contrôle audiométrique ou sevrage corticoïde"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "migraine",
+     "type": "profil",
+     "label": "Migraine et vomissements cycliques",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une céphalée pulsatile avec nausées se traite tôt par un AINS ou un triptan associé à un prokinétique ; une céphalée en coup de tonnerre exclut ce diagnostic.",
+     "si": "Les nausées accompagnent une céphalée pulsatile récidivante ou des crises de vomissements stéréotypées.",
+     "geste": "Le médecin associe précocement un AINS ou un triptan à un prokinétique, métoclopramide ou dompéridone, et choisit le sumatriptan sous-cutané ou nasal si les vomissements sont précoces ; une céphalée maximale en moins d'une minute impose le scanner.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le système trigémino-vasculaire s'active.",
+      "cascade": "Le CGRP provoque une vasodilatation méningée et une stase gastrique.",
+      "consequence_cible": "La stase gastrique réduit l'absorption orale, d'où l'intérêt d'un prokinétique associé."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Compendium AIPS, Prokinétiques et Prophylaxie Migraineuse",
+      "colonnes": [
+       "Palier clinique",
+       "Spécialités suisses AIPS et posologies chiffrées",
+       "Contre-indications et vigilance QTc ou vasculaire",
+       "Escalade, durée et suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne crise légère à modérée sans vomissements précoces",
+        "Ibuprofène 400 à 600 mg ou paracétamol Dafalgan AIPS 47503 à 1000 mg associé à métoclopramide Paspertin AIPS 32733 à 10 mg ou dompéridone Motilium AIPS 41903 à 10 mg",
+        "Paspertin interdit avant 1 an et limité à 5 jours ; Motilium limité à 7 jours avec alerte QTc et CYP3A4 ; éviter AINS si déshydratation sévère",
+        "Si échec à 2 heures ou handicap d'emblée modéré à sévère, escalade vers un triptan spécifique"
+       ],
+       [
+        "2e ligne crise modérée à sévère ou vomissements précoces",
+        "Sumatriptan Imigran AIPS 51685 à 50 ou 100 mg oral après la fin de l'aura plus prokinétique ; ou Imigran spray nasal AIPS 53708 à 20 mg ; ou Imigran SC AIPS 51684 à 6 mg",
+        "Triptans contre-indiqués si coronaropathie, AVC, artériopathie, HTA sévère non contrôlée ou dans les 24 heures d'un dérivé ergoté",
+        "Maximum 2 doses par 24 heures ; limiter les prises à moins de 10 jours par mois pour prévenir l'abus"
+       ],
+       [
+        "Urgence état de mal migraineux plus de 72 h ou vomissements cycliques",
+        "Perfusion NaCl 0,9 pour cent 1000 mL plus métoclopramide Paspertin 10 mg IV lent plus paracétamol IV 1 g et dexaméthasone 4 à 10 mg IV ; dans SVC ondansétron Zofran AIPS 50709 à 4 à 8 mg IV ou 0,15 mg/kg enfant",
+        "Proscrire formellement les opioïdes aux urgences ; vérifier kaliémie et QTc avant ondansétron ; surveiller dystonie aiguë sous métoclopramide",
+        "Relais ambulatoire avec ordonnance écrite de crise et évaluation rapide d'un traitement de fond"
+       ],
+       [
+        "Traitement de fond prophylactique si au moins 4 jours par mois",
+        "Propranolol 40 à 160 mg/j ou métoprolol 50 à 200 mg/j ou candésartan 8 à 16 mg/j ou amitriptyline 10 à 75 mg le soir ou topiramate 50 à 100 mg/j ; anticorps anti-CGRP en 2e intention neurologique",
+        "Propranolol contre-indiqué si asthme ou bradycardie ; topiramate tératogène exigeant contraception stricte",
+        "Évaluation de l'efficacité après 8 à 12 semaines sur agenda ; objectif réduction supérieure à 50 pour cent"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Causes digestives bénignes et fonctionnelles",
+   "question": "Une cause digestive bénigne ou fonctionnelle explique-t-elle les nausées une fois l'urgence écartée ?",
+   "noeuds": [
+    {
+     "id": "gea",
+     "type": "profil",
+     "label": "Gastro-entérite et toxi-infection",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des vomissements avec diarrhée et sans arrêt des gaz relèvent de la réhydratation orale.",
+     "si": "Les vomissements surviennent brutalement avec diarrhée, souvent après un repas commun ou dans l'entourage.",
+     "geste": "Le médecin réhydrate par soluté oral en petites quantités répétées et donne une dose unique pondérale d'ondansétron à l'enfant ou à l'adulte qui ne tolère pas la réhydratation orale.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une toxine ou un virus atteint la muqueuse digestive.",
+      "cascade": "Les cellules entérochromaffines libèrent la sérotonine sur les récepteurs 5-HT3 vagaux.",
+      "consequence_cible": "Le vomissement survient vite, puis cède en un à deux jours."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Compendium AIPS, SwissPedDose et Escalade",
+      "colonnes": [
+       "Palier thérapeutique",
+       "Spécialités suisses et posologies chiffrées (AIPS)",
+       "Contre-indications et alertes Swissmedic",
+       "Escalade, durée maximale et suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne universelle de réhydratation orale",
+        "Soluté de réhydratation orale Elotrans ou Normolytoral à raison de 5 mL toutes les 2 à 5 minutes chez l'enfant ou 30 à 50 mL toutes les 10 minutes chez l'adulte pour viser 50 à 100 mL/kg sur 4 heures",
+        "Contre-indiqué en cas de choc hypovolémique, de troubles de conscience ou de suspicion d'occlusion ou de perforation",
+        "Réévaluation clinique à 2 à 4 heures ; si échec répété malgré fractionnement, passer au palier 2"
+       ],
+       [
+        "2e ligne antiémétique pédiatrique et adulte facilitant la voie orale",
+        "Ondansétron Zofran AIPS 50709 IV ou 54157 Zydis orodispersible à 0,15 mg/kg dose unique enfant maximum 8 mg selon SwissPedDose ; adulte 4 à 8 mg PO ou IV toutes les 8 heures maximum 16 mg en bolus IV",
+        "Allongement congénital du QTc, hypokaliémie sévère non corrigée et association à l'apomorphine",
+        "Surveiller la tolérance orale dans les 30 à 60 minutes ; si échec persistant, perfuser Ringer-Lactate ou NaCl 0,9 pour cent"
+       ],
+       [
+        "2e ligne prokinétique réservée à l'adulte et antipyrétique",
+        "Dompéridone Motilium AIPS 41903 ou 57672 à 10 mg maximum 3 fois par jour maximum 30 mg/j ou métoclopramide Paspertin AIPS 32733 ou 42894 à 10 mg maximum 3 fois par jour ; paracétamol Dafalgan AIPS 47503 à 1 g PO maximum 3 à 4 g/j",
+        "Paspertin formellement contre-indiqué avant 1 an et déconseillé 1 à 18 ans ; Motilium interdit si QTc allongé, hépatopathie modérée ou inhibiteur CYP3A4 ; éviter les AINS",
+        "Durée maximale stricte de 5 jours pour Paspertin et 7 jours pour Motilium ; réévaluation à 48 à 72 heures"
+       ],
+       [
+        "3e ligne hospitalière et réanimation hydro-électrolytique",
+        "Bolus cristalloïdes NaCl 0,9 pour cent ou Ringer-Lactate 20 mL/kg en 15 minutes enfant ou 500 mL adulte, puis perfusion avec KCl 20 à 40 mmol/L dès diurèse vérifiée",
+        "Éviter une correction trop rapide d'une dysnatrémie sévère et surveiller le QTc sous monitorage si potassium inférieur à 3 mmol/L",
+        "Sortie autorisée après normalisation ionique, reprise de la diurèse et tolérance orale vérifiée sans récidive"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "dyspepsie",
+     "type": "profil",
+     "label": "Dyspepsie et gastrite",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une dyspepsie débutant après 50 ans impose l'endoscopie ; sinon, on teste Helicobacter pylori.",
+     "si": "Le patient se plaint de satiété précoce, de pesanteur ou de brûlures épigastriques chroniques.",
+     "geste": "Le médecin teste et éradique Helicobacter pylori, prescrit un IPP pour la douleur et un prokinétique pour la satiété précoce.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le fundus ne se relâche plus au repas.",
+      "cascade": "Le duodénum devient hypersensible à l'acide et aux lipides.",
+      "consequence_cible": "La satiété précoce et les nausées apparaissent dès les premières bouchées."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Compendium AIPS et Escalade Dyspepsie et Ulcère",
+      "colonnes": [
+       "Palier et indication précise",
+       "Spécialités suisses et posologies chiffrées (AIPS)",
+       "Contre-indications et règles de validité",
+       "Durée, escalade et contrôle"
+      ],
+      "lignes": [
+       [
+        "Éradication 1re ligne Helicobacter pylori quadrithérapie bismuthée",
+        "Pylera AIPS 65685 (bismuth 140 mg plus métronidazole 125 mg plus tétracycline 125 mg) 3 gélules 4 fois/j plus oméprazole 20 mg 2 fois/j pendant 10 jours ; ou concomitante 14 j : IPP double dose plus amoxicilline 1 g 2x/j plus clarithromycine 500 mg 2x/j plus métronidazole 500 mg 2x/j",
+        "Pylera contre-indiqué si grossesse, allaitement, insuffisance rénale ou hépatique sévère ou enfant moins de 12 ans ; coloration noire bénigne des selles sous bismuth ; éviter alcool sous métronidazole",
+        "Contrôle d'éradication obligatoire par test C13 ou antigène fécal à 4 semaines au moins après fin des antibiotiques et 2 semaines sans IPP"
+       ],
+       [
+        "1re ligne symptomatique douleur épigastrique et ulcère",
+        "Pantoprazole Pantozol AIPS 52710 à 40 mg/j ou ésoméprazole Nexium AIPS 55411 à 40 mg/j 30 minutes avant petit déjeuner",
+        "Réaliser d'abord le test Helicobacter pylori avant IPP si sujet jeune sans alarme ; éviter maintien indéfini sans réévaluation ni rebond d'arrêt brutal",
+        "Durée 4 à 8 semaines dans dyspepsie fonctionnelle puis décroissance ; 4 semaines ulcère duodénal et 8 semaines ulcère gastrique avec OGD de contrôle"
+       ],
+       [
+        "1re ligne syndrome de détresse postprandiale avec nausées",
+        "Dompéridone Motilium AIPS 41903 ou 57672 10 mg maximum 3x/j max 7 j, ou métoclopramide Paspertin AIPS 32733 10 mg maximum 3x/j max 5 j, ou itopride",
+        "Respecter alertes Swissmedic : Motilium interdit si QTc allongé, hépatopathie ou CYP3A4 ; Paspertin limité à 5 j pour risque extrapyramidal",
+        "Si échec après cure courte et IPP 8 semaines, passer aux neuromodulateurs de 2e ligne"
+       ],
+       [
+        "2e ligne neuromodulateurs dyspepsie réfractaire et éradication de recours",
+        "Amitriptyline Saroten AIPS 30080 10 à 25 mg au coucher si douleur dominante, ou mirtazapine Remeron AIPS 53939 7,5 à 15 mg au coucher si nausées et perte d'appétit ; si échec Helicobacter pylori culture sur biopsies et quadrithérapie lévofloxacine",
+        "Prudence anticholinergique sous amitriptyline si glaucome ou rétention urinaire ; sédation initiale sous mirtazapine",
+        "Évaluation de l'efficacité après 4 à 8 semaines et maintien 3 à 6 mois si réponse favorable"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "gastroparesie",
+     "type": "profil",
+     "label": "Gastroparésie",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des vomissements d'aliments non digérés chez un diabétique font réaliser une scintigraphie de vidange.",
+     "si": "Un diabétique ancien ou un opéré de l'estomac vomit des aliments ingérés plusieurs heures auparavant.",
+     "geste": "Le médecin arrête opioïdes et agonistes du GLP-1, fractionne les repas et prescrit érythromycine ou dompéridone.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cellules de Cajal et les neurones à monoxyde d'azote disparaissent.",
+      "cascade": "Le vague lésé n'assure plus l'accommodation ni la propulsion antrale.",
+      "consequence_cible": "L'estomac se vide trop lentement ; une perte de poids de plus de 10 % fait rechercher un cancer."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Compendium AIPS, Prokinétiques et Escalade dans la Gastroparésie",
+      "colonnes": [
+       "Palier clinique",
+       "Molécules et posologies chiffrées (AIPS)",
+       "Contre-indications et alertes Swissmedic",
+       "Escalade et durée de suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne chronique diététique et correction des causes",
+        "Arrêt opioïdes et GLP-1 ; 5 à 6 petits repas mixés pauvres en graisses et fibres insolubles ; boucle fermée glycémique cible sous 10 mmol/L",
+        "Éviter boissons riches en fibres insolubles et graisses ralentissant le pylore",
+        "Réévaluation du score GCSI et du poids à 4 à 6 semaines avec diététicien ASDD"
+       ],
+       [
+        "Poussée aiguë hospitalisée prokinétique parentéral",
+        "Érythromycine IV à 3 mg/kg toutes les 8 heures en perfusion lente ; ou métoclopramide Paspertin AIPS 32733 à 10 mg IV lent 3 fois par jour maximum 30 mg/j",
+        "NE JAMAIS associer érythromycine et dompéridone en raison du blocage CYP3A4 et torsades de pointes ; Paspertin limité à 5 jours",
+        "Relais oral dès tolérance liquide ; tachyphylaxie de l'érythromycine en quelques semaines"
+       ],
+       [
+        "2e ligne prokinétique oral et antiémétique encadré",
+        "Dompéridone Motilium AIPS 41903 à 10 mg maximum 3 fois par jour ; ou métoclopramide Paspertin 10 mg 3 fois par jour cure courte 5 jours ; ou ondansétron Zofran AIPS 54157 à 4 à 8 mg",
+        "Alerte QTc Swissmedic sur dompéridone et ondansétron ; ECG QTc préalable et contrôle kaliémie ; Paspertin interdit avant 1 an et risque dyskinésie",
+        "Dompéridone limitée à 7 jours sauf avis spécialisé tracé ; essai prucalopride 1 à 2 mg/j si forme réfractaire"
+       ],
+       [
+        "3e ligne forme réfractaire ou dénutrie sévère",
+        "Pyloromyotomie endoscopique G-POEM après confirmation pylorospasme ; ou nutrition entérale sur jéjunostomie d'alimentation avec thiamine préalable si dénutrition",
+        "Jamais de gastrostomie alimentaire simple en raison du risque d'inhalation bronchique et vomissements",
+        "Suivi spécialisé trimestriel gastro-entérologue, diabétologue et soins Spitex"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "cannabis",
+     "type": "profil",
+     "label": "Hyperémèse cannabinoïde et rumination",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des vomissements cycliques soulagés par les douches chaudes chez un consommateur de cannabis signent l'hyperémèse cannabinoïde.",
+     "si": "Un consommateur régulier de cannabis vomit par crises et se soulage par des bains très chauds.",
+     "geste": "Le médecin réhydrate, corrige la kaliémie, prescrit l'halopéridol ou la capsaïcine locale et accompagne l'arrêt du cannabis.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le THC devient pro-émétique à forte dose chronique.",
+      "cascade": "Les récepteurs CB1 se désensibilisent dans le tronc cérébral et l'hypothalamus.",
+      "consequence_cible": "Les crises surviennent ; la chaleur active TRPV1 et détourne le signal."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet Compendium AIPS, Capsaïcine et Escalade dans l'Hyperémèse Cannabinoïde",
+      "colonnes": [
+       "Palier clinique et indication",
+       "Molécules et posologie chiffrée (AIPS)",
+       "Contre-indications et précautions Swissmedic",
+       "Escalade et durée de surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne réanimation volémique et prévention Wernicke",
+        "Chlorure de sodium 0,9 pour cent ou Ringer-Lactate 500 à 1000 mL IV plus KCl selon kaliémie ; si jeûne prolongé Benerva thiamine AIPS 10989 à 100 à 300 mg par jour IV avant tout glucose",
+        "Vérifier la diurèse avant supplémentation potassique rapide ; proscrire formellement les opioïdes",
+        "Réévaluation clinique et biologique ionogramme plus créatinine à 2 à 4 heures"
+       ],
+       [
+        "1re ligne antiémétique aiguë ciblée SHC",
+        "Halopéridol Haldol IV ou IM à faible dose 0,05 mg/kg soit 2,5 à 5 mg en dose unique ou dropéridol 0,625 à 2,5 mg IV plus crème capsaïcine 0,075 pour cent en couche mince abdominale",
+        "Contrôle ECG préalable obligatoire QTc inférieur à 470 ms et kaliémie corrigée ; éviter capsaïcine sur peau brûlée ou lésée",
+        "Si échec à 60 minutes, seconde dose prudente ou lorazépam 1 mg IV ; relais oral inutile hors sevrage"
+       ],
+       [
+        "2e ligne aide brève au sevrage ou vomissements cycliques",
+        "Olanzapine Zyprexa AIPS 53709 à 2,5 à 5 mg le soir pendant quelques jours si insomnie sévère ; amitriptyline 10 à 25 mg au coucher en fond si vomissements cycliques non cannabinoïdes",
+        "Surveillance du QTc, somnolence diurne et risque métabolique ; éviter métoclopramide Paspertin AIPS 32733 au long cours",
+        "Arrêt complet de tout dérivé du cannabis comme seul traitement curatif définitif à long terme"
+       ],
+       [
+        "Rumination et troubles fonctionnels sans obstacle",
+        "Pas de traitement antiémétique ni opioïde ; inhibiteur sélectif de la recapture de la sérotonine uniquement si trouble anxiodépressif sévère associé",
+        "Éviter l'escalade d'inhibiteurs de pompe à protons ou de prokinétiques inefficaces dans la rumination",
+        "Évaluation de l'efficacité comportementale à quatre et huit semaines par journal alimentaire"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "ECG, glycémie et neurologie normaux"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "aucune urgence abdominale"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucune cause ciblée"
+  },
+  {
+   "de": "idm",
+   "vers": "metabo",
+   "type": "transverse",
+   "label": "sueurs et choc"
+  },
+  {
+   "de": "htic",
+   "vers": "migraine",
+   "type": "transverse",
+   "label": "céphalée en coup de tonnerre"
+  },
+  {
+   "de": "vestib",
+   "vers": "htic",
+   "type": "retour",
+   "label": "HINTS central : AVC"
+  },
+  {
+   "de": "occlusion",
+   "vers": "biliopancr",
+   "type": "transverse",
+   "label": "douleur avant vomissements"
+  },
+  {
+   "de": "stenoseped",
+   "vers": "volvulus",
+   "type": "transverse",
+   "label": "bilieux : volvulus"
+  },
+  {
+   "de": "stenosead",
+   "vers": "gastroparesie",
+   "type": "transverse",
+   "label": "vomissements tardifs"
+  },
+  {
+   "de": "medic",
+   "vers": "biliopancr",
+   "type": "retour",
+   "label": "GLP-1 : pancréatite"
+  },
+  {
+   "de": "grossesse",
+   "vers": "metabo",
+   "type": "transverse",
+   "label": "thiamine avant glucose"
+  },
+  {
+   "de": "gea",
+   "vers": "occlusion",
+   "type": "retour",
+   "label": "sans diarrhée : occlusion"
+  },
+  {
+   "de": "cannabis",
+   "vers": "metabo",
+   "type": "transverse",
+   "label": "hypokaliémie"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

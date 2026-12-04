@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel F2.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 154,
+  "code": "F2.6",
+  "titre": "Électrocardiogramme anormal",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/3_F_Constatations_Cliniques_Paracliniques/154_SSP_F2.6/json_F2.6_à_Auditer",
+  "regle_or": "Le médecin traite une arythmie instable avant toute exploration, considère une tachycardie à QRS larges comme une TV, et lit en dix secondes un STEMI, un BAV complet, un QTc très long et des QRS élargis avec T pointues."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "L'électrocardiogramme du patient montre une anomalie.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F2.6 · ECG anormal",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une anomalie de l'ECG traduit un trouble du rythme, de la conduction, de la repolarisation ou une atteinte du myocarde.",
+     "si": "L'ECG montre un rythme irrégulier, une tachycardie, une bradycardie, un bloc, un sus-décalage du ST, un QT long ou des ondes anormales.",
+     "geste": "Le médecin relie le tracé à l'état clinique, compare avec un ancien ECG, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une ischémie, un trouble ionique, un médicament, une cicatrice ou une anomalie génétique modifient l'activité électrique du cœur.",
+      "cascade": "L'automatisme, la conduction ou la repolarisation se dérèglent.",
+      "consequence_cible": "Le tracé traduit la cause et prédit parfois la mort subite."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il en arrêt, instable, en STEMI, en BAV complet ou en hyperkaliémie ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Pouls · pression · ST · QRS · QTc",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un arrêt, une arythmie instable, un sus-décalage du ST, un BAV complet ou des QRS élargis avec T pointues imposent le traitement immédiat.",
+     "si": "Le patient est inconscient, hypotendu, douloureux, syncopé ou dyspnéique avec un ECG anormal.",
+     "geste": "Le médecin vérifie la conscience, la respiration et le pouls, mesure la pression, lit le ST, la largeur des QRS, le QTc et la conduction, alerte le 144 et prépare le défibrillateur.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une arythmie maligne, une occlusion coronaire, un bloc complet ou un potassium élevé menacent la vie en minutes.",
+      "cascade": "Le cœur perd son débit ou son rythme organisé.",
+      "consequence_cible": "Le traitement immédiat précède toute exploration."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un arrêt cardiaque, une TV, un STEMI, un BAV complet, une hyperkaliémie, des torsades ou un NSTEMI expliquent-ils l'ECG ?",
+   "noeuds": [
+    {
+     "id": "fv",
+     "type": "rouge",
+     "label": "Fibrillation ventriculaire et arrêt cardiorespiratoire",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un patient inconscient qui ne respire pas normalement impose la RCP et le choc immédiat.",
+     "si": "Le patient s'effondre, ne répond plus et présente des gasps ou aucune respiration.",
+     "geste": "Le médecin alerte le 144, débute la RCP, défibrille immédiatement, puis administre amiodarone et adrénaline selon l'algorithme.",
+     "src": "DX.15, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Une ischémie ou une cicatrice déclenchent une activité électrique chaotique.",
+      "cascade": "Les ventricules ne se contractent plus de façon organisée.",
+      "consequence_cible": "Le débit cardiaque s'annule et le cerveau souffre en minutes."
+     }
+    },
+    {
+     "id": "tv",
+     "type": "rouge",
+     "label": "Tachycardie ventriculaire soutenue",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie à QRS larges se traite comme une TV, par cardioversion si le patient est instable.",
+     "si": "Le patient présente des palpitations, une syncope, un angor ou une hypotension avec une tachycardie à QRS larges.",
+     "geste": "Le médecin alerte le 144, cardioverse en urgence si le patient est instable, administre l'amiodarone s'il est stable et ne donne jamais de vérapamil à l'aveugle.",
+     "src": "DX.14, Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une réentrée tourne autour d'une cicatrice ou une activité déclenchée naît d'un QT long.",
+      "cascade": "Les ventricules battent vite sans l'appui des oreillettes.",
+      "consequence_cible": "Le débit chute et la TV peut dégénérer en FV."
+     }
+    },
+    {
+     "id": "stemi",
+     "type": "rouge",
+     "label": "STEMI",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un sus-décalage du ST avec douleur thoracique impose la reperfusion immédiate.",
+     "si": "Le patient présente une douleur rétrosternale constrictive de plus de 20 minutes avec sueurs, nausées et irradiation.",
+     "geste": "Le médecin note l'heure du début, alerte le 144 et organise l'angioplastie primaire.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "Une plaque se rompt et un thrombus occlut la coronaire.",
+      "cascade": "Le myocarde d'aval s'ischémie sur toute son épaisseur.",
+      "consequence_cible": "La nécrose progresse de minute en minute et l'arythmie menace."
+     }
+    },
+    {
+     "id": "bav3",
+     "type": "rouge",
+     "label": "BAV complet symptomatique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un BAV complet avec syncope ou bradycardie mal tolérée impose la stimulation.",
+     "si": "Le patient présente une syncope brutale sans prodrome, une bradycardie lente ou des ondes A en canon.",
+     "geste": "Le médecin pose les patchs de stimulation, administre l'atropine ou l'isoprénaline selon le cas et recherche une cause réversible.",
+     "src": "DX.16",
+     "mecanisme": {
+      "declencheur": "La conduction entre oreillettes et ventricules s'interrompt.",
+      "cascade": "Un rythme d'échappement lent prend le relais.",
+      "consequence_cible": "Le débit chute et la syncope d'Adams-Stokes survient."
+     }
+    },
+    {
+     "id": "hyperk",
+     "type": "rouge",
+     "label": "Hyperkaliémie sévère à l'ECG",
+     "dx": [
+      "DX.19"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des T pointues ou des QRS élargis imposent le gluconate de calcium IV avant le résultat du laboratoire.",
+     "si": "Le patient insuffisant rénal ou sous IEC, AINS ou triméthoprime présente une faiblesse et des T pointues.",
+     "geste": "Le médecin injecte le gluconate de calcium, fait passer le potassium dans les cellules par insuline et glucose ou salbutamol, puis l'élimine.",
+     "src": "DX.19, Phase_A §10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le rein n'excrète plus le potassium ou les cellules le libèrent.",
+      "cascade": "Le potassium extracellulaire monte et dépolarise les membranes.",
+      "consequence_cible": "La conduction ralentit jusqu'à l'arrêt cardiaque."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence en 3 temps de l'hyperkaliémie sévère",
+      "colonnes": [
+       "Temps",
+       "Agent thérapeutique",
+       "Délai d'action",
+       "Durée / Effet sur K+"
+      ],
+      "lignes": [
+       [
+        "1. Stabilisation membranaire",
+        "Gluconate de calcium 10 % 10–20 mL IV lent (3–5 min)",
+        "1 – 3 minutes",
+        "30 – 60 min (NE BAISSE PAS le K+ !)"
+       ],
+       [
+        "2a. Transfert cellulaire",
+        "Insuline rapide 10 UI (5 UI si IRC) + Glucose 25 g IV",
+        "15 – 30 minutes",
+        "2 – 4 h (baisse K+ de 0,6 – 1,0 mmol/L)"
+       ],
+       [
+        "2b. Transfert cellulaire",
+        "Salbutamol 10–20 mg en nébulisation",
+        "15 – 30 minutes",
+        "2 – 4 h (baisse K+ de 0,5 – 0,8 mmol/L)"
+       ],
+       [
+        "2c. Transfert (si acidose)",
+        "Bicarbonate de sodium IV (uniquement si pH < 7,20)",
+        "30 – 60 minutes",
+        "Modéré (utile surtout si acidose métabolique)"
+       ]
+      ],
+      "fichier": "DX.19.json"
+     }
+    },
+    {
+     "id": "torsades",
+     "type": "rouge",
+     "label": "Torsades de pointes sur QT long",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des syncopes brèves répétées avec QT long imposent le magnésium IV et l'arrêt des médicaments en cause.",
+     "si": "Le patient polymédiqué, sous diurétique ou sous méthadone, macrolide ou antipsychotique, fait des syncopes brèves.",
+     "geste": "Le médecin administre le magnésium IV, corrige le potassium, arrête les médicaments qui allongent le QT et accélère la fréquence si nécessaire.",
+     "src": "DX.18",
+     "mecanisme": {
+      "declencheur": "Un médicament ou une hypokaliémie allonge la repolarisation.",
+      "cascade": "Des post-dépolarisations précoces déclenchent une TV polymorphe.",
+      "consequence_cible": "Les torsades peuvent dégénérer en FV."
+     }
+    },
+    {
+     "id": "nstemi",
+     "type": "rouge",
+     "label": "NSTEMI",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un angor de repos ou crescendo impose l'ECG et la troponine hs à 0 et 1 heure.",
+     "si": "Le patient présente un angor de repos de plus de 20 minutes, un angor nouveau ou qui s'aggrave.",
+     "geste": "Le médecin répète l'ECG, dose la troponine hs à 0 et 1 heure, et adresse en cardiologie selon le risque.",
+     "src": "DX.17",
+     "mecanisme": {
+      "declencheur": "Une plaque se fissure et un thrombus réduit le flux sans occlusion complète.",
+      "cascade": "Le sous-endocarde s'ischémie.",
+      "consequence_cible": "La troponine monte et le risque d'infarctus étendu persiste."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Arythmies, canalopathies et péricardite",
+   "question": "Une tachycardie supraventriculaire, une pré-excitation, une canalopathie, une cardiomyopathie ou une péricardite expliquent-elles l'ECG ?",
+   "noeuds": [
+    {
+     "id": "fa",
+     "type": "profil",
+     "label": "Fibrillation auriculaire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un rythme irrégulièrement irrégulier sans ondes P signe une FA.",
+     "si": "Le patient présente des palpitations irrégulières, une dyspnée ou une fatigue, parfois aucun symptôme.",
+     "geste": "Le médecin date le début, contrôle la fréquence, calcule le score CHA2DS2-VA et cherche un déclencheur comme la thyroïde ou l'alcool.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Des foyers des veines pulmonaires déclenchent une activité chaotique des oreillettes.",
+      "cascade": "Le nœud AV laisse passer les influx de façon irrégulière.",
+      "consequence_cible": "Le thrombus de l'auricule menace d'AVC."
+     }
+    },
+    {
+     "id": "flutter",
+     "type": "profil",
+     "label": "Flutter auriculaire typique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie régulière fixe autour de 150 par minute fait évoquer un flutter 2:1.",
+     "si": "Le patient présente des palpitations rapides et régulières ou une dyspnée d'effort.",
+     "geste": "Le médecin cherche les ondes F en dents de scie en D2, D3 et aVF, date le début et calcule le score CHA2DS2-VA.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Une macro-réentrée tourne autour de l'anneau tricuspide.",
+      "cascade": "Les oreillettes battent vers 300 par minute et le nœud AV en filtre une sur deux.",
+      "consequence_cible": "Une tachycardie prolongée épuise le ventricule."
+     }
+    },
+    {
+     "id": "wpw",
+     "type": "profil",
+     "label": "Syndrome de Wolff-Parkinson-White",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un PR court avec onde delta signe une pré-excitation, et une syncope impose l'exploration.",
+     "si": "Le patient présente des palpitations à début et fin brusques, parfois une syncope.",
+     "geste": "Le médecin repère l'onde delta, adresse en rythmologie et évite les freinateurs du nœud AV si une FA pré-excitée survient.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Une voie accessoire relie oreillettes et ventricules en court-circuitant le nœud AV.",
+      "cascade": "L'influx active le ventricule trop tôt.",
+      "consequence_cible": "Une FA conduite par la voie accessoire peut dégénérer en FV."
+     }
+    },
+    {
+     "id": "qtlong",
+     "type": "profil",
+     "label": "Syndrome du QT long congénital ou acquis",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un QTc très allongé, surtout avec syncope, expose aux torsades de pointes.",
+     "si": "Le patient présente des syncopes à la nage, au réveil ou pendant le sommeil, ou prend des médicaments qui allongent le QT.",
+     "geste": "Le médecin mesure le QTc, croise l'ordonnance avec CredibleMeds, corrige potassium et magnésium et adresse en cardiologie.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "Un canal ionique défaillant ou un médicament ralentit la repolarisation.",
+      "cascade": "Le QT s'allonge et des post-dépolarisations apparaissent.",
+      "consequence_cible": "Les torsades de pointes menacent de mort subite."
+     }
+    },
+    {
+     "id": "brugada",
+     "type": "profil",
+     "label": "Syndrome de Brugada",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un sus-décalage en dôme en V1-V2 avec syncope nocturne fait évoquer un Brugada.",
+     "si": "Le patient fait une syncope sans prodrome au repos ou la nuit, ou son conjoint décrit une respiration agonique nocturne.",
+     "geste": "Le médecin recherche une mort subite familiale, traite toute fièvre et adresse en rythmologie.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "Un canal sodique défaillant affaiblit la dépolarisation du ventricule droit.",
+      "cascade": "Une hétérogénéité électrique s'installe, surtout au repos et pendant la fièvre.",
+      "consequence_cible": "Une FV nocturne peut survenir sur un cœur structurellement sain."
+     }
+    },
+    {
+     "id": "davd",
+     "type": "profil",
+     "label": "Dysplasie arythmogène du ventricule droit",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope ou des palpitations à l'effort chez un jeune sportif imposent d'exclure une DAVD.",
+     "si": "Le jeune sportif présente des palpitations soutenues ou une syncope à l'effort, avec des morts subites familiales.",
+     "geste": "Le médecin suspend le sport intense, demande l'échocardiographie et l'IRM cardiaque, et adresse en rythmologie.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Une mutation fragilise les jonctions entre cardiomyocytes.",
+      "cascade": "Le myocarde du ventricule droit se remplace par de la graisse et de la fibrose.",
+      "consequence_cible": "Des TV naissent des cicatrices, surtout à l'effort."
+     }
+    },
+    {
+     "id": "pericardite",
+     "type": "profil",
+     "label": "Péricardite aiguë",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur thoracique soulagée penché en avant avec sus-décalage diffus signe une péricardite.",
+     "si": "Le patient présente une douleur pleurétique aggravée couché et à l'inspiration, parfois un frottement péricardique.",
+     "geste": "Le médecin recherche un épanchement à l'échocardiographie, vérifie fièvre, anticoagulants et cancer, et prescrit AINS et colchicine.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Une infection virale ou une maladie systémique enflamme le péricarde.",
+      "cascade": "L'inflammation touche l'épicarde et donne un sus-décalage diffus.",
+      "consequence_cible": "Un épanchement peut évoluer vers la tamponnade."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Anomalies chroniques de conduction et de structure",
+   "question": "Une hypertrophie, une cicatrice, un bloc ou des extrasystoles expliquent-ils l'anomalie découverte au repos ?",
+   "noeuds": [
+    {
+     "id": "hvg",
+     "type": "profil",
+     "label": "Hypertrophie ventriculaire gauche",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des critères de voltage d'HVG font chercher une HTA, une sténose aortique ou une cardiomyopathie hypertrophique.",
+     "si": "Le patient hypertendu présente un choc de pointe dévié, un galop B4, parfois une syncope ou un angor d'effort.",
+     "geste": "Le médecin mesure la pression, ausculte à la recherche d'un souffle et demande l'échocardiographie.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "Une surcharge de pression épaissit le ventricule gauche.",
+      "cascade": "La masse musculaire augmente et la repolarisation se modifie.",
+      "consequence_cible": "Le ventricule devient rigide et la diastole souffre."
+     }
+    },
+    {
+     "id": "ischemie_chr",
+     "type": "profil",
+     "label": "Cardiopathie ischémique chronique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des ondes Q séquellaires signent un ancien infarctus.",
+     "si": "Le patient décrit un angor d'effort, une dyspnée ou un antécédent coronarien.",
+     "geste": "Le médecin évalue l'angor et la dyspnée, demande l'échocardiographie et optimise la prévention secondaire.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "Un ancien infarctus laisse une cicatrice électriquement inerte.",
+      "cascade": "La cicatrice ne se dépolarise plus et crée des ondes Q.",
+      "consequence_cible": "Elle peut porter des TV et réduire la fonction ventriculaire."
+     }
+    },
+    {
+     "id": "bloc_branche",
+     "type": "profil",
+     "label": "Bloc de branche droit ou gauche isolé",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un bloc de branche isolé et ancien chez un patient asymptomatique relève de la surveillance.",
+     "si": "Le patient ne présente aucun symptôme, ou présente une syncope ou une douleur thoracique qui changent la conduite.",
+     "geste": "Le médecin compare avec un ancien ECG, recherche une douleur thoracique et une syncope, puis demande l'échocardiographie.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "Une fibrose ou une cardiopathie interrompt une branche du faisceau de His.",
+      "cascade": "Le ventricule concerné se dépolarise en retard.",
+      "consequence_cible": "Le QRS s'élargit sans retentissement s'il reste isolé."
+     }
+    },
+    {
+     "id": "bav1",
+     "type": "profil",
+     "label": "BAV du premier degré",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un PR allongé isolé sans symptôme se révèle souvent bénin.",
+     "si": "Le patient asymptomatique présente un PR allongé, souvent sous bêtabloquant, vérapamil, diltiazem ou digoxine.",
+     "geste": "Le médecin revoit les médicaments freinateurs et cherche une syncope, un bloc de branche associé ou un PR qui s'allonge.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "Le nœud AV ralentit sous l'effet du tonus vagal, d'un médicament ou d'une fibrose.",
+      "cascade": "Chaque influx met plus de temps à atteindre les ventricules.",
+      "consequence_cible": "Le PR s'allonge sans bloquer d'influx."
+     }
+    },
+    {
+     "id": "extrasystoles",
+     "type": "profil",
+     "label": "Extrasystoles ventriculaires ou supraventriculaires",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des extrasystoles qui disparaissent à l'effort sur un cœur sain se révèlent bénignes.",
+     "si": "Le patient ressent des ratés au repos ou au coucher, souvent après café, alcool ou manque de sommeil.",
+     "geste": "Le médecin prend le pouls à l'apex, recherche une cardiopathie et une mort subite familiale, et réduit les excitants.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "Un foyer ectopique se dépolarise avant le nœud sinusal.",
+      "cascade": "Un battement prématuré survient, suivi d'une pause.",
+      "consequence_cible": "Une cardiopathie sous-jacente rend les extrasystoles inquiétantes."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "patient stable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "anomalie de repos"
+  },
+  {
+   "de": "tv",
+   "vers": "fv",
+   "type": "transverse",
+   "label": "perte de pouls"
+  },
+  {
+   "de": "stemi",
+   "vers": "nstemi",
+   "type": "transverse",
+   "label": "sus-décalage du ST"
+  },
+  {
+   "de": "torsades",
+   "vers": "qtlong",
+   "type": "transverse",
+   "label": "QTc"
+  },
+  {
+   "de": "hyperk",
+   "vers": "bav3",
+   "type": "transverse",
+   "label": "potassium"
+  },
+  {
+   "de": "fa",
+   "vers": "flutter",
+   "type": "transverse",
+   "label": "régularité"
+  },
+  {
+   "de": "wpw",
+   "vers": "tv",
+   "type": "retour",
+   "label": "QRS larges"
+  },
+  {
+   "de": "pericardite",
+   "vers": "stemi",
+   "type": "transverse",
+   "label": "sus-décalage diffus"
+  },
+  {
+   "de": "brugada",
+   "vers": "fv",
+   "type": "retour",
+   "label": "syncope nocturne"
+  },
+  {
+   "de": "davd",
+   "vers": "tv",
+   "type": "retour",
+   "label": "syncope d'effort"
+  },
+  {
+   "de": "ischemie_chr",
+   "vers": "tv",
+   "type": "retour",
+   "label": "syncope"
+  },
+  {
+   "de": "bav1",
+   "vers": "bav3",
+   "type": "retour",
+   "label": "syncope"
+  },
+  {
+   "de": "bloc_branche",
+   "vers": "nstemi",
+   "type": "retour",
+   "label": "douleur thoracique"
+  },
+  {
+   "de": "hvg",
+   "vers": "davd",
+   "type": "transverse",
+   "label": "syncope d'effort"
+  },
+  {
+   "de": "extrasystoles",
+   "vers": "tv",
+   "type": "retour",
+   "label": "salves à l'effort"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

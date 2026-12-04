@@ -1,0 +1,537 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 96,
+  "code": "S7.2",
+  "titre": "Troubles de la marche",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S7_Systeme_Nerveux_Neurologie/96_SSP_S7.2/json_S7.2_à_Auditer",
+  "regle_or": "Le médecin observe le schéma de marche, écarte d'abord la compression médullaire, le Guillain-Barré, l'arthrite septique de l'enfant et le syndrome akinéto-rigide malin, administre la thiamine avant tout glucose, puis rattache la marche à son mécanisme : douleur, déficit, spasticité, ataxie, parkinsonisme, apraxie ou trouble fonctionnel."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient marche de façon anormale.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S7.2 · Troubles de la marche",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "La marche réunit commande corticale, noyaux gris, cervelet, moelle, nerfs, muscles et articulations.",
+     "si": "Le patient boite, traîne un pied, fauche, titube, marche à petits pas ou ne peut plus marcher.",
+     "geste": "Le médecin observe le schéma de marche, teste force, réflexes, sensibilité et signe de Romberg, recherche douleur et fièvre, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une douleur, un déficit, une spasticité, une ataxie ou un trouble de l'initiation désorganisent le pas.",
+      "cascade": "Chaque niveau lésé imprime un schéma de marche propre.",
+      "consequence_cible": "L'observation du pas désigne le niveau de la lésion."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une paraparésie aiguë, une faiblesse ascendante, une boiterie fébrile ou une rigidité fébrile sont-elles présentes ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Niveau sensitif · réflexes · fièvre · globe",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une paraparésie avec niveau sensitif, une faiblesse ascendante aréflexique ou une boiterie fébrile de l'enfant imposent l'urgence.",
+     "si": "Les jambes s'affaiblissent en quelques heures ou jours, avec ou sans troubles urinaires, ou un enfant fébrile refuse d'appuyer.",
+     "geste": "Le médecin recherche un niveau sensitif et un globe, demande l'IRM médullaire en urgence, mesure la capacité vitale et ponctionne une hanche fébrile.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "La moelle se comprime, les nerfs se démyélinisent ou l'articulation s'infecte.",
+      "cascade": "Le déficit progresse en heures.",
+      "consequence_cible": "La décompression et le traitement précoces déterminent la récupération."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une compression médullaire, un Guillain-Barré, une infection ostéo-articulaire ou un syndrome malin imposent-ils un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "compression",
+     "type": "rouge",
+     "label": "Compression médullaire aiguë",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une paraparésie avec niveau sensitif et globe impose l'IRM, la dexaméthasone et la décompression dans les 24 heures.",
+     "si": "Le patient présente une faiblesse des jambes, un niveau sensitif sur le tronc et des troubles urinaires, souvent avec douleur rachidienne.",
+     "geste": "Le médecin administre la dexaméthasone en cas de tumeur, antagonise un anticoagulant, débute l'antibiothérapie d'un abcès et adresse pour décompression.",
+     "src": "Phase_A §10 ; DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une tumeur, un hématome ou un abcès compriment la moelle.",
+      "cascade": "Le canal thoracique étroit favorise l'œdème vasogénique et l'ischémie.",
+      "consequence_cible": "La fonction médullaire se perd sans décompression rapide."
+     }
+    },
+    {
+     "id": "gbs",
+     "type": "rouge",
+     "label": "Syndrome de Guillain-Barré",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une faiblesse ascendante aréflexique sans niveau sensitif ni globe impose les immunoglobulines et la surveillance respiratoire.",
+     "si": "Après une diarrhée ou une infection, le patient perd la force des jambes, avec abolition des réflexes et douleurs dorsales.",
+     "geste": "Le médecin hospitalise, mesure la capacité vitale, administre les immunoglobulines IV et prévient la thrombose.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Campylobacter induit des anticorps anti-gangliosides par mimétisme.",
+      "cascade": "La myéline ou les nœuds de Ranvier sont attaqués.",
+      "consequence_cible": "La conduction se bloque et la paralysie monte."
+     }
+    },
+    {
+     "id": "septique",
+     "type": "rouge",
+     "label": "Arthrite septique ou ostéomyélite de l'enfant",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une boiterie fébrile avec refus d'appui chez l'enfant impose la ponction et l'antibiothérapie IV.",
+     "si": "Un enfant fébrile boite ou refuse d'appuyer, avec hanche douloureuse et CRP élevée.",
+     "geste": "Le médecin applique les critères de Kocher, fait ponctionner et laver l'articulation et débute la céfuroxime ou la céfazoline IV.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les bactéries se fixent dans les anses capillaires lentes de la métaphyse.",
+      "cascade": "Le col fémoral intra-capsulaire laisse diffuser l'infection dans l'articulation.",
+      "consequence_cible": "Le cartilage et le cartilage de croissance sont détruits."
+     }
+    },
+    {
+     "id": "akineto",
+     "type": "rouge",
+     "label": "Syndrome akinéto-rigide malin",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une rigidité fébrile chez un parkinsonien privé de lévodopa impose la reprise immédiate du traitement dopaminergique.",
+     "si": "Un parkinsonien hospitalisé ou à jeun cesse sa lévodopa, puis devient rigide, fébrile et confus.",
+     "geste": "Le médecin reprend immédiatement la lévodopa par sonde ou l'apomorphine, réhydrate, recherche une infection et prescrit le dantrolène dans les formes hyperthermiques.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La lévodopa a une demi-vie courte.",
+      "cascade": "Le blocage dopaminergique brutal produit une rigidité extrême.",
+      "consequence_cible": "La rigidité génère chaleur, rhabdomyolyse et inhalation."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Atteintes neurologiques centrales",
+   "question": "Une spasticité, une ataxie, un parkinsonisme ou une apraxie expliquent-ils la marche ?",
+   "noeuds": [
+    {
+     "id": "myelopathie",
+     "type": "rouge",
+     "label": "Myélopathie cervicale",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une marche spastique avec maladresse des mains chez un sujet âgé fait rechercher une myélopathie cervicale.",
+     "si": "Une personne âgée marche raide, devient maladroite des mains et présente des réflexes vifs.",
+     "geste": "Le médecin pose un collier en cas de traumatisme, demande l'IRM cervicale et adresse pour décompression chirurgicale.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les ostéophytes et le ligament jaune compriment la moelle cervicale.",
+      "cascade": "L'ischémie chronique lèse les cordons et la substance grise.",
+      "consequence_cible": "La spasticité des jambes et l'atteinte des mains s'installent."
+     }
+    },
+    {
+     "id": "spastique",
+     "type": "profil",
+     "label": "Marche spastique",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un fauchage unilatéral oriente vers une lésion cérébrale, une marche en ciseaux vers une atteinte médullaire bilatérale.",
+     "si": "Le patient fauche une jambe raide ou croise les jambes en marchant.",
+     "geste": "Le médecin demande l'IRM en cas d'aggravation, prescrit le baclofène, la toxine botulique focale et la physiothérapie.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La voie cortico-spinale est lésée.",
+      "cascade": "Le réflexe myotatique se libère.",
+      "consequence_cible": "La résistance à l'étirement augmente avec la vitesse."
+     }
+    },
+    {
+     "id": "parkinson",
+     "type": "profil",
+     "label": "Marche parkinsonienne",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une marche à petits pas sans ballant des bras avec bradykinésie oriente vers la maladie de Parkinson.",
+     "si": "Le patient marche à petits pas, se fige, perd le balancement d'un bras et tourne en bloc.",
+     "geste": "Le médecin confirme par les critères MDS et prescrit la lévodopa, ou un IMAO-B chez le sujet jeune.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les neurones de la substance noire disparaissent.",
+      "cascade": "La dopamine striatale manque et le pallidum freine le thalamus.",
+      "consequence_cible": "L'automatisme de la marche se perd."
+     }
+    },
+    {
+     "id": "cerebelleuse",
+     "type": "profil",
+     "label": "Marche cérébelleuse",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une marche ébrieuse à large base avec Romberg négatif oriente vers le cervelet ; une confusion associée impose la thiamine.",
+     "si": "Le patient titube les yeux ouverts, élargit son polygone et devient maladroit.",
+     "geste": "Le médecin administre la thiamine IV en cas de suspicion de Wernicke, demande l'IRM et corrige les carences.",
+     "src": "Phase_A §10 ; DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cervelet ne synchronise plus agonistes et antagonistes.",
+      "cascade": "Le vermis antérieur perd le contrôle de l'équilibre axial.",
+      "consequence_cible": "La marche devient ébrieuse même les yeux ouverts."
+     }
+    },
+    {
+     "id": "apraxique",
+     "type": "profil",
+     "label": "Marche apraxique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une marche à pieds collés avec troubles urinaires et cognitifs oriente vers une hydrocéphalie à pression normale.",
+     "si": "Une personne âgée marche à base élargie, les pieds aimantés au sol, avec urgences mictionnelles et ralentissement.",
+     "geste": "Le médecin demande l'IRM, le test de soustraction de LCR et adresse pour dérivation, ou contrôle les facteurs vasculaires d'une leucoaraïose.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les connexions fronto-striatales et la substance blanche périventriculaire se déconnectent.",
+      "cascade": "Les fibres des membres inférieurs et de la continence souffrent les premières.",
+      "consequence_cible": "L'initiation de la marche se perd."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Atteintes périphériques et mécaniques",
+   "question": "Une douleur, un déficit nerveux, une faiblesse musculaire ou une ischémie expliquent-ils la boiterie ?",
+   "noeuds": [
+    {
+     "id": "steppage",
+     "type": "profil",
+     "label": "Steppage",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un pied tombant avec moyen fessier normal oriente vers le nerf fibulaire ; un Trendelenburg associé oriente vers L5.",
+     "si": "Le patient lève haut le genou pour ne pas accrocher la pointe du pied.",
+     "geste": "Le médecin distingue nerf fibulaire et racine L5, demande l'IRM en cas de déficit radiculaire aigu et prescrit une orthèse releveur.",
+     "src": "Phase_A §4 ; DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le tibial antérieur et les extenseurs des orteils sont paralysés.",
+      "cascade": "La pointe du pied tombe pendant la phase oscillante.",
+      "consequence_cible": "Le patient compense en levant le genou."
+     }
+    },
+    {
+     "id": "trendelenburg",
+     "type": "profil",
+     "label": "Boiterie de Trendelenburg",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une chute du bassin du côté sain en appui unipodal traduit un déficit du moyen fessier.",
+     "si": "Le patient se dandine en marchant, le bassin tombant du côté opposé à la jambe d'appui.",
+     "geste": "Le médecin recherche une coxopathie, une myopathie ou une radiculopathie L5, prescrit le renforcement des abducteurs et une canne côté opposé.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le moyen fessier ne stabilise plus le bassin.",
+      "cascade": "Les abducteurs doivent normalement produire 2 à 3 fois le poids du corps.",
+      "consequence_cible": "Le bassin bascule et le tronc compense."
+     }
+    },
+    {
+     "id": "antalgique",
+     "type": "profil",
+     "label": "Marche antalgique d'arthrose",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une boiterie qui raccourcit l'appui sur un membre douloureux oriente vers l'arthrose, après exclusion d'une infection.",
+     "si": "Le patient raccourcit l'appui sur la hanche ou le genou douloureux.",
+     "geste": "Le médecin prescrit paracétamol, AINS courts, physiothérapie et canne côté sain, puis la prothèse.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cartilage s'use et la synoviale s'enflamme.",
+      "cascade": "Les cytokines sensibilisent les nocicepteurs.",
+      "consequence_cible": "Le patient raccourcit l'appui pour éviter la douleur."
+     }
+    },
+    {
+     "id": "claudication",
+     "type": "profil",
+     "label": "Claudication artérielle ou neurogène",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur à la marche qui cède debout oriente vers l'artère, assis ou penché vers le canal lombaire.",
+     "si": "Le patient doit s'arrêter après une certaine distance de marche à cause d'une douleur des jambes.",
+     "geste": "Le médecin mesure l'IPS, prescrit antiagrégant, statine et marche supervisée en cas d'AOMI, et physiothérapie en flexion en cas de canal étroit.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'artère limite le débit ou le canal comprime les racines.",
+      "cascade": "Le muscle s'ischémie ou les racines s'ischémient à la marche.",
+      "consequence_cible": "La douleur impose l'arrêt."
+     }
+    },
+    {
+     "id": "enfant",
+     "type": "profil",
+     "label": "Boiterie de l'enfant non fébrile",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une boiterie apyrétique après une virose relève du rhume de hanche ; une boiterie prolongée fait rechercher un Perthes ou une épiphysiolyse.",
+     "si": "Un enfant boite sans fièvre, souvent après une virose, ou boite depuis plusieurs semaines.",
+     "geste": "Le médecin soulage, réévalue à 48 heures, demande la radiographie en cas de persistance et impose la décharge en cas d'épiphysiolyse.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une synovite stérile ou une ischémie de l'épiphyse fémorale touchent la hanche.",
+      "cascade": "L'épanchement ou la nécrose font souffrir.",
+      "consequence_cible": "La synovite guérit seule, le Perthes déforme la tête fémorale."
+     }
+    },
+    {
+     "id": "fonctionnel",
+     "type": "profil",
+     "label": "Trouble fonctionnel de la marche",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une marche incohérente avec signes positifs fonctionnels relève d'une annonce validante et de la physiothérapie.",
+     "si": "Le patient présente une marche bizarre, variable et coûteuse en énergie, qui s'améliore quand son attention est détournée.",
+     "geste": "Le médecin recherche des signes positifs, exclut une cause organique, explique le diagnostic et prescrit une physiothérapie spécialisée.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les réseaux attentionnels et d'agentivité motrice fonctionnent mal.",
+      "cascade": "L'attention dirigée vers le membre bloque les programmes automatiques.",
+      "consequence_cible": "La marche se désorganise sans lésion."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "examen central normal"
+  },
+  {
+   "de": "compression",
+   "vers": "gbs",
+   "type": "transverse",
+   "label": "niveau sensitif ou aréflexie"
+  },
+  {
+   "de": "septique",
+   "vers": "enfant",
+   "type": "transverse",
+   "label": "fièvre"
+  },
+  {
+   "de": "akineto",
+   "vers": "parkinson",
+   "type": "transverse",
+   "label": "sevrage de lévodopa"
+  },
+  {
+   "de": "myelopathie",
+   "vers": "spastique",
+   "type": "transverse",
+   "label": "moelle cervicale"
+  },
+  {
+   "de": "cerebelleuse",
+   "vers": "apraxique",
+   "type": "transverse",
+   "label": "base élargie"
+  },
+  {
+   "de": "parkinson",
+   "vers": "apraxique",
+   "type": "transverse",
+   "label": "petits pas"
+  },
+  {
+   "de": "steppage",
+   "vers": "trendelenburg",
+   "type": "transverse",
+   "label": "L5 ou nerf fibulaire"
+  },
+  {
+   "de": "antalgique",
+   "vers": "claudication",
+   "type": "transverse",
+   "label": "douleur d'effort"
+  },
+  {
+   "de": "fonctionnel",
+   "vers": "compression",
+   "type": "retour",
+   "label": "exclure l'organique"
+  },
+  {
+   "de": "claudication",
+   "vers": "steppage",
+   "type": "transverse",
+   "label": "canal lombaire"
+  }
+ ]
+}

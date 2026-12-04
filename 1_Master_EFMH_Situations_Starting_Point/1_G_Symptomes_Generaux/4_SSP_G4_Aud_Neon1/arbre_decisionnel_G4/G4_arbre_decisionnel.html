@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel G4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 4,
+  "code": "G4",
+  "titre": "Fatigue, lassitude",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/1_G_Symptomes_Generaux/4_SSP_G4_Aud_Neon1/json_G4_audité_1X_neon",
+  "regle_or": "Le médecin sépare d'abord le patient instable du patient stable, cherche ensuite les drapeaux rouges, oriente par la plainte dominante, puis réalise un bilan de base et réévalue à 4–6 semaines."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une fatigue ou une lassitude.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "G4 · Fatigue, lassitude",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "La fatigue traduit un manque d'énergie disponible, d'oxygène, d'hormone, de sommeil ou d'élan psychique.",
+     "si": "Le patient décrit une fatigue, une lassitude ou un épuisement qui gêne ses activités.",
+     "geste": "Le médecin entre par le tri vital, puis cherche les drapeaux rouges avant d'orienter par la plainte.",
+     "mecanisme": {
+      "declencheur": "La cellule manque d'oxygène, de substrat, d'hormone ou de récupération.",
+      "cascade": "L'anémie, l'hypoperfusion, la carence hormonale, le sommeil fragmenté ou la dysrégulation monoaminergique réduisent l'énergie ou l'élan.",
+      "consequence_cible": "Le patient se plaint de fatigue ; le traitement vise la cause identifiée, jamais la fatigue seule."
+     },
+     "src": "Phase_A §1, §10"
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il instable ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · glycémie · ionogramme · hémoglobine",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Choc, confusion, convulsions, Na < 120, K > 6,5 ou Hb < 70 g/L sont des urgences immédiates.",
+     "si": "Le patient présente une hypotension, un choc, une détresse respiratoire, une confusion, des convulsions, une fièvre élevée avec frissons, une natrémie inférieure à 120 mmol/L, une kaliémie supérieure à 6,5 mmol/L ou une hémoglobine inférieure à 70 g/L.",
+     "geste": "Le médecin traite ces formes comme des urgences immédiates : il oriente sans délai vers les urgences hospitalières, appelle le 144 si nécessaire et stabilise. Une hyponatrémie avec convulsions ou confusion sévère reçoit d'emblée un bolus de NaCl 3 % 150 mL ; une kaliémie supérieure à 6,5 mmol/L impose un ECG immédiat et le gluconate de calcium.",
+     "mecanisme": {
+      "declencheur": "Une défaillance circulatoire, métabolique ou hématologique s'installe.",
+      "cascade": "La baisse du transport d'oxygène ou le désordre ionique compromet le cerveau et le cœur.",
+      "consequence_cible": "La fatigue devient un signe d'alarme ; la stabilisation précède tout bilan étiologique."
+     },
+     "src": "Phase_A §10 branche 1"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1a · Défaillances immédiates",
+   "question": "Le transport d'oxygène ou la perfusion s'effondrent-ils ?",
+   "noeuds": [
+    {
+     "id": "addi_a",
+     "type": "rouge",
+     "label": "Crise addisonienne",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une hypotension réfractaire avec hyponatrémie impose l'hydrocortisone sans attendre le dosage.",
+     "si": "Une hypotension, des douleurs abdominales, une hyponatrémie et une hyperkaliémie surviennent, souvent pendant une infection.",
+     "geste": "Le médecin prélève cortisol et ACTH, puis administre sans attendre le résultat l'hydrocortisone 100 mg IV en bolus puis 200 mg/24 h, le NaCl 0,9 % 1 000 mL en 1 heure puis 2 à 3 litres sur 24 heures, et du glucose si hypoglycémie.",
+     "mecanisme": {
+      "declencheur": "Les surrénales ne produisent plus assez de cortisol face à un stress.",
+      "cascade": "La carence en cortisol supprime l'effet permissif sur les récepteurs vasculaires et provoque une vasoplégie.",
+      "consequence_cible": "Le choc devient réfractaire aux catécholamines ; l'hydrocortisone restaure le tonus vasculaire."
+     },
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.17",
+      "colonnes": [
+       "Étape",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Glucocorticoïde immédiat",
+        "Hydrocortisone 100 mg en bolus IV ou IM ; enfant 50 mg/m²",
+        "Hydrocortisone 200 mg/24 h en perfusion continue ou 50 mg toutes les 6 heures",
+        "Avis endocrinologique et soins intensifs si choc persistant",
+        "Réduction après 24 à 72 heures ; aucune adaptation si DFGe inférieur à 30 mL/min/1,73 m² ; grossesse : même dose"
+       ],
+       [
+        "Remplissage",
+        "NaCl 0,9 % 1 000 mL en 1 heure",
+        "2 à 3 litres sur 24 heures selon l'hémodynamique",
+        "Bolus de 250 à 500 mL avec échographie si sujet âgé ou insuffisant cardiaque",
+        "Diurèse supérieure à 0,5 mL/kg/h ; soluté hypotonique proscrit"
+       ]
+      ],
+      "fichier": "DX.17.json"
+     }
+    },
+    {
+     "id": "cardio",
+     "type": "rouge",
+     "label": "Choc cardiogénique",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Dyspnée, crépitants et lignes B diffuses orientent vers la défaillance cardiaque aiguë.",
+     "si": "La fatigue s'accompagne de dyspnée, d'orthopnée, de crépitants et d'une hypotension avec marbrures.",
+     "geste": "Le médecin enregistre un ECG dans les 10 minutes, réalise l'échographie et oriente vers les soins intensifs. Dans le choc, il administre la noradrénaline pour une pression artérielle moyenne d'au moins 65 mmHg et la dobutamine si le débit est bas, et fait revasculariser en urgence un syndrome coronarien aigu ; il réserve le furosémide 40 à 80 mg IV et la trinitrine à l'œdème pulmonaire normotendu ou hypertendu.",
+     "mecanisme": {
+      "declencheur": "Le ventricule éjecte un volume insuffisant.",
+      "cascade": "La pression télédiastolique et la pression capillaire pulmonaire s'élèvent.",
+      "consequence_cible": "L'œdème pulmonaire et l'hypoperfusion apparaissent ; la noradrénaline et la dobutamine soutiennent le débit dans le choc, tandis que le diurétique et la trinitrine traitent la congestion quand la pression le permet."
+     },
+     "src": "DX.18",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.18",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Œdème pulmonaire avec pression systolique supérieure à 110 mmHg",
+        "Position assise, oxygène pour saturation de 92 à 96 %, trinitrine 0,4 mg sublingual puis 1 à 5 mg/h IV",
+        "CPAP 5 à 10 cmH2O ou ventilation non invasive en aide inspiratoire",
+        "Intubation si épuisement, acidose ou troubles de conscience",
+        "Réduction de la pression d'environ 25 % ; nitrés contre-indiqués après inhibiteur de la phosphodiestérase 5"
+       ],
+       [
+        "Congestion avec perfusion conservée",
+        "Furosémide IV 40 à 80 mg ou 1 à 2,5 fois la dose orale",
+        "Doublement de la dose si natriurèse inférieure à 50 à 70 mmol/L à 2 heures",
+        "Blocage séquentiel par hydrochlorothiazide 25 à 50 mg, métolazone ou acétazolamide 500 mg IV ; ultrafiltration si résistance",
+        "Pesée quotidienne, ionogramme et créatinine quotidiens ; doses plus élevées si DFGe inférieur à 30 mL/min/1,73 m²"
+       ]
+      ],
+      "fichier": "DX.18.json"
+     }
+    },
+    {
+     "id": "anemie_a",
+     "type": "rouge",
+     "label": "Anémie aiguë sévère",
+     "dx": [
+      "DX.19"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une hémoglobine < 70 g/L avec saignement impose la transfusion et la recherche de la source.",
+     "si": "La pâleur, la tachycardie et la dyspnée d'effort s'associent à une hémoglobine inférieure à 70 g/L ou à un saignement digestif.",
+     "geste": "Le médecin oriente aux urgences, transfuse selon la tolérance et fait rechercher la source du saignement.",
+     "mecanisme": {
+      "declencheur": "Une hémorragie occulte vide la masse sanguine.",
+      "cascade": "La chute de moitié de l'hémoglobine divise par deux le contenu artériel en oxygène.",
+      "consequence_cible": "Les tissus manquent d'oxygène ; la transfusion restaure le transport et l'endoscopie arrête la source."
+     },
+     "src": "Phase_A §10 ; DX.19",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.19",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Réanimation hémodynamique",
+        "2 voies veineuses 16 à 18 G, cristalloïdes balancés 500 mL en 15 minutes, répétés selon la réponse, cible PAS 90 à 100 mmHg",
+        "Concentrés érythrocytaires si Hb inférieure à 70 g/L, ou 80 g/L chez le coronarien ; cible 70 à 90 g/L, et au moins 100 g/L chez le coronarien",
+        "Protocole de transfusion massive : plasma et concentrés érythrocytaires 1:1, fibrinogène si inférieur à 1,5 g/L, calcium si ionisé inférieur à 1,1 mmol/L",
+        "Hb 1 heure après chaque concentré ; sujet âgé insuffisant cardiaque : 1 concentré sur 2 à 3 heures avec furosémide 20 mg IV si surcharge"
+       ],
+       [
+        "Ulcère gastroduodénal hémorragique",
+        "Pantoprazole 80 mg IV en bolus avant endoscopie ; érythromycine 250 mg IV 30 à 120 minutes avant l'examen",
+        "Après hémostase d'un Forrest Ia à IIa : pantoprazole 8 mg/h IV ou 40 mg IV 2 fois par jour pendant 72 heures",
+        "Seconde endoscopie si récidive, puis embolisation artérielle ou chirurgie",
+        "Pantoprazole 40 mg PO 2 fois par jour jusqu'à la fin du traitement d'éradication puis 1 fois par jour 8 semaines ; grossesse : IPP utilisables"
+       ]
+      ],
+      "fichier": "DX.19.json"
+     }
+    },
+    {
+     "id": "sepsis",
+     "type": "rouge",
+     "label": "Sepsis occulte du sujet âgé",
+     "dx": [
+      "DX.20"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fatigue brutale avec confusion chez la personne âgée impose le bundle de la première heure, sans attendre de confirmation.",
+     "si": "Une personne âgée devient brutalement asthénique et confuse, parfois sans fièvre ; un qSOFA d'au moins 2, une hypothermie inférieure à 36 °C ou des lactates supérieurs à 2 mmol/L en signent la gravité.",
+     "geste": "Le médecin prélève 2 paires d'hémocultures et les lactates, puis débute sans attendre de confirmation l'antibiothérapie IV en moins de 1 heure (pipéracilline-tazobactam 4,5 g ou ceftriaxone 2 g) ; il perfuse du Ringer-lactate 30 mL/kg en bolus fractionnés si hypotension ou lactates d'au moins 4 mmol/L, et recherche le foyer.",
+     "mecanisme": {
+      "declencheur": "L'immunosénescence retarde la réponse à l'infection.",
+      "cascade": "Une réponse inflammatoire dérégulée entraîne une dysfonction d'organes.",
+      "consequence_cible": "La confusion et la fatigue précèdent la fièvre ; l'antibiothérapie dans l'heure et le contrôle du foyer réduisent la mortalité."
+     },
+     "src": "DX.20",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.20",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Remplissage",
+        "Ringer-lactate 250 à 500 mL en 15 à 30 minutes, répétés jusqu'à 30 mL/kg si hypotension ou lactates d'au moins 4 mmol/L",
+        "Réévaluation après chaque bolus par échographie et lever de jambes passif",
+        "Arrêt du remplissage si signes de surcharge et introduction de la noradrénaline",
+        "Insuffisance cardiaque ou DFGe inférieur à 30 mL/min/1,73 m2 : bolus de 250 mL et contrôle de la diurèse"
+       ],
+       [
+        "Sepsis urinaire communautaire",
+        "Ceftriaxone 2 g IV 1 fois par jour",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6 à 8 heures si antibiothérapie récente ou sonde",
+        "Méropénème 1 g IV toutes les 8 heures si entérobactérie productrice de bêtalactamases à spectre étendu",
+        "5 à 7 jours au total ; drainage si obstruction ; DFGe inférieur à 30 : méropénème 500 mg à 1 g toutes les 12 heures"
+       ]
+      ],
+      "fichier": "DX.20.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 1b · Urgences métaboliques et hématologiques",
+   "question": "Un désordre hormonal, ionique ou médullaire menace-t-il la vie ?",
+   "noeuds": [
+    {
+     "id": "myxo",
+     "type": "rouge",
+     "label": "Myxœdème pré-comateux",
+     "dx": [
+      "DX.21"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Hypothermie, bradycardie et obnubilation chez un hypothyroïdien imposent les soins intensifs.",
+     "si": "Un hypothyroïdien connu ou méconnu présente hypothermie, bradycardie, hypoventilation et obnubilation.",
+     "geste": "Le médecin oriente aux soins intensifs, administre l'hydrocortisone avant la lévothyroxine et traite le facteur déclenchant.",
+     "mecanisme": {
+      "declencheur": "La carence thyroïdienne devient profonde.",
+      "cascade": "La thermogenèse et la clairance des médicaments s'effondrent.",
+      "consequence_cible": "Hypothermie et coma apparaissent ; la lévothyroxine intraveineuse, précédée de l'hydrocortisone, restaure le métabolisme."
+     },
+     "src": "DX.21",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.21",
+      "colonnes": [
+       "Cible",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Axe corticotrope",
+        "Hydrocortisone 100 mg IV toutes les 8 heures après prélèvement du cortisol et de l'ACTH",
+        "Perfusion continue de 200 mg/j si instabilité persistante",
+        "Test au tétracosactide après stabilisation, avis endocrinologique",
+        "Sevrage si axe intact ; sinon hydrocortisone orale 15 à 25 mg/j à vie"
+       ],
+       [
+        "Hormones thyroïdiennes",
+        "Lévothyroxine IV 200 à 400 µg en dose de charge, 200 µg chez le sujet âgé ou coronarien",
+        "Lévothyroxine IV 50 à 100 µg/j, environ 1,6 µg/kg/j multipliés par 0,75",
+        "Liothyronine à faible dose en centre spécialisé si absence de réponse",
+        "Relais oral 1,6 µg/kg/j après réveil ; grossesse : besoins augmentés de 25 à 50 %"
+       ]
+      ],
+      "fichier": "DX.21.json"
+     }
+    },
+    {
+     "id": "leuc",
+     "type": "rouge",
+     "label": "Leucémie aiguë",
+     "dx": [
+      "DX.22"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une pancytopénie avec blastes impose l'hématologie le jour même.",
+     "si": "La fatigue s'accompagne de pâleur, d'infections, d'ecchymoses et d'une pancytopénie à la formule sanguine.",
+     "geste": "Le médecin adresse le jour même en hématologie pour frottis, myélogramme et prévention du syndrome de lyse. Il débute une antibiothérapie à large spectre dans l'heure si une neutropénie est fébrile, l'acide tout-trans-rétinoïque en urgence devant une coagulation intravasculaire disséminée évocatrice de leucémie promyélocytaire, et reconnaît la leucostase d'une hyperleucocytose supérieure à 100 G/L.",
+     "mecanisme": {
+      "declencheur": "Une cellule souche médullaire acquiert des anomalies génétiques.",
+      "cascade": "La prolifération accrue et le blocage de la différenciation envahissent la moelle.",
+      "consequence_cible": "Anémie, infections et saignements apparaissent ; la chimiothérapie d'induction vise la rémission."
+     },
+     "src": "DX.22",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.22",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Neutropénie fébrile",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6 à 8 heures ou céfépime 2 g IV toutes les 8 heures dans l'heure",
+        "Ajout de vancomycine 15 à 20 mg/kg IV toutes les 8 à 12 heures si cathéter, peau ou instabilité",
+        "Méropénème 1 g IV toutes les 8 heures et antifongique si fièvre persistante au-delà de 4 à 7 jours",
+        "Jusqu'à apyrexie et neutrophiles supérieurs à 0,5 G/L ; DFGe inférieur à 30 : pipéracilline-tazobactam 4,5 g toutes les 12 heures"
+       ],
+       [
+        "Leucémie promyélocytaire",
+        "Acide tout-trans-rétinoïque 45 mg/m²/j en 2 prises orales dès la suspicion",
+        "Trioxyde d'arsenic 0,15 mg/kg/j IV en risque faible ou intermédiaire",
+        "Anthracycline ajoutée en risque élevé avec leucocytes supérieurs à 10 G/L",
+        "Induction jusqu'à rémission puis consolidations ; grossesse au 1er trimestre : acide tout-trans-rétinoïque et arsenic contre-indiqués, avis spécialisé"
+       ]
+      ],
+      "fichier": "DX.22.json"
+     }
+    },
+    {
+     "id": "acidose",
+     "type": "rouge",
+     "label": "Acidose sur insuffisance rénale aiguë",
+     "dx": [
+      "DX.23"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une acidose à trou anionique élevé avec créatinine en hausse impose l'ECG et l'avis néphrologique ; une kaliémie > 6,5 mmol/L se traite d'emblée.",
+     "si": "La fatigue s'associe à une dyspnée de Kussmaul, une créatinine en hausse et une acidose à trou anionique élevé ; une kaliémie supérieure à 6,5 mmol/L, des ondes T pointues ou des QRS élargis, un pH inférieur à 7,10 ou un œdème pulmonaire anurique en sont les drapeaux rouges.",
+     "geste": "Le médecin enregistre un ECG immédiat ; si la kaliémie dépasse 6,5 mmol/L ou si l'ECG est anormal, il injecte le gluconate de calcium 10 % 30 mL IV et l'insuline rapide 10 UI avec 25 g de glucose, et discute l'hémodialyse en urgence. Il arrête la metformine et les néphrotoxiques, corrige l'hypovolémie par bolus de 500 mL réévalués et demande l'avis néphrologique.",
+     "mecanisme": {
+      "declencheur": "Le rein ne filtre plus les anions acides.",
+      "cascade": "L'accumulation d'anions crée une acidose à trou anionique élevé ; la metformine accumulée ajoute une acidose lactique.",
+      "consequence_cible": "La respiration s'accélère et la fatigue s'aggrave ; l'arrêt des médicaments en cause et l'épuration corrigent l'acidose."
+     },
+     "src": "DX.23",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.23",
+      "colonnes": [
+       "Cible",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Stabilisation cardiaque",
+        "Gluconate de calcium 10 % 30 mL IV en 5 à 10 minutes si anomalie ECG ou kaliémie supérieure à 6,5 mmol/L",
+        "Répétition après 5 minutes si anomalies ECG persistantes",
+        "Chlorure de calcium 10 % 10 mL IV sur voie centrale en cas d'arrêt cardiaque",
+        "Effet de 30 à 60 minutes ; patient sous digoxine : administration lente sur 20 à 30 minutes"
+       ],
+       [
+        "Redistribution du potassium",
+        "Insuline rapide 10 UI IV avec 25 g de glucose, soit 50 mL de glucose 50 % ou 250 mL de glucose 10 %",
+        "Salbutamol nébulisé 10 à 20 mg en association",
+        "Bicarbonate de sodium si acidose métabolique associée",
+        "Glycémie toutes les heures pendant 4 à 6 heures ; DFGe inférieur à 30 : insuline 5 UI à discuter"
+       ]
+      ],
+      "fichier": "DX.23.json"
+     }
+    },
+    {
+     "id": "siadh",
+     "type": "rouge",
+     "label": "Hyponatrémie profonde (SIADH)",
+     "dx": [
+      "DX.24"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hyponatrémie profonde symptomatique impose un bolus de NaCl 3 %, puis une correction plafonnée à 8 mmol/L par 24 heures.",
+     "si": "La fatigue s'associe à des troubles de la marche, une confusion et une natrémie inférieure à 125 mmol/L chez un patient euvolémique.",
+     "geste": "Devant des symptômes modérés à sévères (confusion, vomissements, somnolence, convulsions), le médecin perfuse un bolus de NaCl 3 % de 100 à 150 mL en 20 minutes, répété si nécessaire jusqu'à une hausse de 4 à 6 mmol/L, sans dépasser 8 mmol/L par 24 heures. Il évalue la volémie et n'instaure la restriction hydrique qu'ensuite, jamais chez le patient hypovolémique.",
+     "mecanisme": {
+      "declencheur": "La vasopressine est sécrétée de façon inappropriée.",
+      "cascade": "Elle insère des aquaporines-2 dans le tube collecteur et concentre les urines.",
+      "consequence_cible": "L'eau retenue dilue le sodium et œdématie les neurones ; le NaCl 3 % lève l'œdème, et une correction au-delà de 8 mmol/L par 24 heures provoque la démyélinisation osmotique."
+     },
+     "src": "Phase_A §10 ; DX.24",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.24",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Symptômes sévères",
+        "NaCl 3 % 150 mL IV en 20 minutes, natrémie contrôlée à 20 minutes",
+        "Répétition 2 fois jusqu'à une hausse de 5 mmol/L ou amélioration des symptômes",
+        "Soins intensifs, intubation si convulsions réfractaires",
+        "Puis arrêt du NaCl hypertonique ; limite 8 mmol/L par 24 heures ; sujet âgé de petit poids : bolus de 100 mL"
+       ],
+       [
+        "Symptômes modérés",
+        "NaCl 3 % 100 à 150 mL IV en 20 minutes en bolus unique",
+        "Restriction hydrique et arrêt du médicament imputable",
+        "Avis néphrologique ou endocrinologique",
+        "Natrémie toutes les 4 à 6 heures pendant 24 à 48 heures"
+       ]
+      ],
+      "fichier": "DX.24.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 2 · Drapeaux rouges du patient stable",
+   "question": "Un signe d'alarme impose-t-il un bilan accéléré ?",
+   "noeuds": [
+    {
+     "id": "neo",
+     "type": "rouge",
+     "label": "Bilan accéléré",
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Perte de poids, sueurs nocturnes, adénopathies ou saignement imposent un bilan dans les jours suivants.",
+     "si": "Le patient présente une perte de poids, des sueurs nocturnes, des adénopathies, une anémie inexpliquée ou un saignement digestif.",
+     "geste": "Le médecin organise un bilan accéléré dans les jours suivants, éventuellement par une filière hospitalière de diagnostic rapide.",
+     "mecanisme": {
+      "declencheur": "Une néoplasie, une infection chronique ou un saignement occulte évolue.",
+      "cascade": "Les cytokines tumorales ou inflammatoires et la perte sanguine réduisent l'énergie disponible.",
+      "consequence_cible": "La fatigue s'accompagne de signes généraux ; le bilan rapide raccourcit le délai diagnostique."
+     },
+     "src": "Phase_A §10 branche 2"
+    },
+    {
+     "id": "suic",
+     "type": "rouge",
+     "label": "Idées suicidaires avec plan",
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une idée suicidaire active avec plan impose l'évaluation psychiatrique urgente.",
+     "si": "Le patient exprime une idée suicidaire active avec un plan.",
+     "geste": "Le médecin organise une évaluation psychiatrique urgente et, en cas de danger imminent, un placement à des fins d'assistance selon le Code civil suisse.",
+     "mecanisme": {
+      "declencheur": "Un épisode dépressif sévère altère le jugement et l'espoir.",
+      "cascade": "La dysrégulation monoaminergique et le désespoir augmentent le risque de passage à l'acte.",
+      "consequence_cible": "La sécurité prime ; la protection immédiate précède tout traitement de fond."
+     },
+     "src": "Phase_A §10 branche 2"
+    },
+    {
+     "id": "addi",
+     "type": "rouge",
+     "label": "Maladie d'Addison",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Mélanodermie, hypotension et hyponatrémie font doser cortisol et ACTH le matin.",
+     "si": "La fatigue s'associe à un amaigrissement, une mélanodermie, une hypotension orthostatique et une hyponatrémie avec hyperkaliémie.",
+     "geste": "Le médecin dose cortisol et ACTH à 8 h, confirme par un test au Synacthen et substitue hydrocortisone et fludrocortisone.",
+     "mecanisme": {
+      "declencheur": "Une destruction auto-immune détruit le cortex surrénalien.",
+      "cascade": "Le déficit en cortisol et en aldostérone élève l'ACTH et fait perdre le sodium.",
+      "consequence_cible": "Fatigue, hypotension et mélanodermie apparaissent ; la substitution prévient la crise aiguë."
+     },
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.13",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Substitution glucocorticoïde d'entretien",
+        "Hydrocortisone 15 à 25 mg/j en 2 à 3 prises, par exemple 10 mg au réveil, 5 mg à midi, 5 mg à 16 heures",
+        "Hydrocortisone à libération modifiée 20 à 30 mg en une prise matinale si observance difficile ou fatigue matinale",
+        "Prednisolone 3 à 5 mg/j si prises multiples impossibles, sous avis endocrinologique",
+        "À vie ; dose minimale efficace ; sujet âgé à la limite inférieure ; aucune adaptation si DFGe inférieur à 30 mL/min/1,73 m²"
+       ],
+       [
+        "Substitution minéralocorticoïde",
+        "Fludrocortisone 0,1 mg/j le matin",
+        "Ajustement de 0,05 mg par palier toutes les 2 à 4 semaines selon pression artérielle, kaliémie et rénine, fourchette 0,05 à 0,2 mg/j",
+        "Réduction si hypertension, œdèmes ou hypokaliémie ; avis endocrinologique si hypertension persistante",
+        "Rénine dans la moitié supérieure de la norme ; prudence si DFGe inférieur à 30 mL/min/1,73 m² ou insuffisance cardiaque"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "pmr",
+     "type": "rouge",
+     "label": "Pseudopolyarthrite rhizomélique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Douleurs des ceintures après 50 ans avec CRP élevée orientent ; des signes de Horton imposent l'urgence.",
+     "si": "Une personne de plus de 50 ans décrit des douleurs et une raideur matinale des épaules et des hanches, avec une CRP ou une VS élevée.",
+     "geste": "Le médecin recherche des céphalées, une claudication de la mâchoire ou des troubles visuels, qui imposent la filière de l'artérite à cellules géantes, puis débute la corticothérapie.",
+     "mecanisme": {
+      "declencheur": "Une inflammation touche les bourses et synoviales des ceintures.",
+      "cascade": "L'interleukine 6 entretient l'inflammation et le syndrome inflammatoire biologique.",
+      "consequence_cible": "Douleurs et fatigue apparaissent ; la prednisone à faible dose les réduit rapidement."
+     },
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.12",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Pseudopolyarthrite isolée",
+        "Prednisone 12,5 à 25 mg/j le matin, réduction à 10 mg/j en 4 à 8 semaines puis 1 mg toutes les 4 semaines",
+        "Méthotrexate 7,5 à 15 mg par semaine avec acide folique 5 mg par semaine si rechute ou risque élevé d'effets indésirables",
+        "Tocilizumab ou sarilumab en centre de rhumatologie selon l'autorisation en vigueur",
+        "CRP et clinique avant chaque palier ; durée totale de 12 à 18 mois"
+       ],
+       [
+        "Rechute",
+        "Retour à la dernière dose efficace précédant la rechute",
+        "Décroissance sur 4 à 8 semaines jusqu'à la dose de rechute",
+        "Ajout de méthotrexate ou d'un inhibiteur de l'interleukine 6",
+        "Contrôle clinique et CRP à 4 semaines"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 3 · Orientation par la plainte dominante",
+   "question": "Somnolence, faiblesse, humeur ou dyspnée dominent-elles ?",
+   "noeuds": [
+    {
+     "id": "saos",
+     "type": "profil",
+     "label": "SAOS",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une somnolence prédominante oriente vers Epworth, STOP-Bang et polygraphie.",
+     "si": "La somnolence diurne domine, avec ronflements et pauses respiratoires observées.",
+     "geste": "Le médecin calcule le score d'Epworth et le STOP-Bang, demande une polygraphie ventilatoire et met en garde le patient somnolent contre la conduite automobile jusqu'à un traitement efficace documenté.",
+     "mecanisme": {
+      "declencheur": "Le génioglosse, innervé par le nerf hypoglosse, se relâche pendant le sommeil.",
+      "cascade": "Le pharynx se ferme, les apnées fragmentent le sommeil et provoquent des micro-éveils.",
+      "consequence_cible": "Le sommeil ne restaure plus ; la CPAP maintient le pharynx ouvert."
+     },
+     "src": "Phase_A §10 ; DX.3",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.3",
+      "colonnes": [
+       "Situation",
+       "1re ligne",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Adaptations grossesse, enfant, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "SAOS léger, index de 5 à 14 avec symptômes",
+        "Perte de poids, thérapie positionnelle, arrêt de l'alcool le soir et des sédatifs",
+        "Orthèse d'avancée mandibulaire sur mesure",
+        "Pression positive continue si somnolence persistante ou comorbidité cardiovasculaire",
+        "Enfant : adéno-amygdalectomie en première ligne si hypertrophie"
+       ],
+       [
+        "SAOS modéré, index de 15 à 29",
+        "Pression positive continue autopilotée de 4 à 20 cmH2O, au moins 4 heures par nuit",
+        "Orthèse d'avancée mandibulaire si intolérance",
+        "Stimulation du nerf hypoglosse ou chirurgie ORL après endoscopie du sommeil induit",
+        "Grossesse : pression positive continue sûre, réajustée au troisième trimestre"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "myast",
+     "type": "profil",
+     "label": "Myasthénie",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une faiblesse objective fluctuante fait doser les CK et les anticorps anti-RACh.",
+     "si": "Une faiblesse musculaire objective s'aggrave à l'effort, avec ptosis ou diplopie ; une dyspnée, une orthopnée, une dysphagie sévère ou une voix qui s'éteint annoncent une crise myasthénique.",
+     "geste": "Le médecin dose la créatine kinase et les anticorps anti-récepteur de l'acétylcholine et demande l'avis neurologique ; il hospitalise en soins intensifs une crise myasthénique et répète la capacité vitale, dont la valeur inférieure à 20 mL/kg donne l'alerte.",
+     "mecanisme": {
+      "declencheur": "Des anticorps visent le récepteur nicotinique de la plaque motrice.",
+      "cascade": "L'activation du complément détruit la membrane post-synaptique.",
+      "consequence_cible": "La transmission s'épuise à l'effort ; les anticholinestérasiques et l'immunosuppression la restaurent."
+     },
+     "src": "Phase_A §10 ; DX.15",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.15",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Traitement symptomatique",
+        "Pyridostigmine 30 mg 3 à 4 fois par jour, augmentation jusqu'à 60 mg 4 à 6 fois par jour",
+        "Forme retard 180 mg le soir si faiblesse matinale",
+        "Réduction si effets muscariniques ou suspicion de crise cholinergique",
+        "Maximum habituel 360 à 480 mg/j ; réduction si DFGe inférieur à 30 mL/min/1,73 m² ; utilisable pendant la grossesse"
+       ],
+       [
+        "Forme généralisée, immunosuppression initiale",
+        "Prednisone 10 à 20 mg/j, augmentation de 5 mg tous les 3 à 5 jours jusqu'à 0,75 à 1 mg/kg/j, maximum 60 à 80 mg/j",
+        "Décroissance lente après 2 à 3 mois vers moins de 5 à 7,5 mg/j",
+        "Forte dose d'emblée uniquement sous surveillance hospitalière",
+        "Calcium 1 000 mg/j, vitamine D 800 à 1 000 UI/j, bisphosphonate si traitement prolongé ; glycémie chez le sujet âgé"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "depr",
+     "type": "profil",
+     "label": "Épisode dépressif",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une humeur dépressive fait remplir le PHQ-9 après un bilan biologique minimal.",
+     "si": "La fatigue s'accompagne d'humeur dépressive, d'anhédonie et de troubles du sommeil.",
+     "geste": "Le médecin fait remplir le PHQ-9, réalise un bilan biologique minimal et organise la prise en charge psychiatrique ou psychothérapeutique.",
+     "mecanisme": {
+      "declencheur": "Un stress prolongé et une vulnérabilité dérèglent les circuits de la récompense.",
+      "cascade": "La dysrégulation des monoamines réduit l'élan et le plaisir.",
+      "consequence_cible": "Anhédonie et fatigue s'installent ; la psychothérapie et l'antidépresseur restaurent l'élan."
+     },
+     "src": "Phase_A §10 ; DX.1",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.1",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Adaptations grossesse, sujet âgé et DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "Épisode léger, PHQ-9 de 5 à 9",
+        "Psychoéducation, activation comportementale, activité physique 150 minutes par semaine, TCC",
+        "ISRS si persistance après 4 à 6 semaines ou antécédent d'épisode modéré",
+        "Avis psychiatrique si aggravation ou idées suicidaires",
+        "Grossesse : psychothérapie privilégiée ; sujet âgé : soutien social renforcé"
+       ],
+       [
+        "Épisode modéré, PHQ-9 de 10 à 19",
+        "Sertraline 50 mg/j, paliers de 50 mg, maximum 200 mg/j, ou escitalopram 10 mg/j, maximum 20 mg/j, associés à une psychothérapie",
+        "Après 4 à 6 semaines sans réponse : changement pour mirtazapine 15 à 45 mg le soir, venlafaxine 75 à 225 mg/j ou duloxétine 60 mg/j",
+        "Augmentation par lithium avec lithémie de 0,5 à 0,8 mmol/L, quétiapine LP 150 à 300 mg/j ou aripiprazole 2 à 10 mg/j",
+        "Grossesse : sertraline préférée, paroxétine évitée ; sujet âgé : escitalopram maximum 10 mg/j ; DFGe inférieur à 30 : duloxétine contre-indiquée, venlafaxine réduite de 50 %"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "burn",
+     "type": "profil",
+     "label": "Épuisement professionnel",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un épuisement centré sur le travail le distingue de la dépression.",
+     "si": "L'épuisement reste centré sur le travail, avec cynisme et perte d'efficacité.",
+     "geste": "Le médecin évalue la charge de travail, organise un arrêt adapté si nécessaire et prévoit une reprise progressive.",
+     "mecanisme": {
+      "declencheur": "Le stress professionnel reste activé sans récupération.",
+      "cascade": "L'activation chronique épuise les capacités de régulation émotionnelle et physiologique.",
+      "consequence_cible": "La fatigue et le détachement apparaissent ; la réduction des contraintes et la psychothérapie restaurent la récupération."
+     },
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.4",
+      "colonnes": [
+       "Situation",
+       "1re ligne",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Adaptations grossesse, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "Épuisement léger sans comorbidité",
+        "Psychoéducation, réduction de la charge, hygiène du sommeil, activité physique 150 minutes par semaine",
+        "TCC ou gestion du stress, arrêt partiel de 20 à 50 % si nécessaire",
+        "Programme ambulatoire spécialisé en épuisement",
+        "Grossesse : mesures non pharmacologiques et protection de la maternité"
+       ],
+       [
+        "Épuisement sévère",
+        "Arrêt de travail total ou partiel de 2 à 4 semaines renouvelable, suivi toutes les 2 à 4 semaines",
+        "Psychothérapie hebdomadaire et coordination avec l'employeur",
+        "Programme hospitalier ou de jour en clinique psychosomatique de 4 à 8 semaines",
+        "Sujet âgé : recherche d'une cause somatique renforcée"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "icc",
+     "type": "profil",
+     "label": "Insuffisance cardiaque chronique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Dyspnée d'effort et œdèmes font doser le NT-proBNP puis demander l'échocardiographie.",
+     "si": "La fatigue s'accompagne d'une dyspnée d'effort, d'une orthopnée et d'œdèmes des membres inférieurs.",
+     "geste": "Le médecin dose le NT-proBNP et demande une échocardiographie si la valeur dépasse le seuil d'exclusion.",
+     "mecanisme": {
+      "declencheur": "Le ventricule gauche pompe insuffisamment.",
+      "cascade": "Le système sympathique et le système rénine-angiotensine-aldostérone retiennent l'eau et le sel et remodèlent le ventricule.",
+      "consequence_cible": "Congestion et fatigue apparaissent ; les quatre piliers du traitement bloquent ces systèmes."
+     },
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.7",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "HFrEF symptomatique (FEVG inférieure ou égale à 40 %)",
+        "Sacubitril-valsartan 49/51 mg 2 fois par jour, cible 97/103 mg 2 fois par jour ; bisoprolol 1,25 mg/j, cible 10 mg/j ; spironolactone 25 mg/j ; empagliflozine ou dapagliflozine 10 mg/j",
+        "Ivabradine 5 à 7,5 mg 2 fois par jour si rythme sinusal supérieur ou égal à 70/min ; vériciguat 2,5 à 10 mg/j après décompensation récente",
+        "Défibrillateur implantable si FEVG inférieure ou égale à 35 % après 3 mois, resynchronisation si QRS supérieur ou égal à 150 ms, assistance ventriculaire ou transplantation",
+        "Titration toutes les 2 à 4 semaines ; ionogramme et créatinine à 1 à 2 semaines ; traitement à vie"
+       ],
+       [
+        "Congestion chronique tous phénotypes",
+        "Furosémide 20 à 80 mg/j PO ou torasémide 5 à 20 mg/j selon le poids sec",
+        "Doublement de la dose ou ajout de métolazone 2,5 à 5 mg en cure courte avec surveillance du potassium",
+        "Avis cardiologique, diurétique IV en hôpital de jour ou hospitalisation",
+        "Réduction de dose dès l'euvolémie ; plan d'action écrit selon le poids"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titre": "Branche 4 · Bilan biologique de base",
+   "question": "Le bilan de base révèle-t-il une anomalie ?",
+   "noeuds": [
+    {
+     "id": "fer",
+     "type": "profil",
+     "label": "Anémie ferriprive",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une ferritine basse confirme la carence ; l'origine digestive se recherche.",
+     "si": "La formule sanguine montre une anémie microcytaire et la ferritine est basse.",
+     "geste": "Le médecin substitue le fer et recherche la cause du saignement, digestive ou gynécologique.",
+     "mecanisme": {
+      "declencheur": "Les pertes de fer dépassent les apports.",
+      "cascade": "Le manque de fer réduit la synthèse de l'hémoglobine.",
+      "consequence_cible": "Le transport d'oxygène baisse ; le fer oral ou intraveineux corrige, et la recherche du saignement en traite la cause."
+     },
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.2",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Adaptations grossesse, enfant, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "Carence martiale sans anémie, ferritine inférieure à 30 µg/L, fatigue",
+        "Fer oral 80 à 100 mg de fer élément un jour sur deux à jeun (Tardyferon 80 mg, Maltofer 100 mg) pendant 3 mois",
+        "Changement de sel si intolérance ; fer IV si échec documenté",
+        "Recherche d'une malabsorption si absence de remontée de la ferritine",
+        "Grossesse : fer oral 60 à 100 mg/j ; enfant : 3 à 6 mg/kg/j"
+       ],
+       [
+        "Anémie ferriprive légère à modérée stable",
+        "Fer oral 80 à 100 mg de fer élément par jour ou un jour sur deux, traitement de la cause",
+        "Carboxymaltose ferrique 500 à 1 000 mg IV, maximum 20 mg/kg et 1 000 mg par semaine, si échec ou intolérance",
+        "Hydroxyde de fer saccharose 200 mg IV par injection, au maximum trois fois par semaine",
+        "Sujet âgé : doses plus faibles mieux tolérées ; grossesse : fer IV seulement au 2e ou 3e trimestre"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "b12",
+     "type": "profil",
+     "label": "Carence en B12 ou en folates",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une macrocytose fait doser B12 et folates.",
+     "si": "La formule sanguine montre une macrocytose, avec parfois des paresthésies.",
+     "geste": "Le médecin dose B12 et folates et corrige la B12 avant ou avec les folates, car l'acide folique seul masque l'anémie et aggrave l'atteinte neurologique ; dans la maladie de Biermer, il injecte la B12 1 000 µg IM.",
+     "mecanisme": {
+      "declencheur": "L'absorption de la B12 exige l'acide gastrique, le facteur intrinsèque et l'iléon terminal.",
+      "cascade": "La carence bloque la synthèse de l'ADN des précurseurs érythroïdes et la myéline.",
+      "consequence_cible": "Anémie macrocytaire et neuropathie apparaissent ; la substitution les corrige si elle est précoce."
+     },
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.8",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Carence en B12 avec anémie sans signe neurologique",
+        "Cyanocobalamine ou hydroxocobalamine 1 000 µg IM tous les jours ou tous les 2 jours pendant 1 à 2 semaines, puis 1 000 µg par semaine pendant 4 à 8 semaines",
+        "Relais oral 1 000 à 2 000 µg/j si cause réversible et observance fiable",
+        "Avis hématologique si absence de crise réticulocytaire à 10 jours",
+        "Réticulocytes au 5e au 10e jour, kaliémie à 48 à 72 heures, formule sanguine à 1 à 2 mois"
+       ],
+       [
+        "Carence en B12 avec signes neurologiques",
+        "Hydroxocobalamine ou cyanocobalamine 1 000 µg IM tous les 2 jours jusqu'au plateau de l'amélioration neurologique, au minimum 3 semaines",
+        "Puis 1 000 µg IM tous les 1 à 2 mois",
+        "Neurologue, IRM médullaire, physiothérapie de rééducation de l'équilibre",
+        "Évaluation neurologique à 3, 6 et 12 mois"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "hypothy",
+     "type": "profil",
+     "label": "Hypothyroïdie",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une TSH élevée avec T4 libre basse confirme l'hypothyroïdie.",
+     "si": "La fatigue s'accompagne de frilosité, de constipation et de prise de poids.",
+     "geste": "Le médecin dose la TSH puis la T4 libre et substitue par lévothyroxine.",
+     "mecanisme": {
+      "declencheur": "Des lymphocytes T détruisent les thyrocytes (thyroïdite de Hashimoto).",
+      "cascade": "La sécrétion de T4 baisse et la TSH monte.",
+      "consequence_cible": "Le métabolisme ralentit ; la lévothyroxine restaure l'euthyroïdie."
+     },
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.5",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Adaptations grossesse, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "Hypothyroïdie avérée de l'adulte jeune sans cardiopathie",
+        "Lévothyroxine 1,6 µg/kg/j le matin à jeun (Euthyrox, Eltroxin-LF)",
+        "Ajustement par paliers de 12,5 à 25 µg selon la TSH à 6 à 8 semaines",
+        "Forme en capsule molle Tirosint si malabsorption, café ou IPP indispensables",
+        "DFGe inférieur à 30 : pas d'adaptation spécifique, besoins augmentés si syndrome néphrotique"
+       ],
+       [
+        "Sujet âgé ou coronarien",
+        "Lévothyroxine 12,5 à 25 µg/j",
+        "Paliers de 12,5 à 25 µg toutes les 6 à 8 semaines selon tolérance",
+        "Avis cardiologique et endocrinologique si angor, revascularisation à discuter",
+        "Cible TSH 4 à 6 mU/L acceptable après 70 à 80 ans"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "mrc",
+     "type": "profil",
+     "label": "Maladie rénale chronique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Un DFGe abaissé fait chercher l'ancienneté et l'albuminurie.",
+     "si": "La créatinine est élevée et le DFGe abaissé.",
+     "geste": "Le médecin compare aux créatinines antérieures, dose l'albuminurie et met en place la néphroprotection.",
+     "mecanisme": {
+      "declencheur": "Des néphrons sont perdus.",
+      "cascade": "L'hyperfiltration des néphrons restants entretient la progression.",
+      "consequence_cible": "Anémie rénale, acidose et urémie fatiguent ; les inhibiteurs du SRAA et de SGLT2 ralentissent la progression."
+     },
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.9",
+      "colonnes": [
+       "Problème",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Néphroprotection avec albuminurie",
+        "IEC comme le lisinopril 5 à 40 mg/j ou ARA2 comme le losartan 50 à 100 mg/j à dose maximale tolérée ; dapagliflozine ou empagliflozine 10 mg/j si DFGe d'au moins 20 à 25",
+        "Finérénone 10 à 20 mg/j chez le diabétique de type 2 avec albuminurie si potassium inférieur à 5 mmol/L",
+        "Avis néphrologique pour immunosuppression si glomérulonéphrite",
+        "Créatinine et potassium à 1 à 2 semaines ; hausse inférieure à 30 % tolérée"
+       ],
+       [
+        "Anémie rénale",
+        "Fer IV saccharose ferrique 200 mg par injection jusqu'à 1 000 mg si saturation au plus de 30 % et ferritine au plus de 500 µg/L",
+        "Darbépoétine 0,45 µg/kg par semaine ou 0,75 µg/kg toutes les 2 semaines si hémoglobine inférieure à 100 g/L",
+        "Recherche d'une résistance : inflammation, carence, hyperparathyroïdie, hémopathie",
+        "Hémoglobine cible 100 à 115 g/L, contrôle toutes les 2 à 4 semaines en phase d'ajustement"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "hepat",
+     "type": "profil",
+     "label": "Hépatopathie chronique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des transaminases élevées font chercher alcool, virus et stéatose.",
+     "si": "Les transaminases ou la gamma-GT sont élevées.",
+     "geste": "Le médecin recherche alcool, hépatites virales et stéatose métabolique, puis évalue la fibrose par élastographie.",
+     "mecanisme": {
+      "declencheur": "Une agression hépatique chronique persiste.",
+      "cascade": "Les cellules étoilées activées produisent la fibrose.",
+      "consequence_cible": "La fonction hépatique décline ; l'arrêt de la cause rend la fibrose partiellement réversible."
+     },
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.10",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Hypertension portale cliniquement significative",
+        "Carvédilol 6,25 mg/j puis 12,5 mg/j si PAS supérieure à 90 mmHg",
+        "Propranolol 20 à 40 mg 2 fois par jour si intolérance, ligatures si contre-indication aux bêtabloquants",
+        "TIPS en cas d'hémorragie récidivante, évaluation pour transplantation",
+        "Fréquence cardiaque de 55 à 60/min, pression systolique supérieure à 90 mmHg"
+       ],
+       [
+        "Hépatite C chronique",
+        "Sofosbuvir et velpatasvir 400/100 mg/j pendant 12 semaines",
+        "Glécaprévir et pibrentasvir 300/120 mg/j pendant 8 semaines si cirrhose compensée",
+        "Sofosbuvir, velpatasvir et voxilaprévir pendant 12 semaines en cas d'échec",
+        "PCR à 12 semaines après la fin ; surveillance du carcinome si cirrhose"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "coel",
+     "type": "profil",
+     "label": "Maladie cœliaque",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Les anti-transglutaminase IgA, dosés sous gluten avec les IgA totales, orientent.",
+     "si": "La fatigue s'associe à une anémie ferriprive inexpliquée ou à des troubles digestifs.",
+     "geste": "Le médecin dose les anti-transglutaminase IgA et les IgA totales sous régime avec gluten, puis confirme par biopsie duodénale.",
+     "mecanisme": {
+      "declencheur": "La gliadine du gluten atteint la muqueuse intestinale.",
+      "cascade": "La transglutaminase tissulaire désamide la gliadine, présentée par HLA-DQ2 ou DQ8, et déclenche une réponse T.",
+      "consequence_cible": "Les villosités s'atrophient et le fer est mal absorbé ; le régime sans gluten restaure la muqueuse."
+     },
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.11",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Maladie cœliaque confirmée",
+        "Régime strict sans gluten à vie, moins de 20 mg de gluten par kg pour les produits étiquetés",
+        "Révision diététique approfondie si anticorps persistants à 12 mois",
+        "Recherche de peptides du gluten dans les selles, biopsie de contrôle",
+        "Anti-transglutaminase à 6 et 12 mois puis annuellement"
+       ],
+       [
+        "Carence martiale",
+        "Fer oral 80 à 100 mg de fer élément un jour sur deux",
+        "Carboxymaltose ferrique IV 500 à 1 000 mg par perfusion, maximum 20 mg/kg, si échec à 4 à 8 semaines ou anémie sévère",
+        "Exploration digestive basse chez l'homme et la femme ménopausée",
+        "Hémoglobine à 4 semaines, ferritine à 3 mois"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "hemoc",
+     "type": "profil",
+     "label": "Hémochromatose",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un coefficient de saturation élevé avec ferritine haute fait rechercher la mutation HFE.",
+     "si": "La ferritine et le coefficient de saturation de la transferrine sont élevés.",
+     "geste": "Le médecin écarte inflammation, alcool et syndrome métabolique, recherche la mutation HFE C282Y et organise les saignées.",
+     "mecanisme": {
+      "declencheur": "L'hepcidine est insuffisante par mutation HFE.",
+      "cascade": "L'absorption intestinale de fer n'est plus freinée et le fer s'accumule.",
+      "consequence_cible": "Foie, cœur et articulations se surchargent ; les saignées vident les réserves."
+     },
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.14",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Surcharge confirmée, phase d'induction",
+        "Saignée de 400 à 500 mL une fois par semaine",
+        "Saignée tous les 15 jours si hémoglobine limite ou mauvaise tolérance",
+        "Érythraphérèse en centre universitaire si surcharge massive ou mauvaise tolérance veineuse",
+        "Jusqu'à ferritine d'environ 50 µg/L ; hémoglobine avant chaque saignée ; ferritine toutes les 4 à 8 saignées"
+       ],
+       [
+        "Phase d'entretien",
+        "Saignée de 400 à 500 mL tous les 2 à 4 mois",
+        "Adaptation de l'intervalle selon la vitesse de réaccumulation",
+        "Avis hépatologique si besoins inhabituellement élevés",
+        "Ferritine cible entre 50 et 100 µg/L ; contrôle tous les 3 à 6 mois ; à vie"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "titre": "Réévaluation à 4–6 semaines",
+   "question": "La fatigue persiste-t-elle avec un bilan normal ?",
+   "noeuds": [
+    {
+     "id": "postinf",
+     "type": "conduite",
+     "label": "Asthénie post-infectieuse",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fatigue après infection se gère par une reprise graduée.",
+     "si": "La fatigue suit une infection virale récente (EBV, COVID-19, grippe).",
+     "geste": "Le médecin exclut myocardite, embolie pulmonaire ou fibrose selon les symptômes et propose une reprise graduée.",
+     "mecanisme": {
+      "declencheur": "Une infection virale récente a activé l'immunité.",
+      "cascade": "La persistance d'antigènes viraux et la dysrégulation immunitaire entretiennent l'inflammation.",
+      "consequence_cible": "La fatigue se prolonge ; la reprise graduée et le suivi permettent la récupération."
+     },
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.6",
+      "colonnes": [
+       "Situation",
+       "1re ligne",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Adaptations grossesse, adolescent, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "Douleurs et céphalées post-infectieuses",
+        "Paracétamol 1 g par prise, maximum 3 à 4 g/j",
+        "AINS ponctuels comme l'ibuprofène 400 mg jusqu'à trois fois par jour en l'absence de contre-indication",
+        "Amitriptyline 10 à 25 mg le soir si douleurs diffuses persistantes",
+        "Sujet âgé fragile ou moins de 50 kg : paracétamol maximum 2 à 3 g/j ; DFGe inférieur à 30 : intervalle d'au moins 6 heures, pas d'AINS"
+       ],
+       [
+        "Fatigue avec malaise post-effort",
+        "Gestion de l'énergie, fractionnement des activités, journal de symptômes",
+        "Physiothérapie et ergothérapie adaptées par séries de 9 séances",
+        "Consultation post-COVID ou de médecine interne spécialisée",
+        "Adolescent : reprise scolaire progressive plutôt qu'absence prolongée"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "sfc",
+     "type": "conduite",
+     "label": "Syndrome de fatigue chronique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fatigue > 6 mois avec malaise post-effort fait évaluer les critères.",
+     "si": "La fatigue persiste au-delà de 6 mois avec un malaise post-effort et un sommeil non réparateur.",
+     "geste": "Le médecin vérifie les critères diagnostiques et adapte la prise en charge au rythme énergétique du patient, sans exercice gradué imposé.",
+     "mecanisme": {
+      "declencheur": "Une infection déclenche souvent la maladie.",
+      "cascade": "Une dysrégulation immunitaire, autonomique et énergétique s'installe.",
+      "consequence_cible": "L'effort aggrave les symptômes ; la gestion de l'énergie (pacing) prévient les rechutes."
+     },
+     "src": "Phase_A §10 ; DX.16",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.16",
+      "colonnes": [
+       "Symptôme cible",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Gestion globale de l'énergie",
+        "Pacing individualisé avec journal d'activités et cardiofréquencemètre",
+        "Ergothérapie avec adaptation du domicile et du poste de travail",
+        "Consultation spécialisée en centre universitaire ou post-COVID-19",
+        "Réévaluation à 2 à 6 semaines puis tous les 3 mois"
+       ],
+       [
+        "Sommeil non réparateur",
+        "Hygiène du sommeil et horaires réguliers",
+        "Amitriptyline 10 mg le soir, augmentation jusqu'à 25 mg ; ou mélatonine 2 mg à libération prolongée 1 à 2 heures avant le coucher",
+        "Trazodone 25 à 50 mg le soir ; polysomnographie si trouble primaire suspect",
+        "Sujet âgé : éviter l'amitriptyline ; électrocardiogramme si dose supérieure à 25 mg ou cardiopathie"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "instable"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "perfusion conservée"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "patient stable"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucun drapeau rouge"
+  },
+  {
+   "de": "@5",
+   "vers": "@6",
+   "type": "non",
+   "label": "aucune orientation"
+  },
+  {
+   "de": "@6",
+   "vers": "@7",
+   "type": "non",
+   "label": "bilan normal"
+  },
+  {
+   "de": "addi_a",
+   "vers": "sepsis",
+   "type": "transverse",
+   "label": "le sepsis déclenche la crise"
+  },
+  {
+   "de": "myxo",
+   "vers": "siadh",
+   "type": "transverse",
+   "label": "hyponatrémie et confusion"
+  },
+  {
+   "de": "addi",
+   "vers": "pmr",
+   "type": "transverse",
+   "label": "corticoïdes : dose et sevrage"
+  },
+  {
+   "de": "depr",
+   "vers": "burn",
+   "type": "transverse",
+   "label": "travail seul ou toutes sphères"
+  },
+  {
+   "de": "fer",
+   "vers": "coel",
+   "type": "transverse",
+   "label": "carence martiale inexpliquée"
+  },
+  {
+   "de": "b12",
+   "vers": "hepat",
+   "type": "transverse",
+   "label": "macrocytose : alcool"
+  },
+  {
+   "de": "postinf",
+   "vers": "sfc",
+   "type": "transverse",
+   "label": "malaise post-effort"
+  },
+  {
+   "de": "addi",
+   "vers": "addi_a",
+   "type": "retour",
+   "label": "stress : crise aiguë"
+  },
+  {
+   "de": "hypothy",
+   "vers": "myxo",
+   "type": "retour",
+   "label": "décompensation : myxœdème"
+  },
+  {
+   "de": "depr",
+   "vers": "suic",
+   "type": "retour",
+   "label": "évaluer le risque suicidaire"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

@@ -1,0 +1,545 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 87,
+  "code": "S6.2",
+  "titre": "Ecchymoses, hématomes, purpura",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S6_Peau_Muqueuses_Phaneres/87_SSP_S6.2/json_S6.2_à_Auditer",
+  "regle_or": "Le médecin traite tout purpura fébrile ecchymotique par ceftriaxone immédiate, élimine le saignement actif, la CIVD, le PTT et la leucémie, lit le frottis devant toute thrombopénie, puis classe le saignement en défaut plaquettaire, de coagulation ou vasculaire."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente des ecchymoses, des hématomes ou un purpura.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S6.2 · Purpura et hématomes",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un saignement cutané traduit un défaut des plaquettes, de la coagulation ou de la paroi vasculaire.",
+     "si": "Le patient présente des taches violacées, des pétéchies, des hématomes spontanés ou disproportionnés.",
+     "geste": "Le médecin précise la fièvre, les saignements muqueux, les médicaments et les antécédents, vérifie si le purpura s'efface à la vitropression, demande numération, frottis, TP, TCA et fibrinogène, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les plaquettes manquent, la coagulation échoue ou les vaisseaux se fragilisent.",
+      "cascade": "Les pétéchies désignent l'hémostase primaire, les hématomes profonds la coagulation.",
+      "consequence_cible": "Le type de saignement et le bilan orientent la cause."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient présente-t-il de la fièvre, un choc ou un saignement actif ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Fièvre · constantes · frottis · saignement muqueux",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Tout purpura fébrile ecchymotique impose la ceftriaxone immédiate ; une thrombopénie impose le frottis.",
+     "si": "Le purpura s'accompagne de fièvre, de choc, de confusion, de bulles hémorragiques buccales ou d'un saignement actif.",
+     "geste": "Le médecin injecte la ceftriaxone 2 g sans attendre en cas de purpura fébrile, réanime, demande le frottis et antagonise les anticoagulants en cas de saignement grave.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une infection, une coagulopathie de consommation ou une hémopathie provoquent le saignement.",
+      "cascade": "Les plaquettes et les facteurs s'épuisent ou ne sont plus produits.",
+      "consequence_cible": "Le choc et les hémorragies viscérales menacent en quelques heures."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une infection fulminante, une consommation, une microangiopathie ou une hémopathie aiguë expliquent-elles le purpura ?",
+   "noeuds": [
+    {
+     "id": "fulminans",
+     "type": "rouge",
+     "label": "Purpura fulminans",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un purpura fébrile qui s'étend impose la ceftriaxone dans la minute et la réanimation.",
+     "si": "Le patient fébrile présente un purpura ecchymotique qui s'étend, avec choc ou signes méningés.",
+     "geste": "Le médecin injecte la ceftriaxone, remplit, introduit la noradrénaline, corrige la CIVD et déclare le cas pour la prophylaxie de l'entourage.",
+     "src": "Phase_A §10 ; DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'endotoxine méningococcique déclenche une tempête cytokinique.",
+      "cascade": "La protéine C activée s'effondre et le facteur tissulaire s'active.",
+      "consequence_cible": "La CIVD nécrose la peau et les organes."
+     }
+    },
+    {
+     "id": "civd",
+     "type": "rouge",
+     "label": "Coagulation intravasculaire disséminée",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un saignement diffus avec plaquettes et fibrinogène bas et TP allongé signe la CIVD.",
+     "si": "Le patient septique, obstétrical ou cancéreux saigne aux points de ponction et présente un purpura.",
+     "geste": "Le médecin traite la cause, transfuse plaquettes, plasma et fibrinogène si le saignement est actif et réanime.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le facteur tissulaire s'exprime massivement.",
+      "cascade": "La thrombine se forme sans contrôle et consomme plaquettes et facteurs.",
+      "consequence_cible": "Les microthrombi ischémient les organes tandis que le patient saigne."
+     }
+    },
+    {
+     "id": "ptt",
+     "type": "rouge",
+     "label": "Purpura thrombotique thrombocytopénique",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une thrombopénie profonde avec schizocytes et coagulation normale impose les échanges plasmatiques.",
+     "si": "Le patient présente purpura, anémie, fièvre, troubles neurologiques fluctuants et thrombopénie profonde.",
+     "geste": "Le médecin demande le frottis et ADAMTS13, puis débute échanges plasmatiques, corticoïdes et caplacizumab ; il évite les transfusions de plaquettes.",
+     "src": "Phase_A §10 ; DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "ADAMTS13 manque.",
+      "cascade": "Les multimères géants de von Willebrand agrègent les plaquettes dans les artérioles.",
+      "consequence_cible": "Les globules rouges se fragmentent et les organes s'ischémient."
+     }
+    },
+    {
+     "id": "leucemie",
+     "type": "rouge",
+     "label": "Leucémie aiguë",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un purpura avec blastes au frottis impose l'hospitalisation ; une LAM3 impose l'ATRA dès la suspicion.",
+     "si": "Le patient présente purpura, fatigue, infections et parfois saignement des gencives.",
+     "geste": "Le médecin demande le frottis, débute l'ATRA en cas de LAM3, traite la neutropénie fébrile et adresse en hématologie.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les blastes envahissent la moelle.",
+      "cascade": "La production de plaquettes, de neutrophiles et de globules rouges s'effondre.",
+      "consequence_cible": "Dans la LAM3, les granules libèrent des activateurs de la fibrinolyse et déclenchent une CIVD."
+     }
+    },
+    {
+     "id": "retroperit",
+     "type": "rouge",
+     "label": "Hématome rétropéritonéal sous anticoagulant",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur du flanc ou de la paroi avec chute de l'hémoglobine sous anticoagulant impose l'antagonisation et l'embolisation.",
+     "si": "Un patient anticoagulé présente une douleur abdominale ou lombaire, une masse pariétale et un malaise.",
+     "geste": "Le médecin réanime, antagonise l'anticoagulant, demande l'angio-scanner et fait emboliser l'artère qui saigne.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une toux ou une contraction rompent l'artère épigastrique inférieure.",
+      "cascade": "L'anticoagulant empêche le caillot de se stabiliser.",
+      "consequence_cible": "L'hématome grossit et provoque le choc."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Troubles de l'hémostase",
+   "question": "Une thrombopénie immune, un anticoagulant ou une maladie héréditaire expliquent-ils les saignements ?",
+   "noeuds": [
+    {
+     "id": "pti",
+     "type": "rouge",
+     "label": "Thrombopénie immune",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une thrombopénie isolée avec frottis normal oriente vers le PTI ; des bulles hémorragiques buccales imposent le traitement urgent.",
+     "si": "Le patient présente des pétéchies et parfois des bulles hémorragiques buccales, avec une thrombopénie isolée.",
+     "geste": "Le médecin exclut une pseudo-thrombopénie sur EDTA, prescrit prednisone ou dexaméthasone et ajoute les immunoglobulines IV en cas de saignement grave.",
+     "src": "Phase_A §4 ; DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des auto-anticorps opsonisent les plaquettes.",
+      "cascade": "La rate les détruit et la moelle les produit mal.",
+      "consequence_cible": "Les plaquettes chutent et la peau saigne."
+     }
+    },
+    {
+     "id": "anticoag",
+     "type": "profil",
+     "label": "Saignements sous anticoagulant ou antiagrégant",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Des ecchymoses sous AVK font contrôler l'INR ; une hémorragie majeure impose l'antagonisation spécifique.",
+     "si": "Le patient sous anticoagulant ou antiagrégant présente des ecchymoses ou un saignement plus important.",
+     "geste": "Le médecin contrôle l'INR, administre la vitamine K en cas de surdosage, le CCP ou l'idarucizumab en cas d'hémorragie majeure, et arrête les AINS.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les antiagrégants bloquent l'hémostase primaire et les AVK ou AOD la coagulation.",
+      "cascade": "Le caillot ne se forme ou ne se stabilise plus.",
+      "consequence_cible": "Le saignement devient spontané ou disproportionné."
+     }
+    },
+    {
+     "id": "hemophilie",
+     "type": "profil",
+     "label": "Hémophilie",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un TCA allongé isolé avec hémarthroses chez un garçon signe l'hémophilie.",
+     "si": "Un garçon présente des hémarthroses ou des hématomes musculaires profonds après des traumatismes minimes.",
+     "geste": "Le médecin administre le facteur VIII ou IX recombinant, soulage par paracétamol et organise la prophylaxie par émicizumab.",
+     "src": "Phase_A §4 ; DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le facteur VIII ou IX manque.",
+      "cascade": "Le complexe ténase ne peut amplifier la thrombine.",
+      "consequence_cible": "Le caillot de fibrine reste instable et cède secondairement."
+     }
+    },
+    {
+     "id": "vwf",
+     "type": "profil",
+     "label": "Maladie de von Willebrand",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Des saignements muqueux familiaux avec ménorragies orientent vers la maladie de von Willebrand.",
+     "si": "Le patient présente épistaxis, gingivorragies, ménorragies ou saignements prolongés après une extraction dentaire.",
+     "geste": "Le médecin dose le facteur von Willebrand, prescrit l'acide tranexamique et la desmopressine dans le type 1.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le facteur von Willebrand manque ou fonctionne mal.",
+      "cascade": "Les plaquettes n'adhèrent plus au collagène et le facteur VIII est mal protégé.",
+      "consequence_cible": "L'hémostase primaire échoue, surtout sur les muqueuses."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Purpuras vasculaires et carentiels",
+   "question": "Une vascularite ou une carence expliquent-elles le purpura avec plaquettes normales ?",
+   "noeuds": [
+    {
+     "id": "iga",
+     "type": "profil",
+     "label": "Vascularite à IgA",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un purpura palpable des jambes avec arthralgies et douleurs abdominales chez l'enfant signe la vascularite à IgA.",
+     "si": "Un enfant présente un purpura en relief des jambes, des arthralgies et des douleurs abdominales après une infection.",
+     "geste": "Le médecin soulage, surveille l'invagination et l'atteinte rénale, et prescrit la prednisone en cas de douleurs abdominales sévères.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des complexes immuns à IgA1 se déposent dans les petits vaisseaux.",
+      "cascade": "Le complément et les neutrophiles provoquent une vascularite leucocytoclasique.",
+      "consequence_cible": "Le purpura est palpable et le rein peut être atteint."
+     }
+    },
+    {
+     "id": "cryo",
+     "type": "profil",
+     "label": "Vascularite médicamenteuse ou cryoglobulinémique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un purpura infiltré des jambes avec complément bas fait rechercher une cryoglobuline et une hépatite C.",
+     "si": "Le patient présente un purpura infiltré des jambes, des arthralgies ou une neuropathie, après un nouveau médicament ou avec une hépatite C.",
+     "geste": "Le médecin arrête le médicament imputable, recherche cryoglobuline et VHC, prescrit les antiviraux ou la corticothérapie selon la cause.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des complexes immuns se déposent dans les veinules.",
+      "cascade": "Le complément et les neutrophiles nécrosent la paroi.",
+      "consequence_cible": "Le purpura infiltré apparaît ; le rein et les nerfs peuvent souffrir."
+     }
+    },
+    {
+     "id": "scorbut",
+     "type": "profil",
+     "label": "Scorbut",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un purpura périfolliculaire avec gingivorragies chez un patient dénutri signe le scorbut.",
+     "si": "Un patient dénutri, alcoolique ou au régime restrictif présente un purpura autour des poils, des gencives qui saignent et des cheveux en tire-bouchon.",
+     "geste": "Le médecin prescrit la vitamine C et corrige les autres carences.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La vitamine C manque aux hydroxylases du collagène.",
+      "cascade": "Le collagène ne se stabilise pas.",
+      "consequence_cible": "La paroi capillaire se fragilise et saigne."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Causes locales et contextuelles",
+   "question": "Un traumatisme, l'âge ou une maltraitance expliquent-ils les hématomes ?",
+   "noeuds": [
+    {
+     "id": "maltraitance",
+     "type": "rouge",
+     "label": "Maltraitance physique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des hématomes d'âges différents en zones atypiques chez un enfant ou une personne dépendante imposent la mise à l'abri et le signalement.",
+     "si": "Un enfant ou une personne dépendante présente des hématomes multiples, figurés ou en zones protégées, mal expliqués.",
+     "geste": "Le médecin exclut une coagulopathie, met la victime à l'abri, hospitalise et signale aux autorités de protection.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des coups ou des préhensions répétés lèsent les tissus.",
+      "cascade": "Les empreintes figurées reproduisent l'objet ou les doigts.",
+      "consequence_cible": "Des lésions d'âges différents prouvent la répétition."
+     }
+    },
+    {
+     "id": "bateman",
+     "type": "profil",
+     "label": "Purpura sénile de Bateman",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des ecchymoses des avant-bras chez la personne âgée sans autre saignement sont bénignes.",
+     "si": "Une personne âgée présente des ecchymoses violacées des avant-bras et du dos des mains après des chocs minimes.",
+     "geste": "Le médecin rassure, conseille la protection mécanique et revoit les corticoïdes et les antithrombotiques.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le collagène et l'élastine périvasculaires diminuent avec l'âge, les UV et les corticoïdes.",
+      "cascade": "Les capillaires perdent leur soutien.",
+      "consequence_cible": "Un microtraumatisme tangentiel rompt les capillaires."
+     }
+    },
+    {
+     "id": "hematome",
+     "type": "profil",
+     "label": "Hématome traumatique simple",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un hématome après choc proportionné au traumatisme relève du protocole repos, glace, élévation et compression.",
+     "si": "Un hématome apparaît après un choc, proportionné au traumatisme.",
+     "geste": "Le médecin applique repos, glace, compression et élévation, prescrit le paracétamol et recherche un syndrome des loges ou un faux anévrisme.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un vaisseau se rompt sous l'effet du choc.",
+      "cascade": "La pression des tissus limite l'extravasation.",
+      "consequence_cible": "L'hémoglobine se dégrade du rouge au jaune en quelques jours."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "ni fièvre ni choc"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "plaquettes et coagulation normales"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucune vascularite"
+  },
+  {
+   "de": "fulminans",
+   "vers": "civd",
+   "type": "transverse",
+   "label": "consommation"
+  },
+  {
+   "de": "civd",
+   "vers": "leucemie",
+   "type": "transverse",
+   "label": "LAM3"
+  },
+  {
+   "de": "ptt",
+   "vers": "pti",
+   "type": "transverse",
+   "label": "frottis : schizocytes"
+  },
+  {
+   "de": "pti",
+   "vers": "leucemie",
+   "type": "retour",
+   "label": "blastes"
+  },
+  {
+   "de": "anticoag",
+   "vers": "retroperit",
+   "type": "suite",
+   "label": "hémorragie majeure"
+  },
+  {
+   "de": "hemophilie",
+   "vers": "vwf",
+   "type": "transverse",
+   "label": "facteur VIII bas"
+  },
+  {
+   "de": "iga",
+   "vers": "cryo",
+   "type": "transverse",
+   "label": "purpura palpable"
+  },
+  {
+   "de": "bateman",
+   "vers": "anticoag",
+   "type": "transverse",
+   "label": "antithrombotiques"
+  },
+  {
+   "de": "maltraitance",
+   "vers": "hemophilie",
+   "type": "transverse",
+   "label": "exclure une coagulopathie"
+  },
+  {
+   "de": "scorbut",
+   "vers": "bateman",
+   "type": "transverse",
+   "label": "purpura sans thrombopénie"
+  }
+ ]
+}

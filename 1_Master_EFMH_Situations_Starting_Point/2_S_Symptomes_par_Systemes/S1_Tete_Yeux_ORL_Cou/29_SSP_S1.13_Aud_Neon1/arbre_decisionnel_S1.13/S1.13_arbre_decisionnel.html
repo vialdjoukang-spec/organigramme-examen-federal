@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S1.13</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 29,
+  "code": "S1.13",
+  "titre": "Microcéphalie et macrocéphalie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S1_Tete_Yeux_ORL_Cou/29_SSP_S1.13_Aud_Neon1/json_S1.13_audité_1X_neon",
+  "regle_or": "Le médecin cherche d'abord l'engagement, l'état de mal, la méningite, la dysfonction de valve, l'hémorragie du prématuré et le traumatisme infligé, puis lit la courbe du périmètre crânien : macrocéphalie qui accélère ou stable, microcéphalie congénitale ou crâne déformé par une suture soudée.",
+  "passation": "Orcha_2 → Orcha_1, faits tirés des fiches auditées (la fiche fait foi)"
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour : Microcéphalie et macrocéphalie.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S1.13 · Microcéphalie et macrocéphalie",
+     "src": "Phase_A",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un périmètre crânien anormal se lit sur la courbe : sa position, sa vitesse et le développement de l'enfant orientent la cause.",
+     "si": "Le périmètre crânien d'un nourrisson ou d'un enfant sort des couloirs de la norme, vers le haut ou vers le bas.",
+     "geste": "Le médecin reporte le périmètre crânien sur la courbe, mesure les parents, palpe la fontanelle et les sutures et évalue le développement.",
+     "mecanisme": {
+      "declencheur": "Le volume du cerveau, du liquide cérébrospinal ou du sang intracrânien change, ou une suture se soude trop tôt.",
+      "cascade": "Le crâne du nourrisson suit le volume de son contenu tant que les sutures restent ouvertes.",
+      "consequence_cible": "Le périmètre crânien sort de la norme ; une courbe parallèle rassure, alors qu'une cassure impose un bilan."
+     },
+     "faits_fiche_auditee": {
+      "cim": "Q02",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "La bradycardie, les pauses respiratoires et l'altération de la conscience signent un engagement cérébral.",
+       "Une microcéphalie congénitale nécessite un bilan infectieux avant 21 jours de vie.",
+       "Une ecchymose chez un nourrisson qui ne se déplace pas est un signal d'alerte majeur de maltraitance.",
+       "Une courbe parallèle, un parent macrocéphale et un développement normal permettent une simple surveillance."
+      ],
+      "diagnostic": [
+       "L'hydrocéphalie associe une dilatation ventriculaire évolutive et des signes d'hypertension intracrânienne.",
+       "Le syndrome de Rett provoque une décélération de la croissance crânienne chez une fille après un développement initial normal.",
+       "Les craniosténoses associent une forme anormale du crâne et une crête suturaire palpable."
+      ],
+      "conduite_aigue": [
+       "En cas d'engagement, la tête est surélevée à 30 degrés et le NaCl 3 % est administré à 3 à 5 mL/kg.",
+       "Avant 1 mois, la méningite est traitée par céfotaxime et amoxicilline pour couvrir Listeria.",
+       "L'état de mal reçoit une benzodiazépine après 5 minutes, puis le lévétiracétam à 60 mg/kg IV en cas d'échec.",
+       "Les situations bénignes relèvent d'une rassurance argumentée, d'une fiche d'alarme et d'un plan de suivi."
+      ],
+      "protocole_lignes": [
+       "Engagement sur hydrocéphalie ou dysfonction de valve | Tête à 30 degrés, oxygène, NaCl 3 % 3 à 5 mL/kg | Ponction du réservoir par le neurochirurgien | Dérivation externe ou révision de valve | Heures ; natrémie inférieure à 160 mmol/L",
+       "Méningite avant 1 mois | Céfotaxime 50 mg/kg IV toutes les 6 heures et amoxicilline 50 mg/kg IV toutes les 6 heures | Adaptation à la culture, gentamicine selon le germe | Imagerie si abcès ou hydrocéphalie | 14 à 21 jours ; DFGe inférieur à 30 : intervalles allongés",
+       "Méningite après 1 mois | Ceftriaxone 100 mg/kg/j IV, maximum 4 g, et dexaméthasone 0,15 mg/kg toutes les 6 heures | Vancomycine si pneumocoque résistant suspecté | Infectiologie pédiatrique | 7 à 14 jours selon le germe ; dexaméthasone 2 à 4 jours",
+       "État de mal épileptique | Midazolam buccal 0,3 mg/kg ou 0,1 mg/kg IV après 5 minutes | Lévétiracétam 60 mg/kg IV, maximum 4,5 g, ou phénobarbital 20 mg/kg | Midazolam en perfusion continue en soins intensifs | Contrôle de la glycémie ; DFGe inférieur à 30 : réduction du lévétiracétam"
+      ],
+      "pkpd": [
+       "Midazolam (Buccolam, Dormicum) — Voie buccale : 2,5 mg de 3 à 12 mois, 5 mg de 1 à 5 ans, 7,5 mg de 5 à 10 ans, 10 mg au-delà ; voie IV : 0,1 mg/kg, répétable 1 fois ; DFGe inférieur à 30 : prudence …",
+       "Lévétiracétam (Keppra) — 60 mg/kg IV en 5 à 15 minutes, maximum 4,5 g ; entretien 20 à 60 mg/kg/j en 2 prises ; DFGe inférieur à 30 : réduction de moitié",
+       "Céfotaxime, associé à l'amoxicilline — 50 mg/kg IV toutes les 6 heures après 7 jours de vie, toutes les 8 à 12 heures avant ; amoxicilline 50 mg/kg IV toutes les 6 heures ; DFGe inférieur à 30 : …",
+       "Ceftriaxone (Rocephin) — 100 mg/kg/j IV en 1 ou 2 doses, maximum 4 g/j ; DFGe inférieur à 30 sans atteinte hépatique : pas d'adaptation habituelle",
+       "Dexaméthasone (Fortecortin) — 0,15 mg/kg IV toutes les 6 heures pendant 2 à 4 jours, débuté avant ou avec la première dose d'antibiotique ; non indiqué chez le nouveau-né"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Fortecortin (n° 48669), midazolam, lévétiracétam, céfotaxime, ceftriaxone",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies de Buccolam, Keppra, Rocephin, du céfotaxime et de Fortecortin",
+       "Société suisse de pédiatrie (pädiatrie schweiz) : Courbes de croissance suisses 2011 et recommandations pour les examens de prévention",
+       "Protection de l'enfance Suisse : Maltraitance des enfants : détection précoce et marche à suivre dans la pratique médicale"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une urgence vitale est-elle présente ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Engagement · état de mal · infection · maltraitance",
+     "src": "Phase_A",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "La bradycardie, les pauses respiratoires et l'altération de la conscience signent un engagement cérébral et imposent l'urgence.",
+     "si": "L'enfant présente une bradycardie, des pauses respiratoires, une altération de la conscience, une convulsion prolongée, une fièvre avec fontanelle bombée ou une ecchymose alors qu'il ne se déplace pas.",
+     "geste": "Le médecin surélève la tête à 30 degrés, donne l'oxygène et le NaCl 3 % 3 à 5 mL/kg devant un engagement, appelle le neurochirurgien, traite l'état de mal et signale toute suspicion de maltraitance.",
+     "mecanisme": {
+      "declencheur": "Une hypertension intracrânienne, une infection, une crise prolongée ou un traumatisme infligé dépasse la compliance cérébrale.",
+      "cascade": "La pression intracrânienne monte et comprime le tronc cérébral.",
+      "consequence_cible": "L'engagement menace la vie ; la neuroprotection et le geste neurochirurgical précèdent tout bilan."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Drapeaux rouges (du plus grave au moins grave)",
+   "noeuds": [
+    {
+     "id": "dx8",
+     "type": "rouge",
+     "label": "Hématome sous-dural chronique ou syndrome du bébé secoué (macrocéphalie acquise)",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une macrocéphalie acquise avec ecchymose, lésion du frein ou convulsion afébrile fait suspecter un hématome sous-dural par traumatisme infligé.",
+     "si": "Le nourrisson présente une macrocéphalie acquise, une convulsion afébrile, une ecchymose ou une lésion du frein labial, avec une anamnèse incohérente.",
+     "geste": "Le médecin intube si le score de Glasgow est inférieur ou égal à 8, donne le NaCl 3 % 2 à 5 mL par kg devant une hypertension intracrânienne, appelle la neurochirurgie et contacte le groupe de protection de l'enfant dès la suspicion.",
+     "mecanisme": {
+      "declencheur": "Des secousses violentes provoquent une accélération et une décélération de la tête du nourrisson.",
+      "cascade": "Les veines ponts se rompent et le sang s'accumule sous la dure-mère, avec des hémorragies rétiniennes.",
+      "consequence_cible": "La pression intracrânienne monte et la tête grossit ; l'hospitalisation protège l'enfant et la neurochirurgie évacue la collection."
+     },
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "T74.1",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Toute convulsion afébrile du nourrisson impose une imagerie cérébrale avant de conclure à une épilepsie.",
+       "Une mydriase unilatérale avec bradycardie et hypertension artérielle signe un engagement cérébral.",
+       "Des hémorragies rétiniennes multicouches étendues à la périphérie sont très évocatrices de traumatisme infligé.",
+       "Une ecchymose ou une lésion du frein labial chez un nourrisson est un signe sentinelle qui impose un bilan."
+      ],
+      "diagnostic": [
+       "Le diagnostic repose sur un faisceau d'arguments et jamais sur un signe isolé.",
+       "L'IRM cérébrale et médullaire précise les lésions hypoxiques, les hématomes rachidiens et les thromboses des veines ponts.",
+       "Une collection hétérogène ne prouve pas plusieurs épisodes, car sang récent et liquide cérébrospinal se mélangent."
+      ],
+      "conduite_aigue": [
+       "Une intubation est nécessaire si le score de Glasgow est inférieur ou égal à 8.",
+       "Le sérum salé hypertonique à 3 % est administré à 2 à 5 mL par kg en cas d'hypertension intracrânienne.",
+       "Le lévétiracétam intraveineux à 40 à 60 mg par kg traite les crises en deuxième ligne.",
+       "Le groupe de protection de l'enfant est contacté dès la suspicion et l'hospitalisation assure la sécurité immédiate."
+      ],
+      "protocole_lignes": [
+       "1re ligne, stabilisation | Oxygène, intubation si Glasgow inférieur ou égal à 8, remplissage NaCl 0,9 % 10 à 20 mL par kg, transfusion si anémie sévère | Transfert en soins intensifs pédiatriques avec neurochirurgie | Grossesse et sujet âgé : sans objet chez le nourrisson ; DFGe inférieur à 30 : …",
+       "2e ligne, hypertension intracrânienne | Tête à 30 degrés, NaCl 3 % 2 à 5 mL par kg, mannitol 0,5 à 1 g par kg en alternative | Natrémie cible 145 à 155 mmol par litre, monitorage de la pression intracrânienne | DFGe inférieur à 30 : mannitol évité ; natrémie contrôlée toutes les 4 à 6 heures",
+       "3e ligne, neurochirurgie | Évacuation d'un hématome aigu, drainage sous-dural ou ponction transfontanellaire d'une collection chronique | Dérivation sous-duro-péritonéale si persistance, craniectomie décompressive exceptionnelle | Correction préalable de toute coagulopathie, phytoménadione si …",
+       "Crises épileptiques | Midazolam 0,1 à 0,2 mg par kg IV puis lévétiracétam 40 à 60 mg par kg IV | Phénobarbital 20 mg par kg si échec, électroencéphalogramme continu | DFGe inférieur à 30 : entretien du lévétiracétam réduit de moitié"
+      ],
+      "pkpd": [
+       "Lévétiracétam — Charge IV 40 à 60 mg par kg, maximum 4500 mg ; entretien 10 à 30 mg par kg deux fois par jour ; DFGe inférieur à 30 : entretien réduit de moitié",
+       "Midazolam — 0,1 à 0,2 mg par kg IV, renouvelable une fois ; voie buccale 2,5 mg de 3 à 12 mois ; DFGe inférieur à 30 : prudence",
+       "Chlorure de sodium 3 % — 2 à 5 mL par kg IV en 10 à 20 minutes, puis perfusion continue selon la natrémie ; natrémie cible 145 à 155 mmol par litre ; DFGe inférieur à 30 : surveillance rapprochée",
+       "Phytoménadione (vitamine K1) — Prophylaxie suisse : 2 mg PO à la naissance, au 4e jour et à 4 semaines ; traitement : 1 mg IV lent ; DFGe inférieur à 30 : sans adaptation",
+       "Paracétamol (Dafalgan, AIPS 47503) — 15 mg par kg toutes les 6 heures, maximum 60 mg par kg par jour ; nouveau-né : toutes les 8 heures ; DFGe inférieur à 30 : intervalle allongé"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle : Notices officielles du lévétiracétam, du midazolam, de la phytoménadione et du paracétamol",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies Dafalgan, Konakion et solutés hypertoniques",
+       "Confédération suisse : Code civil suisse, protection de l'enfant et droit d'aviser l'autorité",
+       "Société suisse de pédiatrie et groupes de protection de l'enfant : Statistique nationale de la maltraitance des enfants des cliniques pédiatriques suisses"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.8",
+      "colonnes": [
+       "Ligne ou objectif",
+       "Traitement et modalité chiffrée",
+       "Escalade et durée",
+       "Adaptations grossesse, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "1re ligne, stabilisation",
+        "Oxygène, intubation si Glasgow inférieur ou égal à 8, remplissage NaCl 0,9 % 10 à 20 mL par kg, transfusion si anémie sévère",
+        "Transfert en soins intensifs pédiatriques avec neurochirurgie",
+        "Grossesse et sujet âgé : sans objet chez le nourrisson ; DFGe inférieur à 30 : adapter les apports hydriques et les médicaments rénaux"
+       ],
+       [
+        "2e ligne, hypertension intracrânienne",
+        "Tête à 30 degrés, NaCl 3 % 2 à 5 mL par kg, mannitol 0,5 à 1 g par kg en alternative",
+        "Natrémie cible 145 à 155 mmol par litre, monitorage de la pression intracrânienne",
+        "DFGe inférieur à 30 : mannitol évité ; natrémie contrôlée toutes les 4 à 6 heures"
+       ],
+       [
+        "3e ligne, neurochirurgie",
+        "Évacuation d'un hématome aigu, drainage sous-dural ou ponction transfontanellaire d'une collection chronique",
+        "Dérivation sous-duro-péritonéale si persistance, craniectomie décompressive exceptionnelle",
+        "Correction préalable de toute coagulopathie, phytoménadione si carence en vitamine K"
+       ],
+       [
+        "Crises épileptiques",
+        "Midazolam 0,1 à 0,2 mg par kg IV puis lévétiracétam 40 à 60 mg par kg IV",
+        "Phénobarbital 20 mg par kg si échec, électroencéphalogramme continu",
+        "DFGe inférieur à 30 : entretien du lévétiracétam réduit de moitié"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "dx11",
+     "type": "rouge",
+     "label": "Hypertension intracrânienne aiguë sur hydrocéphalie décompensée ou dysfonction de valve (DVP)",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une somnolence chez un enfant porteur de valve est une dysfonction de valve jusqu'à preuve du contraire.",
+     "si": "Un enfant porteur d'une dérivation ou d'une hydrocéphalie connue devient somnolent, vomit, présente une céphalée ou des signes d'engagement.",
+     "geste": "Le médecin demande un avis neurochirurgical immédiat avant le résultat de l'imagerie, évite les solutés hypotoniques et donne le NaCl 3 % 3 à 5 mL/kg en 10 à 20 minutes devant un engagement, en pont vers la ponction du réservoir.",
+     "mecanisme": {
+      "declencheur": "La valve s'obstrue, se déconnecte ou s'infecte.",
+      "cascade": "Le liquide cérébrospinal ne se draine plus et les ventricules se dilatent dans un crâne qui se ferme.",
+      "consequence_cible": "La pression intracrânienne monte jusqu'à l'engagement ; la ponction du réservoir et la révision de valve la font baisser."
+     },
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "G91.9",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Le coma, l'anisocorie et les pauses respiratoires imposent une neuroprotection immédiate.",
+       "Une somnolence progressive chez un enfant porteur de valve est un signe d'alarme majeur.",
+       "Une fièvre avec rougeur du trajet est évocatrice d'une infection de matériel.",
+       "Une baisse visuelle indique un risque de perte visuelle définitive."
+      ],
+      "diagnostic": [
+       "Une dilatation ventriculaire aiguë par rapport aux images antérieures confirme la dysfonction.",
+       "Environ 10 à 15 % des dysfonctions surviennent sans dilatation ventriculaire visible.",
+       "La ponction du réservoir est réservée au neurochirurgien."
+      ],
+      "conduite_aigue": [
+       "L'avis neurochirurgical immédiat précède le résultat de l'imagerie.",
+       "Les solutés hypotoniques sont évités, car ils aggravent l'œdème cérébral.",
+       "Le chlorure de sodium à 3 % ou le mannitol est un pont vers le geste chirurgical.",
+       "Une ponction en urgence du réservoir peut sauver un enfant en cours d'engagement."
+      ],
+      "protocole_lignes": [
+       "Suspicion de dysfonction, enfant stable | Avis neurochirurgical immédiat, imagerie urgente, NaCl 0,9 % si perfusion | Ponction du réservoir par le neurochirurgien | Révision de la valve | Surveillance neurologique horaire ; adulte : même stratégie",
+       "Signes d'engagement | NaCl 3 % 3 à 5 mL/kg en 10 à 20 minutes | Mannitol 0,5 à 1 g/kg IV en 20 minutes | Ponction ventriculaire en urgence puis dérivation externe | Natrémie cible inférieure à 160 mmol/L ; mannitol prudent si DFGe inférieur à 30",
+       "Infection de matériel | Vancomycine 15 mg/kg IV toutes les 6 heures et céfépime 50 mg/kg IV toutes les 8 heures | Méropénème 40 mg/kg IV toutes les 8 heures si bacille résistant | Ablation de la valve et antibiotique intraventriculaire sur avis spécialisé | 10 à 14 jours après négativation ; …",
+       "Douleur et vomissements | Paracétamol 15 mg/kg toutes les 6 heures | Ondansétron 0,15 mg/kg IV, maximum 4 mg | Avis anesthésique si douleur réfractaire | Maximum 60 mg/kg par jour ; sujet âgé : dose réduite si dénutrition"
+      ],
+      "pkpd": [
+       "Mannitol 20 % (Mannitol Bichsel et autres) — 0,5 à 1 g/kg IV en 20 minutes, renouvelable selon l'osmolalité ; prudence si DFGe inférieur à 30",
+       "Chlorure de sodium 3 % (préparé à partir de NaCl concentré) — 3 à 5 mL/kg IV en 10 à 20 minutes, puis perfusion continue selon la natrémie ; aucune adaptation au DFGe pour le bolus",
+       "Vancomycine (Vancocin et génériques) — Enfant : 15 mg/kg IV toutes les 6 heures ; adaptation selon les taux sanguins ou l'aire sous la courbe ; intervalle allongé si DFGe inférieur à 30",
+       "Céfépime (génériques) — Enfant : 50 mg/kg IV toutes les 8 heures, maximum 2 g par dose ; réduction si DFGe inférieur à 30",
+       "Paracétamol (Dafalgan, n° 47503) — Enfant : 15 mg/kg toutes les 6 heures, maximum 60 mg/kg par jour ; intervalle de 8 heures si DFGe inférieur à 30"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : mannitol, vancomycine, céfépime, ondansétron, Dafalgan (n° 47503)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des solutés hyperosmolaires, glycopeptides et céphalosporines",
+       "Pédiatrie Suisse : Courbes de croissance suisses fondées sur les références de l'OMS",
+       "Office fédéral de la santé publique : Ordonnance sur les prestations de l'assurance des soins, articles 5, 6 et 11b"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.11",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Suspicion de dysfonction, enfant stable",
+        "Avis neurochirurgical immédiat, imagerie urgente, NaCl 0,9 % si perfusion",
+        "Ponction du réservoir par le neurochirurgien",
+        "Révision de la valve",
+        "Surveillance neurologique horaire ; adulte : même stratégie"
+       ],
+       [
+        "Signes d'engagement",
+        "NaCl 3 % 3 à 5 mL/kg en 10 à 20 minutes",
+        "Mannitol 0,5 à 1 g/kg IV en 20 minutes",
+        "Ponction ventriculaire en urgence puis dérivation externe",
+        "Natrémie cible inférieure à 160 mmol/L ; mannitol prudent si DFGe inférieur à 30"
+       ],
+       [
+        "Infection de matériel",
+        "Vancomycine 15 mg/kg IV toutes les 6 heures et céfépime 50 mg/kg IV toutes les 8 heures",
+        "Méropénème 40 mg/kg IV toutes les 8 heures si bacille résistant",
+        "Ablation de la valve et antibiotique intraventriculaire sur avis spécialisé",
+        "10 à 14 jours après négativation ; adaptation de la vancomycine si DFGe inférieur à 30 ; grossesse : vancomycine possible"
+       ],
+       [
+        "Douleur et vomissements",
+        "Paracétamol 15 mg/kg toutes les 6 heures",
+        "Ondansétron 0,15 mg/kg IV, maximum 4 mg",
+        "Avis anesthésique si douleur réfractaire",
+        "Maximum 60 mg/kg par jour ; sujet âgé : dose réduite si dénutrition"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "dx15",
+     "type": "rouge",
+     "label": "Engagement cérébral sur craniosténose syndromique décompensée",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des signes d'engagement, une exophtalmie sévère ou des apnées sévères chez un enfant porteur d'une craniosténose syndromique imposent la sécurisation des voies aériennes et la décompression en urgence.",
+     "si": "Un enfant porteur d'une craniosténose syndromique présente des signes d'engagement, une atrophie optique, une exophtalmie avec kératite ou des apnées sévères.",
+     "geste": "Le médecin sécurise d'abord les voies aériennes, protège la cornée par un gel lubrifiant, donne le NaCl 3 % 3 à 5 mL/kg IV en 10 à 20 minutes en pont vers la décompression crânienne urgente.",
+     "mecanisme": {
+      "declencheur": "Plusieurs sutures soudées empêchent la voûte et la face de croître.",
+      "cascade": "Le cerveau qui grandit dans un crâne fixe élève la pression intracrânienne, et l'étage moyen hypoplasique rétrécit les voies aériennes.",
+      "consequence_cible": "L'engagement, la perte visuelle et les apnées menacent ; la décompression crânienne libère le cerveau."
+     },
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "faits_fiche_auditee": {
+      "cim": "G93.5",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'atrophie optique traduit une perte axonale irréversible.",
+       "La kératite d'exposition et la luxation du globe sont des urgences ophtalmologiques.",
+       "Les apnées sévères peuvent provoquer un arrêt respiratoire.",
+       "Les signes d'engagement imposent une prise en charge immédiate en soins intensifs."
+      ],
+      "diagnostic": [
+       "Aucun signe isolé n'est suffisamment sensible pour exclure une hypertension intracrânienne.",
+       "Le scanner 3D à faible dose montre les sutures fermées et les foramens veineux.",
+       "Une pression moyenne supérieure à 15 mmHg ou des ondes de plateau confirment l'hypertension."
+      ],
+      "conduite_aigue": [
+       "La sécurisation des voies aériennes est la première priorité.",
+       "La protection cornéenne par gel lubrifiant est débutée immédiatement.",
+       "Le chlorure de sodium à 3 % ou le mannitol est un pont vers la décompression.",
+       "L'acide tranexamique réduit les pertes sanguines de la chirurgie craniofaciale."
+      ],
+      "protocole_lignes": [
+       "Signes d'engagement | NaCl 3 % 3 à 5 mL/kg IV en 10 à 20 minutes | Mannitol 0,5 à 1 g/kg IV | Décompression crânienne postérieure ou du trou occipital urgente | Natrémie inférieure à 160 mmol/L ; mannitol prudent si DFGe inférieur à 30",
+       "Exorbitisme avec kératite | Gel de carbomère toutes les 2 à 4 heures et pommade la nuit | Chambre humide ou tarsorraphie temporaire | Avancement fronto-orbitaire ou monobloc | Contrôle ophtalmologique à 24 à 48 heures ; aucune adaptation rénale",
+       "Apnées obstructives sévères | Canule nasopharyngée ou ventilation non invasive | Adénoamygdalectomie si hypertrophie | Trachéotomie ou avancement de l'étage moyen | Polysomnographie de contrôle ; opioïdes évités",
+       "Chirurgie craniofaciale | Acide tranexamique 10 à 15 mg/kg IV en dose de charge | Perfusion de 1 à 10 mg/kg par heure selon le protocole | Transfusion guidée par l'hémoglobine et la coagulation | Réduction si DFGe inférieur à 30 ; grossesse : non concernée"
+      ],
+      "pkpd": [
+       "Chlorure de sodium 3 % (préparé à partir de NaCl concentré) — 3 à 5 mL/kg IV en 10 à 20 minutes, puis selon la natrémie ; aucune adaptation au DFGe pour le bolus",
+       "Acide tranexamique (Cyklokapron) — Chirurgie craniofaciale de l'enfant : 10 à 15 mg/kg IV en dose de charge puis perfusion selon le protocole ; réduction si DFGe inférieur à 30",
+       "Acétazolamide (Diamox) — Enfant : 15 à 25 mg/kg par jour en 2 à 3 prises, selon l'avis spécialisé ; contre-indiqué si DFGe inférieur à 10 et prudence si inférieur à 30",
+       "Carbomère (Viscotears et génériques) — 1 goutte de gel toutes les 2 à 4 heures, et pommade ophtalmique la nuit ; aucune adaptation rénale",
+       "Paracétamol (Dafalgan, n° 47503) — Enfant : 15 mg/kg toutes les 6 heures, maximum 60 mg/kg par jour ; intervalle de 8 heures si DFGe inférieur à 30"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Cyklokapron, Diamox, mannitol, gels de carbomère, Dafalgan (n° 47503)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antifibrinolytiques, inhibiteurs de l'anhydrase carbonique et substituts lacrymaux",
+       "Office fédéral des assurances sociales : Ordonnance concernant les infirmités congénitales et liste des infirmités congénitales",
+       "Pédiatrie Suisse : Courbes de croissance suisses fondées sur les références de l'OMS"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.15",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Signes d'engagement",
+        "NaCl 3 % 3 à 5 mL/kg IV en 10 à 20 minutes",
+        "Mannitol 0,5 à 1 g/kg IV",
+        "Décompression crânienne postérieure ou du trou occipital urgente",
+        "Natrémie inférieure à 160 mmol/L ; mannitol prudent si DFGe inférieur à 30"
+       ],
+       [
+        "Exorbitisme avec kératite",
+        "Gel de carbomère toutes les 2 à 4 heures et pommade la nuit",
+        "Chambre humide ou tarsorraphie temporaire",
+        "Avancement fronto-orbitaire ou monobloc",
+        "Contrôle ophtalmologique à 24 à 48 heures ; aucune adaptation rénale"
+       ],
+       [
+        "Apnées obstructives sévères",
+        "Canule nasopharyngée ou ventilation non invasive",
+        "Adénoamygdalectomie si hypertrophie",
+        "Trachéotomie ou avancement de l'étage moyen",
+        "Polysomnographie de contrôle ; opioïdes évités"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "dx12",
+     "type": "rouge",
+     "label": "Méningite bactérienne néonatale ou du nourrisson avec bombement fontanellaire",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avant 3 mois avec fontanelle bombée, irritabilité paradoxale ou léthargie impose les prélèvements, la ponction lombaire et l'antibiothérapie intraveineuse en moins de 60 minutes.",
+     "si": "Le nourrisson présente une fièvre supérieure ou égale à 38,0 degrés Celsius avant 3 mois ou une hypothermie, avec fontanelle bombée, irritabilité paradoxale, refus alimentaire ou léthargie.",
+     "geste": "Le médecin prélève les hémocultures et fait la ponction lombaire sans retarder l'antibiothérapie, qu'il débute en moins de 60 minutes : céfotaxime, amoxicilline et gentamicine avant 3 mois, ceftriaxone 100 mg/kg/jour avec dexaméthasone 0,15 mg/kg toutes les 6 heures dès 3 mois ; il diffère la ponction lombaire devant un choc, un purpura extensif ou un coma.",
+     "mecanisme": {
+      "declencheur": "Une bactérie, souvent Streptococcus agalactiae chez le nouveau-né, atteint les méninges.",
+      "cascade": "L'inflammation méningée augmente la pression intracrânienne et gêne la résorption du liquide cérébrospinal.",
+      "consequence_cible": "La fontanelle bombe et les complications neurologiques menacent ; l'antibiothérapie immédiate conditionne le pronostic."
+     },
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "G00.9",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'irritabilité paradoxale se traduit par une majoration des pleurs lors du portage, de la consolation ou du changement de couche et oriente vers une irritation méningée aiguë.",
+       "L'anamnèse périnatale doit systématiquement vérifier le statut maternel pour Streptococcus agalactiae, la rupture prolongée des membranes et une éventuelle antibiothérapie préalable.",
+       "Une fièvre supérieure ou égale à 38,0 degrés Celsius avant 3 mois ou une hypothermie inférieure à 36,0 degrés Celsius constitue un drapeau rouge infectieux majeur.",
+       "La survenue d'un purpura extensif, de convulsions, d'apnées, d'un refus alimentaire complet ou d'une léthargie profonde impose une admission immédiate en salle de réanimation pédiatrique."
+      ],
+      "diagnostic": [
+       "Une pléiocytose à prédominance de polynucléaires neutrophiles, une hyperprotéinorachie, un rapport glycorachie sur glycémie inférieur à 0,40 et des lactates supérieurs à 3,5 mmol/L caractérisent la méningite bactérienne.",
+       "L'interprétation du liquide céphalorachidien néonatal avant 28 jours doit intégrer des seuils physiologiques pouvant atteindre 20 leucocytes par microlitre et 1,2 g/L de protéines.",
+       "Une ponction lombaire traumatique contenant des hématies ne permet jamais d'écarter une méningite par une simple règle mathématique, si bien que la culture et la biologie moléculaire restent indispensables."
+      ],
+      "protocole_lignes": [
+       "1re ligne empirique : Nouveau-né et nourrisson de moins de 3 mois | Céfotaxime + Amoxicilline (+ Gentamicine les 48 premières heures ou période néonatale) | Céfotaxime 200 à 300 mg/kg/j (50 mg/kg toutes les 8 à 12 h si âge inférieur ou égal à 7 jours) + Amoxicilline 200 à 300 mg/kg/j + Gentamicine …",
+       "1re ligne empirique : Nourrisson de 3 mois et plus | Ceftriaxone (ou Céfotaxime) + Dexaméthasone | Ceftriaxone 100 mg/kg/j (max 4 g/j) ou Céfotaxime 200 à 300 mg/kg/j (max 12 g/j) + Dexaméthasone 0,15 mg/kg/dose (max 10 mg/dose) | Ceftriaxone IV en 1 à 2 doses/j ; Dexaméthasone IV toutes les 6 h …",
+       "2e ligne / Risque de pneumocoque résistant aux C3G (voyage récent, bêta-lactamine préalable) | Ajout de Vancomycine à Ceftriaxone (ou Céfotaxime) | Vancomycine 60 mg/kg/j (dose de charge 15 à 20 mg/kg si perfusion continue) | IV en 4 perfusions de 60 min ou perfusion continue sur 24 h | Cible …",
+       "3e ligne / Suspicion de méningo-encéphalite herpétique (nouveau-né, convulsions focales, LCR clair) | Ajout d'Aciclovir aux antibiotiques empiriques | Avant 3 mois : 20 mg/kg/dose (60 mg/kg/j) ; Dès 3 mois : 10 à 15 mg/kg/dose (ou 500 mg/m2/dose) | IV sur 60 minutes toutes les 8 heures pendant 14 à …"
+      ],
+      "pkpd": [
+       "Céfotaxime — Dès 8 jours de vie et chez le nourrisson : 200 à 300 mg/kg/jour IV en 3 à 4 perfusions (maximum 12 g/jour) ; chez le nouveau-né de 0 à 7 jours : 50 mg/kg IV toutes les 8 à 12 heures …",
+       "Ceftriaxone — Dose méningée dès 3 mois : 100 mg/kg/jour IV en 1 ou 2 administrations (maximum 4 g/jour). Prophylaxie contacts méningocoque : 125 mg IM en dose unique chez l'enfant de moins de 15 ans …",
+       "Amoxicilline — Posologie méningée : 200 à 300 mg/kg/jour IV répartis en 3 à 4 perfusions de 30 minutes (50 à 100 mg/kg toutes les 8 à 12 heures durant la première semaine de vie selon l'âge …",
+       "Dexaméthasone — 0,15 mg/kg/dose IV (maximum 10 mg par dose) toutes les 6 heures pendant 4 jours, administrée 10 à 20 minutes avant ou simultanément avec la première injection d'antibiotique.",
+       "Aciclovir — Avant 3 mois : 20 mg/kg IV sur 1 heure toutes les 8 heures pendant 14 à 21 jours si confirmé. Dès 3 mois : 10 à 15 mg/kg IV (ou 500 mg/m2) sur 1 heure toutes les 8 heures."
+      ],
+      "sources_suisses": [
+       "Swissmedic (AIPS / Information professionnelle des médicaments) : Informations professionnelles officielles pour céfotaxime, ceftriaxone, amoxicilline, …",
+       "SwissPedDose / Compendium.ch (OFSP & Association SwissPedDose) : Base de données nationale harmonisée de posologies pédiatriques en Suisse (méningite …",
+       "Pediatric Infectious Disease Group of Switzerland (PIGS) & Pédiatrie Suisse : Recommandations suisses pour le diagnostic et la prise en charge des méningites …",
+       "Office fédéral de la santé publique (OFSP) & Commission fédérale pour les vaccinations (CFV) : Plan de vaccination suisse 2024/2025 (recommandation 4CMenB, …"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.12",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Molécule(s) (DCI)",
+       "Posologie pédiatrique exacte",
+       "Voie, rythme et durée",
+       "Surveillance et précautions suisses"
+      ],
+      "lignes": [
+       [
+        "1re ligne empirique : Nouveau-né et nourrisson de moins de 3 mois",
+        "Céfotaxime + Amoxicilline (+ Gentamicine les 48 premières heures ou période néonatale)",
+        "Céfotaxime 200 à 300 mg/kg/j (50 mg/kg toutes les 8 à 12 h si âge inférieur ou égal à 7 jours) + Amoxicilline 200 à 300 mg/kg/j + Gentamicine 4 à 5 mg/kg/j",
+        "IV lente : Céfotaxime et Amoxicilline en 3 à 4 perfusions/j ; Gentamicine en 1 perfusion/24 h",
+        "Proscrire strictement la ceftriaxone avant 28 jours (ictère nucléaire, précipités calciques). Dosage résiduel gentamicine avant la 2e ou 3e dose."
+       ],
+       [
+        "1re ligne empirique : Nourrisson de 3 mois et plus",
+        "Ceftriaxone (ou Céfotaxime) + Dexaméthasone",
+        "Ceftriaxone 100 mg/kg/j (max 4 g/j) ou Céfotaxime 200 à 300 mg/kg/j (max 12 g/j) + Dexaméthasone 0,15 mg/kg/dose (max 10 mg/dose)",
+        "Ceftriaxone IV en 1 à 2 doses/j ; Dexaméthasone IV toutes les 6 h pendant 4 jours, 10 à 20 min avant ou avec la 1re dose d'antibiotique",
+        "Durée totale antibiotique : 5 à 7 j (méningocoque), 7 à 10 j (Hib), 10 à 14 j (pneumocoque). Arrêt dexaméthasone si méningite virale ou autre germe selon protocole."
+       ],
+       [
+        "2e ligne / Risque de pneumocoque résistant aux C3G (voyage récent, bêta-lactamine préalable)",
+        "Ajout de Vancomycine à Ceftriaxone (ou Céfotaxime)",
+        "Vancomycine 60 mg/kg/j (dose de charge 15 à 20 mg/kg si perfusion continue)",
+        "IV en 4 perfusions de 60 min ou perfusion continue sur 24 h",
+        "Cible résiduelle sérique 15 à 20 mg/L. Désescalade immédiate et arrêt dès que l'antibiogramme confirme une CMI ceftriaxone ≤ 0,5 mg/L."
+       ],
+       [
+        "3e ligne / Suspicion de méningo-encéphalite herpétique (nouveau-né, convulsions focales, LCR clair)",
+        "Ajout d'Aciclovir aux antibiotiques empiriques",
+        "Avant 3 mois : 20 mg/kg/dose (60 mg/kg/j) ; Dès 3 mois : 10 à 15 mg/kg/dose (ou 500 mg/m2/dose)",
+        "IV sur 60 minutes toutes les 8 heures pendant 14 à 21 jours si HSV confirmé",
+        "Hyperhydratation systématique pour prévenir la néphropathie cristalline. Surveillance créatininémie et arrêt si PCR HSV négative dans un contexte rassurant."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "dx13",
+     "type": "rouge",
+     "label": "Hémorragie intraventriculaire aiguë du nouveau-né ou du prématuré",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une fontanelle bombante et un périmètre crânien qui accélère chez un prématuré imposent une échographie transfontanellaire urgente.",
+     "si": "Le nouveau-né, surtout prématuré, présente une fontanelle bombante, un périmètre crânien qui accélère, des convulsions ou une chute de l'hémoglobine avec hypotension.",
+     "geste": "Le médecin demande une échographie transfontanellaire urgente, maintient une PaCO2 stable, évite les remplissages rapides et traite les convulsions par le phénobarbital 20 mg/kg IV.",
+     "mecanisme": {
+      "declencheur": "La matrice germinale fragile du prématuré saigne lors des variations de pression et de débit cérébral.",
+      "cascade": "Le sang envahit les ventricules et bloque la résorption du liquide cérébrospinal.",
+      "consequence_cible": "Une dilatation ventriculaire post-hémorragique s'installe ; un réservoir permet des ponctions répétées."
+     },
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "P52.2",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "La dilatation ventriculaire post-hémorragique est le drapeau rouge principal.",
+       "Une fontanelle bombante et un périmètre crânien qui accélère imposent une échographie urgente.",
+       "Une chute de l'hémoglobine avec hypotension évoque une hémorragie massive.",
+       "Une fièvre chez un enfant porteur de réservoir fait suspecter une infection de matériel."
+      ],
+      "diagnostic": [
+       "Une hyperéchogénicité intraventriculaire à l'échographie confirme l'hémorragie.",
+       "La classification de Papile décrit la sévérité du grade I au grade IV.",
+       "L'index ventriculaire de Levene supérieur au 97e percentile définit la dilatation."
+      ],
+      "conduite_aigue": [
+       "La ventilation maintient une PaCO2 stable, sans variations brutales.",
+       "Les remplissages rapides sont évités, car ils favorisent l'extension de l'hémorragie.",
+       "Le phénobarbital à 20 mg/kg est le traitement de première ligne des convulsions néonatales.",
+       "Un réservoir ventriculaire permet des ponctions répétées avant une dérivation définitive."
+      ],
+      "protocole_lignes": [
+       "Menace d'accouchement avant 34 semaines | Bétaméthasone 12 mg IM chez la mère, 2 doses à 24 heures d'intervalle | Transfert in utero vers un centre de niveau III | Cure de rattrapage selon l'avis obstétrical | Grossesse : indication principale ; pas d'adaptation au DFGe maternel",
+       "Naissance imminente avant 32 semaines | Sulfate de magnésium 4 g IV en 20 à 30 minutes chez la mère | Entretien 1 g par heure selon le protocole | Arrêt si réflexes abolis ou dépression respiratoire | Jusqu'à 12 à 24 heures ; DFGe maternel inférieur à 30 : entretien réduit et magnésémie",
+       "Convulsions néonatales | Phénobarbital 20 mg/kg IV en dose de charge | Doses de 10 mg/kg jusqu'à 40 mg/kg | Lévétiracétam 40 à 60 mg/kg IV ou midazolam en continu | Entretien 3 à 5 mg/kg par jour ; taux sanguins ; insuffisance rénale : surveillance de la sédation",
+       "Apnées du prématuré | Citrate de caféine 20 mg/kg en dose de charge | Entretien 5 à 10 mg/kg par jour | Ventilation non invasive puis intubation | Jusqu'à 33 à 35 semaines corrigées ; insuffisance rénale : surveillance des taux"
+      ],
+      "pkpd": [
+       "Bétaméthasone (Celestone Chronodose) — 12 mg IM chez la mère, 2 doses à 24 heures d'intervalle, entre 24 et 34 semaines ; aucune adaptation au DFGe",
+       "Sulfate de magnésium (Magnesiumsulfat Bichsel) — 4 g IV en 20 à 30 minutes chez la mère, puis 1 g par heure ; réduction et magnésémie si DFGe inférieur à 30",
+       "Phénobarbital (Phenobarbital Bichsel) — 20 mg/kg IV en dose de charge, compléments de 10 mg/kg jusqu'à 40 mg/kg ; entretien 3 à 5 mg/kg par jour",
+       "Citrate de caféine (Peyona) — 20 mg/kg de citrate en dose de charge, puis 5 à 10 mg/kg par jour ; surveillance des taux si insuffisance rénale",
+       "Phytoménadione (Konakion MM) — Prophylaxie suisse : 2 mg PO à la naissance, au 4e jour et à 4 semaines ; voie IV ou IM chez le prématuré malade selon le protocole"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : bétaméthasone, sulfate de magnésium, phénobarbital, Peyona, Konakion MM",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des corticoïdes, antiépileptiques et vitamines",
+       "Société suisse de néonatologie : Berger TM et al. Perinatal care at the limit of viability between 22 and 26 completed weeks of gestation in Switzerland",
+       "Société suisse de néonatologie et SwissNeoNet : Recommandations sur la prophylaxie par vitamine K et suivi des grands prématurés"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.13",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Menace d'accouchement avant 34 semaines",
+        "Bétaméthasone 12 mg IM chez la mère, 2 doses à 24 heures d'intervalle",
+        "Transfert in utero vers un centre de niveau III",
+        "Cure de rattrapage selon l'avis obstétrical",
+        "Grossesse : indication principale ; pas d'adaptation au DFGe maternel"
+       ],
+       [
+        "Naissance imminente avant 32 semaines",
+        "Sulfate de magnésium 4 g IV en 20 à 30 minutes chez la mère",
+        "Entretien 1 g par heure selon le protocole",
+        "Arrêt si réflexes abolis ou dépression respiratoire",
+        "Jusqu'à 12 à 24 heures ; DFGe maternel inférieur à 30 : entretien réduit et magnésémie"
+       ],
+       [
+        "Convulsions néonatales",
+        "Phénobarbital 20 mg/kg IV en dose de charge",
+        "Doses de 10 mg/kg jusqu'à 40 mg/kg",
+        "Lévétiracétam 40 à 60 mg/kg IV ou midazolam en continu",
+        "Entretien 3 à 5 mg/kg par jour ; taux sanguins ; insuffisance rénale : surveillance de la sédation"
+       ],
+       [
+        "Apnées du prématuré",
+        "Citrate de caféine 20 mg/kg en dose de charge",
+        "Entretien 5 à 10 mg/kg par jour",
+        "Ventilation non invasive puis intubation",
+        "Jusqu'à 33 à 35 semaines corrigées ; insuffisance rénale : surveillance des taux"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "dx14",
+     "type": "rouge",
+     "label": "État de mal épileptique sur malformation cérébrale ou microcéphalie sévère",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une crise de plus de 5 minutes impose le midazolam buccal, puis la deuxième ligne, sans dépasser deux doses de benzodiazépine.",
+     "si": "Un enfant porteur d'une malformation cérébrale ou d'une microcéphalie sévère convulse depuis plus de 5 minutes.",
+     "geste": "Le médecin donne le midazolam buccal 0,3 mg/kg, maximum 10 mg, contrôle la glycémie, puis passe au lévétiracétam 60 mg/kg IV, maximum 4 500 mg, et intube devant un état de mal réfractaire.",
+     "mecanisme": {
+      "declencheur": "Un cortex malformé produit des décharges qui s'auto-entretiennent.",
+      "cascade": "Les récepteurs GABA-A s'internalisent et la crise résiste de plus en plus aux benzodiazépines.",
+      "consequence_cible": "Des lésions neuronales deviennent probables au-delà de 30 minutes ; le traitement rapide et étagé les prévient."
+     },
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "G41.9",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une saturation inférieure à 92 % malgré l'oxygène impose une ventilation au masque.",
+       "Une glycémie inférieure à 3 mmol/L est corrigée par du glucose à 10 % à 2 mL/kg.",
+       "Au-delà de 30 minutes, des lésions neuronales deviennent probables.",
+       "Un état de mal réfractaire du nourrisson impose un essai de pyridoxine IV."
+      ],
+      "diagnostic": [
+       "Une crise tonicoclonique de plus de 5 minutes suffit au diagnostic d'état de mal.",
+       "L'état de mal non convulsif nécessite un EEG pour être confirmé.",
+       "Des mouvements dystoniques peuvent être confondus avec des crises chez l'enfant polyhandicapé."
+      ],
+      "conduite_aigue": [
+       "Le midazolam buccal à 0,3 mg/kg est la benzodiazépine de choix sans voie veineuse.",
+       "On ne dépasse pas deux doses de benzodiazépine au total.",
+       "Le lévétiracétam, la phénytoïne et le valproate ont une efficacité comparable en deuxième ligne.",
+       "Un état de mal réfractaire impose intubation et perfusion continue sous EEG."
+      ],
+      "protocole_lignes": [
+       "Crise de plus de 5 minutes sans voie veineuse | Midazolam buccal 0,3 mg/kg, maximum 10 mg | Seconde dose à 10 minutes si persistance | Lévétiracétam IV dès la voie posée | Maximum 2 doses de benzodiazépine ; sujet âgé : dose réduite de moitié",
+       "Crise de plus de 5 minutes avec voie veineuse | Lorazépam 0,1 mg/kg IV, maximum 4 mg | Midazolam 0,1 à 0,2 mg/kg IV | Passage à la deuxième ligne | Surveillance respiratoire ; DFGe inférieur à 30 : pas d'adaptation pour une dose unique",
+       "Persistance vers 15 à 20 minutes | Lévétiracétam 60 mg/kg IV, maximum 4 500 mg, en 10 minutes | Phénytoïne 20 mg/kg IV en 20 minutes ou valproate 40 mg/kg IV | Phénobarbital 20 mg/kg IV | Lévétiracétam réduit si DFGe inférieur à 30 ; grossesse : valproate contre-indiqué",
+       "État de mal réfractaire vers 40 minutes | Intubation et midazolam en perfusion continue | Kétamine ou thiopental | Avis du centre d'épilepsie, recherche de cause rare | EEG continu ; durée de sédation 24 à 48 heures puis sevrage"
+      ],
+      "pkpd": [
+       "Midazolam (Buccolam) — Seringues préremplies selon l'âge : 2,5 mg de 3 à 12 mois, 5 mg de 1 à 5 ans, 7,5 mg de 5 à 10 ans, 10 mg de 10 à 18 ans ; pas d'adaptation pour une dose unique",
+       "Lorazépam (Temesta, n° 36203) — 0,1 mg/kg IV lent, maximum 4 mg, renouvelable une fois après 5 à 10 minutes ; pas d'adaptation au DFGe pour une dose unique",
+       "Lévétiracétam (Keppra et génériques) — État de mal : 60 mg/kg IV, maximum 4 500 mg, en 10 minutes ; entretien 10 à 30 mg/kg 2 fois par jour ; réduction si DFGe inférieur à 30",
+       "Phénytoïne (Phenhydan) — 20 mg/kg IV, maximum 1 500 mg, à moins de 1 mg/kg par minute sous monitorage ECG ; prudence si DFGe inférieur à 30 par hypoalbuminémie",
+       "Valproate de sodium (Depakine et génériques) — État de mal : 40 mg/kg IV, maximum 3 000 mg, en 10 minutes ; contre-indiqué pendant la grossesse sauf absence d'alternative ; prudence si DFGe inférieur …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Buccolam, Temesta (n° 36203), lévétiracétam, Phenhydan, valproate",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des benzodiazépines et des antiépileptiques",
+       "Ligue suisse contre l'épilepsie : Recommandations pour le traitement de l'état de mal épileptique et les plans d'urgence",
+       "Office fédéral de la santé publique : Ordonnance sur les prestations de l'assurance des soins, articles 5, 6, 7, 9b et 11b"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.14",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Crise de plus de 5 minutes sans voie veineuse",
+        "Midazolam buccal 0,3 mg/kg, maximum 10 mg",
+        "Seconde dose à 10 minutes si persistance",
+        "Lévétiracétam IV dès la voie posée",
+        "Maximum 2 doses de benzodiazépine ; sujet âgé : dose réduite de moitié"
+       ],
+       [
+        "Crise de plus de 5 minutes avec voie veineuse",
+        "Lorazépam 0,1 mg/kg IV, maximum 4 mg",
+        "Midazolam 0,1 à 0,2 mg/kg IV",
+        "Passage à la deuxième ligne",
+        "Surveillance respiratoire ; DFGe inférieur à 30 : pas d'adaptation pour une dose unique"
+       ],
+       [
+        "Persistance vers 15 à 20 minutes",
+        "Lévétiracétam 60 mg/kg IV, maximum 4 500 mg, en 10 minutes",
+        "Phénytoïne 20 mg/kg IV en 20 minutes ou valproate 40 mg/kg IV",
+        "Phénobarbital 20 mg/kg IV",
+        "Lévétiracétam réduit si DFGe inférieur à 30 ; grossesse : valproate contre-indiqué"
+       ],
+       [
+        "État de mal réfractaire vers 40 minutes",
+        "Intubation et midazolam en perfusion continue",
+        "Kétamine ou thiopental",
+        "Avis du centre d'épilepsie, recherche de cause rare",
+        "EEG continu ; durée de sédation 24 à 48 heures puis sevrage"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "dx3",
+     "type": "rouge",
+     "label": "Hydrocéphalie communicante ou obstructive du nourrisson (sténose de l'aqueduc, post-hémorragique)",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une macrocéphalie qui accélère avec fontanelle tendue et regard en coucher de soleil oriente vers une hydrocéphalie, que seule la chirurgie traite.",
+     "si": "Le périmètre crânien croise les couloirs vers le haut, la fontanelle est tendue, les veines du scalp sont dilatées et le regard tombe en coucher de soleil.",
+     "geste": "Le médecin surélève la tête à 30 degrés, perfuse des solutés isotoniques, donne le sérum salé hypertonique à 3 % 3 à 5 mL/kg devant un engagement et organise sans délai le transfert en neurochirurgie pédiatrique pour une dérivation ventriculo-péritonéale ou une ventriculocisternostomie ; il ne prescrit pas l'association d'acétazolamide et de furosémide.",
+     "mecanisme": {
+      "declencheur": "Une sténose de l'aqueduc ou une hémorragie bloque la circulation ou la résorption du liquide cérébrospinal.",
+      "cascade": "Le liquide s'accumule dans les ventricules et écarte les sutures encore ouvertes.",
+      "consequence_cible": "La tête grossit vite et la pression intracrânienne monte ; la dérivation ventriculo-péritonéale draine le liquide."
+     },
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "G91.1",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "La somnolence croissante, les vomissements et la fontanelle très tendue imposent un transfert immédiat.",
+       "La bradycardie et les pauses respiratoires signent un engagement imminent et exigent une alerte du 144.",
+       "Toute somnolence chez un enfant dérivé reste une urgence absolue de dysfonction de valve.",
+       "La ponction lombaire est contre-indiquée dans l'hydrocéphalie obstructive, car elle peut provoquer un engagement."
+      ],
+      "diagnostic": [
+       "Un index d'Evans supérieur à 0,3 traduit une dilatation ventriculaire significative.",
+       "Chez le prématuré, un index de Levene supérieur au 97e percentile plus 4 mm définit le seuil d'intervention.",
+       "Un quatrième ventricule normal avec dilatation d'amont localise l'obstacle à l'aqueduc de Sylvius."
+      ],
+      "conduite_aigue": [
+       "La tête est surélevée à 30 degrés et le sérum salé hypertonique à 3 % est administré à 3 à 5 mL/kg en cas d'engagement.",
+       "La dérivation ventriculo-péritonéale relie le ventricule latéral au péritoine par un cathéter muni d'une valve.",
+       "La ventriculocisternostomie endoscopique est moins efficace avant 6 mois et dans les formes post-hémorragiques.",
+       "L'association d'acétazolamide et de furosémide augmente la morbidité et n'est pas recommandée."
+      ],
+      "protocole_lignes": [
+       "Hypertension intracrânienne avec engagement | Tête à 30 degrés, oxygène, NaCl 3 % 3 à 5 mL/kg en 10 à 20 minutes | Ponction du réservoir ou dérivation externe par le neurochirurgien | Dérivation ventriculo-péritonéale en urgence | Heures ; natrémie contrôlée toutes les 4 à 6 heures, cible …",
+       "Sténose de l'aqueduc | Ventriculocisternostomie endoscopique si âge supérieur à 6 mois | Dérivation ventriculo-péritonéale si échec | Révision de valve ou nouvelle endoscopie | Suivi à vie ; grossesse ultérieure : suivi neurochirurgical",
+       "Hydrocéphalie post-hémorragique du prématuré | Réservoir ventriculaire avec ponctions de 10 mL/kg | Dérivation ventriculo-sous-galéale | Dérivation ventriculo-péritonéale si poids supérieur à 2 kg | Semaines ; acétazolamide et furosémide non recommandés",
+       "Antibioprophylaxie de la pose de valve | Céfazoline 30 mg/kg IV, maximum 2 g, dans les 60 minutes avant l'incision | Vancomycine 15 mg/kg si allergie aux bêta-lactamines | Cathéters imprégnés d'antibiotiques | Dose unique, répétée si intervention de plus de 4 heures ; DFGe inférieur à 30 : pas de …"
+      ],
+      "pkpd": [
+       "Céfazoline (Kefzol) — 30 mg/kg IV, maximum 2 g, dans les 60 minutes avant l'incision ; réinjection si intervention de plus de 4 heures ; DFGe inférieur à 30 : pas de réinjection précoce",
+       "Vancomycine — 15 mg/kg IV toutes les 6 heures chez le nourrisson ; nouveau-né : intervalle selon l'âge post-menstruel ; DFGe inférieur à 30 : adaptation selon les taux sériques",
+       "Céfépime (Maxipime) — 50 mg/kg IV toutes les 8 heures, maximum 2 g par dose ; DFGe inférieur à 30 : espacement des doses",
+       "Chlorure de sodium hypertonique 3 % — 3 à 5 mL/kg IV en 10 à 20 minutes, répétable selon la natrémie ; natrémie cible inférieure à 160 mmol/L",
+       "Acétazolamide (Diamox) — Aucune posologie recommandée dans l'hydrocéphalie du nourrisson ; usage hors de cette indication selon l'information professionnelle"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : céfazoline, vancomycine, céfépime, acétazolamide, chlorure de sodium",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies de Kefzol, de la vancomycine, de Maxipime et de Diamox",
+       "Office fédéral des assurances sociales : Ordonnance concernant les infirmités congénitales et annexe",
+       "Département fédéral de l'intérieur : Ordonnance sur les prestations de l'assurance des soins (OPAS)"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.3",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Hypertension intracrânienne avec engagement",
+        "Tête à 30 degrés, oxygène, NaCl 3 % 3 à 5 mL/kg en 10 à 20 minutes",
+        "Ponction du réservoir ou dérivation externe par le neurochirurgien",
+        "Dérivation ventriculo-péritonéale en urgence",
+        "Heures ; natrémie contrôlée toutes les 4 à 6 heures, cible inférieure à 160 mmol/L"
+       ],
+       [
+        "Sténose de l'aqueduc",
+        "Ventriculocisternostomie endoscopique si âge supérieur à 6 mois",
+        "Dérivation ventriculo-péritonéale si échec",
+        "Révision de valve ou nouvelle endoscopie",
+        "Suivi à vie ; grossesse ultérieure : suivi neurochirurgical"
+       ],
+       [
+        "Hydrocéphalie post-hémorragique du prématuré",
+        "Réservoir ventriculaire avec ponctions de 10 mL/kg",
+        "Dérivation ventriculo-sous-galéale",
+        "Dérivation ventriculo-péritonéale si poids supérieur à 2 kg",
+        "Semaines ; acétazolamide et furosémide non recommandés"
+       ],
+       [
+        "Antibioprophylaxie de la pose de valve",
+        "Céfazoline 30 mg/kg IV, maximum 2 g, dans les 60 minutes avant l'incision",
+        "Vancomycine 15 mg/kg si allergie aux bêta-lactamines",
+        "Cathéters imprégnés d'antibiotiques",
+        "Dose unique, répétée si intervention de plus de 4 heures ; DFGe inférieur à 30 : pas de réinjection précoce"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "dx9",
+     "type": "rouge",
+     "label": "Tumeur cérébrale du nourrisson ou du jeune enfant (macrocéphalie évolutive)",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une macrocéphalie évolutive avec vomissements, crise afébrile ou signe focal impose une imagerie cérébrale pour exclure une tumeur.",
+     "si": "Le jeune enfant présente une macrocéphalie évolutive avec vomissements, fontanelle bombée, première crise sans fièvre ou signe neurologique focal.",
+     "geste": "Le médecin surélève la tête à 30 degrés, informe sans délai le neurochirurgien pédiatrique, donne la dexaméthasone 0,25 à 0,5 mg par kg par jour, sans dépasser 16 mg par jour, et l'ondansétron 0,15 mg par kg, sans dépasser 8 mg par dose ; une hydrocéphalie aiguë impose une dérivation ventriculaire externe ou une ventriculocisternostomie endoscopique.",
+     "mecanisme": {
+      "declencheur": "Une tumeur de la fosse postérieure ou de la ligne médiane grossit.",
+      "cascade": "Elle comprime les voies du liquide cérébrospinal et provoque un œdème.",
+      "consequence_cible": "L'hydrocéphalie et l'hypertension intracrânienne apparaissent ; la dérivation, la résection puis le protocole oncologique les traitent."
+     },
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "faits_fiche_auditee": {
+      "cim": "C71.9",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "La triade de Cushing associe bradycardie, hypertension artérielle et respiration irrégulière et signe un engagement imminent.",
+       "La ponction lombaire est contre-indiquée en cas de masse intracrânienne avec hypertension.",
+       "Une première crise sans fièvre impose une imagerie cérébrale.",
+       "Une fontanelle bombée chez un nourrisson qui vomit est paradoxale, car la déshydratation la déprime."
+      ],
+      "diagnostic": [
+       "L'IRM cérébrale et médullaire injectée est l'examen de référence, idéalement avant la chirurgie.",
+       "Le scanner injecté est une alternative d'urgence lorsque l'IRM n'est pas disponible.",
+       "Une échographie transfontanellaire normale n'exclut pas une petite tumeur de la fosse postérieure."
+      ],
+      "conduite_aigue": [
+       "La dexaméthasone est administrée à 0,25 à 0,5 mg par kg par jour, sans dépasser 16 mg par jour.",
+       "L'hydrocéphalie aiguë impose une dérivation ventriculaire externe ou une ventriculocisternostomie endoscopique.",
+       "L'ondansétron est dosé à 0,15 mg par kg, sans dépasser 8 mg par dose.",
+       "Le traitement est discuté en réunion multidisciplinaire avant la chirurgie programmée."
+      ],
+      "protocole_lignes": [
+       "1re ligne, œdème et hypertension | Dexaméthasone 0,25 à 0,5 mg par kg par jour en 2 à 4 prises, maximum 16 mg par jour ; tête à 30 degrés | Décroissance progressive après la chirurgie sur 1 à 2 semaines | Grossesse et sujet âgé : sans objet chez l'enfant ; DFGe inférieur à 30 : sans adaptation, …",
+       "2e ligne, hydrocéphalie aiguë | Dérivation ventriculaire externe ou ventriculocisternostomie endoscopique | Résection tumorale puis dérivation définitive si nécessaire | Correction préalable des troubles de coagulation et de la natrémie",
+       "3e ligne, traitement oncologique | Résection maximale sûre puis chimiothérapie selon l'histologie et le protocole SPOG | Radiothérapie ou protonthérapie différée après 3 ans sauf nécessité | DFGe inférieur à 30 : carboplatine calculé selon la clairance ; surveillance auditive sous platine",
+       "Gliome de bas grade non résécable | Vincristine 1,5 mg par m² IV hebdomadaire, maximum 2 mg, et carboplatine 175 mg par m² | Induction de 10 semaines puis consolidation sur 12 à 18 mois | Nourrisson de moins de 12 kg : dose calculée par kg ; vincristine uniquement IV"
+      ],
+      "pkpd": [
+       "Dexaméthasone (Fortecortin, AIPS 48669) — 0,25 à 0,5 mg par kg par jour IV ou PO en 2 à 4 prises, maximum 16 mg par jour ; décroissance après la chirurgie ; DFGe inférieur à 30 : sans adaptation",
+       "Ondansétron — 0,15 mg par kg IV ou PO, maximum 8 mg par dose, jusqu'à 3 fois par jour ; DFGe inférieur à 30 : sans adaptation",
+       "Lévétiracétam — 10 mg par kg deux fois par jour, jusqu'à 30 mg par kg deux fois par jour ; charge IV 40 à 60 mg par kg en état de mal ; DFGe inférieur à 30 : dose réduite de moitié",
+       "Vincristine — 1,5 mg par m² IV hebdomadaire, maximum 2 mg ; enfant de moins de 12 kg : 0,05 mg par kg ; voie intraveineuse exclusive ; DFGe inférieur à 30 : sans adaptation, réduction si cholestase",
+       "Carboplatine — 175 mg par m² IV hebdomadaire en induction selon le protocole SIOP ; nourrisson : dose par kg ; DFGe inférieur à 30 : dose calculée selon la clairance"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle : Notices officielles de la dexaméthasone, de l'ondansétron, du lévétiracétam, de la vincristine et du carboplatine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographie Fortecortin et spécialités d'ondansétron et de lévétiracétam",
+       "Swiss Paediatric Oncology Group (SPOG) : Protocoles nationaux de traitement des tumeurs cérébrales de l'enfant",
+       "Registre suisse du cancer de l'enfant : Incidence, survie et suivi à long terme des cancers de l'enfant en Suisse"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.9",
+      "colonnes": [
+       "Ligne ou objectif",
+       "Traitement et modalité chiffrée",
+       "Escalade et durée",
+       "Adaptations grossesse, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "1re ligne, œdème et hypertension",
+        "Dexaméthasone 0,25 à 0,5 mg par kg par jour en 2 à 4 prises, maximum 16 mg par jour ; tête à 30 degrés",
+        "Décroissance progressive après la chirurgie sur 1 à 2 semaines",
+        "Grossesse et sujet âgé : sans objet chez l'enfant ; DFGe inférieur à 30 : sans adaptation, surveillance de la glycémie"
+       ],
+       [
+        "2e ligne, hydrocéphalie aiguë",
+        "Dérivation ventriculaire externe ou ventriculocisternostomie endoscopique",
+        "Résection tumorale puis dérivation définitive si nécessaire",
+        "Correction préalable des troubles de coagulation et de la natrémie"
+       ],
+       [
+        "3e ligne, traitement oncologique",
+        "Résection maximale sûre puis chimiothérapie selon l'histologie et le protocole SPOG",
+        "Radiothérapie ou protonthérapie différée après 3 ans sauf nécessité",
+        "DFGe inférieur à 30 : carboplatine calculé selon la clairance ; surveillance auditive sous platine"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Profils",
+   "noeuds": [
+    {
+     "id": "dx1",
+     "type": "profil",
+     "label": "Macrocéphalie familiale bénigne (mégalencéphalie familiale)",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une macrocéphalie parallèle aux couloirs avec un parent macrocéphale et un développement normal permet une simple surveillance.",
+     "si": "La courbe du périmètre crânien reste parallèle aux couloirs, un parent a une grosse tête et l'enfant se développe normalement.",
+     "geste": "Le médecin mesure le périmètre crânien des parents, montre la courbe, rassure sans imagerie ni médicament, remet une fiche écrite des signes d'alarme et propose un contrôle à 4 à 6 semaines si une seule mesure est disponible.",
+     "mecanisme": {
+      "declencheur": "Une variante familiale autosomique donne un cerveau de grande taille.",
+      "cascade": "Le volume cérébral est grand mais normal, sans excès de liquide ni de sang.",
+      "consequence_cible": "La tête reste grande et la courbe parallèle ; une cassure vers le haut fait reprendre le bilan."
+     },
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "Q75.3",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une cassure vers le haut franchissant 2 couloirs impose une imagerie rapide, même chez un enfant souriant.",
+       "La fontanelle bombée et le regard en coucher de soleil traduisent une hypertension intracrânienne avancée.",
+       "Un retard psychomoteur ou une régression exclut la forme familiale et justifie une consultation neuropédiatrique.",
+       "La bradycardie et les pauses respiratoires indiquent un engagement imminent et imposent une alerte immédiate du 144."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif associe une croissance parallèle au-dessus du 97e percentile, un parent macrocéphale et un développement normal.",
+       "La mesure du périmètre crânien des 2 parents constitue l'examen clé, simple et gratuit, du diagnostic.",
+       "Un contrôle à 4 à 6 semaines permet d'apprécier la vitesse de croissance lorsque les données manquent."
+      ],
+      "conduite_aigue": [
+       "La prise en charge repose sur une rassurance argumentée, fondée sur la courbe et sur la mesure parentale.",
+       "Aucun traitement médicamenteux ni aucune imagerie ne sont indiqués dans la macrocéphalie familiale typique.",
+       "Les parents reçoivent une fiche écrite des signes d'alarme qui imposent une consultation sans délai.",
+       "Une physiothérapie pédiatrique est prescrite si le retard moteur axial persiste au-delà de 9 mois."
+      ],
+      "protocole_lignes": [
+       "Macrocéphalie familiale typique | Rassurance, mesure parentale, aucun médicament | Contrôle du périmètre crânien à 4 à 6 semaines | Échographie transfontanellaire si doute persistant | Jusqu'à 2 ans ; grossesse et sujet âgé sans objet ; DFGe sans objet chez le nourrisson",
+       "Fièvre ou douleur intercurrente | Paracétamol 15 mg/kg toutes les 6 heures, maximum 60 mg/kg/j | Ibuprofène 10 mg/kg toutes les 8 heures dès 3 mois | Avis pédiatrique si fièvre au-delà de 72 heures | 2 à 3 jours ; ibuprofène évité si déshydratation ou insuffisance rénale",
+       "Prophylaxie du rachitisme | Vitamine D3 400 UI par jour dès la 1re semaine | Contrôle de la phosphatase alcaline si fontanelle large persistante | Avis endocrinologique si rachitisme confirmé | Toute la 1re année ; allaitement maternel exclusif : prophylaxie indispensable",
+       "Retard moteur axial transitoire | Jeux au sol sur le ventre sous surveillance | Physiothérapie pédiatrique, 9 séances | Évaluation neuropédiatrique si persistance après 12 mois | 3 mois renouvelables ; échec : IRM cérébrale"
+      ],
+      "pkpd": [
+       "Paracétamol (Dafalgan) — 15 mg/kg toutes les 6 heures par voie orale ou rectale, maximum 60 mg/kg/j ; nouveau-né : 10 à 15 mg/kg toutes les 8 heures ; DFGe inférieur à 30 : intervalle d'au moins 8 …",
+       "Ibuprofène (Brufen) — 10 mg/kg toutes les 6 à 8 heures, maximum 30 mg/kg/j ; contre-indiqué avant 3 mois ; DFGe inférieur à 30 : contre-indiqué",
+       "Cholécalciférol (Vi-De 3) — 400 UI par jour par voie orale dès la première semaine et durant toute la première année ; prématuré : 400 à 800 UI par jour selon le néonatologue",
+       "Midazolam (Dormicum) — 0,3 à 0,5 mg/kg par voie intranasale ou buccale, maximum 10 mg ; 0,05 à 0,1 mg/kg IV par paliers ; DFGe inférieur à 30 : doses réduites"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Dafalgan (n° 47503), Brufen (n° 45031), cholécalciférol, midazolam",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies du paracétamol, de l'ibuprofène, de la vitamine D3 et du midazolam",
+       "Société suisse de pédiatrie (pädiatrie schweiz) : Courbes de croissance suisses 2011, adoption des standards de l'OMS de 0 à 5 ans",
+       "Smarter Medicine — Choosing Wisely Switzerland : Liste des interventions à éviter en pédiatrie"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.1",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Macrocéphalie familiale typique",
+        "Rassurance, mesure parentale, aucun médicament",
+        "Contrôle du périmètre crânien à 4 à 6 semaines",
+        "Échographie transfontanellaire si doute persistant",
+        "Jusqu'à 2 ans ; grossesse et sujet âgé sans objet ; DFGe sans objet chez le nourrisson"
+       ],
+       [
+        "Fièvre ou douleur intercurrente",
+        "Paracétamol 15 mg/kg toutes les 6 heures, maximum 60 mg/kg/j",
+        "Ibuprofène 10 mg/kg toutes les 8 heures dès 3 mois",
+        "Avis pédiatrique si fièvre au-delà de 72 heures",
+        "2 à 3 jours ; ibuprofène évité si déshydratation ou insuffisance rénale"
+       ],
+       [
+        "Retard moteur axial transitoire",
+        "Jeux au sol sur le ventre sous surveillance",
+        "Physiothérapie pédiatrique, 9 séances",
+        "Évaluation neuropédiatrique si persistance après 12 mois",
+        "3 mois renouvelables ; échec : IRM cérébrale"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "dx2",
+     "type": "profil",
+     "label": "Épanchement péricérébral bénin du nourrisson (hydrocéphalie externe bénigne)",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une macrocéphalie rapide du nourrisson avec espaces sous-arachnoïdiens élargis et développement normal oriente vers un épanchement péricérébral bénin.",
+     "si": "Le nourrisson présente une macrocéphalie rapide, sans vomissements ni léthargie, avec des espaces péricérébraux élargis à l'échographie.",
+     "geste": "Le médecin rassure, ne pose aucune dérivation et ne prescrit aucun médicament, conseille la prévention des chutes et du secouement, et hospitalise pour un bilan de maltraitance complet si une collection sous-durale apparaît.",
+     "mecanisme": {
+      "declencheur": "Les granulations arachnoïdiennes immatures résorbent le liquide cérébrospinal plus lentement qu'il ne se forme.",
+      "cascade": "Le liquide s'accumule autour du cerveau sous les sutures ouvertes.",
+      "consequence_cible": "La tête grossit vite puis la courbe se stabilise ; l'épanchement se résorbe seul."
+     },
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "faits_fiche_auditee": {
+      "cim": "G91.8",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "La découverte d'un hématome sous-dural impose un bilan complet de maltraitance avec fond d'œil.",
+       "Les vomissements, la léthargie et une fontanelle bombée excluent la forme bénigne non compliquée.",
+       "Une crise dystonique après une fièvre évoque une acidurie glutarique de type 1 et exige un avis urgent.",
+       "La bradycardie et les pauses respiratoires imposent une alerte du 144 et un transfert neurochirurgical."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif associe une croissance crânienne rapide, une imagerie typique et un examen neurologique normal.",
+       "Le signe des veines traversantes au Doppler confirme la localisation sous-arachnoïdienne du liquide.",
+       "L'IRM détecte des collections sous-durales d'âges différents, très évocatrices de traumatismes répétés."
+      ],
+      "conduite_aigue": [
+       "Aucune dérivation du LCR ni aucun médicament ne sont indiqués dans la forme bénigne non compliquée.",
+       "La psychoéducation parentale explique que le liquide est normal et qu'il disparaîtra vers 2 ans.",
+       "La prévention des chutes et du secouement fait partie intégrante de la prise en charge initiale.",
+       "Une collection sous-durale associée impose une hospitalisation et un bilan de maltraitance complet."
+      ],
+      "protocole_lignes": [
+       "Forme typique sans collection | Rassurance, aucune dérivation, aucun médicament | Échographie de contrôle si courbe encore rapide après 12 mois | IRM et avis neuropédiatrique si signe neurologique | Jusqu'à 18 à 24 mois ; grossesse et sujet âgé sans objet",
+       "Fièvre ou douleur intercurrente | Paracétamol 15 mg/kg toutes les 6 heures, maximum 60 mg/kg/j | Réévaluation si fièvre au-delà de 72 heures | Ibuprofène 10 mg/kg seulement après exclusion d'une collection sous-durale | 2 à 3 jours ; DFGe inférieur à 30 : intervalle d'au moins 8 heures",
+       "Collection sous-durale découverte | Hospitalisation, fond d'œil, bilan squelettique, hémostase | Avis neurochirurgical pédiatrique | Évacuation chirurgicale si collection compressive | Selon l'évolution ; signalement APEA si nécessaire",
+       "Sédation pour IRM | Emmaillotage après la tétée avant 4 mois | Midazolam 0,3 à 0,5 mg/kg par voie intranasale | Anesthésie générale si échec | Surveillance de la saturation jusqu'au réveil complet"
+      ],
+      "pkpd": [
+       "Paracétamol (Dafalgan) — 15 mg/kg par prise toutes les 6 heures, sans dépasser 60 mg/kg/j ; suppositoire possible si vomissements ; DFGe inférieur à 30 : espacement à 8 heures",
+       "Midazolam (Dormicum) — 0,3 à 0,5 mg/kg par voie intranasale, maximum 10 mg ; 0,05 à 0,1 mg/kg IV titré ; DFGe inférieur à 30 : réduction des doses répétées",
+       "Phytoménadione (Konakion MM) — 2 mg par voie orale à la naissance, au 4e jour et à la 4e semaine ; 1 mg IM chez le prématuré ou si prise orale impossible",
+       "Cholécalciférol (Vi-De 3) — 400 UI par jour par voie orale de la première semaine à 12 mois ; prématuré : 400 à 800 UI selon le néonatologue"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Dafalgan (n° 47503), midazolam, phytoménadione, cholécalciférol",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies du paracétamol, du midazolam, du Konakion MM et de la vitamine D3",
+       "Société suisse de néonatologie et Société suisse de pédiatrie : Recommandations pour la prophylaxie par vitamine K chez le nouveau-né",
+       "Protection de l'enfance Suisse : Maltraitance des enfants : détection précoce et marche à suivre dans la pratique médicale"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.2",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "Forme typique sans collection",
+        "Rassurance, aucune dérivation, aucun médicament",
+        "Échographie de contrôle si courbe encore rapide après 12 mois",
+        "IRM et avis neuropédiatrique si signe neurologique",
+        "Jusqu'à 18 à 24 mois ; grossesse et sujet âgé sans objet"
+       ],
+       [
+        "Fièvre ou douleur intercurrente",
+        "Paracétamol 15 mg/kg toutes les 6 heures, maximum 60 mg/kg/j",
+        "Réévaluation si fièvre au-delà de 72 heures",
+        "Ibuprofène 10 mg/kg seulement après exclusion d'une collection sous-durale",
+        "2 à 3 jours ; DFGe inférieur à 30 : intervalle d'au moins 8 heures"
+       ],
+       [
+        "Collection sous-durale découverte",
+        "Hospitalisation, fond d'œil, bilan squelettique, hémostase",
+        "Avis neurochirurgical pédiatrique",
+        "Évacuation chirurgicale si collection compressive",
+        "Selon l'évolution ; signalement APEA si nécessaire"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "dx4",
+     "type": "profil",
+     "label": "Microcéphalie congénitale infectieuse (TORCH : CMV, Zika, toxoplasmose, rubéole)",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une microcéphalie congénitale par CMV symptomatique avec atteinte du système nerveux central se traite par valganciclovir, idéalement dès le premier mois de vie.",
+     "si": "Le nouveau-né présente une microcéphalie dès la naissance, avec convulsions, choriorétinite, surdité ou calcifications cérébrales.",
+     "geste": "Le médecin adresse à l'infectiologue pédiatrique pour le valganciclovir 16 mg/kg 2 fois par jour pendant 6 mois dans un CMV symptomatique, interrompt le traitement si les neutrophiles tombent sous 500 par µL, traite une toxoplasmose 12 mois par pyriméthamine, sulfadiazine et acide folinique, et donne le phénobarbital 20 mg/kg en dose de charge contre les convulsions.",
+     "mecanisme": {
+      "declencheur": "Un virus ou un parasite traverse le placenta pendant la grossesse.",
+      "cascade": "Il détruit les progéniteurs neuronaux et laisse des calcifications.",
+      "consequence_cible": "Le cerveau reste petit avec surdité et choriorétinite ; le traitement précoce limite l'atteinte auditive."
+     },
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "Q02",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Les convulsions néonatales traduisent une atteinte corticale étendue et justifient un électroencéphalogramme.",
+       "Une choriorétinite proche de la macula menace définitivement la vision centrale.",
+       "Un appareillage auditif avant 6 mois améliore nettement le développement du langage.",
+       "Une hydrocéphalie associée, fréquente dans la toxoplasmose, peut masquer une perte de tissu cérébral."
+      ],
+      "diagnostic": [
+       "La PCR CMV sur salive ou urine avant 21 jours de vie confirme l'infection congénitale.",
+       "Une PCR salivaire positive est confirmée sur urine, car le lait maternel peut contaminer la salive.",
+       "La persistance des IgG anti-toxoplasme au-delà de 12 mois confirme l'infection congénitale."
+      ],
+      "conduite_aigue": [
+       "Le valganciclovir à 16 mg/kg 2 fois par jour pendant 6 mois débute idéalement durant le premier mois.",
+       "Une neutropénie inférieure à 500 par µL impose une interruption temporaire du traitement antiviral.",
+       "La toxoplasmose congénitale est traitée 12 mois par pyriméthamine, sulfadiazine et acide folinique.",
+       "Le phénobarbital à 20 mg/kg en dose de charge reste le traitement de première ligne des convulsions néonatales."
+      ],
+      "protocole_lignes": [
+       "CMV congénital symptomatique avec atteinte du SNC | Valganciclovir 16 mg/kg PO 2 fois par jour | Ganciclovir 6 mg/kg IV 2 fois par jour si voie orale impossible | Infectiologue pédiatrique, interruption si neutrophiles inférieurs à 500 par µL | 6 mois, début avant 1 mois ; DFGe inférieur à 30 : …",
+       "Toxoplasmose congénitale | Pyriméthamine 1 mg/kg/j et sulfadiazine 100 mg/kg/j en 2 prises | Acide folinique 10 mg 3 fois par semaine | Prednisone 1 mg/kg/j si choriorétinite maculaire active | 12 mois ; grossesse : spiramycine maternelle avant diagnostic fœtal",
+       "Syphilis congénitale | Pénicilline G 50 000 UI/kg IV toutes les 12 heures puis toutes les 8 heures après 7 jours | Contrôle sérologique à 3, 6 et 12 mois | Infectiologue si allergie ou échec | 10 jours ; traitement maternel pendant la grossesse indispensable",
+       "Convulsions néonatales | Phénobarbital 20 mg/kg IV en dose de charge | Dose complémentaire de 10 à 20 mg/kg, puis lévétiracétam | Midazolam en perfusion continue en soins intensifs | Maintien 3 à 5 mg/kg/j selon le neuropédiatre ; DFGe inférieur à 30 : taux sériques"
+      ],
+      "pkpd": [
+       "Valganciclovir (Valcyte) — 16 mg/kg par voie orale 2 fois par jour pendant 6 mois, début durant le premier mois ; DFGe inférieur à 30 : réduction selon la clairance",
+       "Ganciclovir (Cymevene) — 6 mg/kg IV toutes les 12 heures en perfusion d'1 heure, relais par valganciclovir dès que possible ; DFGe inférieur à 30 : réduction des doses",
+       "Pyriméthamine (Daraprim), associée à la sulfadiazine — 2 mg/kg/j pendant 2 jours, puis 1 mg/kg/j pendant 2 à 6 mois, puis 1 mg/kg 3 fois par semaine ; sulfadiazine 100 mg/kg/j en 2 prises ; durée …",
+       "Folinate de calcium (Leucovorin) — 10 mg par voie orale 3 fois par semaine pendant toute la durée de la pyriméthamine ; augmentation si neutropénie",
+       "Phénobarbital — 20 mg/kg IV en 20 minutes en dose de charge, dose complémentaire de 10 à 20 mg/kg ; entretien 3 à 5 mg/kg/j ; DFGe inférieur à 30 : surveillance des taux"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : valganciclovir, ganciclovir, pyriméthamine, folinate de calcium, phénobarbital",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies de Valcyte, Cymevene, Daraprim, Leucovorin et du phénobarbital",
+       "Office fédéral de la santé publique : Plan de vaccination suisse et recommandations aux voyageuses enceintes concernant le virus Zika",
+       "Gynécologie Suisse (SSGO) : Avis d'experts sur le cytomégalovirus et la toxoplasmose pendant la grossesse"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.4",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée et adaptations (grossesse, sujet âgé, DFGe inférieur à 30)"
+      ],
+      "lignes": [
+       [
+        "CMV congénital symptomatique avec atteinte du SNC",
+        "Valganciclovir 16 mg/kg PO 2 fois par jour",
+        "Ganciclovir 6 mg/kg IV 2 fois par jour si voie orale impossible",
+        "Infectiologue pédiatrique, interruption si neutrophiles inférieurs à 500 par µL",
+        "6 mois, début avant 1 mois ; DFGe inférieur à 30 : réduction selon la clairance"
+       ],
+       [
+        "Toxoplasmose congénitale",
+        "Pyriméthamine 1 mg/kg/j et sulfadiazine 100 mg/kg/j en 2 prises",
+        "Acide folinique 10 mg 3 fois par semaine",
+        "Prednisone 1 mg/kg/j si choriorétinite maculaire active",
+        "12 mois ; grossesse : spiramycine maternelle avant diagnostic fœtal"
+       ],
+       [
+        "Syphilis congénitale",
+        "Pénicilline G 50 000 UI/kg IV toutes les 12 heures puis toutes les 8 heures après 7 jours",
+        "Contrôle sérologique à 3, 6 et 12 mois",
+        "Infectiologue si allergie ou échec",
+        "10 jours ; traitement maternel pendant la grossesse indispensable"
+       ],
+       [
+        "Convulsions néonatales",
+        "Phénobarbital 20 mg/kg IV en dose de charge",
+        "Dose complémentaire de 10 à 20 mg/kg, puis lévétiracétam",
+        "Midazolam en perfusion continue en soins intensifs",
+        "Maintien 3 à 5 mg/kg/j selon le neuropédiatre ; DFGe inférieur à 30 : taux sériques"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "dx5",
+     "type": "profil",
+     "label": "Craniosténose (synostose prématurée d'une ou plusieurs sutures crâniennes)",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une forme anormale du crâne avec une suture en crête oriente vers une craniosténose, à adresser avant 4 mois pour l'option endoscopique.",
+     "si": "Le crâne présente une forme anormale dès les premiers mois, avec une suture palpable en crête et une fontanelle petite ou fermée.",
+     "geste": "Le médecin oriente rapidement, mais sans urgence, une craniosténose isolée vers un centre craniofacial, car l'option endoscopique se pratique avant 4 mois ; devant une hypertension intracrânienne aiguë, il hospitalise en neurochirurgie pédiatrique tête surélevée à 30 degrés et protège la cornée en cas d'exophtalmie sévère.",
+     "mecanisme": {
+      "declencheur": "Une ou plusieurs sutures se soudent prématurément.",
+      "cascade": "La croissance s'arrête perpendiculairement à la suture et compense parallèlement à elle.",
+      "consequence_cible": "Le crâne se déforme et la pression intracrânienne peut monter ; la chirurgie libère la suture."
+     },
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "Q75.0",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une fontanelle bombée avec vomissements et regard en coucher de soleil impose un avis neurochirurgical le jour même.",
+       "Une exophtalmie sévère expose à la luxation du globe oculaire, urgence ophtalmologique immédiate.",
+       "Les apnées obstructives aggravent l'hypertension intracrânienne par hypercapnie et justifient une polysomnographie.",
+       "Une courbe du périmètre crânien qui croise deux couloirs vers le bas révèle parfois une pansynostose discrète."
+      ],
+      "diagnostic": [
+       "Le scanner crânien 3D à faible dose confirme la synostose et précise son étendue avant la chirurgie.",
+       "L'échographie des sutures permet un dépistage sans irradiation avant 6 à 9 mois chez le nourrisson.",
+       "La synostose coronale justifie un bilan génétique même isolée, car la mutation du syndrome de Muenke est fréquente."
+      ],
+      "conduite_aigue": [
+       "La craniosténose isolée impose une orientation rapide mais non urgente, car l'option endoscopique se pratique avant 4 mois.",
+       "L'hypertension intracrânienne aiguë impose une hospitalisation en neurochirurgie pédiatrique avec tête surélevée à 30 degrés.",
+       "Le paracétamol est dosé à 15 mg par kg toutes les 6 heures, sans dépasser 60 mg par kg par jour.",
+       "L'exophtalmie sévère exige une protection cornéenne immédiate et une information parentale sur la luxation du globe."
+      ],
+      "protocole_lignes": [
+       "1re ligne, forme isolée vue avant 4 mois | Craniectomie endoscopique de la suture puis casque de modelage 23 heures par jour | Casque porté 6 à 12 mois avec contrôles mensuels de la forme | Grossesse : sans objet chez l'enfant, éviter le valproate chez la mère ; sujet âgé : sans objet ; DFGe …",
+       "2e ligne, forme isolée vue après 4 mois | Remodelage ouvert de la voûte ou avancée fronto-orbitaire entre 6 et 12 mois | Hospitalisation de 4 à 7 jours avec surveillance aux soins intermédiaires | Nourrisson : volume sanguin d'environ 80 mL par kg, transfusion anticipée ; DFGe inférieur à 30 : …",
+       "3e ligne, forme syndromique | Expansion postérieure de la voûte puis avancée frontofaciale ou distraction osseuse | Interventions successives jusqu'à la fin de la croissance faciale | Coordination ventilatoire, ophtalmologique et génétique ; dérivation du liquide cérébrospinal si hydrocéphalie",
+       "Prévention du saignement | Acide tranexamique 10 à 15 mg par kg en bolus puis 5 à 10 mg par kg par heure | Pendant toute la chirurgie selon le protocole du centre | DFGe inférieur à 30 : réduire la perfusion de moitié ; antécédent de convulsions : dose minimale efficace"
+      ],
+      "pkpd": [
+       "Acide tranexamique — Chez l'enfant en chirurgie craniofaciale : 10 à 15 mg par kg en bolus IV puis 5 à 10 mg par kg par heure selon le protocole du centre ; DFGe inférieur à 30 : réduire la dose",
+       "Paracétamol (Dafalgan, AIPS 47503) — 15 mg par kg toutes les 6 heures, maximum 60 mg par kg par jour ; nouveau-né : intervalle allongé ; DFGe inférieur à 30 : intervalle de 8 heures",
+       "Ibuprofène (Brufen, AIPS 45031) — 10 mg par kg toutes les 8 heures, maximum 30 mg par kg par jour ; arrêt avant une chirurgie hémorragique ; DFGe inférieur à 30 : contre-indiqué",
+       "Céfazoline — 30 mg par kg IV dans les 60 minutes avant l'incision, répétée toutes les 4 heures pendant la chirurgie ; DFGe inférieur à 30 : espacer les doses",
+       "Fer polymaltose (Maltofer, AIPS 30124) — 2 à 5 mg de fer élément par kg par jour pendant 2 à 3 mois avant la chirurgie ; DFGe inférieur à 30 : surveillance de la ferritine"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle : Notices officielles du paracétamol, de l'ibuprofène, de l'acide tranexamique, de la céfazoline et du valproate",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies Dafalgan, Brufen, Maltofer et acide tranexamique",
+       "Société suisse de pédiatrie (Swiss Paediatrics) : Courbes de croissance suisses fondées sur les références de l'OMS",
+       "Office fédéral des assurances sociales : Ordonnance concernant les infirmités congénitales et liste annexée"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.5",
+      "colonnes": [
+       "Ligne ou objectif",
+       "Traitement et modalité chiffrée",
+       "Escalade et durée",
+       "Adaptations grossesse, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "1re ligne, forme isolée vue avant 4 mois",
+        "Craniectomie endoscopique de la suture puis casque de modelage 23 heures par jour",
+        "Casque porté 6 à 12 mois avec contrôles mensuels de la forme",
+        "Grossesse : sans objet chez l'enfant, éviter le valproate chez la mère ; sujet âgé : sans objet ; DFGe inférieur à 30 : adapter les antibiotiques et l'acide tranexamique"
+       ],
+       [
+        "2e ligne, forme isolée vue après 4 mois",
+        "Remodelage ouvert de la voûte ou avancée fronto-orbitaire entre 6 et 12 mois",
+        "Hospitalisation de 4 à 7 jours avec surveillance aux soins intermédiaires",
+        "Nourrisson : volume sanguin d'environ 80 mL par kg, transfusion anticipée ; DFGe inférieur à 30 : réduire l'acide tranexamique"
+       ],
+       [
+        "3e ligne, forme syndromique",
+        "Expansion postérieure de la voûte puis avancée frontofaciale ou distraction osseuse",
+        "Interventions successives jusqu'à la fin de la croissance faciale",
+        "Coordination ventilatoire, ophtalmologique et génétique ; dérivation du liquide cérébrospinal si hydrocéphalie"
+       ],
+       [
+        "Prévention du saignement",
+        "Acide tranexamique 10 à 15 mg par kg en bolus puis 5 à 10 mg par kg par heure",
+        "Pendant toute la chirurgie selon le protocole du centre",
+        "DFGe inférieur à 30 : réduire la perfusion de moitié ; antécédent de convulsions : dose minimale efficace"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "dx6",
+     "type": "profil",
+     "label": "Syndrome d'alcoolisation fœtale (microcéphalie tératogène)",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une microcéphalie avec fentes palpébrales courtes, philtrum lisse et lèvre supérieure fine après une exposition à l'alcool oriente vers un syndrome d'alcoolisation fœtale ; le nouveau-né exposé et sa mère relèvent d'une prise en charge immédiate.",
+     "si": "L'enfant présente une microcéphalie, des fentes palpébrales courtes, un philtrum lisse et une lèvre supérieure fine, avec une consommation d'alcool pendant la grossesse.",
+     "geste": "Le médecin surveille le nouveau-né exposé pour un sevrage, une hypoglycémie et des troubles de l'alimentation, déconseille l'allaitement tant que la mère boit, donne la thiamine avant tout apport glucosé chez la mère en sevrage et avise l'APEA lorsque l'intérêt de l'enfant l'exige.",
+     "mecanisme": {
+      "declencheur": "L'éthanol traverse le placenta pendant l'organogenèse.",
+      "cascade": "Il provoque l'apoptose des neurones et des cellules de la crête neurale.",
+      "consequence_cible": "Le cerveau et la face médiane restent hypoplasiques ; l'intervention précoce améliore le développement."
+     },
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "Q86.0",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Un souffle cardiaque ou une dyspnée à la tétée imposent une échocardiographie à la recherche d'une communication septale.",
+       "Une consommation maternelle active avec signes de négligence justifie un avis à l'autorité de protection de l'enfant.",
+       "Une régression psychomotrice n'appartient pas au syndrome et impose la recherche d'une autre cause traitable.",
+       "Une nouvelle grossesse chez une mère consommatrice impose une aide immédiate au sevrage."
+      ],
+      "diagnostic": [
+       "Les critères révisés de Hoyme exigent dysmorphie, retard de croissance, atteinte cérébrale et troubles neurocomportementaux.",
+       "Le syndrome complet peut être posé sans exposition confirmée, contrairement aux formes partielles.",
+       "Le trouble neurodéveloppemental lié à l'alcool est sans dysmorphie et rarement posé avant 3 ans."
+      ],
+      "conduite_aigue": [
+       "Le nouveau-né exposé est surveillé pour un sevrage, une hypoglycémie et des troubles de l'alimentation.",
+       "L'allaitement est déconseillé tant que la mère consomme de l'alcool.",
+       "La thiamine précède tout apport glucosé chez la mère en sevrage pour prévenir l'encéphalopathie de Wernicke.",
+       "Le Code civil autorise un avis à l'APEA malgré le secret médical lorsque l'intérêt de l'enfant l'exige."
+      ],
+      "protocole_lignes": [
+       "1re ligne, enfant | Intervention précoce : service éducatif itinérant, logopédie, psychomotricité 1 à 2 séances par semaine | Dès le diagnostic et jusqu'à l'entrée à l'école, puis pédagogie spécialisée | Grossesse et sujet âgé : sans objet chez l'enfant ; DFGe inférieur à 30 : sans objet pour les …",
+       "2e ligne, TDAH associé dès 6 ans | Méthylphénidate 0,3 mg par kg par dose, titration jusqu'à 1 mg par kg par jour, maximum 60 mg par jour | Réévaluation à 4 à 6 semaines puis tous les 3 mois | Cardiopathie : avis cardiologique avant traitement ; DFGe inférieur à 30 : prudence et surveillance …",
+       "3e ligne, troubles du comportement sévères dès 5 ans | Rispéridone 0,25 à 0,5 mg par jour, maximum 1,5 mg par jour selon le poids | Durée limitée avec réévaluation tous les 3 mois | DFGe inférieur à 30 : dose réduite de moitié ; surveillance du poids et de la glycémie",
+       "Sevrage maternel | Lorazépam 1 à 2,5 mg toutes les 6 à 8 heures selon le score de sevrage, thiamine 100 à 300 mg par jour | Décroissance sur 5 à 7 jours en milieu hospitalier | Grossesse : sevrage hospitalier avec surveillance fœtale ; sujet âgé : doses réduites ; DFGe inférieur à 30 : prudence"
+      ],
+      "pkpd": [
+       "Méthylphénidate — Début 5 mg une à deux fois par jour, titration hebdomadaire jusqu'à 1 mg par kg par jour, maximum 60 mg par jour ; DFGe inférieur à 30 : prudence",
+       "Rispéridone — Moins de 50 kg : 0,25 mg par jour, augmentation progressive jusqu'à 0,5 à 0,75 mg par jour ; 50 kg ou plus : 0,5 à 1,5 mg par jour ; DFGe inférieur à 30 : dose réduite de moitié",
+       "Thiamine (vitamine B1) — 100 à 300 mg par jour IV ou IM pendant le sevrage, 500 mg trois fois par jour IV si encéphalopathie ; avant tout glucose ; grossesse : autorisée",
+       "Lorazépam (Temesta, AIPS 36203) — 1 à 2,5 mg toutes les 6 à 8 heures selon le score de sevrage, décroissance sur 5 à 7 jours ; sujet âgé : demi-dose ; DFGe inférieur à 30 : prudence ; grossesse : …",
+       "Acide folique (Acidum folicum Streuli, AIPS 36752) — 0,4 mg par jour au moins 4 semaines avant la conception et jusqu'à 12 semaines ; 4 à 5 mg par jour si risque élevé ; DFGe inférieur à 30 : sans …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle : Notices officielles du méthylphénidate, de la rispéridone, du lorazépam, de la thiamine et de l'acide folique",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies Temesta, Acidum folicum Streuli et spécialités de méthylphénidate",
+       "Office fédéral de la santé publique et Addiction Suisse : Alcool pendant la grossesse et l'allaitement : recommandations et informations aux professionnels",
+       "Confédération suisse : Code civil suisse, protection de l'enfant, droit d'aviser l'autorité"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.6",
+      "colonnes": [
+       "Ligne ou objectif",
+       "Traitement et modalité chiffrée",
+       "Escalade et durée",
+       "Adaptations grossesse, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "1re ligne, enfant",
+        "Intervention précoce : service éducatif itinérant, logopédie, psychomotricité 1 à 2 séances par semaine",
+        "Dès le diagnostic et jusqu'à l'entrée à l'école, puis pédagogie spécialisée",
+        "Grossesse et sujet âgé : sans objet chez l'enfant ; DFGe inférieur à 30 : sans objet pour les mesures non pharmacologiques"
+       ],
+       [
+        "2e ligne, TDAH associé dès 6 ans",
+        "Méthylphénidate 0,3 mg par kg par dose, titration jusqu'à 1 mg par kg par jour, maximum 60 mg par jour",
+        "Réévaluation à 4 à 6 semaines puis tous les 3 mois",
+        "Cardiopathie : avis cardiologique avant traitement ; DFGe inférieur à 30 : prudence et surveillance tensionnelle"
+       ],
+       [
+        "3e ligne, troubles du comportement sévères dès 5 ans",
+        "Rispéridone 0,25 à 0,5 mg par jour, maximum 1,5 mg par jour selon le poids",
+        "Durée limitée avec réévaluation tous les 3 mois",
+        "DFGe inférieur à 30 : dose réduite de moitié ; surveillance du poids et de la glycémie"
+       ],
+       [
+        "Sevrage maternel",
+        "Lorazépam 1 à 2,5 mg toutes les 6 à 8 heures selon le score de sevrage, thiamine 100 à 300 mg par jour",
+        "Décroissance sur 5 à 7 jours en milieu hospitalier",
+        "Grossesse : sevrage hospitalier avec surveillance fœtale ; sujet âgé : doses réduites ; DFGe inférieur à 30 : prudence"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "dx7",
+     "type": "profil",
+     "label": "Microcéphalie génétique ou syndromique (trisomie 21, syndrome de Rett, microcéphalie primaire)",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une microcéphalie avec dysmorphie, régression ou épilepsie oriente vers une cause génétique ou syndromique.",
+     "si": "L'enfant présente une microcéphalie avec dysmorphie, retard ou régression du développement, épilepsie ou stéréotypies des mains.",
+     "geste": "Le médecin adresse en génétique et en neuropédiatrie, exclut une maladie métabolique traitable comme le déficit en GLUT1 devant une régression et traite une crise de plus de 5 minutes par le midazolam buccal.",
+     "mecanisme": {
+      "declencheur": "Une anomalie chromosomique ou génique perturbe la prolifération neuronale ou la synapse.",
+      "cascade": "Le cerveau produit moins de neurones ou perd ses connexions.",
+      "consequence_cible": "Le cerveau reste petit avec un retard et une épilepsie ; le diagnostic génétique guide la surveillance."
+     },
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "Q02",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "La régression psychomotrice impose d'exclure une maladie métabolique traitable comme le déficit en GLUT1.",
+       "Une crise épileptique de plus de 5 minutes impose un traitement par benzodiazépine.",
+       "L'allongement du QT dans le syndrome de Rett impose un électrocardiogramme au diagnostic puis chaque année.",
+       "Une faiblesse des jambes chez un enfant trisomique impose une IRM cervicale urgente."
+      ],
+      "diagnostic": [
+       "Le caryotype confirme la trisomie 21 et distingue la forme libre de la translocation qui impose un caryotype parental.",
+       "La mutation MECP2 confirme le syndrome de Rett dans plus de 95 % des formes typiques.",
+       "L'analyse chromosomique sur puce à ADN est l'examen de première ligne avec un rendement d'environ 15 %."
+      ],
+      "conduite_aigue": [
+       "Une crise de plus de 5 minutes impose un traitement immédiat par midazolam buccal.",
+       "Le lévétiracétam intraveineux à 40 à 60 mg par kg est la deuxième ligne de l'état de mal épileptique.",
+       "Le valproate est contre-indiqué en cas de suspicion de maladie mitochondriale liée à POLG.",
+       "Chez l'enfant non verbal, une agitation nouvelle impose la recherche d'une douleur, d'une fracture ou d'une constipation."
+      ],
+      "protocole_lignes": [
+       "1re ligne, crise de plus de 5 minutes | Midazolam buccal : 2,5 mg de 3 à 12 mois, 5 mg de 1 à 5 ans, 7,5 mg de 5 à 10 ans, 10 mg après 10 ans | Deuxième dose ou appel aux urgences si la crise persiste 10 minutes | Grossesse : dose adulte de 10 mg ; sujet âgé : surveillance respiratoire ; DFGe …",
+       "2e ligne, état de mal épileptique | Lévétiracétam IV 40 à 60 mg par kg, maximum 4500 mg, en 5 à 10 minutes | Phénobarbital ou valproate si échec, soins intensifs | DFGe inférieur à 30 : dose d'entretien réduite ; valproate exclu si suspicion POLG ou grossesse",
+       "3e ligne, épilepsie de fond | Lévétiracétam 10 mg par kg deux fois par jour, jusqu'à 30 mg par kg deux fois par jour | Ajout du valproate 10 à 30 mg par kg par jour si échec, régime cétogène si pharmacorésistance | Fille pubère sous valproate : programme de prévention de la grossesse ; DFGe …",
+       "Déficit en GLUT1 | Régime cétogène avec rapport lipides sur non-lipides de 3 à 4 pour 1 | Poursuivi au moins jusqu'à l'adolescence | Surveillance des lithiases rénales, des lipides et de la croissance"
+      ],
+      "pkpd": [
+       "Lévétiracétam — 10 mg par kg deux fois par jour, jusqu'à 30 mg par kg deux fois par jour ; dose de charge IV 40 à 60 mg par kg ; DFGe inférieur à 30 : dose réduite de moitié",
+       "Acide valproïque — 10 à 15 mg par kg par jour, augmentation jusqu'à 20 à 30 mg par kg par jour en 2 prises ; grossesse : contre-indiqué sauf absence d'alternative ; DFGe inférieur à 30 : prudence",
+       "Midazolam (voie buccale) — 2,5 mg de 3 à 12 mois, 5 mg de 1 à 5 ans, 7,5 mg de 5 à 10 ans, 10 mg de 10 à 18 ans ; DFGe inférieur à 30 : prudence",
+       "Lévothyroxine (Euthyrox, AIPS 54949) — Nouveau-né : 10 à 15 µg par kg par jour ; enfant : selon le poids et la TSH ; grossesse : dose augmentée de 25 à 30 % ; sujet âgé : début à 12,5 à 25 µg par …",
+       "Cholécalciférol (vitamine D3) — 400 UI par jour la première année, 600 à 1000 UI par jour chez l'enfant à risque ; DFGe inférieur à 30 : surveillance de la calcémie ; grossesse : 600 UI par jour"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle : Notices officielles du lévétiracétam, du valproate, du midazolam buccal et de la lévothyroxine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies Euthyrox et spécialités de lévétiracétam et de midazolam buccal",
+       "Société suisse de pédiatrie (Swiss Paediatrics) : Courbes de croissance suisses fondées sur les références de l'OMS",
+       "Département fédéral de l'intérieur : Ordonnance sur les prestations de l'assurance des soins (OPAS)"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.7",
+      "colonnes": [
+       "Ligne ou objectif",
+       "Traitement et modalité chiffrée",
+       "Escalade et durée",
+       "Adaptations grossesse, sujet âgé, DFGe inférieur à 30"
+      ],
+      "lignes": [
+       [
+        "1re ligne, crise de plus de 5 minutes",
+        "Midazolam buccal : 2,5 mg de 3 à 12 mois, 5 mg de 1 à 5 ans, 7,5 mg de 5 à 10 ans, 10 mg après 10 ans",
+        "Deuxième dose ou appel aux urgences si la crise persiste 10 minutes",
+        "Grossesse : dose adulte de 10 mg ; sujet âgé : surveillance respiratoire ; DFGe inférieur à 30 : prudence"
+       ],
+       [
+        "2e ligne, état de mal épileptique",
+        "Lévétiracétam IV 40 à 60 mg par kg, maximum 4500 mg, en 5 à 10 minutes",
+        "Phénobarbital ou valproate si échec, soins intensifs",
+        "DFGe inférieur à 30 : dose d'entretien réduite ; valproate exclu si suspicion POLG ou grossesse"
+       ],
+       [
+        "3e ligne, épilepsie de fond",
+        "Lévétiracétam 10 mg par kg deux fois par jour, jusqu'à 30 mg par kg deux fois par jour",
+        "Ajout du valproate 10 à 30 mg par kg par jour si échec, régime cétogène si pharmacorésistance",
+        "Fille pubère sous valproate : programme de prévention de la grossesse ; DFGe inférieur à 30 : lévétiracétam réduit de moitié"
+       ],
+       [
+        "Déficit en GLUT1",
+        "Régime cétogène avec rapport lipides sur non-lipides de 3 à 4 pour 1",
+        "Poursuivi au moins jusqu'à l'adolescence",
+        "Surveillance des lithiases rénales, des lipides et de la croissance"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "dx10",
+     "type": "profil",
+     "label": "Maladie de surcharge lysosomale ou leucodystrophie (mucopolysaccharidose, Canavan, Alexander)",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une macrocéphalie avec régression, organomégalie, raideur articulaire ou spasticité oriente vers une maladie de surcharge ou une leucodystrophie.",
+     "si": "L'enfant présente une macrocéphalie avec régression psychomotrice, traits grossiers, hépatosplénomégalie, raideur articulaire, apnées ou spasticité.",
+     "geste": "Le médecin soulage par le paracétamol en évitant les opioïdes qui aggravent les apnées, prévoit toute anesthésie avec une intubation par fibroscopie rachis neutre, demande un avis neurochirurgical rapide devant une hydrocéphalie symptomatique et traite une crise de plus de 5 minutes comme un état de mal.",
+     "mecanisme": {
+      "declencheur": "Un déficit enzymatique lysosomal ou une anomalie de la myéline s'installe.",
+      "cascade": "Les substrats s'accumulent dans les tissus et la substance blanche se détruit.",
+      "consequence_cible": "La tête grossit et l'enfant régresse ; l'enzymothérapie ou la greffe ralentissent certaines formes."
+     },
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "E76.3",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "La compression médullaire cervicale haute peut évoluer vers une tétraplégie.",
+       "Les apnées obstructives nécessitent une polysomnographie dès les premiers signes.",
+       "Toute anesthésie impose une planification experte en raison d'une intubation difficile.",
+       "L'état de mal épileptique et les fausses routes menacent l'enfant atteint de leucodystrophie."
+      ],
+      "diagnostic": [
+       "Le dosage des glycosaminoglycanes urinaires est l'examen de dépistage des mucopolysaccharidoses.",
+       "Une activité enzymatique effondrée confirme le diagnostic biochimique de MPS.",
+       "Un pic de NAA à la spectroscopie est presque spécifique de la maladie de Canavan."
+      ],
+      "conduite_aigue": [
+       "Le paracétamol est l'antalgique de base, alors que les opioïdes aggravent les apnées.",
+       "L'intubation par fibroscopie avec rachis neutre est la technique de référence.",
+       "Une bradycardie avec hypertension artérielle traduit une hypertension intracrânienne sévère.",
+       "Une crise de plus de 5 minutes est traitée comme un état de mal épileptique."
+      ],
+      "protocole_lignes": [
+       "MPS I sévère avant 2 à 2,5 ans | Laronidase 0,58 mg/kg IV par semaine | Greffe de cellules souches hématopoïétiques | Essais de thérapie génique en centre universitaire | Enzymothérapie autour de la greffe ; suivi à vie ; grossesse : avis spécialisé",
+       "MPS I atténuée ou MPS II | Laronidase 0,58 mg/kg ou idursulfase 0,5 mg/kg IV par semaine | Prémédication par paracétamol et antihistaminique si réaction | Ralentissement du débit, centre expert si anaphylaxie | Traitement à vie ; pas d'adaptation rénale ; sujet âgé : surveillance cardiaque",
+       "Spasticité des leucodystrophies | Baclofène 0,3 mg/kg par jour en 3 prises | Augmentation progressive jusqu'à 2 mg/kg par jour | Toxine botulique ou baclofène intrathécal | Réduction si DFGe inférieur à 30 ; jamais d'arrêt brutal",
+       "Épilepsie associée | Lévétiracétam 10 mg/kg 2 fois par jour | Augmentation jusqu'à 30 mg/kg 2 fois par jour | Association avec valproate ou lacosamide selon le neuropédiatre | Réduction de dose si DFGe inférieur à 30 ; grossesse : lévétiracétam préféré"
+      ],
+      "pkpd": [
+       "Laronidase (Aldurazyme) — 0,58 mg/kg IV une fois par semaine en perfusion de 3 à 4 heures avec augmentation progressive du débit ; aucune adaptation rénale",
+       "Idursulfase (Elaprase) — 0,5 mg/kg IV une fois par semaine en perfusion de 3 heures ; aucune adaptation rénale ou hépatique",
+       "Lévétiracétam (Keppra et génériques) — Enfant : 10 mg/kg 2 fois par jour, jusqu'à 30 mg/kg 2 fois par jour ; réduction si DFGe inférieur à 30",
+       "Baclofène (Lioresal et génériques) — Enfant : 0,3 mg/kg par jour en 3 prises, augmentation progressive jusqu'à 2 mg/kg par jour ; réduction si DFGe inférieur à 30",
+       "Paracétamol (Dafalgan, n° 47503) — Enfant : 15 mg/kg toutes les 6 heures, maximum 60 mg/kg par jour ; intervalle de 8 heures si DFGe inférieur à 30"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Aldurazyme, Elaprase, lévétiracétam, baclofène, Dafalgan (n° 47503)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des enzymes recombinantes, antiépileptiques et myorelaxants",
+       "Office fédéral des assurances sociales : Ordonnance concernant les infirmités congénitales et liste des infirmités congénitales",
+       "Pédiatrie Suisse : Courbes de croissance suisses fondées sur les références de l'OMS"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.10",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "MPS I sévère avant 2 à 2,5 ans",
+        "Laronidase 0,58 mg/kg IV par semaine",
+        "Greffe de cellules souches hématopoïétiques",
+        "Essais de thérapie génique en centre universitaire",
+        "Enzymothérapie autour de la greffe ; suivi à vie ; grossesse : avis spécialisé"
+       ],
+       [
+        "MPS I atténuée ou MPS II",
+        "Laronidase 0,58 mg/kg ou idursulfase 0,5 mg/kg IV par semaine",
+        "Prémédication par paracétamol et antihistaminique si réaction",
+        "Ralentissement du débit, centre expert si anaphylaxie",
+        "Traitement à vie ; pas d'adaptation rénale ; sujet âgé : surveillance cardiaque"
+       ],
+       [
+        "Spasticité des leucodystrophies",
+        "Baclofène 0,3 mg/kg par jour en 3 prises",
+        "Augmentation progressive jusqu'à 2 mg/kg par jour",
+        "Toxine botulique ou baclofène intrathécal",
+        "Réduction si DFGe inférieur à 30 ; jamais d'arrêt brutal"
+       ],
+       [
+        "Épilepsie associée",
+        "Lévétiracétam 10 mg/kg 2 fois par jour",
+        "Augmentation jusqu'à 30 mg/kg 2 fois par jour",
+        "Association avec valproate ou lacosamide selon le neuropédiatre",
+        "Réduction de dose si DFGe inférieur à 30 ; grossesse : lévétiracétam préféré"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucun drapeau rouge"
+  },
+  {
+   "de": "dx11",
+   "vers": "dx3",
+   "type": "transverse",
+   "label": "hydrocéphalie dérivée"
+  },
+  {
+   "de": "dx13",
+   "vers": "dx3",
+   "type": "transverse",
+   "label": "hydrocéphalie post-hémorragique"
+  },
+  {
+   "de": "dx8",
+   "vers": "dx2",
+   "type": "transverse",
+   "label": "collection péricérébrale"
+  },
+  {
+   "de": "dx9",
+   "vers": "dx3",
+   "type": "transverse",
+   "label": "hydrocéphalie obstructive"
+  },
+  {
+   "de": "dx15",
+   "vers": "dx5",
+   "type": "transverse",
+   "label": "craniosténose"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx7",
+   "type": "transverse",
+   "label": "microcéphalie congénitale"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx2",
+   "type": "transverse",
+   "label": "macrocéphalie bénigne"
+  },
+  {
+   "de": "dx2",
+   "vers": "dx8",
+   "type": "retour",
+   "label": "hématome sous-dural découvert"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx3",
+   "type": "retour",
+   "label": "cassure vers le haut"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx14",
+   "type": "retour",
+   "label": "convulsions"
+  },
+  {
+   "de": "dx5",
+   "vers": "dx15",
+   "type": "retour",
+   "label": "hypertension intracrânienne"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

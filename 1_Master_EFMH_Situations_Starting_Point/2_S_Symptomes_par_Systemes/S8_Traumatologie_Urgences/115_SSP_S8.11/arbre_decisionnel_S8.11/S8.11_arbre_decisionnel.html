@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S8.11</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 115,
+  "code": "S8.11",
+  "titre": "Traumatismes thoraciques",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/115_SSP_S8.11/json_S8.11_à_Auditer",
+  "regle_or": "Le médecin recherche d'abord au lit un pneumothorax compressif, une tamponnade, un hémothorax massif et une plaie soufflante, les traite avant toute imagerie et pense à l'aorte devant toute décélération violente."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient souffre du thorax, respire mal ou présente une plaie thoracique après un traumatisme.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S8.11 · Traumatismes thoraciques",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un traumatisme du thorax peut léser la paroi, la plèvre, le poumon, le cœur, les gros vaisseaux et le diaphragme.",
+     "si": "Le patient a subi un choc, un écrasement ou une plaie du thorax, et il souffre ou s'essouffle.",
+     "geste": "Le médecin mesure la saturation, la fréquence respiratoire, le pouls et la pression, ausculte les deux champs, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'énergie du choc comprime ou perfore les structures du thorax.",
+      "cascade": "L'air ou le sang envahissent la plèvre ou le péricarde.",
+      "consequence_cible": "La ventilation et la circulation s'effondrent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La respiration ou la circulation sont-elles menacées ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Saturation · auscultation · jugulaires · pression",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une détresse respiratoire, un état de choc, un silence auscultatoire ou une plaie soufflante imposent l'appel au 144 et un geste avant toute imagerie.",
+     "si": "Le patient s'asphyxie, a la pression basse, des jugulaires turgescentes ou une plaie qui aspire l'air.",
+     "geste": "Le médecin donne de l'oxygène, décomprime un pneumothorax sous tension, couvre une plaie soufflante, pose deux voies veineuses et réalise une échographie eFAST.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'air ou le sang compriment le poumon et le cœur.",
+      "cascade": "Le retour veineux diminue et l'oxygénation chute.",
+      "consequence_cible": "L'arrêt cardiaque survient en quelques minutes."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un pneumothorax compressif, une tamponnade, un hémothorax massif, une plaie soufflante, un volet, une rupture de l'aorte ou de la trachée menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "compressif",
+     "type": "rouge",
+     "label": "Pneumothorax compressif",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une détresse respiratoire avec silence, tympanisme et jugulaires turgescentes impose l'exsufflation immédiate.",
+     "si": "Le patient s'asphyxie, un hémithorax reste silencieux et sonne creux, et la pression baisse.",
+     "geste": "Le médecin décomprime à l'aiguille ou par thoracostomie au doigt sans attendre la radiographie, puis pose un drain.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une valve laisse entrer l'air dans la plèvre sans le laisser sortir.",
+      "cascade": "La pression pousse le médiastin et écrase les veines caves.",
+      "consequence_cible": "Le cœur ne se remplit plus et s'arrête."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique immédiat et séquence de décompression du pneumothorax compressif (ATLS et SSMUS)",
+      "colonnes": [
+       "Scénario clinique d'urgence",
+       "Erreur fatale à proscrire",
+       "Protocole gestuel et médicamenteux immédiat",
+       "Relais, drainage et surveillance en réanimation"
+      ],
+      "lignes": [
+       [
+        "Patient en choc obstructif avec silence unilatéral et hyper-tympanisme",
+        "JAMAIS de radiographie thoracique ni de CT avant décompression ; ne pas attendre la déviation trachéale",
+        "1re ligne immédiate : O2 15 L/min + exsufflation par cathéter long 14G (5–8 cm) au 4e–5e EIC ligne axillaire antérieure/moyenne (ATLS 10e édition) ou 2e EIC médio-claviculaire",
+        "Réévaluation PAS/SpO2 immédiate (sifflement d'air salvateur) puis pose immédiate d'un drain thoracique 24–28 Fr ; radiographie de contrôle après pose"
+       ],
+       [
+        "Patient intubé avec explosion des pressions ou échec de l'aiguille 14G",
+        "Poursuivre l'insufflation mécanique à haute pression ou répéter des ponctions courtes inefficaces",
+        "2e ligne d'escalade immédiate : thoracostomie au doigt (incision 2–3 cm au 4e–5e EIC triangle de sécurité, dissection pince et exploration digitale pleurale)",
+        "Insertion immédiate du drain thoracique sous aspiration douce -20 cmH2O jusqu'à tarissement complet de la fuite aérienne ; paracétamol 1 g IV + morphine 2–3 mg IV"
+       ],
+       [
+        "Arrêt cardiaque traumatique en AESP (activité électrique sans pouls)",
+        "Arrêter la réanimation sans avoir décomprimé les deux plèvres",
+        "Thoracostomie au doigt bilatérale salvatrice immédiate au 4e–5e EIC avant arrêt de la réanimation cardio-pulmonaire",
+        "Reprise du débit cardiaque spontané si pneumothorax sous tension isolé ; transfert en soins intensifs et bilan lésionnel secondaire"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "tamponnade",
+     "type": "rouge",
+     "label": "Tamponnade cardiaque traumatique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une hypotension avec jugulaires turgescentes et bruits du cœur assourdis après une plaie précordiale signe une tamponnade.",
+     "si": "Le patient poignardé devant le cœur s'agite, s'essouffle et a la pression basse.",
+     "geste": "Le médecin confirme l'épanchement à l'échographie et organise la thoracotomie, ou ponctionne le péricarde en dernier recours.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le sang s'accumule dans le péricarde inextensible.",
+      "cascade": "Le cœur droit ne se remplit plus.",
+      "consequence_cible": "Le débit cardiaque s'effondre."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique chirurgical et réanimatoire d'urgence face à une tamponnade cardiaque traumatique aiguë",
+      "colonnes": [
+       "Présentation hémodynamique",
+       "Erreur fatale et contre-indications absolues",
+       "Conduite immédiate et protocole médicamenteux (Suisse)",
+       "Voie d'abord chirurgicale et suites postopératoires"
+      ],
+      "lignes": [
+       [
+        "Plaie de la cardiac box avec choc obstructif et eFAST positif (< 30 s)",
+        "PROSCRIRE tout AINS (ibuprofène/diclofénac) ; ne jamais attendre CT-scan, radiographie ni ECG avant bloc",
+        "1re ligne immédiate : O2 15 L/min + remplissage cristalloïde prudent (500 mL NaCl 0,9 % ou Ringer) pour maintenir la précharge + préparation bloc ; antalgie post-incision paracétamol 1 g IV + morphine 2–3 mg IV",
+        "Transfert direct au bloc : sternotomie médiane ou thoracotomie antéro-latérale gauche avec péricardotomie et suture myocardique ; survie > 70–80 % si VD isolé"
+       ],
+       [
+        "Bloc opératoire momentanément inaccessible avec dégradation rapide (pont d'attente)",
+        "Considérer la ponction à l'aiguille comme définitive (sang souvent cailloté) ou tarder à préparer l'incision",
+        "2e ligne de sauvetage temporaire : péricardiocentèse sous-xiphoïdienne écho-guidée de 10–20 mL uniquement comme pont vers la chirurgie ouverte",
+        "Poursuite immédiate vers thoracotomie ou sternotomie dès ouverture de salle ; soins intensifs avec drains médiastinaux et monitoring invasif"
+       ],
+       [
+        "Arrêt cardiaque traumatique en AESP après plaie pénétrante (< 15 min de signes de vie)",
+        "Poursuivre uniquement un massage cardiaque externe sur un sac péricardique bloqué par caillots",
+        "Escalade ultime en déchocage : thoracotomie de ressuscitation antéro-latérale gauche immédiate (4e–5e EIC gauche) + péricardotomie",
+        "Évacuation des caillots, contrôle digital de la plaie, cardiorraphie, massage interne et clampage aortique ; relais bloc et soins intensifs"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "hemomassif",
+     "type": "rouge",
+     "label": "Hémothorax massif",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un choc avec jugulaires plates et matité d'un hémithorax signe un hémothorax massif.",
+     "si": "Le patient blessé au thorax est en choc, un hémithorax est mat et silencieux.",
+     "geste": "Le médecin pose deux voies veineuses, transfuse, donne l'acide tranexamique selon la fiche, draine la plèvre et appelle le chirurgien.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un vaisseau intercostal, pulmonaire ou un gros tronc saigne dans la plèvre.",
+      "cascade": "Le sang comprime le poumon et vide le volume circulant.",
+      "consequence_cible": "Le choc hémorragique tue sans thoracotomie."
+     },
+     "traitement": {
+      "titre": "Protocole d'urgence et transfusion massive dans l'hémothorax massif aigu (ATLS / SSMI / SSCT)",
+      "colonnes": [
+       "Critère ou phase critique",
+       "Signes et seuils décisionnels exacts",
+       "Protocole thérapeutique immédiat et posologies suisses",
+       "Pièges critiques à éviter"
+      ],
+      "lignes": [
+       [
+        "Identification et réanimation hémostatique initiale (H0)",
+        "Choc hypovolémique + veines jugulaires PLATES + silence auscultatoire + MATITÉ franche ; eFAST pleurale massive (< 2 min)",
+        "2 grosses VVP (14–16G) ; protocole transfusion massive 1:1:1 (CE : PFC : plaquettes) + acide tranexamique 1 g IV en 10 min (< 3 h post-trauma) puis 1 g/8 h ; ZÉRO AINS",
+        "Ne jamais envoyer un blessé choqué instable au CT ; ne pas différer transfusion avant drainage (risque désamorçage)"
+       ],
+       [
+        "Drainage pleural de gros calibre",
+        "Critères chirurgicaux : >= 1 500 mL d'emblée à l'ouverture OU débit > 200 mL/h pendant 2–4 heures consécutives",
+        "Drain 28–32 Fr au 5e EIC ligne axillaire moyenne (bord supérieur côte inférieure), direction postéro-basale, autotransfusion si disponible ; céfazoline 2 g IV × 24 h",
+        "JAMAIS utiliser drain fin 14 Fr (caillote) ; JAMAIS clamper un drain qui saigne abondamment"
+       ],
+       [
+        "Hémostase chirurgicale ou endovasculaire",
+        "Saignement artériel systémique (mammaire interne, artère intercostale) ou plaie hilaire pulmonaire",
+        "Thoracotomie d'hémostase immédiate au bloc ; corriger triade létale (T > 36 °C, Ca2+ > 1,1 mmol/L, fibrinogène ROTEM) ; embolisation seulement si stabilité franche après drainage",
+        "Antagoniser immédiatement tout AVK (CCP + vit K) ou AOD (idarucizumab / andexanet) si patient anticoagulé"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "ouvert",
+     "type": "rouge",
+     "label": "Pneumothorax ouvert (plaie soufflante)",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une plaie thoracique qui aspire l'air à l'inspiration impose un pansement occlusif à trois côtés ou à valve.",
+     "si": "Le patient présente une plaie du thorax qui fait un bruit de succion et des bulles.",
+     "geste": "Le médecin donne de l'oxygène, couvre la plaie d'un pansement à valve et pose un drain à distance de la plaie.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'air entre par la plaie plutôt que par la trachée.",
+      "cascade": "Le poumon se rétracte du côté blessé.",
+      "consequence_cible": "La ventilation s'effondre."
+     },
+     "traitement": {
+      "titre": "Protocole d'urgence de la plaie thoracique soufflante et posologies (Fenêtre Omniscient 1)",
+      "colonnes": [
+       "Étape chronologique",
+       "Action médicale ou chirurgicale",
+       "Posologie / Paramètres suisses (Compendium/AIPS)",
+       "Piège fatal à éviter"
+      ],
+      "lignes": [
+       [
+        "0–2 min (Préhospitalier / Déchoquage)",
+        "Oxygénothérapie + Valve unidirectionnelle immédiate",
+        "O2 10–15 L/min au masque à haute concentration ; pansement occlusif fixé sur 3 CÔTÉS ou valve dédiée (Asherman / Russell Chest Seal)",
+        "NE JAMAIS fermer hermétiquement sur 4 côtés sans drain préalable -> pneumothorax sous tension mortel ; surveiller colmatage caillot (effet burp)"
+       ],
+       [
+        "2–10 min (Salle de déchoquage)",
+        "Drainage thoracique À DISTANCE + Analgésie locale et titrée",
+        "Lidocaïne 1 % locale (max 4,5 mg/kg) + Fentanyl 25–50 microgrammes IV + Paracétamol 1 g IV ; drain 24–28 Fr au 4e–5e EIC triangle de sécurité sous -20 cmH2O",
+        "NE JAMAIS insérer le drain directement à travers la plaie soufflante souillée ; proscrire les AINS devant tout risque d'hémothorax"
+       ],
+       [
+        "10–30 min (Prophylaxie infectieuse)",
+        "Antibioprophylaxie et couverture antitétanique OFSP",
+        "Amoxicilline-acide clavulanique 1,2 g IV q8h (ou Céfazoline 2 g IV) ; vaccin dT/dTpa si dernier rappel > 5 ans + Immunoglobulines tétaniques 250 UI IM si statut incomplet",
+        "Ne pas négliger une plaie pénétrante souillée (risque d'empyème pleural et de tétanos) ; inspecter dos et aire cardiaque (eFAST tamponnade)"
+       ],
+       [
+        "Bloc opératoire (Temps définitif)",
+        "Parage, exploration VATS et fermeture anatomique",
+        "Débridement des tissus dévitalisés, hémostase artère intercostale, exploration VATS ± reconstruction prothétique si large brèche",
+        "Ne jamais suturer superficiellement aux urgences sans exploration profonde ni maintien d'un drain perméable sous aspiration"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "volet",
+     "type": "rouge",
+     "label": "Volet costal",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un segment de paroi qui rentre à l'inspiration signe un volet costal.",
+     "si": "Le patient a plusieurs côtes cassées et une partie du thorax bouge à contretemps.",
+     "geste": "Le médecin donne de l'oxygène, assure une analgésie puissante, proscrit le bandage serré et prépare une ventilation si l'hypoxie s'aggrave.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Plusieurs côtes cassées en deux endroits libèrent un segment de paroi.",
+      "cascade": "Le segment rentre à l'inspiration et la contusion pulmonaire sous-jacente aggrave l'hypoxie.",
+      "consequence_cible": "L'insuffisance respiratoire s'installe."
+     },
+     "traitement": {
+      "titre": "Protocole d'urgence, analgésie locorégionale et ventilation (Fenêtre Omniscient 1)",
+      "colonnes": [
+       "Palier thérapeutique",
+       "Option de référence suisse",
+       "Posologie et paramètres (Compendium/AIPS)",
+       "Contre-indications et pièges vitaux"
+      ],
+      "lignes": [
+       [
+        "Analgésie locorégionale de 1re ligne (volet bilatéral/étendu)",
+        "Péridurale thoracique continue (Ropivacaïne + Fentanyl)",
+        "Ropivacaïne 0,15 à 0,2 % (1,5–2 mg/mL) + Fentanyl 2 microgrammes/mL en perfusion continue péridurale à 4–8 mL/h après test de sécurité ; cible EVA < 3/10 à la toux",
+        "Contre-indiquée si coagulopathie, anticoagulation active, choc non stabilisé ou fracture rachidienne instable"
+       ],
+       [
+        "Alternative locorégionale unilatérale ou si coagulopathie",
+        "Bloc paravertébral continu ou Bloc ESP / Serratus antérieur échoguidé",
+        "Ropivacaïne 0,2 % (bolus initial 15–20 mL puis 5–8 mL/h sur cathéter) ; complétée par Paracétamol 1 g IV toutes les 6 h (max 4 g/j) ± Kétamine 0,1–0,2 mg/kg/h",
+        "Prudence stricte avec les AINS (risque hémorragique sur contusion pulmonaire/viscérale et néphrotoxicité) ; limiter les morphiniques IV isolés"
+       ],
+       [
+        "Support ventilatoire précoce (stabilisation pneumatique interne)",
+        "Ventilation Non Invasive (VNI : BiPAP / CPAP) ou Optiflow intercalé",
+        "PEP (EPAP) 5 à 8 cmH2O + Aide inspiratoire (IPAP) 10 à 14 cmH2O pour volume courant 6–8 mL/kg ; séances fréquentes dès contrôle de la douleur",
+        "JAMAIS de VNI avant d'avoir drainé tout pneumothorax même minime ; contre-indiquée si coma (Glasgow <= 8), agitation ou choc"
+       ],
+       [
+        "Décompensation ou échec de sevrage",
+        "Intubation + Ventilation protectrice et Ostéosynthèse costale < 72 h",
+        "Critères : épuisement, PaO2 < 60 mmHg ou PaCO2 > 50 mmHg -> Vt 6 mL/kg poids idéal, Pplat < 30 cmH2O ; Ostéosynthèse plaques verrouillées en titane < 72 h",
+        "Ne jamais poser de strapping circulaire autour du thorax ; éviter l'hyperhydratation par cristalloïdes aggravant la contusion"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "aorte",
+     "type": "rouge",
+     "label": "Rupture de l'isthme de l'aorte",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une décélération violente impose de rechercher une rupture de l'aorte même si la radiographie paraît normale.",
+     "si": "Le patient a subi un accident à haute vitesse ou une chute de grande hauteur.",
+     "geste": "Le médecin contrôle la pression selon la fiche, demande un angioscanner et appelle le chirurgien vasculaire.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La décélération cisaille l'aorte à l'endroit où elle est fixée.",
+      "cascade": "Seule l'adventice retient encore le sang.",
+      "consequence_cible": "La rupture complète tue en quelques minutes."
+     },
+     "traitement": {
+      "titre": "Protocole d'urgence et thérapeutique anti-impulsive (Fenêtre Omniscient 1)",
+      "colonnes": [
+       "Phase clinique",
+       "Objectif et médicament",
+       "Posologie et cible suisse (Compendium/AIPS)",
+       "Piège vital à éviter"
+      ],
+      "lignes": [
+       [
+        "Suspicion immédiate en salle de déchoquage",
+        "Contrôle anti-impulsif de 1re intention : Esmolol IV (Brevibloc)",
+        "Charge prudente 0,5 mg/kg IV en 1 min (omise si volémie précaire) puis perfusion continue 50 à 200 microgrammes/kg/min ; cibles strictes FC < 80 bpm et PAS 100 à 120 mmHg",
+        "Ne jamais différer le bêtabloquage chez un patient normotendu ou hypertendu en attendant la confirmation scannographique finale"
+       ],
+       [
+        "Alternative anti-impulsive ou HTA réfractaire",
+        "Labétalol IV ou association séquentielle bêtabloquant + Nicardipine IV",
+        "Labétalol 10 à 20 mg IV lent sur 2 min renouvelable puis perfusion 0,5 à 2 mg/min ; Nicardipine 2,5 à 10 mg/h uniquement APRÈS freinage bêta adrénergique acquis",
+        "Proscrire la nicardipine ou tout vasodilatateur pur en monothérapie initiale (tachycardie réflexe et hausse du dP/dt provoquant la rupture secondaire)"
+       ],
+       [
+        "Analgésie d'urgence et sédation d'intubation",
+        "Fentanyl IV ou Morphine IV titrée ; proscription absolue des AINS",
+        "Fentanyl 25 à 50 microgrammes IV titrés (ou Morphine 2 à 3 mg IV toutes les 5 min) ; induction séquence rapide sous analgésie opioïde forte (Sufentanil)",
+        "Proscrire les AINS (saignement, insuffisance rénale sous contraste iodé) et prévenir tout pic tensionnel à la laryngoscopie"
+       ],
+       [
+        "Réparation définitive selon grade SVS",
+        "Endoprothèse aortique thoracique (TEVAR) vs suivi armé",
+        "Grades III et IV (et grade II évolutif) : TEVAR urgente en salle hybride ; monitorage par cathéter artériel radial DROIT ; grade I minime : traitement médical et contrôle CT à 48 h et J7",
+        "Ne jamais placer l'unique cathéter artériel au bras gauche avant couverture possible de l'artère sous-clavière gauche ; ne pas drainer brutalement un hémothorax gauche avant contrôle"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "trachee",
+     "type": "rouge",
+     "label": "Rupture trachéo-bronchique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un emphysème sous-cutané massif avec un pneumothorax qui persiste malgré le drain signe une rupture bronchique.",
+     "si": "Le patient a de l'air sous la peau du cou et du thorax et le drain bulle sans arrêt.",
+     "geste": "Le médecin préserve la ventilation spontanée, évite l'intubation à l'aveugle et organise la bronchoscopie en urgence.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La décélération déchire la trachée ou une bronche souche.",
+      "cascade": "L'air fuit dans le médiastin et la plèvre.",
+      "consequence_cible": "La ventilation devient inefficace."
+     },
+     "traitement": {
+      "titre": "Protocole d'urgence et sécurisation des voies aériennes (Fenêtre Omniscient 1)",
+      "colonnes": [
+       "Situation clinique",
+       "Intervention prioritaire et voie d'abord",
+       "Posologie / Paramètres suisses (Compendium/AIPS)",
+       "Piège fatal à éviter"
+      ],
+      "lignes": [
+       [
+        "Suspicion immédiate en ventilation spontanée",
+        "Oxygénothérapie + Bronchoscopie souple vigile sous anesthésie locale topique",
+        "O2 10–15 L/min ; Lidocaïne topique pharyngo-laryngée 2 % (max 4,5 mg/kg) + sédation douce titrée (Rémifentanil faible dose ou Dexmédétomidine) préservant la ventilation spontanée",
+        "NE JAMAIS curariser ni intuber à l'aveugle sous laryngoscopie directe (risque de fausse route médiastinale ou d'avulsion complète)"
+       ],
+       [
+        "Pneumothorax réfractaire à bullage torrentiel continu",
+        "Vérification circuit + Second drain thoracique aspiratif",
+        "Pose d'un 2e drain 24–28 Fr dans le triangle de sécurité sous aspiration contrôlée modérée ; Analgésie par Fentanyl 25–50 microgrammes IV + Paracétamol 1 g IV",
+        "Ne pas monter excessivement l'aspiration (risque de vol ventilatoire à travers la brèche) ; proscrire absolument les AINS"
+       ],
+       [
+        "Intubation guidée par fibroscope souple",
+        "Pontage distal ou intubation sélective de la bronche souche saine",
+        "Sonde armée longue glissée sur fibroscope en aval de la brèche (trachée distale saine ou bronche souche controlatérale saine) ; ventilation protectrice douce Pplat < 25 cmH2O",
+        "Ne jamais gonfler le ballonnet dans la déchirure ni ventiler en forte pression positive avant d'avoir exclu ou ponté la brèche"
+       ],
+       [
+        "Réparation définitive et couverture infectieuse",
+        "Suture chirurgicale précoce + Antibioprophylaxie / Médiastinite",
+        "Thoracotomie D (carène/trachée/bronche D) ou G (bronche G distale), suture résorbable PDS + lambeau vivant ; Céfazoline 2 g IV (ou Pipéracilline-tazobactam 4,5 g IV q6–8h si médiastinite)",
+        "Ne pas négliger une plaie oesophagienne postérieure associée ; planifier d'emblée le suivi endoscopique contre la sténose secondaire"
+       ]
+      ],
+      "fichier": "DX.17.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Lésions intrathoraciques sans détresse immédiate",
+   "question": "Un pneumothorax simple, un hémothorax, une contusion pulmonaire ou myocardique, une rupture du diaphragme ou une asphyxie traumatique expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "pneumo",
+     "type": "profil",
+     "label": "Pneumothorax traumatique simple",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une douleur pleurale avec murmure diminué et tympanisme, sans retentissement circulatoire, signe un pneumothorax simple.",
+     "si": "Le patient a une douleur d'un côté et un murmure diminué après un choc ou une plaie.",
+     "geste": "Le médecin confirme à l'échographie ou à la radiographie et décide du drainage selon la taille et la ventilation prévue.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'air entre dans la plèvre par une brèche du poumon.",
+      "cascade": "Le poumon se rétracte partiellement.",
+      "consequence_cible": "Une ventilation sous pression peut le transformer en pneumothorax compressif."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique du pneumothorax traumatique simple : surveillance vs drainage thoracique (Suisse / ATLS)",
+      "colonnes": [
+       "Situation clinique et taille du pneumothorax",
+       "Protocole thérapeutique chiffré et technique de pose",
+       "Médicaments associés (AIPS / Compendium suisse)",
+       "Surveillance, complications et critères de retrait"
+      ],
+      "lignes": [
+       [
+        "1re ligne : petit pneumothorax (< 1,5 à 2 cm), asymptomatique, SpO2 stable en ventilation spontanée",
+        "Surveillance hospitalière stricte sans drainage immédiat ; position demi-assise à 30–45° ; oxygénothérapie (lunettes 2–4 L/min ou masque haute concentration selon tolérance) pour accélérer la résorption d'azote",
+        "Paracétamol 1000 mg 4 fois par jour IV ou PO (max 4 g/j) +/- titration morphine 2–3 mg IV/5 min si douleur costale associée ; éviter toute ventilation en pression positive ou VNI sans drain",
+        "Monitoring continu SpO2 et fréquence respiratoire ; Rx thorax de contrôle à 6–12 h puis à 24 h ; pose immédiate de drain si extension > 20 %, dyspnée ou indication opératoire"
+       ],
+       [
+        "2e ligne : pneumothorax > 20 %, symptomatique, hémothorax associé, ou AVANT ventilation mécanique / transport aérien Rega",
+        "Drainage thoracique urgent en asepsie chirurgicale : drain de petit/moyen calibre 14 à 24 Fr posé au 4e–5e espace intercostal, ligne axillaire moyenne dans le triangle de sécurité (bord supérieur de la côte inférieure) par dissection mousse sans trocart brutal",
+        "Anesthésie locale par lidocaïne 1 % (10–20 mL jusqu'à la plèvre pariétale, dose max 4,5 mg/kg) + analgésie IV par morphine 2–3 mg/5 min ou fentanyl 25–50 µg IV ; antibioprophylaxie si plaie pénétrante (céfazoline 2 g IV ou amoxicilline-clavulanate 1,2–2,2 g IV)",
+        "Raccordement à système aspiratif scellé sous eau (-10 à -20 cmH2O) ou valve d'Heimlich ; Rx thorax immédiate après pose ; NE JAMAIS CLAMPER un drain qui bulle"
+       ],
+       [
+        "3e ligne : échec de réexpansion, fuite aérienne > 5–7 jours ou transformation compressive",
+        "Vérifier perméabilité/coudure du drain et aspiration ; si fuite persistante (fistule bronchopleurale) : avis chirurgie thoracique urgent pour second drain ou vidéothoracoscopie (VATS) ; si choc compressif : exsufflation décompressive immédiate 14G puis drain",
+        "Poursuite analgésie multimodale sans dépression respiratoire et thromboprophylaxie par énoxaparine 40 mg SC/j dès stabilisation sans hémorragie active",
+        "Réexpansion complète habituelle en 2 à 5 jours ; retrait après >= 24 h sans bullage et Rx thorax de contrôle avant et après retrait ; suivi pneumologue et chirurgien thoracique"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "hemothorax",
+     "type": "profil",
+     "label": "Hémothorax non massif",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une matité basale avec murmure diminué après un choc signe un hémothorax.",
+     "si": "Le patient souffre de la base du thorax, et la base sonne mat.",
+     "geste": "Le médecin confirme à l'échographie, draine la plèvre et surveille le débit du drain.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un vaisseau de la paroi ou du poumon saigne dans la plèvre.",
+      "cascade": "Le sang comprime la base du poumon.",
+      "consequence_cible": "Un caillot non évacué s'organise ou s'infecte."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique aigu et escalade chirurgicale de l'hémothorax traumatique (Suisse)",
+      "colonnes": [
+       "Situation clinique et volume",
+       "Stratégie de 1re ligne et posologies suisses",
+       "Escalade chirurgicale (2e ligne)",
+       "Surveillance et critères de contrôle"
+      ],
+      "lignes": [
+       [
+        "Hémothorax traumatique non massif stable (inférieur à 1 500 mL)",
+        "O2 pour SpO2 >= 94 pour cent ; paracétamol 1 g IV toutes les 6 heures (max 4 g/j) avec morphine titrée 2 à 3 mg IV toutes les 5 minutes si EVA > 3 ; zéro AINS ; céfazoline 2 g IV pré-incision puis 1 g toutes les 8 heures sur 24 heures ; drain thoracique 28 à 32 Fr au 5e espace intercostal ligne axillaire moyenne sous aspiration à -20 cmH2O",
+        "Si débit > 200 mL/h pendant 2 à 4 heures ou instabilité hémodynamique : appel immédiat chirurgie thoracique pour thoracotomie ou VATS d'hémostase",
+        "Quantification horaire stricte du bocal gradué, radiographie thoracique post-pose et suivi hémoglobine H4–H6"
+       ],
+       [
+        "Hémothorax résiduel cailloté non évacué par le drain (supérieur à 300 mL)",
+        "Vérification mécanique de la perméabilité et de la position du drain au scanner thoracique ; physiothérapie respiratoire intensive sans retard",
+        "Thoracoscopie vidéo-assistée (VATS) précoce entre J3 et J5 pour décaillotage, lavage pleural et libération pulmonaire (prévention empyème et fibrothorax)",
+        "Contrôle radiographique post-VATS, courbe thermique et marqueurs inflammatoires (CRP, leucocytes)"
+       ],
+       [
+        "Patient sous anticoagulants oraux ou antiagrégants avec saignement persistant",
+        "Suspension immédiate de l'antithrombotique ; antagonisation AVK par concentré de complexe prothrombinique (25 à 50 UI/kg IV) et vitamine K1 10 mg IV ; agents spécifiques (idarucizumab 5 g IV si dabigatran, andexanet ou CCP si anti-Xa) selon avis hématologique suisse",
+        "Artério-embolisation intercostale radiologique ou hémostase chirurgicale par VATS si blush actif au CT et saignement continu",
+        "Suivi rapproché de l'hémostase (INR, anti-Xa), débit horaire du drain et bilan transfusionnel (CGR si Hb < 70 à 80 g/L)"
+       ],
+       [
+        "Hémothorax traumatique avec suspicion d'empyème ou fièvre persistante sous drain",
+        "Prélèvements microbiologiques pleuraux et hémocultures avant antibiothérapie probabiliste élargie par amoxicilline-acide clavulanique 2,2 g IV toutes les 8 heures ou céfazoline plus métronidazole selon avis infectiologique",
+        "Décaillotage et décortication pleurale précoce par VATS dès collection cloisonnée purulente ou pH pleural < 7,20",
+        "Surveillance quotidienne de la CRP, de la courbe thermique, du débit purulent et de la réexpansion complète au CT"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "contusionpulm",
+     "type": "profil",
+     "label": "Contusion pulmonaire",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une hypoxémie qui s'aggrave dans les heures suivant un choc violent signe une contusion pulmonaire.",
+     "si": "Le patient s'essouffle progressivement après un choc violent, avec des crépitants localisés.",
+     "geste": "Le médecin donne de l'oxygène, limite les perfusions, assure l'analgésie et demande un scanner.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le choc fait saigner les alvéoles.",
+      "cascade": "Le sang et l'œdème empêchent les échanges gazeux.",
+      "consequence_cible": "L'hypoxémie culmine après un à deux jours."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de réanimation et ventilation protectrice de la contusion pulmonaire (Suisse / SSMI)",
+      "colonnes": [
+       "Palier de gravité respiratoire",
+       "Stratégie ventilatoire, restriction hydrique et posologies (AIPS)",
+       "Mesures proscrites et précautions critiques",
+       "Escalade et surveillance intensive"
+      ],
+      "lignes": [
+       [
+        "1re ligne : contusion modérée sans détresse immédiate (PaO2/FiO2 > 200–300, patient alerte)",
+        "Oxygénothérapie (lunettes ou masque pour SpO2 92–96 %), position proclive 30°, restriction hydrique prudente (apports de base 20–25 mL/kg/j une fois la volémie stabilisée, éviter surcharge de cristalloïdes) ; paracétamol 1000 mg 4×/j IV + titration morphine 2–3 mg IV/5 min",
+        "PROSCRIRE corticothérapie systémique et antibiothérapie prophylactique systématique ; éviter AINS si hypovolémie ou polytraumatisme ; proscrire perfusion rapide de cristalloïdes hors choc hémorragique actif",
+        "Admission impérative aux soins continus >= 24–48 h ; SpO2 continue, gazométries artérielles répétées et Rx thorax à H24 et H48"
+       ],
+       [
+        "2e ligne : hypoxémie progressive à H6–H48, polypnée > 24–28/min ou volume contus > 20 % (sans coma ni pneumothorax non drainé)",
+        "Ventilation non invasive (VNI) en CPAP (PEP 5–8 cmH2O) ou BiPAP (aide inspiratoire 6–10 cmH2O + PEP 5–8 cmH2O) par séances ou continue ; maintien restriction hydrique prudente ; analgésie optimale +/- bloc locorégional si fractures costales associées",
+        "Vérifier impérativement l'absence de pneumothorax non drainé avant VNI (risque de pneumothorax sous tension) ; proscrire VNI si trouble de conscience, vomissements ou instabilité hémodynamique",
+        "Réévaluation clinique et gazométrique à H1 de VNI : si persistance PaO2/FiO2 < 150–200, polypnée ou épuisement, passer sans délai en 3e ligne"
+       ],
+       [
+        "3e ligne : SDRA constitué (PaO2/FiO2 < 200), échec VNI, coma ou volet costal décompensé",
+        "Intubation orotrachéale et ventilation invasive protectrice : volume courant Vt 6 mL/kg de poids idéal prédit, PEP adaptée (8–14 cmH2O) pour recrutement alvéolaire, pression de plateau < 30 cmH2O ; sédation + curarisation courte ou décubitus ventral si PaO2/FiO2 < 150",
+        "PROSCRIRE les grands volumes courants >= 10 mL/kg (volotraumatisme aggravant le SDRA) ; anticiper le drainage préalable de tout pneumothorax occulte",
+        "Soins intensifs spécialisés ; antibiothérapie ciblée uniquement si pneumonie bactérienne documentée après J3 (sur prélèvements microbiologiques)"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "myocarde",
+     "type": "profil",
+     "label": "Contusion myocardique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie inexpliquée ou une arythmie après un choc précordial signent une contusion myocardique.",
+     "si": "Le patient souffre derrière le sternum après un choc frontal et présente des palpitations.",
+     "geste": "Le médecin enregistre un ECG, dose la troponine et monitore le patient.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cœur est écrasé entre le sternum et le rachis.",
+      "cascade": "Les fibres contuses deviennent électriquement instables.",
+      "consequence_cible": "Une arythmie ou une défaillance cardiaque peuvent survenir."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la contusion myocardique et escalade en soins intensifs (Suisse)",
+      "colonnes": [
+       "Stratification clinique et paraclinique",
+       "Prise en charge de 1re ligne et posologies",
+       "Escalade (2e et 3e lignes)",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "ECG normal ET troponine hs normale à H0 et H3–H6",
+        "Paracétamol 1 g 4×/j PO/IV (max 4 g/j) ; éviter AINS jusqu'à clôture du bilan ; réassurance et traitement des lésions pariétales associées",
+        "Aucune télémétrie prolongée requise (VPN proche de 100 pour cent)",
+        "Réévaluation clinique de la douleur pariétale et consignes de reconsultation si palpitations ou syncope"
+       ],
+       [
+        "Contusion myocardique confirmée (ECG anormal ou troponine hs élevée sans choc)",
+        "Admission en soins continus ou intensifs sous télémétrie continue 24 à 48 heures ; paracétamol 1 g IV 4×/j + morphine titrée 2 à 3 mg IV/5 min ; correction K+ (4,0–4,5 mmol/L) et Mg2+ (sulfate de magnésium 2 g IV si hypomagnésémie)",
+        "En cas d'ESV symptomatiques ou TV non soutenue : métoprolol 2,5 à 5 mg IV/5 min (si FEVG préservée) ou amiodarone 300 mg IV en 20 à 60 minutes ; si BAV haut grade : entraînement électrosystolique",
+        "PROSCRIRE formellement tout AINS (ibuprofène, diclofénac) devant le risque d'hémopéricarde ; ETT urgente + cinétique troponine"
+       ],
+       [
+        "Choc cardiogénique sur dysfonction ventriculaire droite ou arrêt sur commotio cordis",
+        "Choc électrique externe immédiat et RCP SRC si TV/FV ; échocardiographie ETT au lit pour guider remplissage très prudent (éviter surcharge droite)",
+        "Support inotrope par dobutamine 2,5 à 10 µg/kg/min IV continu +/- noradrénaline 0,05 à 0,5 µg/kg/min pour perfusion coronaire droite ; coronarographie si sus-décalage ST systématisé",
+        "Monitorage invasif continu en soins intensifs, contrôle ETT sérié et avis chirurgie cardiaque si rupture valvulaire ou hémopéricarde"
+       ],
+       [
+        "Troubles de conduction traumatiques (BAV 2e degré Mobitz II, BAV complet ou bloc bifasciculaire nouveau)",
+        "Maintien d'une voie veineuse centrale ou périphérique sécurisée, atropine 0,5 à 1 mg IV en attente si bradycardie mal tolérée et patchs d'entraînement transcutané prêts",
+        "Mise en place rapide d'un entraînement électrosystolique temporaire transveineux si pause symptomatique ou échappement instable",
+        "Télémétrie continue 48 à 72 heures minimum jusqu'à récupération de la conduction ou évaluation rythmologique spécialisée"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "diaphragme",
+     "type": "profil",
+     "label": "Rupture traumatique du diaphragme",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des bruits intestinaux dans l'hémithorax gauche après un choc thoraco-abdominal signent une rupture diaphragmatique.",
+     "si": "Le patient s'essouffle et vomit après un choc violent du thorax et de l'abdomen.",
+     "geste": "Le médecin ausculte le thorax, demande un scanner et appelle le chirurgien.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression abdominale brutale déchire le diaphragme.",
+      "cascade": "Les viscères montent dans le thorax.",
+      "consequence_cible": "L'étranglement d'une anse ou la compression du poumon menacent."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique aigu et prise en charge chirurgicale de la rupture diaphragmatique (Suisse)",
+      "colonnes": [
+       "Scénario clinique",
+       "Mesures immédiates de 1re ligne et posologies",
+       "Stratégie chirurgicale (2e ligne)",
+       "Pièges vitaux et surveillance"
+      ],
+      "lignes": [
+       [
+        "Rupture diaphragmatique fermée avec hernie viscérale au CT (coupole gauche 70–80 pour cent)",
+        "O2 pour SpO2 >= 94 pour cent ; pose immédiate d'une sonde nasogastrique (SNG) en aspiration douce pour décomprimer l'estomac hernié ; paracétamol 1 g IV toutes les 6 heures + morphine titrée 2 à 3 mg IV/5 min ; zéro AINS préopératoire ; céfazoline 2 g IV + métronidazole 500 mg IV (ou céfuroxime 1,5 g IV + métronidazole) selon protocole viscéral suisse",
+        "Chirurgie systématique urgente par laparotomie médiane (ou cœlioscopie si patient stable sans polytraumatisme grave) : réduction douce des organes herniés et phrénorraphie par sutures non résorbables (ou prothèse si large défect)",
+        "NE JAMAIS poser de drain thoracique à l'aveugle sans certitude (risque de perforer l'estomac hernié) ; contrôle Rx thorax postopératoire et reprise du transit"
+       ],
+       [
+        "Tamponnade gazeuse gastrique intrathoracique imitant un pneumothorax sous tension",
+        "Pose urgente d'une SNG décompressive immédiate levant la compression médiastinale et pulmonaire ; voies veineuses de gros calibre et réanimation hydro-électrolytique",
+        "Laparotomie urgente immédiate dès décompression pour vérifier l'absence de nécrose ischémique de l'estomac ou du côlon et fermer la coupole",
+        "PIÈGE FATAL : confondre la clarté gastrique avec un pneumothorax sous tension et ponctionner/drainer l'estomac"
+       ],
+       [
+        "Plaie pénétrante de l'aire thoraco-abdominale (T4 à ombilic) avec CT apparemment normal",
+        "Surveillance hémodynamique, prophylaxie antitétanique selon statut vaccinal, antibioprophylaxie IV pré-incision et antalgie par paracétamol sans AINS",
+        "Cœlioscopie (laparoscopie) ou thoracoscopie diagnostique systématique pour inspecter directement toute la coupole et suturer toute brèche millimétrique",
+        "Une brèche méconnue ne cicatrise jamais spontanément et expose des mois/années plus tard à une hernie étranglée (mortalité > 30 pour cent)"
+       ],
+       [
+        "Hernie diaphragmatique étranglée tardive révélée mois ou années après traumatisme ancien",
+        "Décompression immédiate par SNG douce, réanimation hydro-électrolytique IV, antibiothérapie large spectre (céfuroxime ou pipéracilline-tazobactam selon gravité septique) et zéro drainage thoracique aveugle",
+        "Chirurgie combinée urgente (laparotomie et parfois thoracotomie ou VATS) pour réduction, résection digestive si nécrose gastrique/colique et réparation phrénique",
+        "Surveillance en soins intensifs de la viabilité anastomotique, sepsis pleural/médiastinal et bilan hydro-électrolytique quotidien"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "perthes",
+     "type": "profil",
+     "label": "Asphyxie traumatique (syndrome de Perthes)",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un visage violacé avec pétéchies après un écrasement du thorax signe une asphyxie traumatique.",
+     "si": "Le patient a été coincé sous une charge et présente une coloration violette de la tête et du cou.",
+     "geste": "Le médecin donne de l'oxygène, surélève la tête et recherche les lésions thoraciques associées.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La compression du thorax glotte fermée refoule le sang vers les veines de la tête.",
+      "cascade": "Les capillaires de la tête et du cou éclatent.",
+      "consequence_cible": "Des lésions cérébrales et thoraciques peuvent s'y associer."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence et réanimation face à une asphyxie traumatique (syndrome de Perthes)",
+      "colonnes": [
+       "Présentation clinique",
+       "Drapeaux rouges et priorités",
+       "Protocole thérapeutique immédiat (Suisse)",
+       "Escalade, durée et suivi"
+      ],
+      "lignes": [
+       [
+        "Syndrome de Perthes isolé avec patient conscient (Glasgow 15, SpO2 stable)",
+        "Éliminer lésion thoracique cachée (volet, contusion, hémopneumothorax) et atteinte rétinienne avant de rassurer",
+        "1re ligne : oxygénothérapie titrée (cible SpO2 >= 94 %) + position semi-assise à 30 degrés (après exclusion lésion rachis/choc) + paracétamol 1 g 4×/j IV/PO (max 4 g/j)",
+        "Soins intensifs ou continus 24–48 h ; body-CT + fond d'œil ; disparition du masque en 2–3 semaines ; contrôle ophtalmologique si trouble visuel"
+       ],
+       [
+        "Syndrome de Perthes avec détresse respiratoire ou Glasgow <= 8",
+        "Œdème cérébral anoxique, contusion pulmonaire bilatérale sévère, volet costal ou rupture cardiaque",
+        "2e ligne d'escalade : intubation orotrachéale et ventilation mécanique protectrice (Vt 6 mL/kg), sédation, position 30 degrés, NaCl 0,9 % prudent sans surcharge, morphine titrée 2 mg IV si douleur",
+        "Réanimation intensive spécialisée ; drainage thoracique si hémopneumothorax ; monitoring continu Glasgow, gazométrie et lactates"
+       ],
+       [
+        "Atteinte oculaire associée (hémorragie rétinienne ou vitréenne au fond d'œil)",
+        "Baisse brutale d'acuité visuelle ou anomalie papillaire menaçant la vision définitive",
+        "Maintien strict à 30 degrés pour abaisser la pression veineuse épisclérale et rétinienne ; larmes artificielles si chémosis sous-conjonctival ; éviter AINS/antiagrégants",
+        "Relais ophtalmologique spécialisé avec OCT maculaire et suivi jusqu'à résorption complète des hémorragies"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Lésions de la paroi",
+   "question": "Une fracture du sternum, de la scapula, des côtes ou une contusion pariétale expliquent-elles la douleur ?",
+   "noeuds": [
+    {
+     "id": "sternum",
+     "type": "profil",
+     "label": "Fracture du sternum",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur exquise du sternum après une collision frontale impose de rechercher une contusion myocardique.",
+     "si": "Le conducteur ceinturé souffre derrière le sternum après un choc frontal.",
+     "geste": "Le médecin palpe le sternum, enregistre un ECG, dose la troponine et demande une radiographie de profil.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La ceinture ou le volant compriment le sternum.",
+      "cascade": "Le sternum se fracture en regard du cœur.",
+      "consequence_cible": "Une contusion du cœur peut s'y associer."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique gradué et critères d'orientation dans la fracture du sternum (Suisse)",
+      "colonnes": [
+       "Présentation clinique",
+       "Traitement pharmacologique suisse et précautions",
+       "Orientation et durée d'hospitalisation",
+       "Suivi et seuils d'escalade"
+      ],
+      "lignes": [
+       [
+        "Fracture sternale isolée non déplacée, ECG et troponine hs normaux",
+        "Paracétamol 1 g 4×/j PO (max 4 g/j) ; après exclusion formelle de contusion myocardique : ibuprofène 400 à 600 mg 3×/j PO courte durée <= 5 jours avec oméprazole 20 mg/j si risque gastrique (hors IR et grossesse) ; sinon palier II sans AINS",
+        "Retour à domicile possible dès les urgences avec consignes écrites d'alarme",
+        "Réévaluation clinique J7 et J28 ; ostéosynthèse rarissime (réservée au déplacement majeur ou pseudarthrose douloureuse)"
+       ],
+       [
+        "Fracture sternale avec suspicion ou doute initial sur contusion myocardique",
+        "Éviter impérativement tout AINS ; paracétamol 1 g IV/PO toutes les 6 heures et titration morphinique 2 à 3 mg IV toutes les 5 minutes si EVA > 3",
+        "Surveillance hospitalière avec contrôle ECG et troponine hs à H3–H6 puis télémétrie 24 heures si anomalie",
+        "Échocardiographie transthoracique (ETT) si ECG anormal ou troponine hs élevée ; avis cardiologique"
+       ],
+       [
+        "Fracture déplacée avec hématome rétrosternal ou fracture du rachis thoracique associée",
+        "Antalgie IV titrée sans AINS, immobilisation en bloc du rachis thoracique si instable et voie veineuse sécurisée",
+        "Hospitalisation chirurgicale / soins continus avec monitoring continu et bilan orthopédique/vasculaire",
+        "Discuter ostéosynthèse sternale ou stabilisation rachidienne selon déficit neurologique et compression médiastinale"
+       ],
+       [
+        "Fracture sternale du manubrium ou luxation manubrio-sternale post-traumatique",
+        "Paracétamol 1 g IV/PO toutes les 6 heures et morphinique titré si besoin ; éviter AINS jusqu'à exclusion complète d'une atteinte myocardique ou aortique",
+        "Angio-CT thoracique systématique (recherche dissection aortique, lésion des troncs supra-aortiques ou rupture trachéobronchique)",
+        "Avis chirurgie thoracique et cardiaque urgent en cas d'élargissement médiastinal ou hématome périaortique"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "scapula",
+     "type": "profil",
+     "label": "Fracture de la scapula",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une fracture de la scapula signe un choc violent et fait rechercher des lésions thoraciques associées.",
+     "si": "Le patient souffre de l'omoplate après un accident à haute vitesse.",
+     "geste": "Le médecin palpe la scapula, demande un scanner du thorax et recherche un pneumothorax ou une contusion pulmonaire.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un choc violent est nécessaire pour casser cet os protégé par les muscles.",
+      "cascade": "La même énergie lèse le poumon et les côtes.",
+      "consequence_cible": "Une lésion thoracique grave passe inaperçue."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique complet face à une fracture de la scapula en Suisse (ATLS et orthopédie)",
+      "colonnes": [
+       "Forme anatomoclinique",
+       "Priorité aiguë et contre-indications",
+       "Protocole médicamenteux et immobilisation (Suisse)",
+       "Escalade chirurgicale et calendrier de suivi"
+      ],
+      "lignes": [
+       [
+        "Fracture isolée de l'écaille ou peu déplacée du col (90 % des cas)",
+        "Exclure d'abord pneumothorax, contusion pulmonaire, fracture costale haute et lésion du plexus brachial via ATLS",
+        "1re ligne : paracétamol 1 g 4×/j PO/IV (max 4 g/j) + écharpe antalgique coude au corps 2–4 semaines ; 2e ligne si EVA > 4 : morphine titrée 2–3 mg IV/5 min (ou tramadol 50–100 mg PO)",
+        "Physiothérapie pendulaire précoce dès J10–J15 ; renforcement musculaire à S6 ; contrôle orthopédique à 3 et 6 semaines"
+       ],
+       [
+        "Fracture articulaire de la glène déplacée (marche d'escalier > 4–5 mm)",
+        "Risque élevé d'instabilité gléno-humérale et d'arthrose post-traumatique précoce si non réduite",
+        "Paracétamol 1 g IV + morphine titrée préopératoire ; PROSCRIRE AINS avant bloc ou si hémothorax associé ; jeûne strict et bilan préopératoire",
+        "Escalade chirurgicale urgente ou semi-urgente (24–72 h) : ostéosynthèse anatomique par plaque/vis ou arthroscopie ; suivi 3 et 6 semaines"
+       ],
+       [
+        "Épaule flottante (fracture du col scapulaire + fracture claviculaire)",
+        "Drapeau rouge d'instabilité majeure avec risque d'étirement du plexus brachial et de l'artère sous-clavière",
+        "Écharpe de soutien immédiate sans traction excessive ; analgésie multimodale sans AINS ; angio-CT si asymétrie de pouls",
+        "Ostéosynthèse chirurgicale si instabilité marquée ou bascule glénoïdienne ; fixation claviculaire souvent prioritaire puis contrôle scapulaire"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "cotes",
+     "type": "profil",
+     "label": "Fracture d'une ou deux côtes",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une douleur en coup de poignard à l'inspiration avec un point exquis sur une côte signe une fracture.",
+     "si": "Le patient souffre d'un point précis du thorax après un choc ou une quinte de toux.",
+     "geste": "Le médecin palpe la côte, ausculte, mesure la saturation et assure une analgésie qui permet de tousser.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le choc ou la toux cassent la côte.",
+      "cascade": "La douleur bloque la respiration profonde et la toux.",
+      "consequence_cible": "Une pneumonie peut suivre chez le patient âgé."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique gradué et analgésie multimodale des fractures costales simples (Suisse / AIPS)",
+      "colonnes": [
+       "Palier clinique et sévérité",
+       "Protocole pharmacologique chiffré (Compendium suisse)",
+       "Précautions, contre-indications et proscriptions",
+       "Escalade, hospitalisation et mesures associées"
+      ],
+      "lignes": [
+       [
+        "1re ligne : fracture isolée chez adulte sain avec douleur modérée (EVA 1 à 5)",
+        "Paracétamol 1000 mg 4 fois par jour PO ou IV (max 4 g/j) + emplâtre de lidocaïne 5 % (1 emplâtre 12 h/24 sur peau saine) ; spirométrie incitative horaire dès l'accueil",
+        "Plafonner paracétamol à 2 g/j si insuffisance hépatique ou dénutrition ; PROSCRIRE tout bandage thoracique compressif et tout antitussif morphinique",
+        "Réévaluation EVA à H1 et J7 ; sortie ambulatoire envisageable si capacité à tousser efficace, SpO2 >= 95 % et absence de comorbidité"
+       ],
+       [
+        "2e ligne : douleur modérée à forte sans contre-indication (EVA 4 à 7)",
+        "Maintenir paracétamol 1000 mg 4 fois par jour + ibuprofène 400 à 600 mg 3 fois par jour PO pendant <= 5 jours avec oméprazole 20 mg/j le matin si facteur de risque gastrique",
+        "Éviter formellement tout AINS si âge > 65 ans fragile, insuffisance rénale, grossesse, ulcère gastrique, anticoagulation (AVK/AOD) ou antiagrégant",
+        "Si échec à H1 ou impossibilité de tousser efficacement, escalader immédiatement vers titration morphinique et physiothérapie respiratoire guidée"
+       ],
+       [
+        "3e ligne : douleur sévère (EVA >= 7), fractures >= 2–3 côtes ou sujet âgé > 65 ans / BPCO",
+        "Titration morphine 2 à 3 mg IV toutes les 5 minutes jusqu'à EVA <= 3 (1 à 2 mg si âge > 65 ans) + relais analgésie locorégionale précoce (bloc serratus antérieur ou bloc paravertébral échoguidé, voire péridurale thoracique si fractures multiples)",
+        "Surveiller fréquence respiratoire, SpO2 et vigilance sous opioïdes ; vérifier l'hémostase avant bloc paravertébral ou péridural (risque d'hématome sous anticoagulant)",
+        "Hospitalisation impérative si > 65 ans avec >= 2–3 côtes, BPCO, hypoxémie ou douleur non contrôlée ; Rx thorax de contrôle à 24–48 h et bilan ostéoporose ciblé ultérieur uniquement si fracture à basse énergie"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "paroi",
+     "type": "profil",
+     "label": "Contusion pariétale thoracique simple",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une douleur au point d'impact sans fracture ni signe pleural signe une contusion pariétale.",
+     "si": "Le patient souffre du thorax au point du choc, avec une saturation et une auscultation normales.",
+     "geste": "Le médecin vérifie les signes vitaux, ausculte, soulage la douleur et encourage la respiration profonde.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le choc contusionne les muscles et le périoste.",
+      "cascade": "La douleur limite la respiration profonde.",
+      "consequence_cible": "Une atélectasie peut suivre si le patient ne respire pas profondément."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique gradué de la contusion pariétale thoracique simple (Compendium suisse et Smarter Medicine)",
+      "colonnes": [
+       "Palier clinique et intensité douloureuse",
+       "Protocole pharmacologique chiffré (Suisse / AIPS)",
+       "Contre-indications et mesures proscrites",
+       "Escalade, surveillance et critères de sortie"
+      ],
+      "lignes": [
+       [
+        "1re ligne : douleur légère à modérée (EVA 1 à 5)",
+        "Paracétamol 1000 mg (1 g) 4 fois par jour PO ou IV (maximum 4 g par jour ; enfant SwissPedDose 15 mg/kg par prise toutes les 6 heures) associé à glace locale enveloppée 15 minutes 3 à 4 fois par jour sur 48 heures",
+        "Plafonner à 2 g par jour en cas d'hépatopathie sévère ou de dénutrition ; PROSCRIRE tout bandage thoracique compressif qui bloque l'expansion costale et favorise l'atélectasie",
+        "Réévaluation EVA à H1 aux urgences puis à J7 en cabinet ; maintien immédiat des exercices d'inspiration profonde et de toux contrôlée"
+       ],
+       [
+        "2e ligne : douleur modérée inflammatoire sans contre-indication (EVA 4 à 7)",
+        "Poursuivre paracétamol 1000 mg 4 fois par jour et associer ibuprofène 400 à 600 mg 3 fois par jour PO pour une courte durée maximale de 5 jours ; ajouter oméprazole 20 mg par jour PO le matin si facteur de risque gastrique",
+        "Éviter formellement tout AINS si insuffisance rénale, grossesse, ulcère gastrique évolutif, âge fragile non surveillé, ou traitement par anticoagulant (AVK/AOD) ou acide acétylsalicylique",
+        "Surveillance rénale et digestive clinique sous AINS ; en cas d'échec à H1 ou d'aggravation, passer à la 3e ligne et vérifier l'absence de complication pleurale par échographie"
+       ],
+       [
+        "3e ligne : douleur aiguë sévère aux urgences (EVA >= 7) ou échec palier 1–2",
+        "Titration intraveineuse de chlorhydrate de morphine 2 à 3 mg IV toutes les 5 minutes jusqu'à EVA <= 3 (1 à 2 mg chez le sujet âgé de plus de 65 ans) ; relais oral bref par tramadol 50 mg toutes les 6 à 8 heures si AINS contre-indiqué",
+        "Surveiller fréquence respiratoire, SpO2 et vigilance ; proscrire les antitussifs opiacés dépresseurs de l'expectoration et informer sur l'inaptitude temporaire à la conduite automobile",
+        "Escalade vers bilan hospitalier (Rx thorax face ou échographie eFAST) si douleur persistante atypique ; retour à domicile dès confort ventilatoire obtenu et consignes comprises"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "ventilation et circulation stables"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "plèvre et organes intacts"
+  },
+  {
+   "de": "compressif",
+   "vers": "tamponnade",
+   "type": "transverse",
+   "label": "murmure conservé"
+  },
+  {
+   "de": "hemomassif",
+   "vers": "compressif",
+   "type": "transverse",
+   "label": "matité ou tympanisme"
+  },
+  {
+   "de": "ouvert",
+   "vers": "compressif",
+   "type": "retour",
+   "label": "pansement occlusif"
+  },
+  {
+   "de": "volet",
+   "vers": "contusionpulm",
+   "type": "transverse",
+   "label": "paroi paradoxale"
+  },
+  {
+   "de": "aorte",
+   "vers": "hemomassif",
+   "type": "transverse",
+   "label": "décélération"
+  },
+  {
+   "de": "trachee",
+   "vers": "compressif",
+   "type": "transverse",
+   "label": "drain qui bulle"
+  },
+  {
+   "de": "pneumo",
+   "vers": "compressif",
+   "type": "retour",
+   "label": "ventilation sous pression"
+  },
+  {
+   "de": "hemothorax",
+   "vers": "hemomassif",
+   "type": "retour",
+   "label": "débit du drain"
+  },
+  {
+   "de": "myocarde",
+   "vers": "tamponnade",
+   "type": "retour",
+   "label": "hypotension"
+  },
+  {
+   "de": "sternum",
+   "vers": "myocarde",
+   "type": "transverse",
+   "label": "troponine"
+  },
+  {
+   "de": "scapula",
+   "vers": "contusionpulm",
+   "type": "transverse",
+   "label": "haute énergie"
+  },
+  {
+   "de": "cotes",
+   "vers": "volet",
+   "type": "retour",
+   "label": "plusieurs côtes"
+  },
+  {
+   "de": "paroi",
+   "vers": "cotes",
+   "type": "transverse",
+   "label": "point exquis"
+  },
+  {
+   "de": "diaphragme",
+   "vers": "pneumo",
+   "type": "transverse",
+   "label": "bruits intestinaux"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

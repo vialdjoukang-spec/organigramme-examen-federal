@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme F2.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+.alerte-ssp{max-width:1200px;margin:0 auto 12px;background:#fff;border:2px solid var(--rouge);border-left-width:8px;border-radius:12px;padding:9px 14px;font-size:13px;color:#7a1d24}
+@media print{.alerte-ssp{border-color:#000!important;color:#000!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="alerte-ssp" id="alerteSSP" hidden></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 154, "code": "F2.6", "titre": "Électrocardiogramme anormal", "circuit": "MONOGRAPHIQUE", "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/154_SSP_F2.6/json_F2.6_à_Auditer", "regle_or": "Le médecin traite une arythmie instable avant toute exploration, considère une tachycardie à QRS larges comme une TV, et lit en dix secondes un STEMI, un BAV complet, un QTc très long et des QRS élargis avec T pointues."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin lit d'abord les tracés qui tuent en minutes : arrêt, TV, STEMI, BAV complet, hyperkaliémie et torsades.", "entree": "q_acr"}, {"id": "E2", "n": "É2", "titre": "Classer l'ECG selon le symptôme qui l'accompagne", "but": "Le médecin range le patient selon la douleur, la syncope, les palpitations ou l'absence de symptôme, car chaque contexte ouvre son étage.", "entree": "q_douleur"}, {"id": "E3A", "n": "É3A", "titre": "Douleur thoracique : ischémie ou péricarde", "but": "Le médecin distingue un NSTEMI, une péricardite et une cardiopathie ischémique stable.", "entree": "q_nstemi"}, {"id": "E3B", "n": "É3B", "titre": "Syncope ou mort subite familiale : cardiomyopathie ou canalopathie", "but": "Le médecin cherche une DAVD, un Brugada ou un QT long derrière la syncope.", "entree": "q_davd"}, {"id": "E3C", "n": "É3C", "titre": "Palpitations : quel rythme", "but": "Le médecin identifie une pré-excitation, une FA, un flutter ou des extrasystoles.", "entree": "q_wpw"}, {"id": "E3D", "n": "É3D", "titre": "Anomalie fortuite chez un patient asymptomatique", "but": "Le médecin cherche une cicatrice, une hypertrophie, un bloc de branche ou un PR long.", "entree": "q_ondeq"}], "passages": {"E1>E2": "Aucun tracé d'urgence vitale ne se confirme : le médecin classe l'ECG selon le symptôme qui l'accompagne.", "E2>E3A": "Le patient décrit une douleur thoracique : le médecin cherche une ischémie ou une péricardite.", "E2>E3B": "Le patient a fait une syncope ou a des morts subites dans sa famille : le médecin cherche une cardiomyopathie ou une canalopathie.", "E2>E3C": "Le patient ressent des palpitations : le médecin identifie le rythme en cause.", "E2>E3D": "Le patient ne ressent rien : le médecin interprète une anomalie découverte par hasard."}, "q": {"q_acr": {"e": "E1", "q": "Le patient est-il inconscient, sans respiration normale ou avec des gasps ?", "pourquoi": "Des gasps signent un arrêt cardiaque ; chaque minute sans RCP ni choc réduit la survie.", "comment": "Le médecin secoue le patient, l'appelle et regarde la respiration pendant au plus dix secondes.", "oui": "dx:fv", "non": "q_tv", "lo": "arrêt", "ln": "conscient"}, "q_tv": {"e": "E1", "q": "L'ECG montre-t-il une tachycardie à QRS larges, régulière ou non ?", "pourquoi": "Une tachycardie à QRS larges reste une TV jusqu'à preuve du contraire, et une forme irrégulière peut être une FA pré-excitée : le vérapamil peut alors tuer.", "comment": "Le médecin mesure la fréquence et la largeur des QRS, puis la pression pour décider de la cardioversion.", "oui": "dx:tv", "non": "q_st", "lo": "QRS larges rapides", "ln": "pas de TV"}, "q_st": {"e": "E1", "q": "L'ECG montre-t-il un sus-décalage du ST chez un patient qui a mal à la poitrine ou qui présente une dyspnée ou un malaise inexpliqués ?", "pourquoi": "Un sus-décalage du ST avec douleur oppose l'occlusion coronaire, à reperfuser immédiatement, à la péricardite ; le sujet âgé ou diabétique peut infarcir sans douleur.", "comment": "Le médecin lit le ST dans toutes les dérivations, note l'heure du début des symptômes et appelle le 144 pour la filière de coronarographie.", "oui": "q_miroir", "non": "q_bav3", "lo": "sus-décalage", "ln": "ST normal"}, "q_miroir": {"e": "E1", "q": "Le sus-décalage se limite-t-il à un territoire coronaire avec une image en miroir ?", "pourquoi": "Un sus-décalage systématisé avec miroir signe le STEMI ; un sus-décalage diffus et concave oriente vers la péricardite.", "comment": "Le médecin regroupe les dérivations par territoire et cherche un sous-décalage dans le territoire opposé.", "oui": "dx:stemi", "non": "dx:pericardite", "lo": "territoire et miroir", "ln": "diffus et concave"}, "q_bav3": {"e": "E1", "q": "Les ondes P et les QRS battent-ils chacun à leur rythme, avec un pouls lent ?", "pourquoi": "Une dissociation auriculo-ventriculaire signe un BAV complet, qui cause la syncope d'Adams-Stokes.", "comment": "Le médecin marche les ondes P sur le tracé et cherche des ondes A en canon au cou.", "oui": "dx:bav3", "non": "q_hyperk", "lo": "dissociation AV", "ln": "conduction conservée"}, "q_hyperk": {"e": "E1", "q": "L'ECG montre-t-il des ondes T pointues ou des QRS élargis chez un patient à risque d'hyperkaliémie ?", "pourquoi": "Le potassium élevé dépolarise les membranes ; le calcium IV protège le cœur avant même le résultat du laboratoire.", "comment": "Le médecin cherche une insuffisance rénale, un IEC, un AINS ou une lyse, puis mesure le potassium sur gazométrie.", "oui": "dx:hyperk", "non": "q_torsades", "lo": "T pointues", "ln": "pas de signe"}, "q_torsades": {"e": "E1", "q": "Le patient fait-il des syncopes brèves répétées avec un QTc très allongé ?", "pourquoi": "Un QT très long déclenche des torsades de pointes qui peuvent dégénérer en FV.", "comment": "Le médecin mesure le QTc, relit les médicaments (méthadone, macrolides, antipsychotiques) et dose potassium et magnésium.", "oui": "dx:torsades", "non": "q_douleur", "lo": "torsades", "ln": "pas de torsades"}, "q_douleur": {"e": "E2", "q": "Le patient a-t-il une douleur thoracique récente ou en cours ?", "pourquoi": "Une douleur thoracique rend une anomalie de repolarisation suspecte d'ischémie ou de péricardite.", "comment": "Le médecin fait décrire la douleur, son horaire, son lien avec l'effort et la position.", "oui": "q_nstemi", "non": "q_syncope", "lo": "douleur thoracique", "ln": "pas de douleur"}, "q_syncope": {"e": "E2", "q": "Le patient a-t-il fait une syncope, ou un parent proche est-il mort subitement jeune ?", "pourquoi": "Une syncope ou une mort subite familiale transforment une anomalie discrète en risque de mort subite.", "comment": "Le médecin fait décrire la syncope (effort, repos, nuit, prodromes) et reconstitue l'histoire familiale.", "oui": "q_davd", "non": "q_palpit", "lo": "syncope ou famille", "ln": "aucune syncope"}, "q_palpit": {"e": "E2", "q": "Le patient ressent-il des palpitations ou l'ECG montre-t-il un rythme rapide ou irrégulier ?", "pourquoi": "Des palpitations font chercher une tachycardie supraventriculaire, une pré-excitation ou des extrasystoles.", "comment": "Le médecin fait taper le rythme ressenti et lit la régularité, la fréquence et les ondes P sur le tracé.", "oui": "q_wpw", "non": "q_ondeq", "lo": "palpitations", "ln": "asymptomatique"}, "q_nstemi": {"e": "E3A", "q": "La douleur survient-elle au repos depuis plus de 20 minutes, ou s'aggrave-t-elle depuis peu ?", "pourquoi": "Un angor de repos, nouveau ou crescendo signe un syndrome coronarien aigu même avec un ECG peu parlant.", "comment": "Le médecin répète l'ECG et dose la troponine hs à 0 et 1 heure.", "oui": "dx:nstemi", "non": "q_pericardite", "lo": "angor instable", "ln": "angor stable ou autre"}, "q_pericardite": {"e": "E3A", "q": "La douleur s'aggrave-t-elle couché ou à l'inspiration et se soulage-t-elle penché en avant ?", "pourquoi": "Une douleur positionnelle et pleurétique oriente vers la péricardite, qui peut évoluer vers la tamponnade.", "comment": "Le médecin fait changer de position, ausculte penché en avant à la recherche d'un frottement et demande l'échocardiographie.", "oui": "dx:pericardite", "non": "q_angor_effort", "lo": "douleur positionnelle", "ln": "douleur non positionnelle"}, "q_angor_effort": {"e": "E3A", "q": "La douleur survient-elle à l'effort et cède-t-elle au repos, chez un patient qui a des ondes Q ou un antécédent coronarien ?", "pourquoi": "Un angor d'effort stable avec ondes Q traduit une cardiopathie ischémique chronique.", "comment": "Le médecin évalue le seuil d'effort, demande l'échocardiographie et organise le bilan ischémique.", "oui": "dx:ischemie_chr", "non": "imp:douleur", "lo": "angor d'effort", "ln": "douleur atypique"}, "q_davd": {"e": "E3B", "q": "La syncope ou les palpitations surviennent-elles à l'effort chez un sujet jeune et sportif ?", "pourquoi": "Une syncope d'effort chez un jeune sportif fait craindre une DAVD, qui provoque des TV sur cicatrice.", "comment": "Le médecin cherche des ondes T négatives de V1 à V3 et une onde epsilon, suspend le sport et demande l'IRM cardiaque.", "oui": "dx:davd", "non": "q_brugada", "lo": "syncope d'effort", "ln": "pas à l'effort"}, "q_brugada": {"e": "E3B", "q": "L'ECG montre-t-il un sus-décalage en dôme en V1-V2, avec une syncope au repos ou la nuit ?", "pourquoi": "Un aspect de Brugada avec syncope nocturne expose à la FV sur un cœur sain, surtout pendant la fièvre.", "comment": "Le médecin lit V1 et V2, interroge le conjoint sur une respiration agonique nocturne et recherche une mort subite familiale.", "oui": "dx:brugada", "non": "q_qtlong", "lo": "aspect de Brugada", "ln": "V1-V2 normales"}, "q_qtlong": {"e": "E3B", "q": "Le QTc est-il allongé ?", "pourquoi": "Un QT long, congénital ou médicamenteux, expose aux torsades de pointes.", "comment": "Le médecin mesure le QT, le corrige par la fréquence et croise l'ordonnance avec CredibleMeds.", "oui": "dx:qtlong", "non": "imp:syncope", "lo": "QTc long", "ln": "QTc normal"}, "q_wpw": {"e": "E3C", "q": "L'ECG montre-t-il un PR court avec une onde delta ?", "pourquoi": "Une voie accessoire peut conduire une FA très vite vers les ventricules et déclencher une FV.", "comment": "Le médecin mesure le PR et cherche l'empâtement initial du QRS.", "oui": "dx:wpw", "non": "q_fa", "lo": "onde delta", "ln": "PR normal"}, "q_fa": {"e": "E3C", "q": "Le rythme est-il irrégulièrement irrégulier, sans ondes P visibles ?", "pourquoi": "Une FA expose à l'AVC ; la date de début décide de la cardioversion et de l'anticoagulation.", "comment": "Le médecin compte le pouls à l'apex sur 60 secondes et lit les intervalles RR sur le tracé.", "oui": "dx:fa", "non": "q_flutter", "lo": "irrégulier sans P", "ln": "rythme organisé"}, "q_flutter": {"e": "E3C", "q": "La tachycardie est-elle régulière et fixe vers 150 par minute, avec des ondes en dents de scie ?", "pourquoi": "Une fréquence fixe à 150 signe souvent un flutter conduit en 2:1.", "comment": "Le médecin cherche les ondes F en D2, D3 et aVF, au besoin pendant une manœuvre vagale.", "oui": "dx:flutter", "non": "q_extras", "lo": "flutter", "ln": "pas de flutter"}, "q_extras": {"e": "E3C", "q": "Les palpitations correspondent-elles à des battements prématurés isolés qui disparaissent à l'effort ?", "pourquoi": "Des extrasystoles qui cèdent à l'effort sur un cœur sain se révèlent bénignes.", "comment": "Le médecin prend le pouls à l'apex, demande un Holter et réduit café, alcool et manque de sommeil.", "oui": "dx:extrasystoles", "non": "imp:palpitations", "lo": "extrasystoles", "ln": "autre rythme"}, "q_ondeq": {"e": "E3D", "q": "L'ECG montre-t-il des ondes Q pathologiques dans un territoire coronaire ?", "pourquoi": "Des ondes Q signent une cicatrice d'infarctus, qui peut porter des TV et réduire la fonction ventriculaire.", "comment": "Le médecin mesure la largeur et la profondeur des ondes Q et demande l'échocardiographie.", "oui": "dx:ischemie_chr", "non": "q_hvg", "lo": "ondes Q", "ln": "pas d'onde Q"}, "q_hvg": {"e": "E3D", "q": "L'ECG remplit-il les critères de voltage d'une hypertrophie ventriculaire gauche ?", "pourquoi": "Une HVG traduit une HTA, une sténose aortique ou une cardiomyopathie hypertrophique.", "comment": "Le médecin calcule l'indice de Sokolow, mesure la pression et ausculte à la recherche d'un souffle.", "oui": "dx:hvg", "non": "q_bloc", "lo": "HVG", "ln": "voltage normal"}, "q_bloc": {"e": "E3D", "q": "Les QRS sont-ils élargis avec un aspect de bloc de branche droit ou gauche ?", "pourquoi": "Un bloc de branche isolé et ancien relève de la surveillance, mais un bloc gauche nouveau peut masquer une ischémie.", "comment": "Le médecin compare avec un ancien ECG et ausculte le dédoublement de B2.", "oui": "dx:bloc_branche", "non": "q_pr", "lo": "bloc de branche", "ln": "QRS fins"}, "q_pr": {"e": "E3D", "q": "Le PR est-il allongé sans onde P bloquée ?", "pourquoi": "Un BAV du premier degré isolé se révèle souvent vagal ou médicamenteux.", "comment": "Le médecin mesure le PR et revoit bêtabloquants, vérapamil, diltiazem, digoxine et amiodarone.", "oui": "dx:bav1", "non": "imp:fortuit", "lo": "PR long", "ln": "PR normal"}}, "impasses": {"douleur": {"titre": "La douleur ne s'explique pas", "texte": "Le médecin répète l'ECG et la troponine, et cherche une embolie pulmonaire ou une dissection aortique avant de conclure."}, "syncope": {"titre": "Aucune cause rythmique ne se confirme", "texte": "Le médecin demande l'échocardiographie et un enregistrement prolongé du rythme, et adresse en rythmologie."}, "palpitations": {"titre": "Le rythme reste inconnu", "texte": "Le médecin demande un Holter ou un enregistreur d'événements, et dose la TSH et l'hémoglobine."}, "fortuit": {"titre": "L'anomalie reste inexpliquée", "texte": "Le médecin compare avec un ancien ECG, contrôle les électrodes et les ions, et demande l'échocardiographie."}}, "sorties": {"extrasystoles": [{"q": "Les extrasystoles augmentent-elles à l'effort ou s'accompagnent-elles d'une syncope ?", "vers": "q_davd", "pourquoi": "Des extrasystoles d'effort font chercher une cardiomyopathie arythmogène."}], "bav1": [{"q": "Le patient a-t-il fait une syncope, ou un bloc de branche s'y associe-t-il ?", "vers": "q_bav3", "pourquoi": "Un bloc de haut degré intermittent menace : le médecin cherche la dissociation AV."}], "bloc_branche": [{"q": "Le bloc est-il nouveau chez un patient qui a mal à la poitrine ?", "vers": "q_nstemi", "pourquoi": "Un bloc gauche nouveau avec douleur se traite comme un syndrome coronarien."}], "pericardite": [{"q": "Le sus-décalage se limite-t-il finalement à un territoire avec un miroir ?", "vers": "q_miroir", "pourquoi": "Une péricardite apparente peut cacher un STEMI : le médecin relit le tracé."}], "fa": [{"q": "Les QRS sont-ils larges, très rapides et irréguliers ?", "vers": "q_wpw", "pourquoi": "Une FA pré-excitée interdit les freinateurs du nœud AV."}], "hvg": [{"q": "Le patient fait-il des syncopes ou un angor à l'effort ?", "vers": "q_syncope", "pourquoi": "Une sténose aortique serrée ou une cardiomyopathie hypertrophique menacent de mort subite."}]}, "dx": {"fv": {"id": "fv", "type": "rouge", "label": "Fibrillation ventriculaire et arrêt cardiorespiratoire", "dx": ["DX.15"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un patient inconscient qui ne respire pas normalement impose la RCP et le choc immédiat.", "si": "Le patient s'effondre, ne répond plus et présente des gasps ou aucune respiration.", "geste": "Le médecin alerte le 144, débute la RCP, défibrille immédiatement, puis administre amiodarone et adrénaline selon l'algorithme.", "src": "DX.15, Phase_A §10", "mecanisme": {"declencheur": "Une ischémie ou une cicatrice déclenchent une activité électrique chaotique.", "cascade": "Les ventricules ne se contractent plus de façon organisée.", "consequence_cible": "Le débit cardiaque s'annule et le cerveau souffre en minutes."}}, "tv": {"id": "tv", "type": "rouge", "label": "Tachycardie ventriculaire soutenue", "dx": ["DX.14"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Une tachycardie à QRS larges se traite comme une TV, par cardioversion si le patient est instable.", "si": "Le patient présente des palpitations, une syncope, un angor ou une hypotension avec une tachycardie à QRS larges.", "geste": "Le médecin alerte le 144, cardioverse en urgence si le patient est instable, administre l'amiodarone s'il est stable et ne donne jamais de vérapamil à l'aveugle.", "src": "DX.14, Phase_A §4", "mecanisme": {"declencheur": "Une réentrée tourne autour d'une cicatrice ou une activité déclenchée naît d'un QT long.", "cascade": "Les ventricules battent vite sans l'appui des oreillettes.", "consequence_cible": "Le débit chute et la TV peut dégénérer en FV."}}, "stemi": {"id": "stemi", "type": "rouge", "label": "STEMI", "dx": ["DX.13"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un sus-décalage du ST avec douleur thoracique impose la reperfusion immédiate.", "si": "Le patient présente une douleur rétrosternale constrictive de plus de 20 minutes avec sueurs, nausées et irradiation.", "geste": "Le médecin note l'heure du début, alerte le 144 et organise l'angioplastie primaire.", "src": "DX.13", "mecanisme": {"declencheur": "Une plaque se rompt et un thrombus occlut la coronaire.", "cascade": "Le myocarde d'aval s'ischémie sur toute son épaisseur.", "consequence_cible": "La nécrose progresse de minute en minute et l'arythmie menace."}}, "bav3": {"id": "bav3", "type": "rouge", "label": "BAV complet symptomatique", "dx": ["DX.16"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un BAV complet avec syncope ou bradycardie mal tolérée impose la stimulation.", "si": "Le patient présente une syncope brutale sans prodrome, une bradycardie lente ou des ondes A en canon.", "geste": "Le médecin pose les patchs de stimulation, administre l'atropine ou l'isoprénaline selon le cas et recherche une cause réversible.", "src": "DX.16", "mecanisme": {"declencheur": "La conduction entre oreillettes et ventricules s'interrompt.", "cascade": "Un rythme d'échappement lent prend le relais.", "consequence_cible": "Le débit chute et la syncope d'Adams-Stokes survient."}}, "hyperk": {"id": "hyperk", "type": "rouge", "label": "Hyperkaliémie sévère à l'ECG", "dx": ["DX.19"], "urgence": "urgent", "famille": "F3 · Néphron et équilibre hydro-électrolytique", "court": "Des T pointues ou des QRS élargis imposent le gluconate de calcium IV avant le résultat du laboratoire.", "si": "Le patient insuffisant rénal ou sous IEC, AINS ou triméthoprime présente une faiblesse et des T pointues.", "geste": "Le médecin injecte le gluconate de calcium, fait passer le potassium dans les cellules par insuline et glucose ou salbutamol, puis l'élimine.", "src": "DX.19, Phase_A §10", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le rein n'excrète plus le potassium ou les cellules le libèrent.", "cascade": "Le potassium extracellulaire monte et dépolarise les membranes.", "consequence_cible": "La conduction ralentit jusqu'à l'arrêt cardiaque."}, "traitement": {"titre": "Protocole thérapeutique d'urgence en 3 temps de l'hyperkaliémie sévère", "colonnes": ["Temps", "Agent thérapeutique", "Délai d'action", "Durée / Effet sur K+"], "lignes": [["1. Stabilisation membranaire", "Gluconate de calcium 10 % 10–20 mL IV lent (3–5 min)", "1 – 3 minutes", "30 – 60 min (NE BAISSE PAS le K+ !)"], ["2a. Transfert cellulaire", "Insuline rapide 10 UI (5 UI si IRC) + Glucose 25 g IV", "15 – 30 minutes", "2 – 4 h (baisse K+ de 0,6 – 1,0 mmol/L)"], ["2b. Transfert cellulaire", "Salbutamol 10–20 mg en nébulisation", "15 – 30 minutes", "2 – 4 h (baisse K+ de 0,5 – 0,8 mmol/L)"], ["2c. Transfert (si acidose)", "Bicarbonate de sodium IV (uniquement si pH < 7,20)", "30 – 60 minutes", "Modéré (utile surtout si acidose métabolique)"]], "fichier": "DX.19.json"}}, "torsades": {"id": "torsades", "type": "rouge", "label": "Torsades de pointes sur QT long", "dx": ["DX.18"], "urgence": "urgent", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Des syncopes brèves répétées avec QT long imposent le magnésium IV et l'arrêt des médicaments en cause.", "si": "Le patient polymédiqué, sous diurétique ou sous méthadone, macrolide ou antipsychotique, fait des syncopes brèves.", "geste": "Le médecin administre le magnésium IV, corrige le potassium, arrête les médicaments qui allongent le QT et accélère la fréquence si nécessaire.", "src": "DX.18", "mecanisme": {"declencheur": "Un médicament ou une hypokaliémie allonge la repolarisation.", "cascade": "Des post-dépolarisations précoces déclenchent une TV polymorphe.", "consequence_cible": "Les torsades peuvent dégénérer en FV."}}, "nstemi": {"id": "nstemi", "type": "rouge", "label": "NSTEMI", "dx": ["DX.17"], "urgence": "urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un angor de repos ou crescendo impose l'ECG et la troponine hs à 0 et 1 heure.", "si": "Le patient présente un angor de repos de plus de 20 minutes, un angor nouveau ou qui s'aggrave.", "geste": "Le médecin répète l'ECG, dose la troponine hs à 0 et 1 heure, et adresse en cardiologie selon le risque.", "src": "DX.17", "mecanisme": {"declencheur": "Une plaque se fissure et un thrombus réduit le flux sans occlusion complète.", "cascade": "Le sous-endocarde s'ischémie.", "consequence_cible": "La troponine monte et le risque d'infarctus étendu persiste."}}, "fa": {"id": "fa", "type": "profil", "label": "Fibrillation auriculaire", "dx": ["DX.1"], "urgence": "semi-urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un rythme irrégulièrement irrégulier sans ondes P signe une FA.", "si": "Le patient présente des palpitations irrégulières, une dyspnée ou une fatigue, parfois aucun symptôme.", "geste": "Le médecin date le début, contrôle la fréquence, calcule le score CHA2DS2-VA et cherche un déclencheur comme la thyroïde ou l'alcool.", "src": "DX.1", "mecanisme": {"declencheur": "Des foyers des veines pulmonaires déclenchent une activité chaotique des oreillettes.", "cascade": "Le nœud AV laisse passer les influx de façon irrégulière.", "consequence_cible": "Le thrombus de l'auricule menace d'AVC."}}, "flutter": {"id": "flutter", "type": "profil", "label": "Flutter auriculaire typique", "dx": ["DX.5"], "urgence": "semi-urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Une tachycardie régulière fixe autour de 150 par minute fait évoquer un flutter 2:1.", "si": "Le patient présente des palpitations rapides et régulières ou une dyspnée d'effort.", "geste": "Le médecin cherche les ondes F en dents de scie en D2, D3 et aVF, date le début et calcule le score CHA2DS2-VA.", "src": "DX.5", "mecanisme": {"declencheur": "Une macro-réentrée tourne autour de l'anneau tricuspide.", "cascade": "Les oreillettes battent vers 300 par minute et le nœud AV en filtre une sur deux.", "consequence_cible": "Une tachycardie prolongée épuise le ventricule."}}, "wpw": {"id": "wpw", "type": "profil", "label": "Syndrome de Wolff-Parkinson-White", "dx": ["DX.10"], "urgence": "semi-urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un PR court avec onde delta signe une pré-excitation, et une syncope impose l'exploration.", "si": "Le patient présente des palpitations à début et fin brusques, parfois une syncope.", "geste": "Le médecin repère l'onde delta, adresse en rythmologie et évite les freinateurs du nœud AV si une FA pré-excitée survient.", "src": "DX.10", "mecanisme": {"declencheur": "Une voie accessoire relie oreillettes et ventricules en court-circuitant le nœud AV.", "cascade": "L'influx active le ventricule trop tôt.", "consequence_cible": "Une FA conduite par la voie accessoire peut dégénérer en FV."}}, "qtlong": {"id": "qtlong", "type": "profil", "label": "Syndrome du QT long congénital ou acquis", "dx": ["DX.9"], "urgence": "semi-urgent", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Un QTc très allongé, surtout avec syncope, expose aux torsades de pointes.", "si": "Le patient présente des syncopes à la nage, au réveil ou pendant le sommeil, ou prend des médicaments qui allongent le QT.", "geste": "Le médecin mesure le QTc, croise l'ordonnance avec CredibleMeds, corrige potassium et magnésium et adresse en cardiologie.", "src": "DX.9", "mecanisme": {"declencheur": "Un canal ionique défaillant ou un médicament ralentit la repolarisation.", "cascade": "Le QT s'allonge et des post-dépolarisations apparaissent.", "consequence_cible": "Les torsades de pointes menacent de mort subite."}}, "brugada": {"id": "brugada", "type": "profil", "label": "Syndrome de Brugada", "dx": ["DX.11"], "urgence": "semi-urgent", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Un sus-décalage en dôme en V1-V2 avec syncope nocturne fait évoquer un Brugada.", "si": "Le patient fait une syncope sans prodrome au repos ou la nuit, ou son conjoint décrit une respiration agonique nocturne.", "geste": "Le médecin recherche une mort subite familiale, traite toute fièvre et adresse en rythmologie.", "src": "DX.11", "mecanisme": {"declencheur": "Un canal sodique défaillant affaiblit la dépolarisation du ventricule droit.", "cascade": "Une hétérogénéité électrique s'installe, surtout au repos et pendant la fièvre.", "consequence_cible": "Une FV nocturne peut survenir sur un cœur structurellement sain."}}, "davd": {"id": "davd", "type": "profil", "label": "Dysplasie arythmogène du ventricule droit", "dx": ["DX.12"], "urgence": "semi-urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Une syncope ou des palpitations à l'effort chez un jeune sportif imposent d'exclure une DAVD.", "si": "Le jeune sportif présente des palpitations soutenues ou une syncope à l'effort, avec des morts subites familiales.", "geste": "Le médecin suspend le sport intense, demande l'échocardiographie et l'IRM cardiaque, et adresse en rythmologie.", "src": "DX.12", "mecanisme": {"declencheur": "Une mutation fragilise les jonctions entre cardiomyocytes.", "cascade": "Le myocarde du ventricule droit se remplace par de la graisse et de la fibrose.", "consequence_cible": "Des TV naissent des cicatrices, surtout à l'effort."}}, "pericardite": {"id": "pericardite", "type": "profil", "label": "Péricardite aiguë", "dx": ["DX.8"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Une douleur thoracique soulagée penché en avant avec sus-décalage diffus signe une péricardite.", "si": "Le patient présente une douleur pleurétique aggravée couché et à l'inspiration, parfois un frottement péricardique.", "geste": "Le médecin recherche un épanchement à l'échocardiographie, vérifie fièvre, anticoagulants et cancer, et prescrit AINS et colchicine.", "src": "DX.8", "mecanisme": {"declencheur": "Une infection virale ou une maladie systémique enflamme le péricarde.", "cascade": "L'inflammation touche l'épicarde et donne un sus-décalage diffus.", "consequence_cible": "Un épanchement peut évoluer vers la tamponnade."}}, "hvg": {"id": "hvg", "type": "profil", "label": "Hypertrophie ventriculaire gauche", "dx": ["DX.2"], "urgence": "chronique", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Des critères de voltage d'HVG font chercher une HTA, une sténose aortique ou une cardiomyopathie hypertrophique.", "si": "Le patient hypertendu présente un choc de pointe dévié, un galop B4, parfois une syncope ou un angor d'effort.", "geste": "Le médecin mesure la pression, ausculte à la recherche d'un souffle et demande l'échocardiographie.", "src": "DX.2", "mecanisme": {"declencheur": "Une surcharge de pression épaissit le ventricule gauche.", "cascade": "La masse musculaire augmente et la repolarisation se modifie.", "consequence_cible": "Le ventricule devient rigide et la diastole souffre."}}, "ischemie_chr": {"id": "ischemie_chr", "type": "profil", "label": "Cardiopathie ischémique chronique", "dx": ["DX.6"], "urgence": "chronique", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Des ondes Q séquellaires signent un ancien infarctus.", "si": "Le patient décrit un angor d'effort, une dyspnée ou un antécédent coronarien.", "geste": "Le médecin évalue l'angor et la dyspnée, demande l'échocardiographie et optimise la prévention secondaire.", "src": "DX.6", "mecanisme": {"declencheur": "Un ancien infarctus laisse une cicatrice électriquement inerte.", "cascade": "La cicatrice ne se dépolarise plus et crée des ondes Q.", "consequence_cible": "Elle peut porter des TV et réduire la fonction ventriculaire."}}, "bloc_branche": {"id": "bloc_branche", "type": "profil", "label": "Bloc de branche droit ou gauche isolé", "dx": ["DX.3"], "urgence": "chronique", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un bloc de branche isolé et ancien chez un patient asymptomatique relève de la surveillance.", "si": "Le patient ne présente aucun symptôme, ou présente une syncope ou une douleur thoracique qui changent la conduite.", "geste": "Le médecin compare avec un ancien ECG, recherche une douleur thoracique et une syncope, puis demande l'échocardiographie.", "src": "DX.3", "mecanisme": {"declencheur": "Une fibrose ou une cardiopathie interrompt une branche du faisceau de His.", "cascade": "Le ventricule concerné se dépolarise en retard.", "consequence_cible": "Le QRS s'élargit sans retentissement s'il reste isolé."}}, "bav1": {"id": "bav1", "type": "profil", "label": "BAV du premier degré", "dx": ["DX.7"], "urgence": "chronique", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Un PR allongé isolé sans symptôme se révèle souvent bénin.", "si": "Le patient asymptomatique présente un PR allongé, souvent sous bêtabloquant, vérapamil, diltiazem ou digoxine.", "geste": "Le médecin revoit les médicaments freinateurs et cherche une syncope, un bloc de branche associé ou un PR qui s'allonge.", "src": "DX.7", "mecanisme": {"declencheur": "Le nœud AV ralentit sous l'effet du tonus vagal, d'un médicament ou d'une fibrose.", "cascade": "Chaque influx met plus de temps à atteindre les ventricules.", "consequence_cible": "Le PR s'allonge sans bloquer d'influx."}}, "extrasystoles": {"id": "extrasystoles", "type": "profil", "label": "Extrasystoles ventriculaires ou supraventriculaires", "dx": ["DX.4"], "urgence": "chronique", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Des extrasystoles qui disparaissent à l'effort sur un cœur sain se révèlent bénignes.", "si": "Le patient ressent des ratés au repos ou au coucher, souvent après café, alcool ou manque de sommeil.", "geste": "Le médecin prend le pouls à l'apex, recherche une cardiopathie et une mort subite familiale, et réduit les excitants.", "src": "DX.4", "mecanisme": {"declencheur": "Un foyer ectopique se dépolarise avant le nœud sinusal.", "cascade": "Un battement prématuré survient, suivi d'une pause.", "consequence_cible": "Une cardiopathie sous-jacente rend les extrasystoles inquiétantes."}}}, "versions": ["D"], "alerte": "Fiches de ce SSP non encore auditées : questions, seuils et traitements restent provisoires."};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+if (D.alerte) { const a = $("#alerteSSP"); a.textContent = D.alerte; a.hidden = false; }
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

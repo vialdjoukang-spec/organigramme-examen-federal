@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme F2.13</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+.alerte-ssp{max-width:1200px;margin:0 auto 12px;background:#fff;border:2px solid var(--rouge);border-left-width:8px;border-radius:12px;padding:9px 14px;font-size:13px;color:#7a1d24}
+@media print{.alerte-ssp{border-color:#000!important;color:#000!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="alerte-ssp" id="alerteSSP" hidden></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 161, "code": "F2.13", "titre": "Lipides sériques anormaux", "circuit": "MONOGRAPHIQUE", "source_dossier": "master/3_F_Constatations_Cliniques_Paracliniques/161_SSP_F2.13/json_F2.13_à_Auditer", "regle_or": "Le médecin traite en urgence une pancréatite sur triglycérides très élevés et un infarctus prématuré, exclut toujours l'hypothyroïdie, le syndrome néphrotique, la cholestase et les médicaments avant de conclure à une dyslipidémie primaire, et prélève le bilan lipidique dès l'admission d'un syndrome coronarien."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord la pancréatite, l'infarctus, la thrombose néphrotique et les complications des triglycérides extrêmes.", "entree": "q_pancreatite"}, {"id": "E2", "n": "É2", "titre": "Classer l'anomalie selon la fraction lipidique", "but": "Le médecin range l'anomalie selon qu'elle porte sur les triglycérides, sur un cholestérol trop bas ou sur le LDL.", "entree": "q_tg"}, {"id": "E3A", "n": "É3A", "titre": "Hypertriglycéridémie : gène, médicament ou mode de vie", "but": "Le médecin cherche un déficit en LPL, un médicament, l'alcool ou un syndrome métabolique.", "entree": "q_fcs"}, {"id": "E3B", "n": "É3B", "titre": "LDL élevé : exclure une cause secondaire", "but": "Le médecin exclut le syndrome néphrotique, la cholestase et l'hypothyroïdie avant de conclure à une forme primaire.", "entree": "q_nephro"}, {"id": "E3C", "n": "É3C", "titre": "LDL élevé primaire : familial, Lp(a) ou polygénique", "but": "Le médecin repère l'hypercholestérolémie familiale, puis la Lp(a), avant de retenir une forme polygénique.", "entree": "q_fh"}, {"id": "E3D", "n": "É3D", "titre": "Cholestérol trop bas", "but": "Le médecin écarte un traitement intensif, puis cherche une maladie grave derrière un cholestérol effondré.", "entree": "q_traitement"}], "passages": {"E1>E2": "Aucune urgence ne se dessine : le médecin classe l'anomalie selon la fraction lipidique touchée.", "E2>E3A": "Les triglycérides dominent : le médecin cherche une cause génétique, médicamenteuse ou liée au mode de vie.", "E2>E3B": "Le LDL est élevé : le médecin exclut d'abord une cause secondaire.", "E2>E3D": "Le cholestérol est très bas : le médecin cherche une maladie consumptive.", "E3B>E3C": "Aucune cause secondaire ne se confirme : le médecin cherche une forme primaire."}, "q": {"q_pancreatite": {"e": "E1", "q": "Le patient présente-t-il une douleur épigastrique avec des triglycérides très élevés ?", "pourquoi": "Des chylomicrons en excès libèrent dans le pancréas des acides gras qui détruisent les cellules.", "comment": "Le médecin palpe l'abdomen, dose la lipase, les triglycérides et le calcium, et demande l'imagerie si le doute persiste.", "oui": "dx:pancreatite", "non": "q_sca", "lo": "pancréatite", "ln": "pas de douleur abdominale"}, "q_sca": {"e": "E1", "q": "Le patient présente-t-il une douleur thoracique évocatrice d'un syndrome coronarien ?", "pourquoi": "Un LDL élevé de longue date mène à l'infarctus précoce ; le bilan lipidique doit être prélevé à l'admission, car le LDL chute ensuite.", "comment": "Le médecin enregistre l'ECG en moins de 10 minutes, dose la troponine et prélève le bilan lipidique et la Lp(a).", "oui": "dx:idm", "non": "q_thrombose", "lo": "douleur coronarienne", "ln": "pas de douleur thoracique"}, "q_thrombose": {"e": "E1", "q": "Le patient qui a des œdèmes et une protéinurie présente-t-il une dyspnée brutale, une douleur de flanc ou une jambe gonflée ?", "pourquoi": "Le syndrome néphrotique fait perdre l'antithrombine et favorise la thrombose veineuse rénale et l'embolie.", "comment": "Le médecin examine les jambes, mesure la saturation et demande directement l'angio-CT ou le Doppler, car les D-dimères trompent.", "oui": "dx:nephrotique_tvp", "non": "q_viscosite", "lo": "thrombose", "ln": "pas de thrombose"}, "q_viscosite": {"e": "E1", "q": "Le patient au plasma lactescent présente-t-il une confusion, des troubles visuels ou un sodium bas ?", "pourquoi": "Des chylomicrons extrêmes ralentissent le flux capillaire et faussent la mesure du sodium.", "comment": "Le médecin évalue la conscience, mesure le sodium sur gazométrie et l'osmolalité, et regarde l'aspect du sérum.", "oui": "dx:hyperviscosite", "non": "q_xanthomes", "lo": "hyperviscosité", "ln": "conscience normale"}, "q_xanthomes": {"e": "E1", "q": "Le patient présente-t-il des papules jaunes éruptives sur les fesses ou les coudes ?", "pourquoi": "Des xanthomes éruptifs signent des triglycérides extrêmes et annoncent la pancréatite.", "comment": "Le médecin inspecte la peau, examine le fond d'œil à la recherche d'une lipémie rétinienne et dose les triglycérides.", "oui": "dx:xanthomes", "non": "q_tg", "lo": "xanthomes éruptifs", "ln": "peau normale"}, "q_tg": {"e": "E2", "q": "Les triglycérides sont-ils élevés, et le restent-ils à jeun quand la première valeur dépasse 4,5 mmol/L ?", "pourquoi": "Une hypertriglycéridémie relève de mécanismes et de risques différents de ceux du LDL.", "comment": "Le médecin accepte un prélèvement non à jeun pour le dépistage, contrôle à jeun depuis 12 heures et sans alcool depuis 48 à 72 heures si les triglycérides dépassent 4,5 mmol/L, et utilise alors le non-HDL ou l'ApoB, car la formule de Friedewald devient fausse.", "oui": "q_fcs", "non": "q_bas", "lo": "triglycérides élevés", "ln": "triglycérides normaux"}, "q_bas": {"e": "E2", "q": "Le cholestérol total est-il très bas ?", "pourquoi": "Un cholestérol effondré marque souvent une maladie grave plutôt qu'un bon état de santé.", "comment": "Le médecin compare la valeur aux anciens bilans.", "oui": "q_traitement", "non": "q_nephro", "lo": "cholestérol bas", "ln": "LDL élevé"}, "q_fcs": {"e": "E3A", "q": "Les triglycérides sont-ils extrêmes depuis l'enfance, avec des pancréatites récidivantes malgré un mode de vie sain ?", "pourquoi": "Un déficit en lipoprotéine lipase laisse les chylomicrons à jeun et provoque des pancréatites répétées.", "comment": "Le médecin reconstitue l'histoire des pancréatites, calcule le score FCS et demande le séquençage des gènes de la LPL.", "oui": "dx:fcs", "non": "q_med", "lo": "forme familiale", "ln": "forme acquise"}, "q_med": {"e": "E3A", "q": "Le patient a-t-il débuté un antipsychotique atypique, une isotrétinoïne, des œstrogènes oraux ou un inhibiteur de mTOR ?", "pourquoi": "Ces médicaments augmentent la production de VLDL ou bloquent la lipoprotéine lipase.", "comment": "Le médecin relit l'ordonnance et compare au bilan lipidique d'avant le traitement.", "oui": "dx:medicament", "non": "q_alcool", "lo": "médicament en cause", "ln": "aucun médicament"}, "q_alcool": {"e": "E3A", "q": "Le patient boit-il régulièrement de l'alcool ou consomme-t-il beaucoup de sucres rapides ?", "pourquoi": "L'alcool et le fructose poussent le foie à fabriquer des triglycérides.", "comment": "Le médecin quantifie la consommation d'alcool et de boissons sucrées et contrôle après une abstinence.", "oui": "dx:alcool", "non": "q_metab", "lo": "alcool ou sucres", "ln": "consommation modérée"}, "q_metab": {"e": "E3A", "q": "Le patient a-t-il un tour de taille élevé avec une HTA, une glycémie élevée ou un HDL bas ?", "pourquoi": "L'insulinorésistance envoie un flux d'acides gras vers le foie et produit une dyslipidémie mixte athérogène.", "comment": "Le médecin mesure le tour de taille et la pression, et dose la glycémie et l'HbA1c.", "oui": "dx:mixte", "non": "imp:tg", "lo": "syndrome métabolique", "ln": "aucun critère"}, "q_nephro": {"e": "E3B", "q": "Le patient présente-t-il des œdèmes avec une protéinurie massive et une albumine basse ?", "pourquoi": "Le syndrome néphrotique pousse le foie à surproduire lipoprotéines et PCSK9.", "comment": "Le médecin cherche les œdèmes, mesure le rapport protéine sur créatinine urinaire et dose l'albumine.", "oui": "dx:nephrotique", "non": "q_cholestase", "lo": "néphrotique", "ln": "pas de protéinurie"}, "q_cholestase": {"e": "E3B", "q": "Les phosphatases alcalines et la GGT sont-elles élevées, avec une ApoB normale ou peu élevée ?", "pourquoi": "Une cholestase crée une lipoprotéine X sans ApoB, que les statines ne baissent pas.", "comment": "Le médecin dose PAL, GGT, bilirubine et ApoB, et cherche un prurit ou un ictère.", "oui": "dx:cholestase", "non": "q_tsh", "lo": "cholestase", "ln": "foie normal"}, "q_tsh": {"e": "E3B", "q": "La TSH est-elle élevée ?", "pourquoi": "Le manque d'hormone thyroïdienne réduit le récepteur LDL ; la lévothyroxine corrige souvent le LDL.", "comment": "Le médecin dose la TSH et la T4 libre, et cherche fatigue, frilosité et prise de poids.", "oui": "dx:hypothyroidie", "non": "q_fh", "lo": "TSH élevée", "ln": "TSH normale"}, "q_fh": {"e": "E3C", "q": "Le LDL est-il très élevé avec des xanthomes tendineux, un arc cornéen jeune ou un infarctus précoce chez un parent ?", "pourquoi": "Une hypercholestérolémie familiale expose au LDL dès la naissance et à l'infarctus précoce.", "comment": "Le médecin palpe les tendons d'Achille et des extenseurs, reconstitue l'histoire familiale et calcule le score DLCN.", "oui": "dx:fh", "non": "q_lpa", "lo": "forme familiale", "ln": "pas de signe familial"}, "q_lpa": {"e": "E3C", "q": "Le patient ou sa famille ont-ils eu un événement cardiovasculaire précoce alors que le LDL reste modéré ?", "pourquoi": "Une Lp(a) élevée augmente le risque d'athérome indépendamment du LDL.", "comment": "Le médecin dose la Lp(a) une fois en nmol/L.", "oui": "dx:lpa", "non": "q_poly", "lo": "événement précoce", "ln": "aucun événement"}, "q_poly": {"e": "E3C", "q": "Le LDL reste-t-il modérément élevé sur un second prélèvement ?", "pourquoi": "Des variants communs et l'alimentation élèvent modérément le LDL ; le risque global décide du traitement.", "comment": "Le médecin répète le bilan et calcule le risque cardiovasculaire.", "oui": "dx:polygenique", "non": "imp:ldl", "lo": "LDL confirmé", "ln": "LDL normalisé"}, "q_traitement": {"e": "E3D", "q": "Le patient reçoit-il un traitement hypolipémiant intensif ?", "pourquoi": "Un cholestérol bas sous traitement intensif traduit l'efficacité du traitement et non une maladie.", "comment": "Le médecin relit l'ordonnance et compare aux anciens bilans.", "oui": "imp:traite", "non": "q_hypochol", "lo": "sous traitement", "ln": "sans traitement"}, "q_hypochol": {"e": "E3D", "q": "Le patient maigrit-il, a-t-il des palpitations ou souffre-t-il d'une maladie grave ?", "pourquoi": "Une hyperthyroïdie, une dénutrition ou un cancer effondrent le cholestérol.", "comment": "Le médecin pèse le patient, dose la TSH, l'albumine et cherche un cancer ou une malabsorption.", "oui": "dx:hypochol", "non": "imp:bas", "lo": "maladie consumptive", "ln": "aucun signe"}}, "impasses": {"tg": {"titre": "L'hypertriglycéridémie reste inexpliquée", "texte": "Le médecin contrôle les triglycérides à jeun et sans alcool, dose TSH, HbA1c et créatinine, et adresse en lipidologie si elles restent très élevées."}, "ldl": {"titre": "Le LDL se normalise", "texte": "Le médecin calcule le risque cardiovasculaire global et répète le bilan lors du prochain contrôle."}, "traite": {"titre": "Le traitement explique le cholestérol bas", "texte": "Le médecin garde le traitement si le patient est à haut risque et vérifie la tolérance."}, "bas": {"titre": "Le cholestérol bas reste inexpliqué", "texte": "Le médecin répète le bilan, cherche une hypobêtalipoprotéinémie familiale et une malabsorption, et surveille le poids."}}, "sorties": {"polygenique": [{"q": "Un parent a-t-il fait un infarctus précoce, ou le LDL reste-t-il très élevé sous traitement ?", "vers": "q_fh", "pourquoi": "Une hypercholestérolémie familiale méconnue impose un traitement intensif et le dépistage familial."}], "mixte": [{"q": "Une douleur abdominale apparaît-elle, ou les triglycérides deviennent-ils extrêmes ?", "vers": "q_pancreatite", "pourquoi": "Des triglycérides extrêmes exposent à la pancréatite."}], "alcool": [{"q": "Une douleur épigastrique apparaît-elle ?", "vers": "q_pancreatite", "pourquoi": "L'alcool et les triglycérides élevés se cumulent pour provoquer une pancréatite."}], "hypothyroidie": [{"q": "Le LDL reste-t-il élevé après la normalisation de la TSH ?", "vers": "q_fh", "pourquoi": "Une forme primaire coexiste alors avec l'hypothyroïdie."}], "nephrotique": [{"q": "Une dyspnée, une douleur de flanc ou une jambe gonflée apparaissent-elles ?", "vers": "q_thrombose", "pourquoi": "Le syndrome néphrotique favorise la thrombose et l'embolie."}], "fh": [{"q": "Une douleur thoracique apparaît-elle ?", "vers": "q_sca", "pourquoi": "L'hypercholestérolémie familiale mène à l'infarctus précoce."}]}, "dx": {"pancreatite": {"id": "pancreatite", "type": "rouge", "label": "Pancréatite aiguë hypertriglycéridémique", "dx": ["DX.12"], "urgence": "immédiat", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une douleur épigastrique avec lipase élevée et triglycérides très élevés impose la réhydratation, le jeûne et l'insuline IV.", "si": "Le patient présente une douleur épigastrique transfixiante avec vomissements et un plasma lactescent.", "geste": "Le médecin réhydrate, met à jeun, calme la douleur, débute l'insuline IV avec glucose et discute la plasmaphérèse si la pancréatite est grave.", "src": "DX.12", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La lipase pancréatique hydrolyse les chylomicrons sur place.", "cascade": "Les acides gras libres dépassent la capacité de l'albumine et détruisent les cellules.", "consequence_cible": "Le pancréas s'enflamme et l'hypocalcémie signe la gravité."}, "traitement": {"titre": "Protocole thérapeutique d'urgence de la pancréatite aiguë hypertriglycéridémique", "colonnes": ["Volet", "Intervention recommandée", "Cible / Surveillance", "Erreur à éviter"], "lignes": [["Réhydratation (WATERFALL)", "Ringer-Lactate : bolus 10 mL/kg si hypovolémie puis 1,5 mL/kg/h", "Diurèse > 0,5 mL/kg/h, Ht, réévaluation q12 h", "NaCl 0,9 % massif (SDRA, acidose hyperchlorémique)"], ["Antalgie & Jeûne", "Jeûne strict (NPO) initial + paracétamol + opioïdes IV titrés", "EVA < 3–4 ; reprise orale pauvre en graisses dès J2–3 si possible", "Éviter la morphine (mythe obsolète du sphincter d'Oddi)"], ["Insuline IV (1re ligne)", "Insuline rapide 0,1 U/kg/h IV + Glucose 5–10 % + KCl", "Glycémie 8–10 mmol/L (q1–2 h), K+ > 4 (q4–6 h), TG < 5,6 mmol/L", "Héparine IV (rebond + hémorragie) ; oublier glucose/K+"], ["Plasmaphérèse (si grave)", "Échange plasmatique (1–2 séances) avec albumine 5 % ± PFC", "Baisse 60–80 % des TG par séance ; cible < 5,6 mmol/L", "Retarder en cas de défaillance d'organe, grossesse ou FCS"]], "fichier": "DX.12.json"}}, "idm": {"id": "idm", "type": "rouge", "label": "Infarctus du myocarde prématuré sur hypercholestérolémie familiale", "dx": ["DX.13"], "urgence": "urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un infarctus chez un adulte jeune avec LDL élevé impose la reperfusion et le bilan lipidique dès l'admission.", "si": "Le patient jeune présente une douleur thoracique avec un LDL très élevé ou des antécédents familiaux précoces.", "geste": "Le médecin enregistre l'ECG en moins de 10 minutes, alerte le 144, prélève le bilan lipidique complet et la Lp(a) à l'admission et débute statine forte et ézétimibe.", "src": "DX.13", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Une plaque riche en lipides se rompt.", "cascade": "Un thrombus occlut la coronaire.", "consequence_cible": "Le myocarde se nécrose et le LDL chute faussement après 24 heures."}, "traitement": {"titre": "Protocole lipidique 'Strike Early and Strong' post-SCA sur FH (GSLA / ESC)", "colonnes": ["Temporalité", "Action lipidique clé", "Objectif / Cible"], "lignes": [["Admission (< 24 h)", "Prélever bilan lipidique complet + Lp(a) + TSH ; calculer score DLCN", "Éviter le faux bas inflammatoire de J2–J4"], ["Hospitalisation (J0–J1)", "Atorvastatine 80 mg (ou rosuvastatine 40 mg) + Ézétimibe 10 mg d'emblée", "Baisse rapide ~65 % du LDL-C, stabilisation de plaque"], ["Contrôle à 4–6 semaines", "Si LDL-C > 1,4 mmol/L (seuils OFSP) -> garantie LAMal pour anti-PCSK9 / inclisiran", "LDL-C < 1,4 mmol/L ET −50 % (< 1,0 si récidive < 2 ans)"], ["Contrôle à 3–6 mois", "Vérifier efficacité anti-PCSK9 (≥ 40 % baisse exigée OFSP) + test génétique + cascade familiale", "Maintien durable sous cible et protection de la famille"]], "fichier": "DX.13.json"}}, "nephrotique_tvp": {"id": "nephrotique_tvp", "type": "rouge", "label": "Syndrome néphrotique compliqué de thrombose ou d'embolie", "dx": ["DX.16"], "urgence": "urgent", "famille": "F2 · Coagulation et thrombose", "court": "Une dyspnée, une douleur lombaire ou une jambe gonflée chez un néphrotique imposent l'imagerie vasculaire directe.", "si": "Le patient néphrotique présente une dyspnée brutale, une douleur de flanc, une hématurie ou une jambe gonflée.", "geste": "Le médecin demande l'angio-CT thoracique ou le Doppler, anticoagule et adresse en néphrologie.", "src": "DX.16", "mecanisme": {"declencheur": "Le rein perd l'antithrombine et la protéine S.", "cascade": "Le foie produit plus de fibrinogène.", "consequence_cible": "Les thromboses veineuses rénales et les embolies pulmonaires surviennent."}}, "hyperviscosite": {"id": "hyperviscosite", "type": "rouge", "label": "Hypertriglycéridémie extrême avec hyperviscosité", "dx": ["DX.14"], "urgence": "urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une confusion avec plasma lactescent et fausse hyponatrémie impose la baisse rapide des triglycérides.", "si": "Le patient présente une confusion, une dyspnée ou des troubles visuels avec un sodium faussement bas.", "geste": "Le médecin mesure le sodium sur gazométrie et l'osmolalité, ne corrige pas une fausse hyponatrémie et organise la baisse des triglycérides.", "src": "DX.14", "mecanisme": {"declencheur": "Les chylomicrons occupent une grande part du plasma.", "cascade": "Ils faussent la mesure du sodium et ralentissent le flux capillaire.", "consequence_cible": "Le cerveau et la rétine souffrent d'hypoperfusion."}}, "xanthomes": {"id": "xanthomes", "type": "rouge", "label": "Xanthomatose éruptive avec lipémie rétinienne", "dx": ["DX.15"], "urgence": "urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Des xanthomes éruptifs avec douleur abdominale signent des triglycérides extrêmes et une pancréatite imminente.", "si": "Le patient présente des papules jaunes sur les fesses et les coudes, une douleur abdominale et des vaisseaux rétiniens blanchâtres.", "geste": "Le médecin dose triglycérides et lipase, examine le fond d'œil, met à jeun et organise la baisse urgente des triglycérides.", "src": "DX.15", "mecanisme": {"declencheur": "Les chylomicrons fuient dans le derme.", "cascade": "Les macrophages les captent et forment des xanthomes.", "consequence_cible": "La pancréatite menace tant que les triglycérides restent extrêmes."}}, "fcs": {"id": "fcs", "type": "profil", "label": "Hyperchylomicronémie familiale", "dx": ["DX.11"], "urgence": "semi-urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Des triglycérides extrêmes dès l'enfance avec pancréatites récidivantes font évoquer un déficit en LPL.", "si": "Le patient jeune présente des pancréatites récidivantes et des triglycérides très élevés malgré un mode de vie sain.", "geste": "Le médecin calcule le score FCS, demande le séquençage des gènes de la LPL et prescrit un régime très pauvre en graisses avec TCM.", "src": "DX.11", "mecanisme": {"declencheur": "La lipoprotéine lipase manque ou ne fonctionne pas.", "cascade": "Les chylomicrons persistent à jeun.", "consequence_cible": "Les pancréatites récidivent."}}, "mixte": {"id": "mixte", "type": "profil", "label": "Dyslipidémie mixte du syndrome métabolique ou du diabète", "dx": ["DX.2"], "urgence": "chronique", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Des triglycérides élevés avec HDL bas chez un patient à tour de taille élevé signent une dyslipidémie mixte.", "si": "Le patient présente une obésité abdominale, une HTA, une glycémie élevée ou un diabète de type 2.", "geste": "Le médecin compte les critères du syndrome métabolique, utilise le non-HDL ou l'ApoB et traite le mode de vie et le risque cardiovasculaire.", "src": "DX.2", "mecanisme": {"declencheur": "L'insulinorésistance envoie un flux d'acides gras vers le foie.", "cascade": "Le foie produit trop de VLDL et les LDL deviennent petites et denses.", "consequence_cible": "L'athérome progresse plus vite."}}, "alcool": {"id": "alcool", "type": "profil", "label": "Hypertriglycéridémie secondaire à l'alcool ou à l'alimentation", "dx": ["DX.3"], "urgence": "chronique", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Des triglycérides modérés chez un patient qui boit ou mange beaucoup de sucres baissent avec l'arrêt.", "si": "Le patient consomme de l'alcool, des boissons sucrées ou du fructose en excès.", "geste": "Le médecin contrôle à jeun après 48 à 72 heures sans alcool et conseille l'arrêt de l'alcool et des sucres rapides.", "src": "DX.3", "mecanisme": {"declencheur": "L'alcool bloque l'oxydation des acides gras dans le foie.", "cascade": "Le foie transforme les acides gras en triglycérides.", "consequence_cible": "La stéatose et l'hypertriglycéridémie apparaissent."}}, "medicament": {"id": "medicament", "type": "profil", "label": "Dyslipidémie médicamenteuse", "dx": ["DX.5"], "urgence": "chronique", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une dyslipidémie apparue après un antipsychotique, une isotrétinoïne, des œstrogènes oraux ou un immunosuppresseur impose la surveillance et le changement de traitement si possible.", "si": "Le patient a débuté un antipsychotique atypique, une isotrétinoïne, des œstrogènes oraux ou un inhibiteur de mTOR.", "geste": "Le médecin compare au bilan avant traitement, surveille lipides, glycémie et poids, et discute la voie transdermique ou une alternative.", "src": "DX.5", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Le médicament augmente l'ApoC-III ou la production hépatique de VLDL.", "cascade": "La lipoprotéine lipase fonctionne moins.", "consequence_cible": "Les triglycérides montent, parfois jusqu'à la pancréatite."}, "traitement": {"titre": "Protocole de surveillance biologique selon les principaux médicaments inducteurs en Suisse", "colonnes": ["Traitement", "Bilan initial (J0)", "Rythme de contrôle", "Seuil d'action clé"], "lignes": [["Antipsychotiques atypiques (SSPP)", "Lipides, glycémie/HbA1c, poids, tour de taille, PA", "M1, M3, puis au moins 1×/an", "Prise de poids > 7 % ou TG/LDL hors cible -> switch / metformine / statine"], ["Isotrétinoïne (Compendium.ch)", "Lipides à jeun + ALAT/ASAT (+ β-hCG chez femme)", "M1, puis tous les 3 mois", "TG 5–9 : réduire dose + MHD/fibrate ; TG ≥ 9–10 : ARRÊT immédiat"], ["Immunosuppresseurs (greffe STCS/KDIGO)", "Lipides complets, HbA1c, créatinine/protéinurie", "2–3 mois post-greffe/switch, puis 1×/an", "Statine compatible quasi systématique (étude ALERT)"]], "fichier": "DX.5.json"}}, "fh": {"id": "fh", "type": "profil", "label": "Hypercholestérolémie familiale hétérozygote", "dx": ["DX.6"], "urgence": "semi-urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Un LDL très élevé avec xanthomes tendineux ou infarctus familial précoce signe une hypercholestérolémie familiale.", "si": "Le patient présente un LDL très élevé, un arc cornéen jeune, des xanthomes tendineux ou des parents atteints d'infarctus précoces.", "geste": "Le médecin calcule le score DLCN, exclut TSH, protéinurie et cholestase, traite intensivement et organise le dépistage familial.", "src": "DX.6", "mecanisme": {"declencheur": "Le récepteur LDL, l'ApoB ou PCSK9 portent une mutation.", "cascade": "Le foie capte mal les LDL dès la naissance.", "consequence_cible": "Le cumul de cholestérol provoque un infarctus précoce."}}, "lpa": {"id": "lpa", "type": "profil", "label": "Lp(a) élevée génétique", "dx": ["DX.8"], "urgence": "chronique", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une Lp(a) élevée augmente le risque cardiovasculaire indépendamment du LDL.", "si": "Le patient présente des événements cardiovasculaires précoces malgré un LDL modéré, ou des antécédents familiaux.", "geste": "Le médecin dose la Lp(a) une fois dans la vie en nmol/L, intensifie le contrôle des autres facteurs de risque et dépiste la famille.", "src": "DX.8", "mecanisme": {"declencheur": "Le gène LPA code une petite isoforme d'apo(a).", "cascade": "Le foie sécrète beaucoup de Lp(a), riche en phospholipides oxydés.", "consequence_cible": "L'athérome et la sténose aortique calcifiée progressent."}}, "polygenique": {"id": "polygenique", "type": "profil", "label": "Hypercholestérolémie polygénique primaire", "dx": ["DX.1"], "urgence": "chronique", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Un LDL modérément élevé sans cause secondaire ni signe familial relève d'une forme polygénique.", "si": "Le patient présente un LDL modérément élevé sans xanthome ni infarctus familial précoce.", "geste": "Le médecin confirme sur un second prélèvement, exclut les causes secondaires, calcule le risque cardiovasculaire et traite selon ce risque.", "src": "DX.1", "mecanisme": {"declencheur": "Des variants communs et les graisses saturées freinent le récepteur LDL.", "cascade": "Les LDL restent plus longtemps dans le sang.", "consequence_cible": "Les LDL pénètrent l'intima et forment la plaque."}}, "nephrotique": {"id": "nephrotique", "type": "profil", "label": "Hyperlipidémie du syndrome néphrotique", "dx": ["DX.7"], "urgence": "semi-urgent", "famille": "F3 · Néphron et équilibre hydro-électrolytique", "court": "Une hyperlipidémie avec œdèmes et protéinurie massive signe un syndrome néphrotique.", "si": "Le patient présente des œdèmes, des urines mousseuses et une albumine basse.", "geste": "Le médecin mesure le rapport protéine sur créatinine urinaire et l'albumine, et adresse en néphrologie.", "src": "DX.7", "mecanisme": {"declencheur": "Le rein perd l'albumine.", "cascade": "Le foie surproduit lipoprotéines et PCSK9.", "consequence_cible": "Le LDL et les triglycérides montent."}}, "cholestase": {"id": "cholestase", "type": "profil", "label": "Cholestase chronique avec lipoprotéine X", "dx": ["DX.9"], "urgence": "chronique", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Un cholestérol extrême avec phosphatases alcalines élevées et ApoB normale signe une lipoprotéine X.", "si": "Le patient présente un prurit, un ictère ou une maladie biliaire chronique avec un cholestérol très élevé.", "geste": "Le médecin dose PAL, GGT, bilirubine et ApoB, traite la cholestase et ne prescrit pas de statine pour cette fraction.", "src": "DX.9", "mecanisme": {"declencheur": "Les lipides biliaires refluent dans le sang.", "cascade": "Ils forment des vésicules sans ApoB.", "consequence_cible": "Le cholestérol monte sans athérome mais avec xanthomes."}}, "hypothyroidie": {"id": "hypothyroidie", "type": "profil", "label": "Hyperlipidémie secondaire à une hypothyroïdie", "dx": ["DX.4"], "urgence": "chronique", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une hypercholestérolémie avec TSH élevée se corrige souvent sous lévothyroxine.", "si": "Le patient présente fatigue, frilosité, prise de poids ou constipation.", "geste": "Le médecin dose TSH et T4 libre, traite l'hypothyroïdie et contrôle le bilan lipidique ensuite.", "src": "DX.4", "mecanisme": {"declencheur": "Le manque de T3 réduit la transcription du récepteur LDL.", "cascade": "Le foie capte moins de LDL.", "consequence_cible": "Le LDL monte et se corrige avec la lévothyroxine."}}, "hypochol": {"id": "hypochol", "type": "profil", "label": "Hypocholestérolémie sévère secondaire", "dx": ["DX.10"], "urgence": "semi-urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Un cholestérol très bas hors traitement fait chercher une dénutrition, une hyperthyroïdie ou un cancer.", "si": "Le patient maigrit, présente une asthénie, des palpitations ou une maladie grave.", "geste": "Le médecin vérifie l'absence de traitement hypolipémiant intensif, compare aux anciens bilans, dose TSH et cherche un cancer ou une malabsorption.", "src": "DX.10", "mecanisme": {"declencheur": "Une hyperthyroïdie multiplie les récepteurs LDL ou une tumeur consomme le LDL.", "cascade": "Le LDL disparaît du sang.", "consequence_cible": "Le cholestérol bas marque une maladie grave."}}}, "versions": ["D"], "alerte": "Fiches de ce SSP non encore auditées : questions, seuils et traitements restent provisoires."};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+if (D.alerte) { const a = $("#alerteSSP"); a.textContent = D.alerte; a.hidden = false; }
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

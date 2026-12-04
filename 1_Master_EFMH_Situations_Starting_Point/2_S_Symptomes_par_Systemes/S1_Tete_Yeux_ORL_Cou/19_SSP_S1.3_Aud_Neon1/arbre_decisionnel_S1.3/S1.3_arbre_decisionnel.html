@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S1.3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 19,
+  "code": "S1.3",
+  "titre": "Altération de la voix (enrouement, aphonie, dysphonie)",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S1_Tete_Yeux_ORL_Cou/19_SSP_S1.3_Aud_Neon1/json_S1.3_audité_1X_neon",
+  "regle_or": "Le médecin cherche d'abord le stridor, le tirage, le bavage et la voix étouffée, qui signent une obstruction laryngée menaçant la vie, et n'utilise jamais d'abaisse-langue devant une suspicion d'épiglottite ; il traite l'œdème laryngé par l'adrénaline IM, intube tôt le brûlé enroué, puis impose une laryngoscopie ORL devant toute dysphonie de plus de deux à trois semaines, surtout chez un fumeur.",
+  "passation": "Orcha_2 → Orcha_1, faits tirés des fiches auditées (la fiche fait foi)"
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour un enrouement, une aphonie ou une dysphonie.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S1.3 · Altération de la voix (enrouement, aphonie, dysphonie)",
+     "src": "Phase_A",
+     "faits_fiche_auditee": {
+      "cim": "R49.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Le stridor inspiratoire, le tirage, la tachypnée, l'agitation et la cyanose traduisent une obstruction laryngée menaçant le pronostic vital.",
+       "Une fièvre élevée avec odynophagie, hypersialorrhée et voix étouffée impose de suspecter une épiglottite aiguë sans jamais utiliser d'abaisse-langue.",
+       "Toute dysphonie durant plus de deux à trois semaines, surtout chez un fumeur ou avec otalgie réflexe ou adénopathie cervicale, impose une laryngoscopie ORL.",
+       "Une voix soufflée avec fausses routes oriente vers une paralysie récurrentielle nécessitant un bilan cervico-thoracique pour exclure une compression tumorale."
+      ],
+      "conduite_aigue": [
+       "L'épiglottite aiguë impose la sécurisation contrôlée des voies aériennes au bloc opératoire et une antibiothérapie intraveineuse par ceftriaxone.",
+       "Le faux croup est traité par dexaméthasone orale 0,15 à 0,6 mg/kg, associée à l'adrénaline nébulisée si stridor au repos.",
+       "L'anaphylaxie laryngée impose l'adrénaline intramusculaire immédiate, tandis que l'angio-œdème bradykinique nécessite de l'icatibant ou un concentré de C1-inhibiteur.",
+       "Les traumatismes laryngés et la diplégie en adduction requièrent une évaluation endoscopique précoce et une anticipation d'intubation difficile."
+      ],
+      "protocole_lignes": [
+       "Dysphonie > 3 semaines (surtout fumeur) | Nasofibroscopie / laryngoscopie ORL obligatoire | Aucun antibiotique ni IPP empirique prolongé avant visualisation directe des cordes vocales | Laryngoscopie directe en suspension + biopsies si lésion suspecte de carcinome",
+       "Épiglottite aiguë obstructive | Sécurisation contrôlée des voies aériennes + antibiothérapie IV | Position assise, O2 humidifié, PAS d'abaisse-langue ; ceftriaxone 2 g IV/24 h (enfant 50-100 mg/kg/j) | Intubation vigile/bloc opératoire avec plateau de trachéotomie prêt",
+       "Faux croup (laryngite sous-glottique) | Corticoïde oral systématique +/- adrénaline nébulisée | Dexaméthasone 0,15-0,6 mg/kg PO dose unique (max 10 mg selon SwissPedDose) ; adrénaline L 1 mg/mL nébulisée 0,5 mg/kg (max 5 mg) si stridor au repos | Surveillance hospitalière >= 3-4 h après adrénaline …",
+       "Angio-œdème laryngé aigu | Distinction immédiate anaphylactique vs bradykinique | Anaphylaxie : adrénaline 0,3-0,5 mg IM immédiate ; Bradykinique (IEC/héréditaire) : icatibant 30 mg SC ou C1-inhibiteur IV | Intubation précoce sous fibroscopie avant obstruction complète"
+      ],
+      "pkpd": [
+       "None — Faux croup : 0,15 à 0,6 mg/kg PO en dose unique (maximum 10 mg selon SwissPedDose) ; alternative IM/IV ou bétaméthasone soluble PO si vomissements.",
+       "None — Anaphylaxie laryngée : 0,3 à 0,5 mg IM (enfant 0,01 mg/kg, max 0,3 mg) dans la cuisse, répétable à 5-15 min ; Faux croup sévère : adrénaline L 0,5 mg/kg nébulisée (max 5 mg).",
+       "None — Épiglottite aiguë : adulte 2 g IV 1x/j ; enfant 50 à 100 mg/kg/j IV en 1 dose (max 2-4 g/j) pendant 7 à 10 jours.",
+       "None — 30 mg par injection sous-cutanée lente dans l'abdomen ; renouvelable après 6 heures si persistance (max 3 doses/24 h).",
+       "None — 20 à 40 mg PO 1 à 2x/j, pris 30 minutes avant le petit-déjeuner (et le dîner si biquotidien), sur une durée de 8 à 12 semaines après nasofibroscopie."
+      ],
+      "sources_suisses": [
+       ": Recommandations cliniques de la Société Suisse d'Oto-Rhino-Laryngologie et de Chirurgie Cervico-Faciale (SSORL).",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Fortecortin (dexaméthasone), Adrénaline, Rocephine (ceftriaxone), Firazyr (icatibant) …",
+       ": Smarter Medicine Suisse — Recommandations en médecine interne générale et ORL (antibiothérapie et imagerie raisonnée).",
+       ": Plan de vaccination suisse de l'Office fédéral de la santé publique (OFSP) et recommandations des HUG/CHUV sur les urgences laryngées."
+      ]
+     },
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Le médecin cherche d'abord le stridor et la détresse respiratoire, puis date la dysphonie, car toute dysphonie de plus de deux à trois semaines impose une laryngoscopie.",
+     "si": "Le patient a la voix rauque, voilée, soufflée, étouffée ou éteinte.",
+     "geste": "Le médecin observe la respiration, écoute la voix, demande depuis quand elle est altérée, cherche tabac, fièvre, traumatisme, chirurgie cervicale, fausses routes et adénopathie, puis adresse pour laryngoscopie si la dysphonie persiste.",
+     "mecanisme": {
+      "declencheur": "Une lésion modifie la vibration, la fermeture ou la mobilité des cordes vocales.",
+      "cascade": "L'œdème, une masse, une paralysie ou un trouble du contrôle neuromusculaire altèrent la source vocale.",
+      "consequence_cible": "La voix change ; un rétrécissement de la filière laryngée peut en plus menacer la respiration."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Un stridor, un tirage, un bavage ou une voix étouffée signalent-ils une obstruction laryngée ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Stridor · tirage · bavage · voix étouffée · contexte",
+     "src": "Phase_A",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Le stridor inspiratoire, le tirage, la tachypnée, l'agitation et la cyanose traduisent une obstruction laryngée menaçant le pronostic vital.",
+     "si": "La dysphonie s'accompagne d'un stridor, d'un tirage, d'un bavage, d'une odynophagie fébrile, d'un œdème de la langue, d'une brûlure de la face ou survient après une thyroïdectomie ou un choc cervical.",
+     "geste": "Le médecin laisse le patient assis, donne l'oxygène, alerte l'anesthésiste et l'ORL et ne fait jamais d'abaisse-langue devant une fièvre élevée avec odynophagie, hypersialorrhée et voix étouffée. Un stridor sur cancer du larynx, un faux-croup avec défaillance respiratoire et une papillomatose avec signes de lutte se traitent aussi comme des urgences immédiates. Une voix soufflée avec fausses routes oriente vers une paralysie récurrentielle à explorer.",
+     "mecanisme": {
+      "declencheur": "Un œdème, une infection, une paralysie bilatérale ou un traumatisme rétrécissent la glotte ou la sus-glotte.",
+      "cascade": "Le flux d'air devient turbulent puis s'arrête, et l'agitation hypoxique précède l'arrêt.",
+      "consequence_cible": "Le médecin sécurise la filière aérienne au bloc avant toute sédation, car la saturation conservée ne rassure pas."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Obstruction laryngée immédiate",
+   "question": "Une épiglottite, un œdème laryngé, une paralysie laryngée bilatérale ou un traumatisme laryngé menacent-ils la filière aérienne ?",
+   "noeuds": [
+    {
+     "id": "dx11",
+     "type": "rouge",
+     "label": "Épiglottite aiguë (supraglottite infectieuse obstructive)",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre élevée avec odynophagie, hypersialorrhée et voix étouffée impose de suspecter une épiglottite et de sécuriser les voies aériennes au bloc.",
+     "si": "Un adulte ou un enfant présente brutalement une fièvre, une douleur intense à la déglutition, un bavage, une voix étouffée et un stridor, assis penché en avant.",
+     "geste": "Le médecin garde le patient assis sous oxygène humidifié, ne fait aucun abaisse-langue ni aucune sédation, et fait sécuriser le larynx au bloc par l'anesthésiste senior et l'ORL, avec un chariot de cricothyroïdotomie prêt ; il débute ensuite la ceftriaxone IV.",
+     "mecanisme": {
+      "declencheur": "Une bactérie infecte les tissus supraglottiques.",
+      "cascade": "L'épiglotte et les replis aryépiglottiques gonflent en quelques heures.",
+      "consequence_cible": "L'obstruction asphyxique survient de façon brutale ; une saturation conservée ne l'exclut jamais."
+     },
+     "src": "DX.11",
+     "faits_fiche_auditee": {
+      "cim": "J05.1",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Le stridor inspiratoire, le tirage sus-sternal et l'hypersialorrhée imposent la sécurisation immédiate des voies aériennes.",
+       "Une saturation en oxygène conservée ne permet jamais d'exclure une obstruction supraglottique imminente.",
+       "L'agitation hypoxique interdit toute sédation dépressive respiratoire avant la maîtrise du larynx au bloc opératoire.",
+       "La cyanose, la somnolence, le silence auscultatoire et la bradypnée indiquent un arrêt hypoxique imminent."
+      ],
+      "diagnostic": [
+       "Le stridor inspiratoire, le tirage sus-sternal et l'hypersialorrhée imposent la sécurisation immédiate des voies aériennes.",
+       "Une saturation en oxygène conservée ne permet jamais d'exclure une obstruction supraglottique imminente.",
+       "L'agitation hypoxique interdit toute sédation dépressive respiratoire avant la maîtrise du larynx au bloc opératoire."
+      ],
+      "conduite_aigue": [
+       "Le patient reste assis sous oxygène humidifié jusqu'au bloc opératoire où l'anesthésiste senior et le chirurgien ORL sécurisent ensemble le larynx.",
+       "L'intubation vigile sous fibroscopie ou en ventilation spontanée préservée s'effectue avec une sonde de calibre réduit et un chariot de cricothyroïdotomie prêt.",
+       "La ceftriaxone intraveineuse constitue l'antibiothérapie probabiliste de première intention chez l'adulte et chez l'enfant.",
+       "Aucune sédation intraveineuse ni curarisation ne doit précéder le contrôle visuel certain de la filière aérienne."
+      ],
+      "protocole_lignes": [
+       "1re minute : mesures immédiates et interdits | Position assise stricte, oxygénothérapie humidifiée et alerte bloc opératoire | O2 humidifié à haut débit toléré pour cible SpO2 92 à 96 % ; laisser l'enfant dans les bras du parent ; appel simultané 144 + anesthésiste senior + chirurgien ORL | …",
+       "1re ligne vitale : maîtrise des voies aériennes au bloc | Intubation orotrachéale contrôlée avec plateau chirurgical ouvert | Adulte : intubation vigile sous fibroscopie assise ; Enfant : induction inhalatoire sévoflurane en ventilation spontanée sans curare, sonde réduite de 0,5 à 1 mm | Échec …",
+       "1re ligne infectieuse : antibiothérapie IV probabiliste | Céphalosporine de 3e génération IV dès la sécurisation aérienne | Ceftriaxone IV : adulte 2 g 1x/24 h ; enfant 50 à 100 mg/kg/j en 1 dose (max 2 à 4 g/j) pendant 7 à 10 jours ; Alternative : Co-Amoxicilline 2,2 g IV 3x/j (adulte) | 2e ligne …",
+       "Adjuvant anti-œdémateux et réanimation | Corticothérapie IV courte, cristalloïdes et analgo-sédation post-intubation | Dexaméthasone IV : adulte 8 à 10 mg, enfant 0,15 à 0,6 mg/kg (max 10 mg) ; Ringer-Lactate 500 mL IV si PAS < 90 mmHg ; Paracétamol 1 g IV 4x/j + morphine titrée 2 à 3 mg IV/5 min …"
+      ],
+      "pkpd": [
+       "None — Adulte : 2 g IV en perfusion 1x/24 h ; Enfant : 50 à 100 mg/kg/j IV en 1 dose quotidienne (80 à 100 mg/kg/j dans les formes graves, maximum 2 à 4 g/j selon Compendium.ch / SwissPedDose) …",
+       "None — Adulte : 2,2 g (2000 mg / 200 mg) IV toutes les 8 h en phase aiguë, puis relais PO 1 g (875 mg / 125 mg) 2 à 3x/j ; Enfant : 50 mg/kg d'amoxicilline IV toutes les 6 à 8 h (adapté au DFGe selon …",
+       "None — Adulte : 8 à 10 mg IV lente à l'admission (éventuellement 4 mg toutes les 6 à 8 h sur 24-48 h) ; Enfant : 0,15 à 0,6 mg/kg IV (maximum 10 mg selon SwissPedDose), toujours en complément de …",
+       "None — Adulte et enfant >= 1 mois : 20 mg/kg/j PO en 1 prise quotidienne à jeun pendant 4 jours (maximum 600 mg/j) ; Nourrisson < 1 mois : 10 mg/kg/j PO pendant 4 jours (OFSP / Compendium.ch).",
+       "None — Adulte : 40 mg (4000 UI anti-Xa) SC 1x/24 h tant que dure l'alitement ; réduire à 20 mg SC 1x/24 h si DFGe entre 15 et 30 mL/min (Compendium.ch)."
+      ],
+      "sources_suisses": [
+       ": Office fédéral de la santé publique (OFSP) & Commission fédérale pour les vaccinations (CFV) — Plan de vaccination suisse (Hib à 2, 4 et 12 mois) et …",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) & SwissPedDose — Monographies Rocephine (ceftriaxone), Augmentin, Fortecortin (dexaméthasone), …",
+       ": Société Suisse d'Oto-Rhino-Laryngologie et de Chirurgie Cervico-Faciale (SSORL) & Société Suisse d'Anesthésiologie et de Médecine Périopératoire (SSAPM) — …",
+       ": Smarter Medicine Suisse — Abstention d'imagerie non sécurisée retardatrice dans les urgences obstructives laryngées aiguës."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.11",
+      "colonnes": [
+       "Étape / Ligne thérapeutique",
+       "Intervention prioritaire",
+       "Posologies et modalités suisses (Compendium.ch / SwissPedDose)",
+       "Précautions vitales, escalade et suivi"
+      ],
+      "lignes": [
+       [
+        "1re minute : mesures immédiates et interdits",
+        "Position assise stricte, oxygénothérapie humidifiée et alerte bloc opératoire",
+        "O2 humidifié à haut débit toléré pour cible SpO2 92 à 96 % ; laisser l'enfant dans les bras du parent ; appel simultané 144 + anesthésiste senior + chirurgien ORL",
+        "INTERDICTION d'allonger le patient, d'utiliser un abaisse-langue ou d'administrer un sédatif avant intubation"
+       ],
+       [
+        "1re ligne vitale : maîtrise des voies aériennes au bloc",
+        "Intubation orotrachéale contrôlée avec plateau chirurgical ouvert",
+        "Adulte : intubation vigile sous fibroscopie assise ; Enfant : induction inhalatoire sévoflurane en ventilation spontanée sans curare, sonde réduite de 0,5 à 1 mm",
+        "Échec d'intubation (CICO) : cricothyroïdotomie chirurgicale immédiate (adulte) ou trachéotomie urgente par l'ORL (jeune enfant)"
+       ],
+       [
+        "1re ligne infectieuse : antibiothérapie IV probabiliste",
+        "Céphalosporine de 3e génération IV dès la sécurisation aérienne",
+        "Ceftriaxone IV : adulte 2 g 1x/24 h ; enfant 50 à 100 mg/kg/j en 1 dose (max 2 à 4 g/j) pendant 7 à 10 jours ; Alternative : Co-Amoxicilline 2,2 g IV 3x/j (adulte)",
+        "2e ligne si choc septique ou suspicion SARM : ajouter vancomycine 15 à 20 mg/kg IV toutes les 8 à 12 h ; ciblage à 48 h selon hémocultures"
+       ],
+       [
+        "Adjuvant anti-œdémateux et réanimation",
+        "Corticothérapie IV courte, cristalloïdes et analgo-sédation post-intubation",
+        "Dexaméthasone IV : adulte 8 à 10 mg, enfant 0,15 à 0,6 mg/kg (max 10 mg) ; Ringer-Lactate 500 mL IV si PAS < 90 mmHg ; Paracétamol 1 g IV 4x/j + morphine titrée 2 à 3 mg IV/5 min une fois intubé",
+        "Thromboprophylaxie adulte alité : énoxaparine 40 mg/24 h SC (20 mg/24 h si DFGe < 30 mL/min)"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "dx13",
+     "type": "rouge",
+     "label": "Œdème laryngé anaphylactique ou angio-œdème bradykinique des voies aériennes supérieures",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une dysphonie, une dysphagie salivaire ou un stridor au cours d'un angio-œdème imposent l'adrénaline intramusculaire immédiate et l'anticipation d'une intubation précoce.",
+     "si": "Après un aliment, un médicament, une piqûre ou sous IEC, le patient présente un gonflement des lèvres, de la langue ou de la gorge, une voix modifiée et une gêne respiratoire.",
+     "geste": "Le médecin injecte l'adrénaline 0,3 à 0,5 mg IM dans la cuisse, donne l'oxygène et alerte l'anesthésiste pour une intubation vigile sous fibroscopie précoce ; une résistance franche à l'adrénaline fait traiter un mécanisme bradykinique par icatibant 30 mg SC ou concentré de C1-inhibiteur 20 UI/kg IV.",
+     "mecanisme": {
+      "declencheur": "Une dégranulation mastocytaire ou un excès de bradykinine augmentent la perméabilité vasculaire.",
+      "cascade": "L'œdème envahit la langue, le plancher buccal et le larynx.",
+      "consequence_cible": "La filière se ferme en minutes ; attendre la désaturation fait perdre la fenêtre d'intubation."
+     },
+     "src": "DX.13",
+     "faits_fiche_auditee": {
+      "cim": "T78.3",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Toute dysphonie, dysphagie salivaire ou stridor lors d'un angio-œdème impose l'adrénaline intramusculaire immédiate et l'anticipation d'une intubation précoce.",
+       "Un œdème massif de la langue et du plancher buccal interdit la laryngoscopie standard et oriente vers une intubation fibroscopique vigile nasale.",
+       "Attendre la chute de la saturation en oxygène fait perdre la fenêtre où le larynx reste encore intubable.",
+       "La résistance franche à l'adrénaline bien conduite doit faire traiter sans délai un mécanisme bradykinique."
+      ],
+      "diagnostic": [
+       "Toute dysphonie, dysphagie salivaire ou stridor lors d'un angio-œdème impose l'adrénaline intramusculaire immédiate et l'anticipation d'une intubation précoce.",
+       "Un œdème massif de la langue et du plancher buccal interdit la laryngoscopie standard et oriente vers une intubation fibroscopique vigile nasale.",
+       "Attendre la chute de la saturation en oxygène fait perdre la fenêtre où le larynx reste encore intubable."
+      ],
+      "conduite_aigue": [
+       "L'adrénaline intramusculaire de 0,3 à 0,5 mg dans la cuisse constitue la première intention absolue de toute anaphylaxie laryngée.",
+       "Les antihistaminiques et les corticoïdes n'agissent pas en urgence vitale sur l'asphyxie et ne remplacent jamais l'adrénaline.",
+       "L'angio-œdème bradykinique sévère relève de l'icatibant 30 mg sous-cutané ou du concentré de C1-inhibiteur vingt unités par kilogramme intraveineux.",
+       "L'intubation vigile sous fibroscopie doit être réalisée précocement avec un plateau de cricothyroïdotomie prêt avant l'occlusion complète."
+      ],
+      "protocole_lignes": [
+       "1re ligne ANAPHYLAXIE (histaminique ou doute initial) | Adrénaline intramusculaire immédiate + O2 + remplissage | Adrénaline (1 mg/mL) : adulte 0,3 à 0,5 mg IM face antéro-latérale de la cuisse (enfant 0,01 mg/kg IM, max 0,5 mg ; EpiPen/Jext 0,30 mg >= 25-30 kg, 0,15 mg 15-25 kg), répétable toutes …",
+       "Adjuvants de 2e temps (anaphylaxie uniquement, JAMAIS seuls) | Antihistaminique H1 IV et glucocorticoïde IV après l'adrénaline | Clémastine (Tavegyl) adulte 2 mg IV lent (enfant 0,025 mg/kg) + Méthylprednisolone 1 à 2 mg/kg IV ; salbutamol nébulisé si bronchospasme associé | Action lente sur …",
+       "1re ligne ANGIO-ŒDÈME BRADYKINIQUE (déficit C1-INH ou IEC sévère) | Blocage spécifique des récepteurs B2 ou apport de C1-inhibiteur | Icatibant (Firazyr) : adulte 30 mg SC lente dans l'abdomen (répétable à 6 h si besoin, max 90 mg/24 h ; hors étiquette si IEC) OU Concentré de C1-INH (Berinert) 20 …",
+       "Urgence asphyxique (toutes causes : stridor croissant, macroglossie) | Sécurisation précoce des voies aériennes avant occlusion | Alerte immédiate anesthésiste senior + chirurgien ORL : intubation vigile précoce sous fibroscopie (souvent nasotrachéale si langue massive) avec chariot CICO ouvert | …"
+      ],
+      "pkpd": [
+       "None — Adulte : 0,3 à 0,5 mg IM pure (1 mg/mL) dans la face antéro-latérale de la cuisse ; Enfant : 0,01 mg/kg IM (max 0,5 mg) ; Auto-injecteurs suisses : 0,15 mg (15-25/30 kg) et 0,30 mg (>= 25-30 …",
+       "None — Adulte : 30 mg (seringue préremplie de 3 mL) en injection sous-cutanée lente dans la paroi abdominale ; renouvelable après 6 heures si réponse insuffisante, maximum 3 injections (90 mg) par 24 …",
+       "None — Crise aiguë (Berinert) : 20 UI/kg en injection ou perfusion IV lente chez l'adulte et l'enfant ; Prophylaxie pré-procédure (soin dentaire, intubation) : 1000 UI IV (ou 15-30 UI/kg chez …",
+       "None — Adulte : 2 mg (1 ampoule de 2 mL) en injection IV très lente sur 2 à 3 minutes uniquement après administration de l'adrénaline IM et stabilisation hémodynamique ; Enfant > 1 an : 0,025 mg/kg …",
+       "None — Adulte : 80 à 125 mg IV (1 à 2 mg/kg) ; Enfant : 1 à 2 mg/kg IV lent, toujours après l'adrénaline intramusculaire et la réanimation volémique (Compendium.ch)."
+      ],
+      "sources_suisses": [
+       ": Société Suisse d'Allergologie et d'Immunologie (SSAI) & Fondation aha! Centre d'Allergie Suisse — Recommandations suisses de prise en charge d'urgence de …",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Adrenalin Bichsel, EpiPen/Jext, Firazyr (icatibant), Berinert/Cinryze (C1-INH), …",
+       ": Swissmedic — Pharmacovigilance nationale (système ElViS) des angio-œdèmes induits par les IEC, gliptines et inhibiteurs de la néprilysine.",
+       ": Smarter Medicine Suisse — Abstention d'explorations d'imagerie retardatrices et ciblage rationnel des dosages du complément et de la tryptase."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.13",
+      "colonnes": [
+       "Étiologie / Ligne thérapeutique",
+       "Intervention vitale prioritaire",
+       "Posologies et modalités suisses (Compendium.ch / SSAI)",
+       "Escalade, durée de surveillance et relais"
+      ],
+      "lignes": [
+       [
+        "1re ligne ANAPHYLAXIE (histaminique ou doute initial)",
+        "Adrénaline intramusculaire immédiate + O2 + remplissage",
+        "Adrénaline (1 mg/mL) : adulte 0,3 à 0,5 mg IM face antéro-latérale de la cuisse (enfant 0,01 mg/kg IM, max 0,5 mg ; EpiPen/Jext 0,30 mg >= 25-30 kg, 0,15 mg 15-25 kg), répétable toutes les 5 à 15 min + Ringer-Lactate 500 à 1000 mL IV",
+        "Si stridor persistant : ajouter L-adrénaline 5 mg nébulisée sous O2 ; surveillance scopée OBLIGATOIRE 12 à 24 h (risque biphasique)"
+       ],
+       [
+        "Adjuvants de 2e temps (anaphylaxie uniquement, JAMAIS seuls)",
+        "Antihistaminique H1 IV et glucocorticoïde IV après l'adrénaline",
+        "Clémastine (Tavegyl) adulte 2 mg IV lent (enfant 0,025 mg/kg) + Méthylprednisolone 1 à 2 mg/kg IV ; salbutamol nébulisé si bronchospasme associé",
+        "Action lente sur l'urticaire uniquement ; ne dispensent jamais de l'adrénaline IM ni de l'intubation précoce"
+       ],
+       [
+        "1re ligne ANGIO-ŒDÈME BRADYKINIQUE (déficit C1-INH ou IEC sévère)",
+        "Blocage spécifique des récepteurs B2 ou apport de C1-inhibiteur",
+        "Icatibant (Firazyr) : adulte 30 mg SC lente dans l'abdomen (répétable à 6 h si besoin, max 90 mg/24 h ; hors étiquette si IEC) OU Concentré de C1-INH (Berinert) 20 UI/kg IV lent (déficit C1-INH)",
+        "Résistance complète à l'adrénaline, aux corticoïdes et aux antihistaminiques ; surveillance scopée 12 à 24 h"
+       ],
+       [
+        "Urgence asphyxique (toutes causes : stridor croissant, macroglossie)",
+        "Sécurisation précoce des voies aériennes avant occlusion",
+        "Alerte immédiate anesthésiste senior + chirurgien ORL : intubation vigile précoce sous fibroscopie (souvent nasotrachéale si langue massive) avec chariot CICO ouvert",
+        "Échec d'intubation (cannot intubate, cannot oxygenate) : cricothyroïdotomie chirurgicale immédiate ou trachéotomie urgente"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "dx14",
+     "type": "rouge",
+     "label": "Paralysie laryngée bilatérale en adduction (syndrome de Gerhardt / diplégie récurrentielle)",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un stridor avec voix presque normale après une thyroïdectomie totale ou une intubation évoque une paralysie laryngée bilatérale en adduction.",
+     "si": "Le patient récemment opéré de la thyroïde, ou atteint d'une maladie neurologique, présente un stridor inspiratoire avec une voix peu modifiée, aggravé à l'effort ou la nuit.",
+     "geste": "Le médecin exclut d'abord un hématome compressif et une hypocalcémie, assoit le patient, donne l'oxygène, les corticoïdes IV et l'adrénaline nébulisée, et fait réintuber ou trachéotomiser en urgence en cas d'épuisement ; il ne donne aucun morphinique avant la maîtrise de la filière.",
+     "mecanisme": {
+      "declencheur": "Les deux nerfs récurrents sont lésés ou comprimés.",
+      "cascade": "Les deux cordes vocales restent en position paramédiane et ne s'écartent plus à l'inspiration.",
+      "consequence_cible": "La glotte reste étroite ; une simple infection virale peut la fermer complètement."
+     },
+     "src": "DX.14",
+     "faits_fiche_auditee": {
+      "cim": "J38.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Un stridor aigu dès l'extubation d'une thyroïdectomie totale expose à un arrêt respiratoire asphyxique immédiat.",
+       "Une simple infection virale intercurrente peut transformer brutalement une diplégie tolérée au repos en occlusion glottique complète.",
+       "Les sueurs, la somnolence, l'hypercapnie et l'épuisement musculaire respiratoire imposent la sécurisation urgente de la trachée.",
+       "Un stridor nocturne associé à un syndrome dysautonomique et extrapyramidal oriente vers une atrophie multisystématisée à haut risque de mort subite."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur le défaut d'abduction bilatéral des cordes vocales réduisant la filière glottique en nasofibroscopie.",
+       "La distinction entre paralysie récurrentielle neurogène et sténose postérieure de Bogdasarian ou ankylose repose sur la palpation sous AG et l'EMG.",
+       "La continuité anatomique des nerfs récurrents et le signal de neuromonitoring orientent d'emblée le potentiel de récupération."
+      ],
+      "conduite_aigue": [
+       "La prise en charge aiguë associe position assise, oxygénothérapie titrée, corticoïdes intraveineux et nébulisation d'adrénaline.",
+       "En cas d'échec ou d'épuisement, une réintubation avec une sonde de petit calibre ou une trachéotomie chirurgicale en urgence s'impose.",
+       "Chez l'opéré récent de la thyroïde, toute hypocalcémie ionisée associée doit être corrigée par gluconate de calcium intraveineux.",
+       "Aucun morphinique dépresseur respiratoire ne doit être administré avant la maîtrise mécanique par sonde ou canule de trachéotomie."
+      ],
+      "protocole_lignes": [
+       "Triage immédiat post-thyroïdectomie (salle de réveil) | Exclure hématome compressif et hypocalcémie avant tout | Ouvrir immédiatement agrafes/sutures au lit si hématome suffocant ; si hypocalcémie aiguë (laryngospasme) : gluconate de calcium 10 % 10 à 20 mL (1 à 2 g) IV lent sur 10 min sous scope …",
+       "1re ligne médicale d'attente (détresse modérée ou œdème surajouté) | Oxygénothérapie, corticoïdes IV et nébulisation d'adrénaline | Position assise, O2 humidifié titré (SpO2 92 à 96 %) ; Dexaméthasone 8 à 10 mg IV (ou méthylprednisolone 1 mg/kg IV) + L-adrénaline (1 mg/mL) 3 à 5 mg en nébulisation …",
+       "2e ligne vitale (asphyxie aiguë ou épuisement hypercapnique) | Sécurisation mécanique immédiate de la filière aérienne | Réintubation orotrachéale prudente sous vidéo/fibroscopie avec sonde de PETIT calibre (5,0 à 6,0 mm ID) OU trachéotomie chirurgicale en urgence ; antalgie post-sécurisation : …",
+       "Phase d'observation (M0 à M6-M12 si nerfs récurrents continus) | Attente d'une récupération nerveuse spontanée protégée | Canule de trachéotomie munie d'une valve phonatoire unidirectionnelle (ou latéralisation cordale réversible par fil) + lévothyroxine / calcitriol équilibrés | Contrôles …"
+      ],
+      "pkpd": [
+       "None — Adulte : 8 à 10 mg IV lente en urgence, puis éventuellement 4 mg IV toutes les 8 h pendant 24 à 48 h avant test d'extubation ou après cordotomie laser (Compendium.ch).",
+       "None — Adulte : 3 à 5 mg (3 à 5 mL de la solution pure 1 mg/mL) en nébulisation pulsée sous oxygène 6-8 L/min sous monitorage ECG continu ; Enfant : 0,5 mg/kg (max 5 mg, SwissPedDose).",
+       "None — Adulte : 1 à 2 ampoules de 10 mL de gluconate de calcium à 10 % (soit 90 à 180 mg de calcium élément) diluées et perfusées en IV lente sur 10 minutes sous scope ECG, suivies d'une perfusion …",
+       "None — 20 à 40 mg PO 1x/j 30 minutes avant le petit-déjeuner pendant les 4 à 8 semaines de cicatrisation suivant la chirurgie d'élargissement glottique (Compendium.ch).",
+       "None — Adulte : 40 mg SC 1x/24 h (débutée après contrôle strict de l'hémostase cervicale post-thyroïdectomie pour ne pas favoriser d'hématome suffocant ; 20 mg/24 h si DFGe 15-30 mL/min, …"
+      ],
+      "sources_suisses": [
+       ": Société Suisse d'Oto-Rhino-Laryngologie et de Chirurgie Cervico-Faciale (SSORL) & Revue Médicale Suisse (CHUV / HUG / USZ) — Prise en charge des paralysies …",
+       ": Association Suisse de Chirurgie Endocrinienne & SSAPM — Neuromonitoring peropératoire du nerf récurrent, thyroïdectomie en deux temps et algorithme des …",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Fortecortin, Adrenalin Bichsel, Calcium Gluconicum, Antramups, Clexane et Perfalgan.",
+       ": Smarter Medicine Suisse — Stratégie ciblée de l'imagerie cervico-thoracique et cérébrale selon le contexte post-chirurgical ou idiopathique."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.14",
+      "colonnes": [
+       "Phase / Situation clinique",
+       "Intervention prioritaire",
+       "Posologies et modalités suisses (Compendium.ch / ORL-FMH)",
+       "Critères d'escalade, compromis et suivi"
+      ],
+      "lignes": [
+       [
+        "Triage immédiat post-thyroïdectomie (salle de réveil)",
+        "Exclure hématome compressif et hypocalcémie avant tout",
+        "Ouvrir immédiatement agrafes/sutures au lit si hématome suffocant ; si hypocalcémie aiguë (laryngospasme) : gluconate de calcium 10 % 10 à 20 mL (1 à 2 g) IV lent sur 10 min sous scope ECG",
+        "Nasofibroscopie urgente au lit dès stabilisation pour visualiser la mobilité cordale"
+       ],
+       [
+        "1re ligne médicale d'attente (détresse modérée ou œdème surajouté)",
+        "Oxygénothérapie, corticoïdes IV et nébulisation d'adrénaline",
+        "Position assise, O2 humidifié titré (SpO2 92 à 96 %) ; Dexaméthasone 8 à 10 mg IV (ou méthylprednisolone 1 mg/kg IV) + L-adrénaline (1 mg/mL) 3 à 5 mg en nébulisation sous O2 ; Ringer-Lactate 500 mL IV si PAS < 90 mmHg",
+        "CPAP au masque 5-10 cmH2O parfois utile temporairement ; ZÉRO sédatif ni opioïde avant sécurisation"
+       ],
+       [
+        "2e ligne vitale (asphyxie aiguë ou épuisement hypercapnique)",
+        "Sécurisation mécanique immédiate de la filière aérienne",
+        "Réintubation orotrachéale prudente sous vidéo/fibroscopie avec sonde de PETIT calibre (5,0 à 6,0 mm ID) OU trachéotomie chirurgicale en urgence ; antalgie post-sécurisation : paracétamol 1 g IV 4x/j + morphine titrée 2 à 3 mg IV/5 min si EVA >= 7",
+        "Surveillance aux soins intensifs ; thromboprophylaxie par énoxaparine 40 mg/24 h SC tant qu'alité"
+       ],
+       [
+        "Phase d'observation (M0 à M6-M12 si nerfs récurrents continus)",
+        "Attente d'une récupération nerveuse spontanée protégée",
+        "Canule de trachéotomie munie d'une valve phonatoire unidirectionnelle (ou latéralisation cordale réversible par fil) + lévothyroxine / calcitriol équilibrés",
+        "Contrôles nasofibroscopiques et EMG laryngé à M1, M3, M6 ; récupération possible dans ~40-50 % des neurapraxies"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "dx15",
+     "type": "rouge",
+     "label": "Traumatisme laryngo-trachéal externe ou interne (fracture laryngée, brûlure thermique/caustique d'inhalation)",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Tout enrouement chez un brûlé de la face ou du cou impose une intubation préventive immédiate, et une aphonie avec emphysème sous-cutané après un choc cervical évoque une fracture laryngée.",
+     "si": "Le patient a inhalé des fumées dans un incendie, s'est brûlé la face, ou a reçu un choc sur le cou, puis présente un enrouement, un stridor, une hémoptysie ou un emphysème sous-cutané.",
+     "geste": "Le médecin fait intuber préventivement le brûlé enroué par un opérateur senior, donne l'oxygène pur contre le monoxyde de carbone et l'hydroxocobalamine 5 g IV si un cyanure est suspecté, et proscrit l'intubation à l'aveugle dans la fracture laryngée instable, au profit d'une trachéotomie sous anesthésie locale.",
+     "mecanisme": {
+      "declencheur": "La chaleur, les caustiques ou un choc direct lèsent la muqueuse et le squelette laryngés.",
+      "cascade": "L'œdème progresse pendant les premières heures et les fragments cartilagineux déplacés obstruent la filière.",
+      "consequence_cible": "Un larynx d'abord compensé peut décompenser brutalement ; l'intubation précoce ou la trachéotomie le protègent."
+     },
+     "src": "DX.15",
+     "faits_fiche_auditee": {
+      "cim": "S12.8",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Tout enrouement chez un brûlé de la face ou du cou impose une intubation orotrachéale préventive immédiate avant l'installation de l'œdème massif.",
+       "L'aphonie, le stridor, l'hémoptysie et l'emphysème sous-cutané extensif signent une fracture laryngée ouverte ou une rupture crico-trachéale.",
+       "Un traumatisme laryngé initialement compensé peut décompenser brutalement dans les douze premières heures.",
+       "Un coma ou une hyperlactatémie sévère après incendie en espace clos indique une intoxication au monoxyde de carbone et au cyanure."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif associe les lésions muqueuses et dynamiques vues en nasofibroscopie et les fractures cartilagineuses vues au CT en coupes fines.",
+       "La classification de Schaefer-Fuhrman sépare les grades mineurs I et II conservateurs des grades majeurs III à V chirurgicaux.",
+       "La présence d'œdème supraglottique et de dépôts endolaryngés de suie confirme positivement la brûlure d'inhalation."
+      ],
+      "conduite_aigue": [
+       "Dans la brûlure d'inhalation avec dysphonie, l'intubation orotrachéale préventive immédiate avec une sonde de bon calibre précède l'œdème massif.",
+       "Dans la fracture laryngée instable ou la désinsertion crico-trachéale, l'intubation à l'aveugle est interdite au profit d'une trachéotomie sous anesthésie locale ou d'un guidage fibroscopique expert.",
+       "L'inhalation de fumées impose l'oxygène pur à cent pour cent contre le monoxyde de carbone et 5 g d'hydroxocobalamine intraveineuse en cas de suspicion de cyanure.",
+       "Les brèches muqueuses laryngées justifient corticoïdes courts, inhibiteur de la pompe à protons et amoxicilline-acide clavulanique."
+      ],
+      "protocole_lignes": [
+       "Brûlure face/cou ou inhalation de fumées avec enrouement | Intubation orotrachéale PRÉVENTIVE immédiate par opérateur senior | Sonde non coupée >= 7,5 à 8,0 mm ID (pour fibroscopie de toilette) ; O2 normobare pur FiO2 100 % (intoxication CO) ; si suspicion cyanure (coma, choc, lactates >= 8-10 …",
+       "Traumatisme laryngé externe instable (Schaefer III-V) ou désinsertion crico-trachéale | INTERDICTION d'intuber à l'aveugle : trachéotomie sous AL ou fibroscopie vigile experte | Maintien en axe du rachis cervical ; O2 humidifié ; trachéotomie chirurgicale sous anesthésie locale (lidocaïne 1 %) en …",
+       "Traumatisme laryngé mineur stable (Schaefer I-II non déplacé) | Traitement conservateur médical sous monitorage intensif | Tête à 30°, repos vocal strict, air humidifié ; Dexaméthasone 8 mg IV ; Oméprazole 20 à 40 mg/j PO/IV anti-reflux ; si brèche muqueuse : Co-Amoxicilline 1,2 à 2,2 g IV 3x/j …",
+       "Antalgie multimodale, hémostase et thromboprophylaxie | Contrôle gradué de la douleur cervicale et traumatique | Paracétamol 1 g PO/IV 4x/j (max 4 g/j) ; si douleur sévère (voies aériennes sécurisées) : morphine titrée 2 à 3 mg IV/5 min ; acide tranexamique 1 g IV si saignement traumatique ; …"
+      ],
+      "pkpd": [
+       "None — Adulte : 5 g dilués dans 200 mL de NaCl 0,9 % en perfusion IV sur 15 minutes (répétable 1 fois sur 15 min à 2 h si arrêt/choc réfractaire, max 10 g) ; Enfant : 70 mg/kg IV (max 5 g, …",
+       "None — Inhalation immédiate au masque haute concentration à réserve avec débit >= 12 à 15 L/min ou FiO2 1,0 sous ventilation mécanique pendant au moins 6 à 12 h jusqu'à normalisation de l'HbCO < 3 % …",
+       "None — Adulte : 1,2 g à 2,2 g IV toutes les 8 heures en cas de fracture laryngée ouverte (Schaefer >= II avec brèche) ou plaie pénétrante pendant 5 à 7 jours (adapté au DFGe, Compendium.ch) ; NON …",
+       "None — 20 à 40 mg IV ou PO 1x/j dès l'admission et poursuivi pendant 4 à 8 semaines durant toute la phase de cicatrisation d'une brèche muqueuse ou d'une ostéosynthèse laryngée (Compendium.ch).",
+       "None — Contusion laryngée mécanique fermée : adulte 8 mg IV à l'admission (éventuellement répété sur 24 à 48 h max, Compendium.ch) ; Brûlure d'inhalation : NON recommandé en cure systémique prolongée …"
+      ],
+      "sources_suisses": [
+       ": Centres nationaux suisses des grands brûlés (CHUV Lausanne & USZ Zurich, Médecine Hautement Spécialisée MHS) — Protocoles de prise en charge précoce des …",
+       ": Tox Info Suisse (numéro d'urgence national 145) & Compendium suisse des médicaments (Compendium.ch / AIPS) — Antidotes des fumées d'incendie : Cyanokit …",
+       ": Société Suisse d'Oto-Rhino-Laryngologie et de Chirurgie Cervico-Faciale (SSORL) & ATLS Suisse — Algorithme des traumatismes laryngo-trachéaux selon …",
+       ": Smarter Medicine Suisse — Sobriété antibiotique et corticoïde dans la brûlure d'inhalation non surinfectée et usage ciblé de l'imagerie."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.15",
+      "colonnes": [
+       "Tableau / Grade clinique",
+       "Maîtrise prioritaire des voies aériennes",
+       "Posologies et antidotes suisses (Compendium.ch / Tox Info 145)",
+       "Escalade chirurgicale et surveillance"
+      ],
+      "lignes": [
+       [
+        "Brûlure face/cou ou inhalation de fumées avec enrouement",
+        "Intubation orotrachéale PRÉVENTIVE immédiate par opérateur senior",
+        "Sonde non coupée >= 7,5 à 8,0 mm ID (pour fibroscopie de toilette) ; O2 normobare pur FiO2 100 % (intoxication CO) ; si suspicion cyanure (coma, choc, lactates >= 8-10 mmol/L) : Hydroxocobalamine (Cyanokit) 5 g IV sur 15 min (enfant 70 mg/kg, max 5 g)",
+        "Transfert médicalisé (144 / Rega) vers Centre national des brûlés (CHUV Lausanne ou USZ Zurich) ; discussion caisson hyperbare si HbCO > 25 % ou grossesse"
+       ],
+       [
+        "Traumatisme laryngé externe instable (Schaefer III-V) ou désinsertion crico-trachéale",
+        "INTERDICTION d'intuber à l'aveugle : trachéotomie sous AL ou fibroscopie vigile experte",
+        "Maintien en axe du rachis cervical ; O2 humidifié ; trachéotomie chirurgicale sous anesthésie locale (lidocaïne 1 %) en ventilation spontanée semi-assise (PAS de cricothyroïdotomie sur cricoïde fracturé)",
+        "2e étape (< 24 à 48 h) : réduction chirurgicale ouverte, ostéosynthèse mini-plaques titane, suture muqueuse +/- tuteur endolaryngé"
+       ],
+       [
+        "Traumatisme laryngé mineur stable (Schaefer I-II non déplacé)",
+        "Traitement conservateur médical sous monitorage intensif",
+        "Tête à 30°, repos vocal strict, air humidifié ; Dexaméthasone 8 mg IV ; Oméprazole 20 à 40 mg/j PO/IV anti-reflux ; si brèche muqueuse : Co-Amoxicilline 1,2 à 2,2 g IV 3x/j (prévention périchondrite/médiastinite) + rappel antitétanique",
+        "Surveillance aux soins intensifs >= 24 à 48 h (tracé de l'emphysème sous-cutané) ; conversion chirurgicale immédiate si stridor secondaire"
+       ],
+       [
+        "Antalgie multimodale, hémostase et thromboprophylaxie",
+        "Contrôle gradué de la douleur cervicale et traumatique",
+        "Paracétamol 1 g PO/IV 4x/j (max 4 g/j) ; si douleur sévère (voies aériennes sécurisées) : morphine titrée 2 à 3 mg IV/5 min ; acide tranexamique 1 g IV si saignement traumatique ; énoxaparine 40 mg/j SC après hémostase",
+        "Ibuprofène 400-600 mg PO courte durée <= 5 j uniquement si grade I mineur sans saignement ni brûlure étendue (hors IR et grossesse, avec oméprazole 20 mg/j) ; réévaluation EVA à H1 et J7"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Urgences",
+   "question": "Un faux-croup de l'enfant ou un cancer du larynx expliquent-ils la dysphonie ?",
+   "noeuds": [
+    {
+     "id": "dx12",
+     "type": "rouge",
+     "label": "Laryngite sous-glottique aiguë dyspnéisante de l'enfant (faux-croup / laryngo-trachéite virale)",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une toux aboyante, une voix rauque et un stridor nocturne chez un jeune enfant enrhumé signent un faux-croup ; un stridor au repos impose l'adrénaline nébulisée 0,5 mg/kg jusqu'à 5 mg.",
+     "si": "Un enfant de quelques mois à quelques années, enrhumé, se réveille la nuit avec une toux aboyante, une voix rauque et un bruit à l'inspiration.",
+     "geste": "Le médecin calme l'enfant dans les bras parentaux, donne à tous les grades une dose orale unique de dexaméthasone de 0,15 à 0,6 mg/kg et nébulise la L-adrénaline devant un stridor au repos ; il ne prescrit ni inhalation d'eau bouillante, ni antitussif, ni antibiotique.",
+     "mecanisme": {
+      "declencheur": "Un virus parainfluenza enflamme le larynx et la trachée.",
+      "cascade": "L'œdème sous-glottique rétrécit la partie la plus étroite des voies aériennes de l'enfant.",
+      "consequence_cible": "Le stridor et le tirage apparaissent ; le bavage sans toux aboyante doit faire évoquer une épiglottite."
+     },
+     "src": "DX.12",
+     "faits_fiche_auditee": {
+      "cim": "J05.0",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Un stridor persistant au repos calme accompagné d'un tirage marqué définit une forme modérée à sévère nécessitant de l'adrénaline nébulisée.",
+       "La pâleur, la cyanose, l'hypotonie, l'altération de la conscience et le silence auscultatoire traduisent une défaillance respiratoire imminente.",
+       "La résistance aux corticoïdes et à l'adrénaline impose de suspecter une trachéite bactérienne à Staphylococcus aureus ou un corps étranger.",
+       "Le bavage, l'état toxique et l'absence de toux aboyante orientent immédiatement vers une épiglottite aiguë."
+      ],
+      "diagnostic": [
+       "Un stridor persistant au repos calme accompagné d'un tirage marqué définit une forme modérée à sévère nécessitant de l'adrénaline nébulisée.",
+       "La pâleur, la cyanose, l'hypotonie, l'altération de la conscience et le silence auscultatoire traduisent une défaillance respiratoire imminente.",
+       "La résistance aux corticoïdes et à l'adrénaline impose de suspecter une trachéite bactérienne à Staphylococcus aureus ou un corps étranger."
+      ],
+      "conduite_aigue": [
+       "Calmer l'enfant dans les bras parentaux et l'exposer trente minutes à l'air frais extérieur réduit rapidement les symptômes légers à modérés.",
+       "Une dose orale unique de dexaméthasone de 0,15 à 0,6 mg/kg jusqu'à 10 mg est indiquée à tous les grades.",
+       "Tout stridor persistant au repos impose une nébulisation de L-adrénaline à 0,5 mg/kg jusqu'à 5 mg.",
+       "Les inhalations d'eau bouillante, les antitussifs et les antibiotiques sont formellement contre-indiqués dans le faux-croup viral."
+      ],
+      "protocole_lignes": [
+       "Mesures générales immédiates (tous les grades) | Apaisement postural dans les bras parentaux et air frais | Laisser l'enfant assis au calme ; exposition surveillée de 30 min à l'air frais extérieur nocturne (essai HUG) ; paracétamol 15 mg/kg PO si fièvre inconfortable (max 60 mg/kg/j) | ZÉRO …",
+       "1re ligne : Faux-croup léger (Westley <= 2, pas de stridor au repos) | Corticothérapie orale systématique en dose unique | Dexaméthasone 0,15 à 0,6 mg/kg PO en prise unique (maximum 10 mg selon SwissPedDose) OU Bétaméthasone soluble (Betnesol) 0,15 à 0,2 mg/kg PO unique | Retour à domicile avec …",
+       "Alternative 1re ligne si vomissements ou refus oral | Corticoïde nébulisé ou parentéral | Budésonide (Pulmicort Respules) 2 mg en nébulisation unique OU Dexaméthasone 0,15 à 0,6 mg/kg IM/IV (max 10 mg) ; suppositoire prednisone 100 mg (Rectodelt) en recours AIPS | Vérifier la tolérance hydrique …",
+       "2e ligne : Faux-croup modéré (Westley 3 à 7, stridor au repos + tirage) | Dexaméthasone orale + nébulisation de L-adrénaline | L-adrénaline (épinéphrine pure 1 mg/mL = 1:1000) 0,5 mg/kg (soit 0,5 mL/kg) en nébulisation sous O2, maximum 5 mg (5 mL) + Dexaméthasone 0,15 à 0,6 mg/kg PO (max 10 mg) | …"
+      ],
+      "pkpd": [
+       "None — 0,15 à 0,6 mg/kg PO en dose unique à tous les stades de gravité, sans dépasser 10 mg au total (recommandation nationale harmonisée SwissPedDose ; voie IM ou IV à la même dose si vomissements).",
+       "None — Solution d'adrénaline L 1 mg/mL (1:1000) pure : 0,5 mg/kg (soit 0,5 mL/kg) nébulisée avec oxygène 6-8 L/min, maximum 5 mg (5 mL) par nébulisation (SwissPedDose), répétable à 20-30 min si …",
+       "None — 0,15 à 0,2 mg/kg PO en dose unique dissoute dans un peu d'eau ou de sirop (soit environ 3 comprimés à 0,5 mg par tranche de 10 kg, maximum 8 à 10 mg ; usage pédiatrique courant en Suisse).",
+       "None — Dose fixe unique de 2 mg (soit 4 mL d'une suspension à 0,5 mg/mL) administrée au nébuliseur pneumatique quelle que soit la masse corporelle de l'enfant (SwissPedDose / Cochrane).",
+       "None — 1 suppositoire à 100 mg par voie rectale en dose unique dans le pseudo-croup aigu, renouvelable au maximum une fois si nécessaire (monographie AIPS suisse Rectodelt, réservée si voie orale …"
+      ],
+      "sources_suisses": [
+       ": SwissPedDose — Base de données nationale suisse d'harmonisation des posologies pédiatriques : protocoles Dexaméthasone orale/IV, L-Adrénaline nébulisée et …",
+       ": Pédiatrie Suisse & Hôpitaux Universitaires de Genève (HUG, essai randomisé Siebert et al. 2023) — Prise en charge de la laryngite sous-glottique aiguë et …",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Fortecortin, Adrenalin Bichsel, Betnesol, Pulmicort Respules, Rectodelt et Dafalgan.",
+       ": Smarter Medicine Suisse (Pédiatrie Suisse) — Abstention de radiographie, d'antibiothérapie et d'antitussifs dans les infections virales aiguës des voies …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.12",
+      "colonnes": [
+       "Sévérité (Score de Westley)",
+       "Intervention prioritaire",
+       "Posologies et modalités suisses (SwissPedDose / Compendium.ch)",
+       "Surveillance, critères de sortie et escalade"
+      ],
+      "lignes": [
+       [
+        "Mesures générales immédiates (tous les grades)",
+        "Apaisement postural dans les bras parentaux et air frais",
+        "Laisser l'enfant assis au calme ; exposition surveillée de 30 min à l'air frais extérieur nocturne (essai HUG) ; paracétamol 15 mg/kg PO si fièvre inconfortable (max 60 mg/kg/j)",
+        "ZÉRO inhalation d'eau bouillante (risque de brûlure), ZÉRO antibiotique, ZÉRO antitussif ni décongestionnant"
+       ],
+       [
+        "1re ligne : Faux-croup léger (Westley <= 2, pas de stridor au repos)",
+        "Corticothérapie orale systématique en dose unique",
+        "Dexaméthasone 0,15 à 0,6 mg/kg PO en prise unique (maximum 10 mg selon SwissPedDose) OU Bétaméthasone soluble (Betnesol) 0,15 à 0,2 mg/kg PO unique",
+        "Retour à domicile avec consignes écrites de surveillance nocturne ; reconsulter si apparition d'un stridor de repos"
+       ],
+       [
+        "Alternative 1re ligne si vomissements ou refus oral",
+        "Corticoïde nébulisé ou parentéral",
+        "Budésonide (Pulmicort Respules) 2 mg en nébulisation unique OU Dexaméthasone 0,15 à 0,6 mg/kg IM/IV (max 10 mg) ; suppositoire prednisone 100 mg (Rectodelt) en recours AIPS",
+        "Vérifier la tolérance hydrique orale avant d'autoriser la sortie"
+       ],
+       [
+        "2e ligne : Faux-croup modéré (Westley 3 à 7, stridor au repos + tirage)",
+        "Dexaméthasone orale + nébulisation de L-adrénaline",
+        "L-adrénaline (épinéphrine pure 1 mg/mL = 1:1000) 0,5 mg/kg (soit 0,5 mL/kg) en nébulisation sous O2, maximum 5 mg (5 mL) + Dexaméthasone 0,15 à 0,6 mg/kg PO (max 10 mg)",
+        "Surveillance hospitalière OBLIGATOIRE >= 2 à 4 h (idéalement 3-4 h) pour dépister l'effet rebond ; hospitalisation si 2e nébulisation nécessaire"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "dx6",
+     "type": "rouge",
+     "label": "Carcinome épidermoïde du larynx (glottique, sus-glottique ou sous-glottique)",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Toute dysphonie permanente de plus de trois semaines chez un fumeur impose une nasofibroscopie ORL sans délai ; une dyspnée laryngée avec stridor impose d'abord la sécurisation des voies aériennes.",
+     "si": "Un fumeur, souvent buveur, a la voix rauque en permanence depuis des semaines, parfois avec otalgie unilatérale, dysphagie, hémoptysie ou adénopathie cervicale.",
+     "geste": "Devant un stridor, le médecin fait sécuriser les voies aériennes en milieu hospitalier ORL par oxygène humidifié, corticoïde IV transitoire puis désobstruction laser ou trachéotomie sous anesthésie locale ; il soulage par paracétamol 1 g toutes les 6 h au maximum 4 g par jour, hydrate, organise le bilan nutritionnel et dentaire avant toute radiothérapie et instaure le sevrage alcoolo-tabagique immédiat.",
+     "mecanisme": {
+      "declencheur": "Le tabac et l'alcool provoquent des mutations de l'épithélium laryngé.",
+      "cascade": "Le carcinome épidermoïde infiltre la corde vocale puis s'étend aux structures voisines et aux ganglions.",
+      "consequence_cible": "La dysphonie précoce des tumeurs glottiques permet un diagnostic curable si elle n'est pas négligée."
+     },
+     "src": "DX.6",
+     "faits_fiche_auditee": {
+      "cim": "C32.9",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "La dyspnée laryngée avec stridor signe une tumeur obstructive avancée (T3/T4) menaçant immédiatement la filière aérienne.",
+       "Une otalgie unilatérale à tympan normal chez un fumeur dysphonique est un drapeau rouge classique d'extension pharyngo-laryngée.",
+       "Une adénopathie cervicale dure et fixée oriente vers une métastase ganglionnaire.",
+       "Toute dysphonie permanente de plus de trois semaines chez un fumeur impose une nasofibroscopie ORL sans délai."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur la confirmation histologique de carcinome épidermoïde sur biopsie en laryngoscopie directe en suspension.",
+       "La stadification TNM associe la mobilité cordale, l'extension profonde, les ganglions cervicaux et le bilan à distance.",
+       "Une fixation cordale classe la tumeur au minimum en stade T3."
+      ],
+      "conduite_aigue": [
+       "En cas de dyspnée laryngée, la sécurisation des voies aériennes par désobstruction laser ou trachéotomie est la priorité absolue.",
+       "L'antalgie ciblée (paracétamol 1 g toutes les six heures), l'hydratation et la vérification de la fonction rénale accompagnent la phase aiguë.",
+       "Le bilan nutritionnel et le bilan dentaire pré-thérapeutique sont obligatoires avant toute radiothérapie ou radio-chimiothérapie.",
+       "Le sevrage alcoolo-tabagique immédiat améliore la tolérance et l'efficacité des traitements oncologiques."
+      ],
+      "protocole_lignes": [
+       "Urgence obstructive (stridor) | Sécurisation immédiate des voies aériennes | O2 humidifié, corticoïde IV transitoire, désobstruction laser ou trachéotomie sous AL | Bilan nutritionnel et dentaire obligatoire avant radiothérapie",
+       "Symptômes et support aigu | Antalgie, hydratation et sevrage | Paracétamol 1 g PO/IV toutes les 6 h (max 4 g/j) +/- opioïdes ; hydratation 1,5-2 L/j ; sevrage alcool/tabac | Vérification DFG, hépatique et allergies avant cisplatine",
+       "Stades précoces (T1-T2) | Préservation laryngée et vocale | Cordectomie transorale au laser CO2 OU radiothérapie externe exclusive | Survie à 5 ans > 85-90 % en T1N0 glottique",
+       "Stade avancé (T3 sélectionné) | Protocole de préservation d'organe | Radio-chimiothérapie concomitante (cisplatine haute dose) ou chimiothérapie d'induction + RT | Gastrostomie préventive si dénutrition ; surveillance mucite/DFG"
+      ],
+      "pkpd": [
+       "None — Schéma oncologique ESMO/S3 : 100 mg/m2 IV toutes les 3 semaines (J1, J22, J43) ou 40 mg/m2 hebdomadaire durant la radiothérapie selon le tumor board (l'AIPS suisse Compendium.ch indiquant 50 à …",
+       "None — 1 g PO ou IV toutes les 6 heures si besoin, maximum 4 g/j (réduit à 2-3 g/j si dénutrition sévère ou cirrhose alcoolique).",
+       "None — Titration individuelle (morphine orale solution ou patch transdermique de fentanyl si dysphagie sévère) avec co-prescription systématique de laxatifs.",
+       "None — Dexaméthasone 8 à 12 mg IV ou méthylprednisolone 1 mg/kg IV en milieu hospitalier ORL sous surveillance respiratoire.",
+       "None — Patch 14 à 21 mg/24 h associé à un suivi CIPRET/TCC ; sûr durant la radiothérapie."
+      ],
+      "sources_suisses": [
+       ": Recommandations cliniques de la Société Suisse d'Oto-Rhino-Laryngologie (SSORL) et guidelines ESMO/NCCN sur les cancers des VADS.",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Cisplatine, Paracétamol, Morphine, Dexaméthasone et Lévothyroxine.",
+       ": Ligue suisse contre le cancer et centres d'oncologie cervico-faciale des HUG et du CHUV — Parcours tumor board et réhabilitation vocale.",
+       ": Smarter Medicine Suisse et CIPRET Suisse — Dépistage précoce par nasofibroscopie et sevrage alcoolo-tabagique."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.6",
+      "colonnes": [
+       "Stade / Situation",
+       "Traitement prioritaire",
+       "Modalités / Posologies suisses",
+       "Précautions et escalade"
+      ],
+      "lignes": [
+       [
+        "Urgence obstructive (stridor)",
+        "Sécurisation immédiate des voies aériennes",
+        "O2 humidifié, corticoïde IV transitoire, désobstruction laser ou trachéotomie sous AL",
+        "Bilan nutritionnel et dentaire obligatoire avant radiothérapie"
+       ],
+       [
+        "Symptômes et support aigu",
+        "Antalgie, hydratation et sevrage",
+        "Paracétamol 1 g PO/IV toutes les 6 h (max 4 g/j) +/- opioïdes ; hydratation 1,5-2 L/j ; sevrage alcool/tabac",
+        "Vérification DFG, hépatique et allergies avant cisplatine"
+       ],
+       [
+        "Stades précoces (T1-T2)",
+        "Préservation laryngée et vocale",
+        "Cordectomie transorale au laser CO2 OU radiothérapie externe exclusive",
+        "Survie à 5 ans > 85-90 % en T1N0 glottique"
+       ],
+       [
+        "Stade avancé (T3 sélectionné)",
+        "Protocole de préservation d'organe",
+        "Radio-chimiothérapie concomitante (cisplatine haute dose) ou chimiothérapie d'induction + RT",
+        "Gastrostomie préventive si dénutrition ; surveillance mucite/DFG"
+       ],
+       [
+        "Stade T4 ou récidive post-RT",
+        "Chirurgie radicale et réhabilitation",
+        "Laryngectomie totale + curage ganglionnaire bilatéral +/- RT/RCT adjuvante",
+        "Implant phonatoire trachéo-œsophagien ou voix œsophagienne"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Lésions organiques du larynx",
+   "question": "Une paralysie récurrentielle, une papillomatose, une lésion bénigne des cordes vocales, un granulome ou un reflux expliquent-ils la dysphonie ?",
+   "noeuds": [
+    {
+     "id": "dx5",
+     "type": "profil",
+     "label": "Paralysie récurrentielle unilatérale (nerf laryngé inférieur)",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une voix soufflée avec fausses routes aux liquides évoque une paralysie récurrentielle unilatérale, qui impose un bilan cervico-thoracique.",
+     "si": "Le patient a une voix faible et soufflée, s'essouffle en parlant et tousse en buvant, parfois après une chirurgie thyroïdienne ou chez un fumeur.",
+     "geste": "Le médecin fait confirmer l'immobilité cordale en laryngoscopie, demande un scanner de la base du crâne au médiastin, prescrit une rééducation logopédique précoce et enseigne la flexion du menton avec rotation de la tête vers le côté paralysé pour boire.",
+     "mecanisme": {
+      "declencheur": "Une tumeur, une chirurgie ou une compression lèsent le nerf laryngé inférieur sur son long trajet.",
+      "cascade": "La corde vocale paralysée ne ferme plus la glotte.",
+      "consequence_cible": "La voix fuit et les liquides passent dans la trachée ; une paralysie gauche chez un fumeur révèle souvent un cancer bronchique."
+     },
+     "src": "DX.5",
+     "faits_fiche_auditee": {
+      "cim": "J38.0",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une paralysie récurrentielle gauche chez un fumeur est un drapeau rouge majeur de cancer bronchopulmonaire avec adénopathie de la fenêtre aorto-pulmonaire.",
+       "L'atteinte associée des nerfs IX, XI ou XII signe un syndrome du trou déchiré postérieur imposant une IRM de la base du crâne.",
+       "Les fausses routes répétées aux liquides exposent à la pneumonie d'inhalation, surtout chez le sujet âgé.",
+       "Un stridor inspiratoire impose d'écarter une atteinte bilatérale ou une compression trachéale."
+      ],
+      "diagnostic": [
+       "Une paralysie récurrentielle gauche chez un fumeur est un drapeau rouge majeur de cancer bronchopulmonaire avec adénopathie de la fenêtre aorto-pulmonaire.",
+       "L'atteinte associée des nerfs IX, XI ou XII signe un syndrome du trou déchiré postérieur imposant une IRM de la base du crâne.",
+       "Les fausses routes répétées aux liquides exposent à la pneumonie d'inhalation, surtout chez le sujet âgé."
+      ],
+      "conduite_aigue": [
+       "La rééducation logopédique précoce favorise la compensation par la corde vocale saine et prévient les fausses routes.",
+       "La manœuvre posturale protectrice consiste à fléchir le menton et tourner la tête vers le côté paralysé lors de la déglutition des liquides.",
+       "En cas de fausses routes sévères ou de handicap vocal majeur, une injection intracordale précoce d'acide hyaluronique résorbable peut être réalisée rapidement.",
+       "Aucun antibiotique n'est indiqué en l'absence de pneumonie d'inhalation avérée (Smarter Medicine Suisse)."
+      ],
+      "protocole_lignes": [
+       "Bilan étiologique urgent | Nasofibroscopie + CT cervico-thoracique injecté | De la base du crâne à la fenêtre aorto-pulmonaire (IRM base du crâne si paralysie du voile) | Exclure cancer bronchique, médiastinal, thyroïdien ou œsophagien",
+       "Phase aiguë (M0-M3) | Rééducation logopédique précoce + sécurité déglutition | Série de 12 séances de 45 min par prescription (LAMal, OPAS articles 10 et 11) ; menton fléchi + tête tournée vers le côté paralysé ; liquides épaissis si besoin | Compensation par la corde saine et prévention de la …",
+       "Médialisation précoce | Injection intracordale résorbable si fausses routes sévères | Acide hyaluronique intracordal (parfois sous AL) ; paracétamol 1 g PO si inconfort ; ZERO antibiotique inutile | Restaurer immédiatement la voix et protéger les poumons sans gêner la récupération",
+       "Phase chronique (M6-M12) | Médialisation définitive si persistance | Injection (graisse/hydroxyapatite) ou thyroplastie de type I d'Isshiki sous AL +/- adduction aryténoïdienne | Fermeture glottique durable et récupération vocale optimale"
+      ],
+      "pkpd": [
+       "None — 0,5 à 1,5 mL injecté par l'ORL sous anesthésie locale ou générale ; effet transitoire de 6 à 12 mois idéal durant la fenêtre d'attente de récupération.",
+       "None — Injection guidée au bloc opératoire ou en consultation spécialisée ORL après 6 à 12 mois d'évolution (ou d'emblée si section nerveuse certaine).",
+       "None — Intervention unique par voie cervicale externe sous anesthésie locale avec sédation légère en service ORL suisse.",
+       "None — Adaptée selon le bilan de déglutition logopédique (texture nectar ou miel) durant la phase à risque.",
+       "None — 500 mg à 1 g PO toutes les 6 à 8 h si besoin (max 3 à 4 g/j)."
+      ],
+      "sources_suisses": [
+       ": Recommandations cliniques de la Société Suisse d'Oto-Rhino-Laryngologie et de Chirurgie Cervico-Faciale (SSORL) sur l'immobilité laryngée unilatérale.",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Acide hyaluronique, Co-Amoxicilline et Paracétamol.",
+       ": Smarter Medicine Suisse — Imagerie ciblée et sobriété biologique dans le bilan d'une paralysie récurrentielle."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.5",
+      "colonnes": [
+       "Phase clinique",
+       "Intervention prioritaire",
+       "Modalités / Posologies suisses",
+       "Objectif et escalade"
+      ],
+      "lignes": [
+       [
+        "Bilan étiologique urgent",
+        "Nasofibroscopie + CT cervico-thoracique injecté",
+        "De la base du crâne à la fenêtre aorto-pulmonaire (IRM base du crâne si paralysie du voile)",
+        "Exclure cancer bronchique, médiastinal, thyroïdien ou œsophagien"
+       ],
+       [
+        "Phase aiguë (M0-M3)",
+        "Rééducation logopédique précoce + sécurité déglutition",
+        "Série de 12 séances de 45 min par prescription (LAMal, OPAS articles 10 et 11) ; menton fléchi + tête tournée vers le côté paralysé ; liquides épaissis si besoin",
+        "Compensation par la corde saine et prévention de la pneumonie d'inhalation"
+       ],
+       [
+        "Médialisation précoce",
+        "Injection intracordale résorbable si fausses routes sévères",
+        "Acide hyaluronique intracordal (parfois sous AL) ; paracétamol 1 g PO si inconfort ; ZERO antibiotique inutile",
+        "Restaurer immédiatement la voix et protéger les poumons sans gêner la récupération"
+       ],
+       [
+        "Phase chronique (M6-M12)",
+        "Médialisation définitive si persistance",
+        "Injection (graisse/hydroxyapatite) ou thyroplastie de type I d'Isshiki sous AL +/- adduction aryténoïdienne",
+        "Fermeture glottique durable et récupération vocale optimale"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "dx10",
+     "type": "profil",
+     "label": "Papillomatose respiratoire récurrente (laryngée à HPV 6 et 11)",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une dysphonie progressive, parfois avec stridor, chez un enfant ou un jeune adulte évoque une papillomatose laryngée à HPV.",
+     "si": "Un enfant ou un jeune adulte a une voix de plus en plus rauque, parfois avec une gêne respiratoire.",
+     "geste": "Le médecin adresse en ORL le jour même devant un stridor chez un enfant dysphonique, fait désobstruer au bloc les formes obstructives en épargnant le ligament vocal et en évitant la trachéotomie, et propose la vaccination anti-HPV nonavalente après désobstruction.",
+     "mecanisme": {
+      "declencheur": "Les HPV 6 et 11 infectent l'épithélium laryngé.",
+      "cascade": "Des papillomes exophytiques récidivants se développent sur les cordes vocales et peuvent s'étendre à la trachée.",
+      "consequence_cible": "La voix s'altère et la filière se rétrécit ; les récidives imposent des débridements répétés."
+     },
+     "src": "DX.10",
+     "faits_fiche_auditee": {
+      "cim": "D14.1",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Le stridor chez un enfant dysphonique impose une évaluation ORL le jour même.",
+       "Les signes de lutte respiratoire exigent une désobstruction chirurgicale urgente en centre spécialisé.",
+       "La toux chronique, l'hémoptysie ou les infections basses récidivantes orientent vers une extension trachéo-bronchique.",
+       "L'induration, l'ulcération ou la fixité cordale doivent faire suspecter une transformation maligne."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif associe aspect en grappes, histologie de papillome malpighien et PCR HPV.",
+       "Les koïlocytes traduisent l'effet cytopathogène du papillomavirus.",
+       "L'absence d'invasion de la membrane basale distingue le papillome bénin du carcinome."
+      ],
+      "conduite_aigue": [
+       "La désobstruction en microchirurgie laryngée vise une filière sûre et une voix fonctionnelle, non l'éradication virale.",
+       "Le microdébrideur et les lasers CO2 ou KTP représentent les outils de référence.",
+       "Le ligament vocal et la commissure antérieure doivent être épargnés pour prévenir les synéchies.",
+       "La trachéotomie doit être évitée, car elle favorise la dissémination trachéale."
+      ],
+      "protocole_lignes": [
+       "Urgence obstructive (stridor de repos, tirage) | Désobstruction endoscopique au bloc par microdébrideur ou laser CO2/KTP sous anesthésie générale | Dexaméthasone 0,15 à 0,5 mg/kg IV (maximum 10 mg) en périopératoire ; O2 titré pour SpO2 92 à 96 % | Éviter la trachéotomie ; surveillance scopée de la …",
+       "1re ligne : maladie peu active (moins de 4 interventions par année) | Débridements endoscopiques itératifs conservateurs épargnant le ligament vocal | Paracétamol 15 mg/kg toutes les 6 h chez l'enfant ou 1 g toutes les 6 h chez l'adulte (maximum 4 g/j) ; aucun antibiotique systématique | Contrôle …",
+       "2e ligne : maladie agressive (plus de 4 interventions par année) ou extension distale | Bévacizumab intralésionnel lors du débridement ou intraveineux en colloque multidisciplinaire | Bévacizumab IV 5 à 10 mg/kg toutes les 2 à 4 semaines puis espacement progressif (usage hors étiquette, garantie de …",
+       "Adjuvant vaccinal | Vaccination nonavalente anti-HPV après désobstruction | Gardasil 9 : 0,5 ml IM à 0, 2 et 6 mois | Allongement attendu de l'intervalle libre ; documenter le nombre d'interventions par année"
+      ],
+      "pkpd": [
+       "None — IV 5 à 10 mg/kg toutes les 2 à 4 semaines puis espacement progressif ; injection intralésionnelle de 1,25 à 2,5 mg/ml lors du débridement (usage hors étiquette après garantie de l'assureur).",
+       "None — Injection intralésionnelle de 5 à 7,5 mg/ml, volume adapté à l'étendue des lésions, à chaque débridement (non enregistré dans l'AIPS suisse, importation spéciale et usage hors étiquette avec …",
+       "None — Prévention : 2 doses de 0,5 ml IM à 0 et 6 mois entre 11 et 14 ans, 3 doses à 0, 2 et 6 mois dès 15 ans ; adjuvant : 3 doses après désobstruction.",
+       "None — Enfant 0,15 à 0,5 mg/kg IV en dose unique (maximum 10 mg) ; adulte 4 à 8 mg IV en périopératoire.",
+       "None — 20 à 40 mg/j PO 30 min avant le petit-déjeuner pendant 8 à 12 semaines ; enfant 1 mg/kg/j (maximum 20 mg) selon Compendium.ch."
+      ],
+      "sources_suisses": [
+       ": Société Suisse d'Oto-Rhino-Laryngologie et de Chirurgie Cervico-Faciale (SSORL) — Prise en charge des lésions laryngées bénignes et de la papillomatose.",
+       ": Office fédéral de la santé publique (OFSP) — Plan de vaccination suisse : vaccination contre les papillomavirus humains des filles et des garçons.",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Gardasil 9, Avastin (usage laryngé hors étiquette, article 71a OAMal), Fortecortin, …",
+       ": Smarter Medicine Suisse — Sobriété diagnostique et absence d'antibiothérapie systématique en chirurgie laryngée."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.10",
+      "colonnes": [
+       "Ligne / Situation",
+       "Intervention prioritaire",
+       "Posologie / Modalités suisses (Compendium.ch / AIPS)",
+       "Critères d'escalade, durée et suivi"
+      ],
+      "lignes": [
+       [
+        "Urgence obstructive (stridor de repos, tirage)",
+        "Désobstruction endoscopique au bloc par microdébrideur ou laser CO2/KTP sous anesthésie générale",
+        "Dexaméthasone 0,15 à 0,5 mg/kg IV (maximum 10 mg) en périopératoire ; O2 titré pour SpO2 92 à 96 %",
+        "Éviter la trachéotomie ; surveillance scopée de la saturation et du stridor 12 à 24 h"
+       ],
+       [
+        "1re ligne : maladie peu active (moins de 4 interventions par année)",
+        "Débridements endoscopiques itératifs conservateurs épargnant le ligament vocal",
+        "Paracétamol 15 mg/kg toutes les 6 h chez l'enfant ou 1 g toutes les 6 h chez l'adulte (maximum 4 g/j) ; aucun antibiotique systématique",
+        "Contrôle nasofibroscopique toutes les 4 à 12 semaines avec score de Derkay"
+       ],
+       [
+        "2e ligne : maladie agressive (plus de 4 interventions par année) ou extension distale",
+        "Bévacizumab intralésionnel lors du débridement ou intraveineux en colloque multidisciplinaire",
+        "Bévacizumab IV 5 à 10 mg/kg toutes les 2 à 4 semaines puis espacement progressif (usage hors étiquette, garantie de l'assureur)",
+        "Surveillance tension artérielle, protéinurie, fonction rénale ; réévaluation après 3 à 6 mois"
+       ],
+       [
+        "Adjuvant vaccinal",
+        "Vaccination nonavalente anti-HPV après désobstruction",
+        "Gardasil 9 : 0,5 ml IM à 0, 2 et 6 mois",
+        "Allongement attendu de l'intervalle libre ; documenter le nombre d'interventions par année"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "dx3",
+     "type": "profil",
+     "label": "Lésions bénignes exophytiques des cordes vocales (nodules, polypes, pseudomyxome de Reinke)",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une dysphonie chronique chez un professionnel de la voix ou un fumeur, avec lésion bénigne en laryngoscopie, évoque des nodules, un polype ou un œdème de Reinke.",
+     "si": "Un enseignant, un chanteur ou un fumeur a une voix rauque qui s'aggrave avec l'usage vocal, sans dyspnée.",
+     "geste": "Le médecin fait confirmer la lésion en vidéostroboscopie, prescrit le sevrage tabagique, le repos vocal relatif et la logopédie, et adresse en chirurgie les lésions persistantes ; une leucoplasie, une ulcération ou une immobilité cordale imposent d'exclure un cancer.",
+     "mecanisme": {
+      "declencheur": "Le forçage vocal ou le tabac lèsent la muqueuse des cordes vocales.",
+      "cascade": "Des microtraumatismes répétés ou un œdème de l'espace de Reinke épaississent le bord libre.",
+      "consequence_cible": "La fermeture glottique devient incomplète et la voix s'altère ; l'onde muqueuse reste conservée."
+     },
+     "src": "DX.3",
+     "faits_fiche_auditee": {
+      "cim": "J38.1",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une leucoplasie bourgeonnante, une ulcération ou une friabilité hémorragique constituent des drapeaux rouges de cancer laryngé.",
+       "La diminution ou l'abolition de l'onde muqueuse en vidéostroboscopie oriente vers une infiltration tumorale sous-épithéliale.",
+       "L'immobilité d'une corde vocale exclut une lésion bénigne exophytique simple et impose un bilan oncologique ou neurologique.",
+       "Une dyspnée laryngée chez un patient atteint d'œdème de Reinke géant constitue un signe d'obstruction nécessitant une prise en charge rapide."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif associe la visualisation directe de la lésion typique, une mobilité cordale normale et une onde muqueuse conservée en stroboscopie.",
+       "Les nodules typiques ne nécessitent pas de biopsie et relèvent d'emblée de la rééducation logopédique.",
+       "L'histologie de la pièce opératoire confirme définitivement la bénignité des polypes et des œdèmes de Reinke opérés."
+      ],
+      "conduite_aigue": [
+       "Le sevrage tabagique impératif est la mesure prioritaire, particulièrement dans le pseudomyxome de Reinke.",
+       "Le repos vocal relatif et l'hygiène vocale sans chuchotement ni hemmage sont instaurés immédiatement.",
+       "En l'absence de dyspnée, aucun antibiotique ni examen radiologique superflu n'est prescrit (Smarter Medicine Suisse).",
+       "Un œdème de Reinke géant dyspnéisant impose une prise en charge ORL hospitalière rapide pour désobstruction."
+      ],
+      "protocole_lignes": [
+       "Nodules des cordes vocales | Rééducation vocale logopédique + hygiène vocale | Série de 12 séances de 45 min par prescription (LAMal, OPAS articles 10 et 11) ; hydratation, arrêt hemmage, souffle diaphragmatique | Microchirurgie uniquement si échec avéré sur nodules fibreux anciens (quasi jamais …",
+       "Polype de la corde vocale | Microchirurgie laryngée en suspension + logopédie | Exérèse aux micro-instruments froids respectant le ligament vocal + histologie obligatoire | Repos vocal strict absolu 3 à 7 jours postopératoire ; logopédie pré- et postop",
+       "Pseudomyxome de Reinke | Sevrage tabagique impératif + microchirurgie si volumineux | Incision muqueuse latérale, aspiration gélatineuse et redrapage ; en 2 temps si risque de synéchie | Urgence ORL + corticoïde IV transitoire si Reinke géant dyspnéisant obstructif",
+       "Mesures symptomatiques | Sobriété médicamenteuse (Smarter Medicine Suisse) | Paracétamol 1 g PO si besoin (max 3-4 g/j) ; AUCUN antibiotique ; IPP 8-12 sem uniquement si RLP associé | Éviter AINS/aspirine en périopératoire ou si polype angiomateux hémorragique"
+      ],
+      "pkpd": [
+       "None — Patch 14 à 21 mg/24 h adapté à la dépendance (score de Fagerström), associé si besoin à des formes orales 2 mg lors des envies impérieuses (Compendium.ch).",
+       "None — Varénicline : 0,5 mg 1x/j de J1 à J3, 0,5 mg 2x/j de J4 à J7, puis 1 mg PO 2x/j pendant 12 semaines (1 mg 1x/j si DFGe < 30 mL/min ; limitation LS Fagerström >= 6 ou comorbidité liée au tabac, …",
+       "None — 500 mg à 1 g PO toutes les 6 à 8 h si besoin, maximum 3 à 4 g/24 h.",
+       "None — 20 à 40 mg PO 1x/j 30 min avant le petit-déjeuner pendant 8 à 12 semaines à posologie minimale efficace.",
+       "None — Dexaméthasone 8 mg IV ou méthylprednisolone 1 mg/kg IV en milieu hospitalier ORL sous surveillance respiratoire."
+      ],
+      "sources_suisses": [
+       ": Recommandations cliniques de la Société Suisse d'Oto-Rhino-Laryngologie et de Chirurgie Cervico-Faciale (SSORL) en phoniatrie et phonomicrochirurgie.",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Substituts nicotiniques, Varénicline, Paracétamol et IPP.",
+       ": Smarter Medicine Suisse — Recommandations en médecine interne générale et ORL (abstention antibiotique et imagerie raisonnée).",
+       ": CIPRET Suisse et programme national Stop-Tabac — Prise en charge structurée du sevrage tabagique."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.3",
+      "colonnes": [
+       "Entité bénigne",
+       "Traitement de 1re ligne",
+       "Modalités / Posologies suisses",
+       "Escalade et précautions"
+      ],
+      "lignes": [
+       [
+        "Nodules des cordes vocales",
+        "Rééducation vocale logopédique + hygiène vocale",
+        "Série de 12 séances de 45 min par prescription (LAMal, OPAS articles 10 et 11) ; hydratation, arrêt hemmage, souffle diaphragmatique",
+        "Microchirurgie uniquement si échec avéré sur nodules fibreux anciens (quasi jamais chez l'enfant)"
+       ],
+       [
+        "Polype de la corde vocale",
+        "Microchirurgie laryngée en suspension + logopédie",
+        "Exérèse aux micro-instruments froids respectant le ligament vocal + histologie obligatoire",
+        "Repos vocal strict absolu 3 à 7 jours postopératoire ; logopédie pré- et postop"
+       ],
+       [
+        "Pseudomyxome de Reinke",
+        "Sevrage tabagique impératif + microchirurgie si volumineux",
+        "Incision muqueuse latérale, aspiration gélatineuse et redrapage ; en 2 temps si risque de synéchie",
+        "Urgence ORL + corticoïde IV transitoire si Reinke géant dyspnéisant obstructif"
+       ],
+       [
+        "Mesures symptomatiques",
+        "Sobriété médicamenteuse (Smarter Medicine Suisse)",
+        "Paracétamol 1 g PO si besoin (max 3-4 g/j) ; AUCUN antibiotique ; IPP 8-12 sem uniquement si RLP associé",
+        "Éviter AINS/aspirine en périopératoire ou si polype angiomateux hémorragique"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "dx8",
+     "type": "profil",
+     "label": "Granulome laryngé post-intubation ou de contact",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une dysphonie avec sensation de corps étranger après une intubation ou chez un patient qui se racle la gorge évoque un granulome laryngé de contact.",
+     "si": "Le patient a été intubé récemment, souffre de reflux ou se racle souvent la gorge, puis a la voix rauque avec une gêne laryngée.",
+     "geste": "Le médecin fait confirmer la lésion postérieure en laryngoscopie et prescrit IPP, corticoïdes inhalés, suppression du raclement et mesures anti-reflux ; une localisation antérieure, une infiltration ou une absence de régression chez un fumeur justifient une biopsie.",
+     "mecanisme": {
+      "declencheur": "La sonde d'intubation, le raclement ou le reflux lèsent le périchondre de l'apophyse vocale de l'aryténoïde.",
+      "cascade": "La muqueuse ulcérée cicatrise en bourgeon inflammatoire.",
+      "consequence_cible": "Le granulome gêne la fermeture postérieure et la voix ; la suppression du traumatisme le fait régresser."
+     },
+     "src": "DX.8",
+     "faits_fiche_auditee": {
+      "cim": "J38.7",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Toute localisation aux deux tiers antérieurs membraneux ou toute infiltration rigide impose de suspecter un carcinome épidermoïde.",
+       "L'immobilité de la corde vocale ou un aspect friable et irrégulier exclut un granulome bénin simple.",
+       "L'absence de régression sous traitement médical bien conduit chez un fumeur justifie une biopsie.",
+       "Une dyspnée inspiratoire sur granulome volumineux constitue une indication de désobstruction chirurgicale."
+      ],
+      "diagnostic": [
+       "Toute localisation aux deux tiers antérieurs membraneux ou toute infiltration rigide impose de suspecter un carcinome épidermoïde.",
+       "L'immobilité de la corde vocale ou un aspect friable et irrégulier exclut un granulome bénin simple.",
+       "L'absence de régression sous traitement médical bien conduit chez un fumeur justifie une biopsie."
+      ],
+      "conduite_aigue": [
+       "Le traitement médical de première intention associe IPP, corticoïdes inhalés et suppression absolue du hemmage.",
+       "Les mesures hygiéno-diététiques anti-reflux et les alginates protègent le périchondre contre l'acide et la pepsine.",
+       "Le rinçage buccal après corticoïdes inhalés prévient la candidose oro-pharyngée.",
+       "Aucune antibiothérapie ni chirurgie première inutile n'est prescrite (Smarter Medicine Suisse)."
+      ],
+      "protocole_lignes": [
+       "1re ligne médicale | Trithérapie : IPP + corticoïdes inhalés + arrêt hemmage | Oméprazole/ésoméprazole 20-40 mg PO 1x/j 30 min avant repas + alginates ; budésonide inhalé 4-8 sem (avec rinçage buccal) ; arrêt absolu du hemmage | Permettre la cicatrisation du périchondre dénudé sans chirurgie",
+       "Symptômes et sobriété | Antalgie douce ; zéro antibiotique ni chirurgie première | Paracétamol 1 g PO si besoin (max 3-4 g/j) ; AUCUN antibiotique (Smarter Medicine Suisse) | Éviter le taux de récidive > 50 % de la chirurgie isolée",
+       "Traitement de fond | Rééducation logopédique (attaque vocale douce) | Série de 12 séances de 45 min par prescription (LAMal, OPAS articles 10 et 11) : suppression du coup de glotte et détente laryngée | Éliminer le martèlement mécanique des apophyses vocales",
+       "2e ligne si réfractaire | Injection de toxine botulique de type A | Injection EMG-guidée dans le muscle thyro-aryténoïdien homolatéral (mise au repos 2-3 mois) | Cicatrisation définitive des granulomes rebelles"
+      ],
+      "pkpd": [
+       "None — 20 à 40 mg PO 1x/j (parfois 2x/j si reflux sévère), 30 min avant le repas pendant 8 à 12 semaines puis décroissance après guérison (Compendium.ch).",
+       "None — Dose faible à modérée (par exemple budésonide 200 mcg 2x/j en inhalation buccale à visée laryngée, usage hors étiquette) sur une durée limitée de 4 à 8 semaines avec rinçage buccal …",
+       "None — 10 à 20 mL ou 1-2 sachets PO après les repas et au coucher.",
+       "None — Injection unilatérale de 2,5 à 5 unités sous guidage EMG par l'ORL/phoniatre en cas d'échec du traitement médical et logopédique (usage hors étiquette / hors AIPS en Suisse, garantie préalable …",
+       "None — 500 mg à 1 g PO toutes les 6-8 h si besoin (max 3 à 4 g/j)."
+      ],
+      "sources_suisses": [
+       ": Recommandations cliniques de la Société Suisse d'Oto-Rhino-Laryngologie (SSORL) sur les lésions bénignes postérieures du larynx.",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies IPP, Budésonide inhalé, Gaviscon, Toxine botulique et Paracétamol.",
+       ": Smarter Medicine Suisse — Sobriété antibiotique, imagerie raisonnée et réévaluation des IPP.",
+       ": Ordonnance sur les prestations de l'assurance des soins (OPAS / LAMal) — Prise en charge de la logopédie adulte."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.8",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Intervention prioritaire",
+       "Posologie / Modalités suisses (Compendium.ch)",
+       "Objectif et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne médicale",
+        "Trithérapie : IPP + corticoïdes inhalés + arrêt hemmage",
+        "Oméprazole/ésoméprazole 20-40 mg PO 1x/j 30 min avant repas + alginates ; budésonide inhalé 4-8 sem (avec rinçage buccal) ; arrêt absolu du hemmage",
+        "Permettre la cicatrisation du périchondre dénudé sans chirurgie"
+       ],
+       [
+        "Symptômes et sobriété",
+        "Antalgie douce ; zéro antibiotique ni chirurgie première",
+        "Paracétamol 1 g PO si besoin (max 3-4 g/j) ; AUCUN antibiotique (Smarter Medicine Suisse)",
+        "Éviter le taux de récidive > 50 % de la chirurgie isolée"
+       ],
+       [
+        "Traitement de fond",
+        "Rééducation logopédique (attaque vocale douce)",
+        "Série de 12 séances de 45 min par prescription (LAMal, OPAS articles 10 et 11) : suppression du coup de glotte et détente laryngée",
+        "Éliminer le martèlement mécanique des apophyses vocales"
+       ],
+       [
+        "2e ligne si réfractaire",
+        "Injection de toxine botulique de type A",
+        "Injection EMG-guidée dans le muscle thyro-aryténoïdien homolatéral (mise au repos 2-3 mois)",
+        "Cicatrisation définitive des granulomes rebelles"
+       ],
+       [
+        "Chirurgie exceptionnelle",
+        "Biopsie-exérèse en suspension",
+        "UNIQUEMENT si doute tumoral ou obstruction respiratoire, toujours encadrée d'IPP + logopédie",
+        "Preuve histologique ou désobstruction glottique"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "dx4",
+     "type": "profil",
+     "label": "Laryngite chronique par reflux laryngopharyngé (RLP)",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un enrouement matinal avec raclement, globus et toux chronique évoque un reflux laryngopharyngé, après exclusion d'un cancer chez le fumeur.",
+     "si": "Le patient se racle la gorge, sent une boule dans la gorge, tousse et a la voix rauque surtout le matin, parfois sans brûlure d'estomac.",
+     "geste": "Le médecin exclut d'abord un carcinome devant une dysphagie organique, un amaigrissement ou un tabagisme, puis prescrit dîner trois heures avant le coucher, tête du lit surélevée, alginates après les repas et perte de poids.",
+     "mecanisme": {
+      "declencheur": "L'acide et la pepsine remontent jusqu'au larynx.",
+      "cascade": "La muqueuse laryngée postérieure, non protégée, s'enflamme.",
+      "consequence_cible": "L'œdème et l'irritation altèrent la voix ; les mesures anti-reflux la restaurent."
+     },
+     "src": "DX.4",
+     "faits_fiche_auditee": {
+      "cim": "K21.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "La dysphagie organique, l'amaigrissement et le tabagisme sont des drapeaux rouges imposant d'éliminer un carcinome pharyngo-laryngé avant d'incriminer le reflux.",
+       "Une sensation de globus sans blocage alimentaire se distingue d'une dysphagie organique vraie aux solides.",
+       "Une otalgie réflexe, une hémoptysie ou une adénopathie cervicale imposent une nasofibroscopie ORL urgente.",
+       "Des signes d'alarme digestifs ou un RGO ancien justifient une gastroscopie pour exclure une œsophagite sévère ou un œsophage de Barrett."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif associe un score RSI supérieur à treize, un score RFS supérieur à sept en nasofibroscopie et une réponse aux mesures anti-reflux.",
+       "Aucun signe laryngoscopique isolé n'est totalement spécifique, ce qui rend la réévaluation évolutive indispensable.",
+       "La pH-impédancemétrie confirme le diagnostic dans les formes atypiques ou résistantes."
+      ],
+      "conduite_aigue": [
+       "Les mesures hygiéno-diététiques strictes (dîner trois heures avant le coucher, tête du lit surélevée, réduction alcool, café et graisses) sont la base du traitement.",
+       "Les alginates post-prandiaux bloquent physiquement la remontée d'acide et de pepsine, même dans les reflux faiblement acides.",
+       "La perte de poids en cas de surpoids abdominal et l'arrêt du tabac améliorent durablement les symptômes.",
+       "Aucune antibiothérapie ni examen radiologique superflu ne doit être prescrit (Smarter Medicine Suisse)."
+      ],
+      "protocole_lignes": [
+       "Socle hygiéno-diététique | Mesures anti-reflux mécaniques et alimentaires | Dîner >= 3 h avant le coucher, tête du lit surélevée 15-20 cm, réduire alcool/café/graisses/menthe, perte pondérale | Maintien durable indispensable pour éviter les rechutes",
+       "1re ligne pharmacologique | Alginates post-prandiaux (barrière anti-pepsine) | Alginate de sodium (Gaviscon) 10-20 mL ou 1-2 sachets PO après les 3 repas et au coucher | Efficace même sur reflux faiblement acides et non acides",
+       "Essai IPP ciblé | IPP si RGO associé ou lésions postérieures marquées | Oméprazole ou ésoméprazole 20-40 mg PO 1x/j 30 min avant le petit-déjeuner pendant 8 semaines | Arrêt ou décroissance si échec à 8-12 sem ; éviter prescription à vie injustifiée",
+       "Granulome / Forçage associé | Rééducation vocale logopédique et arrêt hemmage | Série de 12 séances de 45 min par prescription (LAMal, OPAS articles 10 et 11) ; hydratation eau plate ; paracétamol 1 g PO si inconfort ; ZERO antibiotique | Gastro-entérologue + pH-impédancemétrie 24 h si résistance à …"
+      ],
+      "pkpd": [
+       "None — 10 à 20 mL de suspension buvable ou 1 à 2 sachets PO après les 3 repas principaux et au coucher (Compendium.ch).",
+       "None — 20 à 40 mg PO 1x/j, 30 minutes avant le petit-déjeuner, en essai de 8 semaines si RGO associé (Compendium.ch), puis réévaluation.",
+       "None — 20 à 40 mg PO 1x/j 30 minutes avant le petit-déjeuner pendant 8 semaines à posologie minimale efficace.",
+       "None — 500 mg à 1 g PO si besoin (max 3 à 4 g/j).",
+       "None — Patch 14-21 mg/24 h adapté à la dépendance, accompagné de TCC/entretien motivationnel (CIPRET)."
+      ],
+      "sources_suisses": [
+       ": Recommandations cliniques de la Société Suisse d'Oto-Rhino-Laryngologie (SSORL) et de la Société Suisse de Gastroentérologie (SSG).",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Gaviscon (alginate), Oméprazole, Ésoméprazole et Pantoprazole.",
+       ": Smarter Medicine Suisse — Recommandations sur la prescription raisonnée des inhibiteurs de la pompe à protons (IPP) et l'abstention antibiotique."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.4",
+      "colonnes": [
+       "Étape clinique",
+       "Intervention prioritaire",
+       "Posologie / Modalités suisses (Compendium.ch)",
+       "Réévaluation et escalade"
+      ],
+      "lignes": [
+       [
+        "Socle hygiéno-diététique",
+        "Mesures anti-reflux mécaniques et alimentaires",
+        "Dîner >= 3 h avant le coucher, tête du lit surélevée 15-20 cm, réduire alcool/café/graisses/menthe, perte pondérale",
+        "Maintien durable indispensable pour éviter les rechutes"
+       ],
+       [
+        "1re ligne pharmacologique",
+        "Alginates post-prandiaux (barrière anti-pepsine)",
+        "Alginate de sodium (Gaviscon) 10-20 mL ou 1-2 sachets PO après les 3 repas et au coucher",
+        "Efficace même sur reflux faiblement acides et non acides"
+       ],
+       [
+        "Essai IPP ciblé",
+        "IPP si RGO associé ou lésions postérieures marquées",
+        "Oméprazole ou ésoméprazole 20-40 mg PO 1x/j 30 min avant le petit-déjeuner pendant 8 semaines",
+        "Arrêt ou décroissance si échec à 8-12 sem ; éviter prescription à vie injustifiée"
+       ],
+       [
+        "Granulome / Forçage associé",
+        "Rééducation vocale logopédique et arrêt hemmage",
+        "Série de 12 séances de 45 min par prescription (LAMal, OPAS articles 10 et 11) ; hydratation eau plate ; paracétamol 1 g PO si inconfort ; ZERO antibiotique",
+        "Gastro-entérologue + pH-impédancemétrie 24 h si résistance à 3 mois"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Dysphonie virale, fonctionnelle, neurologique ou liée à l'âge",
+   "question": "Une laryngite virale, un forçage vocal, une dystonie laryngée ou une presbyphonie expliquent-ils la dysphonie ?",
+   "noeuds": [
+    {
+     "id": "dx1",
+     "type": "profil",
+     "label": "Laryngite aiguë virale catarrhale",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un enrouement de quelques jours au cours d'un rhume, sans stridor, signe une laryngite aiguë virale qui ne justifie aucun antibiotique.",
+     "si": "Le patient enrhumé, avec mal de gorge et toux, a la voix rauque ou éteinte depuis quelques jours.",
+     "geste": "Le médecin prescrit repos vocal relatif sans chuchoter, hydratation, humidification et éviction du tabac, ne prescrit aucun antibiotique, et adresse en ORL si la dysphonie dure plus de deux à trois semaines.",
+     "mecanisme": {
+      "declencheur": "Un virus respiratoire infecte la muqueuse laryngée.",
+      "cascade": "L'inflammation et l'œdème des cordes vocales altèrent leur vibration.",
+      "consequence_cible": "La voix récupère en une à deux semaines ; une persistance impose une laryngoscopie."
+     },
+     "src": "DX.1",
+     "faits_fiche_auditee": {
+      "cim": "J04.0",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "La persistance de la dysphonie au-delà de deux à trois semaines constitue un drapeau rouge absolu imposant une laryngoscopie ORL.",
+       "Le stridor inspiratoire, le tirage et la dyspnée excluent une laryngite catarrhale simple et imposent une prise en charge urgente.",
+       "Une dysphagie sévère avec hypersialorrhée et fièvre élevée impose de suspecter une épiglottite aiguë.",
+       "Une otalgie réflexe, une hémoptysie ou une adénopathie cervicale chez un fumeur nécessitent un bilan ORL sans délai."
+      ],
+      "diagnostic": [
+       "La persistance de la dysphonie au-delà de deux à trois semaines constitue un drapeau rouge absolu imposant une laryngoscopie ORL.",
+       "Le stridor inspiratoire, le tirage et la dyspnée excluent une laryngite catarrhale simple et imposent une prise en charge urgente.",
+       "Une dysphagie sévère avec hypersialorrhée et fièvre élevée impose de suspecter une épiglottite aiguë."
+      ],
+      "conduite_aigue": [
+       "Le traitement repose sur le repos vocal relatif en évitant absolument de chuchoter, l'hydratation abondante, l'humidification et l'éviction du tabac.",
+       "Le paracétamol 1 g par voie orale si besoin, au maximum 3 à 4 g par jour, soulage les symptômes associés.",
+       "Aucune antibiothérapie ne doit être prescrite dans la laryngite aiguë virale catarrhale (Smarter Medicine Suisse).",
+       "Les corticoïdes systémiques ne sont pas indiqués en routine dans la laryngite virale simple de l'adulte."
+      ],
+      "protocole_lignes": [
+       "Hygiène et repos vocal | Repos vocal relatif strict sans chuchotement | Parler le moins possible à voix douce ; interdiction absolue de chuchoter et de hemmer | Fatigue vocale persistante > 3 semaines -> bilan ORL et logopédie",
+       "Hydratation muqueuse | Hydratation orale et humidification ambiante | Eau plate >= 1,5-2 L/j, inhalations vapeur/NaCl 0,9 %, humidificateur, éviction tabac | Sensation de brûlure ou reflux associé -> réévaluation",
+       "Antalgie / antipyrèse | Traitement symptomatique minimaliste | Paracétamol 500 mg à 1 g PO toutes les 6-8 h si besoin (max 3-4 g/j) | Éviter AINS/aspirine en cas d'effort vocal (risque d'hémorragie cordale)",
+       "Sobriété médicamenteuse | Abstention antibiotique et corticoïde | AUCUN antibiotique ; AUCUN corticoïde systémique en routine (Smarter Medicine Suisse) | Fièvre élevée + odynophagie + hypersialorrhée -> urgence épiglottite"
+      ],
+      "pkpd": [
+       "None — Adulte : 500 mg à 1 g PO toutes les 6 à 8 heures si besoin, maximum 3 à 4 g/24 h (réduit à 2-3 g/j si poids < 50 kg ou hépatopathie).",
+       "None — Lavage nasal 2 à 4x/j et inhalations douces de vapeur ou nébulisation de NaCl 0,9 % 2 à 3x/j pendant 5 à 10 minutes.",
+       "None — Patch transdermique 14 à 21 mg/24 h associé au besoin à des gommes ou comprimés à sucer 2 mg selon le score de Fagerström.",
+       "None — Adulte : 15 à 30 mg PO le soir ou toutes les 6-8 h sur une courte durée de 3 à 5 jours (max 120 mg/j) uniquement si toux sèche invalidante.",
+       "None — Abstention formelle dans la laryngite aiguë virale simple selon Smarter Medicine Suisse."
+      ],
+      "sources_suisses": [
+       ": Smarter Medicine Suisse — Recommandations en médecine interne générale ambulatoire (abstention antibiotique dans les infections virales des voies aériennes …",
+       ": Recommandations cliniques de la Société Suisse d'Oto-Rhino-Laryngologie et de Chirurgie Cervico-Faciale (SSORL) sur la dysphonie aiguë et chronique.",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Paracétamol, Dextrométhorphane et Substituts nicotiniques.",
+       ": Office fédéral de la santé publique (OFSP) — Réseau de surveillance Sentinella et recommandations de vaccination antigrippale."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.1",
+      "colonnes": [
+       "Axe clinique",
+       "Intervention recommandée",
+       "Posologie / Modalités suisses",
+       "Critère d'escalade ORL"
+      ],
+      "lignes": [
+       [
+        "Hygiène et repos vocal",
+        "Repos vocal relatif strict sans chuchotement",
+        "Parler le moins possible à voix douce ; interdiction absolue de chuchoter et de hemmer",
+        "Fatigue vocale persistante > 3 semaines -> bilan ORL et logopédie"
+       ],
+       [
+        "Hydratation muqueuse",
+        "Hydratation orale et humidification ambiante",
+        "Eau plate >= 1,5-2 L/j, inhalations vapeur/NaCl 0,9 %, humidificateur, éviction tabac",
+        "Sensation de brûlure ou reflux associé -> réévaluation"
+       ],
+       [
+        "Antalgie / antipyrèse",
+        "Traitement symptomatique minimaliste",
+        "Paracétamol 500 mg à 1 g PO toutes les 6-8 h si besoin (max 3-4 g/j)",
+        "Éviter AINS/aspirine en cas d'effort vocal (risque d'hémorragie cordale)"
+       ],
+       [
+        "Sobriété médicamenteuse",
+        "Abstention antibiotique et corticoïde",
+        "AUCUN antibiotique ; AUCUN corticoïde systémique en routine (Smarter Medicine Suisse)",
+        "Fièvre élevée + odynophagie + hypersialorrhée -> urgence épiglottite"
+       ],
+       [
+        "Filet de sécurité",
+        "Consigne explicite de réévaluation",
+        "Contrôle de guérison complète à 2-3 semaines ; retour immédiat si stridor ou dyspnée",
+        "Dysphonie > 15-21 jours -> nasofibroscopie ORL obligatoire"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "dx2",
+     "type": "profil",
+     "label": "Dysphonie dysfonctionnelle (forçage vocal / dysphonie par tension musculaire)",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une voix fatigable, serrée, qui s'aggrave en fin de journée chez un grand utilisateur de la voix, avec larynx normal, évoque une dysphonie dysfonctionnelle.",
+     "si": "Un professionnel de la voix ou une personne stressée a une voix forcée, serrée, fatigable, avec une gêne cervicale après avoir parlé.",
+     "geste": "Le médecin vérifie en laryngoscopie l'absence de lésion organique, prescrit l'hygiène vocale, les pauses vocales, un microphone en milieu bruyant et la rééducation logopédique ; un échec impose une réévaluation vidéostroboscopique.",
+     "mecanisme": {
+      "declencheur": "Une tension excessive des muscles laryngés et cervicaux s'installe.",
+      "cascade": "Les cordes vocales se ferment avec un effort excessif et une mauvaise coordination respiratoire.",
+      "consequence_cible": "La voix se fatigue et peut, à terme, léser la muqueuse ; la logopédie corrige le geste vocal."
+     },
+     "src": "DX.2",
+     "faits_fiche_auditee": {
+      "cim": "R49.0",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une dysphonie permanente non améliorée par le repos vocal est un drapeau rouge qui exclut une simple fatigue fonctionnelle.",
+       "Le tabagisme, l'alcoolisme, l'otalgie réflexe à tympan normal et l'hémoptysie imposent une nasofibroscopie ORL rapide.",
+       "Les fausses routes, le stridor et la dyspnée orientent vers une paralysie cordale ou une obstruction laryngée organique.",
+       "Tout échec d'une rééducation logopédique bien conduite impose une réévaluation vidéostroboscopique."
+      ],
+      "diagnostic": [
+       "Une dysphonie permanente non améliorée par le repos vocal est un drapeau rouge qui exclut une simple fatigue fonctionnelle.",
+       "Le tabagisme, l'alcoolisme, l'otalgie réflexe à tympan normal et l'hémoptysie imposent une nasofibroscopie ORL rapide.",
+       "Les fausses routes, le stridor et la dyspnée orientent vers une paralysie cordale ou une obstruction laryngée organique."
+      ],
+      "conduite_aigue": [
+       "L'hygiène vocale immédiate associe hydratation abondante, arrêt du hemmage, pauses vocales et éviction du chuchotement et du tabac.",
+       "En l'absence d'urgence vitale, le paracétamol 1 g par voie orale si besoin soulage l'inconfort sans recourir aux antibiotiques ni aux corticoïdes (Smarter Medicine Suisse).",
+       "L'utilisation d'un microphone en milieu bruyant réduit immédiatement l'effort de projection vocale.",
+       "Un court arrêt de travail peut être indiqué en cas de décompensation vocale aiguë chez un professionnel de la voix."
+      ],
+      "protocole_lignes": [
+       "Hygiène vocale immédiate | Hydratation, arrêt du hemmage et pauses vocales | Eau plate >= 1,5-2 L/j, humidification, éviter chuchotement/cris/tabac ; pauses 5-10 min | Rompre immédiatement le cercle vicieux du forçage vocal",
+       "Soulagement symptomatique | Antalgie douce si cervicalgies ; zéro médicament inutile | Paracétamol 1 g PO si besoin (max 3-4 g/j) ; AUCUN antibiotique ni corticoïde (Smarter Medicine) | Rassurer et éviter les prescriptions iatrogènes",
+       "Traitement de fond (1re ligne) | Rééducation vocale logopédique spécialisée | Série de 12 séances hebdomadaires de 45 min par prescription (OPAS articles 10 et 11 : souffle abdomino-diaphragmatique, détente, paille) | Normalisation du geste vocal et disparition de la fatigue",
+       "Cofacteurs médicaux | Correction reflux, allergie ou corticoïdes inhalés | IPP posologie minimale efficace si RLP confirmé ; rinçage buccal post-inhalation ; spray nasal si allergie | Éliminer les facteurs irritatifs d'entretien"
+      ],
+      "pkpd": [
+       "None — Série de 12 séances hebdomadaires de 45 minutes par prescription médicale (prises en charge par la LAMal selon les articles 10 et 11 de l'OPAS, renouvelable) + 10 min d'exercices quotidiens à …",
+       "None — 500 mg à 1 g PO si besoin toutes les 6-8 h, maximum 3 à 4 g/j.",
+       "None — 20 à 40 mg PO 1x/j 30 min avant le petit-déjeuner pendant 8 semaines à posologie minimale efficace (Compendium.ch), puis réévaluation.",
+       "None — 1 à 2 pulvérisations par narine 1x/j le matin selon la molécule (Compendium.ch).",
+       "None — À éviter chez les patients présentant une dysphonie dysfonctionnelle ; préférer un lavage nasal ou un corticoïde intranasal."
+      ],
+      "sources_suisses": [
+       ": Recommandations cliniques de la Société Suisse d'Oto-Rhino-Laryngologie et de Chirurgie Cervico-Faciale (SSORL) et de phoniatrie.",
+       ": Smarter Medicine Suisse — Recommandations en médecine interne générale et ORL (sobriété médicamenteuse et imagerie).",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Paracétamol, IPP et corticoïdes intranasaux.",
+       ": Ordonnance sur les prestations de l'assurance des soins (OPAS / LAMal) — Prise en charge de la logopédie adulte sur prescription médicale."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.2",
+      "colonnes": [
+       "Phase clinique",
+       "Intervention prioritaire",
+       "Modalités / Posologies suisses (Compendium.ch)",
+       "Objectif et escalade"
+      ],
+      "lignes": [
+       [
+        "Hygiène vocale immédiate",
+        "Hydratation, arrêt du hemmage et pauses vocales",
+        "Eau plate >= 1,5-2 L/j, humidification, éviter chuchotement/cris/tabac ; pauses 5-10 min",
+        "Rompre immédiatement le cercle vicieux du forçage vocal"
+       ],
+       [
+        "Soulagement symptomatique",
+        "Antalgie douce si cervicalgies ; zéro médicament inutile",
+        "Paracétamol 1 g PO si besoin (max 3-4 g/j) ; AUCUN antibiotique ni corticoïde (Smarter Medicine)",
+        "Rassurer et éviter les prescriptions iatrogènes"
+       ],
+       [
+        "Traitement de fond (1re ligne)",
+        "Rééducation vocale logopédique spécialisée",
+        "Série de 12 séances hebdomadaires de 45 min par prescription (OPAS articles 10 et 11 : souffle abdomino-diaphragmatique, détente, paille)",
+        "Normalisation du geste vocal et disparition de la fatigue"
+       ],
+       [
+        "Cofacteurs médicaux",
+        "Correction reflux, allergie ou corticoïdes inhalés",
+        "IPP posologie minimale efficace si RLP confirmé ; rinçage buccal post-inhalation ; spray nasal si allergie",
+        "Éliminer les facteurs irritatifs d'entretien"
+       ],
+       [
+        "Escalade si échec",
+        "Réévaluation phoniatrique et vidéostroboscopie",
+        "Contrôle endoscopique si absence de progrès après 12 séances bien suivies",
+        "Rechercher un kyste intracordal, un sulcus ou des nodules fibreux"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "dx9",
+     "type": "profil",
+     "label": "Dysphonie spasmodique (dystonie focale laryngée en adduction ou abduction)",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une voix étranglée, saccadée, avec des interruptions involontaires qui disparaissent en chantant ou en riant, évoque une dysphonie spasmodique.",
+     "si": "Le patient a une voix hachée, étranglée ou soufflée par à-coups, qui s'améliore quand il chante, rit ou chuchote.",
+     "geste": "Le médecin explique le caractère neurologique du trouble, recherche une dystonie secondaire, une exposition aux neuroleptiques et des signes de SLA, et adresse en centre ORL-phoniatrie et neurologie pour toxine botulique.",
+     "mecanisme": {
+      "declencheur": "Une dystonie focale touche les muscles du larynx.",
+      "cascade": "Les muscles adducteurs ou abducteurs se contractent de façon involontaire pendant la parole.",
+      "consequence_cible": "La voix se coupe par spasmes ; la toxine botulique les supprime temporairement."
+     },
+     "src": "DX.9",
+     "faits_fiche_auditee": {
+      "cim": "G24.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une dysarthrie globale, une dysphagie ou des signes pyramidaux imposent d'exclure une sclérose latérale amyotrophique (SLA).",
+       "Chez le patient jeune, une maladie de Wilson doit être systématiquement écartée devant une dystonie atypique ou associée.",
+       "La présence de signes cérébelleux ou extrapyramidaux oriente vers une dystonie secondaire ou une maladie neurodégénérative.",
+       "La recherche d'une exposition aux neuroleptiques dépiste une dystonie tardive."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif associe spasmes laryngés tâche-spécifiques en nasofibroscopie et hyperactivité dystonique à l'EMG laryngé.",
+       "Il précise le sous-type en adduction (85 %) ou en abduction ainsi qu'un éventuel tremblement vocal associé.",
+       "La muqueuse laryngée est strictement normale."
+      ],
+      "conduite_aigue": [
+       "L'explication claire du caractère neurologique organique permet de terminer l'errance diagnostique psychiatrique fréquente.",
+       "Aucun antibiotique ni examen complémentaire superflu n'est prescrit (Smarter Medicine Suisse).",
+       "Le patient est orienté vers un centre spécialisé ORL-phoniatrie et neurologie pour toxine botulique.",
+       "L'annonce de l'efficacité remarquable du traitement réduit immédiatement l'anxiété."
+      ],
+      "protocole_lignes": [
+       "Annonce et orientation | Validation neurologique et sobriété | Expliquer la dystonie focale (fin de l'errance psychiatrique) ; paracétamol 1 g PO si besoin ; ZERO antibiotique (Smarter Medicine) | Orientation vers consultation conjointe ORL/phoniatrie et neurologie",
+       "Forme en adduction (85 %) | Injections de toxine botulique A sous EMG | 1 à 2,5 unités par muscle thyro-aryténoïdien tous les 3 à 6 mois (usage hors étiquette / hors AIPS, garantie article 71a OAMal) | Effet en 48-72 h ; voix soufflée et discrètes fausses routes transitoires 1-2 sem",
+       "Forme en abduction (15 %) | Injection prudente du muscle crico-aryténoïdien postérieur | Injection unilatérale sous guidage EMG pour éviter toute dyspnée inspiratoire | Surveillance respiratoire ; contrôle tous les 3 à 6 mois",
+       "Adjuvant fonctionnel | Rééducation logopédique ciblée post-injection | Séances prescrites (LAMal) pour supprimer le forçage compensatoire acquis | Optimisation du confort vocal et de la durée d'efficacité"
+      ],
+      "pkpd": [
+       "None — Adduction : 1 à 2,5 unités par muscle thyro-aryténoïdien (bilatéral ou unilatéral) sous guidage EMG tous les 3 à 6 mois (indication laryngée hors AIPS suisse, demande préalable de garantie …",
+       "None — 40 à 120 mg/j PO répartis ou forme retard selon tolérance cardiovasculaire (Compendium.ch).",
+       "None — 500 mg à 1 g PO si besoin (max 3 à 4 g/j).",
+       "None — Généralement évités dans la dysphonie spasmodique focale isolée au profit de la toxine botulique.",
+       "None — Vérifier systématiquement l'exposition antérieure aux neuroleptiques ou antiémétiques (métoclopramide) à l'anamnèse."
+      ],
+      "sources_suisses": [
+       ": Recommandations cliniques de la Société Suisse de Neurologie (SSN) et de la Société Suisse d'ORL (SSORL) sur les dystonies focales.",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Botox / Xeomin (toxine botulique A) et Propranolol.",
+       ": Smarter Medicine Suisse — Sobriété diagnostique et médicamenteuse dans les dysphonies neurologiques.",
+       ": Consultations multidisciplinaires de phoniatrie et mouvements anormaux des hôpitaux universitaires suisses (HUG, CHUV, USZ, Inselspital)."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.9",
+      "colonnes": [
+       "Phase / Sous-type",
+       "Intervention prioritaire",
+       "Posologie / Modalités suisses (AIPS / OAMal)",
+       "Effets attendus et suivi"
+      ],
+      "lignes": [
+       [
+        "Annonce et orientation",
+        "Validation neurologique et sobriété",
+        "Expliquer la dystonie focale (fin de l'errance psychiatrique) ; paracétamol 1 g PO si besoin ; ZERO antibiotique (Smarter Medicine)",
+        "Orientation vers consultation conjointe ORL/phoniatrie et neurologie"
+       ],
+       [
+        "Forme en adduction (85 %)",
+        "Injections de toxine botulique A sous EMG",
+        "1 à 2,5 unités par muscle thyro-aryténoïdien tous les 3 à 6 mois (usage hors étiquette / hors AIPS, garantie article 71a OAMal)",
+        "Effet en 48-72 h ; voix soufflée et discrètes fausses routes transitoires 1-2 sem"
+       ],
+       [
+        "Forme en abduction (15 %)",
+        "Injection prudente du muscle crico-aryténoïdien postérieur",
+        "Injection unilatérale sous guidage EMG pour éviter toute dyspnée inspiratoire",
+        "Surveillance respiratoire ; contrôle tous les 3 à 6 mois"
+       ],
+       [
+        "Adjuvant fonctionnel",
+        "Rééducation logopédique ciblée post-injection",
+        "Séances prescrites (LAMal) pour supprimer le forçage compensatoire acquis",
+        "Optimisation du confort vocal et de la durée d'efficacité"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "dx7",
+     "type": "profil",
+     "label": "Presbyphonie (atrophie vocale liée à l'âge)",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une voix faible, voilée et tremblante chez un patient âgé, avec cordes vocales arquées et mobiles, évoque une presbyphonie.",
+     "si": "Un patient âgé a une voix plus faible, aiguë, voilée ou tremblante, qui porte mal dans le bruit.",
+     "geste": "Le médecin fait vérifier en laryngoscopie l'absence de lésion focale et d'immobilité, rassure, révise les anticholinergiques, corrige une presbyacousie et propose la logopédie ; des signes de Parkinson orientent vers une cause neurologique.",
+     "mecanisme": {
+      "declencheur": "Le muscle vocal s'atrophie et la muqueuse s'amincit avec l'âge.",
+      "cascade": "Les cordes vocales s'arquent et ne se ferment plus complètement.",
+      "consequence_cible": "La voix perd sa puissance ; la rééducation renforce la fermeture glottique."
+     },
+     "src": "DX.7",
+     "faits_fiche_auditee": {
+      "cim": "R49.8",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Toute lésion muqueuse focale ou asymétrique exclut une presbyphonie et impose d'écarter un carcinome laryngé.",
+       "Une immobilité cordale unilatérale impose un bilan de paralysie récurrentielle par scanner cervico-thoracique.",
+       "Les signes neurologiques associés (bradykinésie, tremblement, hypomimie) orientent vers une maladie de Parkinson.",
+       "Les fausses routes répétées et la perte de poids signalent une presbyphagie sévère nécessitant une évaluation de la déglutition."
+      ],
+      "diagnostic": [
+       "Toute lésion muqueuse focale ou asymétrique exclut une presbyphonie et impose d'écarter un carcinome laryngé.",
+       "Une immobilité cordale unilatérale impose un bilan de paralysie récurrentielle par scanner cervico-thoracique.",
+       "Les signes neurologiques associés (bradykinésie, tremblement, hypomimie) orientent vers une maladie de Parkinson."
+      ],
+      "conduite_aigue": [
+       "La prise en charge initiale repose sur la rassurance, l'hydratation régulière et les conseils d'hygiène vocale.",
+       "La révision des médicaments anticholinergiques et la correction d'une presbyacousie améliorent immédiatement la communication.",
+       "Aucun antibiotique ni examen radiologique superflu n'est prescrit (Smarter Medicine Suisse).",
+       "La réduction du bruit ambiant facilite les échanges quotidiens du sujet âgé."
+      ],
+      "protocole_lignes": [
+       "Diagnostic d'exclusion | Vidéolaryngostroboscopie ORL obligatoire | Exclure cancer, paralysie unilatérale et maladie de Parkinson avant tout traitement | Aspect arqué bilatéral symétrique (bowing) + mobilité conservée",
+       "Hygiène vocale et révision | Hydratation, révision anticholinergiques et sobriété | Eau plate >= 1,5 L/j ; paracétamol 1 g PO si besoin ; ZERO antibiotique/imagerie inutile (Smarter Medicine) | Corriger la xérostomie et la presbyacousie (AVS)",
+       "1re ligne de fond | Rééducation orthophonique tonifiante | 8 à 12 séances hebdomadaires de 45 min (LAMal) : soutien respiratoire + tonification glottique | Améliorer l'intensité, l'endurance vocale et réduire la fente fusiforme",
+       "Escalade si réfractaire | Laryngoplastie d'injection bilatérale | Acide hyaluronique, hydroxyapatite ou graisse autologue dans l'espace paraglottique (ambulatoire) | Corriger l'insuffisance glottique marquée et sécuriser la déglutition"
+      ],
+      "pkpd": [
+       "None — 8 à 12 séances hebdomadaires de 45 minutes prescrites par l'ORL (LAMal) + exercices quotidiens courts à domicile.",
+       "None — Injection bilatérale de 0,3 à 0,8 mL par côté réalisée par l'ORL en ambulatoire si échec de la logopédie.",
+       "None — Injection bilatérale au bloc opératoire ou en consultation spécialisée ORL.",
+       "None — 500 mg à 1 g PO toutes les 6-8 h si besoin (max 3 g/j chez le sujet âgé fragile).",
+       "None — Révision systématique de l'ordonnance gériatrique pour substituer ou réduire la charge anticholinergique."
+      ],
+      "sources_suisses": [
+       ": Recommandations cliniques de la Société Suisse d'Oto-Rhino-Laryngologie (SSORL) et de phoniatrie sur la presbylaryngie.",
+       ": Smarter Medicine Suisse — Sobriété médicamenteuse, déprescription anticholinergique et imagerie raisonnée chez le sujet âgé.",
+       ": Compendium suisse des médicaments (Compendium.ch / AIPS) — Monographies Paracétamol et Acide hyaluronique.",
+       ": Ordonnance sur les prestations de l'assurance des soins (OPAS / LAMal) et directives AVS sur l'appareillage auditif."
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.7",
+      "colonnes": [
+       "Étape clinique",
+       "Intervention prioritaire",
+       "Modalités / Posologies suisses",
+       "Objectif et escalade"
+      ],
+      "lignes": [
+       [
+        "Diagnostic d'exclusion",
+        "Vidéolaryngostroboscopie ORL obligatoire",
+        "Exclure cancer, paralysie unilatérale et maladie de Parkinson avant tout traitement",
+        "Aspect arqué bilatéral symétrique (bowing) + mobilité conservée"
+       ],
+       [
+        "Hygiène vocale et révision",
+        "Hydratation, révision anticholinergiques et sobriété",
+        "Eau plate >= 1,5 L/j ; paracétamol 1 g PO si besoin ; ZERO antibiotique/imagerie inutile (Smarter Medicine)",
+        "Corriger la xérostomie et la presbyacousie (AVS)"
+       ],
+       [
+        "1re ligne de fond",
+        "Rééducation orthophonique tonifiante",
+        "8 à 12 séances hebdomadaires de 45 min (LAMal) : soutien respiratoire + tonification glottique",
+        "Améliorer l'intensité, l'endurance vocale et réduire la fente fusiforme"
+       ],
+       [
+        "Escalade si réfractaire",
+        "Laryngoplastie d'injection bilatérale",
+        "Acide hyaluronique, hydroxyapatite ou graisse autologue dans l'espace paraglottique (ambulatoire)",
+        "Corriger l'insuffisance glottique marquée et sécuriser la déglutition"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "filière aérienne libre"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de cancer ni de croup"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "larynx sans lésion organique"
+  },
+  {
+   "de": "dx12",
+   "vers": "dx11",
+   "type": "retour",
+   "label": "bavage sans toux aboyante"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx11",
+   "type": "retour",
+   "label": "fièvre, bavage, voix étouffée"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx6",
+   "type": "retour",
+   "label": "plus de trois semaines"
+  },
+  {
+   "de": "dx5",
+   "vers": "dx14",
+   "type": "transverse",
+   "label": "atteinte bilatérale"
+  },
+  {
+   "de": "dx5",
+   "vers": "dx6",
+   "type": "transverse",
+   "label": "fumeur"
+  },
+  {
+   "de": "dx3",
+   "vers": "dx6",
+   "type": "retour",
+   "label": "leucoplasie ou ulcération"
+  },
+  {
+   "de": "dx8",
+   "vers": "dx4",
+   "type": "transverse",
+   "label": "reflux"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx6",
+   "type": "retour",
+   "label": "dysphagie et tabac"
+  },
+  {
+   "de": "dx10",
+   "vers": "dx6",
+   "type": "transverse",
+   "label": "transformation maligne"
+  },
+  {
+   "de": "dx2",
+   "vers": "dx3",
+   "type": "transverse",
+   "label": "forçage vocal"
+  },
+  {
+   "de": "dx7",
+   "vers": "dx5",
+   "type": "transverse",
+   "label": "immobilité cordale"
+  },
+  {
+   "de": "dx13",
+   "vers": "dx15",
+   "type": "transverse",
+   "label": "œdème laryngé"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

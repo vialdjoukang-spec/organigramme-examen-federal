@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S8.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 106,
+  "code": "S8.2",
+  "titre": "Brûlures, lésions dues au froid",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/106_SSP_S8.2/json_S8.2_à_Auditer",
+  "regle_or": "Le médecin sécurise d'abord les voies aériennes et la respiration, calcule la surface brûlée sur les seuls deuxième et troisième degrés, lave sans délai toute projection chimique, surtout oculaire, et traite l'hypothermie avant de réchauffer une gelure."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une brûlure thermique, chimique ou électrique, ou une lésion due au froid.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S8.2 · Brûlures et froid",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "La gravité dépend de la surface, de la profondeur, de la localisation et des lésions associées.",
+     "si": "Le patient a été exposé à une flamme, un liquide chaud, un produit chimique, un courant électrique ou un froid prolongé.",
+     "geste": "Le médecin précise l'agent, la durée du contact, l'heure, l'espace clos et le voltage, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "La chaleur, le caustique, le courant ou le froid détruisent les tissus.",
+      "cascade": "La destruction s'étend en profondeur et libère des médiateurs.",
+      "consequence_cible": "Le choc, l'œdème et l'infection menacent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Les voies aériennes, la respiration ou la circulation sont-elles menacées ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "ABCDE · surface brûlée · inhalation · température centrale",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une inhalation de fumées, une brûlure étendue, une brûlure circulaire profonde ou une hypothermie sévère imposent la réanimation immédiate.",
+     "si": "Le patient présente un stridor, une dysphonie, des suies, une surface brûlée étendue, un membre circulairement brûlé ou une température basse.",
+     "geste": "Le médecin libère les voies aériennes, donne l'oxygène à haut débit, calcule la surface par la règle des neuf ou de la paume et mesure la température centrale.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "La brûlure, la fumée ou le froid agressent les fonctions vitales.",
+      "cascade": "L'œdème laryngé, la fuite capillaire et l'arythmie s'installent.",
+      "consequence_cible": "L'oxymètre reste faussement rassurant devant le monoxyde de carbone."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales",
+   "question": "Un choc des brûlés, une inhalation, un syndrome des loges, une hypothermie, une électrisation à haut voltage ou une brûlure oculaire expliquent-ils la gravité ?",
+   "noeuds": [
+    {
+     "id": "etendue",
+     "type": "rouge",
+     "label": "Brûlure grave étendue avec choc des brûlés",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une brûlure de plus de 20 % de la surface chez l'adulte impose la réanimation volémique et le transfert en centre des brûlés.",
+     "si": "Le patient présente une brûlure étendue, une tachycardie, une hypotension et une oligurie.",
+     "geste": "Le médecin sécurise les voies aériennes, débute la réanimation volémique selon la formule et organise le transfert en centre spécialisé.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La brûlure libère des médiateurs inflammatoires.",
+      "cascade": "La perméabilité capillaire augmente dans tout l'organisme.",
+      "consequence_cible": "L'hypovolémie conduit au choc des brûlés."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence, formule de Parkland, posologies suisses et escalade dans la brûlure grave étendue",
+      "colonnes": [
+       "Phase et priorité",
+       "Critères d'activation",
+       "Protocole et posologie (Compendium suisse / SwissPedDose)",
+       "Surveillance, cibles et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate : voies aériennes, O2 et abord vasculaire",
+        "Toute brûlure > 20 % SCT adulte (> 10 % enfant ou sujet âgé) dès l'arrivée",
+        "2 voies veineuses de gros calibre (ou intra-osseuse) ; O2 100 % si suspicion inhalation ; intubation précoce si stridor/suies/coma ; paracétamol 1 g IV/6 h + morphine titrée 2–3 mg IV/5 min (+/- kétamine 0,1–0,3 mg/kg IV) ; prophylaxie antitétanique",
+        "Prévention stricte de l'hypothermie (couverture chauffante, champs secs, pièce 28–30 °C) ; zéro refroidissement prolongé à l'eau"
+       ],
+       [
+        "Réanimation volémique selon formule de Parkland (H0 à H24)",
+        "Choc des brûlés / SCT > 20 % adulte (> 10–15 % enfant)",
+        "4 mL × poids (kg) × % SCT de Ringer Lactate sur 24 heures : 50 % du volume dans les 8 premières heures DEPUIS L'HEURE DE LA BRÛLURE, puis 50 % sur les 16 heures suivantes (enfant < 30 kg : ajouter glucose d'entretien)",
+        "Diurèse horaire cible stricte 0,5–1 mL/kg/h adulte (1 mL/kg/h enfant) ; ajuster le débit de +/- 20–30 % toutes les heures selon la diurèse et les lactates"
+       ],
+       [
+        "2e ligne / escalade hémodynamique et décompression chirurgicale",
+        "Choc réfractaire, rhabdomyolyse sévère ou escarre circulaire constrictive",
+        "Albumine humaine discutée après H8–H24 en centre spécialisé si besoins dépassant nettement Parkland ; noradrénaline IV titrée si vasoplégie persistante malgré volémie ; escarrotomie urgente si membre ou thorax comprimé",
+        "Zéro hydroxyéthylamidon ; si myoglobinurie/CK très élevées, viser diurèse 1–1,5 mL/kg/h et surveiller kaliémie et pression intra-abdominale"
+       ],
+       [
+        "Transfert national et prise en charge en soins intensifs (J1–S4)",
+        "Critères suisses de médecine hautement spécialisée (MHS)",
+        "Transfert médicalisé immédiat via 144 / Rega vers le CHUV Lausanne ou l'USZ Zurich ; nutrition entérale précoce < 12 h (hypercalorique, 1,5–2,5 g/kg/j protéines) ; excisions-greffes séquentielles ; énoxaparine 40 mg SC/j si pas de CI",
+        "Score de Baux pour stratification ; contrôle glycémique par insuline IV ; antibiothérapie ciblée uniquement sur infection documentée (jamais prophylactique d'emblée)"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "inhalation",
+     "type": "rouge",
+     "label": "Inhalation de fumées et brûlure des voies aériennes",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un incendie en espace clos avec dysphonie, suies ou toux noirâtre impose l'intubation précoce et l'oxygène à haut débit.",
+     "si": "Le patient sort d'un incendie en milieu clos, tousse des crachats noirs, a la voix rauque ou des poils brûlés.",
+     "geste": "Le médecin intube préventivement, donne l'oxygène à haut débit, administre l'antidote du cyanure si les lactates sont élevés et traite le bronchospasme.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chaleur et les fumées brûlent le larynx et les bronches.",
+      "cascade": "Le monoxyde de carbone et le cyanure bloquent l'oxygénation cellulaire.",
+      "consequence_cible": "L'œdème laryngé peut fermer les voies aériennes en quelques heures."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence, intubation préventive, antidotes et escalade dans l'inhalation de fumées",
+      "colonnes": [
+       "Situation et priorité",
+       "Critères d'activation",
+       "Traitement et posologie (Compendium suisse / SwissPedDose)",
+       "Précautions, escalade et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate : contrôle préventif des voies aériennes",
+        "Stridor, dysphonie évolutive, brûlure faciale circonférentielle, suies + œdème glottique à la nasofibroscopie, coma",
+        "Intubation orotrachéale précoce préventive avant fermeture des voies aériennes (sonde large 7,5–8,5 mm adulte) par opérateur expert ; fixation par lacs (éviter adhésifs sur face brûlée) ; plateau de cricothyrotomie prêt",
+        "Ne jamais attendre l'asphyxie constituée ; éviter succinylcholine au-delà de 24–48 h après brûlure étendue (risque d'hyperkaliémie fatale)"
+       ],
+       [
+        "Oxygénothérapie maximale et prise en charge du monoxyde de carbone (CO)",
+        "Toute exposition aux fumées d'incendie en espace clos dès les premiers secours",
+        "Oxygène 100 % au masque à haute concentration (ou FiO2 1,0 sous ventilation mécanique) immédiatement pendant 6–12 h jusqu'à normalisation HbCO (< 3–5 %)",
+        "Oxygénothérapie hyperbare discutée en centre spécialisé suisse (HUG / Zurich) si coma initial, perte de connaissance, signes neurologiques, ischémie myocardique ou grossesse"
+       ],
+       [
+        "Antidote spécifique du cyanure (HCN)",
+        "Incendie en milieu clos avec lactates > 8–10 mmol/L, coma, choc vasoplégique ou arrêt cardiaque",
+        "Hydroxocobalamine IV (Cyanokit) : 5 g IV sur 15 minutes chez l'adulte (répétable 1 fois à 5 g si choc ou ACR réfractaire) ; enfant (SwissPedDose) : 70 mg/kg IV sur 15 minutes (max 5 g)",
+        "Effet attendu bénin : coloration rouge-pourpre transitoire peau/urines interférant avec certains dosages colorimétriques sanguins ; éviter anciens antidotes méthémoglobinisants"
+       ],
+       [
+        "2e ligne / soins intensifs : bronchospasme, toilette bronchique et ventilation",
+        "Sibilants bronchiques, moules fibrineux obstructifs ou évolution vers SDRA",
+        "Bronchodilatateurs inhalés (salbutamol 2,5–5 mg + ipratropium 0,5 mg nébulisés) ; ventilation protectrice (Vt 6 mL/kg poids idéal, Pplat < 30 cmH2O) ; fibroscopie bronchique et toilette bronchique répétée (+/- nébulisation héparine/NAC en centre brûlés)",
+        "Zéro corticothérapie systémique et zéro antibioprophylaxie systématique ; antibiothérapie ciblée uniquement si pneumopathie bactérienne documentée ; transfert CHUV ou USZ"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "loges",
+     "type": "rouge",
+     "label": "Syndrome des loges sur brûlure circulaire",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une brûlure circulaire profonde avec loge tendue ou perte du signal Doppler impose l'escarrotomie.",
+     "si": "Le patient présente un membre circulairement brûlé, dur, avec paresthésies ou un thorax qui ne se soulève plus.",
+     "geste": "Le médecin surveille pouls et Doppler, et réalise l'escarrotomie du membre, des doigts ou du thorax.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'escarre inextensible enserre le membre ou le thorax.",
+      "cascade": "L'œdème sous-jacent augmente la pression des loges.",
+      "consequence_cible": "Le muscle s'ischémie et la ventilation se bloque."
+     },
+     "traitement": {
+      "titre": "Protocole chirurgical et réanimatoire d'urgence devant un syndrome des loges sur brûlure circulaire",
+      "colonnes": [
+       "Localisation critique",
+       "Signes d'activation clinique et seuils",
+       "Geste chirurgical et réanimatoire immédiat (CHUV / USZ)",
+       "Repères anatomiques et précautions"
+      ],
+      "lignes": [
+       [
+        "Membre supérieur (bras, avant-bras, main)",
+        "Loge dure tendue, paresthésies pulpaires, douleur étirement passif doigts, baisse/perte Doppler radial ou ulnaire",
+        "Escarrotomie longitudinale bilatérale médiale et latérale jusqu'à graisse saine (sans anesthésie générale si zone insensible + morphine IV titrée)",
+        "Protéger nerf ulnaire au coude et nerf radial superficiel au poignet ; libérer dos main (2e/4e métacarpiens) et canal carpien si besoin"
+       ],
+       [
+        "Doigts et orteils circonférentiels",
+        "Doigt tendu pâle ou cyanosé, recoloration > 3 s, perte du signal Doppler ou SpO2 digitale",
+        "Escarrotomie digitale longitudinale latérale jusqu'à saignement capillaire des berges",
+        "Inciser le bord non fonctionnel (ulnaire D2-D4, radial D1 et D5) pour préserver la sensibilité des pulpes utiles"
+       ],
+       [
+        "Membre inférieur (cuisse, jambe, pied)",
+        "Loges jambières tendues, douleur dorsiflexion passive orteils, perte flux Doppler pédieux/tibial postérieur",
+        "Escarrotomie bilatérale médiale et latérale étendue en peau saine amont et aval (< 6 h) ; aponévrotomie des 4 loges si tension persiste",
+        "Éviter le nerf fibulaire commun au col de la fibula et le paquet tibial postérieur rétro-malléolaire interne"
+       ],
+       [
+        "Thorax et abdomen supérieur (effet cuirasse)",
+        "Pressions inspiratoires crête > 35–40 cmH2O, chute volume courant, hypercapnie, hypoxémie, hypotension",
+        "Escarrotomie thoracique en plastron : 2 incisions axillaires antérieures reliées par traits sous-claviculaire et sous-costal en chevron",
+        "Libération immédiate de la mécanique respiratoire ; vérifier en parallèle l'absence de pneumothorax ou d'obstruction de sonde"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "hypothermie",
+     "type": "rouge",
+     "label": "Hypothermie sévère accidentelle",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une température centrale très basse avec inconscience impose la mobilisation douce et le réchauffement, voire l'ECMO.",
+     "si": "Le patient retrouvé en avalanche ou dans le froid est inconscient, bradycarde ou en arrêt.",
+     "geste": "Le médecin recherche pouls et respiration pendant 60 secondes sous ECG, mobilise avec douceur et oriente vers l'ECMO selon la kaliémie et la poche d'air.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le froid ralentit tous les processus métaboliques.",
+      "cascade": "Le myocarde froid devient irritable.",
+      "consequence_cible": "La fibrillation ventriculaire menace à la moindre manipulation."
+     },
+     "traitement": {
+      "titre": "Protocole suisse d'urgence de l'hypothermie accidentelle sévère (stades III et IV, Rega / ECMO)",
+      "colonnes": [
+       "Stade ou situation",
+       "Critères cliniques et biologiques",
+       "Conduite immédiate et seuils suisses (Rega / CHUV-HUG-USZ)",
+       "Pièges critiques et restrictions"
+      ],
+      "lignes": [
+       [
+        "Stade III (inconscient avec signes vitaux présents)",
+        "T centrale < 28 °C (24–28 °C), inconscient, bradycardie extrême/bradypnée sur 60 s d'examen, pas de frisson",
+        "Manipulation ultra-douce strictement horizontale, isolation thermique sèche + couverture chauffante externe douce, solutés cristalloïdes tièdes (38–42 °C) uniquement si hypotension, transfert direct ECMO",
+        "NE PAS masser si activité cardiaque organisée ; éviter cathéter central irritant le cœur droit et mouvements brusques (VF)"
+       ],
+       [
+        "Stade IV (< 30 °C) en arrêt cardiorespiratoire",
+        "Absence de pouls et respiration sur 60 secondes entières sous ECG et échographie",
+        "RCP continue ininterrompue (planche à masser mécanique en transport Rega), oxygénation 100 %, ZERO adrénaline ni amiodarone < 30 °C, maximum 3 chocs électriques si FV/TV",
+        "ZÉRO bolus systématique de NaCl ou morphine/énoxaparine ; ne jamais arrêter la RCP sur place sauf lésion mortelle manifeste"
+       ],
+       [
+        "Entre 30 °C et 35 °C durant le réchauffement",
+        "Remontée thermique progressive sous ECMO ou réchauffement actif",
+        "Reprise des chocs électriques si FV/TV persistante et administration d'adrénaline 1 mg IV à intervalle doublé toutes les 6 à 10 minutes",
+        "Surveiller l'effet cumulatif des drogues et corriger toute hypoglycémie associée"
+       ],
+       [
+        "Critères décisionnels d'ECMO à l'admission (avalanche / immersion)",
+        "Kaliémie centrale/artérielle, durée ensevelissement (< ou > 60 min), poche d'air, score HOPE",
+        "Canulation ECMO VA immédiate si K+ <= 12 mmol/L (avalanche avec poche d'air) et réchauffement contrôlé de 2 à 5 °C/h jusqu'à 32–35 °C",
+        "Futilité absolue en avalanche si K+ > 12 mmol/L ou voies aériennes obturées de glace sans poche d'air"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "hautvoltage",
+     "type": "rouge",
+     "label": "Électrisation à haut voltage avec rhabdomyolyse",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une électrisation au-delà de 1000 V impose la recherche de rhabdomyolyse, d'hyperkaliémie et de syndrome des loges.",
+     "si": "Le patient a touché une ligne haute tension ou une caténaire et présente des urines foncées.",
+     "geste": "Le médecin sécurise le lieu, protège le rachis, perfuse largement, traite l'hyperkaliémie et surveille les loges.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le courant traverse les muscles profonds.",
+      "cascade": "La chaleur les détruit sous une peau parfois peu atteinte.",
+      "consequence_cible": "La myoglobine bouche les tubules rénaux."
+     },
+     "traitement": {
+      "titre": "Protocole d'urgence dans l'électrisation à haut voltage (> 1000 V / CFF 15 kV) avec rhabdomyolyse",
+      "colonnes": [
+       "Complication ou situation",
+       "Critères et seuils critiques",
+       "Prise en charge immédiate (Suisse / CHUV-USZ)",
+       "Pièges et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Sécurité préhospitalière et traumatisme associé",
+        "Proximité caténaire CFF 15 kV, ligne haute tension ou chute de hauteur",
+        "Attendre coupure officielle et mise à la terre avant d'approcher (< 10–20 m) ; immobilisation rachidienne cervicale et pan-CT traumatique dès stabilisation",
+        "NE JAMAIS approcher un conducteur tombé au sol (tension de pas mortelle) sans autorisation technique"
+       ],
+       [
+        "Rhabdomyolyse massive et prévention insuffisance rénale",
+        "CK > 5000–10 000 U/L, urines brun-rouge (myoglobinurie)",
+        "Hyperhydratation IV précoce par Ringer Lactate ou NaCl 0,9 % visant impérativement diurèse 100–200 mL/h adulte (1,5–2 mL/kg/h enfant SwissPedDose)",
+        "NE PAS appliquer la formule cutanée de Parkland seule ; éviter diurétiques de l'anse si hypovolémie"
+       ],
+       [
+        "Hyperkaliémie aiguë menaçante",
+        "K+ > 6,0 mmol/L ou ondes T pointues / QRS élargi à l'ECG",
+        "Gluconate de calcium 10 % 10–20 mL IV lent sur 2–5 min puis insuline rapide 10 UI + glucose 50 g IV ; hémodiafiltration urgente si réfractaire",
+        "Monitorage ECG continu obligatoire ; éviter succinylcholine lors de l'intubation (relargage massif de K+)"
+       ],
+       [
+        "Syndrome des loges et nécroses musculaires profondes",
+        "Loges musculaires tendues dures, douleur passive, paresthésies ou perte Doppler",
+        "Aponévrotomies de décharge urgentes au bloc opératoire + excision des muscles nécrotiques puis parages itératifs programmés toutes les 48 heures",
+        "NE PAS se fier à la petitesse des lésions cutanées d'entrée/sortie ni attendre l'ischémie irréversible"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "oeil",
+     "type": "rouge",
+     "label": "Brûlure chimique oculaire",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Toute projection chimique dans l'œil impose le lavage immédiat et prolongé jusqu'à pH neutre.",
+     "si": "Le patient a reçu une projection de chaux, de ciment, de soude ou d'acide dans l'œil.",
+     "geste": "Le médecin lave immédiatement, retire les lentilles, retourne la paupière, contrôle le pH et adresse en ophtalmologie si le limbe blanchit.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le caustique pénètre la cornée.",
+      "cascade": "Les bases saponifient les membranes et progressent en profondeur.",
+      "consequence_cible": "L'ischémie limbique menace la vision."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence ophtalmologique dans la brûlure chimique oculaire aiguë",
+      "colonnes": [
+       "Étape chronologique",
+       "Critères et objectifs immédiats",
+       "Intervention et posologies suisses (Compendium / SOG / Tox Info 145)",
+       "Pièges critiques et restrictions"
+      ],
+      "lignes": [
+       [
+        "0 à 30 min : Décontamination immédiate sur les lieux et accueil",
+        "Toute projection acide, base (chaux, ciment, soude, ammoniaque) ou oxydant",
+        "Lavage oculaire continu >= 15–30 minutes (NaCl 0,9 %, Ringer Lactate ou eau potable) + retrait immédiat lentilles de contact ; gouttes tétracaïne/oxybuprocaïne à l'accueil + éversion paupière supérieure et extraction particules solides",
+        "NE JAMAIS attendre l'ophtalmologue avant de laver ; ZÉRO neutralisation acide/base (chaleur exothermique)"
+       ],
+       [
+        "Contrôle pH et bilan à la lampe à fente",
+        "Fin du premier lavage abondant (objectif pH = 7,0)",
+        "Mesure du papier pH dans le cul-de-sac inférieur immédiatement puis 15 min après arrêt ; si pH toujours anormal ou rebond -> reprendre lavage ; examen lampe à fente + fluorescéine (grades Roper-Hall I–IV)",
+        "Ne jamais négliger le contrôle différé à 15 min qui dépiste les grains de chaux cachés"
+       ],
+       [
+        "Grade I bénin (sans ischémie limbique, cornée claire)",
+        "Érosion épithéliale limitée, pH normalisé stable à 7,0",
+        "Pommade/collyre antibiotique prophylactique (tobramycine ou chloramphénicol), lubrifiants sans conservateurs, cycloplégique court si douleur ciliaire et contrôle à 24–48 h",
+        "NE JAMAIS remettre de flacon d'anesthésique topique au patient à domicile (toxicité épithéliale sévère)"
+       ],
+       [
+        "Grades II–IV modérés à sévères (opacité cornéenne / ischémie limbique)",
+        "Ischémie limbique blanche, cornée trouble ou porcelaine, base forte",
+        "Hospitalisation ophtalmologique urgente : dexaméthasone 0,1 % collyre 4–6×/j pendant MAX 7–10 jours, vitamine C (collyre 10 % + PO 1–2 g/j), atropine 1 % cycloplégique, doxycycline 100 mg 2×/j PO (hors grossesse/< 8 ans), greffe membrane amniotique",
+        "STOPPER ou réduire les corticoïdes topiques à J7–J10 si épithélium non fermé (risque de perforation cornéenne)"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Brûlures thermiques selon la profondeur",
+   "question": "Quelle profondeur et quelle surface la brûlure thermique atteint-elle ?",
+   "noeuds": [
+    {
+     "id": "troisieme",
+     "type": "profil",
+     "label": "Brûlure du troisième degré localisée",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une plaque blanche ou brune, cartonnée et insensible signe un troisième degré.",
+     "si": "Le patient présente une zone indolore, sèche et rigide au centre de la brûlure.",
+     "geste": "Le médecin protège stérilement, réalise l'escarrotomie d'une brûlure circulaire et adresse pour excision et greffe précoces.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chaleur détruit tout le derme et ses terminaisons nerveuses.",
+      "cascade": "Aucune cellule ne permet la cicatrisation spontanée.",
+      "consequence_cible": "La greffe devient nécessaire."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence, chirurgie d'excision-greffe et escalade dans la brûlure du 3e degré localisée",
+      "colonnes": [
+       "Phase de prise en charge",
+       "Critères d'activation",
+       "Traitement et posologie (Compendium suisse / SwissPedDose)",
+       "Précautions, escalade et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate : protection stérile, décompression et antalgie",
+        "Toute brûlure du 3e degré localisée dès l'accueil aux urgences",
+        "Retrait bagues/vêtements non adhérents ; refroidissement bref 15–20 °C si < 20 min sans hypothermie ; champs stériles secs ; paracétamol 1 g PO/IV toutes les 6 h (max 4 g/j ; enfant SwissPedDose 15 mg/kg/6 h) + morphine IV titrée 2–3 mg/5 min si douleur périphérique EVA >= 7",
+        "Éviter pommades colorées et refroidissement prolongé ; vérifier statut vaccinal antitétanique (dTpa/dT +/- immunoglobulines 250 UI)"
+       ],
+       [
+        "Urgence chirurgicale immédiate : escarrotomie de décharge",
+        "Brûlure circulaire d'un membre, doigt, cou ou thorax avec perte de pouls/Doppler, paresthésies ou gêne ventilatoire",
+        "Incision longitudinale d'escarrotomie traversant toute l'escarre cartonnée jusqu'au tissu sous-cutané sain (lignes médiolatérales des membres ou axillaires antérieures thoraciques)",
+        "Monitorage continu des pouls distaux, temps de recoloration et SpO2 digitale ; escalade vers aponévrotomie si syndrome des loges musculaire associé"
+       ],
+       [
+        "2e ligne curative précoce (J2–J7) : excision et greffe autologue",
+        "Plaque du 3e degré > 1–2 cm ou toute localisation fonctionnelle/esthétique",
+        "Excision tangentielle ou fasciale précoce + greffe de peau mince autologue (0,2–0,3 mm, pleine sur mains/face ou en filet 1:1,5) ; prévention thromboembolique par énoxaparine 40 mg SC/j si alitement",
+        "Si exposition d'os sans périoste ou de tendon nu : escalade vers lambeau de couverture ou matrice dermique ; zéro antibioprophylaxie systématique sans infection avérée"
+       ],
+       [
+        "Phase post-greffe et prévention des séquelles (S2 à M18)",
+        "Greffon intégré dès J10–J15 après cicatrisation initiale",
+        "Vêtements compressifs sur mesure (20–25 mmHg, 23 h/24 pendant 12–18 mois), gel/feuilles de silicone, émollients neutres, photoprotection SPF 50+",
+        "Surveillance de la zone donneuse (guérison en 10–14 j) ; reprise chirurgicale par plasties en Z si bride rétractile tardive"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "profond",
+     "type": "profil",
+     "label": "Brûlure du deuxième degré profond",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un fond blanc-rosé, peu sensible et lent à la vitropression signe un deuxième degré profond.",
+     "si": "Le patient présente une brûlure par graisse chaude ou flamme avec un fond marbré et peu douloureux.",
+     "geste": "Le médecin stabilise, débute la réanimation volémique si la surface est étendue, adresse en centre des brûlés et réévalue la cicatrisation à J14.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chaleur atteint le derme réticulaire.",
+      "cascade": "Les terminaisons nerveuses et les annexes se raréfient.",
+      "consequence_cible": "La cicatrisation spontanée devient lente et hypertrophique."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique suisse, prise en charge aiguë et chirurgicale du 2e degré profond",
+      "colonnes": [
+       "Situation clinique",
+       "Critères d'activation",
+       "Traitement et posologie (Compendium suisse / SwissPedDose)",
+       "Précautions, surveillance et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne aiguë : stabilisation, antalgie et pansement stérile",
+        "Toute brûlure à fond blanc-rosé ou rouge terne hypoesthésique",
+        "Antalgie multimodale : paracétamol 1 g IV/PO toutes les 6 h (enfant 15 mg/kg SwissPedDose) + morphine IV titrée 2–3 mg/5 min ou MEOPA aux soins ; pansement antiseptique/gras stérile (mousse argentique ou sulfadiazine argentique hors CI)",
+        "Éviter hypothermie ; vérifier statut antitétanique (dTpa + Tetagam P si incomplet) ; ZÉRO antibiothérapie prophylactique"
+       ],
+       [
+        "Réanimation volémique si brûlure étendue associée",
+        "SCB totale 2e–3e degré >= 15 % adulte ou >= 10 % enfant",
+        "Ringer-Acetat selon formule de Parkland : 4 mL/kg/% SCB sur 24 h (50 % sur 8 premières heures, 50 % sur 16 h suivantes) adapté à diurèse >= 0,5 mL/kg/h",
+        "Surveiller diurèse horaire, NFS, ionogramme, créatinine et lactates à 24–72 h ; zéro perfusion IV systématique si petite lésion isolée"
+       ],
+       [
+        "Avis rapide en centre des brûlés et escharotomie",
+        "Main, visage, plis de flexion, périnée, brûlure circulaire ou SCB > 10 % adulte (> 5 % enfant)",
+        "Transfert CHUV Lausanne ou USZ Zurich sous champ stérile sec ; si syndrome des loges sur brûlure circulaire, escharotomie de décharge urgente",
+        "Contrôle horaire des pouls distaux, chaleur, recoloration capillaire et douleur passive d'un membre brûlé"
+       ],
+       [
+        "Réévaluation J2–J5 et décision chirurgicale à J14–J21",
+        "Absence de potentiel spontané au laser Doppler ou non-cicatrisation à J14–J21",
+        "Excision tangentielle des tissus nécrotiques jusqu'à saignement punctiforme viable + autogreffe de peau mince au dermatome ; antibioprophylaxie périopératoire ciblée uniquement au bloc",
+        "Arrêt strict du tabac pour préserver la prise de greffe ; bilan préopératoire complet"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "superficiel",
+     "type": "profil",
+     "label": "Brûlure du deuxième degré superficiel",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des phlyctènes sur un derme rouge vif, sensible et qui blanchit vite signent un deuxième degré superficiel.",
+     "si": "Le patient présente des cloques douloureuses après une eau bouillante ou une vapeur.",
+     "geste": "Le médecin refroidit, gère les phlyctènes, applique un pansement, vérifie le tétanos et transfère si les critères de gravité sont présents.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chaleur atteint le derme papillaire.",
+      "cascade": "Les vaisseaux fuient et forment les phlyctènes.",
+      "consequence_cible": "Le derme cicatrise spontanément."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique suisse, soins locaux et posologies dans la brûlure du 2e degré superficiel",
+      "colonnes": [
+       "Situation clinique",
+       "Critères d'activation",
+       "Traitement et posologie (Compendium suisse / SwissPedDose)",
+       "Précautions, surveillance et interdictions"
+      ],
+      "lignes": [
+       [
+        "1re étape : refroidissement, antalgie préalable et nettoyage",
+        "Brûlure thermique récente avec phlyctènes ou derme dénudé",
+        "Eau courante tempérée 15–20 °C pendant 15–20 min ; paracétamol 1 g PO/IV (enfant 15 mg/kg/dose SwissPedDose) +/- ibuprofène 400 mg PO ou opioïde/MEOPA avant soin ; nettoyage sérum NaCl 0,9 % ou chlorhexidine aqueuse diluée",
+        "JAMAIS de glace ; prévenir hypothermie si enfant ou surface > 5–10 % ; antalgie 45 min avant chaque réfection"
+       ],
+       [
+        "Gestion des phlyctènes et pansement primaire (48 h)",
+        "Phlyctènes rompues, souillées ou gênantes sur derme rosé sensible",
+        "Débridement doux des phlyctènes rompues aux ciseaux stériles ; pansement gras, interface siliconée lipido-colloïde, hydrocolloïde ou pansement argentique (mousse à l'argent ou sulfadiazine argentique sur avis spécialisé)",
+        "ZÉRO antibiothérapie prophylactique orale ou IV ; sulfadiazine argentique contre-indiquée chez nouveau-né < 2 mois, fin de grossesse et allergie sulfamidés"
+       ],
+       [
+        "Vérification et prophylaxie antitétanique obligatoire",
+        "Toute brûlure avec effraction épidermique / phlyctène",
+        "Rappel dTpa (Boostrix 0,5 mL IM) si dernier rappel > 5–10 ans selon risque ; ajouter immunoglobulines antitétaniques Tetagam P 250 UI IM si statut inconnu ou < 3 doses",
+        "Injecter en deux sites musculaires distincts si vaccin et immunoglobulines simultanés ; documenter au carnet"
+       ],
+       [
+        "Escalade si critère de transfert ou surface étendue",
+        "SCB > 10 % adulte (> 5 % enfant), face, mains, pieds, périnée, circulaire, maltraitance",
+        "Transfert centre des brûlés (CHUV Lausanne / USZ Zurich) ; si SCB > 15 % adulte ou > 10 % enfant, Ringer-Acetat selon formule de Parkland (4 mL/kg/% SCB sur 24 h)",
+        "Envelopper dans champ stérile sec sans topique coloré avant transfert ; séparer doigts/orteils individuellement"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "premier",
+     "type": "profil",
+     "label": "Brûlure superficielle du premier degré",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un érythème sec, chaud et douloureux sans cloque signe un premier degré.",
+     "si": "Le patient ressent une cuisson sur une zone rouge qui blanchit à la pression.",
+     "geste": "Le médecin refroidit dans les 30 premières minutes, hydrate la peau et prescrit une antalgie simple.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chaleur ne lèse que l'épiderme.",
+      "cascade": "Une vasodilatation inflammatoire s'installe.",
+      "consequence_cible": "La peau guérit sans cicatrice et n'entre pas dans le calcul de surface."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique suisse, refroidissement et posologies dans la brûlure du 1er degré",
+      "colonnes": [
+       "Situation clinique",
+       "Critères d'activation",
+       "Traitement et posologie (Compendium suisse / SwissPedDose)",
+       "Précautions, surveillance et interdictions"
+      ],
+      "lignes": [
+       [
+        "1re étape immédiate : refroidissement cutané précoce",
+        "Toute brûlure thermique récente dans les 30 premières minutes",
+        "Eau courante tempérée à 15–20 °C pendant 15–20 minutes ; retrait doux des bijoux et vêtements non adhérents",
+        "JAMAIS de glace ni eau glacée (< 10 °C) ; surveiller risque d'hypothermie chez le nourrisson ou si surface étendue"
+       ],
+       [
+        "Soins locaux de la brûlure épidermique pure",
+        "Érythème sec sans phlyctène, blanchissant à la vitropression",
+        "Émulsion hydratante neutre ou dexpanthénol 5 % en application locale 2 à 3 fois/j ; si coup de soleil inflammatoire vif, dermocorticoïde faible à modéré (hydrocortisone 1 %) 1–2 fois/j sur 2–3 jours",
+        "Zéro corps gras domestique (beurre, huile, dentifrice) et zéro crème antibiotique prophylactique"
+       ],
+       [
+        "Antalgie de 1re ligne chez l'adulte et l'enfant",
+        "Douleur superficielle à type de cuisson ou gêne au sommeil",
+        "Paracétamol adulte : 500–1000 mg PO toutes les 6 h (max 3–4 g/j) ; enfant SwissPedDose : 15 mg/kg/dose PO toutes les 6 h (max 60 mg/kg/j)",
+        "Réduire posologie du paracétamol si insuffisance hépatique, dénutrition ou poids < 50 kg"
+       ],
+       [
+        "2e ligne antalgique anti-inflammatoire si insuffisance",
+        "Douleur persistante ou érythème actinique très inflammatoire sans CI",
+        "Ibuprofène adulte : 400 mg PO 3 fois/j pendant 2–3 jours au repas ; enfant > 3 mois SwissPedDose : 10 mg/kg/dose max 3×/j",
+        "Contre-indiqué si ulcère digestif actif, DFG < 30 mL/min, déshydratation ou grossesse dès 20 semaines"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "soleil",
+     "type": "profil",
+     "label": "Coup de soleil sévère",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un érythème strictement limité aux zones exposées après exposition UV signe un coup de soleil.",
+     "si": "Le patient présente un érythème douloureux, parfois des phlyctènes, quelques heures après une exposition sans protection.",
+     "geste": "Le médecin prescrit l'antalgie, recherche un médicament photosensibilisant et traite une insolation avec déshydratation.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les UV endommagent l'ADN des kératinocytes.",
+      "cascade": "Les médiateurs inflammatoires dilatent les vaisseaux.",
+      "consequence_cible": "L'érythème culmine puis desquame."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique gradué, dermocorticoïdes et réhydratation dans le coup de soleil sévère",
+      "colonnes": [
+       "Situation clinique",
+       "Critères d'activation",
+       "Traitement et posologie (Compendium suisse / SwissPedDose)",
+       "Précautions, surveillance et escalade"
+      ],
+      "lignes": [
+       [
+        "Coup de soleil sévère du 1er ou 2e degré superficiel sans signe systémique (1re ligne ambulatoire)",
+        "Érythème intense pic à 24 h, œdème, cuisson ou phlyctènes limitées aux zones photo-exposées, patient hydraté sans vomissement",
+        "Éviction solaire stricte, hydratation orale abondante (eau 2–2,5 L/j adulte), compresses fraîches 15–20 min, dermocorticoïde classe modérée à forte (mométasone furoate 0,1 % crème ou méthylprednisolone acéponate 0,1 %) 1×/j pendant 2 à 3 jours ; paracétamol 1000 mg PO toutes les 6 h (max 4 g/j ; enfant 15 mg/kg/dose SwissPedDose)",
+        "Sur le visage/enfant préférer classe faible-modérée <= 48 h et émollients ; ne jamais arracher le toit des phlyctènes intactes ; zéro antibiothérapie prophylactique"
+       ],
+       [
+        "Douleur inflammatoire marquée chez patient bien hydraté (2e ligne antalgique)",
+        "Échec partiel du paracétamol avec gêne fonctionnelle intense en l'absence de déshydratation ou CI",
+        "IBUPROFÈNE 400 mg PO toutes les 8 heures pendant 2 à 3 jours (max 1200–2400 mg/j ; enfant 10 mg/kg/dose SwissPedDose) en association avec compresses fraîches",
+        "Contre-indiqué si déshydratation, vomissements, DFG < 30 mL/min, ulcère gastrique ou 3e trimestre de grossesse ; éviter anesthésiques topiques sensibilisants"
+       ],
+       [
+        "Insolation sévère, déshydratation ou coup de chaleur associé (escalade hospitalière)",
+        "Fièvre > 38,5–40 °C, frissons, céphalées intenses, vomissements incoercibles, troubles neurologiques ou SCB étendue chez nourrisson",
+        "Hospitalisation urgente, refroidissement externe contrôlé, perfusion NaCl 0,9 % 500–1000 mL IV adaptée à la diurèse et au bilan électrolytique (enfant 20 mL/kg bolus si choc hypovolémique SwissPedDose)",
+        "Surveiller ionogramme, créatinine et fonction neurologique ; exclure sepsis ou méningite si syndrome fébrile atypique"
+       ],
+       [
+        "Phase de desquamation et prévention secondaire (J4–J7 puis long cours)",
+        "Début de desquamation épidermique avec prurit puis guérison complète en 5–7 jours",
+        "Arrêt du dermocorticoïde, application biquotidienne d'émollient neutre ou dexpanthénol 5 % crème ; éducation à la photoprotection SPF 50+, vêtements anti-UV et horaires 11 h–15 h",
+        "Programmer surveillance dermatoscopique régulière des nævus en raison de la majoration du risque de mélanome"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Lésions chimiques, électriques et dues au froid",
+   "question": "Un caustique, un courant domestique ou le froid expliquent-ils la lésion ?",
+   "noeuds": [
+    {
+     "id": "chimique",
+     "type": "profil",
+     "label": "Brûlure chimique cutanée",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une brûlure par acide ou base impose le lavage abondant ; une douleur disproportionnée après un antirouille évoque l'acide fluorhydrique.",
+     "si": "Le patient a été en contact avec un produit ménager ou industriel et présente une lésion colorée et douloureuse.",
+     "geste": "Le médecin lave abondamment, applique le gluconate de calcium pour l'acide fluorhydrique, surveille calcium et QTc et examine les yeux.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'acide coagule et la base liquéfie les tissus.",
+      "cascade": "L'acide fluorhydrique capte le calcium et le magnésium.",
+      "consequence_cible": "L'hypocalcémie peut provoquer une arythmie."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence, décontamination et antidotes dans la brûlure chimique cutanée",
+      "colonnes": [
+       "Situation clinique",
+       "Critères d'activation",
+       "Traitement et posologie (Compendium suisse / SwissPedDose)",
+       "Précautions, surveillance et escalade"
+      ],
+      "lignes": [
+       [
+        "Brûlure cutanée par acide ou base (1re ligne universelle)",
+        "Tout contact cutané caustique dès l'admission préhospitalière ou hospitalière",
+        "Déshabillage complet avec gants chimiques, brossage si poudre sèche (chaux), puis lavage continu à l'eau courante tiède (15–25 °C) >= 20–30 min (45–60 min si base) ; paracétamol 1000 mg PO/IV toutes les 6 h (max 4 g/j ; enfant 15 mg/kg/dose SwissPedDose)",
+        "Interdiction absolue de neutralisation acide-base exothermique ; contrôle au papier pH (cible 5,5–7,5) ; vérification rappel antitétanique"
+       ],
+       [
+        "Brûlure par acide fluorhydrique (HF) localisée (< 2 % SCB)",
+        "Contact avec antirouille, décapant verre/métaux ou douleur intense disproportionnée",
+        "Rinçage eau 15–20 min puis application immédiate en massage de gel de gluconate de calcium 2,5 % toutes les 15 min puis toutes les 2 h jusqu'à disparition complète de la douleur ; bilan calcémie ionisée, magnésémie, kaliémie et ECG 12 dérivations",
+        "Relais si douleur rebelle ou atteinte sous-unguéale : injection sous-cutanée ou perfusion régionale intra-artérielle de gluconate de calcium en centre spécialisé"
+       ],
+       [
+        "Intoxication systémique par acide fluorhydrique ou HF > 2–5 % SCB",
+        "Allongement du QTc à l'ECG, hypocalcémie, hypomagnésémie, tétanie ou concentration > 50 %",
+        "Gluconate de calcium 10 % : 10 à 20 mL IV lent sur 5–10 min sous scope ECG continu (enfant 0,5 mL/kg max 20 mL SwissPedDose) + sulfate de magnésium 2 g IV si hypomagnésémie ; hydratation NaCl 0,9 % 500–1000 mL IV",
+        "Monitorage cardiaque continu, contrôle biologique horaire de la calcémie ionisée et transfert urgent en soins intensifs ou centre des brûlés"
+       ],
+       [
+        "Projection oculaire chimique associée",
+        "Toute éclaboussure conjonctivale ou douleur oculaire concomitante",
+        "Irrigation immédiate continue au NaCl 0,9 % ou eau tiède >= 30 min (collyre oxybuprocaïne 0,4 % si disponible pour faciliter ouverture) avec éversion des paupières pour retirer particules solides",
+        "Contrôle du pH conjonctival (cible 7,0–7,4) et transfert en urgence ophtalmologique à la lampe à fente"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "basvoltage",
+     "type": "profil",
+     "label": "Brûlure électrique à bas voltage",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une électrisation domestique avec perte de connaissance, douleur thoracique ou ECG anormal impose la surveillance cardiaque.",
+     "si": "Le patient a touché une prise de 230 V et présente une petite escarre au point d'entrée.",
+     "geste": "Le médecin réalise l'ECG, surveille le rythme s'il existe un facteur de risque et réanime une fibrillation ventriculaire.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le courant alternatif traverse le cœur.",
+      "cascade": "Il peut déclencher une fibrillation ventriculaire.",
+      "consequence_cible": "Le patient asymptomatique avec ECG normal rentre à domicile."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence, tri ECG et surveillance dans la brûlure électrique à bas voltage",
+      "colonnes": [
+       "Situation clinique",
+       "Critères d'activation",
+       "Traitement et posologie (Compendium suisse / SwissPedDose)",
+       "Précautions, surveillance et escalade"
+      ],
+      "lignes": [
+       [
+        "Électrisation 230 V à très bas risque (1re ligne ambulatoire)",
+        "Courant domestique 230 V, patient asymptomatique, aucune perte de connaissance (PdC), ECG 12 dérivations strictement normal, pas de grossesse",
+        "Nettoyage doux NaCl 0,9 % et pansement gras stérile du point d'entrée/sortie ; paracétamol 1000 mg PO si douleur (max 4 g/j ; enfant 15 mg/kg/dose SwissPedDose)",
+        "Pas de monitoring 24 h ni troponine/CK systématique (Smarter Medicine Suisse) ; vérification vaccin antitétanique et sortie autorisée"
+       ],
+       [
+        "Électrisation bas voltage avec facteur de risque cardiaque",
+        "Anomalie ECG initiale, perte de connaissance (PdC), douleur thoracique, palpitations ou tétanisation prolongée",
+        "Hospitalisation avec monitoring ECG continu 24 h, bilan troponine ultrasensible et CK, hydratation NaCl 0,9 % 500–1000 mL IV si élévation des CK ; antalgie paracétamol 1000 mg IV/PO toutes les 6 h",
+        "Escalade cardiologique si arythmie ou élévation significative de troponine ; vérifier DFG et potassium"
+       ],
+       [
+        "Brûlure de la commissure labiale chez l'enfant (morsure de câble)",
+        "Escarre sèche grisâtre de la lèvre ou commissure buccale chez un enfant < 5 ans",
+        "Soins locaux doux conservateurs sans excision initiale, alimentation tiède non irritante, paracétamol 15 mg/kg/dose PO toutes les 6 h (SwissPedDose)",
+        "Surveillance obligatoire à J7–J14 (risque d'hémorragie artérielle labiale à la chute d'escarre) ; éducation parentale à la compression directe et appel 144"
+       ],
+       [
+        "Arrêt cardiorespiratoire sur fibrillation ventriculaire",
+        "Inconscience, absence de respiration et de pouls après électrisation 230 V",
+        "Couper le courant d'abord, RCP immédiate haute qualité et défibrillation précoce (choc biphasique 150–200 J), adrénaline 1 mg IV selon protocole ERC / ACLS après 3e choc",
+        "Pronostic neurologique souvent excellent chez le sujet jeune ; relais soins intensifs après reprise d'activité circulatoire"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "geluredeep",
+     "type": "profil",
+     "label": "Gelure profonde avec nécrose",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une perte totale de sensibilité et des phlyctènes hémorragiques après réchauffement signent une gelure profonde.",
+     "si": "Le patient revient de montagne avec des doigts ou des orteils gris-bleu ou noirs et insensibles.",
+     "geste": "Le médecin traite l'hypothermie, réchauffe rapidement sans risque de regel, discute le traitement vasculaire précoce et diffère la chirurgie jusqu'à la démarcation.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cristaux de glace lèsent les cellules.",
+      "cascade": "La reperfusion thrombose la microcirculation.",
+      "consequence_cible": "La nécrose ne se démarque qu'après plusieurs semaines."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence, posologies suisses et escalade dans la gelure profonde (degré 3–4)",
+      "colonnes": [
+       "Phase clinique",
+       "Critères d'activation",
+       "Traitement et posologie (Compendium suisse / SwissPedDose)",
+       "Précautions, escalade et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate : réchauffement rapide contrôlé et antalgie",
+        "Absence d'hypothermie sévère instable et certitude d'absence de regel ultérieur",
+        "Immersion en bain d'eau tiède à 37–39 °C pendant 30 min avec antiseptique doux ; paracétamol 1 g IV/PO toutes les 6 h (max 4 g/j) + morphine IV titrée 2–3 mg/5 min si EVA >= 7",
+        "Proscrire friction à la neige et chaleur sèche ; surveiller SpO2, fréquence respiratoire et état de conscience sous opioïdes"
+       ],
+       [
+        "1re ligne vasculaire précoce (< 48–72 h) : prostacycline et anti-thromboxane",
+        "Gelure de degré 3 (phlyctènes hémorragiques) ou degré 4 (peau gris-bleu/noire dure) après réchauffement",
+        "Iloprost IV : débuter à 0,5 ng/kg/min sur 6 h/j, augmenter par paliers de 0,5 ng/kg/min jusqu'à 1,5–2 ng/kg/min selon tolérance pendant 5 à 8 jours + Ibuprofène 400 mg PO toutes les 8 h (enfant SwissPedDose : 10 mg/kg/8 h, max 30–40 mg/kg/j)",
+        "Monitorage tensionnel et ECG continu durant la perfusion (risque d'hypotension et céphalées) ; vérifier DFG, grossesse et risque hémorragique"
+       ],
+       [
+        "Mesures associées systématiques et prophylaxie infectieuse",
+        "Toute gelure profonde de degré 3–4 dès l'admission hospitalière",
+        "Prophylaxie antitétanique (rappel dTpa/dT +/- immunoglobulines selon statut) ; hydratation adaptée (NaCl 0,9 % ou Ringer-Lactate si hypovolémie/rhabdomyolyse) ; surélévation du membre sous pansement stérile non adhérent",
+        "Zéro antibiothérapie prophylactique systématique ; prélèvement et antibiothérapie ciblée uniquement si signes cliniques de surinfection"
+       ],
+       [
+        "2e ligne / escalade chirurgicale différée ou urgente",
+        "Démarcation spontanée complète (6–12 semaines) OU gangrène humide / sepsis immédiat",
+        "Attente de démarcation spontanée (« frostbite in January, amputate in July ») puis amputation/régularisation conservatrice en centre spécialisé (CHUV / HUG / Inselspital) ; débridement immédiat uniquement si sepsis ou gangrène humide",
+        "Anticoagulation préventive (énoxaparine 40 mg SC/j) si alitement ; prégabaline 75 mg 2×/j si douleur neuropathique séquellaire"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "gelure",
+     "type": "profil",
+     "label": "Gelure superficielle",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un engourdissement puis une douleur lancinante au réchauffement avec érythème ou phlyctènes claires signent une gelure superficielle.",
+     "si": "Le patient a eu les doigts ou les orteils gelés et ressent une douleur vive en se réchauffant.",
+     "geste": "Le médecin réchauffe rapidement en lieu sûr, prescrit l'antalgie de reperfusion et assure les soins locaux.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le froid contracte les vaisseaux cutanés.",
+      "cascade": "La reperfusion provoque œdème et inflammation.",
+      "consequence_cible": "La peau guérit si la gelure reste superficielle."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique suisse, réchauffement contrôlé et posologies dans la gelure superficielle",
+      "colonnes": [
+       "Situation clinique",
+       "Critères d'activation",
+       "Traitement et posologie (HUG SOS Gelures / Compendium suisse)",
+       "Précautions, surveillance et interdictions"
+      ],
+      "lignes": [
+       [
+        "1re priorité sur le terrain : tri hypothermie et règle du non-regel",
+        "Extrémité encore gelée, froide, pâle et insensible en montagne ou extérieur",
+        "Traiter d'abord toute hypothermie générale (vêtements secs, boissons chaudes si conscient, isolation) ; NE PAS décongeler si risque de regel pendant l'évacuation",
+        "Un cycle gel-dégel-regel est catastrophique ; marcher sur pied encore gelé jusqu'au refuge chauffé si nécessaire"
+       ],
+       [
+        "Réchauffement rapide contrôlé (gold standard aigu)",
+        "Patient installé en lieu chaud définitif sans risque de regel",
+        "Bain d'eau tiède brassée à 37–39 °C contrôlée au thermomètre pendant 30 minutes (jusqu'à 30–60 min selon assouplissement/recoloration), eau avec antiseptique doux",
+        "JAMAIS de friction à la neige, JAMAIS de chaleur sèche (feu, radiateur, sèche-cheveux) ; risque de brûlure sur peau insensible"
+       ],
+       [
+        "Antalgie de reperfusion et protection microvasculaire",
+        "Dès le début du réchauffement rapide (douleur lancinante fréquente)",
+        "Ibuprofène 400 mg PO 3×/j (ou 600 mg 2×/j, max 12 mg/kg/j soit 2400 mg/j sur 48–72 h ; enfant SwissPedDose 10 mg/kg/dose 3×/j) + Paracétamol 1 g PO/IV (enfant 15 mg/kg) +/- morphine IV titrée si douleur sévère",
+        "Contre-indication ibuprofène : ulcère actif, DFG < 30 mL/min, hypovolémie ou grossesse >= 20 semaines ; alternative aspirine 100 mg/j selon protocole HUG"
+       ],
+       [
+        "Soins locaux post-réchauffement (Cauchy degré 1–2)",
+        "Érythème/œdème (degré 1) ou phlyctènes claires (degré 2) après dégel complet",
+        "Séchage doux sans frotter, repos membre surélevé, pansement souple sec séparant doigts/orteils ; conserver ou ponctionner stérilement grosses bulles claires gênantes, débrider bulles rompues ; vérifier dTpa",
+        "ZÉRO antibiothérapie prophylactique ni examen complémentaire dans les degrés 1–2 isolés (Smarter Medicine Suisse)"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "tranchee",
+     "type": "profil",
+     "label": "Pied de tranchée",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des pieds engourdis puis rouges et douloureux après un port prolongé de chaussures humides au froid signent un pied de tranchée.",
+     "si": "Le patient a gardé des chaussures mouillées au froid pendant des heures et présente un pied œdématié et brûlant.",
+     "geste": "Le médecin sèche, surélève et réchauffe doucement le pied, traite la douleur neuropathique et une surinfection.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le froid humide prolongé contracte les vaisseaux sans geler.",
+      "cascade": "Les nerfs et les vaisseaux souffrent de l'ischémie.",
+      "consequence_cible": "Une hypersensibilité au froid peut persister."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique gradué, réchauffement doux et antalgie neuropathique dans le pied de tranchée",
+      "colonnes": [
+       "Situation clinique",
+       "Critères d'activation",
+       "Traitement et posologie (Compendium suisse / SwissPedDose)",
+       "Précautions, surveillance et escalade"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë non compliquée (1re ligne universelle)",
+        "Pied pâle/froid ou hyperhémique rouge et œdématié après exposition froid-humide 0–15 °C sans nécrose ni infection",
+        "Retrait doux chaussures/chaussettes, séchage par tamponnement sans friction, réchauffement progressif doux à l'air ambiant SANS eau chaude, élévation du membre au repos, paracétamol 1000 mg PO toutes les 6 h (max 3–4 g/j ; enfant 15 mg/kg/dose SwissPedDose)",
+        "PROSCRIRE formellement bain d'eau chaude (à l'opposé des gelures 37–39 °C) et frotter à la neige ; vérifier rappel antitétanique"
+       ],
+       [
+        "Douleur neuropathique brûlante de phase hyperhémique (2e ligne ciblée)",
+        "Hyperalgésie, sensation de brûlure, décharges ou allodynie plantaire résistant au paracétamol",
+        "PRÉGABALINE PO : débuter à 75 mg 2×/j (ou 25–75 mg le soir chez sujet âgé) puis augmenter par paliers hebdomadaires selon tolérance jusqu'à 150–300 mg 2×/j ; alternative : amitriptyline 10–25 mg le soir",
+        "Adapter impérativement prégabaline au DFG (< 60 mL/min) ; surveiller somnolence et risque de chute ; pas d'antibiothérapie sans infection"
+       ],
+       [
+        "Macération interdigitale avec mycose ou surinfection bactérienne (escalade)",
+        "Fissures blanchâtres interdigitales, érythème extensif chaud, pus, fièvre ou ulcération",
+        "Séparation sèche des orteils ; terbinafine crème 1 % 1×/j si mycose ; si cellulite bactérienne : co-amoxicilline 875/125 mg PO 2×/j après prélèvements ciblés",
+        "Hospitalisation si surinfection sévère, nécrose parcellaire ou douleur incontrôlable ; avis infectiologue et chirurgie vasculaire"
+       ],
+       [
+        "Phase subaiguë et prévention des rechutes",
+        "Régression de l'œdème à J7–J21 avec hypersensibilité résiduelle au froid",
+        "Chaussage imperméable large avec chaussettes laine/synthétiques sèches de rechange, reprise très progressive de l'appui, sevrage lent de la prégabaline après 4–8 semaines",
+        "Éviction stricte du froid et de l'humidité et arrêt du tabagisme ; réévaluation clinique programmée à 2–6 semaines"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "fonctions vitales stables"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "agent non thermique"
+  },
+  {
+   "de": "etendue",
+   "vers": "inhalation",
+   "type": "transverse",
+   "label": "espace clos"
+  },
+  {
+   "de": "etendue",
+   "vers": "loges",
+   "type": "transverse",
+   "label": "brûlure circulaire"
+  },
+  {
+   "de": "hautvoltage",
+   "vers": "loges",
+   "type": "transverse",
+   "label": "muscles profonds"
+  },
+  {
+   "de": "hypothermie",
+   "vers": "geluredeep",
+   "type": "transverse",
+   "label": "température centrale"
+  },
+  {
+   "de": "oeil",
+   "vers": "chimique",
+   "type": "transverse",
+   "label": "projection"
+  },
+  {
+   "de": "troisieme",
+   "vers": "loges",
+   "type": "retour",
+   "label": "perte du pouls"
+  },
+  {
+   "de": "profond",
+   "vers": "superficiel",
+   "type": "transverse",
+   "label": "vitropression"
+  },
+  {
+   "de": "superficiel",
+   "vers": "premier",
+   "type": "transverse",
+   "label": "phlyctènes"
+  },
+  {
+   "de": "soleil",
+   "vers": "premier",
+   "type": "transverse",
+   "label": "zones exposées"
+  },
+  {
+   "de": "basvoltage",
+   "vers": "hautvoltage",
+   "type": "transverse",
+   "label": "voltage"
+  },
+  {
+   "de": "geluredeep",
+   "vers": "gelure",
+   "type": "transverse",
+   "label": "sensibilité"
+  },
+  {
+   "de": "tranchee",
+   "vers": "gelure",
+   "type": "transverse",
+   "label": "gel ou humidité"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

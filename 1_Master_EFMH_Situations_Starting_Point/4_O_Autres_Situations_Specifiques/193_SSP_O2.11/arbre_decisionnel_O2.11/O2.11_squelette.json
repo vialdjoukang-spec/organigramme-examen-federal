@@ -1,0 +1,638 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 193,
+  "code": "O2.11",
+  "titre": "Faible tonus musculaire et hypotonie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/4_O_Autres_Situations_Specifiques/193_SSP_O2.11/json_O2.11_à_Auditer",
+  "regle_or": "Le médecin stabilise d'abord le nourrisson hypotonique par l'ABCDE avec glycémie capillaire, traite un sepsis par antibiothérapie IV en moins d'une heure, appelle Tox Info Suisse au 145 devant un toxique, puis classe l'hypotonie en centrale, périphérique ou mixte."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le nourrisson ou l'enfant présente-t-il un tonus musculaire faible ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O2.11 · Hypotonie",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une hypotonie traduit une atteinte du cerveau, de la moelle, du nerf, de la jonction neuromusculaire, du muscle ou une maladie générale.",
+     "si": "Le nourrisson paraît mou, se tient mal, tète faiblement ou respire mal.",
+     "geste": "Le médecin évalue l'éveil, la force, les réflexes et la respiration, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le tonus dépend de la chaîne motrice entière, du cortex au muscle.",
+      "cascade": "Le niveau atteint détermine le profil clinique.",
+      "consequence_cible": "Une hypotonie avec force conservée oriente vers le centre, une hypotonie avec faiblesse vers la périphérie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une infection, une asphyxie, un toxique, un botulisme ou une défaillance respiratoire menacent-ils l'enfant ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "ABCDE · glycémie · température · respiration",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Des apnées, une désaturation, une fièvre avant 3 mois, des convulsions ou un trouble de conscience imposent une prise en charge immédiate.",
+     "si": "Le nourrisson fait des apnées, désature, convulse, somnole ou présente une fièvre.",
+     "geste": "Le médecin assure voies aériennes et ventilation, mesure la glycémie capillaire, maintient la normothermie et prélève le bilan infectieux.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une agression aiguë déprime le cerveau ou la jonction neuromusculaire.",
+      "cascade": "La commande motrice et respiratoire s'effondre.",
+      "consequence_cible": "L'insuffisance respiratoire et les séquelles cérébrales menacent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales",
+   "question": "Un sepsis, une asphyxie, un botulisme, un toxique, une défaillance respiratoire ou une déshydratation expliquent-ils l'hypotonie ?",
+   "noeuds": [
+    {
+     "id": "sepsis",
+     "type": "rouge",
+     "label": "Sepsis néonatal ou méningite",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un nourrisson mou et fébrile ou hypotherme impose hémocultures, ponction lombaire et antibiothérapie IV en moins d'une heure.",
+     "si": "Le nourrisson devient mou, geignard, tète mal, avec fièvre ou hypothermie.",
+     "geste": "Le médecin prélève, administre céfotaxime et ampicilline IV, remplit au NaCl 0,9 % et ajoute la dexaméthasone en cas de méningite après 1 mois.",
+     "src": "DX.14, Phase_A §10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les bactéries envahissent le sang et les méninges.",
+      "cascade": "L'inflammation déprime le cerveau et la circulation.",
+      "consequence_cible": "Le choc et les séquelles neurologiques menacent."
+     }
+    },
+    {
+     "id": "ehi",
+     "type": "rouge",
+     "label": "Encéphalopathie hypoxique-ischémique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un nouveau-né hypotonique après asphyxie périnatale impose l'hypothermie thérapeutique dans les premières heures.",
+     "si": "Le nouveau-né naît après un événement sentinelle et reste mou, apnéique ou convulse.",
+     "geste": "Le médecin ventile, débute l'hypothermie thérapeutique, traite les convulsions par phénobarbital et maintient la glycémie.",
+     "src": "DX.15, Phase_A §10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cerveau manque d'oxygène autour de la naissance.",
+      "cascade": "Les neurones meurent en deux vagues.",
+      "consequence_cible": "L'hypothermie limite la seconde vague de mort neuronale."
+     }
+    },
+    {
+     "id": "botulisme",
+     "type": "rouge",
+     "label": "Botulisme infantile",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un nourrisson constipé qui perd la succion, le cri et les réflexes pupillaires fait suspecter un botulisme.",
+     "si": "Le nourrisson, parfois exposé au miel, devient constipé puis mou, avec ptosis et cri faible.",
+     "geste": "Le médecin surveille la respiration, administre les immunoglobulines antibotuliques et évite les aminosides.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Clostridium botulinum colonise l'intestin du nourrisson.",
+      "cascade": "La toxine bloque la libération d'acétylcholine.",
+      "consequence_cible": "La paralysie descend et atteint la respiration."
+     }
+    },
+    {
+     "id": "toxique",
+     "type": "rouge",
+     "label": "Intoxication médicamenteuse ou toxique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un nourrisson brutalement somnolent et hypotonique avec myosis ou bradypnée fait rechercher un toxique.",
+     "si": "Le nourrisson devient somnolent après accès à un médicament du foyer.",
+     "geste": "Le médecin appelle Tox Info Suisse au 145, administre la naloxone devant un opioïde et discute le charbon actif.",
+     "src": "DX.17, Phase_A §10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un opioïde, une benzodiazépine ou un autre dépresseur est ingéré.",
+      "cascade": "Il déprime le système nerveux central.",
+      "consequence_cible": "La conscience et la respiration chutent."
+     }
+    },
+    {
+     "id": "respi",
+     "type": "rouge",
+     "label": "Décompensation respiratoire neuromusculaire",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une infection respiratoire chez un enfant neuromusculaire impose la surveillance de la ventilation.",
+     "si": "L'enfant atteint de maladie neuromusculaire tousse mal, s'encombre et désature.",
+     "geste": "Le médecin mesure saturation et gaz du sang, désencombre, traite l'infection et discute la ventilation non invasive.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les muscles respiratoires sont faibles.",
+      "cascade": "La toux inefficace laisse les sécrétions s'accumuler.",
+      "consequence_cible": "L'hypoventilation et l'atélectasie s'installent."
+     }
+    },
+    {
+     "id": "transitoire",
+     "type": "rouge",
+     "label": "Hypotonie transitoire sur infection ou déshydratation",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Un enfant mou pendant une infection ou une déshydratation retrouve son tonus après réhydratation.",
+     "si": "L'enfant fébrile ou déshydraté devient mou et somnolent.",
+     "geste": "Le médecin réhydrate par SRO ou NaCl 0,9 % IV, corrige la glycémie et réévalue le tonus.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'infection ou la déshydratation réduisent la perfusion et l'énergie musculaire.",
+      "cascade": "Le cerveau et les muscles fonctionnent au ralenti.",
+      "consequence_cible": "Le tonus revient après correction."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Hypotonie périphérique",
+   "question": "Une atteinte de la corne antérieure, de la jonction ou du muscle explique-t-elle l'hypotonie avec faiblesse ?",
+   "noeuds": [
+    {
+     "id": "sma",
+     "type": "profil",
+     "label": "Amyotrophie spinale infantile",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un nourrisson très hypotonique, aréflexique, au regard vif, avec fasciculations de la langue fait évoquer une SMA.",
+     "si": "Le nourrisson bouge peu, garde un regard éveillé et respire avec le ventre.",
+     "geste": "Le médecin demande la génétique SMN1 et adresse en neuropédiatrie pour thérapie génique ou nusinersen.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le gène SMN1 manque.",
+      "cascade": "Les motoneurones de la corne antérieure dégénèrent.",
+      "consequence_cible": "La faiblesse progresse et atteint la respiration."
+     }
+    },
+    {
+     "id": "myasthenie",
+     "type": "profil",
+     "label": "Myasthénie néonatale ou congénitale",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un nouveau-né de mère myasthénique qui tète faiblement et présente un ptosis fait évoquer une myasthénie.",
+     "si": "Le nouveau-né s'épuise à la tétée, présente un ptosis et un cri faible.",
+     "geste": "Le médecin surveille la déglutition et la respiration et adresse pour traitement par pyridostigmine.",
+     "src": "DX.18",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des anticorps maternels ou une mutation perturbent la jonction neuromusculaire.",
+      "cascade": "L'acétylcholine transmet mal le signal.",
+      "consequence_cible": "La force s'épuise à l'effort."
+     }
+    },
+    {
+     "id": "steinert",
+     "type": "profil",
+     "label": "Dystrophie myotonique congénitale",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un nouveau-né hypotonique avec diplégie faciale et mère à la poignée lente fait évoquer un Steinert.",
+     "si": "Le nouveau-né présente une faiblesse faciale, une détresse respiratoire et des difficultés de succion.",
+     "geste": "Le médecin examine la mère, demande la génétique DMPK et organise le soutien respiratoire.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une expansion de triplets du gène DMPK s'amplifie en transmission maternelle.",
+      "cascade": "Le muscle se forme mal.",
+      "consequence_cible": "L'hypotonie et la détresse respiratoire apparaissent dès la naissance."
+     }
+    },
+    {
+     "id": "myopathie",
+     "type": "profil",
+     "label": "Myopathie congénitale",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une hypotonie avec faiblesse et réflexes faibles, sans atteinte cognitive, fait évoquer une myopathie congénitale.",
+     "si": "Le nourrisson présente une faiblesse globale et un retard moteur.",
+     "geste": "Le médecin dose les CK, adresse en neuropédiatrie et signale le risque d'hyperthermie maligne en cas de mutation RYR1.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une mutation altère une protéine du muscle.",
+      "cascade": "Les fibres se contractent mal.",
+      "consequence_cible": "La faiblesse reste stable ou progresse lentement."
+     }
+    },
+    {
+     "id": "pompe",
+     "type": "profil",
+     "label": "Maladie de Pompe infantile",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une hypotonie avec cardiomégalie et macroglossie fait évoquer une maladie de Pompe.",
+     "si": "Le nourrisson est mou, s'essouffle, présente une grosse langue et un gros cœur.",
+     "geste": "Le médecin réalise radiographie et échocardiographie, dose l'activité alpha-glucosidase et adresse pour enzymothérapie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'enzyme lysosomale alpha-glucosidase manque.",
+      "cascade": "Le glycogène s'accumule dans le muscle et le cœur.",
+      "consequence_cible": "La cardiomyopathie et la faiblesse menacent la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Hypotonie centrale ou syndromique",
+   "question": "Une anomalie chromosomique, une lésion cérébrale ou une hypothyroïdie expliquent-elles l'hypotonie avec force conservée ?",
+   "noeuds": [
+    {
+     "id": "t21",
+     "type": "profil",
+     "label": "Trisomie 21",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une hypotonie avec dysmorphie évocatrice fait réaliser un caryotype.",
+     "si": "Le nourrisson présente une hypotonie, des fentes palpébrales obliques et un pli palmaire unique.",
+     "geste": "Le médecin confirme par caryotype, recherche cardiopathie et hypothyroïdie et organise le suivi multidisciplinaire.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un chromosome 21 est en excès.",
+      "cascade": "Le dosage génique perturbe le développement cérébral et cardiaque.",
+      "consequence_cible": "L'hypotonie, la déficience et les malformations apparaissent."
+     }
+    },
+    {
+     "id": "prader",
+     "type": "profil",
+     "label": "Syndrome de Prader-Willi",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une hypotonie néonatale sévère avec difficultés de succion, puis hyperphagie, évoque un Prader-Willi.",
+     "si": "Le nouveau-né tète très mal, puis l'enfant mange sans satiété.",
+     "geste": "Le médecin demande l'analyse de méthylation 15q11-q13 et adresse en endocrinologie pour hormone de croissance.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les gènes paternels de la région 15q11-q13 ne s'expriment pas.",
+      "cascade": "L'hypothalamus fonctionne mal.",
+      "consequence_cible": "L'hypotonie précède l'hyperphagie et l'obésité."
+     }
+    },
+    {
+     "id": "pc",
+     "type": "profil",
+     "label": "Paralysie cérébrale en phase hypotonique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une hypotonie précoce chez un ancien prématuré ou après asphyxie peut précéder une spasticité.",
+     "si": "Le nourrisson à risque reste mou, puis ses réflexes deviennent vifs.",
+     "geste": "Le médecin surveille l'évolution du tonus, demande l'IRM et organise la physiothérapie précoce.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une lésion cérébrale survient autour de la naissance.",
+      "cascade": "La voie pyramidale perd son contrôle.",
+      "consequence_cible": "L'hypotonie initiale évolue vers la spasticité."
+     }
+    },
+    {
+     "id": "hypothyroidie",
+     "type": "profil",
+     "label": "Hypothyroïdie congénitale",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un nourrisson mou, constipé et ictérique impose le dosage de la TSH.",
+     "si": "Le nourrisson présente un ictère prolongé, une macroglossie et une hernie ombilicale.",
+     "geste": "Le médecin vérifie le Guthrie, dose TSH et T4 libre et débute la lévothyroxine.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La thyroïde manque ou fonctionne mal.",
+      "cascade": "Les hormones thyroïdiennes manquent au cerveau et au muscle.",
+      "consequence_cible": "Le développement cérébral s'altère sans traitement rapide."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Causes carentielles et bénignes",
+   "question": "Une carence en vitamine D, une prématurité ou une maturation lente expliquent-elles l'hypotonie ?",
+   "noeuds": [
+    {
+     "id": "rachitisme",
+     "type": "profil",
+     "label": "Rachitisme carentiel",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une hypotonie avec bourrelets des poignets et chapelet costal fait doser la vitamine D.",
+     "si": "Le nourrisson non supplémenté présente une faiblesse, des déformations osseuses et parfois des crampes.",
+     "geste": "Le médecin dose calcium, phosphate, phosphatases alcalines et vitamine D et prescrit cholécalciférol et calcium.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La vitamine D manque.",
+      "cascade": "L'intestin absorbe mal le calcium.",
+      "consequence_cible": "L'os se minéralise mal et le muscle s'affaiblit."
+     }
+    },
+    {
+     "id": "premature",
+     "type": "profil",
+     "label": "Hypotonie physiologique du prématuré",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un prématuré présente une hypotonie proportionnelle à son âge gestationnel.",
+     "si": "Le prématuré reste en extension avec un tonus faible.",
+     "geste": "Le médecin corrige l'âge, surveille les acquisitions et supplémente selon le protocole néonatal.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le système nerveux et les muscles sont immatures.",
+      "cascade": "Le tonus de flexion s'acquiert en fin de grossesse.",
+      "consequence_cible": "Le tonus s'améliore avec la maturation."
+     }
+    },
+    {
+     "id": "benigne",
+     "type": "profil",
+     "label": "Hypotonie bénigne congénitale",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une hypotonie isolée avec force, réflexes et cognition normaux relève d'une hypotonie bénigne.",
+     "si": "Le nourrisson est souple et marche tard mais progresse régulièrement.",
+     "geste": "Le médecin écarte les causes organiques, surveille le développement et propose la physiothérapie.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La maturation motrice est plus lente.",
+      "cascade": "Le tonus s'installe tardivement.",
+      "consequence_cible": "L'enfant rattrape ses acquisitions."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "stable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "force conservée"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "bilan normal"
+  },
+  {
+   "de": "sepsis",
+   "vers": "transitoire",
+   "type": "transverse",
+   "label": "ponction lombaire"
+  },
+  {
+   "de": "botulisme",
+   "vers": "myasthenie",
+   "type": "transverse",
+   "label": "constipation"
+  },
+  {
+   "de": "botulisme",
+   "vers": "sma",
+   "type": "transverse",
+   "label": "pupilles"
+  },
+  {
+   "de": "toxique",
+   "vers": "sepsis",
+   "type": "transverse",
+   "label": "fièvre"
+  },
+  {
+   "de": "sma",
+   "vers": "respi",
+   "type": "retour",
+   "label": "désaturation"
+  },
+  {
+   "de": "steinert",
+   "vers": "myopathie",
+   "type": "transverse",
+   "label": "examen de la mère"
+  },
+  {
+   "de": "pompe",
+   "vers": "myopathie",
+   "type": "transverse",
+   "label": "cardiomégalie"
+  },
+  {
+   "de": "ehi",
+   "vers": "pc",
+   "type": "suite",
+   "label": "séquelle"
+  },
+  {
+   "de": "t21",
+   "vers": "hypothyroidie",
+   "type": "transverse",
+   "label": "TSH"
+  },
+  {
+   "de": "prader",
+   "vers": "t21",
+   "type": "transverse",
+   "label": "caryotype"
+  },
+  {
+   "de": "benigne",
+   "vers": "sma",
+   "type": "transverse",
+   "label": "réflexes"
+  },
+  {
+   "de": "rachitisme",
+   "vers": "benigne",
+   "type": "transverse",
+   "label": "phosphatases alcalines"
+  }
+ ]
+}

@@ -1,0 +1,543 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 128,
+  "code": "S9.12",
+  "titre": "Automutilation et comportements autoagressifs, y compris suicide",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/128_SSP_S9.12/json_S9.12_à_Auditer",
+  "regle_or": "Le médecin traite d'abord la lésion ou l'intoxication qui menace la vie, dose systématiquement le paracétamol, puis évalue le risque, l'urgence et la dangerosité, ne laisse jamais seul un patient à risque et organise un suivi actif après tout geste."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient s'est blessé volontairement, a tenté de se suicider ou exprime des idées suicidaires.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.12 · Autoagression et suicide",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un geste autoagressif traduit une crise suicidaire, une régulation émotionnelle, une psychose, une addiction ou un désespoir somatique, et il comporte souvent une lésion à traiter.",
+     "si": "Le patient arrive après une coupure, une ingestion, une pendaison, une chute ou exprime des pensées de mort.",
+     "geste": "Le médecin traite d'abord la lésion, puis précise l'intention, la méthode, la préparation, l'alcool et les antécédents, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "La douleur psychique, l'impulsivité et la vision en tunnel poussent au geste.",
+      "cascade": "L'alcool lève le frein préfrontal et les endorphines soulagent après la coupure.",
+      "consequence_cible": "Le geste blesse le corps et annonce un risque de récidive."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La lésion, le toxique ou le risque suicidaire menacent-ils la vie maintenant ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "ABCDE · paracétamolémie · ECG · évaluation RUD",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une hémorragie, un trouble de conscience, un QRS élargi, une pendaison ou une chute de hauteur imposent la réanimation immédiate.",
+     "si": "Le patient saigne, somnole, présente un sillon cervical, un QRS large ou un polytraumatisme.",
+     "geste": "Le médecin réalise l'ABCDE, comprime l'hémorragie, réalise l'ECG, dose la paracétamolémie devant toute ingestion, puis évalue le risque, l'urgence et la dangerosité.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Le geste lèse un vaisseau, le cerveau, le cœur ou le foie.",
+      "cascade": "Le paracétamol reste silencieux pendant les premières heures.",
+      "consequence_cible": "La mort survient par hémorragie, anoxie, arythmie ou nécrose hépatique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales",
+   "question": "Une pendaison, une intoxication grave, une plaie, une chute ou une automutilation psychotique menacent-elles la vie ?",
+   "noeuds": [
+    {
+     "id": "pendaison",
+     "type": "rouge",
+     "label": "Tentative de suicide par pendaison ou strangulation",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un sillon cervical avec pétéchies, stridor ou coma impose la réanimation et la protection du rachis cervical.",
+     "si": "Le patient a été décroché, présente un sillon cervical, des pétéchies, une voix rauque ou un coma.",
+     "geste": "Le médecin réanime, protège le rachis, intube si le Glasgow est bas, traite l'œdème pulmonaire et recherche une dissection et une fracture de C2.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La compression cervicale bloque les veines puis les carotides.",
+      "cascade": "L'inspiration forcée contre une glotte fermée crée un œdème pulmonaire.",
+      "consequence_cible": "L'anoxie cérébrale et les lésions cervicales menacent la vie."
+     }
+    },
+    {
+     "id": "paracetamol",
+     "type": "rouge",
+     "label": "Intoxication volontaire grave au paracétamol",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une ingestion de paracétamol au-delà du seuil impose la N-acétylcystéine selon la paracétamolémie à H4.",
+     "si": "Le patient reste asymptomatique les premières heures ou présente plus tard une douleur de l'hypocondre droit.",
+     "geste": "Le médecin dose la paracétamolémie à H4, débute la N-acétylcystéine au-dessus de la ligne de traitement et surveille transaminases, INR et lactates.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le surdosage sature la glucuronoconjugaison et produit le NAPQI.",
+      "cascade": "Le NAPQI épuise le glutathion et détruit les hépatocytes.",
+      "consequence_cible": "La nécrose hépatique survient après un intervalle silencieux."
+     }
+    },
+    {
+     "id": "tricycliques",
+     "type": "rouge",
+     "label": "Intoxication volontaire grave aux tricycliques",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une mydriase, une tachycardie et un QRS d'au moins 100 ms imposent le bicarbonate de sodium.",
+     "si": "Le patient délire, présente une peau chaude et sèche, des pupilles dilatées et un QRS large.",
+     "geste": "Le médecin donne le bicarbonate de sodium, traite les convulsions par benzodiazépine, intube un coma et soutient la pression.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les tricycliques bloquent les canaux sodiques du myocarde.",
+      "cascade": "L'acidose aggrave ce blocage.",
+      "consequence_cible": "L'arythmie et les convulsions tuent dans les premières heures."
+     }
+    },
+    {
+     "id": "plaie",
+     "type": "rouge",
+     "label": "Plaie volontaire grave par arme blanche ou arme à feu",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une hémorragie en jet, une plaie thoracique ou cervicale pénétrante imposent l'hémostase et la chirurgie.",
+     "si": "Le patient présente une plaie profonde du poignet, du thorax ou du cou, avec choc ou détresse respiratoire.",
+     "geste": "Le médecin comprime ou pose un garrot, teste les tendons et les nerfs avant l'anesthésie locale, recherche tamponnade et hémopneumothorax et adresse en chirurgie.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'arme sectionne un vaisseau ou pénètre une cavité.",
+      "cascade": "L'hémorragie entraîne le choc et la coagulopathie.",
+      "consequence_cible": "La triade létale menace la vie."
+     }
+    },
+    {
+     "id": "chute",
+     "type": "rouge",
+     "label": "Défenestration ou précipitation volontaire",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une chute volontaire de hauteur impose la prise en charge du polytraumatisé en salle de déchoquage.",
+     "si": "Le patient a sauté d'une fenêtre ou d'un pont et présente douleurs du bassin, coma ou déficit neurologique.",
+     "geste": "Le médecin applique l'ATLS, stabilise le bassin sans le mobiliser à répétition, réalise le body-CT et recherche une rupture aortique.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La décélération brutale fracture le bassin et le rachis.",
+      "cascade": "Les vaisseaux et la moelle se rompent.",
+      "consequence_cible": "L'hémorragie, le coma ou la paraplégie surviennent."
+     }
+    },
+    {
+     "id": "psychotique",
+     "type": "rouge",
+     "label": "Automutilation grave sur trouble psychotique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une mutilation profonde dictée par des voix impose le sauvetage chirurgical et la sédation antipsychotique.",
+     "si": "Le patient psychotique s'ampute, s'énuclée ou se mutile gravement en obéissant à des hallucinations.",
+     "geste": "Le médecin contrôle l'hémorragie, exclut une psychose toxique, sédate par antipsychotique et transfère en psychiatrie fermée après la chirurgie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La dopamine mésolimbique et le déficit préfrontal abolissent la critique.",
+      "cascade": "L'analgésie psychotique supprime la douleur.",
+      "consequence_cible": "Le patient se mutile profondément sans réagir."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Gestes et crises urgents",
+   "question": "Une intoxication modérée, une dépression suicidaire, l'alcool, un trouble borderline ou une contagion expliquent-ils le geste ?",
+   "noeuds": [
+    {
+     "id": "imv",
+     "type": "profil",
+     "label": "Intoxication médicamenteuse volontaire bénigne à modérée",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une ingestion volontaire, même d'apparence bénigne, impose la paracétamolémie et l'ECG.",
+     "si": "Le patient a avalé des benzodiazépines, des antalgiques ou des antidépresseurs et reste conscient.",
+     "geste": "Le médecin donne le charbon activé si l'ingestion date de moins d'une à deux heures, dose le paracétamol, contrôle l'ECG et surveille la ventilation.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les médicaments ingérés agissent selon leur classe.",
+      "cascade": "Le paracétamol reste faussement rassurant au début.",
+      "consequence_cible": "La toxicité retardée surprend si l'on ne la cherche pas."
+     }
+    },
+    {
+     "id": "depression",
+     "type": "profil",
+     "label": "Dépression avec idées suicidaires récurrentes",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dépression avec désespoir et plan suicidaire impose l'hospitalisation, sous PAFA si le patient refuse.",
+     "si": "Le patient déprimé, souvent un homme âgé isolé, décrit des idées de mort et parfois une arme au domicile.",
+     "geste": "Le médecin hospitalise, retire les moyens létaux, débute l'antidépresseur, surveille la levée d'inhibition entre J7 et J14 et traite une forme délirante.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La sérotonine s'effondre et le cortisol s'élève.",
+      "cascade": "Le contrôle des impulsions s'altère.",
+      "consequence_cible": "L'énergie qui revient sous ISRS peut précéder le passage à l'acte."
+     }
+    },
+    {
+     "id": "alcool",
+     "type": "profil",
+     "label": "Alcool ou drogues précipitant un geste suicidaire",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un geste suicidaire sous alcool impose de réévaluer le risque après le dégrisement.",
+     "si": "Le patient ivre exprime des idées suicidaires ou a fait un geste impulsif dans l'heure qui a suivi une consommation.",
+     "geste": "Le médecin surveille le dégrisement, réévalue le risque à jeun, traite le sevrage selon le score CIWA-Ar et propose un traitement de l'addiction.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'alcool supprime le frein préfrontal.",
+      "cascade": "La vision en tunnel s'amplifie.",
+      "consequence_cible": "Le passage à l'acte survient de façon impulsive."
+     }
+    },
+    {
+     "id": "borderline",
+     "type": "profil",
+     "label": "Comportement suicidaire dans le trouble borderline",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des gestes répétés déclenchés par une rupture relationnelle, avec labilité extrême, s'inscrivent dans un trouble borderline.",
+     "si": "Le patient se coupe ou ingère des médicaments après un conflit ou une séparation, puis regrette.",
+     "geste": "Le médecin trie les lésions, accueille en validant l'émotion, évalue le risque, organise une crise brève et oriente vers la TCD.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'amygdale réagit trop fort aux signaux d'abandon.",
+      "cascade": "Le frein préfrontal reste faible.",
+      "consequence_cible": "Le geste impulsif soulage brièvement la détresse."
+     }
+    },
+    {
+     "id": "contagion",
+     "type": "profil",
+     "label": "Contagion suicidaire et cyberharcèlement chez l'adolescent",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un adolescent exposé au suicide d'un pair, à une sextorsion ou à un harcèlement en ligne présente un risque suicidaire élevé.",
+     "si": "L'adolescent change brutalement de comportement, se retire, évoque un pacte en ligne ou subit une humiliation virale.",
+     "geste": "Le médecin exclut une ingestion cachée, sécurise, signale la sextorsion, accompagne l'élève endeuillé et traite une dépression associée.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le système limbique de l'adolescent réagit avant un cortex préfrontal immature.",
+      "cascade": "Les réseaux sociaux amplifient la honte en continu.",
+      "consequence_cible": "L'impulsivité suicidaire augmente."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Autoagressions chroniques et risques masqués",
+   "question": "Une automutilation non suicidaire, une idéation sans plan, un équivalent suicidaire ou une douleur incurable expliquent-ils le comportement ?",
+   "noeuds": [
+    {
+     "id": "scarifications",
+     "type": "profil",
+     "label": "Automutilations non suicidaires et scarifications",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des coupures superficielles répétées pour soulager une tension, sans intention de mourir, signent des automutilations non suicidaires.",
+     "si": "L'adolescent présente des coupures parallèles sur l'avant-bras ou les cuisses et dit se sentir mieux après.",
+     "geste": "Le médecin soigne les plaies, vérifie tendons et nerfs, traite une surinfection, recherche une dépression et propose la TCD.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La coupure libère des endorphines.",
+      "cascade": "La focalisation sur la douleur interrompt la dissociation.",
+      "consequence_cible": "Le soulagement renforce le geste."
+     }
+    },
+    {
+     "id": "ideation",
+     "type": "profil",
+     "label": "Idéation suicidaire sans plan actif",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des pensées de mort passives sans projet ni préparatifs relèvent d'un suivi ambulatoire rapproché.",
+     "si": "Le patient dit qu'il aimerait ne plus se réveiller, sans plan et avec un entourage présent.",
+     "geste": "Le médecin établit un plan de sécurité, traite la dépression, l'insomnie ou l'alcool et revoit rapidement le patient.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le désespoir s'installe quand les stratégies d'adaptation s'épuisent.",
+      "cascade": "L'insomnie et l'alcool aggravent les pensées noires.",
+      "consequence_cible": "Le risque augmente si un plan apparaît."
+     }
+    },
+    {
+     "id": "equivalents",
+     "type": "profil",
+     "label": "Conduites à risque et équivalents suicidaires",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des omissions d'insuline, des accidents répétés ou des jeux d'asphyxie peuvent cacher une intention suicidaire.",
+     "si": "Le patient diabétique déséquilibré néglige son insuline, accumule les accidents nocturnes solitaires ou porte des traces au cou.",
+     "geste": "Le médecin nomme l'ambivalence, évalue le risque suicidaire et traite une dépression associée.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le patient remet sa survie au hasard.",
+      "cascade": "L'ambivalence face à la mort reste souvent cachée.",
+      "consequence_cible": "Le décès paraît accidentel."
+     }
+    },
+    {
+     "id": "douleur",
+     "type": "profil",
+     "label": "Désespoir suicidaire sur douleur chronique ou maladie incurable",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une douleur sous-traitée chez un homme âgé isolé et malade augmente fortement le risque suicidaire.",
+     "si": "Le patient âgé souffre d'une douleur rebelle ou d'une maladie incurable et se sent un fardeau.",
+     "geste": "Le médecin soulage la douleur par paliers, ajoute une co-analgésie neuropathique et traite la dépression comorbide.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La douleur sous-traitée s'associe à l'isolement et à la perte d'autonomie.",
+      "cascade": "Le sentiment d'être un fardeau grandit.",
+      "consequence_cible": "Le suicide devient une issue envisagée."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "lésion contrôlée"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de crise aiguë"
+  },
+  {
+   "de": "imv",
+   "vers": "paracetamol",
+   "type": "retour",
+   "label": "paracétamolémie élevée"
+  },
+  {
+   "de": "imv",
+   "vers": "tricycliques",
+   "type": "retour",
+   "label": "QRS élargi"
+  },
+  {
+   "de": "plaie",
+   "vers": "psychotique",
+   "type": "transverse",
+   "label": "voix impératives"
+  },
+  {
+   "de": "pendaison",
+   "vers": "chute",
+   "type": "transverse",
+   "label": "méthode violente"
+  },
+  {
+   "de": "depression",
+   "vers": "alcool",
+   "type": "transverse",
+   "label": "alcoolémie"
+  },
+  {
+   "de": "borderline",
+   "vers": "scarifications",
+   "type": "transverse",
+   "label": "intention de mourir"
+  },
+  {
+   "de": "contagion",
+   "vers": "scarifications",
+   "type": "transverse",
+   "label": "pair exposé"
+  },
+  {
+   "de": "ideation",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "plan suicidaire"
+  },
+  {
+   "de": "equivalents",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "ambivalence"
+  },
+  {
+   "de": "douleur",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "sentiment de fardeau"
+  },
+  {
+   "de": "scarifications",
+   "vers": "plaie",
+   "type": "retour",
+   "label": "saignement artériel"
+  }
+ ]
+}

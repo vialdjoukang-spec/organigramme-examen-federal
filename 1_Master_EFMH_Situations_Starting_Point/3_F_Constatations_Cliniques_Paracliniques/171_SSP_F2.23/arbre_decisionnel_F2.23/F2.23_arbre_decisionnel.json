@@ -1,0 +1,498 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 171,
+  "code": "F2.23",
+  "titre": "Protéinémie, albuminémie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/3_F_Constatations_Cliniques_Paracliniques/171_SSP_F2.23/json_F2.23_à_Auditer",
+  "regle_or": "Le médecin recherche d'abord une hyperviscosité, un choc par fuite capillaire et une insuffisance rénale sur chaînes légères, puis il sépare l'hypoalbuminémie par perte, défaut de synthèse ou inflammation de l'hyperprotéinémie monoclonale ou polyclonale par l'électrophorèse."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "La protéinémie ou l'albuminémie du patient est-elle anormale ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F2.23 · Protéinémie, albuminémie",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une protéinémie anormale traduit une perte, un défaut de synthèse, une inflammation, une hémoconcentration ou une immunoglobuline en excès.",
+     "si": "Le bilan montre une albumine basse, une protéinémie élevée ou un pic à l'électrophorèse.",
+     "geste": "Le médecin demande l'électrophorèse des protéines, la créatinine, la protéinurie et l'hémogramme, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le foie, le rein, l'intestin, la nutrition ou un clone plasmocytaire modifient les protéines plasmatiques.",
+      "cascade": "L'albumine porte la pression oncotique et les immunoglobulines forment les gammaglobulines.",
+      "consequence_cible": "Le sens de l'anomalie oriente vers la cause."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une hyperviscosité, un choc, une anasarque ou une atteinte d'organe menacent-ils le patient ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Fond d'œil · hémodynamique · créatinine · purpura",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des troubles visuels avec céphalées sur pic monoclonal, un choc avec œdèmes ou une insuffisance rénale aiguë imposent une prise en charge hospitalière.",
+     "si": "Le patient présente une baisse visuelle, une confusion, une hypotension, une dyspnée, une oligurie ou un purpura.",
+     "geste": "Le médecin réalise le fond d'œil devant tout pic élevé avec céphalées, mesure pression et diurèse, dose créatinine et calcium et cherche purpura et macroglossie.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une immunoglobuline en excès, une fuite capillaire ou une protéinurie massive atteignent les organes.",
+      "cascade": "La viscosité, l'hypovolémie ou les dépôts de chaînes légères perturbent la perfusion et le filtre rénal.",
+      "consequence_cible": "Le fond d'œil et la créatinine détectent les atteintes qui menacent la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une hyperviscosité, une fuite capillaire, une anasarque ou une atteinte d'organe par immunoglobuline expliquent-elles le tableau ?",
+   "noeuds": [
+    {
+     "id": "hypervisc",
+     "type": "rouge",
+     "label": "Syndrome d'hyperviscosité",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des troubles visuels, des céphalées et des saignements muqueux sur pic monoclonal massif imposent l'hospitalisation en urgence.",
+     "si": "Le patient atteint de Waldenström ou de myélome voit flou, souffre de céphalées, de vertiges ou d'épistaxis.",
+     "geste": "Le médecin réalise le fond d'œil en urgence et adresse le patient en hématologie pour plasmaphérèse.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "Une immunoglobuline monoclonale massive s'accumule dans le plasma.",
+      "cascade": "Le sang s'épaissit et ralentit dans les petits vaisseaux.",
+      "consequence_cible": "Les veines rétiniennes se dilatent en chapelet et le cerveau souffre."
+     }
+    },
+    {
+     "id": "clarkson",
+     "type": "rouge",
+     "label": "Choc sur fuite capillaire massive",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un choc avec prise de poids rapide et hémoconcentration fait évoquer un syndrome de Clarkson ou un sepsis.",
+     "si": "Le patient présente en quelques heures un malaise, une soif, une oligurie et une prise de poids après un épisode pseudo-grippal.",
+     "geste": "Le médecin alerte le 144, restaure la volémie sous surveillance et cherche un sepsis.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "Les capillaires deviennent brutalement perméables.",
+      "cascade": "Le plasma et l'albumine fuient dans les tissus.",
+      "consequence_cible": "L'hypovolémie entraîne le choc et les veines jugulaires restent plates."
+     }
+    },
+    {
+     "id": "anasarque",
+     "type": "rouge",
+     "label": "Anasarque avec détresse respiratoire",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une albumine très basse avec dyspnée, orthopnée et œdèmes jusqu'aux lombes impose l'hospitalisation.",
+     "si": "Le patient prend rapidement du poids, s'essouffle et voit son abdomen se distendre, avec des urines mousseuses.",
+     "geste": "Le médecin hospitalise, recherche les épanchements, dose protéinurie et albumine et arrête les AINS.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "L'albumine plasmatique s'effondre.",
+      "cascade": "La pression oncotique chute et l'eau passe dans les séreuses.",
+      "consequence_cible": "Les épanchements pleuraux et l'ascite gênent la respiration."
+     }
+    },
+    {
+     "id": "cylindres",
+     "type": "rouge",
+     "label": "Néphropathie à cylindres myélomateux",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une insuffisance rénale aiguë après 50 ans avec douleurs osseuses impose la recherche de chaînes légères.",
+     "si": "Le patient âgé présente une insuffisance rénale récente après AINS, produit de contraste, IEC ou déshydratation.",
+     "geste": "Le médecin réhydrate, arrête les néphrotoxiques, dose les chaînes légères libres et adresse en hématologie et en néphrologie.",
+     "src": "DX.16",
+     "mecanisme": {
+      "declencheur": "Les chaînes légères libres arrivent en excès au tubule.",
+      "cascade": "Elles précipitent avec la protéine de Tamm-Horsfall.",
+      "consequence_cible": "Les cylindres obstruent les tubules et la fonction rénale chute."
+     }
+    },
+    {
+     "id": "cryo",
+     "type": "rouge",
+     "label": "Cryoglobulinémie mixte symptomatique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un purpura des membres inférieurs avec arthralgies et asthénie fait rechercher une cryoglobulinémie.",
+     "si": "Le patient présente un purpura palpable, des arthralgies, un Raynaud ou des paresthésies distales.",
+     "geste": "Le médecin recherche les cryoglobulines, l'hépatite C et l'atteinte rénale, puis adresse en médecine interne.",
+     "src": "DX.17",
+     "mecanisme": {
+      "declencheur": "Des immunoglobulines précipitent au froid.",
+      "cascade": "Les complexes immuns se déposent dans les petits vaisseaux.",
+      "consequence_cible": "La vascularite atteint la peau, les nerfs et le rein."
+     }
+    },
+    {
+     "id": "amylose",
+     "type": "rouge",
+     "label": "Amylose AL",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une macroglossie, un purpura périorbitaire et un canal carpien bilatéral évoquent fortement l'amylose AL.",
+     "si": "Le patient s'amaigrit, s'essouffle à l'effort, développe des œdèmes et tolère mal les IEC.",
+     "geste": "Le médecin dose les chaînes légères libres, la protéinurie et les marqueurs cardiaques, puis adresse en hématologie.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "Un clone plasmocytaire produit des chaînes légères mal repliées.",
+      "cascade": "Les fibrilles amyloïdes se déposent dans le cœur, le rein et les tissus.",
+      "consequence_cible": "Le cœur se rigidifie et le rein fuit les protéines."
+     }
+    },
+    {
+     "id": "hemoconc",
+     "type": "rouge",
+     "label": "Hyperprotéinémie par hémoconcentration",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une protéinémie élevée avec soif, tachycardie et hypotension orthostatique traduit une déshydratation.",
+     "si": "Le patient a vomi, présente une diarrhée, de la fièvre, une polyurie ou une confusion.",
+     "geste": "Le médecin réhydrate, surveille la diurèse et contrôle la protéinémie après correction.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Le patient perd de l'eau plasmatique.",
+      "cascade": "Les protéines se concentrent dans un plasma réduit.",
+      "consequence_cible": "La protéinémie redevient normale après réhydratation."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Hypoalbuminémie",
+   "question": "Une perte rénale ou digestive, un défaut de synthèse ou une inflammation expliquent-ils l'albumine basse ?",
+   "noeuds": [
+    {
+     "id": "nephrotique",
+     "type": "profil",
+     "label": "Syndrome néphrotique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des œdèmes du matin avec urines mousseuses et protéinurie massive signent un syndrome néphrotique.",
+     "si": "Le patient présente des œdèmes périorbitaires et déclives, une prise de poids rapide et des urines mousseuses.",
+     "geste": "Le médecin quantifie la protéinurie, recherche AINS, diabète, lupus ou néoplasie, prévient la thrombose et adresse en néphrologie.",
+     "src": "DX.4, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Le filtre glomérulaire laisse passer l'albumine.",
+      "cascade": "L'albumine fuit dans les urines.",
+      "consequence_cible": "Les œdèmes, la thrombose veineuse et les infections à pneumocoque menacent."
+     }
+    },
+    {
+     "id": "cirrhose",
+     "type": "profil",
+     "label": "Cirrhose hépatique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une ascite avec œdèmes chez un buveur ou un patient métabolique traduit un défaut de synthèse hépatique.",
+     "si": "Le patient boit de l'alcool, présente un syndrome métabolique ou une hépatite virale, avec ascite.",
+     "geste": "Le médecin quantifie l'alcool, recherche les virus, suit poids et périmètre abdominal et adresse en hépatologie.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "Le foie fibrosé perd ses hépatocytes.",
+      "cascade": "Il synthétise moins d'albumine et l'hypertension portale s'installe.",
+      "consequence_cible": "L'ascite et les œdèmes apparaissent."
+     }
+    },
+    {
+     "id": "enteropathie",
+     "type": "profil",
+     "label": "Entéropathie exsudative",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une hypoalbuminémie sévère sans protéinurie avec diarrhée chronique fait rechercher une fuite digestive.",
+     "si": "Le patient présente une anasarque, une diarrhée chronique ou une stéatorrhée, parfois après chirurgie cardiaque ou péricardite.",
+     "geste": "Le médecin exclut la protéinurie, recherche la fuite digestive et interroge les antécédents cardiaques.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "La muqueuse intestinale ou les lymphatiques laissent fuir les protéines.",
+      "cascade": "Le foie ne compense pas la perte digestive.",
+      "consequence_cible": "L'anasarque et l'ascite parfois chyleuse s'installent."
+     }
+    },
+    {
+     "id": "denutrition",
+     "type": "profil",
+     "label": "Dénutrition protéino-énergétique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une perte de poids avec ingesta réduits de moitié pendant plus d'une semaine fait poser le diagnostic de dénutrition.",
+     "si": "Le patient a perdu du poids sur 1 à 6 mois et mange peu.",
+     "geste": "Le médecin quantifie la perte pondérale et les ingesta, applique les critères GLIM et organise la renutrition.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Les apports en protéines et en énergie baissent.",
+      "cascade": "Le foie manque de substrat pour fabriquer l'albumine.",
+      "consequence_cible": "La masse musculaire fond et l'albumine baisse."
+     }
+    },
+    {
+     "id": "inflammation",
+     "type": "profil",
+     "label": "Hypoalbuminémie inflammatoire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une albumine basse avec CRP élevée traduit d'abord une inflammation.",
+     "si": "Le patient souffre d'une infection, sort d'une chirurgie ou présente une néoplasie évolutive.",
+     "geste": "Le médecin recherche le foyer infectieux ou tumoral, évalue la dénutrition associée et traite la cause.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Les cytokines de l'inflammation agissent sur le foie.",
+      "cascade": "Le foie produit des protéines de phase aiguë au détriment de l'albumine.",
+      "consequence_cible": "L'albumine baisse et se normalise avec la guérison."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Immunoglobulines anormales",
+   "question": "Un clone plasmocytaire ou lymphocytaire, une stimulation polyclonale ou un déficit expliquent-ils l'électrophorèse ?",
+   "noeuds": [
+    {
+     "id": "myelome",
+     "type": "profil",
+     "label": "Myélome multiple",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Des douleurs osseuses, une anémie et des infections récidivantes avec pic monoclonal évoquent un myélome.",
+     "si": "Le patient souffre de douleurs rachidiennes ou costales, de fatigue et d'infections répétées.",
+     "geste": "Le médecin réalise immunofixation, chaînes légères libres, calcémie, créatinine et imagerie osseuse, puis adresse en hématologie.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "Un clone plasmocytaire envahit la moelle.",
+      "cascade": "Il produit une immunoglobuline monoclonale et active les ostéoclastes.",
+      "consequence_cible": "Les os se lysent, l'anémie s'installe et le rein souffre."
+     }
+    },
+    {
+     "id": "waldenstrom",
+     "type": "profil",
+     "label": "Macroglobulinémie de Waldenström",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un pic IgM avec splénomégalie, adénopathies et symptômes B évoque une macroglobulinémie de Waldenström.",
+     "si": "Le patient présente une fatigue, des sueurs nocturnes, une perte de poids et parfois des troubles visuels.",
+     "geste": "Le médecin réalise immunofixation, hémogramme et fond d'œil, puis adresse en hématologie.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "Un clone lymphoplasmocytaire produit une IgM monoclonale.",
+      "cascade": "La grosse IgM augmente la viscosité du sang.",
+      "consequence_cible": "L'hyperviscosité et l'anémie apparaissent."
+     }
+    },
+    {
+     "id": "polyclonale",
+     "type": "profil",
+     "label": "Hypergammaglobulinémie polyclonale",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une augmentation diffuse des gammaglobulines oriente vers une inflammation chronique, une cirrhose ou un Sjögren.",
+     "si": "Le patient présente un syndrome sec, boit de l'alcool, présente des facteurs de risque viraux ou des symptômes B.",
+     "geste": "Le médecin recherche Sjögren, hépatopathie, VIH et hépatites, puis adresse selon la cause.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "Une stimulation chronique active de nombreux clones B.",
+      "cascade": "Les plasmocytes produisent des immunoglobulines variées.",
+      "consequence_cible": "La bande gamma s'élargit sans pic étroit."
+     }
+    },
+    {
+     "id": "cvid",
+     "type": "profil",
+     "label": "Hypogammaglobulinémie ou déficit immunitaire commun variable",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des infections ORL et pulmonaires récidivantes avec gammaglobulines basses font évoquer un déficit immunitaire commun variable.",
+     "si": "Le patient fait des sinusites, otites et pneumonies à germes encapsulés, parfois une diarrhée chronique.",
+     "geste": "Le médecin dose les immunoglobulines, recherche les bronchectasies et une giardiase et adresse en immunologie.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Les lymphocytes B ne se différencient pas en plasmocytes.",
+      "cascade": "Le patient produit trop peu d'anticorps.",
+      "consequence_cible": "Les germes encapsulés infectent les voies respiratoires."
+     }
+    },
+    {
+     "id": "mgus",
+     "type": "profil",
+     "label": "Gammapathie monoclonale de signification indéterminée",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un petit pic monoclonal chez un patient sans symptôme ni atteinte d'organe définit une MGUS.",
+     "si": "Le patient ne présente ni douleur osseuse, ni anémie, ni œdème, ni neuropathie.",
+     "geste": "Le médecin écarte myélome, Waldenström et amylose, puis organise une surveillance régulière.",
+     "src": "DX.3, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Un petit clone plasmocytaire produit une immunoglobuline monoclonale.",
+      "cascade": "Il reste stable et n'atteint aucun organe.",
+      "consequence_cible": "La MGUS progresse lentement vers une hémopathie chez une minorité de patients."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'atteinte d'organe"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "albumine normale"
+  },
+  {
+   "de": "hypervisc",
+   "vers": "waldenstrom",
+   "type": "transverse",
+   "label": "pic IgM"
+  },
+  {
+   "de": "cylindres",
+   "vers": "myelome",
+   "type": "transverse",
+   "label": "chaînes légères"
+  },
+  {
+   "de": "amylose",
+   "vers": "nephrotique",
+   "type": "transverse",
+   "label": "macroglossie"
+  },
+  {
+   "de": "anasarque",
+   "vers": "nephrotique",
+   "type": "transverse",
+   "label": "protéinurie massive"
+  },
+  {
+   "de": "clarkson",
+   "vers": "hemoconc",
+   "type": "transverse",
+   "label": "œdèmes ou non"
+  },
+  {
+   "de": "enteropathie",
+   "vers": "nephrotique",
+   "type": "transverse",
+   "label": "protéinurie absente"
+  },
+  {
+   "de": "cirrhose",
+   "vers": "polyclonale",
+   "type": "transverse",
+   "label": "bande gamma"
+  },
+  {
+   "de": "cryo",
+   "vers": "polyclonale",
+   "type": "transverse",
+   "label": "purpura"
+  },
+  {
+   "de": "mgus",
+   "vers": "myelome",
+   "type": "transverse",
+   "label": "atteinte d'organe"
+  },
+  {
+   "de": "waldenstrom",
+   "vers": "hypervisc",
+   "type": "retour",
+   "label": "troubles visuels"
+  },
+  {
+   "de": "myelome",
+   "vers": "cylindres",
+   "type": "retour",
+   "label": "créatinine élevée"
+  },
+  {
+   "de": "denutrition",
+   "vers": "inflammation",
+   "type": "transverse",
+   "label": "CRP"
+  }
+ ]
+}

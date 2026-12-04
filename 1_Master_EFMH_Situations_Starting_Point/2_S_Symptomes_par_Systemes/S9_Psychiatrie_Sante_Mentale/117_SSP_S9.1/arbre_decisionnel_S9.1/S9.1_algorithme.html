@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme S9.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+.alerte-ssp{max-width:1200px;margin:0 auto 12px;background:#fff;border:2px solid var(--rouge);border-left-width:8px;border-radius:12px;padding:9px 14px;font-size:13px;color:#7a1d24}
+@media print{.alerte-ssp{border-color:#000!important;color:#000!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="alerte-ssp" id="alerteSSP" hidden></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 117, "code": "S9.1", "titre": "Anxiété et panique", "circuit": "MONOGRAPHIQUE", "source_dossier": "master/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/117_SSP_S9.1/json_S9.1_à_Auditer", "regle_or": "Le médecin écarte d'abord une urgence somatique, toxique ou suicidaire derrière toute angoisse aiguë, recherche une cause organique ou une substance, puis pose un diagnostic psychiatrique positif sur des critères précis."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale derrière l'angoisse", "but": "Le médecin écarte d'abord l'infarctus, l'embolie, l'hypoglycémie, le delirium tremens et le risque suicidaire, car l'angoisse les masque souvent.", "entree": "q_sca"}, {"id": "E2", "n": "É2", "titre": "Classer l'angoisse selon sa cause probable", "but": "Le médecin cherche une substance, puis un signe objectif du corps, puis classe l'angoisse psychique selon sa durée.", "entree": "q_substance"}, {"id": "E3A", "n": "É3A", "titre": "Substance ou médicament en cause", "but": "Le médecin distingue l'intoxication par stimulant, le syndrome sérotoninergique et le sevrage.", "entree": "q_stimulants"}, {"id": "E3B", "n": "É3B", "titre": "Cause somatique imitant l'angoisse", "but": "Le médecin recherche une arythmie, un bronchospasme, une sécrétion de catécholamines ou une hyperthyroïdie.", "entree": "q_tsv"}, {"id": "E3C", "n": "É3C", "titre": "Angoisse par crises ou réactionnelle", "but": "Le médecin distingue le trouble panique du trouble de l'adaptation.", "entree": "q_panique"}, {"id": "E3D", "n": "É3D", "titre": "Angoisse durable", "but": "Le médecin recherche une dépression avant de retenir un trouble anxieux généralisé.", "entree": "q_depression"}], "passages": {"E1>E2": "Aucune urgence vitale ne se cache derrière l'angoisse : le médecin cherche sa cause.", "E2>E3A": "Une substance a été prise, arrêtée ou ajoutée : le médecin précise le mécanisme toxique.", "E2>E3B": "Un signe objectif du corps accompagne l'angoisse : le médecin recherche une cause somatique.", "E2>E3C": "Le bilan somatique est normal et l'angoisse survient par crises ou après un événement : le médecin pose le diagnostic psychique.", "E2>E3D": "L'angoisse dure presque tous les jours depuis des semaines : le médecin recherche une dépression puis un trouble anxieux généralisé."}, "q": {"q_sca": {"e": "E1", "q": "Le patient décrit-il une oppression thoracique, ou l'ECG montre-t-il une ischémie ?", "pourquoi": "Un infarctus donne une peur de mourir et des sueurs que l'on prend à tort pour une crise d'angoisse.", "comment": "Le médecin enregistre un ECG dans les dix minutes et dose la troponine.", "oui": "dx:sca", "non": "q_ep", "lo": "ischémie", "ln": "ECG normal"}, "q_ep": {"e": "E1", "q": "Une dyspnée brutale avec tachycardie s'accompagne-t-elle d'un facteur de risque de thrombose ?", "pourquoi": "L'embolie pulmonaire provoque une angoisse et une hyperventilation qui imitent la panique.", "comment": "Le médecin mesure la saturation, calcule le score de Wells ou de Genève et dose les D-dimères si la probabilité est faible.", "oui": "dx:ep", "non": "q_hypo", "lo": "embolie possible", "ln": "probabilité faible"}, "q_hypo": {"e": "E1", "q": "La glycémie capillaire est-elle basse chez un patient qui transpire et tremble ?", "pourquoi": "L'hypoglycémie libère de l'adrénaline qui imite l'angoisse, puis prive le cerveau de glucose.", "comment": "Le médecin mesure la glycémie capillaire et resucre selon la fiche.", "oui": "dx:hypo", "non": "q_dt", "lo": "hypoglycémie", "ln": "glycémie normale"}, "q_dt": {"e": "E1", "q": "Le patient est-il confus, tremblant et fébrile quelques jours après l'arrêt de l'alcool ?", "pourquoi": "Le delirium tremens associe une hyperexcitation du cerveau à une instabilité du cœur et de la température.", "comment": "Le médecin demande l'heure du dernier verre, évalue la conscience et la température et hospitalise en soins continus.", "oui": "dx:dt", "non": "q_suicide", "lo": "delirium tremens", "ln": "conscience claire"}, "q_suicide": {"e": "E1", "q": "Le patient a-t-il des idées suicidaires avec un plan, un accès à un moyen ou une tentative récente ?", "pourquoi": "L'angoisse intense rétrécit les solutions perçues, et le passage à l'acte peut suivre de près.", "comment": "Le médecin interroge directement sur les idées, le plan et les moyens, évalue la grille RUD, ne laisse pas le patient seul et recourt au placement à des fins d'assistance s'il refuse les soins.", "oui": "dx:suicide", "non": "q_substance", "lo": "risque imminent", "ln": "pas de plan"}, "q_substance": {"e": "E2", "q": "Le patient a-t-il récemment pris, arrêté ou ajouté une substance ou un médicament ?", "pourquoi": "Les stimulants, les sevrages et les interactions de médicaments provoquent une angoisse physique.", "comment": "Le médecin interroge sur l'alcool, les benzodiazépines, la cocaïne, la caféine et les nouveaux médicaments.", "oui": "q_stimulants", "non": "q_somatique", "lo": "substance", "ln": "aucune substance"}, "q_somatique": {"e": "E2", "q": "Un signe objectif accompagne-t-il l'angoisse : palpitations à début brusque, sibilants, hypertension en crise ou amaigrissement ?", "pourquoi": "Un signe mesurable oriente vers une maladie du corps qui imite l'angoisse.", "comment": "Le médecin ausculte, mesure la pression et le poids et enregistre un ECG.", "oui": "q_tsv", "non": "q_permanente", "lo": "signe objectif", "ln": "examen normal"}, "q_permanente": {"e": "E2", "q": "L'angoisse est-elle présente presque tous les jours depuis plusieurs semaines ?", "pourquoi": "Une angoisse durable oriente vers la dépression ou le trouble anxieux généralisé, et non vers les crises.", "comment": "Le médecin fait décrire une journée type et la durée des troubles.", "oui": "q_depression", "non": "q_panique", "lo": "angoisse durable", "ln": "crises ou réaction"}, "q_stimulants": {"e": "E3A", "q": "Le patient a-t-il les pupilles dilatées, le cœur rapide et des sueurs après une prise de stimulant ?", "pourquoi": "Les stimulants inondent les synapses de catécholamines.", "comment": "Le médecin observe les pupilles, mesure la température, enregistre un ECG et interroge sur la cocaïne et les amphétamines.", "oui": "dx:stimulants", "non": "q_serotonine", "lo": "sympathomimétique", "ln": "pas de stimulant"}, "q_serotonine": {"e": "E3A", "q": "Des secousses musculaires et des réflexes vifs sont-ils apparus après l'ajout d'un médicament sérotoninergique ?", "pourquoi": "L'association de médicaments accumule la sérotonine, et l'hyperthermie peut suivre.", "comment": "Le médecin recherche les co-prescriptions, teste les réflexes et le clonus et mesure la température.", "oui": "dx:serotonine", "non": "q_sevrage", "lo": "syndrome sérotoninergique", "ln": "pas de myoclonies"}, "q_sevrage": {"e": "E3A", "q": "Le patient tremble-t-il et transpire-t-il quelques heures après l'arrêt de l'alcool ou d'une benzodiazépine ?", "pourquoi": "L'arrêt d'un dépresseur laisse le cerveau en hyperexcitabilité.", "comment": "Le médecin précise la substance, la dose et l'heure de la dernière prise et évalue la gravité par un score.", "oui": "dx:sevrage", "non": "imp:substance", "lo": "sevrage", "ln": "aucun profil"}, "q_tsv": {"e": "E3B", "q": "Les palpitations commencent-elles et s'arrêtent-elles d'un coup ?", "pourquoi": "Un circuit de réentrée démarre et s'interrompt brutalement, alors que la panique monte et descend progressivement.", "comment": "Le médecin fait mimer la cadence et enregistre un ECG pendant la crise.", "oui": "dx:tsv", "non": "q_asthme", "lo": "début brusque", "ln": "début progressif"}, "q_asthme": {"e": "E3B", "q": "Entend-on des sibilants, avec un débit expiratoire de pointe abaissé ?", "pourquoi": "Le bronchospasme provoque une dyspnée angoissante que l'on prend pour une panique.", "comment": "Le médecin ausculte et mesure le débit expiratoire de pointe et la saturation.", "oui": "dx:asthme", "non": "q_pheo", "lo": "bronchospasme", "ln": "auscultation normale"}, "q_pheo": {"e": "E3B", "q": "Les crises associent-elles céphalées, sueurs et palpitations avec une pression très élevée ?", "pourquoi": "Une tumeur surrénalienne libère des catécholamines par bouffées.", "comment": "Le médecin mesure la pression pendant la crise et dose les métanéphrines.", "oui": "dx:pheo", "non": "q_thyroide", "lo": "crise adrénergique", "ln": "pression normale"}, "q_thyroide": {"e": "E3B", "q": "Le patient maigrit-il malgré l'appétit, avec un tremblement fin et une intolérance à la chaleur ?", "pourquoi": "L'excès d'hormones thyroïdiennes accélère le métabolisme et sensibilise aux catécholamines.", "comment": "Le médecin palpe la thyroïde, cherche une exophtalmie et dose la TSH.", "oui": "dx:thyroide", "non": "imp:somatique", "lo": "hyperthyroïdie", "ln": "aucun profil"}, "q_panique": {"e": "E3C", "q": "Les crises culminent-elles en quelques minutes, et le patient redoute-t-il d'en refaire ?", "pourquoi": "Le système d'alarme se déclenche sans danger, et la peur de la crise suivante entretient le trouble.", "comment": "Le médecin fait décrire la montée et la durée de la crise et recherche l'anxiété anticipatoire et l'évitement.", "oui": "dx:panique", "non": "q_adaptation", "lo": "trouble panique", "ln": "pas de crises"}, "q_adaptation": {"e": "E3C", "q": "L'angoisse a-t-elle commencé dans les trois mois qui suivent un événement stressant identifié ?", "pourquoi": "Un événement qui dépasse les capacités d'adaptation déclenche une anxiété réactionnelle.", "comment": "Le médecin reconstitue la chronologie entre l'événement et les symptômes.", "oui": "dx:adaptation", "non": "imp:psychique", "lo": "réaction à un stress", "ln": "aucun profil"}, "q_depression": {"e": "E3D", "q": "Le patient est-il triste ou a-t-il perdu le plaisir depuis au moins deux semaines ?", "pourquoi": "L'anxiété accompagne souvent une dépression, qui change le traitement et le risque suicidaire.", "comment": "Le médecin recherche les critères de l'épisode dépressif et interroge sur le suicide.", "oui": "dx:depression", "non": "q_tag", "lo": "épisode dépressif", "ln": "humeur conservée"}, "q_tag": {"e": "E3D", "q": "Le patient s'inquiète-t-il de nombreux sujets sans pouvoir se contrôler depuis au moins six mois ?", "pourquoi": "L'attention fixée sur les menaces entretient la tension, la fatigue et l'insomnie.", "comment": "Le médecin vérifie les critères, dont la durée et les symptômes de tension, et écarte une cause somatique.", "oui": "dx:tag", "non": "imp:psychique", "lo": "TAG", "ln": "aucun profil"}}, "impasses": {"substance": {"titre": "Le rôle de la substance reste incertain", "texte": "Le médecin demande un dépistage toxicologique, surveille les signes vitaux et revoit le patient."}, "somatique": {"titre": "Aucune cause somatique ne se confirme", "texte": "Le médecin complète le bilan par une formule sanguine, une TSH et un Holter, puis réévalue la piste psychique."}, "psychique": {"titre": "Aucun trouble psychique ne se confirme", "texte": "Le médecin revoit le patient, recherche un autre trouble anxieux ou un trouble de la personnalité et propose un avis psychiatrique."}}, "sorties": {"panique": [{"q": "S'agit-il d'une première crise encore inexplorée ?", "vers": "q_sca", "pourquoi": "Le médecin écarte d'abord une cause cardiaque, pulmonaire ou métabolique."}], "tag": [{"q": "Le patient a-t-il perdu le plaisir ou parle-t-il de mourir ?", "vers": "q_depression", "pourquoi": "Une dépression ou un risque suicidaire se cachent souvent derrière l'anxiété chronique."}], "adaptation": [{"q": "Le patient exprime-t-il des idées de mort ?", "vers": "q_suicide", "pourquoi": "Un stresseur majeur peut provoquer une crise suicidaire."}], "depression": [{"q": "Le patient a-t-il un plan suicidaire ?", "vers": "q_suicide", "pourquoi": "Le risque suicidaire impose une protection immédiate."}], "sevrage": [{"q": "Le patient devient-il confus ou fébrile ?", "vers": "q_dt", "pourquoi": "Un sevrage alcoolique peut évoluer vers le delirium tremens."}]}, "dx": {"sca": {"id": "sca", "type": "rouge", "label": "Syndrome coronarien aigu", "dx": ["DX.11"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Une oppression thoracique avec angoisse chez un patient à risque impose l'ECG en dix minutes.", "si": "Le patient décrit une oppression avec sueurs et peur de mourir.", "geste": "Le médecin enregistre un ECG, dose la troponine et appelle le 144 si l'ECG montre une ischémie.", "src": "DX.11", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Une plaque se rompt dans une coronaire.", "cascade": "Le muscle cardiaque manque d'oxygène.", "consequence_cible": "L'infarctus et l'arythmie menacent la vie."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué suisse (aigu et prévention secondaire complète)", "colonnes": ["Phase thérapeutique", "Traitement de 1re intention (posologies suisses)", "Alternatives et escalade thérapeutique", "Contre-indications et surveillance"], "lignes": [["Phase aiguë préhospitalière / urgences", "Aspirine 250–500 mg PO à croquer ou IV + héparine (HNF 70–100 UI/kg IV en STEMI, ou fondaparinux 2,5 mg/j SC / énoxaparine 1 mg/kg × 2/j en NSTEMI) + O2 uniquement si SpO2 < 90 %", "Nitroglycérine 0,4–0,8 mg SL si PAS > 90 mmHg et absence d'infarctus VD ; morphine 2–4 mg IV uniquement si douleur sévère réfractaire", "Écarter dissection aortique et hémorragie active avant charge ; jamais de trinitrine après prise de sildénafil/tadalafil."], ["Double antiagrégation plaquettaire (DAPT 12 mois standard)", "Aspirine 100 mg/j PO à vie + prasugrel 60 mg charge puis 10 mg/j PO (ou ticagrélor 180 mg charge puis 90 mg × 2/j PO)", "Si haut risque hémorragique, âge > 75 ans ou anticoagulant oral : clopidogrel 300–600 mg puis 75 mg/j ; ajouter pantoprazole 20–40 mg/j si risque digestif", "Prasugrel contre-indiqué si antécédent d'AVC/AIT ; ne jamais arrêter DAPT avant 6–12 mois sans accord du cardiologue."], ["Prévention secondaire complète (hypolipémiant, IEC, bêtabloquant)", "Atorvastatine 40–80 mg/j PO (ou rosuvastatine 20–40 mg/j) + ramipril 2,5–10 mg/j (IEC) + métoprolol ou bisoprolol si FEVG <= 40 % ou HTA", "Si LDL > 1,4 mmol/L à 4–6 semaines : ajouter ézétimibe 10 mg/j PO puis anti-PCSK9 (évolocumab/alirocumab) selon critères suisses", "Proscrire formellement tous les AINS après SCA ; contrôler créatinine, K+ et bilan hépatique/CPK."], ["Comorbidité anxio-dépressive post-SCA", "Réassurance claire + lorazépam 0,5–1 mg ponctuel uniquement en phase aiguë hospitalière si détresse majeure", "Si épisode dépressif caractérisé persistant : sertraline 50–100 mg/j PO (sûre sur le plan cardiaque)", "Bannir les antidépresseurs tricycliques (arythmogènes) et éviter les benzodiazépines au long cours."]], "fichier": "DX.11.json"}}, "ep": {"id": "ep", "type": "rouge", "label": "Embolie pulmonaire aiguë", "dx": ["DX.12"], "urgence": "immédiat", "famille": "F8 · Ventilation et perfusion", "court": "Une dyspnée brutale avec tachycardie et angoisse impose de calculer le score de Wells ou de Genève.", "si": "Le patient s'essouffle soudain, a le cœur rapide et un facteur de risque de thrombose.", "geste": "Le médecin calcule le score de probabilité, dose les D-dimères si la probabilité est faible et demande un angioscanner si elle est élevée.", "src": "DX.12", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Un caillot migre des veines vers l'artère pulmonaire.", "cascade": "Le cœur droit se dilate et l'oxygénation chute.", "consequence_cible": "Le choc obstructif peut survenir."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué suisse (aigu, thrombolyse, relais >= 3–6 mois et compression)", "colonnes": ["Phase clinique", "Traitement de 1re intention (posologies suisses)", "Alternatives et escalade thérapeutique", "Contre-indications et surveillance"], "lignes": [["Anticoagulation immédiate (EP normotensive, DFG >= 30 mL/min)", "Rivaroxaban 15 mg 2×/j PO (avec repas) pendant 21 jours, ou apixaban 10 mg 2×/j PO pendant 7 jours", "Énoxaparine 1 mg/kg SC 2×/j (ou 1,5 mg/kg × 1/j), obligatoire si cancer digestif hémorragique, grossesse ou relais vers dabigatran/édoxaban", "Vérifier hémoglobine, plaquettes, DFG et absence d'hémorragie active ou de grossesse avant AOD."], ["Insuffisance rénale sévère (DFG < 30 mL/min) ou EP à haut risque", "Héparine non fractionnée (HNF) : bolus IV 80 UI/kg suivi de perfusion continue 18 UI/kg/h ajustée au TCA (1,5–2,5×) ou anti-Xa", "Si EP à haut risque avec choc obstructif : altéplase 100 mg IV sur 2 heures (ou 0,6 mg/kg max 50 mg en 15 min si arrêt imminent)", "Si contre-indication à la thrombolyse : embolectomie chirurgicale ou thrombectomie par cathéter (équipe PERT)."], ["Relais chronique (>= 3 à 6 mois ou long cours)", "Rivaroxaban 20 mg/j PO après 21 jours (ou apixaban 5 mg 2×/j après 7 jours) pendant >= 3 à 6 mois si provoquée", "Au long cours si EP non provoquée, récidive ou cancer actif (doses réduites possibles après 6 mois : apixaban 2,5 mg × 2/j ou rivaroxaban 10 mg/j) ; AVK si SAPL", "Associer bas de compression classe II (20–30 mmHg) si TVP associée ; arrêter définitivement œstroprogestatifs."], ["Suivi hémorragique et fonctionnel", "Contrôle clinique (SpO2, FC, PAS, saignements) et biologique (hémoglobine, clairance créatinine) avant puis à M1 et M3", "Si saignement grave sous anti-Xa : CCP 4 facteurs 25–50 UI/kg IV (ou andexanet alfa selon protocole hospitalier) ; idarucizumab 5 g IV si dabigatran", "Échocardiographie à 3–6 mois si dysfonction VD initiale pour dépister une CTEPH."]], "fichier": "DX.12.json"}}, "hypo": {"id": "hypo", "type": "rouge", "label": "Hypoglycémie sévère", "dx": ["DX.13"], "urgence": "immédiat", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Des sueurs, un tremblement et une confusion chez un diabétique traité imposent la glycémie capillaire.", "si": "Le patient diabétique transpire, tremble et devient confus.", "geste": "Le médecin mesure la glycémie capillaire et resucre selon la fiche.", "src": "DX.13", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "L'insuline ou un sulfamide abaissent trop la glycémie.", "cascade": "Le cerveau manque de glucose et les catécholamines montent.", "consequence_cible": "Le coma et les convulsions suivent."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué de resucrage selon Compendium/AIPS et SwissPedDose", "colonnes": ["Scénario clinique et statut de conscience", "Protocole de resucrage 1re ligne (adulte et pédiatrique)", "Escalade, entretien et contre-indications critiques"], "lignes": [["Patient conscient et capable d'avaler en sécurité (Niveaux 1-2)", "La règle des quinze impose l'ingestion immédiate de 15 g de glucides rapides purs (3 à 4 morceaux de sucre, 150 mL de jus de fruit ou 3 comprimés de dextrose), avec recontrôle capillaire exactement 15 minutes plus tard et répétition de 15 g si la glycémie reste < 4,0 mmol/L.", "Dès que la glycémie dépasse 4,0 mmol/L, le patient consomme une collation de glucides complexes (pain ou biscottes) ; il faut éviter chocolat ou graisses qui ralentissent l'absorption gastrique et bloquent le redressement rapide."], ["Patient inconscient, confus, convulsif ou dysphagique (Niveau 3)", "La voie orale reste formellement interdite (risque d'inhalation mortelle) : le médecin injecte en urgence 30 à 40 mL de G40 ou 40 à 50 mL de G30 IV sur une veine sûre suivis d'un rinçage au NaCl 0,9 % (enfant selon SwissPedDose : glucose 10 % à 2 mL/kg IV lente, soit 0,2 g/kg).", "Hors milieu veineux, les proches administrent le glucagon 1 mg IM/SC (0,5 mg si poids < 25 kg) ou 3 mg en poudre nasale dès 4 ans. Toutefois, le glucagon échoue chez l'alcoolique chronique, le patient dénutri ou l'insuffisant hépatique (glycogène épuisé), où le glucose IV (précédé de thiamine 200-300 mg IV si alcoolisme) reste obligatoire."], ["Hypoglycémie sur sulfonylurée ou surdosage massif en insuline basale", "Après le bolus initial, l'équipe instaure immédiatement une perfusion IV continue de glucose à 5 ou 10 % (100 à 150 mL/h) avec contrôles glycémiques capillaires horaires pendant une hospitalisation obligatoire d'au moins 24 à 48 heures et supplémentation potassique adaptée.", "En cas de rechutes hypoglycémiques répétées sous perfusion continue dans un surdosage en sulfonylurée, l'octréotide 50 à 100 µg SC ou IV toutes les 6 à 8 h inhibe directement l'exocytose d'insuline pancréatique en concertation avec Tox Info Suisse 145."]], "fichier": "DX.13.json"}}, "dt": {"id": "dt", "type": "rouge", "label": "Delirium tremens", "dx": ["DX.14"], "urgence": "immédiat", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une confusion avec tremblement, fièvre et hallucinations quelques jours après l'arrêt de l'alcool signe un delirium tremens.", "si": "Le patient buveur s'agite, tremble, transpire et voit des animaux deux à quatre jours après son dernier verre.", "geste": "Le médecin hospitalise en soins continus, donne une benzodiazépine selon la fiche et de la thiamine avant tout glucose.", "src": "DX.14", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "L'arrêt de l'alcool libère l'excitation glutamatergique.", "cascade": "Le système nerveux s'emballe.", "consequence_cible": "Les convulsions et l'arythmie menacent la vie."}, "traitement": {"titre": "Fenêtre 1 — Protocole de réanimation du delirium tremens (thiamine IV, BZD titrées et rééquilibration)", "colonnes": ["Axe thérapeutique d'urgence", "Protocole de 1re ligne (posologies exactes Compendium/AIPS)", "Escalade USI, adaptations hépatiques et contre-indications"], "lignes": [["Verrou vitaminique B1 et prévention Gayet-Wernicke", "L'équipe administre immédiatement la thiamine (vitamine B1) à la dose de 200 à 300 mg par voie intraveineuse lente sur 30 minutes, répétée 3 fois par jour pendant 3 à 5 jours IMPÉRATIVEMENT AVANT toute perfusion de sérum glucosé, relayée ensuite par 100 à 300 mg/j PO.", "En cas d'hypoglycémie capillaire critique concomitante (< 3,0 mmol/L), la thiamine IV est injectée immédiatement en même temps que le G30/G40 IV sans jamais laisser une perfusion glucosée isolée précipiter un syndrome de Korsakoff définitif."], ["Sédation titrée par benzodiazépines IV (pilotée par RASS / CIWA-Ar)", "Sur foie sain sans insuffisance respiratoire sévère, le protocole utilise le diazépam 5 à 10 mg IV lents toutes les 5 à 10 minutes jusqu'à sédation calme (cible RASS 0 à -1), suivi d'entretien adapté et d'une décroissance orale progressive sur 5 à 7 jours dès stabilisation.", "En cas de cirrhose hépatique, d'âge très avancé ou d'insuffisance respiratoire chronique, il faut choisir le lorazépam 1 à 4 mg IV toutes les 10 à 15 minutes (ou oxazépam 15 à 30 mg PO dès reprise orale) grâce à la glycuroconjugaison. En cas de résistance aux fortes doses de BZD, le passage en réanimation associe intubation et propofol ou dexmédétomidine ; neuroleptiques seuls et phénytoïne sont proscrits."], ["Hydratation, correction électrolytique et prévention des rechutes", "L'équipe perfuse 2 à 4 L/24 h de cristalloïdes isotoniques (NaCl 0,9 % ou Ringer-Lactate) pour traiter déshydratation et rhabdomyolyse, avec correction agressive de l'hypomagnésémie (sulfate de magnésium 2 à 4 g IV), du potassium (KCl sous scope) et du phosphore.", "Une fois l'épisode aigu guéri en 3 à 5 jours et les BZD sevrées, la prévention des rechutes propose acamprosate 666 mg 3 fois/j PO (sûr sur le foie mais contre-indiqué si DFG bas) ou naltrexone 50 mg/j PO (contre-indiquée si hépatite aiguë ou opioïdes)."]], "fichier": "DX.14.json"}}, "suicide": {"id": "suicide", "type": "rouge", "label": "Crise d'angoisse avec risque suicidaire imminent", "dx": ["DX.15"], "urgence": "immédiat", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Un plan suicidaire précis avec accès aux moyens impose la protection immédiate.", "si": "Le patient angoissé dit qu'il veut mourir et décrit comment il le ferait.", "geste": "Le médecin interroge directement sur les idées, le plan et les moyens, ne laisse pas le patient seul et organise une hospitalisation.", "src": "DX.15", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "L'angoisse intense rétrécit les solutions perçues.", "cascade": "Le désespoir et l'impulsivité s'additionnent.", "consequence_cible": "Le passage à l'acte peut survenir à tout moment."}, "traitement": {"titre": "Fenêtre 1 — Protocole d'urgence suicidaire, anxiolyse ponctuelle et sécurisation des ordonnances", "colonnes": ["Phase de prise en charge", "Mesures immédiates et posologies sécurisées (Compendium/AIPS)", "Escalade légale (PAFA) et prescriptions strictement proscrites"], "lignes": [["Mise en sécurité physique immédiate aux urgences ou au cabinet", "L'équipe assure dès la première minute une surveillance visuelle continue 1:1 (ne jamais laisser le patient seul même aux toilettes), retire discrètement sacs, médicaments, ceinture, lacets, câbles et objets tranchants, installe le patient dans un local sécurisé et délivre un accueil empathique calme non jugeant reconnaissant l'intensité de la souffrance morale.", "Si le patient tente de fuir en état de péril vital imminent malgré l'alliance tentée, une protection physique calme coordonnée est maintenue ; il est strictement proscrit d'appliquer des protocoles somatiques inutiles de traumatologie ou de laisser conduire le patient vers l'hôpital."], ["Anxiolyse d'urgence ponctuelle et gestion d'une agitation aiguë", "En cas d'angoisse extrême ou d'agitation anxieuse sévère rebelle à la désescalade verbale, le médecin administre du lorazépam 1 à 2,5 mg par voie orale, sublinguale ou intramusculaire (ajusté à 0,5-1 mg chez le sujet âgé). En cas de raptus psychotique délirant avec hallucinations impératives, l'olanzapine 5 à 10 mg PO ou IM (ou halopéridol 2,5 à 5 mg sous contrôle QTc) est décidée avec le psychiatre.", "Il est formellement contre-indiqué d'injecter simultanément une benzodiazépine parentérale et de l'olanzapine IM (risque d'arrêt cardiorespiratoire). Lorsque le patient refuse l'hospitalisation vitale tout en ayant perdu son discernement (CC article 16), le médecin ordonne un PAFA (CC articles 426 ss) et organise le transfert par ambulance du 144."], ["Traitement de fond et sécurisation des délivrances ambulatoires", "Le traitement étiologique du trouble sous-jacent utilise en première ligne des ISRS sûrs en surdosage (sertraline 50 à 150 mg/j ou escitalopram 10 à 20 mg/j) avec contrôle obligatoire à J7-J14 pour dépister une levée d'inhibition suicidaire, ou du lithium sous contrôle strict dans le trouble bipolaire (effet anti-suicidaire démontré).", "En post-crise suicidaire, il est impératif de proscrire les antidépresseurs tricycliques cardiotoxiques et les grands conditionnements médicamenteux : toute ordonnance exige une délivrance fractionnée hebdomadaire en pharmacie ou quotidienne via les proches ou Spitex/CMS."]], "fichier": "DX.15.json"}}, "stimulants": {"id": "stimulants", "type": "profil", "label": "Intoxication par stimulants", "dx": ["DX.9"], "urgence": "urgent", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une mydriase avec tachycardie et sueurs après une prise de cocaïne ou d'amphétamines signe un syndrome sympathomimétique.", "si": "Le patient agité a les pupilles dilatées, le cœur rapide et transpire après une soirée.", "geste": "Le médecin interroge sur les substances, enregistre un ECG, mesure la température et calme par une benzodiazépine.", "src": "DX.9", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les stimulants libèrent et bloquent la recapture des catécholamines.", "cascade": "Le cœur et la température s'emballent.", "consequence_cible": "L'infarctus, l'AVC et l'hyperthermie menacent."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué, posologies suisses et verrou de sécurité", "colonnes": ["Palier et situation clinique", "Traitement de 1re intention (posologies suisses)", "Escalade thérapeutique et antidotes", "Contre-indications absolues et surveillance"], "lignes": [["1re ligne : agitation anxieuse, tachycardie, HTA sous stimulant", "Mise au calme, monitoring continu, hydratation adaptée (1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV) + lorazépam 1–2,5 mg PO/IV (ou diazépam 5–10 mg IV lent)", "Répéter lorazépam 1–2 mg IV ou diazépam 5 mg IV toutes les 10–15 minutes jusqu'à sédation calme", "Vérifier DFG, grossesse et allergies ; éviter toute prescription systématique inutile de paracétamol."], ["Douleur thoracique ou poussée hypertensive sous cocaïne", "Benzodiazépines IV titrées en priorité absolue + aspirine 250–500 mg PO/IV (après exclusion dissection) + nitroglycérine SL ou IV", "Si HTA ou spasme réfractaire aux BZD + nitrés : nicardipine IV titrée ou phentolamine 1–5 mg IV (avis Tox Info 145)", "CONTRE-INDICATION ABSOLUE des bêtabloquants purs (propranolol, métoprolol) sous cocaïne (vasospasme mortel)."], ["Hyperthermie > 39 °C et/ou rhabdomyolyse (CK > 5×N)", "Refroidissement externe actif immédiat (brumisation, ventilation, glace aux plis) + NaCl 0,9 % froid 1000–2000 mL IV (objectif diurèse > 1–2 mL/kg/h)", "Si hyperthermie ou agitation réfractaire : intubation en séquence rapide en soins intensifs avec curarisation non dépolarisante", "Bannir succinylcholine si hyperkaliémie ou rhabdomyolyse suspectée ; bannir dantrolène hors anesthésie."], ["Élargissement QRS (> 100 ms) ou psychose agitée persistante", "Si QRS élargi sous cocaïne : bicarbonate de sodium 8,4 % 1–2 mEq/kg IV en bolus lent avec contrôle ECG immédiat", "Si psychose hallucinatoire dangereuse malgré BZD élevées : olanzapine 5–10 mg PO/IM après vérification QTc", "Éviter l'halopéridol en 1re intention (abaissement du seuil convulsif et allongement du QTc)."]], "fichier": "DX.9.json"}}, "serotonine": {"id": "serotonine", "type": "profil", "label": "Syndrome sérotoninergique", "dx": ["DX.16"], "urgence": "urgent", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une agitation avec myoclonies et hyperréflexie après l'ajout d'un médicament sérotoninergique signe un syndrome sérotoninergique.", "si": "Le patient sous antidépresseur s'agite, transpire et présente des secousses après un nouveau traitement.", "geste": "Le médecin recherche les co-prescriptions, arrête les agents en cause, mesure la température et hospitalise.", "src": "DX.16", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "L'association de médicaments accumule la sérotonine dans les synapses.", "cascade": "Les récepteurs sérotoninergiques s'activent à l'excès.", "consequence_cible": "L'hyperthermie et la rigidité peuvent tuer."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué du syndrome sérotoninergique (Compendium/AIPS et Tox Info 145)", "colonnes": ["Gravité et contexte clinique", "Traitement étiologique et posologies exactes (adulte et pédiatrique)", "Escalade en réanimation et proscriptions vitales absolues"], "lignes": [["Règle universelle immédiate (toute gravité)", "Le médecin interrompt immédiatement et sans exception l'ensemble des agents sérotoninergiques en cours (ISRS, IRSN, tramadol, fentanyl, triptans, ondansétron, linézolide, dextrométhorphane, millepertuis). L'hydratation IV par NaCl 0,9 % assure une diurèse >= 100-150 mL/h (2 mL/kg/h chez l'enfant) contre la myoglobinurie.", "Il faut proscrire formellement le paracétamol et les AINS pour traiter l'hyperthermie sérotoninergique car la fièvre résulte d'une contraction musculaire périphérique et non du thermostat hypothalamique ; la contention mécanique sans sédation est également proscrite (aggrave la rhabdomyolyse)."], ["Contrôle neurovégétatif et musculaire (formes légères à modérées)", "Les benzodiazépines constituent la première ligne symptomatique : diazépam 5 à 10 mg IV lents toutes les 10 à 15 minutes chez l'adulte (0,2 mg/kg IV selon SwissPedDose) ou lorazépam 1 à 2 mg IV/PO jusqu'à sédation calme, diminution du clonus et normalisation thermique.", "En présence d'une forme modérée rebelle aux benzodiazépines ou d'une forme sévère, l'équipe ajoute la cyproheptadine (antagoniste 5-HT2A) : charge 12 mg PO ou par sonde nasogastrique (broyée), suivie de 2 mg toutes les 2 heures jusqu'à amélioration clinique, puis 4 à 8 mg/6 h (max 32 mg/24 h ; enfant 0,25 mg/kg/24 h)."], ["Forme sévère ou fulminante (température > 40 °C ou rigidité thoracique)", "Le patient est transféré en soins intensifs : intubation trachéale urgente sous sédation profonde (propofol ou midazolam) et curarisation continue NON dépolarisante par rocuronium ou cisatracurium, couplée à un refroidissement physique agressif (cible < 38,5 °C) et cyproheptadine par sonde gastrique.", "Il est FORMELLEMENT INTERDIT d'utiliser la succinylcholine lors de l'intubation en séquence rapide en raison du risque d'arrêt cardiaque hyperkaliémique fatal sur rhabdomyolyse. Proscrire aussi bromocriptine, halopéridol et chlorpromazine ; coordonner avec Tox Info Suisse 145."]], "fichier": "DX.16.json"}}, "sevrage": {"id": "sevrage", "type": "profil", "label": "Syndrome de sevrage léger à modéré", "dx": ["DX.6"], "urgence": "urgent", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Un tremblement, des sueurs et une angoisse quelques heures après l'arrêt d'une substance signent un sevrage.", "si": "Le patient tremble et s'angoisse le matin ou après l'arrêt d'une benzodiazépine.", "geste": "Le médecin précise la substance, la dose et l'heure de la dernière prise, évalue la gravité par un score et traite selon la fiche.", "src": "DX.6", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'arrêt d'un dépresseur laisse le cerveau en hyperexcitabilité.", "cascade": "Les catécholamines augmentent.", "consequence_cible": "Le sevrage peut évoluer vers les convulsions."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet Compendium/AIPS, verrou thiamine et relais anti-rechute", "colonnes": ["Axe thérapeutique", "Molécules et posologies suisses validées (AIPS)", "Escalade et adaptation organique", "Verrous de sécurité et suivi"], "lignes": [["Prophylaxie et traitement Gayet-Wernicke (PRIORITAIRE)", "Thiamine (vitamine B1) 200 à 300 mg IV ou PO 3 fois/jour pendant 3–5 jours ; relais 100 à 300 mg/j PO", "Si suspicion clinique de Gayet-Wernicke (confusion, ataxie, nystagmus) : 500 mg IV lent sur 30 min/8 h pendant 3–5 j", "VERROU ABSOLU : administrer IMPÉRATIVEMENT AVANT tout sérum glucosé ; jamais de glucose isolé préalable."], ["Titration BZD (si foie altéré ou sujet âgé)", "Oxazépam 15 à 30 mg PO ou Lorazépam 1 à 2,5 mg PO/IV dès CIWA-Ar >= 8–10 toutes les 1–4 h", "Décroissance progressive sur 5 à 7 jours dès stabilisation (CIWA-Ar < 8 sur 24 h)", "Glucuronoconjugués sans métabolite actif : éviter accumulation et sédation retardée en cirrhose."], ["Titration BZD (adulte foie sain sans cirrhose)", "Diazépam 5 à 10 mg PO ou IV toutes les 1–4 h selon CIWA-Ar (escalade jusqu'à sédation calme)", "Auto-décroissance naturelle par demi-vie longue ; relayer ensuite sans renouvellement à la sortie", "Contre-indiqué si insuffisance hépatique ou respiratoire sévère ; surveiller vigilance et SpO2."], ["Correction ionique et hydratation", "Hydratation NaCl 0,9 % ou PO + Sulfate de magnésium 1–2 g IV/j + KCl et phosphate selon bilan", "Contrôle ionogramme toutes les 12–24 h en phase aiguë et surveillance QTc à l'ECG", "Ne jamais perfuser de soluté glucosé avant injection préalable de vitamine B1."]], "fichier": "DX.6.json"}}, "tsv": {"id": "tsv", "type": "profil", "label": "Tachycardie supraventriculaire paroxystique", "dx": ["DX.8"], "urgence": "urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Des palpitations qui commencent et s'arrêtent d'un coup signent une tachycardie paroxystique.", "si": "Le patient décrit un cœur qui s'emballe soudain et s'arrête aussi brutalement.", "geste": "Le médecin fait mimer la cadence, enregistre un ECG pendant la crise et essaie une manœuvre vagale.", "src": "DX.8", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Un circuit de réentrée tourne dans le nœud ou par une voie accessoire.", "cascade": "Le cœur bat très vite et régulièrement.", "consequence_cible": "Le débit baisse et l'angoisse augmente."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet Compendium/AIPS, escalade et ablation curative", "colonnes": ["Phase de prise en charge", "Médicaments et posologies suisses validées (AIPS)", "Escalade et traitement curatif définitif", "Contre-indications absolues et surveillance"], "lignes": [["Réduction aiguë 1re intention (stable)", "Manœuvre de Valsalva modifiée ; si échec : Adénosine 6 mg IV flash puis 12 mg IV flash (éventuellement 2e dose 12 mg) dans grosse veine proximale + rinçage 20 mL NaCl 0,9 %", "Si instabilité hémodynamique d'emblée ou échec complet : cardioversion électrique synchronisée 50–100 J", "ADÉNOSINE CONTRE-INDIQUÉE si asthme sévère, BAV 2e/3e degré ou FA irrégulière à QRS larges sur WPW (risque FV)."], ["Alternative aiguë si asthme (QRS fins sans WPW)", "Vérapamil 2,5 à 5 mg IV lent sur 2–3 minutes (répétable à 10 min max 10 mg) ou Métoprolol 2,5–5 mg IV lent si pas d'asthme", "Cardioversion électrique synchronisée si mauvaise tolérance ou échec", "Ne jamais associer vérapamil IV et bêtabloquant IV (risque de bloc complet et choc cardiogénique)."], ["Traitement curatif définitif de référence", "Ablation endocavitaire par radiofréquence (ou cryoablation) de la voie lente nodale ou de la voie accessoire de Kent", "Succès curatif > 95 % avec arrêt complet de tout médicament cardiaque au long cours", "Informer sur le risque faible (< 1 %) de BAV complet ; avis urgent si syndrome de WPW symptomatique."], ["Prévention médicamenteuse (attente ou refus ablation)", "Métoprolol 25 à 100 mg/j PO (ou Bisoprolol 2,5 à 10 mg/j) OU Vérapamil LP 120 à 240 mg/j PO (uniquement si ECG sans onde delta)", "Stratégie pill-in-the-pocket possible si crises très rares ; Flécaïnide sur cœur sain si WPW en attente d'ablation", "Proscrire vérapamil, diltiazem et digoxine au long cours en cas de pré-excitation WPW patente."]], "fichier": "DX.8.json"}}, "asthme": {"id": "asthme", "type": "profil", "label": "Asthme aigu mimant une crise d'angoisse", "dx": ["DX.7"], "urgence": "urgent", "famille": "F8 · Ventilation et perfusion", "court": "Des sibilants avec un débit expiratoire bas signent un bronchospasme et non une panique.", "si": "Le patient atopique s'essouffle et siffle après une exposition.", "geste": "Le médecin ausculte, mesure le débit expiratoire de pointe et la saturation et donne un bronchodilatateur.", "src": "DX.7", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les bronches se contractent et s'enflamment.", "cascade": "L'air reste piégé et le travail respiratoire augmente.", "consequence_cible": "L'hypoxie peut s'installer."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet Compendium/AIPS, escalade et contre-indication des sédatifs", "colonnes": ["Étape et gravité", "Prescription suisse de référence (posologies AIPS)", "Escalade thérapeutique et traitement de fond", "Contre-indications absolues et surveillance"], "lignes": [["Oxygénothérapie et bronchodilatateur 1re ligne", "O2 titré si SpO2 < 94 % (cible 94–98 %) + Salbutamol inhalé : 4–10 bouffées (100 µg) en chambre d'inhalation ou 2,5–5 mg nébulisés toutes les 20 minutes × 3", "Nébulisation continue si crise sévère ; contrôler kaliémie si doses répétées élevées", "CONTRE-INDICATION ABSOLUE : zéro benzodiazépine, opioïde ou sédatif en crise grave (dépression respiratoire fatale)."], ["Ajout anticholinergique (crise modérée à sévère)", "Bromure d'ipratropium : 0,5 mg nébulisé (ou 4–8 bouffées de 20 µg en chambre d'inhalation) toutes les 20 min pendant 1 heure avec le salbutamol", "Poursuite toutes les 4–6 h si hospitalisation puis arrêt après stabilisation aiguë", "Éviter projection oculaire directe (risque de mydriase ou glaucome aigu par fermeture d'angle)."], ["Corticothérapie systémique précoce", "Prednisone 40 à 50 mg PO en 1 prise dès la 1re heure (ou Méthylprednisolone 80–125 mg IV si voie orale impossible) pendant 5 à 7 jours", "Pas de décroissance progressive nécessaire si durée <= 10 jours ; surveiller glycémie si diabète", "Ne jamais retarder la corticothérapie car le délai d'efficacité est de 4 à 6 heures."], ["Escalade asthme aigu grave réfractaire", "Sulfate de magnésium 2 g IV perfusés en 20 minutes sous monitorage continu + préparation éventuelle de ventilation mécanique", "Si anaphylaxie associée : adrénaline 0,3–0,5 mg IM face antérolatérale de cuisse immédiate", "Surveiller hypotension/bradycardie sous magnésium IV ; zéro antibiothérapie systématique sans foyer."]], "fichier": "DX.7.json"}}, "pheo": {"id": "pheo", "type": "profil", "label": "Phéochromocytome", "dx": ["DX.10"], "urgence": "urgent", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Des crises de céphalées, sueurs et palpitations avec hypertension signent peut-être un phéochromocytome.", "si": "Le patient fait des crises de palpitations, de sueurs et de maux de tête avec une pression très élevée.", "geste": "Le médecin mesure la pression pendant la crise et dose les métanéphrines avant toute imagerie.", "src": "DX.10", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Une tumeur surrénalienne libère des catécholamines par bouffées.", "cascade": "La pression et le cœur s'emballent par crises.", "consequence_cible": "Une crise hypertensive peut léser le cœur et le cerveau."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué, posologies suisses et verrou de sécurité alpha avant bêta", "colonnes": ["Phase de prise en charge", "Traitement de 1re intention (posologies suisses)", "Escalade et gestion péri-opératoire", "Contre-indications absolues et surveillance"], "lignes": [["Crise hypertensive aiguë aux urgences / soins intensifs", "Urapidil 10–25 mg IV lent puis 2–9 mg/h IV (ou phentolamine 1–5 mg IV titrée) + hydratation NaCl 0,9 % 500–1000 mL IV si absence d'OAP", "Adjonction ou relais par nicardipine 1–5 mg/h IV (max 15 mg/h) pour baisser la PAM de 20–25 %", "VERROU MORTEL : JAMAIS de bêtabloquant seul (même labétalol) sous peine d'OAP et de crise paradoxale fatale."], ["Préparation préopératoire obligatoire (10 à 14 jours)", "Alpha-bloquant EN PREMIER : doxazosine 1 mg/j PO titrée vers 4–16 mg/j (ou phénoxybenzamine 10 mg × 2/j titrée jusqu'à 40–100 mg/j) + hydratation 1,5–2 L/j", "Après >= 3–5 jours d'alpha-blocage si FC > 100–110/min : ajouter métoprolol 25–50 mg × 2/j PO ou propranolol 10–40 mg 2–3×/j", "Objectif Roizen : TA < 130/80 mmHg couché, PAS > 90 mmHg debout ; vérifier DFG, grossesse et allergies."], ["Traitement curatif et suites post-opératoires immédiates", "Surrénalectomie coelioscopique en centre expert + surveillance 24–48 h en soins continus (hydratation IV si hypotension après clampage)", "Si surrénalectomie bilatérale : hydrocortisone 15–25 mg/j PO + fludrocortisone 0,05–0,1 mg/j à vie ; glucose IV si hypoglycémie rebond", "Contrôler glycémie horaire 24 h post-op ; éviter métoclopramide, tricycliques, IRSN et paracétamol inutile."], ["Relais, suivi biologique et prévention secondaire", "Ajustement thérapeutique à 48–72 h selon TA et biologie (NFS, créatinine, électrolytes) ; métanéphrines de contrôle à 2–6 semaines", "Maladie métastatique inopérable (SDHB) : radiothérapie métabolique MIBG I-131 ou thérapie ciblée en colloque spécialisé", "Dosage annuel des métanéphrines à vie obligatoire pour dépister récidive ou métastase tardive."]], "fichier": "DX.10.json"}}, "thyroide": {"id": "thyroide", "type": "profil", "label": "Hyperthyroïdie", "dx": ["DX.5"], "urgence": "semi-urgent", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une nervosité avec perte de poids, tremblement et intolérance à la chaleur fait doser la TSH.", "si": "Le patient maigrit malgré l'appétit, tremble, transpire et dort mal.", "geste": "Le médecin palpe la thyroïde, recherche une exophtalmie et dose la TSH et la T4 libre.", "src": "DX.5", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La thyroïde produit trop d'hormones.", "cascade": "Le métabolisme et la sensibilité aux catécholamines augmentent.", "consequence_cible": "L'arythmie et l'amaigrissement suivent."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet Compendium/AIPS, escalade et sécurité hématologique", "colonnes": ["Ligne et contexte clinique", "Molécules et posologies suisses (AIPS)", "Escalade, relais et durée", "Contre-indications et surveillance critique"], "lignes": [["1re ligne symptomatique adrénergique", "Propranolol 40 à 80 mg PO toutes les 6 à 8 heures dès le diagnostic", "Décroissance progressive et arrêt dès normalisation de la T4 libre et FC < 80/min", "Vérifier impérativement absence d'asthme, BPCO spastique ou BAV 2e/3e degré (si asthme : diltiazem)."], ["1re ligne freinatrice (Basedow hors 1er T)", "Carbimazole 10 à 40 mg/j PO en 1 à 2 prises (jusqu'à 60 mg/j si forme sévère)", "Titration dégressive vers 5 à 15 mg/j sur 12 à 18 mois selon T4L à 3–4 semaines", "Consigne écrite NFS URGENTE si fièvre, odontalgie ou angine (agranulocytose 0,2 à 0,5 %) ; arrêt immédiat."], ["Grossesse 1er trimestre ou crise thyréotoxique", "Propylthiouracile (PTU) 100 à 300 mg/j PO (ou 200 mg/4 h PO/SNG en crise thyréotoxique)", "Relais du PTU vers le carbimazole au 2e trimestre (limiter hépatotoxicité maternelle)", "Surveillance transaminases et signes d'hépatite (ictère, prurit) ; PTU évité hors 1er T et crise."], ["Protocole complet crise thyréotoxique (USI)", "PTU 200 mg/4 h + Propranolol 1–2 mg IV lent (puis PO) + Hydrocortisone 100 mg IV/8 h + Lugol 8–10 gouttes/8 h", "Administer impérativement le Lugol 1 heure APRÈS la première dose de PTU (bloquer synthèse avant iode)", "Éviter aspirine/salicylés ; traiter facteur déclenchant ; relais oral après contrôle thermique et FC."]], "fichier": "DX.5.json"}}, "panique": {"id": "panique", "type": "profil", "label": "Trouble panique", "dx": ["DX.2"], "urgence": "semi-urgent", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Des attaques soudaines qui culminent en quelques minutes, avec peur d'en refaire, signent un trouble panique.", "si": "Le patient fait des crises brutales de palpitations, d'étouffement et de peur de mourir, puis redoute la prochaine.", "geste": "Le médecin vérifie que le bilan somatique est normal, explique le mécanisme et propose une thérapie cognitivo-comportementale.", "src": "DX.2", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le système d'alarme se déclenche sans danger réel.", "cascade": "Les sensations du corps sont interprétées comme une catastrophe.", "consequence_cible": "L'évitement et l'anxiété anticipatoire s'installent."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré suisse (Compendium / AIPS), titration anti-panique et secours", "colonnes": ["Phase et classe thérapeutique", "Posologies suisses validées (titration lente obligatoire)", "Escalade, durée et sevrage progressif", "Contre-indications, pièges et surveillance"], "lignes": [["Phase aiguë : secours ponctuel uniquement", "Lorazépam 0,5 à 1 mg PO ou sublingual (maximum 1-2,5 mg en urgence aiguë sévère) après exclusion somatique complète", "Délivrance limitée à quelques comprimés sans renouvellement ; relais immédiat par TCC et ISRS si trouble panique avéré", "JAMAIS de benzodiazépine chronique ; éviter le sac en papier si doute hypoxémique ; bannir halopéridol/olanzapine en ambulatoire."], ["1re ligne fond : Sertraline ou Escitalopram", "Sertraline 12,5-25 mg/j PO 7 j puis 50-150 mg/j le matin ; ou Escitalopram 5 mg/j PO 7 j puis 10-20 mg/j le matin", "Évaluation PDSS à 4-6 semaines ; maintien obligatoire >= 6 à 12 mois après rémission puis sevrage sur 6-12 semaines", "Titration très lente indispensable J1-J10 pour éviter crises paradoxales ; surveiller QTc sous escitalopram (max 10 mg/j si > 65 ans)."], ["1re ligne alternative : Paroxétine", "Paroxétine 10 mg/j PO le matin pendant 7 jours puis 20 à 40 mg/j (maximum 60 mg/j selon tolérance)", "Efficace sur trouble panique et agoraphobie ; maintien >= 6-12 mois ; décroissance très lente en fin de traitement", "Syndrome de sevrage marqué si oubli ; effets anticholinergiques et prise de poids ; forte inhibition CYP2D6."], ["2e ligne : Venlafaxine retard", "Venlafaxine retard 37,5 mg/j PO le matin 7 jours puis 75 à 225 mg/j en une prise quotidienne au repas", "Indiquée après échec ou intolérance à un premier ISRS bien conduit sur 8 semaines ; maintien 6-12 mois", "Surveiller pression artérielle si >= 150 mg/j ; éviter arrêt brutal ; jamais de rispéridone ni quétiapine en 1re ligne."]], "fichier": "DX.2.json"}}, "depression": {"id": "depression", "type": "profil", "label": "Épisode dépressif avec anxiété", "dx": ["DX.4"], "urgence": "semi-urgent", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une tristesse ou une perte de plaisir depuis au moins deux semaines avec anxiété signe un épisode dépressif.", "si": "Le patient anxieux a perdu le plaisir, se réveille tôt et se sent sans valeur.", "geste": "Le médecin recherche les critères de l'épisode dépressif et le risque suicidaire et propose un traitement.", "src": "DX.4", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les systèmes de la sérotonine et du stress se dérèglent.", "cascade": "L'humeur baisse et l'anxiété s'y ajoute.", "consequence_cible": "Le risque suicidaire augmente."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré suisse (Compendium / AIPS), sécurité J7-J14 et escalade", "colonnes": ["Ligne thérapeutique", "Posologies suisses validées (titration prudente)", "Calendrier de suivi, durée et relais", "Contre-indications et pièges absolus"], "lignes": [["1re ligne : ISRS (efficace dépression + anxiété)", "Sertraline 25 mg/j PO 7 j puis 50-150 mg/j le matin ; ou Escitalopram 5 mg/j PO 4-7 j puis 10-20 mg/j le matin (max 10 mg/j si > 65 ans)", "Réévaluation hebdomadaire J7-J14 (levée d'inhibition) ; PHQ-9/GAD-7 à 4-6 semaines ; maintien >= 6-12 mois après rémission", "Ordonnance fractionnée si risque suicidaire ; éviter tricycliques létaux ; vérifier QTc (escitalopram) et natrémie si âgé."], ["1re/2e ligne : IRSN ou Mirtazapine", "Venlafaxine retard 37,5 mg/j puis 75-225 mg/j ; Duloxétine 30 mg/j puis 60-120 mg/j ; Mirtazapine 15-45 mg/j PO le soir si insomnie et anorexie", "Indiqués d'emblée si douleur/insomnie majeure ou en relais si échec ISRS à S6-S8 ; maintien >= 6-12 mois (>= 2 ans si récidives)", "Surveiller PA sous venlafaxine >= 150 mg/j ; ne pas arrêter brutalement ; JAMAIS rispéridone ni quétiapine en 1re ligne."], ["Secours bref éventuel d'agitation aiguë", "Lorazépam 0,5-1 mg PO ponctuellement sur 1 à 2 semaines maximum en attente d'action de l'antidépresseur", "Délivrance strictement limitée avec date d'arrêt fixée ; réévaluation sécuritaire rapprochée", "Proscrire benzodiazépine en monothérapie ou au long cours ; bannir halopéridol/olanzapine systématiques en ambulatoire."], ["Dépression résistante, psychotique ou mélancolique", "Avis psychiatrique : potentialisation spécialisée (lithium ou antipsychotique atypique uniquement si forme psychotique/résistante) ou ECT", "Surveillance métabolique (poids, glycémie, lipides, QTc) et hématologique/rénale selon molécule spécialisée", "Exclure d'abord une bipolarité cachée, une hypothyroïdie, une alcoolisation ou une mauvaise observance."]], "fichier": "DX.4.json"}}, "adaptation": {"id": "adaptation", "type": "profil", "label": "Trouble de l'adaptation avec anxiété", "dx": ["DX.3"], "urgence": "semi-urgent", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une anxiété qui suit un stresseur identifié depuis moins de trois mois signe un trouble de l'adaptation.", "si": "Le patient s'angoisse depuis une séparation, un licenciement ou un deuil.", "geste": "Le médecin établit le lien avec l'événement, soutient le patient et l'aide à résoudre le problème.", "src": "DX.3", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Un événement dépasse les capacités d'adaptation du patient.", "cascade": "Le stress persiste au-delà de l'attendu.", "consequence_cible": "Le trouble peut évoluer vers une dépression."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué suisse (Compendium / AIPS), sobriété pharmacologique et escalade", "colonnes": ["Stratégie thérapeutique", "Conduite et posologies suisses validées", "Critères d'escalade et durée", "Proscriptions absolues et pièges"], "lignes": [["1re ligne absolue : prise en charge non pharmacologique", "Aucun médicament psychotrope ni somatique systématique en 1re intention : écoute active, hygiène du sommeil, arrêt de travail bref de 5 à 14 jours si surcharge aiguë", "Réévaluation clinique obligatoire à 2-4 semaines ; orientation psychothérapie brève si détresse persistante", "NE JAMAIS prescrire d'antidépresseur en 1re intention ni d'antipsychotique ; proscrire examens ou traitements superflus."], ["Aide naturelle ou ponctuelle sur l'insomnie réactionnelle", "Mesures comportementales strictes ; éventuellement extrait sec de valériane 450-600 mg le soir PO ou mélatonine 2 mg LP le soir sur courte durée", "Durée limitée à 2 à 4 semaines maximum durant le pic émotionnel initial avec réévaluation du rythme veille-sommeil", "Éviter benzodiazépines et Z-drugs au long cours ; ne jamais associer à l'alcool."], ["Secours exceptionnel de crise suicidaire ou insomnie majeure aiguë", "Si détresse extrême aiguë brève : lorazépam 0,5-1 mg PO ponctuel sur quelques jours au maximum avec réévaluation sécuritaire immédiate", "Délivrance strictement limitée sans renouvellement ; hospitalisation ou PAFA (CC article 426) si danger suicidaire aigu", "JAMAIS de benzodiazépine chronique ; proscrire rispéridone, quétiapine, halopéridol ou olanzapine en ambulatoire."], ["Escalade en cas de reclassement diagnostique (> 6 mois ou bascule dépressive)", "Si évolution confirmée vers TAG ou dépression caractérisée : sertraline 25 mg puis 50-150 mg/j ou escitalopram 5 mg puis 10-20 mg/j PO le matin", "Suivi J7-J14 (risque suicidaire), évaluation à 4-6 semaines et maintien >= 6-12 mois après rémission", "Titration lente J1-J7 ; vérifier ECG/QTc sous escitalopram et natrémie chez le sujet âgé."]], "fichier": "DX.3.json"}}, "tag": {"id": "tag", "type": "profil", "label": "Trouble anxieux généralisé", "dx": ["DX.1"], "urgence": "chronique", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Des inquiétudes sur plusieurs domaines, difficiles à contrôler depuis au moins six mois, signent un trouble anxieux généralisé.", "si": "Le patient s'inquiète de tout, est tendu, fatigable et dort mal depuis des mois.", "geste": "Le médecin vérifie les critères, écarte une cause somatique et propose une thérapie cognitivo-comportementale et un traitement selon la fiche.", "src": "DX.1", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'attention se fixe sur les menaces possibles.", "cascade": "L'inquiétude entretient la tension musculaire et l'insomnie.", "consequence_cible": "Le fonctionnement quotidien se dégrade."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré suisse (Compendium / AIPS), escalade et précautions", "colonnes": ["Ligne thérapeutique", "Molécules et posologies suisses validées", "Escalade, relais et durée de traitement", "Pièges, contre-indications et surveillance"], "lignes": [["1re ligne : ISRS (titration lente J1-J7)", "Escitalopram 5 mg/j PO 4-7 jours puis 10-20 mg/j le matin ; ou Sertraline 25 mg/j PO 7 jours puis 50-150 mg/j le matin", "Évaluation GAD-7 à 4-6 semaines ; augmentation par paliers si réponse partielle ; maintien >= 6-12 mois après rémission", "Prévenir l'exacerbation anxieuse transitoire J1-J10 ; vérifier QTc (max 10 mg/j escitalopram si > 65 ans) et natrémie."], ["1re/2e ligne : IRSN", "Venlafaxine retard 37,5 mg/j PO puis 75-225 mg/j le matin ; ou Duloxétine 30 mg/j puis 60-120 mg/j PO au repas", "Indiqués d'emblée si douleurs somatiques ou dépression comorbide, ou en relais après échec ou intolérance d'un premier ISRS", "Surveiller PA sous venlafaxine >= 150 mg/j ; éviter arrêt brutal (syndrome de discontinuation) ; prudence si DFG < 30 mL par minute sous duloxétine."], ["Option alternative 1re/2e ligne : Prégabaline", "Prégabaline 75 mg/j le soir puis 150-600 mg/j PO en 2 à 3 prises (délai d'action anxiolytique rapide 1-2 semaines)", "Alternative si intolérance ou contre-indication aux ISRS et IRSN ; arrêt toujours progressif sur >= 1-2 semaines", "Adapter à la clairance rénale ; surveiller somnolence, vertiges, prise de poids et potentiel de mésusage addictif."], ["Recours ponctuel bref (hors traitement de fond)", "Lorazépam 0,5-1 mg PO ponctuel (max 1-2,5 mg/j exceptionnellement) sur une durée strictement limitée à 2-4 semaines", "Uniquement comme pont transitoire en détresse aiguë lors de l'initiation de l'ISRS avec date d'arrêt fixée dès J1", "JAMAIS de benzodiazépines au long cours ; proscrire rispéridone, quétiapine, halopéridol ou olanzapine en 1re ligne ambulatoire."]], "fichier": "DX.1.json"}}}, "versions": ["D"], "alerte": "Fiches de ce SSP non encore auditées : questions, seuils et traitements restent provisoires."};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+if (D.alerte) { const a = $("#alerteSSP"); a.textContent = D.alerte; a.hidden = false; }
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

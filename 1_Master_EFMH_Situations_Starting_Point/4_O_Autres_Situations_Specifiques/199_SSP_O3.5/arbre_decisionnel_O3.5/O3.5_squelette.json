@@ -1,0 +1,542 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 199,
+  "code": "O3.5",
+  "titre": "Escarres",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/4_O_Autres_Situations_Specifiques/199_SSP_O3.5/json_O3.5_à_Auditer",
+  "regle_or": "Le médecin décharge immédiatement la zone d'appui, exclut d'emblée fasciite nécrosante, sepsis, hémorragie et ischémie critique, sépare l'escarre d'un ulcère artériel, neuropathique, néoplasique ou inflammatoire, puis classe l'escarre par stade pour adapter les soins."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente-t-il une lésion cutanée sur un point d'appui ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O3.5 · Escarres",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une escarre traduit une ischémie tissulaire par pression, cisaillement et macération sur un point d'appui.",
+     "si": "Le patient alité ou immobile présente une rougeur, une phlyctène, une plaie ou une nécrose sur le sacrum, le talon ou un dispositif.",
+     "geste": "Le médecin décharge la zone, examine la plaie, teste le blanchiment à la pression et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "La pression écrase les capillaires entre l'os et la surface d'appui.",
+      "cascade": "Le tissu manque d'oxygène et se nécrose.",
+      "consequence_cible": "Le muscle profond meurt avant la peau."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une infection grave, une hémorragie, une ischémie critique ou une nécrose profonde menacent-elles le patient ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · lactates · extension · pouls distaux",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une extension rapide, un choc, des lactates élevés, un saignement actif ou un pied froid sans pouls imposent une prise en charge urgente.",
+     "si": "Le patient présente fièvre, frissons, hypotension, confusion, saignement de la plaie ou douleur ischémique de repos.",
+     "geste": "Le médecin mesure les constantes et les lactates, trace l'érythème au feutre, palpe les pouls et recherche un contact osseux.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Les germes ou l'ischémie gagnent les tissus profonds et la circulation.",
+      "cascade": "La nécrose s'étend sous une peau trompeuse.",
+      "consequence_cible": "Le sepsis, l'hémorragie ou l'amputation menacent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une fasciite, un sepsis, une hémorragie, une ostéomyélite ou une nécrose profonde expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "fasciite",
+     "type": "rouge",
+     "label": "Fasciite nécrosante ou gangrène de Fournier",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une extension en quelques heures avec choc et lactates élevés impose le débridement chirurgical en urgence absolue.",
+     "si": "La lésion périnéale ou fessière s'étend vite, devient très douloureuse, crépite et le patient s'effondre.",
+     "geste": "Le médecin alerte le 144, pose deux voies veineuses, débute l'antibiothérapie et adresse au bloc pour débridement large.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des germes aérobies et anaérobies agissent en synergie.",
+      "cascade": "Ils thrombosent les perforantes et détruisent le fascia.",
+      "consequence_cible": "La nécrose dépasse largement l'érythème visible."
+     }
+    },
+    {
+     "id": "sepsis",
+     "type": "rouge",
+     "label": "Sepsis à point de départ d'escarre",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des lactates au-dessus de 2 mmol/L ou une instabilité hémodynamique imposent le bundle de la première heure.",
+     "si": "Le patient porteur d'une escarre devient fébrile, hypotendu et confus.",
+     "geste": "Le médecin remplit, prélève les hémocultures, débute l'antibiothérapie IV et contrôle le foyer par parage.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les germes de la nécrose passent dans le sang.",
+      "cascade": "Les cytokines provoquent vasoplégie et fuite capillaire.",
+      "consequence_cible": "Le choc septique s'installe."
+     }
+    },
+    {
+     "id": "hemorragie",
+     "type": "rouge",
+     "label": "Hémorragie de plaie",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un saignement actif avec chute de l'hémoglobine ou instabilité impose l'hémostase et la transfusion.",
+     "si": "La plaie saigne abondamment, souvent sous anticoagulant ou antiagrégant.",
+     "geste": "Le médecin comprime, applique un pansement hémostatique, ligature un vaisseau pulsatile et transfuse si nécessaire.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'infection ou la nécrose érodent un vaisseau.",
+      "cascade": "Les anticoagulants empêchent le caillot.",
+      "consequence_cible": "Le saignement persiste et l'hémoglobine chute."
+     }
+    },
+    {
+     "id": "osteomyelite",
+     "type": "rouge",
+     "label": "Ostéomyélite sur escarre",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un contact osseux avec fièvre et CRP élevée fait rechercher une ostéomyélite.",
+     "si": "L'escarre sacrée ou ischiatique expose l'os et le patient a de la fièvre.",
+     "geste": "Le médecin demande l'IRM et la biopsie osseuse, puis organise parage osseux et antibiothérapie ciblée.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les germes envahissent l'os par contiguïté.",
+      "cascade": "Les séquestres et le biofilm protègent les bactéries.",
+      "consequence_cible": "L'infection osseuse devient chronique."
+     }
+    },
+    {
+     "id": "stade4",
+     "type": "rouge",
+     "label": "Escarre stade 4",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une escarre qui expose l'os, le tendon ou le muscle impose le parage chirurgical et la recherche d'ostéite.",
+     "si": "La plaie profonde montre l'os ou le muscle et se décolle en périphérie.",
+     "geste": "Le médecin organise le parage, la décharge absolue, la renutrition et la pression négative sur lit propre.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La nécrose détruit tous les plans jusqu'à l'os.",
+      "cascade": "La destruction profonde dépasse la surface visible en cône inversé.",
+      "consequence_cible": "L'os s'expose et l'ostéomyélite menace."
+     }
+    },
+    {
+     "id": "dtpi",
+     "type": "rouge",
+     "label": "Lésion profonde des tissus",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une zone violacée sur peau intacte impose une décharge absolue immédiate.",
+     "si": "La peau sur le point d'appui devient violacée ou noire sans plaie ouverte.",
+     "geste": "Le médecin décharge absolument, surveille l'ouverture et recherche une collection par échographie.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La pression se concentre à l'interface os-muscle.",
+      "cascade": "Le muscle meurt de l'intérieur vers l'extérieur.",
+      "consequence_cible": "La peau peut s'effondrer en escarre stade 4."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Ulcères qui imitent l'escarre",
+   "question": "Une ischémie, une neuropathie, un cancer, une inflammation ou une macération expliquent-ils la lésion ?",
+   "noeuds": [
+    {
+     "id": "arteriel",
+     "type": "profil",
+     "label": "Ulcère artériel ou ischémique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une nécrose sèche du talon avec pouls absents impose la revascularisation avant tout débridement.",
+     "si": "Le patient présente une douleur de repos, un pied froid et une nécrose noire sèche.",
+     "geste": "Le médecin ne débride pas la nécrose sèche, protège la zone, mesure l'IPS et adresse en angiologie.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'artériopathie réduit la perfusion distale.",
+      "cascade": "Le moindre appui nécrose la peau.",
+      "consequence_cible": "La plaie ne cicatrise pas sans revascularisation."
+     }
+    },
+    {
+     "id": "mpp",
+     "type": "profil",
+     "label": "Mal perforant plantaire",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un ulcère indolore sous une tête métatarsienne chez un diabétique signe un mal perforant plantaire.",
+     "si": "Le patient diabétique présente une plaie plantaire indolore entourée d'hyperkératose.",
+     "geste": "Le médecin teste le monofilament, recherche un contact osseux au stylet, débride l'hyperkératose et décharge le pied.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La neuropathie supprime la douleur d'alarme.",
+      "cascade": "Les déformations exposent les têtes métatarsiennes à la pression.",
+      "consequence_cible": "L'ulcère s'infecte et atteint l'os."
+     }
+    },
+    {
+     "id": "marjolin",
+     "type": "profil",
+     "label": "Ulcère de Marjolin",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un bourgeon atypique ou une plaie chronique résistant à des soins bien conduits impose des biopsies multiples.",
+     "si": "L'escarre ancienne développe un bourgeon charnu qui grossit vite.",
+     "geste": "Le médecin réalise des biopsies des berges et du centre et adresse en oncologie.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'inflammation chronique induit des mutations.",
+      "cascade": "Un carcinome épidermoïde naît dans la cicatrice.",
+      "consequence_cible": "La tumeur échappe longtemps à la surveillance immunitaire."
+     }
+    },
+    {
+     "id": "pyoderma",
+     "type": "profil",
+     "label": "Pyoderma gangrenosum",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un ulcère qui s'aggrave après chaque parage fait suspecter un pyoderma gangrenosum et interdit le débridement.",
+     "si": "L'ulcère douloureux à bords violacés s'étend après chaque geste.",
+     "geste": "Le médecin arrête le débridement, débute la corticothérapie systémique et adresse en dermatologie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des neutrophiles infiltrent la peau sans infection.",
+      "cascade": "Ils libèrent des protéases et des cytokines.",
+      "consequence_cible": "Chaque traumatisme aggrave la lésion par pathergie."
+     }
+    },
+    {
+     "id": "dai",
+     "type": "profil",
+     "label": "Dermite associée à l'incontinence",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rougeur aux bords irréguliers dans la zone de contact des excrétas signe une dermite d'incontinence.",
+     "si": "Le patient incontinent présente une rougeur du siège sans saillie osseuse en cause.",
+     "geste": "Le médecin prescrit un nettoyage doux et une crème barrière et traite une surinfection candidosique.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'ammoniaque urinaire élève le pH cutané.",
+      "cascade": "Les enzymes fécales digèrent la barrière épidermique.",
+      "consequence_cible": "La peau macère et s'érode."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Escarres par stade",
+   "question": "Quel stade et quel mécanisme décrivent l'escarre ?",
+   "noeuds": [
+    {
+     "id": "stade3",
+     "type": "profil",
+     "label": "Escarre stade 3",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une perte tissulaire jusqu'à l'hypoderme sans os visible définit un stade 3.",
+     "si": "La plaie creuse expose la graisse et se décolle parfois en tunnel.",
+     "geste": "Le médecin décharge sur matelas à air, déterge, renourrit et discute la pression négative.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les vaisseaux perforants s'occluent sous la pression.",
+      "cascade": "Le derme et l'hypoderme se nécrosent.",
+      "consequence_cible": "Les tunnels et l'infection compliquent la plaie."
+     }
+    },
+    {
+     "id": "stade2",
+     "type": "profil",
+     "label": "Escarre stade 2",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une phlyctène séreuse ou une désépidermisation superficielle définit un stade 2.",
+     "si": "Le patient présente une bulle claire ou une érosion sur un point d'appui.",
+     "geste": "Le médecin décharge, protège par un pansement adapté et optimise la nutrition ; une phlyctène noirâtre fait suspecter une lésion profonde.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La friction clive la jonction dermo-épidermique.",
+      "cascade": "Une phlyctène séreuse se forme.",
+      "consequence_cible": "L'érosion superficielle cicatrise si la pression cesse."
+     }
+    },
+    {
+     "id": "stade1",
+     "type": "profil",
+     "label": "Escarre stade 1",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un érythème persistant qui ne blanchit pas à la pression définit un stade 1.",
+     "si": "Le patient alité présente une rougeur fixe sur un point d'appui.",
+     "geste": "Le médecin change la position toutes les 2 à 3 heures, protège la peau et réévalue.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression bloque la microcirculation.",
+      "cascade": "Le tissu s'ischémie sans perte de substance.",
+      "consequence_cible": "La rougeur fixe annonce une perte tissulaire si la pression persiste."
+     }
+    },
+    {
+     "id": "dispositif",
+     "type": "profil",
+     "label": "Escarre liée à un dispositif médical",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une lésion qui reproduit la forme d'une sonde, d'un masque ou d'un plâtre signe une escarre de dispositif.",
+     "si": "Le patient porte une sonde, un masque de VNI ou un plâtre et se plaint d'une douleur focale.",
+     "geste": "Le médecin repositionne ou retire le dispositif et fenêtre le plâtre dès la plainte.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le matériel appuie sur des zones sans graisse protectrice.",
+      "cascade": "Le cisaillement et la chaleur humide aggravent la pression.",
+      "consequence_cible": "La peau se nécrose selon la forme du dispositif."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas de signe vital"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "point d'appui"
+  },
+  {
+   "de": "fasciite",
+   "vers": "sepsis",
+   "type": "transverse",
+   "label": "extension rapide"
+  },
+  {
+   "de": "stade4",
+   "vers": "osteomyelite",
+   "type": "transverse",
+   "label": "contact osseux"
+  },
+  {
+   "de": "dtpi",
+   "vers": "stade4",
+   "type": "suite",
+   "label": "effondrement cutané"
+  },
+  {
+   "de": "hemorragie",
+   "vers": "arteriel",
+   "type": "transverse",
+   "label": "vaisseau érodé"
+  },
+  {
+   "de": "arteriel",
+   "vers": "stade1",
+   "type": "transverse",
+   "label": "pouls absents"
+  },
+  {
+   "de": "mpp",
+   "vers": "osteomyelite",
+   "type": "retour",
+   "label": "stylet osseux"
+  },
+  {
+   "de": "pyoderma",
+   "vers": "stade3",
+   "type": "transverse",
+   "label": "pathergie"
+  },
+  {
+   "de": "marjolin",
+   "vers": "stade4",
+   "type": "transverse",
+   "label": "plaie chronique"
+  },
+  {
+   "de": "dai",
+   "vers": "stade2",
+   "type": "transverse",
+   "label": "topographie"
+  },
+  {
+   "de": "stade3",
+   "vers": "sepsis",
+   "type": "retour",
+   "label": "fièvre"
+  },
+  {
+   "de": "stade2",
+   "vers": "dtpi",
+   "type": "retour",
+   "label": "phlyctène noire"
+  },
+  {
+   "de": "stade1",
+   "vers": "stade2",
+   "type": "suite",
+   "label": "pression persistante"
+  }
+ ]
+}

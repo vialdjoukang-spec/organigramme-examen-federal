@@ -1,0 +1,571 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 81,
+  "code": "S5.2",
+  "titre": "Douleur dorsale ou lombaire",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S5_Locomoteur_Dos_Articulations/81_SSP_S5.2/json_S5.2_à_Auditer",
+  "regle_or": "Le médecin écarte d'abord la dissection aortique, la rupture d'anévrisme, la queue de cheval, l'hématome épidural, la spondylodiscite et la pyélonéphrite obstructive, puis traite la lombalgie commune par AINS courts et maintien de l'activité, sans imagerie inutile."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une douleur du dos ou des lombes.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S5.2 · Dorsalgie ou lombalgie",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "La douleur rachidienne vient le plus souvent du segment mobile, mais peut être projetée d'un viscère ou d'un vaisseau.",
+     "si": "Le patient souffre du dos ou des lombes, avec ou sans irradiation dans les jambes.",
+     "geste": "Le médecin précise le rythme mécanique ou inflammatoire, l'irradiation, la fièvre, les antécédents de cancer et les anticoagulants, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un disque, une articulation, un os, une racine, un viscère ou l'aorte deviennent douloureux.",
+      "cascade": "Les afférences viscérales et somatiques convergent sur les mêmes segments médullaires.",
+      "consequence_cible": "Une douleur viscérale ou vasculaire peut se projeter dans le dos."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Un drapeau rouge vasculaire, neurologique, infectieux ou tumoral est-il présent ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · neurologie · fièvre · antécédents",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur maximale d'emblée, une anesthésie en selle, une fièvre, une douleur nocturne ou un cancer connu imposent une démarche urgente.",
+     "si": "La douleur est brutale et déchirante, s'accompagne de malaise, de fièvre, d'un déficit, de troubles sphinctériens ou survient chez un patient cancéreux ou anticoagulé.",
+     "geste": "Le médecin mesure la pression aux deux bras, examine la neurologie et la sensibilité en selle, prend la température et oriente vers l'imagerie urgente.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une cause vasculaire, compressive ou infectieuse se cache derrière la douleur.",
+      "cascade": "Ces causes progressent en minutes à heures.",
+      "consequence_cible": "Le tri précoce sauve la vie ou la fonction neurologique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vasculaires",
+   "question": "Une dissection ou une rupture aortique expliquent-elles la douleur ?",
+   "noeuds": [
+    {
+     "id": "dissection",
+     "type": "rouge",
+     "label": "Dissection aortique",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur dorsale déchirante maximale d'emblée impose l'angio-scanner et le contrôle tensionnel.",
+     "si": "Le patient hypertendu ou porteur d'un Marfan présente une douleur dorsale déchirante, maximale dès la première seconde.",
+     "geste": "Le médecin mesure la pression aux deux bras, abaisse la fréquence cardiaque par esmolol ou labétalol, soulage par morphine et demande l'angio-scanner.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypertension ou une maladie du tissu élastique fragilisent la média.",
+      "cascade": "Le sang clive la paroi aortique.",
+      "consequence_cible": "Le faux chenal progresse et menace les branches ou rompt l'aorte."
+     }
+    },
+    {
+     "id": "aaa",
+     "type": "rouge",
+     "label": "Rupture d'anévrisme aortique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur lombaire brutale avec malaise chez un homme âgé fumeur impose la réanimation et l'EVAR.",
+     "si": "Un homme âgé, fumeur, présente une douleur lombaire ou du flanc gauche brutale avec malaise ou masse battante.",
+     "geste": "Le médecin pose deux voies de gros calibre, commande du sang, applique l'hypotension permissive et transfère pour EVAR ou chirurgie ouverte.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les métalloprotéinases dégradent la média.",
+      "cascade": "La loi de Laplace augmente la tension avec le rayon.",
+      "consequence_cible": "L'anévrisme se rompt et l'hémorragie rétropéritonéale provoque le choc."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Urgences neurologiques et infectieuses",
+   "question": "Une compression des racines ou de la moelle, ou une infection, imposent-elles un geste urgent ?",
+   "noeuds": [
+    {
+     "id": "queue",
+     "type": "rouge",
+     "label": "Syndrome de la queue de cheval",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une lombosciatique bilatérale avec anesthésie en selle et troubles urinaires impose l'IRM et la décompression.",
+     "si": "Une sciatique devient bilatérale, avec rétention ou incontinence et engourdissement périnéal.",
+     "geste": "Le médecin réalise le BladderScan, demande l'IRM lombaire urgente et adresse en neurochirurgie.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une hernie centrale comprime les racines de la queue de cheval.",
+      "cascade": "Sans épinèvre, elles s'œdématient et s'ischémient vite.",
+      "consequence_cible": "Les fibres sacrées S2 à S4 lâchent les sphincters et la sensibilité du périnée."
+     }
+    },
+    {
+     "id": "hematome",
+     "type": "rouge",
+     "label": "Hématome épidural sous anticoagulant",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une dorsalgie brutale suivie de faiblesse des jambes sous anticoagulant impose la réversion et la laminectomie.",
+     "si": "Un patient anticoagulé présente une douleur dorsale violente puis, en quelques heures, un déficit des jambes.",
+     "geste": "Le médecin renverse l'anticoagulant, demande l'IRM et adresse pour laminectomie dans les 12 heures.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1
+     ],
+     "mecanisme": {
+      "declencheur": "Le plexus veineux épidural saigne.",
+      "cascade": "L'hématome comprime la moelle.",
+      "consequence_cible": "L'œdème puis l'ischémie médullaire rendent le déficit irréversible."
+     }
+    },
+    {
+     "id": "discite",
+     "type": "rouge",
+     "label": "Spondylodiscite avec sepsis",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une lombalgie continue et fébrile impose hémocultures, IRM et antibiothérapie, avec drainage d'un abcès épidural.",
+     "si": "La douleur lombaire est continue, insomniante, avec fièvre, chez un patient diabétique, immunodéprimé ou usager de drogues.",
+     "geste": "Le médecin applique le bundle sepsis, demande l'IRM, débute l'antibiothérapie et fait drainer un abcès épidural compressif.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les bactéries ensemencent le plateau vertébral.",
+      "cascade": "Le disque avasculaire s'effondre et un abcès se forme.",
+      "consequence_cible": "Le pus et l'ischémie veineuse compriment la moelle."
+     }
+    },
+    {
+     "id": "pnobs",
+     "type": "rouge",
+     "label": "Pyélonéphrite obstructive",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur lombaire unilatérale fébrile avec frissons impose l'échographie et la dérivation urinaire.",
+     "si": "Une douleur lombaire unilatérale s'accompagne de fièvre au-delà de 38,5 °C et de frissons.",
+     "geste": "Le médecin réanime, débute l'antibiothérapie IV et fait poser une sonde JJ ou une néphrostomie.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un calcul bloque l'urine infectée sous pression.",
+      "cascade": "Les bacilles passent dans le sang.",
+      "consequence_cible": "L'endotoxine provoque vasodilatation et choc."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Causes osseuses, tumorales et viscérales",
+   "question": "Une fracture, une tumeur ou un viscère expliquent-ils la douleur ?",
+   "noeuds": [
+    {
+     "id": "metastase",
+     "type": "rouge",
+     "label": "Métastase vertébrale",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une douleur dorsale croissante, nocturne et résistante au repos chez un patient cancéreux impose l'IRM.",
+     "si": "Un patient cancéreux souffre du dos de plus en plus, la nuit, sans soulagement au repos.",
+     "geste": "Le médecin demande l'IRM, administre la dexaméthasone en cas de signe neurologique et adresse pour radiothérapie.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cellules tumorales gagnent le rachis par le plexus de Batson.",
+      "cascade": "RANKL active les ostéoclastes.",
+      "consequence_cible": "L'ostéolyse fragilise la vertèbre et peut comprimer la moelle."
+     }
+    },
+    {
+     "id": "myelome",
+     "type": "rouge",
+     "label": "Myélome multiple",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une douleur osseuse persistante avec anémie, hypercalcémie ou insuffisance rénale fait rechercher un myélome.",
+     "si": "Une personne âgée présente une douleur rachidienne ou costale persistante, fatigue et parfois soif ou confusion.",
+     "geste": "Le médecin demande électrophorèse et immunofixation, chaînes légères et imagerie, puis traite l'hypercalcémie et adresse en hématologie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "RANKL s'active et DKK1 inhibe les ostéoblastes.",
+      "cascade": "Les lésions lytiques ne s'accompagnent d'aucune ostéoformation.",
+      "consequence_cible": "La scintigraphie reste souvent négative alors que l'os se perfore."
+     }
+    },
+    {
+     "id": "tassement",
+     "type": "profil",
+     "label": "Tassement vertébral ostéoporotique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une douleur dorsale brutale en ceinture après un effort minime chez une personne âgée évoque un tassement.",
+     "si": "Une personne âgée ressent une douleur dorsale brutale après une chute ou un effort minime, soulagée couchée.",
+     "geste": "Le médecin soulage, demande la radiographie, traite l'ostéoporose et propose la cimentoplastie si la douleur persiste.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les ostéoclastes stimulés par RANKL dominent les ostéoblastes.",
+      "cascade": "Les travées se raréfient et cèdent.",
+      "consequence_cible": "Le corps vertébral s'écrase."
+     }
+    },
+    {
+     "id": "visceral",
+     "type": "profil",
+     "label": "Douleur projetée d'origine viscérale",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur lombaire colique et agitante irradiant aux organes génitaux oriente vers une colique néphrétique.",
+     "si": "Le patient s'agite avec une douleur lombaire paroxystique, ou présente une douleur épigastrique transfixiante vers le dos.",
+     "geste": "Le médecin soulage la colique néphrétique par AINS, recherche une fièvre et dose la lipase en cas de douleur transfixiante.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un viscère se distend ou s'enflamme.",
+      "cascade": "Ses afférences convergent avec celles du dos sur la moelle.",
+      "consequence_cible": "La douleur se projette dans le dos."
+     }
+    },
+    {
+     "id": "pancreatite",
+     "type": "rouge",
+     "label": "Pancréatite aiguë",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur épigastrique transfixiante vers le dos, soulagée en antéflexion, impose le dosage de la lipase.",
+     "si": "Une douleur épigastrique brutale irradie dans le dos avec vomissements, après alcool ou repas gras.",
+     "geste": "Le médecin réhydrate par Ringer lactate, soulage, dose la lipase et recherche une cause biliaire.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le trypsinogène s'active dans le pancréas.",
+      "cascade": "L'autodigestion déclenche une réponse inflammatoire systémique.",
+      "consequence_cible": "La fuite capillaire et les défaillances d'organes menacent dans la forme sévère."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Lombalgies mécaniques et inflammatoires",
+   "question": "Une cause mécanique, radiculaire ou inflammatoire bénigne explique-t-elle la douleur ?",
+   "noeuds": [
+    {
+     "id": "commune",
+     "type": "profil",
+     "label": "Lombalgie commune",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une lombalgie mécanique sans drapeau rouge relève des AINS courts et du maintien de l'activité, sans imagerie.",
+     "si": "La douleur lombaire survient après un effort de soulèvement ou un faux mouvement, mécanique, sans signe d'alarme.",
+     "geste": "Le médecin rassure, prescrit un AINS court ou le paracétamol, encourage la reprise de l'activité et ne demande aucune imagerie.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des micro-lésions discales ou facettaires libèrent des prostaglandines.",
+      "cascade": "La contracture paravertébrale immobilise le segment.",
+      "consequence_cible": "La douleur ischémique musculaire entretient le lumbago."
+     }
+    },
+    {
+     "id": "sciatique",
+     "type": "profil",
+     "label": "Lombosciatique sur hernie discale",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une douleur radiculaire avec Lasègue positif relève des antalgiques ; un déficit moteur ou des troubles sphinctériens imposent l'IRM.",
+     "si": "Une douleur descend dans la jambe jusqu'au pied selon un trajet radiculaire.",
+     "geste": "Le médecin soulage par paracétamol, AINS et métamizole, ajoute la prégabaline pour la composante neuropathique et propose une infiltration en cas de persistance.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le nucleus fait hernie contre la racine.",
+      "cascade": "La compression et l'inflammation chimique s'additionnent.",
+      "consequence_cible": "La racine s'œdématie et la douleur radiculaire apparaît."
+     }
+    },
+    {
+     "id": "facettaire",
+     "type": "profil",
+     "label": "Arthrose facettaire",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une lombalgie d'extension chez un sujet âgé oriente vers l'arthrose facettaire.",
+     "si": "La douleur lombaire s'aggrave en extension et en rotation, sans irradiation sous le genou.",
+     "geste": "Le médecin prescrit diclofénac topique, AINS courts et exercices, sans opioïdes au long cours.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le disque s'amincit.",
+      "cascade": "Les facettes supportent davantage la charge axiale.",
+      "consequence_cible": "Le cartilage s'use et la synoviale s'enflamme."
+     }
+    },
+    {
+     "id": "canal",
+     "type": "profil",
+     "label": "Canal lombaire étroit",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une claudication neurogène soulagée en flexion oriente vers un canal lombaire étroit.",
+     "si": "La marche déclenche douleurs et faiblesse des jambes qui cèdent assis ou penché en avant.",
+     "geste": "Le médecin soulage, prescrit la kinésithérapie en flexion et adresse pour décompression si le périmètre de marche s'effondre.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le disque, les facettes et le ligament jaune rétrécissent le canal.",
+      "cascade": "L'extension réduit encore la surface canalaire.",
+      "consequence_cible": "Les racines s'ischémient à la marche."
+     }
+    },
+    {
+     "id": "spa",
+     "type": "profil",
+     "label": "Spondyloarthrite axiale",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une lombalgie inflammatoire avant 45 ans avec réveil nocturne relève de la spondyloarthrite.",
+     "si": "Un adulte jeune souffre depuis plus de 3 mois, se réveille en fin de nuit et présente une raideur matinale prolongée.",
+     "geste": "Le médecin demande HLA-B27, CRP et IRM des sacro-iliaques, prescrit les AINS à pleine dose puis une biothérapie.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'IL-17 et le TNF-alpha enflamment les enthèses sur terrain HLA-B27.",
+      "cascade": "L'œdème osseux sous-chondral se forme.",
+      "consequence_cible": "La douleur inflammatoire nocturne apparaît et cède à l'effort."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aorte normale"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "ni déficit ni fièvre"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucune cause osseuse ou viscérale"
+  },
+  {
+   "de": "dissection",
+   "vers": "aaa",
+   "type": "transverse",
+   "label": "angio-scanner"
+  },
+  {
+   "de": "aaa",
+   "vers": "visceral",
+   "type": "transverse",
+   "label": "faux diagnostic de colique néphrétique"
+  },
+  {
+   "de": "queue",
+   "vers": "hematome",
+   "type": "transverse",
+   "label": "compression aiguë"
+  },
+  {
+   "de": "discite",
+   "vers": "pnobs",
+   "type": "transverse",
+   "label": "fièvre lombaire"
+  },
+  {
+   "de": "metastase",
+   "vers": "myelome",
+   "type": "transverse",
+   "label": "ostéolyse"
+  },
+  {
+   "de": "tassement",
+   "vers": "metastase",
+   "type": "retour",
+   "label": "exclure une tumeur"
+  },
+  {
+   "de": "visceral",
+   "vers": "pnobs",
+   "type": "suite",
+   "label": "fièvre : obstacle"
+  },
+  {
+   "de": "visceral",
+   "vers": "pancreatite",
+   "type": "transverse",
+   "label": "douleur transfixiante"
+  },
+  {
+   "de": "sciatique",
+   "vers": "queue",
+   "type": "retour",
+   "label": "bilatérale et sphinctérienne"
+  },
+  {
+   "de": "commune",
+   "vers": "spa",
+   "type": "transverse",
+   "label": "rythme inflammatoire"
+  },
+  {
+   "de": "canal",
+   "vers": "sciatique",
+   "type": "transverse",
+   "label": "radiculalgie"
+  }
+ ]
+}

@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S1.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 22,
+  "code": "S1.6",
+  "titre": "Blépharospasme",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S1_Tete_Yeux_ORL_Cou/22_SSP_S1.6_Aud_Neon1/json_S1.6_audité_1X_neon",
+  "regle_or": "Le médecin irrigue d'abord tout œil exposé à un produit chimique, puis il écarte la dystonie laryngée, la plaie du globe et le glaucome aigu ; un blépharospasme n'est rattaché à une cause neurologique qu'après un examen ophtalmologique normal.",
+  "passation": "Orcha_2 → Orcha_1, faits tirés des fiches auditées (la fiche fait foi)"
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour : Blépharospasme.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S1.6 · Blépharospasme",
+     "src": "Phase_A",
+     "faits_fiche_auditee": {
+      "cim": "G24.5",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une brûlure chimique impose une irrigation immédiate d'au moins 30 minutes jusqu'à un pH conjonctival normal.",
+       "Un œil rouge douloureux avec mydriase aréactive et vomissements oriente vers un glaucome aigu par fermeture de l'angle.",
+       "Une suspicion de plaie perforante interdit toute pression sur le globe et toute instillation de collyre.",
+       "Un spasme laryngé ou une crise oculogyre après un neuroleptique est une urgence vitale traitée par bipéridène IV."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif de blépharospasme est clinique et repose sur une fermeture active et involontaire des paupières.",
+       "La réponse au test à l'oxybuprocaïne confirme un spasme réflexe d'origine cornéenne.",
+       "Le blépharospasme essentiel associe spasmes bilatéraux, œil normal, geste antagoniste et disparition pendant le sommeil."
+      ],
+      "conduite_aigue": [
+       "Une brûlure chimique impose une irrigation immédiate d'au moins 30 minutes jusqu'à un pH conjonctival normal.",
+       "Un œil rouge douloureux avec mydriase aréactive et vomissements oriente vers un glaucome aigu par fermeture de l'angle.",
+       "Une suspicion de plaie perforante interdit toute pression sur le globe et toute instillation de collyre.",
+       "Un spasme laryngé ou une crise oculogyre après un neuroleptique est une urgence vitale traitée par bipéridène IV."
+      ],
+      "protocole_lignes": [
+       "Blépharospasme essentiel ou spasme hémifacial | OnabotulinumtoxinA 1,25 à 2,5 U par point, 3 à 5 points par œil, maximum 25 U par œil à la première séance | Augmentation progressive des doses ou ajout de points prétarsaux ; clonazépam 0,5 mg le soir | Myectomie de l'orbiculaire ou décompression …",
+       "Dystonie aiguë médicamenteuse | Bipéridène 2,5 à 5 mg IV lent | Seconde dose après 30 minutes, puis relais oral 2 à 3 jours | Lorazépam 1 à 2 mg IV si contre-indication aux anticholinergiques | Arrêt du médicament responsable ; sujet âgé : doses réduites ; grossesse : rapport bénéfice risque",
+       "Dystonie tardive iatrogène | Réduction de l'antipsychotique et substitution par clozapine ou quétiapine | Tétrabénazine 12,5 mg par jour, escalade progressive | Stimulation cérébrale profonde du pallidum interne | Évaluation sur 3 à 6 mois ; DFGe inférieur à 30 : prudence avec la tétrabénazine ; …",
+       "Glaucome aigu par fermeture de l'angle | Acétazolamide 500 mg IV ou PO et timolol 0,5 % une goutte | Pilocarpine 1 à 2 % lorsque la pression diminue | Mannitol 20 % 1 à 2 g/kg IV puis iridotomie laser bilatérale | Contrôle de la pression à 1 heure ; DFGe inférieur à 30 : acétazolamide …"
+      ],
+      "pkpd": [
+       "OnabotulinumtoxinA (Botox) — 1,25 à 2,5 U par point d'injection, 3 à 5 points par œil, maximum 25 U par œil à la première séance ; intervalle minimal de 12 semaines ; DFGe inférieur à 30 : aucune …",
+       "Oxybuprocaïne 0,4 % collyre unidose — 1 goutte, renouvelable une à deux fois au cabinet ; aucune adaptation rénale ni gériatrique ; grossesse : usage ponctuel admis",
+       "Bipéridène (Akineton) — 2,5 à 5 mg IV lent, renouvelable après 30 minutes ; relais oral 2 mg 2 à 3 fois par jour pendant 2 à 3 jours ; sujet âgé : demi-dose ; DFGe inférieur à 30 : prudence",
+       "Acétazolamide (Diamox) — 500 mg IV ou PO en dose de charge, puis 250 mg toutes les 6 à 8 heures ; DFGe inférieur à 30 : contre-indiqué ; sujet âgé : surveillance du potassium ; grossesse : à éviter …",
+       "Clonazépam (Rivotril) — 0,25 à 0,5 mg le soir, augmentation lente jusqu'à 1 à 2 mg par jour ; sujet âgé : 0,25 mg ; DFGe inférieur à 30 : prudence ; grossesse : à éviter"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Botox, Akineton, Diamox, Rivotril, oxybuprocaïne collyre",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des toxines botuliques, anticholinergiques et hypotonisants oculaires",
+       "Société suisse de neurologie : Informations et recommandations sur les troubles du mouvement et l'usage de la toxine botulique",
+       "Société suisse d'ophtalmologie : Recommandations sur les urgences oculaires, les brûlures chimiques et le glaucome aigu"
+      ]
+     },
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Le blépharospasme est une fermeture involontaire, répétée ou soutenue des paupières par contraction de l'orbiculaire.",
+     "si": "Le patient ne parvient plus à garder les yeux ouverts, cligne de façon excessive ou présente des contractions d'une paupière.",
+     "geste": "Le médecin entre dans la cascade par le tri vital et examine l'œil avant toute hypothèse neurologique.",
+     "mecanisme": {
+      "declencheur": "L'orbiculaire des paupières reçoit sa commande du nerf facial, sous le contrôle du tronc cérébral et des ganglions de la base.",
+      "cascade": "Une douleur cornéenne déclenche un réflexe trigémino-facial de fermeture, alors qu'une dystonie dérègle la commande centrale.",
+      "consequence_cible": "Un spasme qui cède à l'anesthésique topique vient de l'œil ; un spasme indolore à œil blanc vient du système nerveux."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une urgence vitale est-elle présente ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Projection chimique · stridor · traumatisme · œil rouge douloureux",
+     "src": "Phase_A",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Le médecin cherche une projection chimique, un stridor, un traumatisme oculaire et un œil rouge très douloureux.",
+     "si": "Une projection de base ou d'acide, un stridor après neuroleptique, un meulage ou un choc violent, ou un œil rouge avec halos et vomissements accompagnent le spasme.",
+     "geste": "Le médecin irrigue immédiatement l'œil brûlé après une goutte d'anesthésique, avant même l'anamnèse complète, traite un stridor dystonique sans délai, pose une coque rigide sans pression sur un œil traumatisé et débute le traitement hypotonisant d'un glaucome aigu.",
+     "mecanisme": {
+      "declencheur": "Une agression chimique, une plaie, une hypertonie oculaire ou une dystonie aiguë menacent l'œil ou les voies aériennes.",
+      "cascade": "La base saponifie les tissus et pénètre l'œil, la pression oculaire écrase le nerf optique et le spasme laryngé ferme la glotte.",
+      "consequence_cible": "Les gestes des premières minutes, irrigation, coque, hypotonisant ou bipéridène, sauvent la vision ou la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Drapeaux rouges (du plus grave au moins grave)",
+   "noeuds": [
+    {
+     "id": "dx11",
+     "type": "rouge",
+     "label": "Brûlure oculaire chimique (base ou acide) avec blépharospasme incoercible",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une projection de base ou d'acide dans l'œil provoque un blépharospasme incoercible et menace la cornée et le limbe.",
+     "si": "Le patient serre les paupières après une projection de soude, de chaux, d'ammoniaque ou d'acide, avec douleur intense.",
+     "geste": "Le témoin rince l'œil sur place à l'eau du robinet au moins 15 minutes, sans attendre un liquide idéal ; aux urgences, le médecin poursuit le lavage au NaCl 0,9 % ou au Ringer lactate, 1 à 2 litres par œil sur au moins 15 à 30 minutes, retire les particules après double éversion et vise un pH de 7,0 à 7,5, contrôlé 10 à 20 minutes après l'arrêt du lavage. Il transfère chez l'ophtalmologue toute brûlure au-delà du grade I, le jour même vers un centre universitaire pour les grades III et IV ; une cornée porcelaine impose un transfert universitaire immédiat.",
+     "mecanisme": {
+      "declencheur": "Un produit chimique entre en contact avec la surface oculaire.",
+      "cascade": "La base saponifie les membranes et pénètre en profondeur, alors que l'acide coagule les protéines superficielles.",
+      "consequence_cible": "L'irrigation précoce et prolongée jusqu'à la normalisation du pH limite la destruction des cellules souches limbiques."
+     },
+     "src": "DX.11",
+     "faits_fiche_auditee": {
+      "cim": "T26.6",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une cornée porcelaine opaque définit le grade IV de Roper-Hall et impose un transfert universitaire immédiat.",
+       "Une ischémie limbique supérieure à 180° donne un œil paradoxalement peu rouge et annonce une insuffisance limbique.",
+       "Un pH qui reste anormal malgré le lavage révèle des particules résiduelles ou un réservoir tissulaire d'alcali.",
+       "L'acide fluorhydrique exige un contrôle de la calcémie et un monitorage électrocardiographique en plus du lavage."
+      ],
+      "diagnostic": [
+       "Une cornée porcelaine opaque définit le grade IV de Roper-Hall et impose un transfert universitaire immédiat.",
+       "Une ischémie limbique supérieure à 180° donne un œil paradoxalement peu rouge et annonce une insuffisance limbique.",
+       "Un pH qui reste anormal malgré le lavage révèle des particules résiduelles ou un réservoir tissulaire d'alcali."
+      ],
+      "conduite_aigue": [
+       "Le lavage commence sur le lieu de l'accident à l'eau du robinet, sans attendre un liquide idéal.",
+       "Aux urgences, le lavage au NaCl 0,9 % ou au Ringer lactate dure au moins 15 à 30 minutes et 1 à 2 litres.",
+       "Le pH cible est de 7,0 à 7,5, contrôlé 10 à 20 minutes après l'arrêt du lavage.",
+       "Le transfert ophtalmologique est indispensable au-delà du grade I, le jour même pour les grades III et IV."
+      ],
+      "protocole_lignes": [
+       "Toute brûlure chimique, dès l'accident | Rinçage sur place à l'eau du robinet au moins 15 minutes, puis NaCl 0,9 % ou Ringer lactate 1 à 2 L par œil sur 15 à 30 minutes | Lentille de Morgan, oxybuprocaïne 0,4 % 1 à 2 gouttes toutes les 10 à 15 minutes, double éversion palpébrale | Lavage prolongé …",
+       "Grade I à II de Roper-Hall | Ofloxacine 0,3 % collyre 4 fois par jour et larmes artificielles sans conservateur toutes les heures | Cyclopentolate 1 % 3 fois par jour si douleur ciliaire ou uvéite | Prednisolone acétate 1 % 4 fois par jour pendant 7 jours sur avis ophtalmologique | Contrôle à 24 à …",
+       "Grade III à IV de Roper-Hall | Prednisolone acétate 1 % toutes les 1 à 2 heures pendant 7 à 10 jours, ofloxacine 0,3 % 4 fois par jour | Vitamine C 1 à 2 g par jour PO et doxycycline 100 mg 2 fois par jour PO | Greffe de membrane amniotique précoce, puis greffe limbique et kératoplastie différées | …",
+       "Hypertonie oculaire après brûlure basique | Timolol 0,5 % 1 goutte 2 fois par jour | Acétazolamide 250 mg PO 2 à 4 fois par jour | Chirurgie filtrante ou valve de drainage si glaucome réfractaire | Acétazolamide contre-indiquée si DFGe inférieur à 30 ; sujet âgé : surveiller kaliémie et confusion ; …"
+      ],
+      "pkpd": [
+       "Oxybuprocaïne 0,4 % collyre unidose — 1 à 2 gouttes, renouvelées toutes les 10 à 15 minutes pendant le lavage ; usage exclusivement médical",
+       "Prednisolone acétate 1 % collyre en suspension — 1 goutte toutes les 1 à 2 heures pendant 7 à 10 jours dans les grades III et IV, puis décroissance rapide",
+       "Doxycycline (Vibramycine et génériques) — 100 mg PO 2 fois par jour pendant 4 à 8 semaines ; aucune adaptation si DFGe inférieur à 30",
+       "Acide ascorbique (vitamine C) — 1 à 2 g PO par jour en 2 à 4 prises pendant plusieurs semaines ; DFGe inférieur à 30 : maximum 1 g par jour",
+       "Cyclopentolate 1 % collyre — 1 goutte 2 à 3 fois par jour ; sujet âgé : surveiller la confusion"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : oxybuprocaïne, prednisolone acétate, doxycycline, cyclopentolate, Dafalgan (n° 47503)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des anesthésiques topiques, corticoïdes ophtalmiques et tétracyclines",
+       "Tox Info Suisse : Expositions oculaires aux produits caustiques : premiers secours et rinçage",
+       "SUVA — Caisse nationale suisse d'assurance en cas d'accidents : Protection des yeux et douches oculaires sur le lieu de travail"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.11",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Toute brûlure chimique, dès l'accident",
+        "Rinçage sur place à l'eau du robinet au moins 15 minutes, puis NaCl 0,9 % ou Ringer lactate 1 à 2 L par œil sur 15 à 30 minutes",
+        "Lentille de Morgan, oxybuprocaïne 0,4 % 1 à 2 gouttes toutes les 10 à 15 minutes, double éversion palpébrale",
+        "Lavage prolongé plusieurs heures si le pH reste anormal, avis ophtalmologique immédiat",
+        "Jusqu'à pH 7,0 à 7,5 stable après 20 minutes de pause ; grossesse et sujet âgé : protocole identique"
+       ],
+       [
+        "Grade I à II de Roper-Hall",
+        "Ofloxacine 0,3 % collyre 4 fois par jour et larmes artificielles sans conservateur toutes les heures",
+        "Cyclopentolate 1 % 3 fois par jour si douleur ciliaire ou uvéite",
+        "Prednisolone acétate 1 % 4 fois par jour pendant 7 jours sur avis ophtalmologique",
+        "Contrôle à 24 à 48 heures ; DFGe inférieur à 30 : aucune adaptation des collyres"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "dx12",
+     "type": "rouge",
+     "label": "Crise aiguë de glaucome par fermeture de l'angle",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une crise de glaucome par fermeture de l'angle donne un œil rouge très douloureux avec baisse visuelle.",
+     "si": "Le patient présente un œil rouge, une vision floue avec halos, une céphalée, des vomissements, une pupille en semi-mydriase aréactive et un globe dur.",
+     "geste": "Le médecin débute le traitement hypotonisant sans attendre l'ophtalmologue : acétazolamide IV 500 mg, timolol 0,5 % et brimonidine 0,2 %, puis mannitol 1 à 2 g/kg IV si la pression reste très élevée, et pilocarpine une fois la pression abaissée.",
+     "mecanisme": {
+      "declencheur": "L'iris bombe en avant et ferme l'angle iridocornéen.",
+      "cascade": "L'humeur aqueuse ne s'évacue plus, la pression intraoculaire monte et l'iris devient ischémique.",
+      "consequence_cible": "La baisse de pression soulage et protège le nerf optique, et l'iridotomie prévient la récidive."
+     },
+     "src": "DX.12",
+     "faits_fiche_auditee": {
+      "cim": "H40.2",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une perte visuelle rapide impose de débuter le traitement hypotonisant sans attendre l'ophtalmologue.",
+       "Une pression supérieure à 60 mmHg justifie le mannitol et une surveillance horaire.",
+       "Une crise bilatérale doit faire suspecter le topiramate, qui ne répond ni à la pilocarpine ni à l'iridotomie.",
+       "Allergie aux sulfamides, insuffisance rénale ou cardiaque et asthme limitent les traitements."
+      ],
+      "diagnostic": [
+       "Une perte visuelle rapide impose de débuter le traitement hypotonisant sans attendre l'ophtalmologue.",
+       "Une pression supérieure à 60 mmHg justifie le mannitol et une surveillance horaire.",
+       "Une crise bilatérale doit faire suspecter le topiramate, qui ne répond ni à la pilocarpine ni à l'iridotomie."
+      ],
+      "conduite_aigue": [
+       "Acétazolamide IV 500 mg, timolol 0,5 % et brimonidine 0,2 % abaissent d'abord la pression.",
+       "Le mannitol 1 à 2 g/kg IV s'ajoute si la pression reste très élevée, sauf insuffisance cardiaque ou rénale.",
+       "La pilocarpine s'instille une fois la pression abaissée et elle est contre-indiquée dans la forme au topiramate.",
+       "La baisse de pression est l'antalgique principal ; les antiémétiques anticholinergiques sont évités."
+      ],
+      "protocole_lignes": [
+       "Pression supérieure à 40 mmHg | Acétazolamide IV 500 mg puis 250 mg PO toutes les 6 heures | Mannitol 20 % IV 1 à 2 g/kg en 30 à 45 minutes | Paracentèse de la chambre antérieure | Jusqu'à l'iridotomie ; DFGe inférieur à 30 : acétazolamide réduit ou évité ; grossesse : avis spécialisé ; sujet âgé : …",
+       "Traitement local initial | Timolol 0,5 % une goutte et brimonidine 0,2 % une goutte | Répétition à 30 à 60 minutes | Corticoïde local, prednisolone 1 % quatre fois par jour | Timolol évité si asthme ou bradycardie ; brimonidine contre-indiquée chez le jeune enfant",
+       "Pression abaissée sous 40 mmHg | Pilocarpine 1 à 2 % toutes les 15 minutes pendant une heure | Pilocarpine 4 fois par jour | Iridotomie au laser YAG | Contre-indiquée si topiramate ; arrêt après iridotomie",
+       "Douleur cotée 7 ou plus | Paracétamol 1 g et métamizole 1 g IV | Morphine IV 2 à 3 mg titrée | Abaissement rapide de la pression | Sujet âgé : doses réduites ; DFGe inférieur à 30 : métamizole réduit ; courte durée"
+      ],
+      "pkpd": [
+       "Acétazolamide (Diamox) — 500 mg IV puis 250 mg PO toutes les 6 heures ; DFGe inférieur à 30 : réduire ou éviter ; sujet âgé : surveiller la kaliémie ; grossesse : à éviter au premier trimestre",
+       "Mannitol 20 % (génériques disponibles en Suisse) — 1 à 2 g/kg IV en 30 à 45 minutes ; DFGe inférieur à 30 : contre-indiqué si anurie ; sujet âgé et cardiopathe : prudence ; grossesse : selon le …",
+       "Timolol 0,5 % collyre (Timoptic et génériques) — Une goutte, répétée à 30 à 60 minutes en crise, puis deux fois par jour ; DFGe inférieur à 30 : aucune adaptation ; sujet âgé : surveiller la …",
+       "Pilocarpine 1 à 2 % collyre (Spersacarpine et génériques) — Une goutte toutes les 15 minutes pendant une heure après abaissement de la pression, puis quatre fois par jour ; DFGe inférieur à 30 : …",
+       "Brimonidine 0,2 % collyre (Alphagan et génériques) — Une goutte, répétée selon la pression, puis deux à trois fois par jour ; DFGe inférieur à 30 : prudence ; sujet âgé : surveiller la tension ; …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : acétazolamide, mannitol, timolol, pilocarpine, brimonidine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des hypotonisants oculaires et des antalgiques",
+       "Société suisse d'ophtalmologie : Recommandations professionnelles et organisation des urgences ophtalmologiques",
+       "Fédération suisse des aveugles et malvoyants : Réadaptation basse vision et soutien aux personnes malvoyantes"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.12",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Pression supérieure à 40 mmHg",
+        "Acétazolamide IV 500 mg puis 250 mg PO toutes les 6 heures",
+        "Mannitol 20 % IV 1 à 2 g/kg en 30 à 45 minutes",
+        "Paracentèse de la chambre antérieure",
+        "Jusqu'à l'iridotomie ; DFGe inférieur à 30 : acétazolamide réduit ou évité ; grossesse : avis spécialisé ; sujet âgé : surveiller la kaliémie"
+       ],
+       [
+        "Traitement local initial",
+        "Timolol 0,5 % une goutte et brimonidine 0,2 % une goutte",
+        "Répétition à 30 à 60 minutes",
+        "Corticoïde local, prednisolone 1 % quatre fois par jour",
+        "Timolol évité si asthme ou bradycardie ; brimonidine contre-indiquée chez le jeune enfant"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "dx14",
+     "type": "rouge",
+     "label": "Dystonie laryngée ou crise oculogyre aiguë médicamenteuse",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dystonie aiguë après un antagoniste dopaminergique peut fermer le larynx ou dévier les yeux vers le haut.",
+     "si": "Le patient conscient présente un stridor, une dyspnée, une crise oculogyre ou un blépharospasme dans les 24 à 72 heures après un neuroleptique ou un antiémétique.",
+     "geste": "Le médecin injecte immédiatement le bipéridène 2,5 à 5 mg IV lent ou IM, renouvelable après 30 minutes ; l'enfant reçoit 0,04 mg/kg et le sujet âgé une dose réduite. Devant un stridor, il donne l'oxygène à haut débit, installe le patient assis, injecte le bipéridène IV et prépare le matériel d'intubation et de cricothyrotomie. Il ajoute le lorazépam 1 à 2 mg IV si l'anticholinergique est insuffisant, arrête le médicament causal et décide avec le psychiatre de la suite de l'antipsychotique.",
+     "mecanisme": {
+      "declencheur": "Un antagoniste dopaminergique bloque les récepteurs D2 du striatum.",
+      "cascade": "La balance entre dopamine et acétylcholine bascule vers l'acétylcholine, ce qui provoque des contractions toniques.",
+      "consequence_cible": "L'anticholinergique rétablit l'équilibre en quelques minutes, ce qui confirme aussi le diagnostic."
+     },
+     "src": "DX.14",
+     "faits_fiche_auditee": {
+      "cim": "G24.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Le stridor laryngé impose le bipéridène IV immédiat, l'oxygène et la préparation des voies aériennes.",
+       "Une SpO2 inférieure à 92 % indique une obstruction des voies aériennes qui exige un traitement simultané.",
+       "Fièvre, rigidité et CK élevées orientent vers un syndrome malin des neuroleptiques et non vers une dystonie simple.",
+       "L'arrêt de l'antipsychotique est décidé avec le psychiatre pour préserver la stabilité psychique."
+      ],
+      "diagnostic": [
+       "Le stridor laryngé impose le bipéridène IV immédiat, l'oxygène et la préparation des voies aériennes.",
+       "Une SpO2 inférieure à 92 % indique une obstruction des voies aériennes qui exige un traitement simultané.",
+       "Fièvre, rigidité et CK élevées orientent vers un syndrome malin des neuroleptiques et non vers une dystonie simple."
+      ],
+      "conduite_aigue": [
+       "Le bipéridène 2,5 à 5 mg IV lent ou IM est le traitement de première intention, renouvelable après 30 minutes.",
+       "Chez l'enfant, la dose de bipéridène est de 0,04 mg/kg, et le sujet âgé reçoit une dose réduite.",
+       "Le lorazépam 1 à 2 mg IV est une alternative ou un complément si l'anticholinergique est insuffisant.",
+       "La dystonie laryngée impose oxygène, bipéridène IV immédiat et préparation des voies aériennes."
+      ],
+      "protocole_lignes": [
+       "Crise oculogyre ou blépharospasme dystonique de l'adulte | Bipéridène 2,5 à 5 mg IV lent ou IM | Répétition après 30 minutes, maximum 20 mg par 24 heures | Lorazépam 1 à 2 mg IV si réponse incomplète | Relais bipéridène 2 mg PO 2 à 3 fois par jour pendant 48 à 72 heures ; DFGe inférieur à 30 : …",
+       "Dystonie laryngée avec stridor | Oxygène, bipéridène 5 mg IV immédiat, position assise | Deuxième dose de bipéridène après 15 à 30 minutes et lorazépam 1 mg IV | Intubation ou cricothyrotomie si obstruction persistante | Surveillance continue de la SpO2 pendant 4 heures au moins ; hospitalisation",
+       "Enfant | Bipéridène 0,04 mg/kg IV lent ou IM | Répétition après 30 minutes | Avis pédiatrique et soins continus si atteinte laryngée | Relais oral adapté au poids pendant 48 à 72 heures ; métoclopramide contre-indiqué avant 1 an",
+       "Sujet âgé | Bipéridène 1 à 2,5 mg IV lent | Lorazépam 0,5 à 1 mg IV si confusion ou contre-indication | Avis gériatrique si confusion persistante | Surveiller rétention urinaire, confusion et glaucome à angle fermé ; DFGe inférieur à 30 : lorazépam à dose réduite"
+      ],
+      "pkpd": [
+       "Bipéridène (Akineton) — Adulte : 2,5 à 5 mg IV lent ou IM, répétable après 30 minutes, maximum 20 mg par 24 heures ; enfant : 0,04 mg/kg ; relais 2 mg PO 2 à 3 fois par jour pendant 48 à 72 heures",
+       "Lorazépam (Temesta, n° 36203) — 1 à 2 mg IV lent chez l'adulte ; 0,5 à 1 mg chez le sujet âgé ; DFGe inférieur à 30 : dose réduite",
+       "Métoclopramide (Paspertin) — 10 mg jusqu'à 3 fois par jour, maximum 0,5 mg/kg par jour, durée maximale 5 jours ; DFGe inférieur à 30 : dose réduite de moitié",
+       "Halopéridol (Haldol) — Selon l'indication, en général 1 à 5 mg PO ou IM ; sujet âgé : 0,5 à 1 mg ; DFGe inférieur à 30 : prudence",
+       "Ondansétron (Zofran et génériques) — 4 à 8 mg PO ou IV, jusqu'à 2 à 3 fois par jour ; aucune adaptation si DFGe inférieur à 30 ; insuffisance hépatique : maximum 8 mg par jour"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : bipéridène, Temesta (n° 36203), métoclopramide, halopéridol, ondansétron",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des anticholinergiques, benzodiazépines et antipsychotiques",
+       "Swissmedic — Pharmacovigilance : Déclaration des effets indésirables des médicaments par le système électronique ElViS",
+       "Tox Info Suisse : Effets extrapyramidaux des antagonistes dopaminergiques : conseils aux professionnels"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.14",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Crise oculogyre ou blépharospasme dystonique de l'adulte",
+        "Bipéridène 2,5 à 5 mg IV lent ou IM",
+        "Répétition après 30 minutes, maximum 20 mg par 24 heures",
+        "Lorazépam 1 à 2 mg IV si réponse incomplète",
+        "Relais bipéridène 2 mg PO 2 à 3 fois par jour pendant 48 à 72 heures ; DFGe inférieur à 30 : aucune adaptation du bipéridène"
+       ],
+       [
+        "Dystonie laryngée avec stridor",
+        "Oxygène, bipéridène 5 mg IV immédiat, position assise",
+        "Deuxième dose de bipéridène après 15 à 30 minutes et lorazépam 1 mg IV",
+        "Intubation ou cricothyrotomie si obstruction persistante",
+        "Surveillance continue de la SpO2 pendant 4 heures au moins ; hospitalisation"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "dx15",
+     "type": "rouge",
+     "label": "Traumatisme perforant du globe oculaire masqué par un spasme palpébral",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un spasme palpébral après un traumatisme peut masquer une plaie perforante du globe.",
+     "si": "Le spasme suit un meulage, un martelage ou un choc violent, avec pupille en goutte, chambre antérieure plate, hémorragie sous-conjonctivale bulleuse ou signe de Seidel.",
+     "geste": "Le médecin pose une coque rigide sur les rebords osseux, sans compresse, collyre ni retrait du corps étranger, laisse le patient à jeun avec un antiémétique, obtient un scanner et organise la suture dans les 24 heures.",
+     "mecanisme": {
+      "declencheur": "Un objet pénètre la coque cornéo-sclérale.",
+      "cascade": "Le contenu oculaire peut s'extérioriser à la moindre pression, et les germes pénètrent dans l'œil.",
+      "consequence_cible": "La protection sans pression et la chirurgie rapide préservent le globe et préviennent l'endophtalmie."
+     },
+     "src": "DX.15",
+     "faits_fiche_auditee": {
+      "cim": "S05.3",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une hémorragie sous-conjonctivale bulleuse sur 360° peut masquer une rupture sclérale postérieure.",
+       "Une hernie de l'iris ou de l'uvée signe un globe ouvert et ne doit jamais être réintégrée aux urgences.",
+       "Un mécanisme métal sur métal impose un scanner, même si l'œil paraît calme.",
+       "Une perception lumineuse absente ou un déficit pupillaire afférent relatif indique un pronostic visuel très réservé."
+      ],
+      "diagnostic": [
+       "Une hémorragie sous-conjonctivale bulleuse sur 360° peut masquer une rupture sclérale postérieure.",
+       "Une hernie de l'iris ou de l'uvée signe un globe ouvert et ne doit jamais être réintégrée aux urgences.",
+       "Un mécanisme métal sur métal impose un scanner, même si l'œil paraît calme."
+      ],
+      "conduite_aigue": [
+       "La coque rigide repose sur les rebords osseux, sans compresse, collyre ni retrait du corps étranger.",
+       "Le patient reste à jeun, reçoit un antiémétique et évite toute manœuvre de Valsalva.",
+       "Vancomycine et ceftazidime IV, ou moxifloxacine 400 mg, préviennent l'endophtalmie pendant 48 à 72 heures.",
+       "La suture chirurgicale est réalisée dans les 24 heures, car un délai plus long augmente le risque d'endophtalmie."
+      ],
+      "protocole_lignes": [
+       "Toute plaie du globe suspectée | Coque rigide sans compresse, jeûne, position demi-assise, ondansétron 4 mg IV | Ondansétron 4 mg IV répété après 8 heures si nausées | Sédation prudente si agitation | Jusqu'à la chirurgie ; grossesse : ondansétron sur avis obstétrical ; sujet âgé : ECG si QT long",
+       "Prévention de l'endophtalmie | Vancomycine 15 à 20 mg/kg IV toutes les 12 heures et ceftazidime 1 à 2 g IV toutes les 8 heures | Moxifloxacine 400 mg PO ou IV une fois par jour en alternative | Vancomycine 1 mg et ceftazidime 2,25 mg intravitréennes si contamination tellurique ou endophtalmie | 48 …",
+       "Douleur | Paracétamol 1 g IV toutes les 6 heures, maximum 4 g par jour | Morphine 2 à 3 mg IV titrée toutes les 5 minutes | Avis antalgique si douleur réfractaire | AINS évités avant la chirurgie ; sujet âgé : morphine à dose réduite ; DFGe inférieur à 30 : paracétamol toutes les 8 heures",
+       "Prévention antitétanique | Rappel dT ou dTpa si dernière dose de plus de 5 ans pour une plaie souillée | Immunoglobulines antitétaniques 250 UI IM si vaccination incomplète | Avis infectiologique si plaie très contaminée | Selon le plan de vaccination suisse ; grossesse : dTpa possible"
+      ],
+      "pkpd": [
+       "Vancomycine IV — 15 à 20 mg/kg IV toutes les 12 heures, guidée par le taux résiduel ; DFGe inférieur à 30 : intervalle allongé selon les taux ; intravitréenne : 1 mg dans 0,1 mL",
+       "Ceftazidime (Fortam et génériques) — 1 à 2 g IV toutes les 8 heures ; DFGe inférieur à 30 : 1 g toutes les 24 à 48 heures ; intravitréenne : 2,25 mg dans 0,1 mL",
+       "Moxifloxacine (Avalox et génériques) — 400 mg PO ou IV une fois par jour pendant 48 à 72 heures ; aucune adaptation si DFGe inférieur à 30",
+       "Ondansétron (Zofran et génériques) — 4 mg IV lent, répétable après 8 heures ; insuffisance hépatique : maximum 8 mg par jour ; aucune adaptation si DFGe inférieur à 30",
+       "Paracétamol (Dafalgan, n° 47503) — 1 g PO ou IV toutes les 6 heures, maximum 4 g par jour ; poids inférieur à 50 kg ou insuffisance hépatique : maximum 3 g ; DFGe inférieur à 30 : intervalle de 8 …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : vancomycine, ceftazidime, moxifloxacine, ondansétron, Dafalgan (n° 47503)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des glycopeptides, céphalosporines, fluoroquinolones et antiémétiques",
+       "Office fédéral de la santé publique : Plan de vaccination suisse : prophylaxie antitétanique en cas de plaie",
+       "SUVA — Caisse nationale suisse d'assurance en cas d'accidents : Protection des yeux au travail : lunettes de sécurité et écrans faciaux"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.15",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Toute plaie du globe suspectée",
+        "Coque rigide sans compresse, jeûne, position demi-assise, ondansétron 4 mg IV",
+        "Ondansétron 4 mg IV répété après 8 heures si nausées",
+        "Sédation prudente si agitation",
+        "Jusqu'à la chirurgie ; grossesse : ondansétron sur avis obstétrical ; sujet âgé : ECG si QT long"
+       ],
+       [
+        "Prévention de l'endophtalmie",
+        "Vancomycine 15 à 20 mg/kg IV toutes les 12 heures et ceftazidime 1 à 2 g IV toutes les 8 heures",
+        "Moxifloxacine 400 mg PO ou IV une fois par jour en alternative",
+        "Vancomycine 1 mg et ceftazidime 2,25 mg intravitréennes si contamination tellurique ou endophtalmie",
+        "48 à 72 heures ; DFGe inférieur à 30 : vancomycine guidée par taux résiduel et ceftazidime 1 g toutes les 24 à 48 heures ; grossesse : moxifloxacine évitée"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "dx7",
+     "type": "rouge",
+     "label": "Kératite herpétique ou uvéite antérieure avec photophobie réflexe",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une kératite herpétique ou une uvéite antérieure provoquent une photophobie réflexe avec blépharospasme.",
+     "si": "Le patient présente un œil rouge douloureux, une photophobie, une baisse d'acuité, un ulcère dendritique à la fluorescéine ou un cercle périkératique.",
+     "geste": "Le médecin obtient un examen ophtalmologique immédiat devant une baisse d'acuité ou un hypopion, traite la kératite épithéliale par ganciclovir gel 0,15 % cinq fois par jour ou valaciclovir oral sans aucun corticoïde et réserve la prednisolone acétate 1 % à l'uvéite non infectieuse.",
+     "mecanisme": {
+      "declencheur": "Le virus herpès se réactive dans la cornée, ou une inflammation touche l'iris et le corps ciliaire.",
+      "cascade": "L'atteinte cornéenne ou le spasme du muscle ciliaire déclenche une douleur et une photophobie réflexes.",
+      "consequence_cible": "Un corticoïde local à l'aveugle aggrave la kératite épithéliale et peut perforer la cornée."
+     },
+     "src": "DX.7",
+     "faits_fiche_auditee": {
+      "cim": "B00.5",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Une baisse d'acuité, un ulcère géographique ou un hypopion imposent un examen ophtalmologique immédiat.",
+       "Une pression intraoculaire supérieure à 30 mmHg menace le nerf optique, et une pupille en semi-mydriase oriente vers un glaucome aigu.",
+       "Lentilles de contact et infiltrat blanc orientent vers une kératite bactérienne ou amibienne, qui peut perforer en 24 à 48 heures.",
+       "Un test de Seidel positif signe une perforation, et l'œil est protégé par une coque rigide sans pression."
+      ],
+      "diagnostic": [
+       "Une baisse d'acuité, un ulcère géographique ou un hypopion imposent un examen ophtalmologique immédiat.",
+       "Une pression intraoculaire supérieure à 30 mmHg menace le nerf optique, et une pupille en semi-mydriase oriente vers un glaucome aigu.",
+       "Lentilles de contact et infiltrat blanc orientent vers une kératite bactérienne ou amibienne, qui peut perforer en 24 à 48 heures."
+      ],
+      "conduite_aigue": [
+       "La kératite épithéliale se traite par ganciclovir gel 0,15 % cinq fois par jour ou valaciclovir oral, sans aucun corticoïde.",
+       "La kératite stromale associe corticoïdes topiques à faible dose et couverture antivirale orale, avec un épithélium intact.",
+       "L'uvéite non infectieuse se traite par prednisolone acétate 1 % et cycloplégique, qui prévient les synéchies.",
+       "Valaciclovir et aciclovir sont utilisables pendant la grossesse, mais leur dose doit être réduite si le DFGe est inférieur à 30."
+      ],
+      "protocole_lignes": [
+       "Kératite herpétique épithéliale | Ganciclovir gel 0,15 % 5 fois par jour jusqu'à cicatrisation, puis 3 fois par jour 7 jours | Valaciclovir 1 g 3 fois par jour PO si échec ou intolérance topique | Débridement épithélial par l'ophtalmologue | Contrôle à 48 à 72 heures ; aucun corticoïde ; DFGe …",
+       "Kératite herpétique stromale | Prednisolone acétate 1 % à faible dose avec valaciclovir 500 mg par jour PO | Augmentation transitoire des corticoïdes si inflammation persistante | Greffe de cornée à distance des poussées | Décroissance sur plusieurs semaines ; tonométrie à chaque contrôle ; …",
+       "Uvéite antérieure non infectieuse | Prednisolone acétate 1 % toutes les heures avec cyclopentolate 1 % 3 fois par jour | Injection sous-conjonctivale de corticoïde si réponse insuffisante | Traitement systémique par anti-TNF si récidives fréquentes liées à HLA-B27 | Décroissance selon les cellules …",
+       "Uvéite antérieure herpétique | Valaciclovir 1 g 3 fois par jour PO et prednisolone acétate 1 % | Ajout de timolol 0,5 % 2 fois par jour si hypertonie | Acétazolamide 250 mg 2 à 4 fois par jour si pression supérieure à 30 mmHg | Antiviral prolongé ; acétazolamide contre-indiqué si DFGe inférieur à 30"
+      ],
+      "pkpd": [
+       "Ganciclovir gel ophtalmique 0,15 % (Virgan) — 1 goutte 5 fois par jour jusqu'à cicatrisation, puis 3 fois par jour pendant 7 jours ; durée maximale de 21 jours ; aucune adaptation si DFGe inférieur à …",
+       "Valaciclovir (Valtrex et génériques) — Curatif : 500 mg 2 fois par jour à 1 g 3 fois par jour ; prophylaxie : 500 mg une fois par jour ; DFGe inférieur à 30 : réduction de dose ; grossesse : …",
+       "Aciclovir (Zovirax et génériques) — Curatif : 400 mg 5 fois par jour ; prophylaxie : 400 mg 2 fois par jour pendant 12 mois ; DFGe inférieur à 30 : espacement des prises ; grossesse : utilisable",
+       "Prednisolone acétate 1 % (Pred Forte) — Uvéite : 1 goutte toutes les heures puis décroissance lente ; kératite stromale : faible dose sous antiviral ; aucune adaptation si DFGe inférieur à 30 ; …",
+       "Cyclopentolate 1 % collyre — 1 goutte 2 à 3 fois par jour pendant la phase inflammatoire ; aucune adaptation si DFGe inférieur à 30 ; grossesse : prudence ; sujet âgé : vérifier l'angle"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : ganciclovir gel ophtalmique, valaciclovir, aciclovir, prednisolone acétate, …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antiviraux, corticoïdes ophtalmiques et cycloplégiques",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes de recommandations pour éviter les examens et traitements inutiles",
+       "Office fédéral de la santé publique : Liste des spécialités"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.7",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Kératite herpétique épithéliale",
+        "Ganciclovir gel 0,15 % 5 fois par jour jusqu'à cicatrisation, puis 3 fois par jour 7 jours",
+        "Valaciclovir 1 g 3 fois par jour PO si échec ou intolérance topique",
+        "Débridement épithélial par l'ophtalmologue",
+        "Contrôle à 48 à 72 heures ; aucun corticoïde ; DFGe inférieur à 30 : réduction du valaciclovir"
+       ],
+       [
+        "Kératite herpétique stromale",
+        "Prednisolone acétate 1 % à faible dose avec valaciclovir 500 mg par jour PO",
+        "Augmentation transitoire des corticoïdes si inflammation persistante",
+        "Greffe de cornée à distance des poussées",
+        "Décroissance sur plusieurs semaines ; tonométrie à chaque contrôle ; grossesse : antiviral possible"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "dx13",
+     "type": "rouge",
+     "label": "Ulcère cornéen infectieux sous lentilles de contact (Pseudomonas, Acanthamoeba)",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un ulcère cornéen chez un porteur de lentilles fait craindre Pseudomonas ou Acanthamoeba.",
+     "si": "Le porteur de lentilles présente une douleur intense, un infiltrat blanc, un hypopion ou une baisse d'acuité.",
+     "geste": "Le médecin fait arrêter immédiatement les lentilles, conserve le matériel pour la culture et obtient un avis ophtalmologique pour grattage et collyres fortifiés horaires, sans corticoïde ni pansement occlusif.",
+     "mecanisme": {
+      "declencheur": "Des germes adhèrent à la lentille et à une cornée hypoxique ou érodée.",
+      "cascade": "L'infection détruit le stroma et peut perforer la cornée en quelques jours.",
+      "consequence_cible": "Le traitement antibiotique intensif et précoce limite la cicatrice et la perforation."
+     },
+     "src": "DX.13",
+     "faits_fiche_auditee": {
+      "cim": "H16.0",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "La localisation centrale, l'amincissement stromal et l'hypopion sont les trois drapeaux rouges majeurs.",
+       "Un descemetocèle impose d'éviter toute pression sur le globe et une réparation chirurgicale urgente.",
+       "La règle du 1, 2, 3 indique un grattage pour une réaction de chambre, un infiltrat de 2 mm ou une atteinte centrale.",
+       "L'absence d'amélioration après 48 heures fait suspecter un germe résistant, un champignon ou une amibe."
+      ],
+      "diagnostic": [
+       "La localisation centrale, l'amincissement stromal et l'hypopion sont les trois drapeaux rouges majeurs.",
+       "Un descemetocèle impose d'éviter toute pression sur le globe et une réparation chirurgicale urgente.",
+       "La règle du 1, 2, 3 indique un grattage pour une réaction de chambre, un infiltrat de 2 mm ou une atteinte centrale."
+      ],
+      "conduite_aigue": [
+       "L'arrêt immédiat des lentilles et la conservation du matériel pour la culture sont les premières mesures.",
+       "Céfazoline 50 mg/mL et tobramycine 14 mg/mL fortifiées sont instillées toutes les heures jour et nuit.",
+       "La moxifloxacine 0,5 % en monothérapie est une alternative pour les ulcères périphériques de taille modérée.",
+       "Les corticoïdes topiques et le pansement occlusif sont proscrits au début du traitement."
+      ],
+      "protocole_lignes": [
+       "Ulcère bactérien périphérique de moins de 2 mm | Moxifloxacine 0,5 % 1 goutte toutes les heures jour et nuit pendant 48 heures | Collyres fortifiés si absence d'amélioration à 48 heures | Avis universitaire si germe résistant | Réduction à 4 fois par jour après réépithélialisation ; grossesse et …",
+       "Ulcère central, de plus de 2 mm ou avec hypopion | Céfazoline 50 mg/mL et tobramycine 14 mg/mL fortifiées toutes les heures en alternance, jour et nuit | Adaptation à l'antibiogramme à 48 à 72 heures ; ceftazidime 50 mg/mL si Pseudomonas résistant | Hospitalisation, greffe de cornée si perforation …",
+       "Kératite à Acanthamoeba | Polihexanide 0,02 % toutes les heures pendant 48 heures, puis toutes les 2 heures | Ajout de propamidine 0,1 % ou chlorhexidine 0,02 % | Kératoplastie à chaud si perforation ou infection réfractaire | 3 à 6 mois avec décroissance lente ; grossesse : biguanides topiques …",
+       "Douleur ciliaire et réaction de chambre | Cyclopentolate 1 % 3 fois par jour et paracétamol 1 g toutes les 6 heures, maximum 4 g par jour | Atropine 1 % 2 fois par jour si synéchies | Antalgique opioïde de courte durée si douleur réfractaire | Sujet âgé : surveiller la confusion ; DFGe inférieur à …"
+      ],
+      "pkpd": [
+       "Moxifloxacine 0,5 % collyre (Vigamox) — 1 goutte toutes les heures jour et nuit pendant 48 heures, puis réduction progressive",
+       "Tobramycine 14 mg/mL collyre fortifié — 1 goutte toutes les heures en alternance avec la céfazoline, jour et nuit pendant 48 heures",
+       "Céfazoline 50 mg/mL collyre fortifié — 1 goutte toutes les heures en alternance avec la tobramycine, jour et nuit pendant 48 heures",
+       "Polihexanide 0,02 % collyre (PHMB) — 1 goutte toutes les heures jour et nuit pendant 48 heures, puis toutes les 2 heures, avec décroissance sur 3 à 6 mois",
+       "Cyclopentolate 1 % collyre — 1 goutte 2 à 3 fois par jour pendant la phase inflammatoire"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : moxifloxacine collyre, ofloxacine collyre, cyclopentolate, Dafalgan (n° 47503)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antibiotiques ophtalmiques et des mydriatiques",
+       "Hôpital ophtalmique Jules-Gonin, Lausanne : Urgences ophtalmologiques : prise en charge des kératites infectieuses",
+       "Société suisse d'ophtalmologie : Informations aux patients et aux professionnels sur les lentilles de contact"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.13",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Ulcère bactérien périphérique de moins de 2 mm",
+        "Moxifloxacine 0,5 % 1 goutte toutes les heures jour et nuit pendant 48 heures",
+        "Collyres fortifiés si absence d'amélioration à 48 heures",
+        "Avis universitaire si germe résistant",
+        "Réduction à 4 fois par jour après réépithélialisation ; grossesse et DFGe inférieur à 30 : aucune adaptation des collyres"
+       ],
+       [
+        "Ulcère central, de plus de 2 mm ou avec hypopion",
+        "Céfazoline 50 mg/mL et tobramycine 14 mg/mL fortifiées toutes les heures en alternance, jour et nuit",
+        "Adaptation à l'antibiogramme à 48 à 72 heures ; ceftazidime 50 mg/mL si Pseudomonas résistant",
+        "Hospitalisation, greffe de cornée si perforation",
+        "7 à 14 jours ; sujet âgé : hospitalisation pour garantir l'observance"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Profils",
+   "noeuds": [
+    {
+     "id": "dx1",
+     "type": "profil",
+     "label": "Blépharospasme réflexe secondaire à une irritation cornéenne ou sécheresse oculaire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une irritation cornéenne ou une sécheresse oculaire provoquent un blépharospasme réflexe qui cède à l'anesthésique.",
+     "si": "Le patient décrit une sensation de corps étranger, un larmoiement ou une sécheresse, et le spasme disparaît après une goutte d'anesthésique.",
+     "geste": "Le médecin retire le corps étranger après une goutte d'oxybuprocaïne, éverse systématiquement la paupière, prescrit des larmes sans conservateur et une pommade à la vitamine A, sans anesthésique topique pour le domicile.",
+     "mecanisme": {
+      "declencheur": "Une lésion de l'épithélium cornéen stimule les terminaisons du nerf trijumeau.",
+      "cascade": "Le réflexe trigémino-facial ferme les paupières pour protéger la cornée.",
+      "consequence_cible": "Le traitement de la lésion cornéenne fait disparaître le spasme."
+     },
+     "src": "DX.1",
+     "faits_fiche_auditee": {
+      "cim": "H16.1",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une baisse d'acuité, un ulcère central, un infiltrat ou un hypopion imposent un avis ophtalmologique le jour même.",
+       "Un traumatisme perforant interdit toute pression et toute instillation et impose un scanner des orbites.",
+       "Un corticoïde local est contre-indiqué devant un ulcère dendritique d'origine herpétique.",
+       "Un spasme qui ne cède pas à l'anesthésique oriente vers une cause neurologique."
+      ],
+      "diagnostic": [
+       "Une baisse d'acuité, un ulcère central, un infiltrat ou un hypopion imposent un avis ophtalmologique le jour même.",
+       "Un traumatisme perforant interdit toute pression et toute instillation et impose un scanner des orbites.",
+       "Un corticoïde local est contre-indiqué devant un ulcère dendritique d'origine herpétique."
+      ],
+      "conduite_aigue": [
+       "Le corps étranger est retiré après une goutte d'oxybuprocaïne, et l'éversion palpébrale est systématique.",
+       "Larmes sans conservateur, pommade à la vitamine A et ofloxacine chez le porteur de lentilles traitent l'érosion.",
+       "Aucun anesthésique topique n'est prescrit pour le domicile, et le pansement occlusif est inutile dans l'érosion simple.",
+       "Le patient reçoit des consignes écrites de retour immédiat en cas de douleur croissante ou de baisse de vision."
+      ],
+      "protocole_lignes": [
+       "Érosion cornéenne simple | Larmes sans conservateur 6 fois par jour et pommade à la vitamine A le soir ; paracétamol 1 g jusqu'à 4 fois par jour | Cyclopentolate 1 % deux fois par jour si douleur ciliaire | Avis ophtalmologique si absence d'amélioration à 48 heures | 3 à 5 jours ; grossesse : …",
+       "Érosion chez un porteur de lentilles | Ofloxacine 0,3 % collyre 4 fois par jour et arrêt des lentilles | Ofloxacine toutes les heures si infiltrat débutant | Grattage, cultures et antibiotiques renforcés par l'ophtalmologue | Contrôle à 24 heures ; aucune occlusion ; grossesse : usage local admis",
+       "Corps étranger cornéen ou sous-tarsal | Ablation au coton-tige après oxybuprocaïne, puis pommade à la vitamine A | Ablation à l'aiguille fine sous lampe à fente | Retrait de l'anneau de rouille par l'ophtalmologue ; scanner si mécanisme à haute vélocité | Contrôle à 24 à 48 heures ; mise à jour …",
+       "Kératite actinique | Larmes sans conservateur, pommade à la vitamine A et paracétamol 1 g | Anti-inflammatoire non stéroïdien oral 3 jours | Avis ophtalmologique si persistance au-delà de 48 heures | Guérison en 24 à 48 heures ; sujet âgé et DFGe inférieur à 30 : éviter les anti-inflammatoires"
+      ],
+      "pkpd": [
+       "Hyaluronate de sodium 0,1 à 0,3 % collyre sans conservateur — 1 goutte 4 à 8 fois par jour ; aucune adaptation rénale ni gériatrique ; grossesse : utilisation admise",
+       "Rétinol palmitate pommade ophtalmique (Vitamin A Blache) — 1 cm de pommade 1 à 3 fois par jour, surtout le soir ; aucune adaptation rénale ni gériatrique ; grossesse : usage local admis",
+       "Ofloxacine 0,3 % collyre (Floxal) — 1 goutte 4 fois par jour pendant 5 à 7 jours ; toutes les heures sur avis ophtalmologique si ulcère ; aucune adaptation rénale ; grossesse : usage local admis",
+       "Ciclosporine 0,1 % collyre en émulsion (Ikervis) — 1 goutte par œil le soir ; aucune adaptation rénale ni gériatrique ; grossesse : à éviter",
+       "Paracétamol (Dafalgan) — 1 g toutes les 6 heures, maximum 4 g par jour ; sujet âgé ou fragile : maximum 3 g ; DFGe inférieur à 30 : intervalle de 6 heures minimum ; grossesse : antalgique de 1re …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Floxal, Ikervis, Vitamin A Blache, Dafalgan (n° 47503), oxybuprocaïne collyre",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des substituts lacrymaux, antibiotiques oculaires et immunomodulateurs topiques",
+       "Société suisse d'ophtalmologie : Recommandations sur les urgences oculaires et la prise en charge de la sécheresse oculaire",
+       "Suva : Protection des yeux au travail : lunettes de protection et prévention des accidents"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.1",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Érosion cornéenne simple",
+        "Larmes sans conservateur 6 fois par jour et pommade à la vitamine A le soir ; paracétamol 1 g jusqu'à 4 fois par jour",
+        "Cyclopentolate 1 % deux fois par jour si douleur ciliaire",
+        "Avis ophtalmologique si absence d'amélioration à 48 heures",
+        "3 à 5 jours ; grossesse : traitement inchangé ; sujet âgé : paracétamol maximum 3 g par jour ; DFGe inférieur à 30 : intervalle de 6 heures pour le paracétamol"
+       ],
+       [
+        "Érosion chez un porteur de lentilles",
+        "Ofloxacine 0,3 % collyre 4 fois par jour et arrêt des lentilles",
+        "Ofloxacine toutes les heures si infiltrat débutant",
+        "Grattage, cultures et antibiotiques renforcés par l'ophtalmologue",
+        "Contrôle à 24 heures ; aucune occlusion ; grossesse : usage local admis"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "dx2",
+     "type": "profil",
+     "label": "Myokymie palpébrale bénigne (fasciculations de la paupière)",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des fasciculations fines et transitoires d'une seule paupière signent une myokymie palpébrale bénigne.",
+     "si": "Une paupière ondule sans fermer l'œil, de façon intermittente, souvent avec stress, fatigue ou caféine.",
+     "geste": "Le médecin rassure le patient, conseille de réduire la caféine et d'améliorer le sommeil, et demande une nouvelle consultation si les contractions persistent au-delà de 3 semaines ou s'étendent.",
+     "mecanisme": {
+      "declencheur": "Une hyperexcitabilité des axones moteurs de l'orbiculaire produit des décharges spontanées.",
+      "cascade": "Les fibres musculaires se contractent en vagues fines sans mouvement de la paupière.",
+      "consequence_cible": "La forme typique guérit seule et n'exige aucun examen."
+     },
+     "src": "DX.2",
+     "faits_fiche_auditee": {
+      "cim": "G24.5",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une extension à l'hémiface oriente vers un spasme hémifacial et justifie une IRM.",
+       "Une atteinte bilatérale invalidante oriente vers un blépharospasme essentiel ou une dystonie iatrogène.",
+       "Un déficit facial associé impose de rechercher une atteinte du nerf facial.",
+       "Une myokymie faciale continue étendue oriente vers une sclérose en plaques ou une tumeur pontique."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur une clinique typique, isolée et bénigne, sans examen complémentaire.",
+       "Une vidéo réalisée par le patient permet de confirmer la nature du mouvement.",
+       "L'absence de fermeture de l'œil, d'extension et de déficit facial est vérifiée."
+      ],
+      "conduite_aigue": [
+       "La rassurance immédiate est le traitement principal de la myokymie palpébrale.",
+       "Aucun antibiotique, corticoïde ou examen n'est indiqué dans la forme typique.",
+       "La caféine est réduite sous 400 mg par jour et le sommeil amélioré à 7 à 8 heures par nuit.",
+       "Le patient reconsulte si les contractions persistent au-delà de 3 semaines ou s'étendent."
+      ],
+      "protocole_lignes": [
+       "Myokymie typique de moins de 3 semaines | Rassurance, caféine sous 400 mg par jour, sommeil de 7 à 8 heures | Larmes sans conservateur 4 fois par jour si sécheresse | Aucune | Résolution en quelques jours à semaines ; grossesse : caféine sous 200 mg par jour ; sujet âgé et DFGe inférieur à 30 : …",
+       "Myokymie avec sécheresse ou blépharite | Larmes à l'acide hyaluronique sans conservateur 4 à 6 fois par jour | Hygiène palpébrale quotidienne avec compresses chaudes | Avis ophtalmologique si sécheresse sévère | Réévaluation à 1 mois ; aucune adaptation chez le sujet âgé ni en grossesse",
+       "Myokymie avec crampes ou fasciculations diffuses | Bilan du magnésium, du calcium, du potassium et de la TSH | Magnésium 300 à 400 mg par jour si carence, essai de 4 semaines | Avis neurologique si amyotrophie ou fasciculations diffuses | DFGe inférieur à 30 : magnésium contre-indiqué ; grossesse : …",
+       "Insomnie chronique associée | Thérapie cognitivo-comportementale de l'insomnie, 6 à 8 séances | Mélatonine à libération prolongée 2 mg le soir après 55 ans | Avis spécialisé du sommeil si échec | Durée de 3 semaines à 3 mois pour la mélatonine ; grossesse : mélatonine déconseillée"
+      ],
+      "pkpd": [
+       "Hyaluronate de sodium 0,1 à 0,3 % collyre sans conservateur — 1 goutte 4 à 6 fois par jour ; aucune adaptation rénale ni gériatrique ; grossesse : utilisation admise",
+       "Magnésium aspartate ou citrate (Magnesiocard) — 300 à 400 mg de magnésium par jour en 1 à 2 prises pendant 4 semaines ; DFGe inférieur à 30 : contre-indiqué ; sujet âgé : contrôle rénal ; grossesse : …",
+       "OnabotulinumtoxinA (Botox) — 1,25 à 2,5 U par point, 1 à 2 points dans la portion concernée de l'orbiculaire ; intervalle d'au moins 12 semaines ; DFGe inférieur à 30 : aucune adaptation ; grossesse …",
+       "Carbamazépine (Tegretol) — 100 mg deux fois par jour, augmentation progressive jusqu'à 200 à 400 mg deux fois par jour ; sujet âgé : doses réduites ; DFGe inférieur à 30 : prudence ; grossesse : à …",
+       "Mélatonine 2 mg à libération prolongée (Circadin) — 2 mg 1 à 2 heures avant le coucher pendant 3 semaines à 3 mois ; aucune adaptation chez le sujet âgé ; DFGe inférieur à 30 : prudence ; grossesse : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Botox, Tegretol, Circadin, Magnesiocard",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des substituts lacrymaux, suppléments minéraux et toxines botuliques",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes Top 5 des examens et traitements inutiles",
+       "Société suisse de neurologie : Informations sur les mouvements anormaux de la face et l'usage de la toxine botulique"
+      ]
+     },
+     "lignes": [
+      0
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.2",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Myokymie typique de moins de 3 semaines",
+        "Rassurance, caféine sous 400 mg par jour, sommeil de 7 à 8 heures",
+        "Larmes sans conservateur 4 fois par jour si sécheresse",
+        "Aucune",
+        "Résolution en quelques jours à semaines ; grossesse : caféine sous 200 mg par jour ; sujet âgé et DFGe inférieur à 30 : aucune adaptation"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "dx3",
+     "type": "profil",
+     "label": "Blépharospasme essentiel bénin (dystonie focale primaire)",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un blépharospasme bilatéral et indolore de l'adulte, à œil sain, signe une dystonie focale primaire.",
+     "si": "Le patient présente une fermeture bilatérale involontaire, aggravée par la lumière et soulagée par un geste antagoniste.",
+     "geste": "Le médecin explique la nature bénigne mais chronique du trouble, prescrit des verres teintés FL-41 dès la première consultation, évalue et documente l'aptitude à conduire, puis fait planifier rapidement la première injection de toxine botulique par un spécialiste.",
+     "mecanisme": {
+      "declencheur": "Un dysfonctionnement des ganglions de la base dérègle l'inhibition des réflexes palpébraux.",
+      "cascade": "L'orbiculaire se contracte de façon involontaire et bilatérale.",
+      "consequence_cible": "La toxine botulique bloque la libération d'acétylcholine et relâche le muscle pendant quelques mois."
+     },
+     "src": "DX.3",
+     "faits_fiche_auditee": {
+      "cim": "G24.5",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une asymétrie nette oriente vers un spasme hémifacial et justifie une IRM.",
+       "Une dystonie oromandibulaire associée réalise un syndrome de Meige.",
+       "Des signes parkinsoniens ou une paralysie de la verticalité orientent vers une cause secondaire.",
+       "Un début avant 40 ans ou une évolution rapide imposent une IRM et parfois un bilan du cuivre."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif associe spasmes bilatéraux de l'orbiculaire, geste antagoniste et disparition au sommeil.",
+       "L'examen ophtalmologique est normal, et le spasme ne cède pas à l'anesthésique topique.",
+       "Une IRM n'est indiquée qu'en cas de présentation atypique."
+      ],
+      "conduite_aigue": [
+       "Le blépharospasme essentiel n'est pas une urgence vitale, mais le handicap justifie une prise en charge rapide.",
+       "Les verres teintés FL-41 réduisent la photophobie dès la première consultation.",
+       "L'aptitude à la conduite est évaluée et documentée dès la première consultation.",
+       "La première injection de toxine botulique est planifiée rapidement par un spécialiste."
+      ],
+      "protocole_lignes": [
+       "Blépharospasme essentiel typique | OnabotulinumtoxinA 1,25 à 2,5 U par point, 3 à 5 points par œil, maximum 25 U par œil à la première séance | Augmentation progressive des doses et points prétarsaux | Changement de préparation de toxine selon l'avis spécialisé | Toutes les 12 semaines environ ; …",
+       "Photophobie invalidante | Verres teintés FL-41 à l'intérieur et lunettes de soleil enveloppantes à l'extérieur | Larmes sans conservateur si sécheresse associée | Ajustement des points d'injection autour du sourcil | Dès la première consultation ; aucune adaptation selon le terrain",
+       "Réponse partielle ou attente de la toxine | Clonazépam 0,25 à 0,5 mg le soir | Augmentation lente jusqu'à 1 à 2 mg par jour | Avis d'un centre universitaire de troubles du mouvement | Réévaluation à 3 mois ; sujet âgé : 0,25 mg maximum au début ; DFGe inférieur à 30 : prudence ; grossesse : à éviter",
+       "Apraxie d'ouverture associée | Injections prétarsales de toxine près du bord libre | Augmentation de la dose prétarsale | Suspension frontale chirurgicale | Évaluation à 2 semaines puis à 3 mois"
+      ],
+      "pkpd": [
+       "OnabotulinumtoxinA (Botox) — 1,25 à 2,5 U par point, 3 à 5 points par œil, maximum 25 U par œil à la première séance ; intervalle d'au moins 12 semaines ; DFGe inférieur à 30 : aucune adaptation ; …",
+       "IncobotulinumtoxinA (Xeomin) — 1,25 à 2,5 U par point, dose initiale maximale de 25 U par œil, ajustée ensuite selon la réponse ; intervalle d'au moins 12 semaines ; DFGe inférieur à 30 : aucune …",
+       "AbobotulinumtoxinA (Dysport) — Dose initiale d'environ 40 U par œil répartie sur plusieurs points, ajustée ensuite ; une unité correspond à environ un tiers d'unité d'onabotulinumtoxinA ; DFGe …",
+       "Clonazépam (Rivotril) — 0,25 à 0,5 mg le soir, augmentation lente jusqu'à 1 à 2 mg par jour ; sujet âgé : 0,25 mg au début ; DFGe inférieur à 30 : prudence ; grossesse : à éviter",
+       "Hyaluronate de sodium 0,1 à 0,3 % collyre sans conservateur — 1 goutte 4 à 8 fois par jour ; aucune adaptation rénale ni gériatrique ; grossesse : admise"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Botox, Xeomin, Dysport, Rivotril",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des toxines botuliques A et des benzodiazépines",
+       "Société suisse de neurologie : Informations sur les dystonies et les consultations de toxine botulique",
+       "Société suisse d'ophtalmologie : Informations sur le blépharospasme et la sécheresse oculaire associée"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.3",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Blépharospasme essentiel typique",
+        "OnabotulinumtoxinA 1,25 à 2,5 U par point, 3 à 5 points par œil, maximum 25 U par œil à la première séance",
+        "Augmentation progressive des doses et points prétarsaux",
+        "Changement de préparation de toxine selon l'avis spécialisé",
+        "Toutes les 12 semaines environ ; grossesse : toxine déconseillée ; sujet âgé : aucune adaptation ; DFGe inférieur à 30 : aucune adaptation"
+       ],
+       [
+        "Photophobie invalidante",
+        "Verres teintés FL-41 à l'intérieur et lunettes de soleil enveloppantes à l'extérieur",
+        "Larmes sans conservateur si sécheresse associée",
+        "Ajustement des points d'injection autour du sourcil",
+        "Dès la première consultation ; aucune adaptation selon le terrain"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "dx4",
+     "type": "profil",
+     "label": "Spasme hémifacial par conflit vasculonerveux",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des contractions en salves d'une hémiface, qui persistent pendant le sommeil, signent un spasme hémifacial.",
+     "si": "Les contractions débutent à la paupière puis gagnent la joue et la bouche du même côté.",
+     "geste": "Le médecin demande d'abord une IRM, rapide devant un déficit facial permanent ou des signes de l'angle ponto-cérébelleux ; après exclusion d'une tumeur, il rassure le patient sans antibiotique, corticoïde ni examen superflu et l'adresse pour la toxine botulique A, traitement de première intention dont l'effet apparaît en 3 à 5 jours et dure 3 à 4 mois. La décompression microvasculaire de Jannetta reste réservée au sujet jeune ou à l'échec de la toxine.",
+     "mecanisme": {
+      "declencheur": "Une artère comprime le nerf facial à sa sortie du tronc cérébral.",
+      "cascade": "La démyélinisation focale crée des décharges ectopiques et une transmission éphaptique.",
+      "consequence_cible": "Un déficit permanent entre les salves oriente vers une compression tumorale."
+     },
+     "src": "DX.4",
+     "faits_fiche_auditee": {
+      "cim": "G51.3",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Un déficit facial permanent entre les salves impose une IRM rapide, car il oriente vers une compression tumorale du nerf.",
+       "Une hypoacousie, des acouphènes ou des vertiges unilatéraux orientent vers un schwannome vestibulaire ou un méningiome de l'angle.",
+       "Une hypoesthésie trigéminale, une diplopie, une ataxie ou des céphalées d'hypertension intracrânienne justifient une imagerie urgente.",
+       "Une douleur oculaire avec rougeur après injection traduit une kératite d'exposition et exige un avis ophtalmologique rapide."
+      ],
+      "diagnostic": [
+       "Le diagnostic repose sur des salves unilatérales synchrones persistant pendant le sommeil, avec signe de Babinski-2 et force conservée.",
+       "L'IRM avec séquences CISS ou FIESTA et angio-IRM TOF confirme un conflit concordant à la zone d'émergence radiculaire.",
+       "Un contact vasculaire isolé reste fréquent chez le sujet sain, et seul un conflit concordant avec indentation du nerf a une valeur diagnostique."
+      ],
+      "conduite_aigue": [
+       "Après exclusion d'une tumeur, la prise en charge initiale repose sur la rassurance, sans antibiotique ni examen superflu.",
+       "La toxine botulique A constitue le traitement de première intention, avec un effet en 3 à 5 jours durant 3 à 4 mois.",
+       "La ptose par diffusion vers le releveur de la paupière reste l'effet indésirable typique, transitoire et évitable.",
+       "Les traitements oraux restent des options d'appoint, limitées par la sédation, et doivent être adaptés au DFGe."
+      ],
+      "protocole_lignes": [
+       "Spasme essentiel typique de l'adulte | OnabotulinumtoxinA 1,25 à 2,5 U par point, dose totale initiale de 10 à 30 U | Augmentation progressive des doses et ajout de points sur la joue et la bouche | Décompression microvasculaire de Jannetta si conflit concordant | Séances tous les 3 à 4 mois, …",
+       "Refus ou attente des injections | Carbamazépine 100 mg 2 fois par jour, augmentée jusqu'à 400 à 600 mg par jour | Gabapentine 300 mg le soir, augmentée jusqu'à 900 à 1800 mg par jour | Clonazépam 0,25 à 0,5 mg le soir en appoint | Contrôle de la natrémie et de la formule sanguine sous carbamazépine",
+       "Perte secondaire d'efficacité | Vérification de la reconstitution, des points et des doses | Changement pour l'incobotulinumtoxinA ou l'abobotulinumtoxinA avec conversion prudente | Avis neurochirurgical si échec persistant | Réévaluation à 2 à 6 semaines après chaque changement",
+       "Grossesse | Report des injections et rassurance | Larmes artificielles et gestion du stress | Aucune chirurgie programmée pendant la grossesse | Carbamazépine contre-indiquée en raison du risque tératogène"
+      ],
+      "pkpd": [
+       "OnabotulinumtoxinA (Botox) — 1,25 à 2,5 unités par point d'injection, dose totale initiale de 10 à 30 unités du côté atteint ; répétition tous les 3 à 4 mois, intervalle minimal de 12 semaines ; …",
+       "AbobotulinumtoxinA (Dysport) — Doses exprimées en unités Speywood, jusqu'à 120 unités par œil atteint selon l'information professionnelle, avec dose initiale souvent plus faible ; rapport …",
+       "Carbamazépine (Tegretol) — 100 mg 2 fois par jour, augmentation progressive jusqu'à 400 à 600 mg par jour, maximum 1200 mg par jour ; contre-indiquée pendant la grossesse si une alternative existe ; …",
+       "Gabapentine (Neurontin) — 300 mg le soir, puis augmentation jusqu'à 900 à 1800 mg par jour en 3 prises ; DFGe de 15 à 29 mL/min : 200 à 700 mg par jour ; sujet âgé : titration lente",
+       "Clonazépam (Rivotril) — 0,25 à 0,5 mg le soir, maximum 2 mg par jour ; durée la plus courte possible ; à éviter chez le sujet âgé et pendant la grossesse"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Informations professionnelles : Botox, Dysport, Tegretol, Neurontin, Rivotril",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des toxines botuliques de type A et des antiépileptiques",
+       "Office fédéral de la santé publique : Liste des spécialités : limitations de remboursement des toxines botuliques",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes Top 5 des sociétés de discipline, dont la Société Suisse de Neurologie"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.4",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Spasme essentiel typique de l'adulte",
+        "OnabotulinumtoxinA 1,25 à 2,5 U par point, dose totale initiale de 10 à 30 U",
+        "Augmentation progressive des doses et ajout de points sur la joue et la bouche",
+        "Décompression microvasculaire de Jannetta si conflit concordant",
+        "Séances tous les 3 à 4 mois, intervalle minimal de 12 semaines"
+       ],
+       [
+        "Refus ou attente des injections",
+        "Carbamazépine 100 mg 2 fois par jour, augmentée jusqu'à 400 à 600 mg par jour",
+        "Gabapentine 300 mg le soir, augmentée jusqu'à 900 à 1800 mg par jour",
+        "Clonazépam 0,25 à 0,5 mg le soir en appoint",
+        "Contrôle de la natrémie et de la formule sanguine sous carbamazépine"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "dx5",
+     "type": "profil",
+     "label": "Dystonie tardive iatrogène (neuroleptiques, antiémétiques)",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des mouvements dystoniques des paupières sous neuroleptique ou antiémétique signent une dystonie iatrogène.",
+     "si": "Le patient prend un neuroleptique ou un antiémétique antidopaminergique et présente un blépharospasme, une crise oculogyre ou des mouvements de la bouche.",
+     "geste": "Le médecin traite la dystonie aiguë par bipéridène 2,5 à 5 mg IV lent avec un relais oral de 2 à 3 jours, arrête ou remplace le médicament avec le psychiatre et annonce toute dystonie grave à Swissmedic.",
+     "mecanisme": {
+      "declencheur": "Le blocage dopaminergique prolongé ou aigu dérègle les circuits des ganglions de la base.",
+      "cascade": "La dystonie aiguë apparaît en quelques jours, la dystonie tardive après une exposition prolongée.",
+      "consequence_cible": "L'anticholinergique traite la forme aiguë ; la forme tardive exige une révision du traitement."
+     },
+     "src": "DX.5",
+     "faits_fiche_auditee": {
+      "cim": "G24.0",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Le spasme laryngé est une urgence vitale qui impose un bipéridène IV et une surveillance des voies aériennes.",
+       "La crise oculogyre répond rapidement au bipéridène et ne doit pas être confondue avec une crise épileptique.",
+       "Fièvre, rigidité, confusion et CK élevées orientent vers un syndrome malin des neuroleptiques.",
+       "L'arrêt brutal d'un antipsychotique expose à une décompensation psychotique."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur une chronologie compatible et l'exclusion d'une cause oculaire.",
+       "La réponse au bipéridène IV en 5 à 15 minutes confirme une dystonie aiguë.",
+       "La dystonie tardive exige au moins 3 mois d'exposition, ou au moins 1 mois après 60 ans."
+      ],
+      "conduite_aigue": [
+       "La dystonie aiguë cède en 5 à 15 minutes sous bipéridène 2,5 à 5 mg IV lent.",
+       "Un relais oral de 2 à 3 jours prévient la récidive après la dose IV.",
+       "Le spasme laryngé impose une surveillance en milieu équipé pour les voies aériennes.",
+       "Toute dystonie grave est annoncée à Swissmedic et inscrite comme intolérance au dossier."
+      ],
+      "protocole_lignes": [
+       "Dystonie aiguë avec blépharospasme ou crise oculogyre | Bipéridène 2,5 à 5 mg IV lent et arrêt du médicament responsable | Seconde dose après 30 minutes ; relais oral 2 mg 2 à 3 fois par jour | Lorazépam 1 à 2 mg IV si contre-indication aux anticholinergiques | Relais 2 à 3 jours ; sujet âgé : …",
+       "Spasme laryngé | Bipéridène 5 mg IV immédiat et surveillance des voies aériennes | Oxygène et lorazépam 1 à 2 mg IV | Intubation exceptionnelle en milieu équipé | Surveillance jusqu'à disparition complète ; annonce à Swissmedic",
+       "Dystonie tardive avec antipsychotique nécessaire | Substitution progressive par clozapine 12,5 mg une à deux fois par jour, titration lente | Quétiapine si clozapine contre-indiquée | Avis d'un centre universitaire de troubles du mouvement | Formule sanguine hebdomadaire 18 semaines puis mensuelle …",
+       "Dystonie tardive persistante généralisée ou segmentaire | Tétrabénazine 12,5 mg par jour, augmentation progressive | Bipéridène oral ou clonazépam 0,5 à 2 mg par jour | Stimulation cérébrale profonde du pallidum interne | Évaluation AIMS à 3 mois ; DFGe inférieur à 30 : prudence avec la …"
+      ],
+      "pkpd": [
+       "Bipéridène (Akineton) — 2,5 à 5 mg IV lent, renouvelable après 30 minutes ; relais oral 2 mg 2 à 3 fois par jour pendant 2 à 3 jours ; sujet âgé : demi-dose ; DFGe inférieur à 30 : prudence ; …",
+       "Tétrabénazine (Xenazine) — 12,5 mg par jour, augmentation de 12,5 mg chaque semaine selon la tolérance, souvent 25 à 75 mg par jour en 2 à 3 prises ; sujet âgé : titration lente ; DFGe inférieur à 30 …",
+       "Clozapine (Leponex) — 12,5 mg une à deux fois par jour le premier jour, augmentation lente jusqu'à 200 à 450 mg par jour ; sujet âgé : titration plus lente ; DFGe inférieur à 30 : prudence ; …",
+       "OnabotulinumtoxinA (Botox) — 1,25 à 2,5 U par point, 3 à 5 points par œil, maximum 25 U par œil à la première séance ; intervalle d'au moins 12 semaines ; DFGe inférieur à 30 : aucune adaptation ; …",
+       "Clonazépam (Rivotril) — 0,25 à 0,5 mg le soir, augmentation lente jusqu'à 1 à 2 mg par jour ; sujet âgé : 0,25 mg ; DFGe inférieur à 30 : prudence ; grossesse : à éviter"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Akineton, Xenazine, Leponex, Botox, Rivotril, métoclopramide",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des anticholinergiques, antipsychotiques et inhibiteurs de VMAT2",
+       "Swissmedic — Pharmacovigilance : Annonce des effets indésirables des médicaments",
+       "Société suisse de psychiatrie et psychothérapie : Recommandations sur le traitement de la schizophrénie et la surveillance des antipsychotiques"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.5",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Dystonie aiguë avec blépharospasme ou crise oculogyre",
+        "Bipéridène 2,5 à 5 mg IV lent et arrêt du médicament responsable",
+        "Seconde dose après 30 minutes ; relais oral 2 mg 2 à 3 fois par jour",
+        "Lorazépam 1 à 2 mg IV si contre-indication aux anticholinergiques",
+        "Relais 2 à 3 jours ; sujet âgé : demi-dose ; grossesse : rapport bénéfice risque ; DFGe inférieur à 30 : prudence"
+       ],
+       [
+        "Spasme laryngé",
+        "Bipéridène 5 mg IV immédiat et surveillance des voies aériennes",
+        "Oxygène et lorazépam 1 à 2 mg IV",
+        "Intubation exceptionnelle en milieu équipé",
+        "Surveillance jusqu'à disparition complète ; annonce à Swissmedic"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "dx6",
+     "type": "profil",
+     "label": "Syndrome de Meige (blépharospasme et dystonie oromandibulaire)",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un blépharospasme associé à une dystonie de la bouche et de la mâchoire signe un syndrome de Meige.",
+     "si": "Le patient présente une fermeture des paupières et des contractions de la mâchoire, de la bouche ou de la langue.",
+     "geste": "Le médecin rassure le patient, soulage la douleur par paracétamol 1 g si besoin et organise une consultation spécialisée ; il prescrit des lunettes FL-41, des larmes artificielles et des lunettes à béquille, arrête le métoclopramide responsable sans jamais interrompre brutalement un neuroleptique sans le psychiatre traitant, annonce et documente l'inaptitude à conduire, et fait évaluer la déglutition devant une dysphagie ou une perte de poids.",
+     "mecanisme": {
+      "declencheur": "Une dystonie segmentaire touche la face supérieure et inférieure.",
+      "cascade": "Les muscles de l'orbiculaire et de la mâchoire se contractent ensemble de façon involontaire.",
+      "consequence_cible": "La toxine botulique réduit les contractions, et une asymétrie ou un début précoce orientent vers une cause secondaire."
+     },
+     "src": "DX.6",
+     "faits_fiche_auditee": {
+      "cim": "G24.4",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une dysphagie sévère, une dysarthrie invalidante et une perte de poids imposent une évaluation spécialisée et nutritionnelle rapide.",
+       "Un début avant 40 ans, une évolution rapide, une asymétrie ou des signes neurologiques associés orientent vers une cause secondaire.",
+       "Un œil rouge douloureux ou une baisse d'acuité ne relèvent pas du syndrome de Meige et imposent un examen ophtalmologique urgent.",
+       "Une dystonie aiguë avec laryngospasme après neuroleptique est une urgence traitée par bipéridène parentéral et arrêt du médicament."
+      ],
+      "diagnostic": [
+       "Une dysphagie sévère, une dysarthrie invalidante et une perte de poids imposent une évaluation spécialisée et nutritionnelle rapide.",
+       "Un début avant 40 ans, une évolution rapide, une asymétrie ou des signes neurologiques associés orientent vers une cause secondaire.",
+       "Un œil rouge douloureux ou une baisse d'acuité ne relèvent pas du syndrome de Meige et imposent un examen ophtalmologique urgent."
+      ],
+      "conduite_aigue": [
+       "La prise en charge initiale est symptomatique, sans urgence vitale, avec explication, paracétamol 1 g si besoin et orientation spécialisée.",
+       "Des lunettes FL-41, des larmes artificielles et des lunettes à béquille réduisent la photophobie et la fermeture palpébrale.",
+       "Le métoclopramide responsable est arrêté, mais un neuroleptique n'est jamais interrompu brutalement sans le psychiatre traitant.",
+       "Les fermetures prolongées rendent le patient inapte à conduire, ce qu'il faut annoncer et documenter dès la première consultation."
+      ],
+      "protocole_lignes": [
+       "Blépharospasme du syndrome de Meige | Onabotulinumtoxine A 1,25 à 2,5 U par point dans l'orbiculaire, maximum 25 U par œil à la première séance | Augmentation progressive des doses ou changement pour l'incobotulinumtoxine A si réponse insuffisante | Stimulation cérébrale profonde du pallidum …",
+       "Dystonie oromandibulaire en fermeture | Toxine botulique dans le masséter et le temporal par un spécialiste, hors indication officielle | Ajout de clonazépam 0,5 mg le soir, augmenté jusqu'à 2 mg par jour | Stimulation cérébrale profonde du pallidum interne | Répétition tous les 3 mois ; sujet âgé …",
+       "Dystonie oromandibulaire en ouverture | Toxine botulique dans le ptérygoïdien latéral sous guidage électromyographique | Bipéridène 1 mg deux fois par jour, augmenté progressivement jusqu'à 2 mg trois fois par jour | Stimulation cérébrale profonde du pallidum interne | Surveillance de la dysphagie …",
+       "Composante tardive après neuroleptiques | Réévaluation du neuroleptique avec le psychiatre, sans arrêt brutal | Tétrabénazine 12,5 mg par jour, augmentée par paliers jusqu'à 25 à 75 mg par jour | Toxine botulique ciblée et stimulation cérébrale profonde en centre expert | Dépistage de la dépression …"
+      ],
+      "pkpd": [
+       "Onabotulinumtoxine A (Botox) — 1,25 à 2,5 U par point dans l'orbiculaire, maximum 25 U par œil à la première séance ; répétition environ tous les 3 mois ; aucune adaptation si DFGe inférieur à 30 ; …",
+       "Incobotulinumtoxine A (Xeomin) — Dose initiale de 1,25 à 2,5 U par point, environ 25 U par œil ; ajustement selon la réponse ; aucune adaptation si DFGe inférieur à 30 ; grossesse : déconseillée",
+       "Clonazépam (Rivotril) — 0,25 à 0,5 mg le soir, augmenté progressivement jusqu'à 1 à 2 mg par jour ; sujet âgé : dose minimale ; DFGe inférieur à 30 : réduction de dose ; grossesse : éviter",
+       "Bipéridène (Akineton) — 1 mg deux fois par jour, augmenté de 2 mg par semaine jusqu'à 2 mg trois fois par jour ; dystonie aiguë : 2,5 à 5 mg IM ou IV lente ; sujet âgé : à éviter ; grossesse : éviter",
+       "Tétrabénazine (Xenazine) — 12,5 mg par jour, augmenté de 12,5 mg par semaine jusqu'à 25 à 75 mg par jour en 2 à 3 prises ; insuffisance hépatique : contre-indiquée ; grossesse : éviter"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : onabotulinumtoxine A, incobotulinumtoxine A, clonazépam, bipéridène, tétrabénazine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des toxines botuliques, benzodiazépines, anticholinergiques et inhibiteurs du VMAT2",
+       "Office fédéral de la santé publique : Liste des spécialités",
+       "Confédération suisse : Ordonnance réglant l'admission des personnes et des véhicules à la circulation routière (OAC), annexe 1"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.6",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Blépharospasme du syndrome de Meige",
+        "Onabotulinumtoxine A 1,25 à 2,5 U par point dans l'orbiculaire, maximum 25 U par œil à la première séance",
+        "Augmentation progressive des doses ou changement pour l'incobotulinumtoxine A si réponse insuffisante",
+        "Stimulation cérébrale profonde du pallidum interne si échec de plusieurs cycles",
+        "Effet en 3 à 5 jours, durée environ 3 mois ; aucune adaptation si DFGe inférieur à 30 ; grossesse : déconseillée par prudence"
+       ],
+       [
+        "Dystonie oromandibulaire en fermeture",
+        "Toxine botulique dans le masséter et le temporal par un spécialiste, hors indication officielle",
+        "Ajout de clonazépam 0,5 mg le soir, augmenté jusqu'à 2 mg par jour",
+        "Stimulation cérébrale profonde du pallidum interne",
+        "Répétition tous les 3 mois ; sujet âgé : clonazépam à dose minimale"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "dx8",
+     "type": "profil",
+     "label": "Apraxie d'ouverture des paupières (maladie de Parkinson, paralysie supranucléaire progressive)",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une incapacité à ouvrir les yeux sans contraction visible de l'orbiculaire signe une apraxie d'ouverture des paupières.",
+     "si": "Le patient atteint d'une maladie de Parkinson ou d'une paralysie supranucléaire progressive ne parvient pas à initier l'ouverture des yeux.",
+     "geste": "Le médecin rassure le patient, soulage la douleur par paracétamol 1 g si besoin et organise une consultation neurologique ; il propose des lunettes à béquille palpébrale et des astuces de déclenchement, fait adapter le domicile par un ergothérapeute contre les chutes et réévalue les neuroleptiques, les sédatifs et les anticholinergiques. Il demande un scanner cérébral chez le patient anticoagulé qui chute sur la tête.",
+     "mecanisme": {
+      "declencheur": "Une atteinte des circuits frontaux et des ganglions de la base empêche l'inhibition du releveur.",
+      "cascade": "Le releveur de la paupière ne s'active pas, sans contraction de l'orbiculaire.",
+      "consequence_cible": "Le diagnostic oriente vers la maladie neurodégénérative et ses risques de chute."
+     },
+     "src": "DX.8",
+     "faits_fiche_auditee": {
+      "cim": "G23.1",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Des chutes répétées, une dysphagie précoce et une démence frontale imposent une évaluation spécialisée rapide.",
+       "Un patient anticoagulé qui chute sur la tête nécessite un scanner cérébral, même après un traumatisme mineur.",
+       "Un ptosis avec pupille dilatée et diplopie évoque une atteinte du III par anévrisme, qui est une urgence.",
+       "La dépression, l'apathie et l'épuisement du proche aidant sont fréquents et doivent être recherchés activement."
+      ],
+      "diagnostic": [
+       "Des chutes répétées, une dysphagie précoce et une démence frontale imposent une évaluation spécialisée rapide.",
+       "Un patient anticoagulé qui chute sur la tête nécessite un scanner cérébral, même après un traumatisme mineur.",
+       "Un ptosis avec pupille dilatée et diplopie évoque une atteinte du III par anévrisme, qui est une urgence."
+      ],
+      "conduite_aigue": [
+       "Aucune urgence aiguë : le médecin rassure, soulage par paracétamol 1 g si besoin et organise une consultation neurologique.",
+       "Les lunettes à béquille palpébrale et les astuces de déclenchement améliorent rapidement l'ouverture des yeux.",
+       "L'ergothérapeute adapte le domicile pour réduire les chutes chez un patient fonctionnellement aveugle.",
+       "Neuroleptiques, sédatifs et anticholinergiques sont réévalués, car ils aggravent les chutes et le syndrome parkinsonien."
+      ],
+      "protocole_lignes": [
+       "Apraxie isolée ou associée à un blépharospasme | Onabotulinumtoxine A 2,5 à 5 U par point dans la portion prétarsale de l'orbiculaire | Augmentation des doses et ajout de points orbitaires si blépharospasme associé | Myectomie partielle de l'orbiculaire ou suspension frontale | Effet en quelques …",
+       "Apraxie dans la maladie de Parkinson | Lévodopa et bensérazide 62,5 mg 3 fois par jour, augmentation progressive | Ajustement des prises pour réduire les périodes de blocage | Toxine prétarsale et avis d'un centre de troubles du mouvement | Sujet âgé : titration lente ; surveillance de …",
+       "Apraxie dans la paralysie supranucléaire progressive | Essai de lévodopa jusqu'à 600 à 1000 mg par jour pendant 3 mois | Amantadine 100 mg 1 à 2 fois par jour | Toxine prétarsale et lunettes à béquille | Amantadine réduite ou évitée si DFGe inférieur à 30",
+       "Échec ou intolérance de la toxine | Lunettes à béquille palpébrale par un opticien spécialisé | Lubrifiants et larmes artificielles 4 à 6 fois par jour | Suspension frontale par un chirurgien oculoplasticien | Contrôle de la cornée à chaque visite"
+      ],
+      "pkpd": [
+       "Onabotulinumtoxine A (Botox) — 2,5 à 5 U par point dans la portion prétarsale de l'orbiculaire ; répétition environ tous les 3 mois ; aucune adaptation si DFGe inférieur à 30 ; grossesse : …",
+       "Lévodopa et bensérazide (Madopar) — 62,5 mg 3 fois par jour, augmentation progressive ; essai jusqu'à 600 à 1000 mg par jour dans la paralysie supranucléaire progressive ; aucune adaptation formelle …",
+       "Amantadine (PK-Merz) — 100 mg 1 à 2 fois par jour, dernière prise avant 16 heures ; DFGe inférieur à 30 : réduction forte ou éviction ; grossesse : contre-indiquée",
+       "Pramipexole (Sifrol et génériques) — 0,125 mg base 3 fois par jour, augmentation hebdomadaire jusqu'à 1,5 à 3 mg par jour ; DFGe inférieur à 30 : réduction et espacement ; grossesse : à éviter",
+       "Paracétamol (Dafalgan) — 1 g PO jusqu'à 4 fois par jour, maximum 3 à 4 g par jour ; sujet âgé fragile ou dénutri : maximum 3 g par jour ; DFGe inférieur à 30 : espacement de 6 heures ; grossesse : …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : onabotulinumtoxine A, lévodopa et bensérazide, amantadine, pramipexole, Dafalgan (n° …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antiparkinsoniens et des toxines botuliques",
+       "Parkinson Suisse : Informations pour les patients, les proches et les professionnels sur la maladie de Parkinson et les syndromes parkinsoniens atypiques",
+       "Confédération suisse : Ordonnance réglant l'admission des personnes et des véhicules à la circulation routière (OAC), annexe 1"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.8",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Apraxie isolée ou associée à un blépharospasme",
+        "Onabotulinumtoxine A 2,5 à 5 U par point dans la portion prétarsale de l'orbiculaire",
+        "Augmentation des doses et ajout de points orbitaires si blépharospasme associé",
+        "Myectomie partielle de l'orbiculaire ou suspension frontale",
+        "Effet en quelques jours, durée environ 3 mois ; aucune adaptation si DFGe inférieur à 30 ; grossesse : déconseillée"
+       ],
+       [
+        "Apraxie dans la maladie de Parkinson",
+        "Lévodopa et bensérazide 62,5 mg 3 fois par jour, augmentation progressive",
+        "Ajustement des prises pour réduire les périodes de blocage",
+        "Toxine prétarsale et avis d'un centre de troubles du mouvement",
+        "Sujet âgé : titration lente ; surveillance de l'hypotension orthostatique"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "dx9",
+     "type": "profil",
+     "label": "Tic moteur palpébral (syndrome de Gilles de la Tourette ou tic transitoire)",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des clignements brefs, répétés et suppressibles chez l'enfant signent un tic moteur.",
+     "si": "L'enfant cligne des yeux de façon stéréotypée, précédée d'une envie irrépressible et suppressible un moment.",
+     "geste": "Le médecin rassure les parents et leur demande de ne pas focaliser l'attention sur le tic, explique le mécanisme, l'évolution fluctuante et les facteurs aggravants comme le stress et les écrans, propose un courrier à l'école et demande un avis pédopsychiatrique ou neuropédiatrique devant un tic persistant, multiple ou invalidant ; il demande un électroencéphalogramme devant des clignements avec regard fixe ou perte de contact.",
+     "mecanisme": {
+      "declencheur": "Un dysfonctionnement des circuits cortico-striataux libère des programmes moteurs simples.",
+      "cascade": "Le tic soulage une sensation prémonitoire et varie avec le stress et la fatigue.",
+      "consequence_cible": "La plupart des tics transitoires disparaissent, et le dépistage du harcèlement et de la dépression complète la prise en charge."
+     },
+     "src": "DX.9",
+     "faits_fiche_auditee": {
+      "cim": "F95.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Des mouvements choréiques après une angine font évoquer une chorée de Sydenham, avec recherche d'une cardite.",
+       "Une détérioration comportementale brutale ou un début après 18 ans imposent de rechercher une cause secondaire.",
+       "Des clignements avec regard fixe ou perte de contact imposent un électroencéphalogramme pour exclure une épilepsie.",
+       "Le harcèlement, le refus scolaire, la dépression et les idées suicidaires imposent une évaluation pédopsychiatrique."
+      ],
+      "diagnostic": [
+       "Des mouvements choréiques après une angine font évoquer une chorée de Sydenham, avec recherche d'une cardite.",
+       "Une détérioration comportementale brutale ou un début après 18 ans imposent de rechercher une cause secondaire.",
+       "Des clignements avec regard fixe ou perte de contact imposent un électroencéphalogramme pour exclure une épilepsie."
+      ],
+      "conduite_aigue": [
+       "La prise en charge initiale repose sur la rassurance parentale et sur le fait de ne pas focaliser l'attention sur le tic.",
+       "La psychoéducation explique le mécanisme, l'évolution fluctuante et les facteurs aggravants comme le stress et les écrans.",
+       "Un courrier à l'école explique le caractère involontaire des tics et propose des aménagements simples.",
+       "Un tic persistant, multiple ou invalidant justifie un avis pédopsychiatrique ou neuropédiatrique."
+      ],
+      "protocole_lignes": [
+       "Tic transitoire sans gêne | Rassurance et psychoéducation, aucun médicament | Thérapie par renversement d'habitude si gêne apparaît | Avis pédopsychiatrique si persistance au-delà d'un an | Contrôle pédiatrique à quelques mois",
+       "Tics gênants persistants | Thérapie par renversement d'habitude, 8 à 10 séances | Clonidine 0,025 mg le soir, augmentée jusqu'à 0,1 à 0,3 mg par jour | Aripiprazole 2,5 mg par jour, jusqu'à 10 mg par jour | Réévaluation à 2 à 6 semaines ; arrêt progressif de la clonidine",
+       "Tics avec TDAH associé | Méthylphénidate 5 mg 2 fois par jour, augmentation progressive | Guanfacine 1 mg par jour, jusqu'à 4 mg par jour | Association avec thérapie comportementale | Poids, tension et fréquence cardiaque à chaque visite",
+       "Tics sévères ou invalidants | Thérapie comportementale intensive | Tiapride 100 mg par jour, jusqu'à 300 mg par jour chez l'adolescent | Toxine botulique focale chez l'adolescent ou l'adulte | Bilan métabolique et prolactine ; DFGe inférieur à 30 : réduction du tiapride"
+      ],
+      "pkpd": [
+       "Clonidine (Catapresan) — 0,025 mg le soir, augmentation de 0,025 mg tous les 5 à 7 jours jusqu'à 0,1 à 0,3 mg par jour en 2 à 3 prises ; DFGe inférieur à 30 : réduction ; grossesse : à éviter",
+       "Guanfacine à libération prolongée (Intuniv) — 1 mg par jour, augmentation de 1 mg par semaine jusqu'à 4 mg par jour selon le poids ; DFGe inférieur à 30 : réduction ; grossesse : à éviter",
+       "Aripiprazole (Abilify et génériques) — 2,5 mg par jour, augmentation progressive jusqu'à 5 à 10 mg par jour ; aucune adaptation si DFGe inférieur à 30 ; grossesse : avis spécialisé",
+       "Tiapride (Tiapridal) — Chez l'adolescent : 100 mg par jour, jusqu'à 300 mg par jour en 2 à 3 prises ; DFGe inférieur à 30 : réduction de dose ; grossesse : à éviter",
+       "Méthylphénidate (Ritalin et génériques) — 5 mg 1 à 2 fois par jour, augmentation de 5 à 10 mg par semaine jusqu'à 1 mg par kilo et par jour, maximum 60 mg ; aucune adaptation si DFGe inférieur à 30 ; …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : clonidine, guanfacine, aripiprazole, tiapride, méthylphénidate",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des agonistes alpha-2, antipsychotiques et psychostimulants",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes de recommandations, dont pédiatrie",
+       "Confédération suisse : Ordonnance sur les prestations de l'assurance des soins (OPAS), article 11b"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.9",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Tic transitoire sans gêne",
+        "Rassurance et psychoéducation, aucun médicament",
+        "Thérapie par renversement d'habitude si gêne apparaît",
+        "Avis pédopsychiatrique si persistance au-delà d'un an",
+        "Contrôle pédiatrique à quelques mois"
+       ],
+       [
+        "Tics gênants persistants",
+        "Thérapie par renversement d'habitude, 8 à 10 séances",
+        "Clonidine 0,025 mg le soir, augmentée jusqu'à 0,1 à 0,3 mg par jour",
+        "Aripiprazole 2,5 mg par jour, jusqu'à 10 mg par jour",
+        "Réévaluation à 2 à 6 semaines ; arrêt progressif de la clonidine"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "dx10",
+     "type": "profil",
+     "label": "Blépharospasme fonctionnel (trouble neurologique fonctionnel)",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un blépharospasme incohérent avec l'examen, variable avec l'attention, peut relever d'un trouble neurologique fonctionnel.",
+     "si": "Le spasme varie selon l'attention, s'accompagne de signes positifs fonctionnels et l'examen ophtalmologique reste normal.",
+     "geste": "Le médecin vérifie d'abord l'examen ophtalmologique, puis nomme le trouble, montre les signes positifs et explique que le cerveau peut réapprendre ; il soulage par paracétamol 1 g si besoin, renonce aux examens répétés pour rassurer, traite une dépression associée par sertraline ou escitalopram sans benzodiazépine au long cours et documente l'inaptitude à conduire.",
+     "mecanisme": {
+      "declencheur": "Un trouble de la commande volontaire et de l'attention perturbe le contrôle moteur sans lésion structurelle.",
+      "cascade": "Le spasme apparaît avec l'attention portée au symptôme et diminue avec la distraction.",
+      "consequence_cible": "Le diagnostic repose sur des signes positifs, jamais sur la seule exclusion, et l'examen de l'œil ne doit pas manquer une kératite."
+     },
+     "src": "DX.10",
+     "faits_fiche_auditee": {
+      "cim": "F44.4",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "L'absence d'examen ophtalmologique préalable est le drapeau rouge principal, car une kératite ne doit pas être manquée.",
+       "Une faiblesse faciale réelle, une diplopie ou un spasme persistant pendant le sommeil orientent vers une cause organique.",
+       "Le risque suicidaire, la dépression et le trouble de stress post-traumatique doivent être recherchés activement.",
+       "Un patient qui ne peut pas ouvrir les yeux n'est pas apte à conduire, ce qu'il faut documenter."
+      ],
+      "diagnostic": [
+       "L'absence d'examen ophtalmologique préalable est le drapeau rouge principal, car une kératite ne doit pas être manquée.",
+       "Une faiblesse faciale réelle, une diplopie ou un spasme persistant pendant le sommeil orientent vers une cause organique.",
+       "Le risque suicidaire, la dépression et le trouble de stress post-traumatique doivent être recherchés activement."
+      ],
+      "conduite_aigue": [
+       "La prise en charge initiale repose sur une explication empathique, un plan de traitement et le paracétamol 1 g si besoin.",
+       "Le médecin nomme le trouble, montre les signes positifs et explique que le cerveau peut réapprendre.",
+       "Les phrases comme vous n'avez rien et les examens répétés pour rassurer favorisent la chronicisation.",
+       "La sertraline ou l'escitalopram traitent une dépression associée, et les benzodiazépines sont évitées au long cours."
+      ],
+      "protocole_lignes": [
+       "Blépharospasme fonctionnel récent | Explication empathique et physiothérapie spécialisée de 5 à 10 séances | Thérapie cognitivo-comportementale de 12 à 16 séances | Programme de réadaptation multidisciplinaire | Réévaluation à 2 à 6 semaines ; aucun examen répété",
+       "Dépression ou anxiété associée | Sertraline 25 à 50 mg par jour, jusqu'à 200 mg | Escitalopram 5 à 10 mg par jour, jusqu'à 20 mg | Avis psychiatrique et association avec psychothérapie | Sujet âgé : escitalopram maximum 10 mg ; DFGe inférieur à 30 : prudence ; grossesse : sertraline privilégiée",
+       "Insomnie associée | Hygiène du sommeil et TCC de l'insomnie | Mirtazapine 7,5 à 15 mg le soir | Avis psychiatrique | Surveillance du poids ; DFGe inférieur à 30 : réduction de dose",
+       "Douleurs chroniques associées | Paracétamol 1 g PO jusqu'à 3 à 4 g par jour | Duloxétine 30 mg par jour, puis 60 mg | Consultation de la douleur | Duloxétine contre-indiquée si DFGe inférieur à 30"
+      ],
+      "pkpd": [
+       "Sertraline (Zoloft) — 25 à 50 mg par jour, augmentation par paliers de 50 mg jusqu'à 200 mg ; DFGe inférieur à 30 : aucune adaptation formelle mais prudence ; sujet âgé : début à 25 mg ; grossesse : …",
+       "Escitalopram (Cipralex) — 5 à 10 mg par jour, jusqu'à 20 mg ; sujet âgé : maximum 10 mg ; DFGe inférieur à 30 : prudence ; grossesse : avis spécialisé",
+       "Mirtazapine (Remeron) — 7,5 à 15 mg le soir, jusqu'à 45 mg ; DFGe inférieur à 30 : réduction de dose ; sujet âgé : dose basse ; grossesse : avis spécialisé",
+       "Duloxétine (Duloxetin Sandoz) — 30 mg par jour, puis 60 mg par jour ; DFGe inférieur à 30 : contre-indiquée ; insuffisance hépatique : contre-indiquée ; grossesse : avis spécialisé",
+       "Paracétamol (Dafalgan) — 1 g PO jusqu'à 4 fois par jour, maximum 3 à 4 g par jour ; sujet âgé fragile : maximum 3 g ; DFGe inférieur à 30 : espacement de 6 heures ; grossesse : utilisable"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Zoloft (n° 52251), Cipralex (n° 55961), Remeron (n° 54447), Duloxetin Sandoz (n° …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antidépresseurs et des antalgiques",
+       "Confédération suisse : Ordonnance sur les prestations de l'assurance des soins (OPAS), article 11b",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes de recommandations pour éviter les examens et traitements inutiles"
+      ]
+     },
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.10",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Blépharospasme fonctionnel récent",
+        "Explication empathique et physiothérapie spécialisée de 5 à 10 séances",
+        "Thérapie cognitivo-comportementale de 12 à 16 séances",
+        "Programme de réadaptation multidisciplinaire",
+        "Réévaluation à 2 à 6 semaines ; aucun examen répété"
+       ],
+       [
+        "Dépression ou anxiété associée",
+        "Sertraline 25 à 50 mg par jour, jusqu'à 200 mg",
+        "Escitalopram 5 à 10 mg par jour, jusqu'à 20 mg",
+        "Avis psychiatrique et association avec psychothérapie",
+        "Sujet âgé : escitalopram maximum 10 mg ; DFGe inférieur à 30 : prudence ; grossesse : sertraline privilégiée"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucun drapeau rouge"
+  },
+  {
+   "de": "dx5",
+   "vers": "dx14",
+   "type": "retour",
+   "label": "stridor : dystonie laryngée"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx7",
+   "type": "transverse",
+   "label": "ulcère dendritique"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx13",
+   "type": "transverse",
+   "label": "porteur de lentilles"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx15",
+   "type": "retour",
+   "label": "traumatisme : pas de pression"
+  },
+  {
+   "de": "dx2",
+   "vers": "dx4",
+   "type": "transverse",
+   "label": "extension à l'hémiface"
+  },
+  {
+   "de": "dx3",
+   "vers": "dx6",
+   "type": "transverse",
+   "label": "dystonie oromandibulaire"
+  },
+  {
+   "de": "dx3",
+   "vers": "dx4",
+   "type": "transverse",
+   "label": "asymétrie nette"
+  },
+  {
+   "de": "dx3",
+   "vers": "dx8",
+   "type": "transverse",
+   "label": "pas de contraction visible"
+  },
+  {
+   "de": "dx10",
+   "vers": "dx1",
+   "type": "retour",
+   "label": "examen de l'œil d'abord"
+  },
+  {
+   "de": "dx7",
+   "vers": "dx12",
+   "type": "transverse",
+   "label": "semi-mydriase : glaucome"
+  },
+  {
+   "de": "dx9",
+   "vers": "dx2",
+   "type": "transverse",
+   "label": "clignements bénins"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

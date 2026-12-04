@@ -1,0 +1,562 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 122,
+  "code": "S9.6",
+  "titre": "Hyperactivité",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/122_SSP_S9.6/json_S9.6_à_Auditer",
+  "regle_or": "Le médecin sécurise d'abord l'agitation, mesure la saturation, la glycémie et la température, écarte l'hypoxémie, le délire hyperthermique, l'orage thyroïdien et le syndrome malin, recherche une akathisie sous bloqueur D2, puis seulement envisage un TDAH chez l'enfant."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient bouge sans cesse, s'agite ou ne tient pas en place.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.6 · Hyperactivité",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une hyperactivité traduit une agitation aiguë, une cause toxique ou hormonale, un effet médicamenteux, un trouble du neurodéveloppement ou une variante normale.",
+     "si": "Le patient, l'enfant ou l'entourage décrit une agitation motrice, une impulsivité, une incapacité à rester assis ou une violence.",
+     "geste": "Le médecin précise l'âge, le début, les médicaments, les substances, la fièvre, les signes respiratoires et le contexte familial, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les circuits fronto-striataux, la dopamine, la noradrénaline ou un trouble somatique désinhibent le mouvement.",
+      "cascade": "Le frein préfrontal ne contrôle plus l'élan moteur.",
+      "consequence_cible": "L'agitation apparaît, aiguë ou chronique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "L'agitation met-elle en danger le patient ou autrui, ou cache-t-elle une cause somatique mortelle ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Sécurité · SpO2 · glycémie · température · désescalade",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une agitation violente, une hypoxémie, une hyperthermie ou une rigidité fébrile imposent la prise en charge immédiate aux urgences.",
+     "si": "Le patient agité menace, se débat, respire vite, transpire, a de la fièvre ou devient rigide.",
+     "geste": "Le médecin sécurise les lieux, mesure SpO2, glycémie, pression et température, tente la désescalade verbale et propose une sédation orale avant toute contention.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Une hypoxémie, un toxique, une crise hormonale ou un neuroleptique dérèglent le cerveau.",
+      "cascade": "Le système sympathique s'emballe et la chaleur musculaire s'accumule.",
+      "consequence_cible": "L'arrêt cardiaque, la rhabdomyolyse ou la violence peuvent survenir."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales",
+   "question": "Une agitation violente, un toxique, un orage thyroïdien, une hypoxémie ou un syndrome malin menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "agitation",
+     "type": "rouge",
+     "label": "Agitation psychomotrice aiguë sévère avec violence",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une agitation avec violence impose la sécurisation, la désescalade et la sédation graduée dans le cadre du Code civil.",
+     "si": "Le patient crie, menace, frappe ou se met en danger.",
+     "geste": "Le médecin assure la sécurité, tente la désescalade verbale, propose lorazépam et antipsychotique par voie orale, puis recourt à la sédation IM et à la contention selon le CC 383.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une intoxication, un sevrage, une psychose, une manie ou une confusion désinhibent le comportement.",
+      "cascade": "L'hypoglycémie et l'hypoxémie peuvent mimer une agitation psychiatrique.",
+      "consequence_cible": "La violence met en danger le patient et l'équipe."
+     }
+    },
+    {
+     "id": "cocaine",
+     "type": "rouge",
+     "label": "Délire agité hyperthermique sur cocaïne ou cathinones",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une agitation violente avec hyperthermie et sueurs profuses après cocaïne ou cathinones impose la sédation et le refroidissement.",
+     "si": "Le patient, après une prise de stimulants, se débat, délire, transpire abondamment et brûle.",
+     "geste": "Le médecin stoppe la lutte musculaire par sédation, refroidit activement, traite l'hyperkaliémie et adresse aux soins intensifs.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La cocaïne bloque la recapture de la dopamine et de la noradrénaline.",
+      "cascade": "Les muscles produisent une chaleur incontrôlée.",
+      "consequence_cible": "La rhabdomyolyse, l'hyperkaliémie et l'arrêt cardiaque menacent la vie."
+     }
+    },
+    {
+     "id": "orage",
+     "type": "rouge",
+     "label": "Orage thyroïdien",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une agitation avec fièvre, tachycardie et score de Burch-Wartofsky d'au moins 45 impose le traitement en soins intensifs.",
+     "si": "Le patient connu ou non pour une hyperthyroïdie devient agité, fébrile, tachycarde et confus.",
+     "geste": "Le médecin administre le PTU, le propranolol et l'hydrocortisone, puis le Lugol au moins une heure après le PTU.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La fraction libre des hormones thyroïdiennes augmente brutalement.",
+      "cascade": "Les mitochondries se découplent et la chaleur s'accumule.",
+      "consequence_cible": "L'hyperthermie, l'arythmie et la défaillance cardiaque surviennent."
+     }
+    },
+    {
+     "id": "hypoxemie",
+     "type": "rouge",
+     "label": "Hypoxémie aiguë mimant une agitation psychiatrique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une agitation soudaine avec SpO2 basse, polypnée ou cyanose impose l'oxygène et la recherche de la cause respiratoire.",
+     "si": "Le patient s'agite brutalement, respire vite, transpire et peine à finir ses phrases.",
+     "geste": "Le médecin mesure SpO2 et glycémie, réalise gazométrie, ECG et radiographie au lit et recherche embolie, œdème pulmonaire ou pneumothorax.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une embolie, un œdème pulmonaire, un pneumothorax ou une pneumonie bloquent les échanges gazeux.",
+      "cascade": "Le cerveau manque d'oxygène.",
+      "consequence_cible": "L'agitation précède l'arrêt respiratoire."
+     }
+    },
+    {
+     "id": "snm",
+     "type": "rouge",
+     "label": "Syndrome malin des neuroleptiques",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une fièvre, une rigidité en tuyau de plomb et une dysautonomie sous antipsychotique imposent l'arrêt du neuroleptique et les soins intensifs.",
+     "si": "Le patient sous antipsychotique devient d'abord agité puis rigide, fébrile, confus et instable en pression.",
+     "geste": "Le médecin arrête le neuroleptique, dose les CK, réanime en soins intensifs et ajoute un traitement spécifique dans les formes sévères.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le blocage D2 dérègle le thermostat hypothalamique.",
+      "cascade": "Le blocage nigro-strié déclenche une rigidité intense.",
+      "consequence_cible": "La rhabdomyolyse et l'insuffisance rénale menacent la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Causes médicamenteuses, toxiques et organiques",
+   "question": "Un médicament, une substance, une hyperthyroïdie ou une infection streptococcique expliquent-ils l'agitation ?",
+   "noeuds": [
+    {
+     "id": "akathisie",
+     "type": "profil",
+     "label": "Akathisie sous antipsychotique ou métoclopramide",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une impatience motrice douloureuse apparue sous bloqueur D2 signe l'akathisie et non une aggravation psychotique.",
+     "si": "Le patient sous antipsychotique ou métoclopramide piétine, se lève sans cesse et se sent tendu de l'intérieur.",
+     "geste": "Le médecin réduit ou arrête le bloqueur D2, prescrit le propranolol, et hospitalise si une détresse suicidaire apparaît.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le bloqueur D2 coupe la voie nigro-striée et mésocorticale.",
+      "cascade": "La noradrénaline centrale s'emballe.",
+      "consequence_cible": "L'impatience devient insupportable et peut mener au suicide."
+     }
+    },
+    {
+     "id": "hyperthyr",
+     "type": "profil",
+     "label": "Hyperthyroïdie avec agitation",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une agitation avec perte de poids, tremblement et thermophobie impose le dosage de la TSH.",
+     "si": "Le patient se sent nerveux, dort mal, tremble, maigrit et a chaud.",
+     "geste": "Le médecin dose TSH et T4 libre, prescrit propranolol et antithyroïdien de synthèse, et préfère le PTU au premier trimestre de grossesse.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La T3 augmente les récepteurs bêta-adrénergiques.",
+      "cascade": "Les catécholamines agissent plus fort.",
+      "consequence_cible": "La nervosité, l'insomnie et l'agitation apparaissent."
+     }
+    },
+    {
+     "id": "stimulants",
+     "type": "profil",
+     "label": "Consommation de stimulants ou de boissons énergisantes",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une agitation avec tremblement, insomnie et tachycardie après caféine ou méthylphénidate détourné relève d'un toxique.",
+     "si": "Le patient, souvent jeune, boit des boissons énergisantes ou prend du méthylphénidate sans prescription.",
+     "geste": "Le médecin mesure la fréquence cardiaque, réalise l'ECG si elle dépasse 120 par minute et adresse aux urgences devant une douleur thoracique ou une arythmie.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La caféine bloque les récepteurs de l'adénosine.",
+      "cascade": "Le méthylphénidate bloque la recapture de la dopamine et de la noradrénaline.",
+      "consequence_cible": "L'éveil, la tachycardie et l'agitation s'installent."
+     }
+    },
+    {
+     "id": "sydenham",
+     "type": "profil",
+     "label": "Chorée de Sydenham ou PANDAS",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des mouvements involontaires ou des troubles obsessionnels apparus après une angine streptococcique évoquent une chorée de Sydenham ou un PANDAS.",
+     "si": "L'enfant présente des mouvements brusques et désordonnés, une maladresse ou des obsessions soudaines après une infection de gorge.",
+     "geste": "Le médecin éradique le streptocoque, contrôle la chorée, escalade vers l'immunosuppression si elle devient invalidante et instaure l'antibioprophylaxie secondaire.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des anticorps antistreptococciques attaquent le noyau caudé par mimétisme.",
+      "cascade": "La transmission dopaminergique striatale augmente.",
+      "consequence_cible": "Les mouvements involontaires et les troubles du comportement apparaissent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Troubles du neurodéveloppement et du mouvement",
+   "question": "Un TDAH, des tics ou des jambes sans repos expliquent-ils l'hyperactivité chronique ?",
+   "noeuds": [
+    {
+     "id": "tdah",
+     "type": "profil",
+     "label": "TDAH hyperactif-impulsif ou mixte",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une hyperactivité, une impulsivité et une inattention présentes dans plusieurs milieux depuis l'enfance signent le TDAH.",
+     "si": "L'enfant bouge sans cesse, interrompt, oublie et échoue à l'école comme à la maison.",
+     "geste": "Le médecin propose la psychoéducation parentale et la thérapie comportementale, puis le méthylphénidate dès 6 ans sur ordonnance de stupéfiants.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les circuits fronto-striataux inhibent mal le comportement.",
+      "cascade": "La dopamine et la noradrénaline préfrontales manquent.",
+      "consequence_cible": "Les fonctions exécutives et la mémoire de travail faiblissent."
+     }
+    },
+    {
+     "id": "tics",
+     "type": "profil",
+     "label": "Tics moteurs ou syndrome de Gilles de la Tourette",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des mouvements brefs précédés d'une sensation prémonitoire et suppressibles un moment signent des tics.",
+     "si": "L'enfant cligne, grimace, hausse les épaules ou émet des sons qu'il retient un temps.",
+     "geste": "Le médecin explique le trouble, propose la thérapie comportementale CBIT, puis un agoniste alpha-2 ou un antipsychotique atypique si les tics sont sévères.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les boucles cortico-striato-thalamo-corticales inhibent mal le mouvement.",
+      "cascade": "La dopamine striatale devient hyperactive.",
+      "consequence_cible": "Les tics apparaissent et fluctuent."
+     }
+    },
+    {
+     "id": "sjsr",
+     "type": "profil",
+     "label": "Syndrome des jambes sans repos",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un besoin impérieux de bouger les jambes le soir, soulagé par le mouvement, signe le syndrome des jambes sans repos.",
+     "si": "Le patient ressent des sensations désagréables dans les jambes au repos, surtout le soir, et doit marcher.",
+     "geste": "Le médecin dose la ferritine, corrige le fer si elle est inférieure à 75 µg/L, arrête les aggravants et prescrit un ligand alpha-2-delta.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le fer cérébral manque.",
+      "cascade": "La voie dopaminergique A11 lève l'inhibition nocturne de la moelle.",
+      "consequence_cible": "Les jambes s'agitent la nuit."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Causes psychosociales et variantes normales",
+   "question": "Un trouble du comportement, une anxiété ou un tempérament normal expliquent-ils l'agitation ?",
+   "noeuds": [
+    {
+     "id": "top",
+     "type": "profil",
+     "label": "Trouble oppositionnel avec provocation ou trouble des conduites",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une opposition colérique et provocante envers l'adulte, sans inattention dominante, signe le trouble oppositionnel.",
+     "si": "L'enfant se met en colère, refuse les règles, provoque les adultes et parfois agresse autrui.",
+     "geste": "Le médecin propose un programme d'entraînement aux habiletés parentales, oriente en pédopsychiatrie si le trouble s'aggrave et recherche une maltraitance.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un tempérament réactif rencontre une éducation incohérente.",
+      "cascade": "Le système limbique réagit fort et le frein préfrontal reste immature.",
+      "consequence_cible": "Les colères et l'opposition s'installent."
+     }
+    },
+    {
+     "id": "anxiete",
+     "type": "profil",
+     "label": "Anxiété sévère ou stress chronique",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une agitation motrice avec inquiétude et tension liée à un stresseur relève d'une anxiété.",
+     "si": "L'enfant ou l'adulte s'agite, dort mal et se plaint de maux de ventre depuis un harcèlement, un conflit ou un changement.",
+     "geste": "Le médecin écoute, évalue le risque suicidaire, aide à résoudre le stresseur, propose la TCC et un ISRS si l'anxiété reste sévère.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'amygdale et le locus cœruleus s'activent fortement.",
+      "cascade": "Les catécholamines et le cortisol s'élèvent.",
+      "consequence_cible": "Le corps ne trouve plus le repos."
+     }
+    },
+    {
+     "id": "temperament",
+     "type": "profil",
+     "label": "Tempérament actif normal du jeune enfant",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un enfant d'âge préscolaire actif, sans retentissement dans plusieurs milieux, présente une variante normale.",
+     "si": "Le jeune enfant court partout et se concentre peu, mais il joue, apprend et dort bien.",
+     "geste": "Le médecin rassure les parents, conseille sommeil, activité extérieure et réduction des écrans et ne prescrit aucun médicament.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cortex préfrontal inhibiteur mûrit entre trois et six ans.",
+      "cascade": "L'attention reste brève avant cinq ans.",
+      "consequence_cible": "L'agitation diminue avec la maturation."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "constantes normales"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de cause somatique"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "critères TDAH absents"
+  },
+  {
+   "de": "agitation",
+   "vers": "hypoxemie",
+   "type": "transverse",
+   "label": "SpO2 basse"
+  },
+  {
+   "de": "cocaine",
+   "vers": "snm",
+   "type": "transverse",
+   "label": "sueurs ou rigidité"
+  },
+  {
+   "de": "orage",
+   "vers": "hyperthyr",
+   "type": "transverse",
+   "label": "fièvre et confusion"
+  },
+  {
+   "de": "akathisie",
+   "vers": "snm",
+   "type": "retour",
+   "label": "fièvre et rigidité"
+  },
+  {
+   "de": "akathisie",
+   "vers": "agitation",
+   "type": "transverse",
+   "label": "bloqueur D2"
+  },
+  {
+   "de": "stimulants",
+   "vers": "cocaine",
+   "type": "retour",
+   "label": "hyperthermie"
+  },
+  {
+   "de": "tdah",
+   "vers": "temperament",
+   "type": "transverse",
+   "label": "retentissement"
+  },
+  {
+   "de": "tdah",
+   "vers": "top",
+   "type": "transverse",
+   "label": "inattention"
+  },
+  {
+   "de": "tics",
+   "vers": "sydenham",
+   "type": "transverse",
+   "label": "infection streptococcique"
+  },
+  {
+   "de": "sjsr",
+   "vers": "akathisie",
+   "type": "transverse",
+   "label": "horaire nocturne"
+  },
+  {
+   "de": "anxiete",
+   "vers": "tdah",
+   "type": "transverse",
+   "label": "stresseur daté"
+  },
+  {
+   "de": "hyperthyr",
+   "vers": "anxiete",
+   "type": "transverse",
+   "label": "TSH basse"
+  }
+ ]
+}

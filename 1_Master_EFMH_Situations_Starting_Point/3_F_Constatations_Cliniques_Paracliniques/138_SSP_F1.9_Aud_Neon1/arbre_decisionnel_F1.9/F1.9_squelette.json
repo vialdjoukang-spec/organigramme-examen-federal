@@ -1,0 +1,578 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 138,
+  "code": "F1.9",
+  "titre": "Troubles cognitifs",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/3_F_Constatations_Cliniques_Paracliniques/138_SSP_F1.9/json_F1.9_à_Auditer",
+  "regle_or": "Le médecin vérifie en moins de 5 minutes la glycémie capillaire, la saturation et les constantes devant toute confusion, donne la thiamine IV avant tout glucose au patient éthylique ou dénutri, débute l'aciclovir IV devant une confusion fébrile focale et recherche un hématome sous-dural chez le patient âgé ou anticoagulé."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient ou son entourage signale un trouble de la mémoire, de l'attention ou du comportement.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.9 · Troubles cognitifs",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un trouble cognitif aigu traduit souvent une souffrance cérébrale réversible ; un trouble lent traduit souvent une neurodégénérescence.",
+     "si": "Le patient oublie, se perd, change de comportement ou devient confus.",
+     "geste": "Le médecin précise le mode de début, la vitesse d'évolution, la vigilance, la fièvre, les traitements et l'alcool, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le cortex, l'hippocampe, le thalamus ou les circuits fronto-sous-corticaux sont atteints.",
+      "cascade": "Une agression métabolique, infectieuse, vasculaire ou dégénérative perturbe les réseaux cognitifs.",
+      "consequence_cible": "La rapidité d'installation oriente vers la cause."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La confusion est-elle aiguë, avec trouble de la vigilance, fièvre ou signe focal ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Glycémie · SpO2 · constantes · natrémie · signes focaux",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une confusion aiguë impose glycémie capillaire, saturation et constantes en moins de 5 minutes, puis thiamine ou aciclovir selon le terrain.",
+     "si": "Le trouble cognitif s'installe en heures ou en jours, avec somnolence, fièvre, convulsion, chute ou signe focal.",
+     "geste": "Le médecin mesure glycémie, SpO2, pression, température, natrémie, examine la neurologie et la vessie, et donne la thiamine IV avant tout glucose chez le patient à risque.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Un manque de glucose, de thiamine, de sodium ou une infection agressent le cerveau.",
+      "cascade": "Le métabolisme neuronal s'effondre ou l'œdème cérébral s'installe.",
+      "consequence_cible": "Des lésions irréversibles surviennent si le traitement tarde."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une hypoglycémie, une carence en thiamine, une encéphalite, une hyponatrémie, un delirium ou un hématome expliquent-ils le trouble ?",
+   "noeuds": [
+    {
+     "id": "hypoglycemie",
+     "type": "rouge",
+     "label": "Hypoglycémie sévère neuroglycopénique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Toute confusion ou tout déficit brutal impose une glycémie capillaire immédiate.",
+     "si": "Un patient diabétique sous insuline ou sulfonylurée devient confus, agité, déficitaire ou convulse.",
+     "geste": "Le médecin mesure la glycémie capillaire, resucre par voie orale, IV ou par glucagon, et hospitalise sous sulfonylurée.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cerveau ne stocke pas de glycogène.",
+      "cascade": "La baisse du glucose effondre l'ATP neuronal.",
+      "consequence_cible": "Le coma et les lésions neuronales surviennent."
+     }
+    },
+    {
+     "id": "wernicke",
+     "type": "rouge",
+     "label": "Encéphalopathie de Gayet-Wernicke",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une confusion avec ataxie ou trouble oculomoteur chez un patient éthylique ou dénutri impose la thiamine IV immédiate.",
+     "si": "Un patient éthylique, dénutri, vomisseur ou opéré bariatrique devient confus, marche mal ou voit double.",
+     "geste": "Le médecin injecte la thiamine IV avant tout glucose, ajoute le magnésium et prévient le sevrage alcoolique.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La thiamine manque comme cofacteur du cycle de Krebs.",
+      "cascade": "L'ATP chute et l'acidose lactique lèse les corps mamillaires et le thalamus.",
+      "consequence_cible": "Sans traitement, la mémoire se perd définitivement."
+     }
+    },
+    {
+     "id": "encephalite",
+     "type": "rouge",
+     "label": "Encéphalite herpétique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une confusion fébrile avec signe focal, trouble du comportement ou convulsion impose l'aciclovir IV immédiat.",
+     "si": "Le patient présente fièvre, confusion, troubles du langage ou du comportement, parfois une crise convulsive.",
+     "geste": "Le médecin débute l'aciclovir IV avant la PCR, hydrate, réalise la ponction lombaire et l'IRM.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus HSV-1 gagne les lobes temporaux par voie axonale.",
+      "cascade": "Il provoque une nécrose hémorragique asymétrique.",
+      "consequence_cible": "Les séquelles mnésiques et la mortalité augmentent avec le retard."
+     }
+    },
+    {
+     "id": "hyponatremie",
+     "type": "rouge",
+     "label": "Hyponatrémie sévère avec encéphalopathie",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hyponatrémie profonde avec vomissements, somnolence ou convulsions impose un bolus de NaCl hypertonique avec un plafond de correction.",
+     "si": "Un patient sous thiazide ou ISRS, ou buveur d'eau excessif, vomit, devient somnolent ou convulse.",
+     "geste": "Le médecin donne le bolus de NaCl 3 %, arrête les médicaments en cause et limite strictement la correction sur 24 heures.",
+     "src": "DX.18",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypo-osmolalité fait entrer l'eau dans les astrocytes.",
+      "cascade": "Le cerveau gonfle dans la boîte crânienne.",
+      "consequence_cible": "L'engagement menace ; une correction trop rapide provoque la myélinolyse."
+     }
+    },
+    {
+     "id": "delirium",
+     "type": "rouge",
+     "label": "État confusionnel aigu sur sepsis ou globe",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une confusion fluctuante d'installation rapide chez un patient âgé impose la recherche d'un sepsis, d'un globe ou d'un médicament.",
+     "si": "Un patient âgé devient brutalement inattentif, désorienté et fluctuant, surtout le soir.",
+     "geste": "Le médecin cherche une infection, un globe vésical, un fécalome, une douleur et un médicament, et traite la cause.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "Une agression systémique déclenche une neuroinflammation.",
+      "cascade": "L'acétylcholine s'effondre et la dopamine domine.",
+      "consequence_cible": "L'attention se désorganise et la confusion fluctue."
+     }
+    },
+    {
+     "id": "hsd",
+     "type": "rouge",
+     "label": "Hématome sous-dural chronique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un trouble cognitif subaigu chez un patient âgé ou anticoagulé impose un scanner cérébral.",
+     "si": "Un patient âgé, souvent anticoagulé ou éthylique, devient lent, confus ou instable après une chute parfois oubliée.",
+     "geste": "Le médecin demande le scanner cérébral, arrête et antagonise l'anticoagulant et adresse en neurochirurgie.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'atrophie tend les veines ponts qui se rompent lors d'un choc minime.",
+      "cascade": "Des néomembranes inflammatoires saignent de nouveau.",
+      "consequence_cible": "L'hématome grossit et comprime le cerveau."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Atteintes structurelles subaiguës",
+   "question": "Une tumeur, une encéphalite subaiguë, une hydrocéphalie ou des lésions vasculaires expliquent-elles le déclin ?",
+   "noeuds": [
+    {
+     "id": "tumeur",
+     "type": "rouge",
+     "label": "Tumeur cérébrale frontale ou temporale",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Des céphalées matinales progressives avec déficit focal ou changement de personnalité imposent une IRM cérébrale.",
+     "si": "Le patient change de caractère, perd l'initiative ou présente des céphalées matinales et un déficit qui progresse.",
+     "geste": "Le médecin demande l'IRM cérébrale avec contraste, débute les corticoïdes en cas d'œdème et adresse en neurochirurgie.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "La tumeur rompt la barrière hémato-encéphalique.",
+      "cascade": "L'œdème vasogénique s'étend autour d'elle.",
+      "consequence_cible": "Le cortex se comprime et l'hypertension intracrânienne s'installe."
+     }
+    },
+    {
+     "id": "drp",
+     "type": "rouge",
+     "label": "Démence rapidement progressive",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un déclin cognitif en quelques semaines avec crises ou mouvements anormaux impose IRM, EEG et ponction lombaire.",
+     "si": "Le patient décline en quelques semaines, présente des crises, des myoclonies ou des troubles psychiatriques nouveaux.",
+     "geste": "Le médecin débute l'aciclovir empirique, demande IRM, EEG, ponction lombaire avec anticorps et cherche une tumeur associée.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des anticorps ou un prion agressent les neurones.",
+      "cascade": "Les récepteurs synaptiques se bloquent ou les neurones meurent.",
+      "consequence_cible": "Le déclin est rapide, parfois réversible sous immunothérapie."
+     }
+    },
+    {
+     "id": "hpn",
+     "type": "profil",
+     "label": "Hydrocéphalie à pression normale",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une marche magnétique avec troubles urinaires et ralentissement cognitif évoque une hydrocéphalie à pression normale.",
+     "si": "Le patient marche à petits pas, les pieds collés au sol, devient lent et perd ses urines.",
+     "geste": "Le médecin demande l'IRM cérébrale et adresse pour une ponction lombaire évacuatrice test avant dérivation.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Le LCR se résorbe mal.",
+      "cascade": "Les ventricules se dilatent et étirent les fibres périventriculaires.",
+      "consequence_cible": "La marche, la vessie et la cognition se dégradent."
+     }
+    },
+    {
+     "id": "vasculaire",
+     "type": "profil",
+     "label": "Trouble neurocognitif vasculaire",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un déclin en marches d'escalier avec ralentissement chez un hypertendu oriente vers une démence vasculaire.",
+     "si": "Un patient hypertendu ou diabétique ralentit, peine à planifier et s'aggrave par paliers.",
+     "geste": "Le médecin demande l'IRM cérébrale, contrôle les facteurs de risque vasculaire et traite tout déficit focal nouveau comme un AVC.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "L'HTA lèse les artérioles perforantes.",
+      "cascade": "Les lacunes et la démyélinisation déconnectent les circuits frontaux.",
+      "consequence_cible": "Le ralentissement et le syndrome dysexécutif s'installent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Causes réversibles",
+   "question": "Un médicament, une carence, une dépression ou l'alcool expliquent-ils le trouble ?",
+   "noeuds": [
+    {
+     "id": "iatrogene",
+     "type": "profil",
+     "label": "Troubles cognitifs iatrogènes",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un trouble cognitif sous benzodiazépines, anticholinergiques ou opioïdes impose une révision des traitements.",
+     "si": "Un patient âgé qui prend plusieurs médicaments devient lent, inattentif et oublieux.",
+     "geste": "Le médecin fait l'inventaire des médicaments, arrête ou sèvre les agents en cause et réévalue la cognition après sevrage.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les anticholinergiques bloquent les récepteurs muscariniques centraux.",
+      "cascade": "Les benzodiazépines suppriment la consolidation mnésique.",
+      "consequence_cible": "L'attention et la mémoire s'effondrent de façon réversible."
+     }
+    },
+    {
+     "id": "metabolique",
+     "type": "profil",
+     "label": "Carence en vitamine B12 ou hypothyroïdie",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un trouble cognitif impose le dosage de la B12, de la TSH et de la calcémie.",
+     "si": "Le patient ralentit, oublie, et présente parfois des paresthésies, une anémie ou une frilosité.",
+     "geste": "Le médecin dose B12, TSH, calcium et formule sanguine, et supplémente la B12 avant tout folate.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "La carence en B12 bloque la méthylation.",
+      "cascade": "La myéline et les neurones souffrent.",
+      "consequence_cible": "Les troubles cognitifs et neurologiques s'installent, réversibles si l'on traite tôt."
+     }
+    },
+    {
+     "id": "pseudodemence",
+     "type": "profil",
+     "label": "Pseudo-démence dépressive",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un patient âgé qui se plaint de sa mémoire, avec humeur triste, oriente vers une dépression.",
+     "si": "Le patient âgé se plaint lui-même de ses oublis, répond « je ne sais pas » et se montre triste et ralenti.",
+     "geste": "Le médecin évalue le risque suicidaire, teste la mémoire avec indiçage et traite la dépression.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "Les monoamines manquent dans les circuits fronto-striataux.",
+      "cascade": "L'attention et la récupération ralentissent.",
+      "consequence_cible": "L'encodage reste intact et l'indiçage corrige les performances."
+     }
+    },
+    {
+     "id": "korsakoff",
+     "type": "profil",
+     "label": "Syndrome de Korsakoff",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une amnésie antérograde avec fabulations chez un patient alcoolique signe un syndrome de Korsakoff.",
+     "si": "Un patient alcoolique oublie les faits récents et comble les lacunes par des fabulations.",
+     "geste": "Le médecin donne la thiamine, corrige le magnésium, traite le sevrage et accompagne l'abstinence.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La thiamine manque de façon prolongée.",
+      "cascade": "Les corps mamillaires et le thalamus se nécrosent.",
+      "consequence_cible": "Le circuit de la mémoire s'interrompt durablement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Maladies neurodégénératives",
+   "question": "Une maladie neurodégénérative explique-t-elle un déclin lent et progressif ?",
+   "noeuds": [
+    {
+     "id": "alzheimer",
+     "type": "profil",
+     "label": "Maladie d'Alzheimer",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un déclin lent de la mémoire récente sans indiçage efficace oriente vers une maladie d'Alzheimer.",
+     "si": "Le patient oublie progressivement les faits récents depuis des mois, se répète et perd ses objets.",
+     "geste": "Le médecin réalise un test cognitif, un bilan sanguin et une IRM, puis discute un inhibiteur de cholinestérase et l'aide aux proches.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Des plaques amyloïdes et des dégénérescences neurofibrillaires s'accumulent.",
+      "cascade": "L'atteinte débute dans le cortex entorhinal et l'hippocampe.",
+      "consequence_cible": "La mémoire épisodique se perd en premier."
+     }
+    },
+    {
+     "id": "lewy",
+     "type": "profil",
+     "label": "Démence à corps de Lewy",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des fluctuations, des hallucinations visuelles et un parkinsonisme signent une démence à corps de Lewy.",
+     "si": "Le patient fluctue d'un jour à l'autre, voit des personnes absentes, tombe et présente une rigidité.",
+     "geste": "Le médecin évite les neuroleptiques classiques, prescrit un inhibiteur de cholinestérase et adresse en neurologie.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "L'alpha-synucléine forme des corps de Lewy corticaux.",
+      "cascade": "Le déficit cholinergique est plus profond que dans l'Alzheimer.",
+      "consequence_cible": "Les fluctuations, les hallucinations et la sensibilité aux neuroleptiques apparaissent."
+     }
+    },
+    {
+     "id": "dlft",
+     "type": "profil",
+     "label": "Dégénérescence lobaire fronto-temporale",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un changement de comportement ou de langage avant 65 ans oriente vers une dégénérescence fronto-temporale.",
+     "si": "Le patient d'âge moyen devient désinhibé, apathique, perd l'empathie ou change ses habitudes alimentaires.",
+     "geste": "Le médecin demande l'IRM, adresse en neurologie et soutient l'entourage.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "Des protéines anormales s'accumulent dans les lobes frontaux et temporaux.",
+      "cascade": "Les neurones de l'insula et du cortex orbitofrontal meurent.",
+      "consequence_cible": "Le comportement social et le langage se désorganisent."
+     }
+    },
+    {
+     "id": "mci",
+     "type": "profil",
+     "label": "Trouble cognitif léger",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une plainte cognitive objectivée sans perte d'autonomie définit un trouble cognitif léger.",
+     "si": "Le patient se plaint de sa mémoire, les tests montrent un déficit léger, mais il reste autonome.",
+     "geste": "Le médecin rassure, traite les facteurs de risque, encourage l'activité physique et intellectuelle et réévalue périodiquement.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "Une neurodégénérescence débute ou une microangiopathie s'installe.",
+      "cascade": "La réserve cognitive compense encore.",
+      "consequence_cible": "L'autonomie reste préservée, mais l'évolution vers une démence est possible."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'urgence aiguë"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "imagerie sans lésion"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucune cause réversible"
+  },
+  {
+   "de": "wernicke",
+   "vers": "korsakoff",
+   "type": "suite",
+   "label": "thiamine tardive"
+  },
+  {
+   "de": "hypoglycemie",
+   "vers": "wernicke",
+   "type": "transverse",
+   "label": "glucose sans thiamine"
+  },
+  {
+   "de": "encephalite",
+   "vers": "drp",
+   "type": "transverse",
+   "label": "fièvre ou anticorps"
+  },
+  {
+   "de": "delirium",
+   "vers": "hsd",
+   "type": "transverse",
+   "label": "chute ou anticoagulant"
+  },
+  {
+   "de": "tumeur",
+   "vers": "hsd",
+   "type": "transverse",
+   "label": "imagerie"
+  },
+  {
+   "de": "vasculaire",
+   "vers": "alzheimer",
+   "type": "transverse",
+   "label": "déclin par paliers"
+  },
+  {
+   "de": "lewy",
+   "vers": "delirium",
+   "type": "transverse",
+   "label": "fluctuations"
+  },
+  {
+   "de": "pseudodemence",
+   "vers": "alzheimer",
+   "type": "transverse",
+   "label": "indiçage efficace"
+  },
+  {
+   "de": "iatrogene",
+   "vers": "delirium",
+   "type": "retour",
+   "label": "confusion aiguë"
+  },
+  {
+   "de": "dlft",
+   "vers": "pseudodemence",
+   "type": "transverse",
+   "label": "trouble psychiatrique tardif"
+  },
+  {
+   "de": "mci",
+   "vers": "alzheimer",
+   "type": "suite",
+   "label": "perte d'autonomie"
+  },
+  {
+   "de": "metabolique",
+   "vers": "mci",
+   "type": "transverse",
+   "label": "bilan réversible"
+  }
+ ]
+}

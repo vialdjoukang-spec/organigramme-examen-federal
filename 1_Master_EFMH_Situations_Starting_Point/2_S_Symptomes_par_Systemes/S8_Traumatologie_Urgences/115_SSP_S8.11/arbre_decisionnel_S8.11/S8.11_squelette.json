@@ -1,0 +1,603 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 115,
+  "code": "S8.11",
+  "titre": "Traumatismes thoraciques",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/115_SSP_S8.11/json_S8.11_à_Auditer",
+  "regle_or": "Le médecin recherche d'abord au lit un pneumothorax compressif, une tamponnade, un hémothorax massif et une plaie soufflante, les traite avant toute imagerie et pense à l'aorte devant toute décélération violente."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient souffre du thorax, respire mal ou présente une plaie thoracique après un traumatisme.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S8.11 · Traumatismes thoraciques",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un traumatisme du thorax peut léser la paroi, la plèvre, le poumon, le cœur, les gros vaisseaux et le diaphragme.",
+     "si": "Le patient a subi un choc, un écrasement ou une plaie du thorax, et il souffre ou s'essouffle.",
+     "geste": "Le médecin mesure la saturation, la fréquence respiratoire, le pouls et la pression, ausculte les deux champs, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'énergie du choc comprime ou perfore les structures du thorax.",
+      "cascade": "L'air ou le sang envahissent la plèvre ou le péricarde.",
+      "consequence_cible": "La ventilation et la circulation s'effondrent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La respiration ou la circulation sont-elles menacées ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Saturation · auscultation · jugulaires · pression",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une détresse respiratoire, un état de choc, un silence auscultatoire ou une plaie soufflante imposent l'appel au 144 et un geste avant toute imagerie.",
+     "si": "Le patient s'asphyxie, a la pression basse, des jugulaires turgescentes ou une plaie qui aspire l'air.",
+     "geste": "Le médecin donne de l'oxygène, décomprime un pneumothorax sous tension, couvre une plaie soufflante, pose deux voies veineuses et réalise une échographie eFAST.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'air ou le sang compriment le poumon et le cœur.",
+      "cascade": "Le retour veineux diminue et l'oxygénation chute.",
+      "consequence_cible": "L'arrêt cardiaque survient en quelques minutes."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un pneumothorax compressif, une tamponnade, un hémothorax massif, une plaie soufflante, un volet, une rupture de l'aorte ou de la trachée menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "compressif",
+     "type": "rouge",
+     "label": "Pneumothorax compressif",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une détresse respiratoire avec silence, tympanisme et jugulaires turgescentes impose l'exsufflation immédiate.",
+     "si": "Le patient s'asphyxie, un hémithorax reste silencieux et sonne creux, et la pression baisse.",
+     "geste": "Le médecin décomprime à l'aiguille ou par thoracostomie au doigt sans attendre la radiographie, puis pose un drain.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une valve laisse entrer l'air dans la plèvre sans le laisser sortir.",
+      "cascade": "La pression pousse le médiastin et écrase les veines caves.",
+      "consequence_cible": "Le cœur ne se remplit plus et s'arrête."
+     }
+    },
+    {
+     "id": "tamponnade",
+     "type": "rouge",
+     "label": "Tamponnade cardiaque traumatique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une hypotension avec jugulaires turgescentes et bruits du cœur assourdis après une plaie précordiale signe une tamponnade.",
+     "si": "Le patient poignardé devant le cœur s'agite, s'essouffle et a la pression basse.",
+     "geste": "Le médecin confirme l'épanchement à l'échographie et organise la thoracotomie, ou ponctionne le péricarde en dernier recours.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le sang s'accumule dans le péricarde inextensible.",
+      "cascade": "Le cœur droit ne se remplit plus.",
+      "consequence_cible": "Le débit cardiaque s'effondre."
+     }
+    },
+    {
+     "id": "hemomassif",
+     "type": "rouge",
+     "label": "Hémothorax massif",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un choc avec jugulaires plates et matité d'un hémithorax signe un hémothorax massif.",
+     "si": "Le patient blessé au thorax est en choc, un hémithorax est mat et silencieux.",
+     "geste": "Le médecin pose deux voies veineuses, transfuse, donne l'acide tranexamique selon la fiche, draine la plèvre et appelle le chirurgien.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un vaisseau intercostal, pulmonaire ou un gros tronc saigne dans la plèvre.",
+      "cascade": "Le sang comprime le poumon et vide le volume circulant.",
+      "consequence_cible": "Le choc hémorragique tue sans thoracotomie."
+     }
+    },
+    {
+     "id": "ouvert",
+     "type": "rouge",
+     "label": "Pneumothorax ouvert (plaie soufflante)",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une plaie thoracique qui aspire l'air à l'inspiration impose un pansement occlusif à trois côtés ou à valve.",
+     "si": "Le patient présente une plaie du thorax qui fait un bruit de succion et des bulles.",
+     "geste": "Le médecin donne de l'oxygène, couvre la plaie d'un pansement à valve et pose un drain à distance de la plaie.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'air entre par la plaie plutôt que par la trachée.",
+      "cascade": "Le poumon se rétracte du côté blessé.",
+      "consequence_cible": "La ventilation s'effondre."
+     }
+    },
+    {
+     "id": "volet",
+     "type": "rouge",
+     "label": "Volet costal",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un segment de paroi qui rentre à l'inspiration signe un volet costal.",
+     "si": "Le patient a plusieurs côtes cassées et une partie du thorax bouge à contretemps.",
+     "geste": "Le médecin donne de l'oxygène, assure une analgésie puissante, proscrit le bandage serré et prépare une ventilation si l'hypoxie s'aggrave.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Plusieurs côtes cassées en deux endroits libèrent un segment de paroi.",
+      "cascade": "Le segment rentre à l'inspiration et la contusion pulmonaire sous-jacente aggrave l'hypoxie.",
+      "consequence_cible": "L'insuffisance respiratoire s'installe."
+     }
+    },
+    {
+     "id": "aorte",
+     "type": "rouge",
+     "label": "Rupture de l'isthme de l'aorte",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une décélération violente impose de rechercher une rupture de l'aorte même si la radiographie paraît normale.",
+     "si": "Le patient a subi un accident à haute vitesse ou une chute de grande hauteur.",
+     "geste": "Le médecin contrôle la pression selon la fiche, demande un angioscanner et appelle le chirurgien vasculaire.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La décélération cisaille l'aorte à l'endroit où elle est fixée.",
+      "cascade": "Seule l'adventice retient encore le sang.",
+      "consequence_cible": "La rupture complète tue en quelques minutes."
+     }
+    },
+    {
+     "id": "trachee",
+     "type": "rouge",
+     "label": "Rupture trachéo-bronchique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un emphysème sous-cutané massif avec un pneumothorax qui persiste malgré le drain signe une rupture bronchique.",
+     "si": "Le patient a de l'air sous la peau du cou et du thorax et le drain bulle sans arrêt.",
+     "geste": "Le médecin préserve la ventilation spontanée, évite l'intubation à l'aveugle et organise la bronchoscopie en urgence.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La décélération déchire la trachée ou une bronche souche.",
+      "cascade": "L'air fuit dans le médiastin et la plèvre.",
+      "consequence_cible": "La ventilation devient inefficace."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Lésions intrathoraciques sans détresse immédiate",
+   "question": "Un pneumothorax simple, un hémothorax, une contusion pulmonaire ou myocardique, une rupture du diaphragme ou une asphyxie traumatique expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "pneumo",
+     "type": "profil",
+     "label": "Pneumothorax traumatique simple",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une douleur pleurale avec murmure diminué et tympanisme, sans retentissement circulatoire, signe un pneumothorax simple.",
+     "si": "Le patient a une douleur d'un côté et un murmure diminué après un choc ou une plaie.",
+     "geste": "Le médecin confirme à l'échographie ou à la radiographie et décide du drainage selon la taille et la ventilation prévue.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'air entre dans la plèvre par une brèche du poumon.",
+      "cascade": "Le poumon se rétracte partiellement.",
+      "consequence_cible": "Une ventilation sous pression peut le transformer en pneumothorax compressif."
+     }
+    },
+    {
+     "id": "hemothorax",
+     "type": "profil",
+     "label": "Hémothorax non massif",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une matité basale avec murmure diminué après un choc signe un hémothorax.",
+     "si": "Le patient souffre de la base du thorax, et la base sonne mat.",
+     "geste": "Le médecin confirme à l'échographie, draine la plèvre et surveille le débit du drain.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un vaisseau de la paroi ou du poumon saigne dans la plèvre.",
+      "cascade": "Le sang comprime la base du poumon.",
+      "consequence_cible": "Un caillot non évacué s'organise ou s'infecte."
+     }
+    },
+    {
+     "id": "contusionpulm",
+     "type": "profil",
+     "label": "Contusion pulmonaire",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une hypoxémie qui s'aggrave dans les heures suivant un choc violent signe une contusion pulmonaire.",
+     "si": "Le patient s'essouffle progressivement après un choc violent, avec des crépitants localisés.",
+     "geste": "Le médecin donne de l'oxygène, limite les perfusions, assure l'analgésie et demande un scanner.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le choc fait saigner les alvéoles.",
+      "cascade": "Le sang et l'œdème empêchent les échanges gazeux.",
+      "consequence_cible": "L'hypoxémie culmine après un à deux jours."
+     }
+    },
+    {
+     "id": "myocarde",
+     "type": "profil",
+     "label": "Contusion myocardique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie inexpliquée ou une arythmie après un choc précordial signent une contusion myocardique.",
+     "si": "Le patient souffre derrière le sternum après un choc frontal et présente des palpitations.",
+     "geste": "Le médecin enregistre un ECG, dose la troponine et monitore le patient.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cœur est écrasé entre le sternum et le rachis.",
+      "cascade": "Les fibres contuses deviennent électriquement instables.",
+      "consequence_cible": "Une arythmie ou une défaillance cardiaque peuvent survenir."
+     }
+    },
+    {
+     "id": "diaphragme",
+     "type": "profil",
+     "label": "Rupture traumatique du diaphragme",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des bruits intestinaux dans l'hémithorax gauche après un choc thoraco-abdominal signent une rupture diaphragmatique.",
+     "si": "Le patient s'essouffle et vomit après un choc violent du thorax et de l'abdomen.",
+     "geste": "Le médecin ausculte le thorax, demande un scanner et appelle le chirurgien.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression abdominale brutale déchire le diaphragme.",
+      "cascade": "Les viscères montent dans le thorax.",
+      "consequence_cible": "L'étranglement d'une anse ou la compression du poumon menacent."
+     }
+    },
+    {
+     "id": "perthes",
+     "type": "profil",
+     "label": "Asphyxie traumatique (syndrome de Perthes)",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un visage violacé avec pétéchies après un écrasement du thorax signe une asphyxie traumatique.",
+     "si": "Le patient a été coincé sous une charge et présente une coloration violette de la tête et du cou.",
+     "geste": "Le médecin donne de l'oxygène, surélève la tête et recherche les lésions thoraciques associées.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La compression du thorax glotte fermée refoule le sang vers les veines de la tête.",
+      "cascade": "Les capillaires de la tête et du cou éclatent.",
+      "consequence_cible": "Des lésions cérébrales et thoraciques peuvent s'y associer."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Lésions de la paroi",
+   "question": "Une fracture du sternum, de la scapula, des côtes ou une contusion pariétale expliquent-elles la douleur ?",
+   "noeuds": [
+    {
+     "id": "sternum",
+     "type": "profil",
+     "label": "Fracture du sternum",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur exquise du sternum après une collision frontale impose de rechercher une contusion myocardique.",
+     "si": "Le conducteur ceinturé souffre derrière le sternum après un choc frontal.",
+     "geste": "Le médecin palpe le sternum, enregistre un ECG, dose la troponine et demande une radiographie de profil.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La ceinture ou le volant compriment le sternum.",
+      "cascade": "Le sternum se fracture en regard du cœur.",
+      "consequence_cible": "Une contusion du cœur peut s'y associer."
+     }
+    },
+    {
+     "id": "scapula",
+     "type": "profil",
+     "label": "Fracture de la scapula",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une fracture de la scapula signe un choc violent et fait rechercher des lésions thoraciques associées.",
+     "si": "Le patient souffre de l'omoplate après un accident à haute vitesse.",
+     "geste": "Le médecin palpe la scapula, demande un scanner du thorax et recherche un pneumothorax ou une contusion pulmonaire.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un choc violent est nécessaire pour casser cet os protégé par les muscles.",
+      "cascade": "La même énergie lèse le poumon et les côtes.",
+      "consequence_cible": "Une lésion thoracique grave passe inaperçue."
+     }
+    },
+    {
+     "id": "cotes",
+     "type": "profil",
+     "label": "Fracture d'une ou deux côtes",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une douleur en coup de poignard à l'inspiration avec un point exquis sur une côte signe une fracture.",
+     "si": "Le patient souffre d'un point précis du thorax après un choc ou une quinte de toux.",
+     "geste": "Le médecin palpe la côte, ausculte, mesure la saturation et assure une analgésie qui permet de tousser.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le choc ou la toux cassent la côte.",
+      "cascade": "La douleur bloque la respiration profonde et la toux.",
+      "consequence_cible": "Une pneumonie peut suivre chez le patient âgé."
+     }
+    },
+    {
+     "id": "paroi",
+     "type": "profil",
+     "label": "Contusion pariétale thoracique simple",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une douleur au point d'impact sans fracture ni signe pleural signe une contusion pariétale.",
+     "si": "Le patient souffre du thorax au point du choc, avec une saturation et une auscultation normales.",
+     "geste": "Le médecin vérifie les signes vitaux, ausculte, soulage la douleur et encourage la respiration profonde.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le choc contusionne les muscles et le périoste.",
+      "cascade": "La douleur limite la respiration profonde.",
+      "consequence_cible": "Une atélectasie peut suivre si le patient ne respire pas profondément."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "ventilation et circulation stables"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "plèvre et organes intacts"
+  },
+  {
+   "de": "compressif",
+   "vers": "tamponnade",
+   "type": "transverse",
+   "label": "murmure conservé"
+  },
+  {
+   "de": "hemomassif",
+   "vers": "compressif",
+   "type": "transverse",
+   "label": "matité ou tympanisme"
+  },
+  {
+   "de": "ouvert",
+   "vers": "compressif",
+   "type": "retour",
+   "label": "pansement occlusif"
+  },
+  {
+   "de": "volet",
+   "vers": "contusionpulm",
+   "type": "transverse",
+   "label": "paroi paradoxale"
+  },
+  {
+   "de": "aorte",
+   "vers": "hemomassif",
+   "type": "transverse",
+   "label": "décélération"
+  },
+  {
+   "de": "trachee",
+   "vers": "compressif",
+   "type": "transverse",
+   "label": "drain qui bulle"
+  },
+  {
+   "de": "pneumo",
+   "vers": "compressif",
+   "type": "retour",
+   "label": "ventilation sous pression"
+  },
+  {
+   "de": "hemothorax",
+   "vers": "hemomassif",
+   "type": "retour",
+   "label": "débit du drain"
+  },
+  {
+   "de": "myocarde",
+   "vers": "tamponnade",
+   "type": "retour",
+   "label": "hypotension"
+  },
+  {
+   "de": "sternum",
+   "vers": "myocarde",
+   "type": "transverse",
+   "label": "troponine"
+  },
+  {
+   "de": "scapula",
+   "vers": "contusionpulm",
+   "type": "transverse",
+   "label": "haute énergie"
+  },
+  {
+   "de": "cotes",
+   "vers": "volet",
+   "type": "retour",
+   "label": "plusieurs côtes"
+  },
+  {
+   "de": "paroi",
+   "vers": "cotes",
+   "type": "transverse",
+   "label": "point exquis"
+  },
+  {
+   "de": "diaphragme",
+   "vers": "pneumo",
+   "type": "transverse",
+   "label": "bruits intestinaux"
+  }
+ ]
+}

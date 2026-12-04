@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S1.23</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 39,
+  "code": "S1.23",
+  "titre": "Troubles visuels, photophobie, éclairs, corps flottants, diplopie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S1_Tete_Yeux_ORL_Cou/39_SSP_S1.23/json_S1.23_à_Auditer",
+  "regle_or": "Le médecin pose quatre questions dès l'accueil (un œil ou deux, brutal ou progressif, douloureux ou non, signes neurologiques ou généraux) et exclut l'artérite, le glaucome aigu, le décollement de rétine et l'AVC avant de rassurer."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour un trouble visuel.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S1.23 · Troubles visuels",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "La lésion peut siéger du dioptre oculaire jusqu'au cortex occipital.",
+     "si": "Le patient décrit une vision floue, des éclairs, des corps flottants, une diplopie, une photophobie ou une altération des couleurs.",
+     "geste": "Le médecin mesure l'acuité visuelle de chaque œil et pose les quatre questions structurantes.",
+     "mecanisme": {
+      "declencheur": "Un trouble touche le dioptre, la rétine, le nerf optique, les voies visuelles ou les nerfs oculomoteurs.",
+      "cascade": "Le siège de la lésion détermine la latéralité, la cinétique et la présence de douleur.",
+      "consequence_cible": "Un œil seul oriente vers l'œil ou le nerf optique ; un trouble binoculaire oriente vers le chiasma, le cortex ou l'oculomotricité."
+     },
+     "src": "Phase_A §4"
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Un œil ou deux, brutal ou progressif, douloureux ou non, signes neurologiques ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Acuité visuelle · latéralité · cinétique · douleur · signes neurologiques",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un trouble brutal, un déficit neurologique ou un âge > 50 ans avec céphalées orientent vers les urgences.",
+     "si": "Le trouble est brutal, ou s'accompagne d'un déficit neurologique, d'une céphalée inhabituelle après 50 ans ou d'un œil rouge douloureux.",
+     "geste": "Le médecin mesure l'acuité et la pupille, teste le champ visuel par confrontation et oriente vers la branche d'urgence correspondante.",
+     "mecanisme": {
+      "declencheur": "Une ischémie, une hypertension oculaire ou une traction rétinienne s'installe brutalement.",
+      "cascade": "La rétine et le nerf optique tolèrent l'ischémie pendant un temps très court.",
+      "consequence_cible": "Chaque minute compte pour l'acuité ; le tri immédiat oriente vers la filière AVC ou l'ophtalmologie d'urgence."
+     },
+     "src": "Phase_A §4, §10"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences neurovasculaires",
+   "question": "Le trouble révèle-t-il une atteinte cérébrale, hypophysaire ou artéritique ?",
+   "noeuds": [
+    {
+     "id": "avc",
+     "type": "rouge",
+     "label": "AVC occipital (hémianopsie)",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un déficit campimétrique binoculaire brutal active la filière AVC.",
+     "si": "Un déficit du champ visuel binoculaire s'installe d'emblée de façon maximale, avec un déficit négatif.",
+     "geste": "Le médecin active la filière AVC (Stroke Center) dans la fenêtre de reperfusion et demande l'imagerie cérébrale en urgence.",
+     "mecanisme": {
+      "declencheur": "Une artère cérébrale postérieure s'occlut.",
+      "cascade": "Le cortex occipital, qui reçoit les radiations optiques, devient ischémique.",
+      "consequence_cible": "Une hémianopsie latérale homonyme apparaît ; la thrombolyse ou la thrombectomie dans les délais restaurent la perfusion."
+     },
+     "src": "Phase_A §4 ; DX.14",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Hémianopsie ou cécité corticale sur AVC (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne / Stratégie",
+       "Molécule / Intervention (AIPS Suisse)",
+       "Posologie, Escalade & Durée",
+       "Suivi & Sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne (Code AVC < 4,5 h)",
+        "Altéplase IV 0,9 mg/kg (max 90 mg) après CT non injecté ; thrombectomie si occlusion proximale",
+        "Maintien PA < 185/110 mmHg par labétalol 10–20 mg IV ; contrôle glycémie 4–8 mmol/L",
+        "Score NIHSS horaire × 24 h, dépistage dysphagie et CT de contrôle à 24 h"
+       ],
+       [
+        "1re ligne (Prévention secondaire)",
+        "Aspirine 100 mg/j PO (ou clopidogrel 75 mg/j) + Atorvastatine 80 mg/j PO",
+        "Si FA détectée : relais par AOD (apixaban 5 mg 2×/j) selon taille de l'infarctus",
+        "Contrôle PA < 130/80 mmHg, LDL < 1,4 mmol/L et bilan étiologique complet"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "apoplex",
+     "type": "rouge",
+     "label": "Apoplexie pituitaire",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Céphalée en coup de tonnerre, baisse visuelle et paralysie oculomotrice imposent hydrocortisone et IRM.",
+     "si": "Une céphalée en coup de tonnerre s'accompagne d'une baisse visuelle et d'une paralysie oculomotrice.",
+     "geste": "Le médecin administre l'hydrocortisone intraveineuse, demande une IRM hypophysaire et alerte le neurochirurgien.",
+     "mecanisme": {
+      "declencheur": "Un adénome hypophysaire saigne ou s'infarcit.",
+      "cascade": "L'hématome comprime brutalement le chiasma et les sinus caverneux et détruit les cellules corticotropes.",
+      "consequence_cible": "Un déficit visuel et une insuffisance surrénalienne aiguë apparaissent ; l'hydrocortisone protège la vie et la décompression protège la vision."
+     },
+     "src": "Phase_A §4 ; DX.15",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Apoplexie pituitaire aiguë (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne / Stratégie",
+       "Molécule / Intervention (AIPS Suisse)",
+       "Posologie, Escalade & Durée",
+       "Suivi & Sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne (Urgence vitale)",
+        "Hydrocortisone 100 mg IV bolus immédiat puis 50 mg IV/6 h + remplissage NaCl 0,9 %",
+        "Administrée dès la suspicion clinique sans attendre le cortisol ; bilan hormonal prélevé avant",
+        "Monitoring soins intensifs, PA, natrémie, glycémie et diurèse horaire"
+       ],
+       [
+        "1re ligne (Chirurgie urgente)",
+        "Décompression chirurgicale par voie endoscopique transsphénoïdale (< 48–72 h)",
+        "Indiquée en urgence devant une baisse visuelle sévère, une hémianopsie ou des troubles de conscience",
+        "Contrôle acuité visuelle, champ visuel, dépistage diabète insipide et fuite de LCR"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "iii",
+     "type": "rouge",
+     "label": "Paralysie du III avec mydriase",
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une diplopie douloureuse avec mydriase et ptosis impose l'angio-imagerie en urgence.",
+     "si": "Une diplopie douloureuse s'accompagne d'une mydriase et d'un ptosis.",
+     "geste": "Le médecin demande en urgence un angio-scanner ou une angio-IRM cérébrale pour exclure un anévrisme intracrânien.",
+     "mecanisme": {
+      "declencheur": "Un anévrisme de l'artère communicante postérieure comprime le nerf oculomoteur.",
+      "cascade": "Les fibres pupillaires parasympathiques, situées en périphérie du nerf, sont touchées en premier.",
+      "consequence_cible": "La mydriase signe une compression ; le traitement de l'anévrisme prévient la rupture."
+     },
+     "src": "Phase_A §4, §10"
+    },
+    {
+     "id": "horton",
+     "type": "rouge",
+     "label": "NOIAA artéritique (Horton)",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Après 50 ans, baisse visuelle et céphalées imposent VS, CRP et corticothérapie immédiate.",
+     "si": "Une personne de plus de 50 ans présente une baisse visuelle ou une amaurose transitoire avec céphalées récentes, claudication de la mâchoire ou PPR.",
+     "geste": "Le médecin dose VS et CRP sans attendre et débute la corticothérapie immédiatement pour protéger le second œil.",
+     "mecanisme": {
+      "declencheur": "Une vascularite granulomateuse touche les artères ciliaires postérieures.",
+      "cascade": "L'occlusion artérielle infarcit la tête du nerf optique.",
+      "consequence_cible": "La cécité peut devenir bilatérale ; la corticothérapie immédiate protège l'œil controlatéral."
+     },
+     "src": "Phase_A §4, §10 ; DX.13",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : NOIAA artéritique (Horton) (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne / Stratégie",
+       "Molécule / Intervention (AIPS Suisse)",
+       "Posologie, Escalade & Durée",
+       "Suivi & Sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne (Urgence visuelle)",
+        "Méthylprednisolone IV 500–1000 mg/j × 3 j immédiate, relais Prednisone 1 mg/kg/j PO",
+        "Initiée avant toute biopsie ou échographie ; associer calcium/vit. D, bisphosphonate et IPP",
+        "Surveillance œil adelphe, glycémie, PA, CRP/VS et biopsie/Doppler dans les 7 jours"
+       ],
+       [
+        "2e ligne (Épargne cortisonique)",
+        "Tocilizumab 162 mg SC 1×/semaine (AIPS) ou Méthotrexate 15–25 mg/semaine",
+        "Indiqué d'emblée chez les patients à haut risque de complications stéroïdiennes ou rechute",
+        "Bilan hépatique, NFS, lipides et vigilance infectieuse (CRP bloquée par tocilizumab)"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Urgences ophtalmologiques",
+   "question": "Le trouble monoculaire brutal révèle-t-il une urgence de l'œil ou du nerf optique ?",
+   "noeuds": [
+    {
+     "id": "oacr",
+     "type": "rouge",
+     "label": "Occlusion de l'artère centrale de la rétine",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une baisse monoculaire brutale et indolore est un AVC de l'œil : filière AVC.",
+     "si": "La vision d'un œil s'effondre brutalement et sans douleur, parfois après des épisodes d'amaurose fugace.",
+     "geste": "Le médecin oriente immédiatement vers la filière AVC et recherche une source embolique carotidienne ou cardiaque.",
+     "mecanisme": {
+      "declencheur": "Un embole occlut l'artère centrale de la rétine.",
+      "cascade": "La rétine interne devient ischémique en quelques minutes.",
+      "consequence_cible": "La perte visuelle annonce un risque d'AVC cérébral ; la prévention secondaire cible la source embolique."
+     },
+     "src": "Phase_A §4 ; DX.11",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : OACR et Amaurose fugace (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne / Stratégie",
+       "Molécule / Intervention (AIPS Suisse)",
+       "Posologie, Escalade & Durée",
+       "Suivi & Sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne (Phase hyperaiguë < 4,5 h)",
+        "Transfert Stroke Unit ; discussion thrombolyse IV (altéplase 0,9 mg/kg) après CT cérébral",
+        "Exclusion urgente d'une artérite de Horton (CRP/VS) et d'une hémorragie intracrânienne",
+        "Monitoring NIHSS, PA < 185/110 mmHg et télémétrie ECG 24–48 h"
+       ],
+       [
+        "1re ligne (Prévention secondaire)",
+        "Aspirine 100 mg/j PO + Atorvastatine 80 mg/j PO (ou AOD si FA documentée)",
+        "Instauration immédiate après imagerie cérébrale excluant une hémorragie",
+        "Bilan lipidique (LDL < 1,4 mmol/L), HbA1c et contrôle tensionnel < 130/80 mmHg"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "dr",
+     "type": "rouge",
+     "label": "Décollement de rétine",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des éclairs, une pluie de corps flottants puis un voile imposent le fond d'œil dilaté.",
+     "si": "Des corps flottants se multiplient brutalement avec des éclairs, puis un voile envahit le champ visuel.",
+     "geste": "Le médecin adresse le jour même en ophtalmologie pour un fond d'œil dilaté complet et une réparation chirurgicale.",
+     "mecanisme": {
+      "declencheur": "Le vitré qui se décolle tire sur une zone de rétine adhérente et la déchire.",
+      "cascade": "Le liquide vitréen passe sous la rétine par la déchirure.",
+      "consequence_cible": "La rétine se décolle et la vision se voile ; le laser scelle une déchirure et la chirurgie recolle la rétine."
+     },
+     "src": "Phase_A §4, §10 ; DX.12",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Décollement de rétine rhegmatogène (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne / Stratégie",
+       "Molécule / Intervention (AIPS Suisse)",
+       "Posologie, Escalade & Durée",
+       "Suivi & Sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne (Déchirure isolée)",
+        "Barrage par photocoagulation laser argon en ambulatoire le jour même",
+        "Crée une adhérence choriorétinienne prévenant l'infiltration de liquide",
+        "Contrôle du fond d'œil dilaté à 1–2 semaines et éducation aux signes d'alarme"
+       ],
+       [
+        "1re ligne (Décollement macula-on)",
+        "Vitrectomie pars plana + laser/cryo + gaz (SF6/C3F8) ou indentation sclérale < 24 h",
+        "Urgence chirurgicale absolue pour éviter le soulèvement fovéolaire",
+        "Positionnement céphalique strict, collyres cortico-antibiotiques et contrôle J1/J7/M1"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "gfa",
+     "type": "rouge",
+     "label": "Glaucome aigu par fermeture de l'angle",
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un œil rouge douloureux avec baisse visuelle interdit tout collyre dilatateur.",
+     "si": "Un œil devient rouge et très douloureux, avec baisse visuelle, halos colorés, mydriase moyenne aréactive et parfois vomissements.",
+     "geste": "Le médecin n'instille aucun collyre mydriatique et adresse en urgence en ophtalmologie.",
+     "mecanisme": {
+      "declencheur": "L'iris bloque l'angle iridocornéen d'un œil à chambre antérieure étroite.",
+      "cascade": "L'humeur aqueuse ne s'évacue plus et la pression intraoculaire monte brutalement.",
+      "consequence_cible": "Le nerf optique souffre en quelques heures ; les hypotonisants puis l'iridotomie laser rouvrent l'angle."
+     },
+     "src": "Phase_A §4, §10"
+    },
+    {
+     "id": "norb",
+     "type": "rouge",
+     "label": "Névrite optique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une baisse monoculaire douloureuse aux mouvements de l'œil blanc fait demander une IRM.",
+     "si": "Un œil blanc perd de l'acuité en quelques jours, avec une douleur aux mouvements oculaires et une dyschromatopsie.",
+     "geste": "Le médecin organise rapidement un bilan ophtalmologique et neurologique avec IRM cérébrale et orbitaire.",
+     "mecanisme": {
+      "declencheur": "Une inflammation démyélinisante touche le nerf optique.",
+      "cascade": "La conduction des fibres optiques ralentit et se bloque.",
+      "consequence_cible": "L'acuité et la vision des couleurs baissent ; l'IRM recherche une sclérose en plaques et les corticoïdes accélèrent la récupération."
+     },
+     "src": "Phase_A §4 ; DX.8",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Névrite optique rétrobulbaire (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne / Stratégie",
+       "Molécule / Intervention (AIPS Suisse)",
+       "Posologie, Escalade & Durée",
+       "Suivi & Sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne (Poussée aiguë)",
+        "Méthylprednisolone IV 1000 mg/j pendant 3 à 5 jours (AIPS)",
+        "Perfusion matinale sur 60 min avec IPP si risque ulcéreux ; pas de décroissance orale obligatoire",
+        "Glycémie capillaire, tension artérielle, sommeil et acuité visuelle à J7 et M1"
+       ],
+       [
+        "2e ligne (Forme sévère / NMOSD)",
+        "Échanges plasmatiques (5 séances) ou immunoglobulines IV si échec des bolus",
+        "Indiqués sans délai en cas de récupération nulle à J10–J14 ou suspicion de NMOSD anti-AQP4",
+        "Dosage anticorps anti-AQP4 et anti-MOG, bilan d'hémostase et suivi hospitalier"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Atteintes semi-urgentes",
+   "question": "Le trouble menace-t-il la macula ou le nerf optique à court terme ?",
+   "noeuds": [
+    {
+     "id": "dmla",
+     "type": "profil",
+     "label": "DMLA humide",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des métamorphopsies à la grille d'Amsler imposent un avis ophtalmologique rapide.",
+     "si": "Une personne âgée voit les lignes droites se déformer ou présente un scotome central.",
+     "geste": "Le médecin teste la grille d'Amsler et adresse rapidement en ophtalmologie pour OCT et injections intravitréennes.",
+     "mecanisme": {
+      "declencheur": "Des néovaisseaux choroïdiens croissent sous la macula, stimulés par le VEGF.",
+      "cascade": "Ils fuient et saignent sous la rétine centrale.",
+      "consequence_cible": "Les lignes se déforment et la vision centrale baisse ; les anti-VEGF intravitréens freinent les néovaisseaux."
+     },
+     "src": "Phase_A §4 ; DX.5",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : DMLA (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne / Stratégie",
+       "Molécule / Intervention (AIPS Suisse)",
+       "Posologie, Escalade & Durée",
+       "Suivi & Sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne (DMLA humide)",
+        "Ranibizumab 0,5 mg, Aflibercept 2 mg/8 mg ou Faricimab 6 mg IVT (AIPS)",
+        "3 injections mensuelles d'induction puis protocole Treat-and-Extend selon OCT",
+        "Contrôle acuité visuelle et OCT à chaque visite ; surveillance endophtalmie J2–J5"
+       ],
+       [
+        "2e ligne (Réponse incomplète)",
+        "Switch vers une autre molécule anti-VEGF ou bispécifique anti-VEGF/Ang-2",
+        "Raccourcissement des intervalles à 4 semaines avant nouvelle extension progressive",
+        "Réévaluation par angio-OCT ou ICG pour exclure une vasculopathie polypoïdale"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "dpv",
+     "type": "profil",
+     "label": "Décollement postérieur du vitré",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des corps flottants récents imposent un fond d'œil dilaté pour exclure une déchirure.",
+     "si": "Des corps flottants ou des éclairs apparaissent récemment, sans voile.",
+     "geste": "Le médecin fait réaliser un fond d'œil dilaté complet de la périphérie rétinienne.",
+     "mecanisme": {
+      "declencheur": "Le gel vitréen se liquéfie avec l'âge (synérèse).",
+      "cascade": "Le vitré se décolle de la rétine et tire sur ses points d'attache.",
+      "consequence_cible": "Les éclairs et corps flottants apparaissent ; seul le fond d'œil dilaté exclut une déchirure."
+     },
+     "src": "Phase_A §10 ; DX.2",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Décollement postérieur du vitré (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne",
+       "Traitement / Geste",
+       "Modalités",
+       "Escalade",
+       "Suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne",
+        "Surveillance simple et réassurance",
+        "Aucune médication nécessaire dans le DPV bénin",
+        "Apparition de déchirure rétinienne",
+        "Contrôle ophtalmologique à 4–6 semaines"
+       ],
+       [
+        "2e ligne",
+        "Photocoagulation au laser argon",
+        "Barrage périphérique si déchirure sans décollement",
+        "Progression vers un décollement de rétine",
+        "Contrôle rétinien rapproché"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "toxique",
+     "type": "profil",
+     "label": "Neuropathie optique toxique ou carentielle",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une baisse bilatérale progressive sous éthambutol ou avec alcool impose l'arrêt du toxique.",
+     "si": "Une baisse visuelle bilatérale et progressive avec dyschromatopsie survient sous éthambutol ou chez un patient alcoolique et dénutri.",
+     "geste": "Le médecin arrête immédiatement le toxique et supplémente en vitamines B.",
+     "mecanisme": {
+      "declencheur": "Un toxique ou une carence perturbe la mitochondrie des cellules ganglionnaires.",
+      "cascade": "Le faisceau papillo-maculaire, très consommateur d'énergie, dégénère en premier.",
+      "consequence_cible": "Un scotome central bilatéral apparaît ; l'arrêt précoce du toxique permet la récupération."
+     },
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Neuropathie optique toxique ou carentielle (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne / Stratégie",
+       "Molécule / Intervention (AIPS Suisse)",
+       "Posologie, Escalade & Durée",
+       "Suivi & Sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne (Toxique : éthambutol)",
+        "Arrêt immédiat de l'éthambutol et réévaluation du schéma antituberculeux",
+        "Substitution éventuelle selon antibiogramme en lien avec l'infectiologue",
+        "Contrôle acuité visuelle, Ishihara et champ visuel à 1, 3 et 6 mois"
+       ],
+       [
+        "1re ligne (Carentielle : B12/B1)",
+        "Cyanocobalamine 1000 µg IM/j × 7 j puis 1×/sem × 4 sem puis 1×/mois + Thiamine 300 mg/j",
+        "Ajout d'acide folique 5 mg/j PO uniquement après avoir débuté la vitamine B12",
+        "Contrôle NFS, réticulocytes, B12/holotranscobalamine et champ visuel à M3"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "rd",
+     "type": "profil",
+     "label": "Rétinopathie diabétique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un diabétique qui voit flou bénéficie d'un fond d'œil et d'une OCT maculaire.",
+     "si": "Un patient diabétique voit flou, ou présente une baisse brutale par hémorragie intravitréenne.",
+     "geste": "Le médecin adresse en ophtalmologie et optimise la glycémie et la pression artérielle.",
+     "mecanisme": {
+      "declencheur": "L'hyperglycémie chronique lèse les capillaires rétiniens.",
+      "cascade": "L'ischémie rétinienne libère du VEGF, qui provoque fuite et néovaisseaux.",
+      "consequence_cible": "L'œdème maculaire et les hémorragies baissent la vision ; les anti-VEGF et le laser les traitent."
+     },
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Rétinopathie diabétique (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne / Stratégie",
+       "Molécule / Intervention (AIPS Suisse)",
+       "Posologie, Escalade & Durée",
+       "Suivi & Sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne (OMD central)",
+        "Anti-VEGF intravitréen (aflibercept 2 mg, ranibizumab 0,5 mg ou faricimab 6 mg)",
+        "5 injections mensuelles d'induction puis espacement progressif selon OCT",
+        "Contrôle OCT mensuel initial, HbA1c trimestrielle et pression artérielle"
+       ],
+       [
+        "1re ligne (RD proliférante)",
+        "Panphotocoagulation rétinienne au laser (PPR) en 2 à 4 séances",
+        "Traitement des zones ischémiques périphériques, complété par anti-VEGF si besoin",
+        "Fond d'œil de contrôle à 1–3 mois pour vérifier la régression néovasculaire"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Troubles progressifs ou bénins",
+   "question": "Le trouble est-il progressif, indolore ou transitoire typique ?",
+   "noeuds": [
+    {
+     "id": "ametropie",
+     "type": "profil",
+     "label": "Amétropie non corrigée",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une acuité qui remonte au trou sténopéique confirme l'amétropie.",
+     "si": "La vision floue est progressive et indolore, et l'acuité s'améliore au trou sténopéique.",
+     "geste": "Le médecin confirme l'amétropie au trou sténopéique et oriente vers l'ophtalmologue ou l'optométriste.",
+     "mecanisme": {
+      "declencheur": "La longueur de l'œil ou la courbure de la cornée ne correspond pas à sa puissance.",
+      "cascade": "L'image se forme en avant ou en arrière de la rétine.",
+      "consequence_cible": "La vision est floue ; les lunettes ou les lentilles corrigent la focalisation."
+     },
+     "src": "Phase_A §4 ; DX.1",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Amétropie non corrigée (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Option thérapeutique",
+       "Modalités",
+       "Critères d'escalade",
+       "Suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne",
+        "Verres correcteurs (unifocaux ou progressifs)",
+        "Port adapté à la vision de loin ou de près",
+        "Intolérance ou astigmatisme évolutif",
+        "Contrôle tous les 1–2 ans"
+       ],
+       [
+        "2e ligne",
+        "Lentilles de contact souples ou rigides",
+        "Hygiène stricte, retrait nocturne",
+        "Kératite ou intolérance cornéenne",
+        "Surveillance annuelle par ophtalmologue"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "cataracte",
+     "type": "profil",
+     "label": "Cataracte",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une vision floue progressive avec éblouissement oriente vers la cataracte.",
+     "si": "Une personne âgée voit flou progressivement et se plaint d'éblouissement à contre-jour ou la nuit.",
+     "geste": "Le médecin adresse en ophtalmologie pour une chirurgie quand la gêne fonctionnelle le justifie.",
+     "mecanisme": {
+      "declencheur": "Les protéines du cristallin s'oxydent et s'agrègent.",
+      "cascade": "Le cristallin perd sa transparence et diffuse la lumière.",
+      "consequence_cible": "Flou et éblouissement apparaissent ; le remplacement du cristallin par un implant restaure la vision."
+     },
+     "src": "Phase_A §4 ; DX.4",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Cataracte sénile (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne",
+       "Traitement",
+       "Modalités",
+       "Escalade",
+       "Suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne",
+        "Surveillance et adaptation optique",
+        "Si gêne modérée et acuité compatible avec les activités",
+        "Gêne fonctionnelle ou conduite compromise",
+        "Contrôle ophtalmologique annuel"
+       ],
+       [
+        "2e ligne",
+        "Chirurgie par phacoémulsification + implant intraoculaire",
+        "Ambulatoire sous anesthésie topique + céfuroxime intracamérulaire",
+        "Endophtalmie aiguë post-opératoire",
+        "Contrôle à J1, S1 et M1"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "gcao",
+     "type": "profil",
+     "label": "Glaucome chronique à angle ouvert",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Le glaucome chronique reste muet jusqu'à une perte tardive du champ visuel.",
+     "si": "Le patient ne ressent rien ou découvre tardivement une réduction de son champ visuel périphérique.",
+     "geste": "Le médecin oriente vers un dépistage ophtalmologique (pression intraoculaire, papille, champ visuel).",
+     "mecanisme": {
+      "declencheur": "La pression intraoculaire dépasse la tolérance du nerf optique.",
+      "cascade": "Les fibres du nerf optique meurent progressivement à la papille.",
+      "consequence_cible": "Le champ visuel se rétrécit sans douleur ; les collyres hypotonisants freinent la perte."
+     },
+     "src": "Phase_A §4 ; DX.7",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Glaucome chronique (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne / Stratégie",
+       "Molécule / Intervention (AIPS Suisse)",
+       "Posologie, Escalade & Durée",
+       "Suivi & Sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne (Monothérapie / Laser)",
+        "Latanoprost 0,005 % 1 gtt le soir (AIPS) ou Trabéculoplastie sélective au laser (SLT)",
+        "Réduction cible de 20 à 30 % de la PIO basale ; instillation quotidienne à vie",
+        "Contrôle PIO à 4–6 semaines puis tous les 6 mois ; OCT RNFL et champ visuel"
+       ],
+       [
+        "2e ligne (Bithérapie fixe)",
+        "Association fixe prostaglandine + timolol 0,5 % ou dorzolamide/brimonidine",
+        "Ajout d'une seconde classe si PIO cible non atteinte ou progression périmétrique",
+        "Dépistage des effets systémiques (asthme, bradycardie) et tolérance de surface oculaire"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "aura",
+     "type": "profil",
+     "label": "Aura migraineuse visuelle",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un scotome scintillant qui s'étend progressivement en plusieurs minutes oriente vers l'aura.",
+     "si": "Un scotome scintillant s'installe progressivement en au moins 5 minutes, dure 5 à 60 minutes, puis cède avant ou pendant une céphalée.",
+     "geste": "Le médecin distingue l'aura de l'AIT par sa cinétique progressive et ses phénomènes positifs ; après 50 ans, il dose VS et CRP avant de conclure.",
+     "mecanisme": {
+      "declencheur": "Une dépression corticale envahissante naît dans le cortex occipital.",
+      "cascade": "L'onde se propage lentement sur le cortex et active le système trigémino-vasculaire.",
+      "consequence_cible": "Le scotome scintillant progresse puis la céphalée survient ; le traitement de crise et la prophylaxie réduisent les accès."
+     },
+     "src": "Phase_A §4 ; DX.3",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Aura migraineuse visuelle (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne",
+       "Traitement",
+       "Posologie",
+       "Escalade",
+       "Suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne (Crise)",
+        "Paracétamol 1 g ou Ibuprofène 400–600 mg PO",
+        "Dès le début de la céphalée",
+        "Échec après 2 heures",
+        "Agenda des crises"
+       ],
+       [
+        "2e ligne (Crise)",
+        "Sumatriptan 50–100 mg PO ou 6 mg SC (après la fin de l'aura)",
+        "À prendre uniquement après disparition de l'aura",
+        "Crises fréquentes >= 4/mois",
+        "Contre-indication si coronaropathie"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "dalton",
+     "type": "profil",
+     "label": "Dyschromatopsie congénitale",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une altération des couleurs ancienne, stable et bilatérale chez un homme oriente vers le daltonisme.",
+     "si": "Un homme confond depuis toujours certaines couleurs, des deux yeux, sans autre symptôme.",
+     "geste": "Le médecin confirme par les planches d'Ishihara et informe sur les métiers à exigence chromatique.",
+     "mecanisme": {
+      "declencheur": "Une mutation liée à l'X modifie un pigment des cônes.",
+      "cascade": "La discrimination entre le rouge et le vert diminue.",
+      "consequence_cible": "Le trouble reste stable ; l'information professionnelle suffit, sans traitement."
+     },
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet : Dyschromatopsie congénitale (1re / 2e / 3e ligne & Escalade)",
+      "colonnes": [
+       "Ligne / Stratégie",
+       "Molécule / Intervention (AIPS Suisse)",
+       "Posologie, Escalade & Durée",
+       "Suivi & Sécurité"
+      ],
+      "lignes": [
+       [
+        "1re ligne (Information)",
+        "Aucun traitement médicamenteux ; réassurance diagnostique et certificat descriptif",
+        "Expliquer le caractère congénital, bénin et non évolutif ; éviter tout examen superflu",
+        "Aucune surveillance ophtalmologique particulière hors bilans usuels"
+       ],
+       [
+        "2e ligne (Aménagements)",
+        "Outils numériques d'accessibilité (filtres logiciels, codage par formes/textures)",
+        "Mise en place à l'école et au travail pour compenser les codes couleurs ambigus",
+        "Évaluation pratique de l'aisance scolaire ou professionnelle"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucun signe neurologique"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "œil et nerf épargnés"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "macula et nerf préservés"
+  },
+  {
+   "de": "avc",
+   "vers": "oacr",
+   "type": "transverse",
+   "label": "filière AVC"
+  },
+  {
+   "de": "apoplex",
+   "vers": "iii",
+   "type": "transverse",
+   "label": "céphalée et paralysie oculomotrice"
+  },
+  {
+   "de": "dr",
+   "vers": "gfa",
+   "type": "transverse",
+   "label": "pas de mydriatique avant l'angle"
+  },
+  {
+   "de": "dmla",
+   "vers": "rd",
+   "type": "transverse",
+   "label": "VEGF : anti-VEGF"
+  },
+  {
+   "de": "gcao",
+   "vers": "cataracte",
+   "type": "transverse",
+   "label": "baisse progressive indolore"
+  },
+  {
+   "de": "dpv",
+   "vers": "dr",
+   "type": "retour",
+   "label": "voile : décollement"
+  },
+  {
+   "de": "aura",
+   "vers": "avc",
+   "type": "retour",
+   "label": "déficit d'emblée maximal : AIT"
+  },
+  {
+   "de": "toxique",
+   "vers": "norb",
+   "type": "retour",
+   "label": "un œil et douleur : névrite"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

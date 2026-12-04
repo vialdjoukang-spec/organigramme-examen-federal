@@ -1,0 +1,622 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 248,
+  "code": "O7.26",
+  "titre": "Intoxication, empoisonnement",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/4_O_Autres_Situations_Specifiques/248_SSP_O7.26/json_O7.26_à_Auditer",
+  "regle_or": "Le médecin sécurise d'abord les voies aériennes, la respiration et la circulation, mesure la glycémie capillaire, reconnaît le toxidrome, appelle Tox Info Suisse au 145, dose systématiquement le paracétamol et donne l'antidote spécifique sans attendre la confirmation biologique."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient a ingéré, inhalé ou reçu un toxique, ou présente un trouble de conscience inexpliqué.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O7.26 · Intoxication",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un toxique agit selon sa dose, son délai et sa cible ; le toxidrome oriente avant tout dosage.",
+     "si": "Le patient ou l'entourage rapporte une ingestion, une exposition, ou le patient présente un coma, une agitation ou des troubles digestifs inexpliqués.",
+     "geste": "Le médecin précise le produit, la quantité, l'heure et la voie, cherche les emballages et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un médicament, une drogue, un produit domestique ou un gaz pénètre dans l'organisme.",
+      "cascade": "Le toxique agit sur un récepteur, une enzyme ou un tissu cible.",
+      "consequence_cible": "La conscience, la respiration, le rythme cardiaque ou le foie se dégradent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient présente-t-il une défaillance respiratoire, circulatoire ou neurologique qui impose un geste ou un antidote immédiat ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "ABCDE · glycémie · ECG · paracétamolémie · Tox Info 145",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une bradypnée, un coma, une convulsion, un QRS élargi ou une acidose imposent la réanimation et l'antidote immédiat.",
+     "si": "Le patient respire lentement, convulse, présente un pouls irrégulier, un myosis, une mydriase ou une hypersécrétion.",
+     "geste": "Le médecin libère les voies aériennes, mesure la glycémie capillaire, enregistre un ECG, dose paracétamol, éthanol, gaz du sang et trou anionique, et appelle Tox Info Suisse au 145.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Le toxique déprime ou excite le système nerveux et perturbe le cœur.",
+      "cascade": "Les défaillances respiratoire, cardiaque et métabolique s'enchaînent.",
+      "consequence_cible": "Le patient meurt d'hypoxie, d'arythmie ou de défaillance d'organe sans geste immédiat."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Défaillances vitales",
+   "question": "Un arrêt respiratoire, un coma oxycarboné, une arythmie, une crise cholinergique, une acidose toxique, une brûlure caustique ou une hépatite fulminante menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "arret_opio",
+     "type": "rouge",
+     "label": "Arrêt respiratoire sur opioïdes",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une bradypnée extrême avec myosis et coma impose la ventilation au ballon puis la naloxone titrée.",
+     "si": "Le patient ne respire presque plus, reste inconscient et présente des pupilles en tête d'épingle.",
+     "geste": "Le médecin ventile au ballon-masque, injecte la naloxone par paliers et surveille la récidive, car la naloxone agit moins longtemps que l'opioïde.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'opioïde se fixe sur les récepteurs mu du tronc cérébral.",
+      "cascade": "Il supprime la réponse respiratoire au CO2.",
+      "consequence_cible": "L'hypoxie provoque l'arrêt cardiaque."
+     }
+    },
+    {
+     "id": "co_coma",
+     "type": "rouge",
+     "label": "Coma oxycarboné",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un coma, une convulsion ou une atteinte cardiaque après exposition au CO imposent l'oxygène à 100 % et la discussion du caisson hyperbare.",
+     "si": "Le patient découvert dans un local chauffé est inconscient, confus ou convulse.",
+     "geste": "Le médecin administre l'oxygène à 100 % au masque à haute concentration, mesure la carboxyhémoglobine et la troponine et contacte le centre hyperbare.",
+     "src": "DX.18",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le CO se fixe sur l'hémoglobine bien plus fort que l'oxygène.",
+      "cascade": "Il bloque aussi la respiration mitochondriale.",
+      "consequence_cible": "Le cerveau et le cœur souffrent et des séquelles neurologiques tardives peuvent survenir."
+     }
+    },
+    {
+     "id": "tca_arythmie",
+     "type": "rouge",
+     "label": "Arythmie ou état de mal sur antidépresseurs tricycliques",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un QRS élargi, une arythmie ventriculaire ou une convulsion après ingestion de tricycliques imposent le bicarbonate de sodium IV.",
+     "si": "Le patient intoxiqué aux tricycliques présente une tachycardie, une hypotension, un coma ou des convulsions.",
+     "geste": "Le médecin enregistre l'ECG, administre le bicarbonate de sodium 8,4 % IV, traite les convulsions par benzodiazépine et appelle le 145.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les tricycliques bloquent les canaux sodiques cardiaques.",
+      "cascade": "La conduction ventriculaire ralentit et le QRS s'élargit.",
+      "consequence_cible": "Les arythmies ventriculaires et les convulsions tuent rapidement."
+     }
+    },
+    {
+     "id": "cholinergique",
+     "type": "rouge",
+     "label": "Crise cholinergique aux organophosphorés",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un myosis avec hypersécrétion bronchique, bradycardie et fasciculations impose l'atropine titrée jusqu'à l'assèchement bronchique.",
+     "si": "Le patient exposé à un pesticide salive, transpire, a des bronches encombrées, des pupilles serrées et des fasciculations.",
+     "geste": "Le médecin décontamine la peau en se protégeant, administre l'atropine IV en doublant les doses jusqu'à assèchement et appelle le 145.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'organophosphoré bloque l'acétylcholinestérase.",
+      "cascade": "L'acétylcholine s'accumule aux synapses muscariniques et nicotiniques.",
+      "consequence_cible": "La détresse respiratoire et la paralysie musculaire menacent la vie."
+     }
+    },
+    {
+     "id": "acidose",
+     "type": "rouge",
+     "label": "Acidose sur méthanol ou éthylène glycol",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une acidose métabolique à trou anionique et à trou osmolaire élevés impose le fomépizole et l'hémodialyse.",
+     "si": "Le patient présente une ivresse, puis des troubles visuels, une respiration rapide ou une insuffisance rénale.",
+     "geste": "Le médecin dose gaz du sang, trou anionique et osmolalité, administre le fomépizole et organise l'hémodialyse selon les critères EXTRIP.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'alcool déshydrogénase transforme le méthanol ou l'éthylène glycol en acides toxiques.",
+      "cascade": "Les acides formique ou oxalique s'accumulent.",
+      "consequence_cible": "La cécité, l'insuffisance rénale et le décès surviennent."
+     }
+    },
+    {
+     "id": "caustique",
+     "type": "rouge",
+     "label": "Brûlure caustique œsophagogastrique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une ingestion d'acide ou de base impose le jeûne strict, l'interdiction de faire vomir et l'endoscopie précoce.",
+     "si": "Le patient a avalé un produit ménager corrosif et présente une hypersialorrhée, une dysphagie, une douleur thoracique ou une dyspnée.",
+     "geste": "Le médecin interdit vomissements, charbon et neutralisation, laisse à jeun, soulage la douleur et organise l'endoscopie dans les premières heures.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'acide coagule et la base liquéfie la muqueuse.",
+      "cascade": "La nécrose peut traverser la paroi de l'œsophage ou de l'estomac.",
+      "consequence_cible": "La perforation menace la vie et la sténose cicatricielle suit."
+     }
+    },
+    {
+     "id": "hepatite",
+     "type": "rouge",
+     "label": "Hépatite fulminante au paracétamol",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une encéphalopathie, une acidose ou un INR qui s'élève après surdosage de paracétamol imposent la N-acétylcystéine continue et l'avis d'un centre de transplantation.",
+     "si": "Le patient présente quelques jours après l'ingestion un ictère, une confusion et des saignements.",
+     "geste": "Le médecin poursuit la N-acétylcystéine IV, dose INR, lactates, créatinine et phosphate et contacte le centre de transplantation hépatique.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le métabolite toxique NAPQI épuise le glutathion du foie.",
+      "cascade": "Il détruit les hépatocytes du centre des lobules.",
+      "consequence_cible": "L'insuffisance hépatique aiguë provoque encéphalopathie et coagulopathie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Toxidromes dépresseurs et stimulants",
+   "question": "Le toxidrome oriente-t-il vers un opioïde, une benzodiazépine, l'alcool, un stimulant ou un antidépresseur ?",
+   "noeuds": [
+    {
+     "id": "opioides",
+     "type": "profil",
+     "label": "Intoxication aux opioïdes",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un myosis serré avec somnolence et respiration lente signe le toxidrome opioïde.",
+     "si": "Le patient somnolent respire lentement et présente des pupilles punctiformes, parfois avec des traces d'injection.",
+     "geste": "Le médecin surveille la fréquence respiratoire et la saturation, titre la naloxone et prolonge la surveillance pour la méthadone.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'opioïde stimule les récepteurs mu.",
+      "cascade": "Il déprime la vigilance et la respiration.",
+      "consequence_cible": "La bradypnée évolue vers l'arrêt respiratoire."
+     }
+    },
+    {
+     "id": "benzo",
+     "type": "profil",
+     "label": "Intoxication aux benzodiazépines ou Z-drugs",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une somnolence avec respiration conservée après ingestion de benzodiazépines relève de la surveillance ; le flumazénil reste réservé à des cas choisis.",
+     "si": "Le patient somnole, parle de façon pâteuse et respire normalement après une prise volontaire.",
+     "geste": "Le médecin surveille la vigilance et la respiration, recherche une co-ingestion, dose le paracétamol et évalue le risque suicidaire.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La benzodiazépine renforce l'effet du GABA.",
+      "cascade": "Elle déprime la vigilance mais peu la respiration seule.",
+      "consequence_cible": "Une co-ingestion d'alcool ou d'opioïdes rend la dépression respiratoire dangereuse."
+     }
+    },
+    {
+     "id": "ethanol",
+     "type": "profil",
+     "label": "Intoxication éthylique aiguë",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une ivresse avec haleine alcoolisée impose la glycémie et la recherche d'un traumatisme crânien ou d'une co-ingestion.",
+     "si": "Le patient présente une ivresse, une somnolence ou des vomissements après consommation d'alcool.",
+     "geste": "Le médecin mesure la glycémie, protège les voies aériennes, examine le crâne, administre la thiamine et surveille jusqu'au réveil.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'éthanol renforce le GABA et bloque le glutamate.",
+      "cascade": "Il déprime le système nerveux et inhibe la néoglucogenèse.",
+      "consequence_cible": "Le coma, l'inhalation et l'hypoglycémie menacent le patient."
+     }
+    },
+    {
+     "id": "stimulants",
+     "type": "profil",
+     "label": "Intoxication aux stimulants",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une agitation avec mydriase, tachycardie, hypertension et hyperthermie signe le toxidrome sympathomimétique.",
+     "si": "Le patient agité transpire, présente des pupilles dilatées, une douleur thoracique ou une fièvre après une prise de drogue.",
+     "geste": "Le médecin sédate par benzodiazépines IV, refroidit le patient, enregistre un ECG et recherche un syndrome coronarien ou une rhabdomyolyse.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les stimulants libèrent massivement noradrénaline, dopamine et sérotonine.",
+      "cascade": "Le cœur s'accélère, les vaisseaux se contractent et la température monte.",
+      "consequence_cible": "L'infarctus, l'AVC, l'hyperthermie et la rhabdomyolyse menacent la vie."
+     }
+    },
+    {
+     "id": "antidep",
+     "type": "profil",
+     "label": "Intoxication aux antidépresseurs ou au lithium",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une intoxication aux antidépresseurs impose l'ECG répété ; un tremblement avec confusion sous lithium impose la lithémie.",
+     "si": "Le patient présente après une prise volontaire une somnolence, une tachycardie, des myoclonies ou une confusion.",
+     "geste": "Le médecin enregistre l'ECG à la recherche d'un QRS ou d'un QT allongé, dose la lithémie, cherche un syndrome sérotoninergique et appelle le 145.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les antidépresseurs bloquent la recapture et parfois les canaux sodiques ; le lithium s'accumule dans le cerveau.",
+      "cascade": "La conduction cardiaque ralentit ou la sérotonine s'accumule.",
+      "consequence_cible": "Les arythmies, les convulsions ou une encéphalopathie surviennent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Toxiques à latence",
+   "question": "Un toxique encore silencieux, paracétamol, champignon ou alcool toxique, prépare-t-il une défaillance différée ?",
+   "noeuds": [
+    {
+     "id": "paracetamol",
+     "type": "profil",
+     "label": "Intoxication au paracétamol",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Toute intoxication volontaire impose une paracétamolémie ; une valeur au-dessus de la ligne de traitement impose la N-acétylcystéine.",
+     "si": "Le patient a pris des comprimés de paracétamol et reste souvent sans symptôme pendant les premières heures.",
+     "geste": "Le médecin note l'heure de prise, dose la paracétamolémie à partir de la quatrième heure, la reporte sur le nomogramme et débute la N-acétylcystéine.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le paracétamol en excès sature ses voies normales.",
+      "cascade": "Le métabolite NAPQI s'accumule quand le glutathion manque.",
+      "consequence_cible": "Le foie se nécrose deux à trois jours plus tard."
+     }
+    },
+    {
+     "id": "champignons",
+     "type": "profil",
+     "label": "Intoxication aux champignons phalloïdiens",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des troubles digestifs survenant six heures ou plus après un repas de champignons cueillis font suspecter une amanite phalloïde.",
+     "si": "Le patient présente une diarrhée profuse et des vomissements apparus tardivement après un repas de cueillette.",
+     "geste": "Le médecin conserve les restes, dose transaminases et INR, débute la silibinine et la N-acétylcystéine et appelle le 145.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les amatoxines bloquent l'ARN polymérase des hépatocytes.",
+      "cascade": "Les cellules du foie et des reins cessent de produire leurs protéines.",
+      "consequence_cible": "L'hépatite fulminante survient après une fausse accalmie."
+     }
+    },
+    {
+     "id": "toxalcools",
+     "type": "profil",
+     "label": "Intoxication aux organophosphorés ou aux alcools toxiques",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une exposition à un pesticide ou l'ingestion d'antigel ou d'alcool frelaté impose l'appel au 145 et les dosages ciblés.",
+     "si": "Le patient a manipulé un pesticide ou bu un liquide d'antigel, de lave-glace ou un alcool artisanal.",
+     "geste": "Le médecin décontamine si nécessaire, dose la cholinestérase, le trou anionique et l'osmolalité et prépare l'atropine ou le fomépizole.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le toxique inhibe une enzyme ou se transforme en métabolite toxique.",
+      "cascade": "Les signes apparaissent avec un délai variable.",
+      "consequence_cible": "La crise cholinergique ou l'acidose sévère s'installent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Expositions domestiques, environnementales et alimentaires",
+   "question": "Une exposition accidentelle de l'enfant, un gaz domestique ou un aliment contaminé expliquent-ils les symptômes ?",
+   "noeuds": [
+    {
+     "id": "enfant",
+     "type": "profil",
+     "label": "Intoxication domestique de l'enfant",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un enfant qui a avalé un produit ménager ou une pile bouton impose l'appel au 145 et la radiographie en cas de pile.",
+     "si": "Le jeune enfant est trouvé avec un produit ménager, un médicament ou une pile bouton, parfois sans symptôme.",
+     "geste": "Le médecin identifie le produit et la quantité, appelle Tox Info Suisse au 145, demande une radiographie pour une pile et organise l'extraction endoscopique d'une pile œsophagienne.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'enfant explore avec la bouche et avale ce qu'il trouve.",
+      "cascade": "Une pile bouton génère un courant qui brûle la muqueuse.",
+      "consequence_cible": "Une pile bloquée dans l'œsophage le perfore en quelques heures."
+     }
+    },
+    {
+     "id": "co",
+     "type": "profil",
+     "label": "Intoxication au monoxyde de carbone",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Des céphalées et des nausées chez plusieurs occupants d'un logement chauffé imposent l'oxygène à 100 % et la mesure du CO.",
+     "si": "Plusieurs personnes d'un même lieu souffrent de céphalées, de vertiges et de nausées.",
+     "geste": "Le médecin fait évacuer le lieu, administre l'oxygène à 100 % et mesure la carboxyhémoglobine par gaz du sang ou CO-oxymètre.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le CO se fixe sur l'hémoglobine et la rend incapable de transporter l'oxygène.",
+      "cascade": "L'oxymètre de pouls reste faussement normal.",
+      "consequence_cible": "Le cerveau et le cœur manquent d'oxygène."
+     }
+    },
+    {
+     "id": "alimentaire",
+     "type": "profil",
+     "label": "Intoxication alimentaire toxinique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des vomissements brutaux quelques heures après un repas partagé, chez plusieurs convives, évoquent une toxine bactérienne.",
+     "si": "Plusieurs personnes ayant partagé un repas vomissent et ont la diarrhée dans les heures qui suivent.",
+     "geste": "Le médecin évalue la déshydratation, réhydrate par voie orale ou IV et déclare les cas groupés au médecin cantonal.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une bactérie produit une toxine dans un aliment mal conservé.",
+      "cascade": "La toxine préformée stimule le vomissement et la sécrétion intestinale.",
+      "consequence_cible": "La déshydratation menace surtout l'enfant et le sujet âgé."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "toxidrome identifiable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "toxique silencieux"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "exposition accidentelle"
+  },
+  {
+   "de": "opioides",
+   "vers": "arret_opio",
+   "type": "retour",
+   "label": "bradypnée extrême"
+  },
+  {
+   "de": "antidep",
+   "vers": "tca_arythmie",
+   "type": "retour",
+   "label": "QRS élargi"
+  },
+  {
+   "de": "paracetamol",
+   "vers": "hepatite",
+   "type": "retour",
+   "label": "INR qui monte"
+  },
+  {
+   "de": "toxalcools",
+   "vers": "acidose",
+   "type": "retour",
+   "label": "trou anionique"
+  },
+  {
+   "de": "toxalcools",
+   "vers": "cholinergique",
+   "type": "retour",
+   "label": "myosis et sécrétions"
+  },
+  {
+   "de": "co",
+   "vers": "co_coma",
+   "type": "retour",
+   "label": "coma"
+  },
+  {
+   "de": "enfant",
+   "vers": "caustique",
+   "type": "retour",
+   "label": "hypersialorrhée"
+  },
+  {
+   "de": "champignons",
+   "vers": "alimentaire",
+   "type": "transverse",
+   "label": "délai des symptômes"
+  },
+  {
+   "de": "benzo",
+   "vers": "opioides",
+   "type": "transverse",
+   "label": "myosis"
+  },
+  {
+   "de": "ethanol",
+   "vers": "benzo",
+   "type": "transverse",
+   "label": "co-ingestion"
+  },
+  {
+   "de": "stimulants",
+   "vers": "antidep",
+   "type": "transverse",
+   "label": "syndrome sérotoninergique"
+  }
+ ]
+}

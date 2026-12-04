@@ -1,0 +1,575 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 106,
+  "code": "S8.2",
+  "titre": "Brûlures, lésions dues au froid",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/106_SSP_S8.2/json_S8.2_à_Auditer",
+  "regle_or": "Le médecin sécurise d'abord les voies aériennes et la respiration, calcule la surface brûlée sur les seuls deuxième et troisième degrés, lave sans délai toute projection chimique, surtout oculaire, et traite l'hypothermie avant de réchauffer une gelure."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une brûlure thermique, chimique ou électrique, ou une lésion due au froid.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S8.2 · Brûlures et froid",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "La gravité dépend de la surface, de la profondeur, de la localisation et des lésions associées.",
+     "si": "Le patient a été exposé à une flamme, un liquide chaud, un produit chimique, un courant électrique ou un froid prolongé.",
+     "geste": "Le médecin précise l'agent, la durée du contact, l'heure, l'espace clos et le voltage, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "La chaleur, le caustique, le courant ou le froid détruisent les tissus.",
+      "cascade": "La destruction s'étend en profondeur et libère des médiateurs.",
+      "consequence_cible": "Le choc, l'œdème et l'infection menacent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Les voies aériennes, la respiration ou la circulation sont-elles menacées ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "ABCDE · surface brûlée · inhalation · température centrale",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une inhalation de fumées, une brûlure étendue, une brûlure circulaire profonde ou une hypothermie sévère imposent la réanimation immédiate.",
+     "si": "Le patient présente un stridor, une dysphonie, des suies, une surface brûlée étendue, un membre circulairement brûlé ou une température basse.",
+     "geste": "Le médecin libère les voies aériennes, donne l'oxygène à haut débit, calcule la surface par la règle des neuf ou de la paume et mesure la température centrale.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "La brûlure, la fumée ou le froid agressent les fonctions vitales.",
+      "cascade": "L'œdème laryngé, la fuite capillaire et l'arythmie s'installent.",
+      "consequence_cible": "L'oxymètre reste faussement rassurant devant le monoxyde de carbone."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales",
+   "question": "Un choc des brûlés, une inhalation, un syndrome des loges, une hypothermie, une électrisation à haut voltage ou une brûlure oculaire expliquent-ils la gravité ?",
+   "noeuds": [
+    {
+     "id": "etendue",
+     "type": "rouge",
+     "label": "Brûlure grave étendue avec choc des brûlés",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une brûlure de plus de 20 % de la surface chez l'adulte impose la réanimation volémique et le transfert en centre des brûlés.",
+     "si": "Le patient présente une brûlure étendue, une tachycardie, une hypotension et une oligurie.",
+     "geste": "Le médecin sécurise les voies aériennes, débute la réanimation volémique selon la formule et organise le transfert en centre spécialisé.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La brûlure libère des médiateurs inflammatoires.",
+      "cascade": "La perméabilité capillaire augmente dans tout l'organisme.",
+      "consequence_cible": "L'hypovolémie conduit au choc des brûlés."
+     }
+    },
+    {
+     "id": "inhalation",
+     "type": "rouge",
+     "label": "Inhalation de fumées et brûlure des voies aériennes",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un incendie en espace clos avec dysphonie, suies ou toux noirâtre impose l'intubation précoce et l'oxygène à haut débit.",
+     "si": "Le patient sort d'un incendie en milieu clos, tousse des crachats noirs, a la voix rauque ou des poils brûlés.",
+     "geste": "Le médecin intube préventivement, donne l'oxygène à haut débit, administre l'antidote du cyanure si les lactates sont élevés et traite le bronchospasme.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chaleur et les fumées brûlent le larynx et les bronches.",
+      "cascade": "Le monoxyde de carbone et le cyanure bloquent l'oxygénation cellulaire.",
+      "consequence_cible": "L'œdème laryngé peut fermer les voies aériennes en quelques heures."
+     }
+    },
+    {
+     "id": "loges",
+     "type": "rouge",
+     "label": "Syndrome des loges sur brûlure circulaire",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une brûlure circulaire profonde avec loge tendue ou perte du signal Doppler impose l'escarrotomie.",
+     "si": "Le patient présente un membre circulairement brûlé, dur, avec paresthésies ou un thorax qui ne se soulève plus.",
+     "geste": "Le médecin surveille pouls et Doppler, et réalise l'escarrotomie du membre, des doigts ou du thorax.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'escarre inextensible enserre le membre ou le thorax.",
+      "cascade": "L'œdème sous-jacent augmente la pression des loges.",
+      "consequence_cible": "Le muscle s'ischémie et la ventilation se bloque."
+     }
+    },
+    {
+     "id": "hypothermie",
+     "type": "rouge",
+     "label": "Hypothermie sévère accidentelle",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une température centrale très basse avec inconscience impose la mobilisation douce et le réchauffement, voire l'ECMO.",
+     "si": "Le patient retrouvé en avalanche ou dans le froid est inconscient, bradycarde ou en arrêt.",
+     "geste": "Le médecin recherche pouls et respiration pendant 60 secondes sous ECG, mobilise avec douceur et oriente vers l'ECMO selon la kaliémie et la poche d'air.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le froid ralentit tous les processus métaboliques.",
+      "cascade": "Le myocarde froid devient irritable.",
+      "consequence_cible": "La fibrillation ventriculaire menace à la moindre manipulation."
+     }
+    },
+    {
+     "id": "hautvoltage",
+     "type": "rouge",
+     "label": "Électrisation à haut voltage avec rhabdomyolyse",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une électrisation au-delà de 1000 V impose la recherche de rhabdomyolyse, d'hyperkaliémie et de syndrome des loges.",
+     "si": "Le patient a touché une ligne haute tension ou une caténaire et présente des urines foncées.",
+     "geste": "Le médecin sécurise le lieu, protège le rachis, perfuse largement, traite l'hyperkaliémie et surveille les loges.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le courant traverse les muscles profonds.",
+      "cascade": "La chaleur les détruit sous une peau parfois peu atteinte.",
+      "consequence_cible": "La myoglobine bouche les tubules rénaux."
+     }
+    },
+    {
+     "id": "oeil",
+     "type": "rouge",
+     "label": "Brûlure chimique oculaire",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Toute projection chimique dans l'œil impose le lavage immédiat et prolongé jusqu'à pH neutre.",
+     "si": "Le patient a reçu une projection de chaux, de ciment, de soude ou d'acide dans l'œil.",
+     "geste": "Le médecin lave immédiatement, retire les lentilles, retourne la paupière, contrôle le pH et adresse en ophtalmologie si le limbe blanchit.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le caustique pénètre la cornée.",
+      "cascade": "Les bases saponifient les membranes et progressent en profondeur.",
+      "consequence_cible": "L'ischémie limbique menace la vision."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Brûlures thermiques selon la profondeur",
+   "question": "Quelle profondeur et quelle surface la brûlure thermique atteint-elle ?",
+   "noeuds": [
+    {
+     "id": "troisieme",
+     "type": "profil",
+     "label": "Brûlure du troisième degré localisée",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une plaque blanche ou brune, cartonnée et insensible signe un troisième degré.",
+     "si": "Le patient présente une zone indolore, sèche et rigide au centre de la brûlure.",
+     "geste": "Le médecin protège stérilement, réalise l'escarrotomie d'une brûlure circulaire et adresse pour excision et greffe précoces.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chaleur détruit tout le derme et ses terminaisons nerveuses.",
+      "cascade": "Aucune cellule ne permet la cicatrisation spontanée.",
+      "consequence_cible": "La greffe devient nécessaire."
+     }
+    },
+    {
+     "id": "profond",
+     "type": "profil",
+     "label": "Brûlure du deuxième degré profond",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un fond blanc-rosé, peu sensible et lent à la vitropression signe un deuxième degré profond.",
+     "si": "Le patient présente une brûlure par graisse chaude ou flamme avec un fond marbré et peu douloureux.",
+     "geste": "Le médecin stabilise, débute la réanimation volémique si la surface est étendue, adresse en centre des brûlés et réévalue la cicatrisation à J14.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chaleur atteint le derme réticulaire.",
+      "cascade": "Les terminaisons nerveuses et les annexes se raréfient.",
+      "consequence_cible": "La cicatrisation spontanée devient lente et hypertrophique."
+     }
+    },
+    {
+     "id": "superficiel",
+     "type": "profil",
+     "label": "Brûlure du deuxième degré superficiel",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des phlyctènes sur un derme rouge vif, sensible et qui blanchit vite signent un deuxième degré superficiel.",
+     "si": "Le patient présente des cloques douloureuses après une eau bouillante ou une vapeur.",
+     "geste": "Le médecin refroidit, gère les phlyctènes, applique un pansement, vérifie le tétanos et transfère si les critères de gravité sont présents.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chaleur atteint le derme papillaire.",
+      "cascade": "Les vaisseaux fuient et forment les phlyctènes.",
+      "consequence_cible": "Le derme cicatrise spontanément."
+     }
+    },
+    {
+     "id": "premier",
+     "type": "profil",
+     "label": "Brûlure superficielle du premier degré",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un érythème sec, chaud et douloureux sans cloque signe un premier degré.",
+     "si": "Le patient ressent une cuisson sur une zone rouge qui blanchit à la pression.",
+     "geste": "Le médecin refroidit dans les 30 premières minutes, hydrate la peau et prescrit une antalgie simple.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La chaleur ne lèse que l'épiderme.",
+      "cascade": "Une vasodilatation inflammatoire s'installe.",
+      "consequence_cible": "La peau guérit sans cicatrice et n'entre pas dans le calcul de surface."
+     }
+    },
+    {
+     "id": "soleil",
+     "type": "profil",
+     "label": "Coup de soleil sévère",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un érythème strictement limité aux zones exposées après exposition UV signe un coup de soleil.",
+     "si": "Le patient présente un érythème douloureux, parfois des phlyctènes, quelques heures après une exposition sans protection.",
+     "geste": "Le médecin prescrit l'antalgie, recherche un médicament photosensibilisant et traite une insolation avec déshydratation.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les UV endommagent l'ADN des kératinocytes.",
+      "cascade": "Les médiateurs inflammatoires dilatent les vaisseaux.",
+      "consequence_cible": "L'érythème culmine puis desquame."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Lésions chimiques, électriques et dues au froid",
+   "question": "Un caustique, un courant domestique ou le froid expliquent-ils la lésion ?",
+   "noeuds": [
+    {
+     "id": "chimique",
+     "type": "profil",
+     "label": "Brûlure chimique cutanée",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une brûlure par acide ou base impose le lavage abondant ; une douleur disproportionnée après un antirouille évoque l'acide fluorhydrique.",
+     "si": "Le patient a été en contact avec un produit ménager ou industriel et présente une lésion colorée et douloureuse.",
+     "geste": "Le médecin lave abondamment, applique le gluconate de calcium pour l'acide fluorhydrique, surveille calcium et QTc et examine les yeux.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'acide coagule et la base liquéfie les tissus.",
+      "cascade": "L'acide fluorhydrique capte le calcium et le magnésium.",
+      "consequence_cible": "L'hypocalcémie peut provoquer une arythmie."
+     }
+    },
+    {
+     "id": "basvoltage",
+     "type": "profil",
+     "label": "Brûlure électrique à bas voltage",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une électrisation domestique avec perte de connaissance, douleur thoracique ou ECG anormal impose la surveillance cardiaque.",
+     "si": "Le patient a touché une prise de 230 V et présente une petite escarre au point d'entrée.",
+     "geste": "Le médecin réalise l'ECG, surveille le rythme s'il existe un facteur de risque et réanime une fibrillation ventriculaire.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le courant alternatif traverse le cœur.",
+      "cascade": "Il peut déclencher une fibrillation ventriculaire.",
+      "consequence_cible": "Le patient asymptomatique avec ECG normal rentre à domicile."
+     }
+    },
+    {
+     "id": "geluredeep",
+     "type": "profil",
+     "label": "Gelure profonde avec nécrose",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une perte totale de sensibilité et des phlyctènes hémorragiques après réchauffement signent une gelure profonde.",
+     "si": "Le patient revient de montagne avec des doigts ou des orteils gris-bleu ou noirs et insensibles.",
+     "geste": "Le médecin traite l'hypothermie, réchauffe rapidement sans risque de regel, discute le traitement vasculaire précoce et diffère la chirurgie jusqu'à la démarcation.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cristaux de glace lèsent les cellules.",
+      "cascade": "La reperfusion thrombose la microcirculation.",
+      "consequence_cible": "La nécrose ne se démarque qu'après plusieurs semaines."
+     }
+    },
+    {
+     "id": "gelure",
+     "type": "profil",
+     "label": "Gelure superficielle",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un engourdissement puis une douleur lancinante au réchauffement avec érythème ou phlyctènes claires signent une gelure superficielle.",
+     "si": "Le patient a eu les doigts ou les orteils gelés et ressent une douleur vive en se réchauffant.",
+     "geste": "Le médecin réchauffe rapidement en lieu sûr, prescrit l'antalgie de reperfusion et assure les soins locaux.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le froid contracte les vaisseaux cutanés.",
+      "cascade": "La reperfusion provoque œdème et inflammation.",
+      "consequence_cible": "La peau guérit si la gelure reste superficielle."
+     }
+    },
+    {
+     "id": "tranchee",
+     "type": "profil",
+     "label": "Pied de tranchée",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des pieds engourdis puis rouges et douloureux après un port prolongé de chaussures humides au froid signent un pied de tranchée.",
+     "si": "Le patient a gardé des chaussures mouillées au froid pendant des heures et présente un pied œdématié et brûlant.",
+     "geste": "Le médecin sèche, surélève et réchauffe doucement le pied, traite la douleur neuropathique et une surinfection.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le froid humide prolongé contracte les vaisseaux sans geler.",
+      "cascade": "Les nerfs et les vaisseaux souffrent de l'ischémie.",
+      "consequence_cible": "Une hypersensibilité au froid peut persister."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "fonctions vitales stables"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "agent non thermique"
+  },
+  {
+   "de": "etendue",
+   "vers": "inhalation",
+   "type": "transverse",
+   "label": "espace clos"
+  },
+  {
+   "de": "etendue",
+   "vers": "loges",
+   "type": "transverse",
+   "label": "brûlure circulaire"
+  },
+  {
+   "de": "hautvoltage",
+   "vers": "loges",
+   "type": "transverse",
+   "label": "muscles profonds"
+  },
+  {
+   "de": "hypothermie",
+   "vers": "geluredeep",
+   "type": "transverse",
+   "label": "température centrale"
+  },
+  {
+   "de": "oeil",
+   "vers": "chimique",
+   "type": "transverse",
+   "label": "projection"
+  },
+  {
+   "de": "troisieme",
+   "vers": "loges",
+   "type": "retour",
+   "label": "perte du pouls"
+  },
+  {
+   "de": "profond",
+   "vers": "superficiel",
+   "type": "transverse",
+   "label": "vitropression"
+  },
+  {
+   "de": "superficiel",
+   "vers": "premier",
+   "type": "transverse",
+   "label": "phlyctènes"
+  },
+  {
+   "de": "soleil",
+   "vers": "premier",
+   "type": "transverse",
+   "label": "zones exposées"
+  },
+  {
+   "de": "basvoltage",
+   "vers": "hautvoltage",
+   "type": "transverse",
+   "label": "voltage"
+  },
+  {
+   "de": "geluredeep",
+   "vers": "gelure",
+   "type": "transverse",
+   "label": "sensibilité"
+  },
+  {
+   "de": "tranchee",
+   "vers": "gelure",
+   "type": "transverse",
+   "label": "gel ou humidité"
+  }
+ ]
+}

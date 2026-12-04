@@ -1,0 +1,554 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 154,
+  "code": "F2.6",
+  "titre": "Électrocardiogramme anormal",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/3_F_Constatations_Cliniques_Paracliniques/154_SSP_F2.6/json_F2.6_à_Auditer",
+  "regle_or": "Le médecin traite une arythmie instable avant toute exploration, considère une tachycardie à QRS larges comme une TV, et lit en dix secondes un STEMI, un BAV complet, un QTc très long et des QRS élargis avec T pointues."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "L'électrocardiogramme du patient montre une anomalie.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F2.6 · ECG anormal",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une anomalie de l'ECG traduit un trouble du rythme, de la conduction, de la repolarisation ou une atteinte du myocarde.",
+     "si": "L'ECG montre un rythme irrégulier, une tachycardie, une bradycardie, un bloc, un sus-décalage du ST, un QT long ou des ondes anormales.",
+     "geste": "Le médecin relie le tracé à l'état clinique, compare avec un ancien ECG, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une ischémie, un trouble ionique, un médicament, une cicatrice ou une anomalie génétique modifient l'activité électrique du cœur.",
+      "cascade": "L'automatisme, la conduction ou la repolarisation se dérèglent.",
+      "consequence_cible": "Le tracé traduit la cause et prédit parfois la mort subite."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il en arrêt, instable, en STEMI, en BAV complet ou en hyperkaliémie ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Pouls · pression · ST · QRS · QTc",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un arrêt, une arythmie instable, un sus-décalage du ST, un BAV complet ou des QRS élargis avec T pointues imposent le traitement immédiat.",
+     "si": "Le patient est inconscient, hypotendu, douloureux, syncopé ou dyspnéique avec un ECG anormal.",
+     "geste": "Le médecin vérifie la conscience, la respiration et le pouls, mesure la pression, lit le ST, la largeur des QRS, le QTc et la conduction, alerte le 144 et prépare le défibrillateur.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une arythmie maligne, une occlusion coronaire, un bloc complet ou un potassium élevé menacent la vie en minutes.",
+      "cascade": "Le cœur perd son débit ou son rythme organisé.",
+      "consequence_cible": "Le traitement immédiat précède toute exploration."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un arrêt cardiaque, une TV, un STEMI, un BAV complet, une hyperkaliémie, des torsades ou un NSTEMI expliquent-ils l'ECG ?",
+   "noeuds": [
+    {
+     "id": "fv",
+     "type": "rouge",
+     "label": "Fibrillation ventriculaire et arrêt cardiorespiratoire",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un patient inconscient qui ne respire pas normalement impose la RCP et le choc immédiat.",
+     "si": "Le patient s'effondre, ne répond plus et présente des gasps ou aucune respiration.",
+     "geste": "Le médecin alerte le 144, débute la RCP, défibrille immédiatement, puis administre amiodarone et adrénaline selon l'algorithme.",
+     "src": "DX.15, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Une ischémie ou une cicatrice déclenchent une activité électrique chaotique.",
+      "cascade": "Les ventricules ne se contractent plus de façon organisée.",
+      "consequence_cible": "Le débit cardiaque s'annule et le cerveau souffre en minutes."
+     }
+    },
+    {
+     "id": "tv",
+     "type": "rouge",
+     "label": "Tachycardie ventriculaire soutenue",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie à QRS larges se traite comme une TV, par cardioversion si le patient est instable.",
+     "si": "Le patient présente des palpitations, une syncope, un angor ou une hypotension avec une tachycardie à QRS larges.",
+     "geste": "Le médecin alerte le 144, cardioverse en urgence si le patient est instable, administre l'amiodarone s'il est stable et ne donne jamais de vérapamil à l'aveugle.",
+     "src": "DX.14, Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une réentrée tourne autour d'une cicatrice ou une activité déclenchée naît d'un QT long.",
+      "cascade": "Les ventricules battent vite sans l'appui des oreillettes.",
+      "consequence_cible": "Le débit chute et la TV peut dégénérer en FV."
+     }
+    },
+    {
+     "id": "stemi",
+     "type": "rouge",
+     "label": "STEMI",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un sus-décalage du ST avec douleur thoracique impose la reperfusion immédiate.",
+     "si": "Le patient présente une douleur rétrosternale constrictive de plus de 20 minutes avec sueurs, nausées et irradiation.",
+     "geste": "Le médecin note l'heure du début, alerte le 144 et organise l'angioplastie primaire.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "Une plaque se rompt et un thrombus occlut la coronaire.",
+      "cascade": "Le myocarde d'aval s'ischémie sur toute son épaisseur.",
+      "consequence_cible": "La nécrose progresse de minute en minute et l'arythmie menace."
+     }
+    },
+    {
+     "id": "bav3",
+     "type": "rouge",
+     "label": "BAV complet symptomatique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un BAV complet avec syncope ou bradycardie mal tolérée impose la stimulation.",
+     "si": "Le patient présente une syncope brutale sans prodrome, une bradycardie lente ou des ondes A en canon.",
+     "geste": "Le médecin pose les patchs de stimulation, administre l'atropine ou l'isoprénaline selon le cas et recherche une cause réversible.",
+     "src": "DX.16",
+     "mecanisme": {
+      "declencheur": "La conduction entre oreillettes et ventricules s'interrompt.",
+      "cascade": "Un rythme d'échappement lent prend le relais.",
+      "consequence_cible": "Le débit chute et la syncope d'Adams-Stokes survient."
+     }
+    },
+    {
+     "id": "hyperk",
+     "type": "rouge",
+     "label": "Hyperkaliémie sévère à l'ECG",
+     "dx": [
+      "DX.19"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des T pointues ou des QRS élargis imposent le gluconate de calcium IV avant le résultat du laboratoire.",
+     "si": "Le patient insuffisant rénal ou sous IEC, AINS ou triméthoprime présente une faiblesse et des T pointues.",
+     "geste": "Le médecin injecte le gluconate de calcium, fait passer le potassium dans les cellules par insuline et glucose ou salbutamol, puis l'élimine.",
+     "src": "DX.19, Phase_A §10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le rein n'excrète plus le potassium ou les cellules le libèrent.",
+      "cascade": "Le potassium extracellulaire monte et dépolarise les membranes.",
+      "consequence_cible": "La conduction ralentit jusqu'à l'arrêt cardiaque."
+     }
+    },
+    {
+     "id": "torsades",
+     "type": "rouge",
+     "label": "Torsades de pointes sur QT long",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des syncopes brèves répétées avec QT long imposent le magnésium IV et l'arrêt des médicaments en cause.",
+     "si": "Le patient polymédiqué, sous diurétique ou sous méthadone, macrolide ou antipsychotique, fait des syncopes brèves.",
+     "geste": "Le médecin administre le magnésium IV, corrige le potassium, arrête les médicaments qui allongent le QT et accélère la fréquence si nécessaire.",
+     "src": "DX.18",
+     "mecanisme": {
+      "declencheur": "Un médicament ou une hypokaliémie allonge la repolarisation.",
+      "cascade": "Des post-dépolarisations précoces déclenchent une TV polymorphe.",
+      "consequence_cible": "Les torsades peuvent dégénérer en FV."
+     }
+    },
+    {
+     "id": "nstemi",
+     "type": "rouge",
+     "label": "NSTEMI",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un angor de repos ou crescendo impose l'ECG et la troponine hs à 0 et 1 heure.",
+     "si": "Le patient présente un angor de repos de plus de 20 minutes, un angor nouveau ou qui s'aggrave.",
+     "geste": "Le médecin répète l'ECG, dose la troponine hs à 0 et 1 heure, et adresse en cardiologie selon le risque.",
+     "src": "DX.17",
+     "mecanisme": {
+      "declencheur": "Une plaque se fissure et un thrombus réduit le flux sans occlusion complète.",
+      "cascade": "Le sous-endocarde s'ischémie.",
+      "consequence_cible": "La troponine monte et le risque d'infarctus étendu persiste."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Arythmies, canalopathies et péricardite",
+   "question": "Une tachycardie supraventriculaire, une pré-excitation, une canalopathie, une cardiomyopathie ou une péricardite expliquent-elles l'ECG ?",
+   "noeuds": [
+    {
+     "id": "fa",
+     "type": "profil",
+     "label": "Fibrillation auriculaire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un rythme irrégulièrement irrégulier sans ondes P signe une FA.",
+     "si": "Le patient présente des palpitations irrégulières, une dyspnée ou une fatigue, parfois aucun symptôme.",
+     "geste": "Le médecin date le début, contrôle la fréquence, calcule le score CHA2DS2-VA et cherche un déclencheur comme la thyroïde ou l'alcool.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Des foyers des veines pulmonaires déclenchent une activité chaotique des oreillettes.",
+      "cascade": "Le nœud AV laisse passer les influx de façon irrégulière.",
+      "consequence_cible": "Le thrombus de l'auricule menace d'AVC."
+     }
+    },
+    {
+     "id": "flutter",
+     "type": "profil",
+     "label": "Flutter auriculaire typique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une tachycardie régulière fixe autour de 150 par minute fait évoquer un flutter 2:1.",
+     "si": "Le patient présente des palpitations rapides et régulières ou une dyspnée d'effort.",
+     "geste": "Le médecin cherche les ondes F en dents de scie en D2, D3 et aVF, date le début et calcule le score CHA2DS2-VA.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Une macro-réentrée tourne autour de l'anneau tricuspide.",
+      "cascade": "Les oreillettes battent vers 300 par minute et le nœud AV en filtre une sur deux.",
+      "consequence_cible": "Une tachycardie prolongée épuise le ventricule."
+     }
+    },
+    {
+     "id": "wpw",
+     "type": "profil",
+     "label": "Syndrome de Wolff-Parkinson-White",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un PR court avec onde delta signe une pré-excitation, et une syncope impose l'exploration.",
+     "si": "Le patient présente des palpitations à début et fin brusques, parfois une syncope.",
+     "geste": "Le médecin repère l'onde delta, adresse en rythmologie et évite les freinateurs du nœud AV si une FA pré-excitée survient.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Une voie accessoire relie oreillettes et ventricules en court-circuitant le nœud AV.",
+      "cascade": "L'influx active le ventricule trop tôt.",
+      "consequence_cible": "Une FA conduite par la voie accessoire peut dégénérer en FV."
+     }
+    },
+    {
+     "id": "qtlong",
+     "type": "profil",
+     "label": "Syndrome du QT long congénital ou acquis",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un QTc très allongé, surtout avec syncope, expose aux torsades de pointes.",
+     "si": "Le patient présente des syncopes à la nage, au réveil ou pendant le sommeil, ou prend des médicaments qui allongent le QT.",
+     "geste": "Le médecin mesure le QTc, croise l'ordonnance avec CredibleMeds, corrige potassium et magnésium et adresse en cardiologie.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "Un canal ionique défaillant ou un médicament ralentit la repolarisation.",
+      "cascade": "Le QT s'allonge et des post-dépolarisations apparaissent.",
+      "consequence_cible": "Les torsades de pointes menacent de mort subite."
+     }
+    },
+    {
+     "id": "brugada",
+     "type": "profil",
+     "label": "Syndrome de Brugada",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un sus-décalage en dôme en V1-V2 avec syncope nocturne fait évoquer un Brugada.",
+     "si": "Le patient fait une syncope sans prodrome au repos ou la nuit, ou son conjoint décrit une respiration agonique nocturne.",
+     "geste": "Le médecin recherche une mort subite familiale, traite toute fièvre et adresse en rythmologie.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "Un canal sodique défaillant affaiblit la dépolarisation du ventricule droit.",
+      "cascade": "Une hétérogénéité électrique s'installe, surtout au repos et pendant la fièvre.",
+      "consequence_cible": "Une FV nocturne peut survenir sur un cœur structurellement sain."
+     }
+    },
+    {
+     "id": "davd",
+     "type": "profil",
+     "label": "Dysplasie arythmogène du ventricule droit",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une syncope ou des palpitations à l'effort chez un jeune sportif imposent d'exclure une DAVD.",
+     "si": "Le jeune sportif présente des palpitations soutenues ou une syncope à l'effort, avec des morts subites familiales.",
+     "geste": "Le médecin suspend le sport intense, demande l'échocardiographie et l'IRM cardiaque, et adresse en rythmologie.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Une mutation fragilise les jonctions entre cardiomyocytes.",
+      "cascade": "Le myocarde du ventricule droit se remplace par de la graisse et de la fibrose.",
+      "consequence_cible": "Des TV naissent des cicatrices, surtout à l'effort."
+     }
+    },
+    {
+     "id": "pericardite",
+     "type": "profil",
+     "label": "Péricardite aiguë",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur thoracique soulagée penché en avant avec sus-décalage diffus signe une péricardite.",
+     "si": "Le patient présente une douleur pleurétique aggravée couché et à l'inspiration, parfois un frottement péricardique.",
+     "geste": "Le médecin recherche un épanchement à l'échocardiographie, vérifie fièvre, anticoagulants et cancer, et prescrit AINS et colchicine.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Une infection virale ou une maladie systémique enflamme le péricarde.",
+      "cascade": "L'inflammation touche l'épicarde et donne un sus-décalage diffus.",
+      "consequence_cible": "Un épanchement peut évoluer vers la tamponnade."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Anomalies chroniques de conduction et de structure",
+   "question": "Une hypertrophie, une cicatrice, un bloc ou des extrasystoles expliquent-ils l'anomalie découverte au repos ?",
+   "noeuds": [
+    {
+     "id": "hvg",
+     "type": "profil",
+     "label": "Hypertrophie ventriculaire gauche",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des critères de voltage d'HVG font chercher une HTA, une sténose aortique ou une cardiomyopathie hypertrophique.",
+     "si": "Le patient hypertendu présente un choc de pointe dévié, un galop B4, parfois une syncope ou un angor d'effort.",
+     "geste": "Le médecin mesure la pression, ausculte à la recherche d'un souffle et demande l'échocardiographie.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "Une surcharge de pression épaissit le ventricule gauche.",
+      "cascade": "La masse musculaire augmente et la repolarisation se modifie.",
+      "consequence_cible": "Le ventricule devient rigide et la diastole souffre."
+     }
+    },
+    {
+     "id": "ischemie_chr",
+     "type": "profil",
+     "label": "Cardiopathie ischémique chronique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des ondes Q séquellaires signent un ancien infarctus.",
+     "si": "Le patient décrit un angor d'effort, une dyspnée ou un antécédent coronarien.",
+     "geste": "Le médecin évalue l'angor et la dyspnée, demande l'échocardiographie et optimise la prévention secondaire.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "Un ancien infarctus laisse une cicatrice électriquement inerte.",
+      "cascade": "La cicatrice ne se dépolarise plus et crée des ondes Q.",
+      "consequence_cible": "Elle peut porter des TV et réduire la fonction ventriculaire."
+     }
+    },
+    {
+     "id": "bloc_branche",
+     "type": "profil",
+     "label": "Bloc de branche droit ou gauche isolé",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un bloc de branche isolé et ancien chez un patient asymptomatique relève de la surveillance.",
+     "si": "Le patient ne présente aucun symptôme, ou présente une syncope ou une douleur thoracique qui changent la conduite.",
+     "geste": "Le médecin compare avec un ancien ECG, recherche une douleur thoracique et une syncope, puis demande l'échocardiographie.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "Une fibrose ou une cardiopathie interrompt une branche du faisceau de His.",
+      "cascade": "Le ventricule concerné se dépolarise en retard.",
+      "consequence_cible": "Le QRS s'élargit sans retentissement s'il reste isolé."
+     }
+    },
+    {
+     "id": "bav1",
+     "type": "profil",
+     "label": "BAV du premier degré",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un PR allongé isolé sans symptôme se révèle souvent bénin.",
+     "si": "Le patient asymptomatique présente un PR allongé, souvent sous bêtabloquant, vérapamil, diltiazem ou digoxine.",
+     "geste": "Le médecin revoit les médicaments freinateurs et cherche une syncope, un bloc de branche associé ou un PR qui s'allonge.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "Le nœud AV ralentit sous l'effet du tonus vagal, d'un médicament ou d'une fibrose.",
+      "cascade": "Chaque influx met plus de temps à atteindre les ventricules.",
+      "consequence_cible": "Le PR s'allonge sans bloquer d'influx."
+     }
+    },
+    {
+     "id": "extrasystoles",
+     "type": "profil",
+     "label": "Extrasystoles ventriculaires ou supraventriculaires",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des extrasystoles qui disparaissent à l'effort sur un cœur sain se révèlent bénignes.",
+     "si": "Le patient ressent des ratés au repos ou au coucher, souvent après café, alcool ou manque de sommeil.",
+     "geste": "Le médecin prend le pouls à l'apex, recherche une cardiopathie et une mort subite familiale, et réduit les excitants.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "Un foyer ectopique se dépolarise avant le nœud sinusal.",
+      "cascade": "Un battement prématuré survient, suivi d'une pause.",
+      "consequence_cible": "Une cardiopathie sous-jacente rend les extrasystoles inquiétantes."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "patient stable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "anomalie de repos"
+  },
+  {
+   "de": "tv",
+   "vers": "fv",
+   "type": "transverse",
+   "label": "perte de pouls"
+  },
+  {
+   "de": "stemi",
+   "vers": "nstemi",
+   "type": "transverse",
+   "label": "sus-décalage du ST"
+  },
+  {
+   "de": "torsades",
+   "vers": "qtlong",
+   "type": "transverse",
+   "label": "QTc"
+  },
+  {
+   "de": "hyperk",
+   "vers": "bav3",
+   "type": "transverse",
+   "label": "potassium"
+  },
+  {
+   "de": "fa",
+   "vers": "flutter",
+   "type": "transverse",
+   "label": "régularité"
+  },
+  {
+   "de": "wpw",
+   "vers": "tv",
+   "type": "retour",
+   "label": "QRS larges"
+  },
+  {
+   "de": "pericardite",
+   "vers": "stemi",
+   "type": "transverse",
+   "label": "sus-décalage diffus"
+  },
+  {
+   "de": "brugada",
+   "vers": "fv",
+   "type": "retour",
+   "label": "syncope nocturne"
+  },
+  {
+   "de": "davd",
+   "vers": "tv",
+   "type": "retour",
+   "label": "syncope d'effort"
+  },
+  {
+   "de": "ischemie_chr",
+   "vers": "tv",
+   "type": "retour",
+   "label": "syncope"
+  },
+  {
+   "de": "bav1",
+   "vers": "bav3",
+   "type": "retour",
+   "label": "syncope"
+  },
+  {
+   "de": "bloc_branche",
+   "vers": "nstemi",
+   "type": "retour",
+   "label": "douleur thoracique"
+  },
+  {
+   "de": "hvg",
+   "vers": "davd",
+   "type": "transverse",
+   "label": "syncope d'effort"
+  },
+  {
+   "de": "extrasystoles",
+   "vers": "tv",
+   "type": "retour",
+   "label": "salves à l'effort"
+  }
+ ]
+}

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme O7.26</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+.alerte-ssp{max-width:1200px;margin:0 auto 12px;background:#fff;border:2px solid var(--rouge);border-left-width:8px;border-radius:12px;padding:9px 14px;font-size:13px;color:#7a1d24}
+@media print{.alerte-ssp{border-color:#000!important;color:#000!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="alerte-ssp" id="alerteSSP" hidden></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 248, "code": "O7.26", "titre": "Intoxication, empoisonnement", "circuit": "MONOGRAPHIQUE", "source_dossier": "master/4_O_Autres_Situations_Specifiques/248_SSP_O7.26/json_O7.26_à_Auditer", "regle_or": "Le médecin sécurise d'abord les voies aériennes, la respiration et la circulation, mesure la glycémie capillaire, reconnaît le toxidrome, appelle Tox Info Suisse au 145, dose systématiquement le paracétamol et donne l'antidote spécifique sans attendre la confirmation biologique."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin reconnaît d'abord les sept défaillances qui tuent en quelques heures et qui exigent un geste ou un antidote immédiat, après l'ABCDE et la glycémie capillaire.", "entree": "q_arret"}, {"id": "E2", "n": "É2", "titre": "Classer l'intoxication selon le toxidrome", "but": "Le médecin range le patient selon qu'il est déprimé, excité, encore silencieux ou victime d'une exposition accidentelle, car chaque profil ouvre son propre étage.", "entree": "q_deprime"}, {"id": "E3A", "n": "É3A", "titre": "Toxidrome dépresseur", "but": "Le médecin distingue opioïde, alcool et benzodiazépine par les pupilles, l'haleine et la respiration.", "entree": "q_myosis"}, {"id": "E3B", "n": "É3B", "titre": "Toxidrome excitateur", "but": "Le médecin distingue un stimulant d'un antidépresseur ou du lithium par la mydriase, la température et l'ECG.", "entree": "q_sympath"}, {"id": "E3C", "n": "É3C", "titre": "Toxique encore silencieux", "but": "Le médecin identifie le paracétamol, l'amanite ou l'alcool toxique avant que la défaillance différée n'apparaisse.", "entree": "q_para"}, {"id": "E3D", "n": "É3D", "titre": "Exposition accidentelle", "but": "Le médecin identifie l'ingestion domestique de l'enfant, le gaz du logement ou l'aliment contaminé.", "entree": "q_enfant"}], "passages": {"E1>E2": "Aucune défaillance vitale ne se dessine : le médecin classe maintenant l'intoxication selon le toxidrome et dose le paracétamol.", "E2>E3A": "Le patient est somnolent ou comateux : le médecin cherche le dépresseur en cause.", "E2>E3B": "Le patient est agité, tachycarde ou confus : le médecin cherche le toxique excitateur.", "E2>E3C": "Le patient reste presque asymptomatique après une prise : le médecin cherche un toxique à effet différé.", "E2>E3D": "L'exposition semble accidentelle : le médecin identifie la source domestique, environnementale ou alimentaire."}, "q": {"q_arret": {"e": "E1", "q": "Le patient inconscient respire-t-il à peine, avec des pupilles en tête d'épingle ?", "pourquoi": "Un opioïde supprime la commande respiratoire ; l'hypoxie mène à l'arrêt cardiaque en quelques minutes.", "comment": "Le médecin compte la fréquence respiratoire, regarde les pupilles, ventile au ballon-masque et titre la naloxone.", "oui": "dx:arret_opio", "non": "q_co_coma", "lo": "apnée et myosis", "ln": "respire"}, "q_co_coma": {"e": "E1", "q": "Le patient trouvé dans un local chauffé, un garage ou un incendie est-il comateux, confus ou convulsant ?", "pourquoi": "Le CO bloque l'hémoglobine et la mitochondrie ; le cerveau et le cœur souffrent malgré un oxymètre normal.", "comment": "Le médecin administre l'oxygène à 100 % au masque à haute concentration, mesure la carboxyhémoglobine et contacte le centre hyperbare.", "oui": "dx:co_coma", "non": "q_qrs", "lo": "coma oxycarboné", "ln": "pas de CO"}, "q_qrs": {"e": "E1", "q": "L'ECG montre-t-il un QRS élargi ou une arythmie ventriculaire, ou le patient convulse-t-il après une prise d'antidépresseurs tricycliques ?", "pourquoi": "Les tricycliques bloquent les canaux sodiques du cœur ; le bicarbonate corrige la conduction.", "comment": "Le médecin enregistre un ECG, mesure la durée du QRS, administre le bicarbonate de sodium IV et traite les convulsions.", "oui": "dx:tca_arythmie", "non": "q_cholin", "lo": "QRS large", "ln": "QRS fin"}, "q_cholin": {"e": "E1", "q": "Le patient salive-t-il, transpire-t-il, a-t-il les bronches encombrées, un myosis et des fasciculations ?", "pourquoi": "Un organophosphoré bloque l'acétylcholinestérase ; les sécrétions bronchiques noient le patient.", "comment": "Le médecin se protège, décontamine la peau et administre l'atropine IV en doublant les doses jusqu'à assèchement bronchique.", "oui": "dx:cholinergique", "non": "q_acidose", "lo": "syndrome cholinergique", "ln": "pas de sécrétions"}, "q_acidose": {"e": "E1", "q": "Les gaz du sang montrent-ils une acidose métabolique à trou anionique élevé inexpliquée, avec troubles visuels ou respiration ample ?", "pourquoi": "Le méthanol et l'éthylène glycol deviennent des acides toxiques qui rendent aveugle et détruisent le rein.", "comment": "Le médecin calcule le trou anionique et le trou osmolaire, administre le fomépizole et organise l'hémodialyse.", "oui": "dx:acidose", "non": "q_caustique", "lo": "acidose toxique", "ln": "pas d'acidose"}, "q_caustique": {"e": "E1", "q": "Le patient a-t-il avalé un produit corrosif, avec hypersialorrhée, dysphagie ou douleur thoracique ?", "pourquoi": "Un acide ou une base nécrosent l'œsophage et l'estomac ; faire vomir double la brûlure.", "comment": "Le médecin laisse le patient à jeun, interdit vomissements, charbon et neutralisation et organise l'endoscopie précoce.", "oui": "dx:caustique", "non": "q_hepatite", "lo": "caustique", "ln": "pas de caustique"}, "q_hepatite": {"e": "E1", "q": "Le patient présente-t-il un ictère, une confusion ou un INR qui s'élève quelques jours après une prise de paracétamol ?", "pourquoi": "Le métabolite toxique a déjà détruit les hépatocytes ; l'insuffisance hépatique peut exiger une transplantation.", "comment": "Le médecin poursuit la N-acétylcystéine IV, dose INR, lactates, créatinine et phosphate et contacte le centre de transplantation.", "oui": "dx:hepatite", "non": "q_deprime", "lo": "foie défaillant", "ln": "foie stable"}, "q_deprime": {"e": "E2", "q": "Le patient est-il somnolent ou comateux ?", "pourquoi": "Un trouble de vigilance oriente vers un toxique dépresseur du système nerveux.", "comment": "Le médecin cote la vigilance, mesure la glycémie et cherche un traumatisme crânien.", "oui": "q_myosis", "non": "q_excite", "lo": "déprimé", "ln": "vigilant"}, "q_excite": {"e": "E2", "q": "Le patient est-il agité, tachycarde, en sueurs ou confus après une prise de drogue ou de psychotropes ?", "pourquoi": "Une excitation oriente vers un stimulant, un antidépresseur ou le lithium.", "comment": "Le médecin mesure pouls, pression et température et observe les pupilles et les mouvements anormaux.", "oui": "q_sympath", "non": "q_silence", "lo": "excité", "ln": "calme"}, "q_silence": {"e": "E2", "q": "Le patient a-t-il pris un médicament, un champignon ou un liquide toxique, tout en restant presque sans symptôme ?", "pourquoi": "Certains toxiques restent silencieux pendant des heures, puis détruisent le foie ou provoquent une acidose.", "comment": "Le médecin précise le produit, la quantité et l'heure et dose systématiquement le paracétamol.", "oui": "q_para", "non": "q_enfant", "lo": "prise silencieuse", "ln": "exposition accidentelle"}, "q_myosis": {"e": "E3A", "q": "Le patient a-t-il un myosis serré et une respiration lente ?", "pourquoi": "Le toxidrome opioïde associe myosis, somnolence et bradypnée ; la naloxone le confirme et le traite.", "comment": "Le médecin regarde les pupilles, compte la respiration, cherche des traces d'injection et titre la naloxone.", "oui": "dx:opioides", "non": "q_alcool", "lo": "toxidrome opioïde", "ln": "pupilles normales"}, "q_alcool": {"e": "E3A", "q": "L'haleine sent-elle l'alcool, avec une alcoolémie élevée ?", "pourquoi": "L'alcool déprime le cerveau et bloque la production de glucose ; il masque souvent un traumatisme ou une co-ingestion.", "comment": "Le médecin mesure la glycémie, dose l'éthanol, examine le crâne et administre la thiamine.", "oui": "dx:ethanol", "non": "q_benzo", "lo": "alcool", "ln": "pas d'alcool"}, "q_benzo": {"e": "E3A", "q": "Le patient a-t-il pris des benzodiazépines ou des somnifères, avec une respiration conservée ?", "pourquoi": "Les benzodiazépines seules dépriment peu la respiration ; une co-ingestion change le pronostic.", "comment": "Le médecin recherche les emballages, surveille la respiration, dose le paracétamol et évalue le risque suicidaire.", "oui": "dx:benzo", "non": "imp:coma", "lo": "benzodiazépines", "ln": "toxique inconnu"}, "q_sympath": {"e": "E3B", "q": "Le patient présente-t-il une mydriase, une hypertension, une hyperthermie et des sueurs après une prise de drogue ?", "pourquoi": "Les stimulants libèrent massivement les catécholamines ; l'hyperthermie et l'ischémie coronaire menacent la vie.", "comment": "Le médecin mesure la température, enregistre un ECG, dose les CK et sédate par benzodiazépines IV.", "oui": "dx:stimulants", "non": "q_antidep", "lo": "sympathomimétique", "ln": "pas de mydriase"}, "q_antidep": {"e": "E3B", "q": "Le patient a-t-il pris des antidépresseurs ou du lithium, avec tremblement, myoclonies ou confusion ?", "pourquoi": "Les antidépresseurs perturbent la conduction cardiaque ou la sérotonine ; le lithium s'accumule dans le cerveau.", "comment": "Le médecin enregistre l'ECG à la recherche d'un QRS ou d'un QT allongé, dose la lithémie et appelle le 145.", "oui": "dx:antidep", "non": "imp:agitation", "lo": "psychotrope", "ln": "autre toxique"}, "q_para": {"e": "E3C", "q": "La paracétamolémie se situe-t-elle au-dessus de la ligne de traitement, ou l'heure de prise reste-t-elle inconnue ?", "pourquoi": "Le métabolite toxique du paracétamol s'accumule quand le glutathion manque ; la N-acétylcystéine le prévient si elle débute tôt.", "comment": "Le médecin dose la paracétamolémie à partir de la quatrième heure, la reporte sur le nomogramme et débute la N-acétylcystéine en cas de doute.", "oui": "dx:paracetamol", "non": "q_champi", "lo": "dose toxique", "ln": "dose sûre"}, "q_champi": {"e": "E3C", "q": "Des vomissements et une diarrhée profuse sont-ils apparus six heures ou plus après un repas de champignons cueillis ?", "pourquoi": "Les amatoxines détruisent le foie après une phase digestive tardive puis une fausse accalmie.", "comment": "Le médecin conserve les restes, dose transaminases et INR, débute silibinine et N-acétylcystéine et appelle le 145.", "oui": "dx:champignons", "non": "q_toxalc", "lo": "latence longue", "ln": "pas de champignons"}, "q_toxalc": {"e": "E3C", "q": "Le patient a-t-il manipulé un pesticide ou bu un antigel, un lave-glace ou un alcool artisanal ?", "pourquoi": "Un organophosphoré ou un alcool toxique agit avec un délai ; l'antidote doit être prêt avant les symptômes.", "comment": "Le médecin dose la cholinestérase, le trou anionique et l'osmolalité et appelle Tox Info Suisse au 145.", "oui": "dx:toxalcools", "non": "imp:latence", "lo": "exposition toxique", "ln": "aucune exposition"}, "q_enfant": {"e": "E3D", "q": "Un jeune enfant a-t-il été trouvé avec un produit ménager, un médicament ou une pile bouton ?", "pourquoi": "L'enfant avale ce qu'il trouve ; une pile bouton bloquée dans l'œsophage le perfore en quelques heures.", "comment": "Le médecin identifie le produit, appelle le 145 et demande une radiographie si une pile manque.", "oui": "dx:enfant", "non": "q_co", "lo": "ingestion de l'enfant", "ln": "pas d'enfant"}, "q_co": {"e": "E3D", "q": "Plusieurs occupants du même lieu souffrent-ils de céphalées, de vertiges ou de nausées ?", "pourquoi": "Des cas groupés trahissent un gaz d'ambiance ; l'oxymètre ne voit pas la carboxyhémoglobine.", "comment": "Le médecin fait évacuer le lieu, administre l'oxygène à 100 % et mesure la carboxyhémoglobine.", "oui": "dx:co", "non": "q_repas", "lo": "cas groupés", "ln": "cas isolé"}, "q_repas": {"e": "E3D", "q": "Plusieurs convives vomissent-ils quelques heures après un repas partagé ?", "pourquoi": "Une toxine bactérienne préformée dans l'aliment provoque des vomissements rapides et brefs.", "comment": "Le médecin évalue la déshydratation, réhydrate et déclare les cas groupés au médecin cantonal.", "oui": "dx:alimentaire", "non": "imp:exposition", "lo": "repas commun", "ln": "pas de repas"}}, "impasses": {"coma": {"titre": "Le coma reste sans toxique identifié", "texte": "Le médecin recherche une hypoglycémie, un traumatisme crânien, une méningite ou un AVC, demande un scanner cérébral et appelle Tox Info Suisse au 145."}, "agitation": {"titre": "L'agitation reste inexpliquée", "texte": "Le médecin cherche un toxidrome anticholinergique, un sevrage ou une infection du système nerveux et appelle le 145."}, "latence": {"titre": "Le toxique silencieux reste inconnu", "texte": "Le médecin surveille le patient au moins pendant la durée d'action présumée, répète le bilan et appelle le 145."}, "exposition": {"titre": "La source d'exposition reste inconnue", "texte": "Le médecin interroge l'entourage, cherche les emballages et appelle le 145 pour orienter les dosages."}}, "sorties": {"benzo": [{"q": "La paracétamolémie est-elle détectable ?", "vers": "q_para", "pourquoi": "Une co-ingestion de paracétamol reste silencieuse et impose la N-acétylcystéine."}], "opioides": [{"q": "La respiration se ralentit-elle de nouveau après la naloxone ?", "vers": "q_arret", "pourquoi": "La naloxone agit moins longtemps que la méthadone ou le fentanyl."}], "antidep": [{"q": "Le QRS s'élargit-il ?", "vers": "q_qrs", "pourquoi": "Un QRS élargi impose le bicarbonate de sodium."}], "co": [{"q": "Le patient devient-il confus ou comateux ?", "vers": "q_co_coma", "pourquoi": "Une atteinte neurologique fait discuter l'oxygénothérapie hyperbare."}], "alimentaire": [{"q": "Les symptômes ont-ils débuté six heures ou plus après des champignons cueillis ?", "vers": "q_champi", "pourquoi": "Une latence longue fait suspecter une amanite phalloïde."}], "enfant": [{"q": "L'enfant bave-t-il, refuse-t-il d'avaler ou a-t-il mal au thorax ?", "vers": "q_caustique", "pourquoi": "Ces signes font suspecter une brûlure caustique."}], "ethanol": [{"q": "Le coma persiste-t-il malgré une alcoolémie qui baisse, ou un signe focal apparaît-il ?", "vers": "imp:coma", "pourquoi": "Un coma qui ne s'explique plus par l'alcool fait rechercher un traumatisme ou une autre cause."}]}, "dx": {"arret_opio": {"id": "arret_opio", "type": "rouge", "label": "Arrêt respiratoire sur opioïdes", "dx": ["DX.12"], "urgence": "immédiat", "famille": "F8 · Ventilation et perfusion", "court": "Une bradypnée extrême avec myosis et coma impose la ventilation au ballon puis la naloxone titrée.", "si": "Le patient ne respire presque plus, reste inconscient et présente des pupilles en tête d'épingle.", "geste": "Le médecin ventile au ballon-masque, injecte la naloxone par paliers et surveille la récidive, car la naloxone agit moins longtemps que l'opioïde.", "src": "DX.12", "lignes": [0, 2, 3], "mecanisme": {"declencheur": "L'opioïde se fixe sur les récepteurs mu du tronc cérébral.", "cascade": "Il supprime la réponse respiratoire au CO2.", "consequence_cible": "L'hypoxie provoque l'arrêt cardiaque."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Arrêt respiratoire ou coma profond sur surdosage d'opioïdes (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'arrêt respiratoire sur surdosage d'opioïdes) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'arrêt respiratoire sur surdosage d'opioïdes.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'arrêt respiratoire sur surdosage d'opioïdes."], ["2e ligne (l'arrêt respiratoire sur surdosage d'opioïdes) : Antidote", "Administration de la ventilation assistée au ballon-masque immédiate suivie de naloxone (AIPS 56952) titrée ou en perfusion continue après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'arrêt respiratoire sur surdosage d'opioïdes."], ["3e ligne (l'arrêt respiratoire sur surdosage d'opioïdes) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'arrêt respiratoire sur surdosage d'opioïdes.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'arrêt respiratoire sur surdosage d'opioïdes."]], "fichier": "DX.12.json"}}, "co_coma": {"id": "co_coma", "type": "rouge", "label": "Coma oxycarboné", "dx": ["DX.18"], "urgence": "immédiat", "famille": "F8 · Ventilation et perfusion", "court": "Un coma, une convulsion ou une atteinte cardiaque après exposition au CO imposent l'oxygène à 100 % et la discussion du caisson hyperbare.", "si": "Le patient découvert dans un local chauffé est inconscient, confus ou convulse.", "geste": "Le médecin administre l'oxygène à 100 % au masque à haute concentration, mesure la carboxyhémoglobine et la troponine et contacte le centre hyperbare.", "src": "DX.18", "lignes": [0, 2, 3], "mecanisme": {"declencheur": "Le CO se fixe sur l'hémoglobine bien plus fort que l'oxygène.", "cascade": "Il bloque aussi la respiration mitochondriale.", "consequence_cible": "Le cerveau et le cœur souffrent et des séquelles neurologiques tardives peuvent survenir."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Encéphalopathie aiguë ou coma oxycarboné nécessitant oxygénothérapie hyperbare (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'encéphalopathie ou coma oxycarboné) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'encéphalopathie ou coma oxycarboné.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'encéphalopathie ou coma oxycarboné."], ["2e ligne (l'encéphalopathie ou coma oxycarboné) : Antidote", "Administration de l'oxygénothérapie hyperbare en caisson à 2.5 ATA dans les 6 heures suivant l'exposition après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'encéphalopathie ou coma oxycarboné."], ["3e ligne (l'encéphalopathie ou coma oxycarboné) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'encéphalopathie ou coma oxycarboné.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'encéphalopathie ou coma oxycarboné."]], "fichier": "DX.18.json"}}, "tca_arythmie": {"id": "tca_arythmie", "type": "rouge", "label": "Arythmie ou état de mal sur antidépresseurs tricycliques", "dx": ["DX.14"], "urgence": "immédiat", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Un QRS élargi, une arythmie ventriculaire ou une convulsion après ingestion de tricycliques imposent le bicarbonate de sodium IV.", "si": "Le patient intoxiqué aux tricycliques présente une tachycardie, une hypotension, un coma ou des convulsions.", "geste": "Le médecin enregistre l'ECG, administre le bicarbonate de sodium 8,4 % IV, traite les convulsions par benzodiazépine et appelle le 145.", "src": "DX.14", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les tricycliques bloquent les canaux sodiques cardiaques.", "cascade": "La conduction ventriculaire ralentit et le QRS s'élargit.", "consequence_cible": "Les arythmies ventriculaires et les convulsions tuent rapidement."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de État de mal convulsif ou arythmie ventriculaire sur antidépresseurs tricycliques (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'état de mal ou arythmie sur tricycliques) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'état de mal ou arythmie sur tricycliques.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'état de mal ou arythmie sur tricycliques."], ["Décontamination (l'état de mal ou arythmie sur tricycliques)", "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'état de mal ou arythmie sur tricycliques.", "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'état de mal ou arythmie sur tricycliques."], ["2e ligne (l'état de mal ou arythmie sur tricycliques) : Antidote", "Administration de le bicarbonate de sodium 8.4 % (AIPS 52710) visant un pH artériel entre 7.50 et 7.55 et les benzodiazépines IV après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'état de mal ou arythmie sur tricycliques."], ["3e ligne (l'état de mal ou arythmie sur tricycliques) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'état de mal ou arythmie sur tricycliques.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'état de mal ou arythmie sur tricycliques."]], "fichier": "DX.14.json"}}, "cholinergique": {"id": "cholinergique", "type": "rouge", "label": "Crise cholinergique aux organophosphorés", "dx": ["DX.17"], "urgence": "immédiat", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Un myosis avec hypersécrétion bronchique, bradycardie et fasciculations impose l'atropine titrée jusqu'à l'assèchement bronchique.", "si": "Le patient exposé à un pesticide salive, transpire, a des bronches encombrées, des pupilles serrées et des fasciculations.", "geste": "Le médecin décontamine la peau en se protégeant, administre l'atropine IV en doublant les doses jusqu'à assèchement et appelle le 145.", "src": "DX.17", "lignes": [0, 2, 3], "mecanisme": {"declencheur": "L'organophosphoré bloque l'acétylcholinestérase.", "cascade": "L'acétylcholine s'accumule aux synapses muscariniques et nicotiniques.", "consequence_cible": "La détresse respiratoire et la paralysie musculaire menacent la vie."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Syndrome cholinergique aigu avec détresse respiratoire (organophosphorés) (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (le syndrome cholinergique aigu sur organophosphorés) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour le syndrome cholinergique aigu sur organophosphorés.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans le syndrome cholinergique aigu sur organophosphorés."], ["2e ligne (le syndrome cholinergique aigu sur organophosphorés) : Antidote", "Administration de l'atropine intraveineuse titrée par doublement des doses toutes les 5 minutes et la pralidoxime précoce après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour le syndrome cholinergique aigu sur organophosphorés."], ["3e ligne (le syndrome cholinergique aigu sur organophosphorés) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour le syndrome cholinergique aigu sur organophosphorés.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans le syndrome cholinergique aigu sur organophosphorés."]], "fichier": "DX.17.json"}}, "acidose": {"id": "acidose", "type": "rouge", "label": "Acidose sur méthanol ou éthylène glycol", "dx": ["DX.15"], "urgence": "immédiat", "famille": "F3 · Néphron et équilibre hydro-électrolytique", "court": "Une acidose métabolique à trou anionique et à trou osmolaire élevés impose le fomépizole et l'hémodialyse.", "si": "Le patient présente une ivresse, puis des troubles visuels, une respiration rapide ou une insuffisance rénale.", "geste": "Le médecin dose gaz du sang, trou anionique et osmolalité, administre le fomépizole et organise l'hémodialyse selon les critères EXTRIP.", "src": "DX.15", "lignes": [0, 2, 3], "mecanisme": {"declencheur": "L'alcool déshydrogénase transforme le méthanol ou l'éthylène glycol en acides toxiques.", "cascade": "Les acides formique ou oxalique s'accumulent.", "consequence_cible": "La cécité, l'insuffisance rénale et le décès surviennent."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Acidose métabolique sévère à trou anionique élevé sur méthanol ou éthylène glycol (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'acidose sévère sur méthanol ou éthylène glycol) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'acidose sévère sur méthanol ou éthylène glycol.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'acidose sévère sur méthanol ou éthylène glycol."], ["2e ligne (l'acidose sévère sur méthanol ou éthylène glycol) : Antidote", "Administration de le fomépizole intraveineux en dose de charge puis d'entretien associé à une hémodialyse d'urgence après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'acidose sévère sur méthanol ou éthylène glycol."], ["3e ligne (l'acidose sévère sur méthanol ou éthylène glycol) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'acidose sévère sur méthanol ou éthylène glycol.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'acidose sévère sur méthanol ou éthylène glycol."]], "fichier": "DX.15.json"}}, "caustique": {"id": "caustique", "type": "rouge", "label": "Brûlure caustique œsophagogastrique", "dx": ["DX.16"], "urgence": "immédiat", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une ingestion d'acide ou de base impose le jeûne strict, l'interdiction de faire vomir et l'endoscopie précoce.", "si": "Le patient a avalé un produit ménager corrosif et présente une hypersialorrhée, une dysphagie, une douleur thoracique ou une dyspnée.", "geste": "Le médecin interdit vomissements, charbon et neutralisation, laisse à jeun, soulage la douleur et organise l'endoscopie dans les premières heures.", "src": "DX.16", "lignes": [0, 2, 3], "mecanisme": {"declencheur": "L'acide coagule et la base liquéfie la muqueuse.", "cascade": "La nécrose peut traverser la paroi de l'œsophage ou de l'estomac.", "consequence_cible": "La perforation menace la vie et la sténose cicatricielle suit."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Brûlure caustique œsophagogastrique aiguë par ingestion d'acide ou de base (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (la brûlure caustique œsophagogastrique aiguë) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour la brûlure caustique œsophagogastrique aiguë.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans la brûlure caustique œsophagogastrique aiguë."], ["2e ligne (la brûlure caustique œsophagogastrique aiguë) : Antidote", "Administration de le jeûne strict, l'analgésie morphinique, l'inhibiteur de la pompe à protons IV et l'endoscopie digestive haute entre H6 et H24 après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour la brûlure caustique œsophagogastrique aiguë."], ["3e ligne (la brûlure caustique œsophagogastrique aiguë) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour la brûlure caustique œsophagogastrique aiguë.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans la brûlure caustique œsophagogastrique aiguë."]], "fichier": "DX.16.json"}}, "hepatite": {"id": "hepatite", "type": "rouge", "label": "Hépatite fulminante au paracétamol", "dx": ["DX.13"], "urgence": "immédiat", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une encéphalopathie, une acidose ou un INR qui s'élève après surdosage de paracétamol imposent la N-acétylcystéine continue et l'avis d'un centre de transplantation.", "si": "Le patient présente quelques jours après l'ingestion un ictère, une confusion et des saignements.", "geste": "Le médecin poursuit la N-acétylcystéine IV, dose INR, lactates, créatinine et phosphate et contacte le centre de transplantation hépatique.", "src": "DX.13", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le métabolite toxique NAPQI épuise le glutathion du foie.", "cascade": "Il détruit les hépatocytes du centre des lobules.", "consequence_cible": "L'insuffisance hépatique aiguë provoque encéphalopathie et coagulopathie."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Hépatite fulminante au paracétamol (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'hépatite fulminante au paracétamol) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'hépatite fulminante au paracétamol.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'hépatite fulminante au paracétamol."], ["Décontamination (l'hépatite fulminante au paracétamol)", "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'hépatite fulminante au paracétamol.", "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'hépatite fulminante au paracétamol."], ["2e ligne (l'hépatite fulminante au paracétamol) : Antidote", "Administration de la N-acétylcystéine intraveineuse poursuivie en continu et le transfert immédiat vers un centre de transplantation hépatique après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'hépatite fulminante au paracétamol."], ["3e ligne (l'hépatite fulminante au paracétamol) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'hépatite fulminante au paracétamol.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'hépatite fulminante au paracétamol."]], "fichier": "DX.13.json"}}, "opioides": {"id": "opioides", "type": "profil", "label": "Intoxication aux opioïdes", "dx": ["DX.4"], "urgence": "immédiat", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Un myosis serré avec somnolence et respiration lente signe le toxidrome opioïde.", "si": "Le patient somnolent respire lentement et présente des pupilles punctiformes, parfois avec des traces d'injection.", "geste": "Le médecin surveille la fréquence respiratoire et la saturation, titre la naloxone et prolonge la surveillance pour la méthadone.", "src": "DX.4", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'opioïde stimule les récepteurs mu.", "cascade": "Il déprime la vigilance et la respiration.", "consequence_cible": "La bradypnée évolue vers l'arrêt respiratoire."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication aux opioïdes (héroïne, méthadone, morphine, fentanyl) (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'intoxication aux opioïdes) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication aux opioïdes.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication aux opioïdes."], ["Décontamination (l'intoxication aux opioïdes)", "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'intoxication aux opioïdes.", "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'intoxication aux opioïdes."], ["2e ligne (l'intoxication aux opioïdes) : Antidote", "Administration de la naloxone (AIPS 56952) titrée par paliers de 0.04 à 0.4 mg IV afin de restaurer une ventilation spontanée efficace après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication aux opioïdes."], ["3e ligne (l'intoxication aux opioïdes) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication aux opioïdes.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication aux opioïdes."]], "fichier": "DX.4.json"}}, "benzo": {"id": "benzo", "type": "profil", "label": "Intoxication aux benzodiazépines ou Z-drugs", "dx": ["DX.2"], "urgence": "urgent", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une somnolence avec respiration conservée après ingestion de benzodiazépines relève de la surveillance ; le flumazénil reste réservé à des cas choisis.", "si": "Le patient somnole, parle de façon pâteuse et respire normalement après une prise volontaire.", "geste": "Le médecin surveille la vigilance et la respiration, recherche une co-ingestion, dose le paracétamol et évalue le risque suicidaire.", "src": "DX.2", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La benzodiazépine renforce l'effet du GABA.", "cascade": "Elle déprime la vigilance mais peu la respiration seule.", "consequence_cible": "Une co-ingestion d'alcool ou d'opioïdes rend la dépression respiratoire dangereuse."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication médicamenteuse volontaire aux benzodiazépines ou Z-drugs (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'intoxication aux benzodiazépines ou Z-drugs) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication aux benzodiazépines ou Z-drugs.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication aux benzodiazépines ou Z-drugs."], ["Décontamination (l'intoxication aux benzodiazépines ou Z-drugs)", "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'intoxication aux benzodiazépines ou Z-drugs.", "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'intoxication aux benzodiazépines ou Z-drugs."], ["2e ligne (l'intoxication aux benzodiazépines ou Z-drugs) : Antidote", "Administration de le flumazénil titré prudemment uniquement en cas de dépression respiratoire sévère sans co-ingestion proconvulsivante après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication aux benzodiazépines ou Z-drugs."], ["3e ligne (l'intoxication aux benzodiazépines ou Z-drugs) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication aux benzodiazépines ou Z-drugs.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication aux benzodiazépines ou Z-drugs."]], "fichier": "DX.2.json"}}, "ethanol": {"id": "ethanol", "type": "profil", "label": "Intoxication éthylique aiguë", "dx": ["DX.1"], "urgence": "urgent", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une ivresse avec haleine alcoolisée impose la glycémie et la recherche d'un traumatisme crânien ou d'une co-ingestion.", "si": "Le patient présente une ivresse, une somnolence ou des vomissements après consommation d'alcool.", "geste": "Le médecin mesure la glycémie, protège les voies aériennes, examine le crâne, administre la thiamine et surveille jusqu'au réveil.", "src": "DX.1", "lignes": [0, 2, 3], "mecanisme": {"declencheur": "L'éthanol renforce le GABA et bloque le glutamate.", "cascade": "Il déprime le système nerveux et inhibe la néoglucogenèse.", "consequence_cible": "Le coma, l'inhalation et l'hypoglycémie menacent le patient."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication éthylique aiguë (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'intoxication éthylique aiguë) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication éthylique aiguë.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication éthylique aiguë."], ["2e ligne (l'intoxication éthylique aiguë) : Antidote", "Administration de la thiamine 100 à 300 mg par voie intraveineuse administrée impérativement avant tout apport glucosé après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication éthylique aiguë."], ["3e ligne (l'intoxication éthylique aiguë) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication éthylique aiguë.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication éthylique aiguë."]], "fichier": "DX.1.json"}}, "stimulants": {"id": "stimulants", "type": "profil", "label": "Intoxication aux stimulants", "dx": ["DX.8"], "urgence": "immédiat", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une agitation avec mydriase, tachycardie, hypertension et hyperthermie signe le toxidrome sympathomimétique.", "si": "Le patient agité transpire, présente des pupilles dilatées, une douleur thoracique ou une fièvre après une prise de drogue.", "geste": "Le médecin sédate par benzodiazépines IV, refroidit le patient, enregistre un ECG et recherche un syndrome coronarien ou une rhabdomyolyse.", "src": "DX.8", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les stimulants libèrent massivement noradrénaline, dopamine et sérotonine.", "cascade": "Le cœur s'accélère, les vaisseaux se contractent et la température monte.", "consequence_cible": "L'infarctus, l'AVC, l'hyperthermie et la rhabdomyolyse menacent la vie."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication aux drogues stimulantes (cocaïne, amphétamines, MDMA, GHB) (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'intoxication aux drogues stimulantes) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication aux drogues stimulantes.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication aux drogues stimulantes."], ["Décontamination (l'intoxication aux drogues stimulantes)", "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'intoxication aux drogues stimulantes.", "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'intoxication aux drogues stimulantes."], ["2e ligne (l'intoxication aux drogues stimulantes) : Antidote", "Administration de les benzodiazépines intraveineuses à fortes doses titrées et le refroidissement externe agressif sans bêtabloquant pur après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication aux drogues stimulantes."], ["3e ligne (l'intoxication aux drogues stimulantes) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication aux drogues stimulantes.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication aux drogues stimulantes."]], "fichier": "DX.8.json"}}, "antidep": {"id": "antidep", "type": "profil", "label": "Intoxication aux antidépresseurs ou au lithium", "dx": ["DX.6"], "urgence": "immédiat", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une intoxication aux antidépresseurs impose l'ECG répété ; un tremblement avec confusion sous lithium impose la lithémie.", "si": "Le patient présente après une prise volontaire une somnolence, une tachycardie, des myoclonies ou une confusion.", "geste": "Le médecin enregistre l'ECG à la recherche d'un QRS ou d'un QT allongé, dose la lithémie, cherche un syndrome sérotoninergique et appelle le 145.", "src": "DX.6", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les antidépresseurs bloquent la recapture et parfois les canaux sodiques ; le lithium s'accumule dans le cerveau.", "cascade": "La conduction cardiaque ralentit ou la sérotonine s'accumule.", "consequence_cible": "Les arythmies, les convulsions ou une encéphalopathie surviennent."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication aux antidépresseurs (tricycliques, ISRS) ou lithium (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'intoxication aux antidépresseurs ou au lithium) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication aux antidépresseurs ou au lithium.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication aux antidépresseurs ou au lithium."], ["Décontamination (l'intoxication aux antidépresseurs ou au lithium)", "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'intoxication aux antidépresseurs ou au lithium.", "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'intoxication aux antidépresseurs ou au lithium."], ["2e ligne (l'intoxication aux antidépresseurs ou au lithium) : Antidote", "Administration de le bicarbonate de sodium 8.4 % (AIPS 52710) en bolus intraveineux répétés dès que le QRS dépasse 100 ms après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication aux antidépresseurs ou au lithium."], ["3e ligne (l'intoxication aux antidépresseurs ou au lithium) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication aux antidépresseurs ou au lithium.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication aux antidépresseurs ou au lithium."]], "fichier": "DX.6.json"}}, "paracetamol": {"id": "paracetamol", "type": "profil", "label": "Intoxication au paracétamol", "dx": ["DX.3"], "urgence": "immédiat", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Toute intoxication volontaire impose une paracétamolémie ; une valeur au-dessus de la ligne de traitement impose la N-acétylcystéine.", "si": "Le patient a pris des comprimés de paracétamol et reste souvent sans symptôme pendant les premières heures.", "geste": "Le médecin note l'heure de prise, dose la paracétamolémie à partir de la quatrième heure, la reporte sur le nomogramme et débute la N-acétylcystéine.", "src": "DX.3", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le paracétamol en excès sature ses voies normales.", "cascade": "Le métabolite NAPQI s'accumule quand le glutathion manque.", "consequence_cible": "Le foie se nécrose deux à trois jours plus tard."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication au paracétamol (volontaire ou surdosage thérapeutique) (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'intoxication au paracétamol) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication au paracétamol.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication au paracétamol."], ["Décontamination (l'intoxication au paracétamol)", "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'intoxication au paracétamol.", "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'intoxication au paracétamol."], ["2e ligne (l'intoxication au paracétamol) : Antidote", "Administration de la N-acétylcystéine (Fluimucil, AIPS 46894) selon le protocole intraveineux de Prescott sur 21 heures après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication au paracétamol."], ["3e ligne (l'intoxication au paracétamol) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication au paracétamol.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication au paracétamol."]], "fichier": "DX.3.json"}}, "champignons": {"id": "champignons", "type": "profil", "label": "Intoxication aux champignons phalloïdiens", "dx": ["DX.10"], "urgence": "immédiat", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Des troubles digestifs survenant six heures ou plus après un repas de champignons cueillis font suspecter une amanite phalloïde.", "si": "Le patient présente une diarrhée profuse et des vomissements apparus tardivement après un repas de cueillette.", "geste": "Le médecin conserve les restes, dose transaminases et INR, débute la silibinine et la N-acétylcystéine et appelle le 145.", "src": "DX.10", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les amatoxines bloquent l'ARN polymérase des hépatocytes.", "cascade": "Les cellules du foie et des reins cessent de produire leurs protéines.", "consequence_cible": "L'hépatite fulminante survient après une fausse accalmie."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication aux champignons vénéneux (Amanite phalloïde) ou plantes toxiques (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'intoxication aux champignons phalloïdiens) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication aux champignons phalloïdiens.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication aux champignons phalloïdiens."], ["Décontamination (l'intoxication aux champignons phalloïdiens)", "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'intoxication aux champignons phalloïdiens.", "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'intoxication aux champignons phalloïdiens."], ["2e ligne (l'intoxication aux champignons phalloïdiens) : Antidote", "Administration de la silibinine intraveineuse en urgence associée à la N-acétylcystéine et au charbon activé multidose après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication aux champignons phalloïdiens."], ["3e ligne (l'intoxication aux champignons phalloïdiens) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication aux champignons phalloïdiens.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication aux champignons phalloïdiens."]], "fichier": "DX.10.json"}}, "toxalcools": {"id": "toxalcools", "type": "profil", "label": "Intoxication aux organophosphorés ou aux alcools toxiques", "dx": ["DX.11"], "urgence": "immédiat", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une exposition à un pesticide ou l'ingestion d'antigel ou d'alcool frelaté impose l'appel au 145 et les dosages ciblés.", "si": "Le patient a manipulé un pesticide ou bu un liquide d'antigel, de lave-glace ou un alcool artisanal.", "geste": "Le médecin décontamine si nécessaire, dose la cholinestérase, le trou anionique et l'osmolalité et prépare l'atropine ou le fomépizole.", "src": "DX.11", "lignes": [0, 2, 3], "mecanisme": {"declencheur": "Le toxique inhibe une enzyme ou se transforme en métabolite toxique.", "cascade": "Les signes apparaissent avec un délai variable.", "consequence_cible": "La crise cholinergique ou l'acidose sévère s'installent."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication aux pesticides organophosphorés ou méthanol/éthylène glycol (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'intoxication aux organophosphorés ou alcools toxiques) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication aux organophosphorés ou alcools toxiques.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication aux organophosphorés ou alcools toxiques."], ["2e ligne (l'intoxication aux organophosphorés ou alcools toxiques) : Antidote", "Administration de l'atropine à fortes doses titrées jusqu'à assèchement bronchique et la pralidoxime, ou le fomépizole pour les alcools toxiques après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication aux organophosphorés ou alcools toxiques."], ["3e ligne (l'intoxication aux organophosphorés ou alcools toxiques) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication aux organophosphorés ou alcools toxiques.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication aux organophosphorés ou alcools toxiques."]], "fichier": "DX.11.json"}}, "enfant": {"id": "enfant", "type": "profil", "label": "Intoxication domestique de l'enfant", "dx": ["DX.7"], "urgence": "urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Un enfant qui a avalé un produit ménager ou une pile bouton impose l'appel au 145 et la radiographie en cas de pile.", "si": "Le jeune enfant est trouvé avec un produit ménager, un médicament ou une pile bouton, parfois sans symptôme.", "geste": "Le médecin identifie le produit et la quantité, appelle Tox Info Suisse au 145, demande une radiographie pour une pile et organise l'extraction endoscopique d'une pile œsophagienne.", "src": "DX.7", "lignes": [0, 2, 3], "mecanisme": {"declencheur": "L'enfant explore avec la bouche et avale ce qu'il trouve.", "cascade": "Une pile bouton génère un courant qui brûle la muqueuse.", "consequence_cible": "Une pile bloquée dans l'œsophage le perfore en quelques heures."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication domestique accidentelle de l'enfant (produits ménagers, piles boutons) (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'intoxication domestique de l'enfant) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication domestique de l'enfant.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication domestique de l'enfant."], ["2e ligne (l'intoxication domestique de l'enfant) : Antidote", "Administration de une extraction endoscopique en extrême urgence en moins de 2 heures pour toute pile bouton bloquée dans l'œsophage après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication domestique de l'enfant."], ["3e ligne (l'intoxication domestique de l'enfant) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication domestique de l'enfant.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication domestique de l'enfant."]], "fichier": "DX.7.json"}}, "co": {"id": "co", "type": "profil", "label": "Intoxication au monoxyde de carbone", "dx": ["DX.5"], "urgence": "immédiat", "famille": "F8 · Ventilation et perfusion", "court": "Des céphalées et des nausées chez plusieurs occupants d'un logement chauffé imposent l'oxygène à 100 % et la mesure du CO.", "si": "Plusieurs personnes d'un même lieu souffrent de céphalées, de vertiges et de nausées.", "geste": "Le médecin fait évacuer le lieu, administre l'oxygène à 100 % et mesure la carboxyhémoglobine par gaz du sang ou CO-oxymètre.", "src": "DX.5", "lignes": [0, 2, 3], "mecanisme": {"declencheur": "Le CO se fixe sur l'hémoglobine et la rend incapable de transporter l'oxygène.", "cascade": "L'oxymètre de pouls reste faussement normal.", "consequence_cible": "Le cerveau et le cœur manquent d'oxygène."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication au monoxyde de carbone (CO) (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'intoxication au monoxyde de carbone) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication au monoxyde de carbone.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication au monoxyde de carbone."], ["2e ligne (l'intoxication au monoxyde de carbone) : Antidote", "Administration de l'oxygénothérapie normobare à 100 % au masque à haute concentration ou l'oxygénothérapie hyperbare selon critères après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication au monoxyde de carbone."], ["3e ligne (l'intoxication au monoxyde de carbone) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication au monoxyde de carbone.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication au monoxyde de carbone."]], "fichier": "DX.5.json"}}, "alimentaire": {"id": "alimentaire", "type": "profil", "label": "Intoxication alimentaire toxinique", "dx": ["DX.9"], "urgence": "semi-urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Des vomissements brutaux quelques heures après un repas partagé, chez plusieurs convives, évoquent une toxine bactérienne.", "si": "Plusieurs personnes ayant partagé un repas vomissent et ont la diarrhée dans les heures qui suivent.", "geste": "Le médecin évalue la déshydratation, réhydrate par voie orale ou IV et déclare les cas groupés au médecin cantonal.", "src": "DX.9", "lignes": [0, 2, 3], "mecanisme": {"declencheur": "Une bactérie produit une toxine dans un aliment mal conservé.", "cascade": "La toxine préformée stimule le vomissement et la sécrétion intestinale.", "consequence_cible": "La déshydratation menace surtout l'enfant et le sujet âgé."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication alimentaire bactérienne ou par toxines (S. aureus, B. cereus) (1re / 2e / 3e ligne & Antidotes)", "colonnes": ["Ligne / Phase", "Intervention & Posologie Suisse (AIPS)", "Critères & Escalade"], "lignes": [["1re ligne (l'intoxication alimentaire toxique) : ABCDE", "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication alimentaire toxique.", "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication alimentaire toxique."], ["2e ligne (l'intoxication alimentaire toxique) : Antidote", "Administration de la réhydratation hydroélectrolytique orale ou intraveineuse et les antiémétiques sans antibiothérapie systématique après avis de Tox Info Suisse (145).", "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication alimentaire toxique."], ["3e ligne (l'intoxication alimentaire toxique) : Soins intensifs", "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication alimentaire toxique.", "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication alimentaire toxique."]], "fichier": "DX.9.json"}}}, "versions": ["D"], "alerte": "ALGORITHME PROVISOIRE : écrit avant la porte des skills médicaux, il attend sa révision. Contrôles médicaux non satisfaits : ordre du danger : q_co (Intoxication au monoxyde de carbone, immédiat) vient après q_enfant moins grave ; réordonne ou justifie par une clé « derogation ». Fiches de ce SSP non encore auditées : questions, seuils et traitements restent provisoires."};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+if (D.alerte) { const a = $("#alerteSSP"); a.textContent = D.alerte; a.hidden = false; }
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

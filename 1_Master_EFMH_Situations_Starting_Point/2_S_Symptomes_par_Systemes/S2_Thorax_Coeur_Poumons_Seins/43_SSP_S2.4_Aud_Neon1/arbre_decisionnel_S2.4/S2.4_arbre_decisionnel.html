@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S2.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 43,
+  "code": "S2.4",
+  "titre": "Gêne thoracique",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S2_Thorax_Coeur_Poumons_Seins/43_SSP_S2.4_Aud_Neon1/json_S2.4_audité_1X_neon",
+  "regle_or": "Le médecin enregistre un ECG, mesure la pression aux deux bras et compose le 144 devant tout drapeau rouge ; il écarte la dissection aortique, le syndrome coronarien aigu et l'embolie pulmonaire, puis classe la gêne selon son déclencheur (effort, respiration ou position, repas, anxiété) et ne retient une cause digestive, pariétale ou anxieuse qu'après l'exclusion d'une cause cardiaque.",
+  "passation": "Orcha_2 → Orcha_1, faits tirés des fiches auditées (la fiche fait foi)"
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour : Gêne thoracique.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S2.4 · Gêne thoracique",
+     "src": "Phase_A",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une gêne thoracique se trie d'abord par l'ECG et les signes de gravité, puis par son déclencheur : effort, respiration ou position, repas, ou anxiété.",
+     "si": "Le patient décrit une oppression, un poids, une brûlure ou une gêne mal définie dans la poitrine.",
+     "geste": "Le médecin enregistre un ECG à 12 dérivations, mesure la pression aux deux bras, la SpO2 et la fréquence, précise le déclencheur, la durée et l'irradiation, et compose le 144 devant tout drapeau rouge.",
+     "mecanisme": {
+      "declencheur": "Une ischémie, une thrombose, une déchirure, une inflammation ou une irritation touche le cœur, l'aorte, la plèvre, l'œsophage ou la paroi.",
+      "cascade": "Les fibres viscérales afférentes convergent sur les mêmes segments médullaires et donnent une gêne mal localisée.",
+      "consequence_cible": "La gêne viscérale se ressemble d'un organe à l'autre ; l'ECG, la pression et le contexte séparent les urgences des causes bénignes."
+     },
+     "faits_fiche_auditee": {
+      "cim": "R07.4",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'instabilité hémodynamique, avec une systolique inférieure à 90 mmHg, impose le déchocage et la recherche des cinq urgences thoraciques létales.",
+       "Un sus-décalage du ST ou un bloc de branche gauche nouveau impose une angioplastie primaire dans un délai inférieur à 120 minutes.",
+       "Une asymétrie tensionnelle ou un déficit neurologique impose un angioscanner aortique et contre-indique toute anticoagulation.",
+       "La SpO2 inférieure à 90 pour cent et la syncope justifient une hospitalisation et une surveillance électrocardiographique continue."
+      ],
+      "conduite_aigue": [
+       "Tout drapeau rouge impose de composer le 144, sans transport personnel, avec monitorage et ECG à 12 dérivations.",
+       "L'acide acétylsalicylique 150 à 300 mg par voie orale est administré dès la suspicion de syndrome coronarien aigu, hors suspicion de dissection.",
+       "Le sus-décalage du ST impose une angioplastie primaire en moins de 120 minutes dans un centre de cardiologie interventionnelle.",
+       "Le patient à bas risque reçoit un traitement adapté à la cause probable et des consignes écrites de reconsultation."
+      ],
+      "protocole_lignes": [
+       "1re ligne syndrome coronarien aigu | Acide acétylsalicylique 150 à 300 mg per os ou 75 à 250 mg IV en dose de charge, puis 100 mg par jour | Second antiagrégant et héparine selon la stratégie invasive ; durée à vie pour l'aspirine | Grossesse : à discuter avec le cardiologue ; sujet âgé : risque …",
+       "1re ligne angor | Trinitrine sublinguale 0,4 mg, à répéter après 5 minutes, au maximum 3 doses | Au-delà de 3 doses ou de 20 minutes : 144 | Sujet âgé : prise assise ; contre-indication si systolique < 90 mmHg | Pression artérielle, céphalées",
+       "1re ligne reflux | Pantoprazole 40 mg par jour avant le petit-déjeuner | 4 à 8 semaines puis dose minimale efficace ; gastroscopie si signes d'alarme | Grossesse : oméprazole possible ; sujet âgé : risque de fracture au long cours ; DFGe < 30 : pas d'adaptation | Symptômes, magnésium au long cours",
+       "1re ligne asthme | Salbutamol 100 µg, 2 à 4 bouffées à la demande ; budésonide et formotérol en entretien | Asthme aigu grave : nébulisations, prednisone 40 à 50 mg pendant 5 jours, magnésium IV | Grossesse : traitement poursuivi ; sujet âgé : vérifier la technique d'inhalation | Débit expiratoire …"
+      ],
+      "pkpd": [
+       "Acide acétylsalicylique — Dose de charge de 150 à 300 mg per os à croquer ou de 75 à 250 mg IV, puis 100 mg par jour au long cours.",
+       "Nitroglycérine — 0,4 mg en spray sublingual, à répéter après 5 minutes, au maximum 3 doses.",
+       "Pantoprazole — 40 mg par jour 30 minutes avant le petit-déjeuner pendant 4 à 8 semaines, puis 20 mg à la demande.",
+       "Salbutamol — 100 µg par bouffée, 2 à 4 bouffées à la demande ; en crise grave, 2,5 à 5 mg en nébulisation toutes les 20 minutes.",
+       "Lorazépam — 1 mg per os ou sublingual, au maximum 2,5 mg par jour chez l'adulte, pendant quelques jours."
+      ],
+      "sources_suisses": [
+       "Swissmedic : Information professionnelle de l'acide acétylsalicylique, de la trinitrine, du pantoprazole, du salbutamol et du lorazépam",
+       "HCI Solutions : Compendium suisse des médicaments",
+       "Smarter Medicine – Choosing Wisely Switzerland : Listes Top 5 de médecine interne générale et de médecine d'urgence",
+       "Groupe de travail Lipides et Athérosclérose (AGLA) : Recommandations de l'AGLA pour la prévention cardiovasculaire"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une urgence vitale est-elle présente ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Instabilité · sus-décalage du ST · asymétrie tensionnelle · SpO2 basse · syncope",
+     "src": "Phase_A",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une pression systolique inférieure à 90 mmHg, un sus-décalage du ST, une asymétrie tensionnelle, une SpO2 inférieure à 90 pour cent ou une syncope imposent le 144 et la recherche des urgences thoraciques létales.",
+     "si": "Le patient présente une hypotension, une gêne de repos prolongée avec sueurs, une asymétrie des pouls, un déficit neurologique, une détresse respiratoire avec asymétrie thoracique, un asthme aigu grave, une turgescence jugulaire avec pouls paradoxal ou une syncope.",
+     "geste": "Le médecin compose le 144 sans transport personnel, monitore, pose une voie veineuse, enregistre l'ECG à 12 dérivations, donne l'oxygène seulement si la SpO2 est inférieure à 90 pour cent, administre l'acide acétylsalicylique 150 à 300 mg par voie orale hors suspicion de dissection, adresse un sus-décalage du ST en angioplastie primaire en moins de 120 minutes, demande un angioscanner aortique sans anticoagulant devant une asymétrie tensionnelle, décompresse un pneumothorax compressif à l'aiguille, fait drainer une tamponnade en urgence et traite l'asthme aigu grave par bronchodilatateurs nébulisés, corticoïdes systémiques et sulfate de magnésium.",
+     "mecanisme": {
+      "declencheur": "Une occlusion coronaire, une dissection, une embolie, une tamponnade ou un pneumothorax compressif menacent la circulation.",
+      "cascade": "Le débit cardiaque chute par ischémie, par obstruction ou par compression.",
+      "consequence_cible": "Le choc et l'arrêt cardiaque menacent ; le transport médicalisé et le geste spécifique précèdent tout autre examen."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Drapeaux rouges (du plus grave au moins grave)",
+   "noeuds": [
+    {
+     "id": "dx11",
+     "type": "rouge",
+     "label": "Syndrome coronarien aigu sans sus-décalage du ST (NSTEMI / angor instable)",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une gêne constrictive de repos de plus de 20 minutes, avec sueurs ou nausées, impose un ECG immédiat et la filière du syndrome coronarien aigu.",
+     "si": "Le patient décrit une oppression rétrosternale prolongée, irradiant au bras ou à la mâchoire, avec sueurs et nausées ; la femme, le diabétique et le sujet âgé présentent parfois seulement une épigastralgie.",
+     "geste": "Le médecin donne l'acide acétylsalicylique 150–300 mg PO à croquer, vérifie l'absence d'inhibiteur de la PDE5 avant la trinitrine 0,4–0,8 mg SL, ne donne l'oxygène que si la SpO2 est inférieure à 90 %, fait réaliser la coronarographie dans les 2 heures au très haut risque et dans les 24 heures au haut risque, adresse un sus-décalage du ST en angioplastie si elle est accessible en 120 minutes au plus, sinon en fibrinolyse dans les 10 minutes, et fait passer l'angioscanner avant tout antithrombotique si une dissection est évoquée.",
+     "mecanisme": {
+      "declencheur": "Une plaque d'athérome se rompt et un thrombus se forme dans une artère coronaire.",
+      "cascade": "Le thrombus réduit ou interrompt le flux et le myocarde d'aval s'ischémie.",
+      "consequence_cible": "La nécrose progresse avec le temps et une fibrillation ventriculaire peut survenir tôt ; la reperfusion rapide sauve le myocarde."
+     },
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "I21.4",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'heure exacte du début de la douleur rétrosternale constrictive (> 20 minutes) conditionne l'ensemble de la stratégie de revascularisation.",
+       "Les sueurs froides profuses, les nausées et l'épigastralgie aiguë doivent faire suspecter un infarctus même en l'absence de douleur thoracique chez la femme, le diabétique et le senior.",
+       "L'interrogatoire vérifie impérativement l'absence de prise d'inhibiteurs de la PDE5 dans les 24 à 48 heures précédentes avant toute administration de nitroglycérine.",
+       "Les antécédents d'AVC, de saignement actif ou d'anticoagulation chronique orientent immédiatement le choix de l'inhibiteur P2Y12 et excluent la fibrinolyse."
+      ],
+      "diagnostic": [
+       "Le diagnostic de STEMI associe une clinique ischémique aiguë à un sus-décalage du point J >= 1 mm dans deux dérivations contiguës (ou >= 2 mm homme >= 40 ans, >= 2,5 mm homme < 40 ans et >= 1,5 mm femme en V2-V3).",
+       "Les équivalents STEMI (infarctus basal V7-V9, critères de Sgarbossa modifiés sur BBG, motif de de Winter, sus-décalage aVR avec sous-décalage diffus) imposent la même urgence coronarographique.",
+       "L'algorithme ESC 0h/1h par troponine ultrasensible permet d'inclure ou d'exclure rapidement un NSTEMI tout en distinguant une nécrose aiguë d'une élévation chronique."
+      ],
+      "conduite_aigue": [
+       "Si STEMI et accès PCI <= 120 minutes, le transfert direct SMUR vers la salle de coronarographie s'impose sans délai intermédiaire.",
+       "Si STEMI et accès PCI > 120 minutes, la fibrinolyse immédiate dans les 10 minutes suivie d'un transfert vers un centre interventionnel constitue la règle.",
+       "Si NSTE-ACS à très haut risque, la coronarographie doit être réalisée dans les 2 heures ; si haut risque (NSTEMI confirmé ou GRACE > 140), dans les 24 heures.",
+       "Si la clinique évoque une dissection aortique, l'angioscanner thoraco-abdominal prime impérativement sur l'administration d'antithrombotiques."
+      ],
+      "protocole_lignes": [
+       "Phase aiguë immédiate : antiagrégation plaquettaire (STEMI ou PCI NSTE-ACS) | Acide acétylsalicylique 150–300 mg PO à croquer (ou 250–500 mg IV Aspégic), puis 100 mg/j à vie + Prasugrel 60 mg charge PO puis 10 mg/j (ou Ticagrélor 180 mg charge PO puis 90 mg 2x/j) au moment de la PCI en NSTE-ACS ou …",
+       "Anticoagulation parentérale aiguë (PCI / NSTE-ACS / Fibrinolyse) | PCI primaire ou NSTE-ACS invasif : Héparine non fractionnée (HNF) 70–100 UI/kg IV en bolus (50–70 UI/kg si anti-GP IIb/IIIa) ; NSTE-ACS médical/différé : Fondaparinux 2,5 mg SC 1x/j | Énoxaparine 0,5 mg/kg IV en PCI ou 1 mg/kg SC/12 …",
+       "Symptômes aigus : douleur, hypoxémie et surcharge (MONA actualisé) | Oxygène uniquement si SpO2 < 90 % (objectif 94–98 %) ; Trinitrate de glycéryle 0,4–0,8 mg SL (ou 10–200 µg/min IV) si douleur persistante, HTA ou OAP ; Morphine 2–4 mg IV lents si douleur réfractaire | Métoclopramide 10 mg IV ou …",
+       "Reperfusion par fibrinolyse (uniquement si STEMI et délai PCI > 120 min) | Ténectéplase IV bolus unique selon poids (30 mg < 60 kg jusqu'à 50 mg >= 90 kg ; demi-dose si >= 75 ans) + Aspirine + Clopidogrel 300 mg (75 mg si >= 75 ans) + Énoxaparine 30 mg IV puis 1 mg/kg SC/12 h | Altéplase (rt-PA) …"
+      ],
+      "pkpd": [
+       "Acide acétylsalicylique — Dose de charge immédiate : 150 à 300 mg par voie orale à croquer (comprimés non gastro-résistants) ou 250 à 500 mg IV (Aspégic Inject), suivie d'un entretien de 100 mg/jour …",
+       "Prasugrel — Dose de charge unique de 60 mg per os, suivie de 10 mg/jour en 1 prise ; selon l'information professionnelle Swissmedic, réduire l'entretien à 5 mg/jour si poids corporel < 60 kg OU âge …",
+       "Ticagrélor — Dose de charge de 180 mg per os (2 comprimés de 90 mg), suivie d'un entretien de 90 mg deux fois par jour pendant 12 mois (possibilité de 60 mg 2x/j au-delà de 12 mois chez des patients …",
+       "Héparine sodique — Angioplastie coronaire : bolus intraveineux de 70 à 100 UI/kg (réduit à 50–70 UI/kg en cas d'utilisation d'un anti-GP IIb/IIIa) pour maintenir un temps de coagulation activé (ACT) …",
+       "Trinitrate de glycéryle — Voie sublinguale (spray ou capsule 0,4 à 0,8 mg) renouvelable toutes les 5 minutes (maximum 3 doses) si PAS >= 90 mmHg ; ou perfusion intraveineuse continue (Nitroglycérine …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Institut suisse des produits thérapeutiques : Information professionnelle officielle des spécialités autorisées en Suisse (Aspégic, …",
+       "HCI Solutions / Compendium.ch : Monographies suisses des antiagrégants plaquettaires, anticoagulants parentéraux, dérivés nitrés et hypolipémiants",
+       "Société Suisse de Cardiologie (SSC) / Groupe de travail Lipides et Athérosclérose (AGLA) / Registre AMIS Plus : Recommandations suisses pour la prise en charge …",
+       "Smarter Medicine — Choosing Wisely Switzerland / SSMIG : Recommandations suisses de sobriété diagnostique et thérapeutique en médecine interne et cardiologie"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.11",
+      "colonnes": [
+       "Phase / Indication clinique",
+       "1re ligne & posologie exacte (Suisse)",
+       "2e / 3e ligne, escalade & alternatives",
+       "Contre-indications & précautions",
+       "Durée & surveillance"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë immédiate : antiagrégation plaquettaire (STEMI ou PCI NSTE-ACS)",
+        "Acide acétylsalicylique 150–300 mg PO à croquer (ou 250–500 mg IV Aspégic), puis 100 mg/j à vie + Prasugrel 60 mg charge PO puis 10 mg/j (ou Ticagrélor 180 mg charge PO puis 90 mg 2x/j) au moment de la PCI en NSTE-ACS ou d'emblée en STEMI",
+        "En cas de CI au prasugrel/ticagrélor, de fibrinolyse ou d'anticoagulation orale chronique : Clopidogrel 600 mg charge PO (300 mg si fibrinolyse < 75 ans, 75 mg si >= 75 ans) puis 75 mg/j ; Cangrélor IV si voie orale impossible en salle PCI",
+        "Prasugrel : CI absolue si antécédent AVC/AIT ; réduire à 5 mg/j si poids < 60 kg ou âge >= 75 ans (Swissmedic). Ticagrélor : CI si hémorragie intracrânienne, dyspnée/bradycardie fréquentes",
+        "DAPT 12 mois par défaut ; raccourcissement 1–6 mois si haut risque hémorragique (ARC-HBR) ; surveillance saignements et NFS"
+       ],
+       [
+        "Anticoagulation parentérale aiguë (PCI / NSTE-ACS / Fibrinolyse)",
+        "PCI primaire ou NSTE-ACS invasif : Héparine non fractionnée (HNF) 70–100 UI/kg IV en bolus (50–70 UI/kg si anti-GP IIb/IIIa) ; NSTE-ACS médical/différé : Fondaparinux 2,5 mg SC 1x/j",
+        "Énoxaparine 0,5 mg/kg IV en PCI ou 1 mg/kg SC/12 h en NSTE-ACS ; Bivalirudine IV en alternative si thrombopénie induite à l'héparine (TIH)",
+        "Fondaparinux CI si DFGe < 20 mL/min/1,73 m² et nécessite un bolus complémentaire d'HNF au moment de la PCI (risque thrombose de cathéter) ; réduire énoxaparine à 1 mg/kg/24 h si DFGe 15–29 mL/min",
+        "Arrêt dès la fin de la PCI non compliquée (sauf autre indication : thrombus VG, FA, MTEV) ; surveillance aPTT/ACT, plaquettes et fonction rénale"
+       ],
+       [
+        "Symptômes aigus : douleur, hypoxémie et surcharge (MONA actualisé)",
+        "Oxygène uniquement si SpO2 < 90 % (objectif 94–98 %) ; Trinitrate de glycéryle 0,4–0,8 mg SL (ou 10–200 µg/min IV) si douleur persistante, HTA ou OAP ; Morphine 2–4 mg IV lents si douleur réfractaire",
+        "Métoclopramide 10 mg IV ou ondansétron 4 mg IV si nausées/vomissements vagaux ; remplissage prudent NaCl 0,9 % 250 mL IV si infarctus du ventricule droit hypotensif",
+        "Nitrés formellement CI si PAS < 90 mmHg, bradycardie < 50/min, infarctus du VD (V3R-V4R) ou prise de sildénafil/tadalafil < 24–48 h ; morphine retarde l'effet P2Y12",
+        "Scope continu, SpO2, PA horaire, surveillance de la sédation et de la résolution du sus-décalage ST"
+       ],
+       [
+        "Reperfusion par fibrinolyse (uniquement si STEMI et délai PCI > 120 min)",
+        "Ténectéplase IV bolus unique selon poids (30 mg < 60 kg jusqu'à 50 mg >= 90 kg ; demi-dose si >= 75 ans) + Aspirine + Clopidogrel 300 mg (75 mg si >= 75 ans) + Énoxaparine 30 mg IV puis 1 mg/kg SC/12 h",
+        "Altéplase (rt-PA) schéma accéléré sur 90 min (15 mg bolus + 0,75 mg/kg sur 30 min max 50 mg + 0,5 mg/kg sur 60 min max 35 mg) ; angioplastie de sauvetage immédiate si échec à 60–90 min",
+        "CI absolues : antécédent d'hémorragie intracrânienne, AVC ischémique < 6 mois, néoplasie ou MAV cérébrale, trauma crânien ou chirurgie majeure < 1 mois, hémorragie digestive < 1 mois, dissection aortique",
+        "Administration <= 10 min après diagnostic ; évaluation clinique et ECG à 60–90 min (baisse ST >= 50 %) ; coronarographie systématique entre 2 et 24 h si succès"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "dx12",
+     "type": "rouge",
+     "label": "Embolie pulmonaire aiguë segmentaire ou lobaire",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une gêne thoracique brutale avec dyspnée, douleur pleurale, syncope ou facteur de risque thromboembolique fait suspecter une embolie ; le choc impose l'héparine et la thrombolyse.",
+     "si": "Le patient décrit une dyspnée brutale, une douleur basithoracique, une hémoptysie ou une syncope, après une chirurgie, une immobilisation, un cancer ou des œstrogènes.",
+     "geste": "Le médecin évalue la probabilité clinique par le score de Wells ou de Genève révisé avant les D-dimères ou l'angioscanner, limite le remplissage à 500 millilitres, anticoagule sans délai par le rivaroxaban 15 mg deux fois par jour pendant 21 jours ou l'apixaban 10 mg deux fois par jour pendant 7 jours chez le patient stable, et associe l'héparine non fractionnée à l'altéplase 100 mg sur deux heures dans le choc obstructif.",
+     "mecanisme": {
+      "declencheur": "Un thrombus veineux migre vers les artères pulmonaires.",
+      "cascade": "L'obstruction crée un espace mort, une hypoxémie et une surcharge brutale du ventricule droit.",
+      "consequence_cible": "La gêne, la syncope et le choc obstructif apparaissent ; l'anticoagulation immédiate et la thrombolyse du choc réduisent la mortalité."
+     },
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "I26.9",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "L'anamnèse doit rechercher un début brutal associant dyspnée, douleur basithoracique pleurale, hémoptysie et sueurs froides inexpliquées.",
+       "Le clinicien doit explorer systématiquement les facteurs de risque thromboemboliques des trois derniers mois, notamment chirurgie, immobilisation, cancer et œstrogènes.",
+       "Les drapeaux rouges majeurs comprennent une pression systolique inférieure à 90 mmHg, un choc obstructif et une syncope inaugurale.",
+       "La syncope même brève suivie d'une récupération complète demeure un marqueur clinique fort d'embolie pulmonaire à risque élevé ou intermédiaire-élevé."
+      ],
+      "diagnostic": [
+       "L'évaluation structurée par le score de Wells ou de Genève révisé précède obligatoirement toute demande de D-dimères ou d'imagerie thoracique.",
+       "Le seuil des D-dimères ajusté à l'âge correspond à l'âge multiplié par 10 microgrammes par litre à partir de 50 ans.",
+       "Le diagnostic positif de certitude repose sur la visualisation d'un défect endoluminal artériel pulmonaire à l'angioscanner thoracique."
+      ],
+      "protocole_lignes": [
+       "Haut risque vital (choc obstructif, PAS < 90 mmHg ou arrêt cardiaque) | 1re ligne : héparine non fractionnée intraveineuse + thrombolyse systémique (altéplase). 2e/3e ligne si échec ou contre-indication absolue à la fibrinolyse : thrombectomie mécanique par cathéter ou embolectomie chirurgicale …",
+       "Risque intermédiaire-élevé (sPESI >= 1, dysfonction VD et troponine positive) | 1re ligne : énoxaparine sous-cutanée ou héparine non fractionnée IV (si risque de décompensation imminente), ou rivaroxaban / apixaban après observation. Escalade : thrombolyse de sauvetage par altéplase si apparition …",
+       "Bas risque ou risque intermédiaire-bas (stable, DFGe >= 30 mL/min) | 1re ligne : rivaroxaban ou apixaban d'emblée. 2e ligne : énoxaparine au moins 5 jours puis édoxaban ou dabigatran. 3e ligne : antivitamine K (acénocoumarol ou phenprocoumone) avec chevauchement HBPM >= 5 jours. | Rivaroxaban 15 mg …",
+       "Terrains particuliers : DFGe < 30 mL/min, grossesse ou cancer digestif/urothélial | DFGe < 30 mL/min : héparine non fractionnée IV (relais AVK si < 15 mL/min). Grossesse et cancer digestif/urothélial muqueux : HBPM (énoxaparine ou daltéparine). Contre-indication absolue AOD et AVK pendant la …"
+      ],
+      "pkpd": [
+       "Rivaroxaban — Phase d'attaque : 15 mg deux fois par jour par voie orale pendant 21 jours impérativement au cours d'un repas, puis phase d'entretien : 20 mg une fois par jour au cours d'un repas …",
+       "Apixaban — Phase d'attaque : 10 mg deux fois par jour par voie orale pendant 7 jours (indépendamment des repas), puis phase d'entretien : 5 mg deux fois par jour; prévention secondaire prolongée …",
+       "Énoxaparine sodique — Dose curative : 1 mg/kg (100 UI/kg) par voie sous-cutanée toutes les 12 heures, ou 1,5 mg/kg (150 UI/kg) une fois par jour chez le patient stable sans cancer ni obésité morbide; …",
+       "Héparine sodique (Héparine non fractionnée) — Voie intraveineuse continue : bolus initial de 80 UI/kg IV suivi d'une perfusion continue à 18 UI/kg/h, adaptée toutes les 4 à 6 heures selon un …",
+       "Altéplase (rt-PA) — Schéma standard en embolie pulmonaire à haut risque : 100 mg par voie intraveineuse sur 2 heures (bolus IV de 10 mg sur 1 à 2 minutes suivi de 90 mg en perfusion continue sur 2 …"
+      ],
+      "sources_suisses": [
+       "Swissmedic (AIPS) : Informations professionnelles suisses officielles : Xarelto (rivaroxaban), Eliquis (apixaban), Clexane (énoxaparine), Liquemin/Héparine …",
+       "HCI Solutions / Compendium.ch : Monographies pharmacologiques suisses et fiches d'interactions médicamenteuses des anticoagulants oraux directs, héparines et …",
+       "Hôpitaux Universitaires de Genève (HUG) : Stratégies diagnostiques et prise en charge de la maladie thromboembolique veineuse aux urgences et en médecine …",
+       "Smarter Medicine / SSMIG : Recommandations Top 5 en médecine interne hospitalière et ambulatoire suisse concernant le diagnostic et les bilans en pathologie …"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.12",
+      "colonnes": [
+       "Situation clinique et strate de risque",
+       "Ligne thérapeutique et molécules (DCI)",
+       "Posologie exacte et modalités d'escalade",
+       "Durée et suivi suisse"
+      ],
+      "lignes": [
+       [
+        "Haut risque vital (choc obstructif, PAS < 90 mmHg ou arrêt cardiaque)",
+        "1re ligne : héparine non fractionnée intraveineuse + thrombolyse systémique (altéplase). 2e/3e ligne si échec ou contre-indication absolue à la fibrinolyse : thrombectomie mécanique par cathéter ou embolectomie chirurgicale sous ECMO via équipe PERT.",
+        "Héparine non fractionnée bolus 80 UI/kg IV puis perfusion continue 18 UI/kg/h (cible TCA 1,5 à 2,5 fois le témoin ou anti-Xa 0,3 à 0,7 UI/mL) + altéplase 100 mg IV sur 2 heures (ou 0,6 mg/kg maximum 50 mg en 15 min si arrêt cardiaque) + noradrénaline si hypotension; remplissage maximal 500 mL.",
+        "Monitorage continu en soins intensifs 48 à 72 h; relais vers HBPM puis anticoagulant oral direct dès stabilisation hémodynamique et régression de la dysfonction ventriculaire droite."
+       ],
+       [
+        "Risque intermédiaire-élevé (sPESI >= 1, dysfonction VD et troponine positive)",
+        "1re ligne : énoxaparine sous-cutanée ou héparine non fractionnée IV (si risque de décompensation imminente), ou rivaroxaban / apixaban après observation. Escalade : thrombolyse de sauvetage par altéplase si apparition d'un choc.",
+        "Énoxaparine 1 mg/kg SC deux fois par jour (ou HNF 80 UI/kg puis 18 UI/kg/h IV) ou rivaroxaban 15 mg deux fois par jour PO pendant 21 jours / apixaban 10 mg deux fois par jour PO pendant 7 jours.",
+        "Hospitalisation en soins continus 24 à 48 h avec surveillance continue SpO2, fréquence cardiaque et pression artérielle; relais oral prolongé selon l'étiologie."
+       ],
+       [
+        "Bas risque ou risque intermédiaire-bas (stable, DFGe >= 30 mL/min)",
+        "1re ligne : rivaroxaban ou apixaban d'emblée. 2e ligne : énoxaparine au moins 5 jours puis édoxaban ou dabigatran. 3e ligne : antivitamine K (acénocoumarol ou phenprocoumone) avec chevauchement HBPM >= 5 jours.",
+        "Rivaroxaban 15 mg 2x/j PO x 21 j puis 20 mg 1x/j PO avec repas; apixaban 10 mg 2x/j PO x 7 j puis 5 mg 2x/j PO; édoxaban 60 mg 1x/j (30 mg si <= 60 kg ou DFGe 30-50 mL/min); dabigatran 150 mg 2x/j; AVK cible INR 2,0 à 3,0; bas de compression classe II (20-30 mmHg) si TVP.",
+        "Sortie précoce sous 24 h si sPESI = 0 et critères Hestia négatifs; durée 3 à 6 mois si provoquée ou au long cours si non provoquée/récidive/cancer; contrôle hémoglobine et créatinine à M1 et M3."
+       ],
+       [
+        "Terrains particuliers : DFGe < 30 mL/min, grossesse ou cancer digestif/urothélial",
+        "DFGe < 30 mL/min : héparine non fractionnée IV (relais AVK si < 15 mL/min). Grossesse et cancer digestif/urothélial muqueux : HBPM (énoxaparine ou daltéparine). Contre-indication absolue AOD et AVK pendant la grossesse.",
+        "DFGe < 30 mL/min : HNF 80 UI/kg IV puis 18 UI/kg/h ajustée au TCA. Grossesse : énoxaparine 1 mg/kg SC 2x/j (ou daltéparine 100 UI/kg 2x/j) avec contrôle anti-Xa pic à 4 h cible 0,6 à 1,0 UI/mL selon poids.",
+        "Grossesse : maintien HBPM jusqu'au travail avec fenêtre péridurale puis poursuite 6 semaines en post-partum (durée totale minimale 3 mois); cancer actif : poursuite tant que la néoplasie ou son traitement reste actif."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "dx15",
+     "type": "rouge",
+     "label": "Dissection aortique aiguë (présentation fruste)",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur thoracique brutale, déchirante ou migratrice, avec asymétrie tensionnelle ou déficit neurologique, fait suspecter une dissection aortique et interdit tout anticoagulant avant l'imagerie.",
+     "si": "Le patient hypertendu ou porteur d'une maladie du tissu conjonctif décrit une douleur maximale d'emblée, irradiant au dos, parfois avec une syncope, un AVC ou une ischémie de membre.",
+     "geste": "Le médecin demande un angioscanner thoraco-abdominal sans attendre, titre la morphine par 2 à 3 mg toutes les 5 minutes, donne d'abord l'esmolol ou le labétalol pour une fréquence inférieure à 60/min et une pression systolique de 100 à 120 mmHg, n'ajoute un vasodilatateur qu'après le bêtabloquant, et adresse le type A en chirurgie immédiate et le type B compliqué en TEVAR.",
+     "mecanisme": {
+      "declencheur": "Une déchirure de l'intima laisse le sang pénétrer dans la média de l'aorte.",
+      "cascade": "Un faux chenal se propage le long de l'aorte, occlut ses branches ou se rompt dans le péricarde.",
+      "consequence_cible": "La tamponnade, l'AVC et les malperfusions viscérales menacent ; le contrôle de la fréquence et de la pression, puis la chirurgie, limitent la propagation."
+     },
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "I71.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "La tamponnade impose le bloc opératoire immédiat ; la péricardiocentèse isolée peut aggraver le saignement.",
+       "Un AVC associé à une douleur thoracique contre-indique la thrombolyse tant que l'aorte n'est pas imagée.",
+       "Les malperfusions mésentérique, rénale, médullaire ou de membre définissent la dissection de type B compliquée.",
+       "Une douleur réfractaire ou une hypertension réfractaire malgré trois traitements constitue un critère de complication."
+      ],
+      "diagnostic": [
+       "La tamponnade impose le bloc opératoire immédiat ; la péricardiocentèse isolée peut aggraver le saignement.",
+       "Un AVC associé à une douleur thoracique contre-indique la thrombolyse tant que l'aorte n'est pas imagée.",
+       "Les malperfusions mésentérique, rénale, médullaire ou de membre définissent la dissection de type B compliquée."
+      ],
+      "conduite_aigue": [
+       "La morphine se titre par bolus de 2 à 3 mg toutes les 5 minutes jusqu'à une douleur de 3 ou moins sur l'échelle numérique.",
+       "L'esmolol ou le labétalol vise une fréquence inférieure à 60/min et une pression systolique de 100 à 120 mmHg.",
+       "Un vasodilatateur seul provoque une tachycardie réflexe ; il s'ajoute toujours après le bêtabloquant.",
+       "Le type A impose la chirurgie immédiate ; le type B compliqué relève du TEVAR en urgence."
+      ],
+      "protocole_lignes": [
+       "Douleur aiguë cotée 7 ou plus sur l'échelle numérique | Morphine IV 2 à 3 mg toutes les 5 minutes jusqu'à une douleur de 3 ou moins | Fentanyl IV 25 à 50 µg en bolus si instabilité | Analgésie par l'anesthésiste au bloc opératoire | Réduire de moitié la dose chez le sujet âgé ; DFGe inférieur à 30 …",
+       "Contrôle de la fréquence cardiaque | Esmolol IV bolus 500 µg/kg puis 50 à 200 µg/kg/min | Labétalol IV 20 mg puis 20 à 80 mg toutes les 10 minutes, maximum 300 mg | Diltiazem IV si contre-indication aux bêtabloquants | Cible inférieure à 60/min ; grossesse : labétalol de première intention ; aucune …",
+       "Pression systolique restant supérieure à 120 mmHg | Urapidil IV 10 à 25 mg puis 5 à 30 mg/h après le bêtabloquant | Nicardipine IV 5 à 15 mg/h | Nitroprussiate dans un centre spécialisé | Cible 100 à 120 mmHg ; sujet âgé : titration lente ; DFGe inférieur à 30 : éviter le nitroprussiate prolongé",
+       "Type A confirmé | Chirurgie cardiaque immédiate avec remplacement de l'aorte ascendante | Remplacement de la racine ou de la crosse selon l'extension | Technique de trompe d'éléphant gelée | Transfert par 144 ou REGA ; imagerie à 1, 6 et 12 mois puis annuelle"
+      ],
+      "pkpd": [
+       "Esmolol (Brevibloc) — Bolus de 500 µg/kg en 1 minute puis perfusion de 50 à 200 µg/kg/min ; aucune adaptation si DFGe inférieur à 30 ; grossesse : utilisation possible sous monitorage fœtal",
+       "Labétalol (Trandate) — Bolus IV de 20 mg puis 20 à 80 mg toutes les 10 minutes jusqu'à 300 mg, ou perfusion de 1 à 2 mg/min ; aucune adaptation si DFGe inférieur à 30 ; grossesse : 1re intention ; …",
+       "Morphine chlorhydrate (Morphin HCl Sintetica et autres) — Titration IV par bolus de 2 à 3 mg toutes les 5 minutes jusqu'à une douleur de 3 ou moins ; sujet âgé : bolus de 1 mg ; DFGe inférieur à 30 : …",
+       "Urapidil (Ebrantil) — Bolus IV de 10 à 25 mg puis perfusion de 5 à 30 mg/h selon la pression ; aucune adaptation si DFGe inférieur à 30 ; sujet âgé : doses initiales réduites ; grossesse : données …",
+       "Métoprolol succinate (Beloc Zok) — 47,5 à 190 mg une fois par jour selon la fréquence et la pression ; aucune adaptation si DFGe inférieur à 30 ; sujet âgé : débuter à 23,75 mg ; grossesse : possible …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : esmolol, labétalol, morphine, urapidil, métoprolol",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des bêtabloquants, antihypertenseurs intraveineux et opioïdes",
+       "Société suisse de cardiologie : Adoption des recommandations européennes sur les maladies aortiques et réadaptation cardiaque",
+       "Smarter Medicine Suisse : Recommandations sur l'usage raisonné de l'imagerie et des opioïdes"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.15",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Douleur aiguë cotée 7 ou plus sur l'échelle numérique",
+        "Morphine IV 2 à 3 mg toutes les 5 minutes jusqu'à une douleur de 3 ou moins",
+        "Fentanyl IV 25 à 50 µg en bolus si instabilité",
+        "Analgésie par l'anesthésiste au bloc opératoire",
+        "Réduire de moitié la dose chez le sujet âgé ; DFGe inférieur à 30 : préférer le fentanyl ; grossesse : morphine possible"
+       ],
+       [
+        "Contrôle de la fréquence cardiaque",
+        "Esmolol IV bolus 500 µg/kg puis 50 à 200 µg/kg/min",
+        "Labétalol IV 20 mg puis 20 à 80 mg toutes les 10 minutes, maximum 300 mg",
+        "Diltiazem IV si contre-indication aux bêtabloquants",
+        "Cible inférieure à 60/min ; grossesse : labétalol de première intention ; aucune adaptation rénale de l'esmolol"
+       ],
+       [
+        "Pression systolique restant supérieure à 120 mmHg",
+        "Urapidil IV 10 à 25 mg puis 5 à 30 mg/h après le bêtabloquant",
+        "Nicardipine IV 5 à 15 mg/h",
+        "Nitroprussiate dans un centre spécialisé",
+        "Cible 100 à 120 mmHg ; sujet âgé : titration lente ; DFGe inférieur à 30 : éviter le nitroprussiate prolongé"
+       ],
+       [
+        "Type A confirmé",
+        "Chirurgie cardiaque immédiate avec remplacement de l'aorte ascendante",
+        "Remplacement de la racine ou de la crosse selon l'extension",
+        "Technique de trompe d'éléphant gelée",
+        "Transfert par 144 ou REGA ; imagerie à 1, 6 et 12 mois puis annuelle"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "dx13",
+     "type": "rouge",
+     "label": "Pneumothorax spontané primaire ou secondaire",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une douleur thoracique brutale et latéralisée avec dyspnée et murmure diminué oriente vers un pneumothorax ; la forme sous tension impose la décompression avant l'imagerie.",
+     "si": "Le sujet jeune et longiligne, ou le fumeur atteint de BPCO, ressent une douleur brutale d'un côté du thorax avec une dyspnée.",
+     "geste": "Le médecin décompresse un pneumothorax sous tension au 4e ou 5e espace intercostal axillaire, traite de façon conservatrice un pneumothorax primaire peu symptomatique avec des consignes écrites, exsuffle ou pose un drain de 8 à 14 French sans aspiration initiale dans la forme symptomatique, et hospitalise la forme secondaire avec un oxygène titré entre 88 et 92 %.",
+     "mecanisme": {
+      "declencheur": "Une bulle sous-pleurale se rompt, ou un poumon emphysémateux se fissure.",
+      "cascade": "L'air envahit la plèvre et le poumon se rétracte.",
+      "consequence_cible": "La douleur et la dyspnée apparaissent ; un mécanisme de valve crée la tension et le choc obstructif."
+     },
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "J93.1",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Le pneumothorax sous tension se reconnaît cliniquement et impose la décompression avant toute imagerie.",
+       "Une saturation inférieure à 90 %, une fréquence respiratoire supérieure à 30 ou une hypercapnie signent une forme grave.",
+       "Le pneumothorax bilatéral et l'hémopneumothorax imposent un drainage et un avis chirurgical thoracique.",
+       "Un patient de plus de 50 ans fumeur est traité comme une forme secondaire et hospitalisé."
+      ],
+      "diagnostic": [
+       "Le pneumothorax sous tension se reconnaît cliniquement et impose la décompression avant toute imagerie.",
+       "Une saturation inférieure à 90 %, une fréquence respiratoire supérieure à 30 ou une hypercapnie signent une forme grave.",
+       "Le pneumothorax bilatéral et l'hémopneumothorax imposent un drainage et un avis chirurgical thoracique."
+      ],
+      "conduite_aigue": [
+       "Le pneumothorax sous tension se décomprime au 4e ou 5e espace intercostal axillaire ou au 2e espace médioclaviculaire.",
+       "Le pneumothorax primaire peu symptomatique se traite de façon conservatrice, avec contrôle radiologique et consignes écrites.",
+       "L'exsufflation ou un drain de 8 à 14 French sans aspiration initiale traite le pneumothorax symptomatique.",
+       "Le pneumothorax secondaire impose une hospitalisation, un drain et un oxygène titré entre 88 et 92 %."
+      ],
+      "protocole_lignes": [
+       "Pneumothorax sous tension | Décompression à l'aiguille, cathéter d'au moins 8 cm, 4e ou 5e espace axillaire | Drain thoracique dans le triangle de sécurité | Thoracostomie digitale si patient ventilé | Drain jusqu'à arrêt du bullage ; grossesse : site plus haut d'un à deux espaces",
+       "Primaire peu symptomatique | Traitement conservateur, consignes écrites | Exsufflation si aggravation | Drain de 8 à 14 French | Radiographie à 2 à 4 semaines ; sujet âgé fumeur : traiter comme secondaire",
+       "Primaire symptomatique | Exsufflation à l'aiguille ou dispositif ambulatoire à valve | Drain de 8 à 14 French sans aspiration initiale | Thoracoscopie si fuite au-delà de 48 heures | Hospitalisation de 1 à 3 jours ; grossesse : exsufflation, avis obstétrical",
+       "Secondaire (BPCO) | Hospitalisation, oxygène titré 88 à 92 %, drain de petit calibre | Aspiration douce si fuite persistante | Thoracoscopie ou talcage par le drain si inopérable | Antalgie : paracétamol 1 g 4 fois par jour, 3 g par jour si sujet âgé fragile ; DFGe inférieur à 30 : intervalle de 8 …"
+      ],
+      "pkpd": [
+       "Oxygène médical (gaz médicinal) — 15 L/min au masque à haute concentration en urgence, puis titration pour une SpO2 de 94 à 98 % ; 88 à 92 % si BPCO hypercapnique ; grossesse : même cible ; aucune …",
+       "Lidocaïne (Rapidocain et génériques) — Lidocaïne 1 % en infiltration plan par plan jusqu'à la plèvre ; maximum 3 mg/kg sans adrénaline, 7 mg/kg avec adrénaline ; sujet âgé : doses réduites ; …",
+       "Fentanyl (Sintenyl et génériques) — 0,5 à 1 µg/kg IV en titration ; intranasal 1,5 µg/kg en préhospitalier ; sujet âgé : demi-dose ; DFGe inférieur à 30 : préféré à la morphine ; grossesse : …",
+       "Paracétamol (Dafalgan, n° 47503) — 1 g toutes les 6 heures PO ou IV, maximum 4 g par jour ; maximum 3 g si sujet âgé fragile, dénutrition ou hépatopathie ; DFGe inférieur à 30 : intervalle de 6 à 8 …",
+       "Nicotine (patch transdermique, gomme, spray buccal) — Patch de 21 mg par 24 heures si plus de 20 cigarettes par jour, 14 mg si 10 à 20 cigarettes, avec forme orale de secours ; réduction progressive …"
+      ],
+      "sources_suisses": [
+       "Swissmedic – Information professionnelle suisse : Notices officielles : lidocaïne, fentanyl, Dafalgan (n° 47503), substituts nicotiniques",
+       "HCI Solutions – Compendium suisse des médicaments : Monographies des anesthésiques locaux, antalgiques, gaz médicaux et substituts nicotiniques",
+       "Ligue pulmonaire suisse : Maladies pulmonaires et offres d'aide à l'arrêt du tabac",
+       "Ligne stop-tabac (Ligue suisse contre le cancer) : Conseil téléphonique gratuit pour arrêter de fumer"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.13",
+      "colonnes": [
+       "Situation",
+       "1re ligne",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Pneumothorax sous tension",
+        "Décompression à l'aiguille, cathéter d'au moins 8 cm, 4e ou 5e espace axillaire",
+        "Drain thoracique dans le triangle de sécurité",
+        "Thoracostomie digitale si patient ventilé",
+        "Drain jusqu'à arrêt du bullage ; grossesse : site plus haut d'un à deux espaces"
+       ],
+       [
+        "Primaire peu symptomatique",
+        "Traitement conservateur, consignes écrites",
+        "Exsufflation si aggravation",
+        "Drain de 8 à 14 French",
+        "Radiographie à 2 à 4 semaines ; sujet âgé fumeur : traiter comme secondaire"
+       ],
+       [
+        "Primaire symptomatique",
+        "Exsufflation à l'aiguille ou dispositif ambulatoire à valve",
+        "Drain de 8 à 14 French sans aspiration initiale",
+        "Thoracoscopie si fuite au-delà de 48 heures",
+        "Hospitalisation de 1 à 3 jours ; grossesse : exsufflation, avis obstétrical"
+       ],
+       [
+        "Secondaire (BPCO)",
+        "Hospitalisation, oxygène titré 88 à 92 %, drain de petit calibre",
+        "Aspiration douce si fuite persistante",
+        "Thoracoscopie ou talcage par le drain si inopérable",
+        "Antalgie : paracétamol 1 g 4 fois par jour, 3 g par jour si sujet âgé fragile ; DFGe inférieur à 30 : intervalle de 8 heures"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "dx14",
+     "type": "rouge",
+     "label": "Myocardite aiguë",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une gêne thoracique après une infection virale, avec tachycardie disproportionnée, galop ou troponine élevée, fait suspecter une myocardite.",
+     "si": "Le jeune adulte décrit une gêne thoracique, une dyspnée ou des palpitations quelques jours après un syndrome grippal ou digestif.",
+     "geste": "Le médecin hospitalise sous monitorage continu toute myocardite avec dysfonction ou arythmie, soutient le choc par la dobutamine et la noradrénaline, fait poser une ECMO sans délai si le choc persiste, défibrille une arythmie ventriculaire et réserve la corticothérapie aux formes à cellules géantes ou à éosinophiles.",
+     "mecanisme": {
+      "declencheur": "Un virus, un médicament ou une maladie auto-immune enflamme le myocarde.",
+      "cascade": "L'inflammation détruit des myocytes et perturbe la conduction.",
+      "consequence_cible": "La dysfonction ventriculaire, les arythmies et le bloc menacent ; l'assistance circulatoire relaie le cœur pendant la récupération."
+     },
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "I40.9",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Une tachycardie disproportionnée et un galop B3 traduisent la dysfonction ventriculaire.",
+       "Hypotension, extrémités froides, oligurie et lactates élevés définissent le choc cardiogénique.",
+       "Une bradycardie avec pression pulsée élargie oriente vers un bloc auriculoventriculaire complet.",
+       "Éruption avec éosinophilie après un médicament oriente vers une myocardite d'hypersensibilité."
+      ],
+      "diagnostic": [
+       "Fièvre, douleur thoracique, troponine élevée et coronaires saines imposent une hospitalisation avec monitorage.",
+       "Un choc cardiogénique impose un transfert précoce vers un centre disposant d'une ECMO.",
+       "Des QRS de plus de 120 ms, une tachycardie ventriculaire ou un bloc de haut degré annoncent un mauvais pronostic."
+      ],
+      "conduite_aigue": [
+       "Une myocardite avec dysfonction ou arythmie impose une hospitalisation avec monitorage continu.",
+       "Dobutamine et noradrénaline soutiennent la circulation, et l'ECMO est indiquée sans délai si le choc persiste.",
+       "L'implantation d'un défibrillateur est souvent différée, car les arythmies peuvent régresser.",
+       "Cellules géantes et éosinophiles justifient une corticothérapie, contrairement à la forme virale simple."
+      ],
+      "protocole_lignes": [
+       "Choc cardiogénique | Dobutamine 2,5 à 10 µg/kg/min et noradrénaline 0,05 à 0,5 µg/kg/min | ECMO veino-artérielle précoce si lactates en hausse | Décharge par Impella, assistance de longue durée, transplantation | Assistance de quelques jours à semaines ; grossesse : ECMO possible en centre",
+       "Arythmie ventriculaire | Défibrillation 150 à 200 J ; amiodarone 300 mg IV puis 900 mg sur 24 heures | Correction du potassium et du magnésium | Défibrillateur portable puis implantable si persistance | Décision d'implantation différée de 3 à 6 mois",
+       "Bloc auriculoventriculaire de haut degré | Stimulation temporaire | Isoprénaline en attente | Stimulateur définitif si persistance au-delà de 1 à 2 semaines | Recherche de cellules géantes ou de sarcoïdose",
+       "Myocardite à cellules géantes ou à éosinophiles | Méthylprednisolone 500 à 1000 mg IV par jour pendant 3 jours | Prednisone 1 mg/kg puis décroissance ; ciclosporine ou tacrolimus pour les cellules géantes | Globulines antithymocytes en centre | Durée de 12 mois ou plus ; DFGe inférieur à 30 : …"
+      ],
+      "pkpd": [
+       "Dobutamine (génériques) — 2,5 à 10 µg/kg/min, maximum 20 µg/kg/min ; DFGe inférieur à 30 : sans adaptation ; grossesse : si bénéfice vital",
+       "Noradrénaline (génériques) — 0,05 à 0,5 µg/kg/min par voie centrale ; DFGe inférieur à 30 : sans adaptation ; grossesse : si bénéfice vital",
+       "Méthylprednisolone (Solu-Medrol) — 500 à 1000 mg IV par jour pendant 3 à 5 jours, puis prednisone 1 mg/kg avec décroissance ; DFGe inférieur à 30 : sans adaptation ; grossesse : si bénéfice vital",
+       "Ciclosporine (Sandimmun) — Dose initiale de 2 à 5 mg/kg par jour en deux prises, puis adaptation au taux résiduel ; DFGe inférieur à 30 : réduire et surveiller ; grossesse : selon bénéfice",
+       "Sacubitril-valsartan (Entresto) — 24/26 mg deux fois par jour, puis titration jusqu'à 97/103 mg deux fois par jour ; DFGe inférieur à 30 : 24/26 mg deux fois par jour ; grossesse : contre-indiqué"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : dobutamine, noradrénaline, Solu-Medrol (n° 35112), ciclosporine, sacubitril-valsartan",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des catécholamines, glucocorticoïdes, inhibiteurs de la calcineurine et traitements de …",
+       "Swissmedic — Pharmacovigilance : Déclaration des effets indésirables, dont les myocardites après vaccination ou sous clozapine",
+       "Swiss Olympic et Société suisse de médecine du sport : Recommandations sur le sport et les infections et le dépistage cardiologique"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.14",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Choc cardiogénique",
+        "Dobutamine 2,5 à 10 µg/kg/min et noradrénaline 0,05 à 0,5 µg/kg/min",
+        "ECMO veino-artérielle précoce si lactates en hausse",
+        "Décharge par Impella, assistance de longue durée, transplantation",
+        "Assistance de quelques jours à semaines ; grossesse : ECMO possible en centre"
+       ],
+       [
+        "Arythmie ventriculaire",
+        "Défibrillation 150 à 200 J ; amiodarone 300 mg IV puis 900 mg sur 24 heures",
+        "Correction du potassium et du magnésium",
+        "Défibrillateur portable puis implantable si persistance",
+        "Décision d'implantation différée de 3 à 6 mois"
+       ],
+       [
+        "Bloc auriculoventriculaire de haut degré",
+        "Stimulation temporaire",
+        "Isoprénaline en attente",
+        "Stimulateur définitif si persistance au-delà de 1 à 2 semaines",
+        "Recherche de cellules géantes ou de sarcoïdose"
+       ],
+       [
+        "Myocardite à cellules géantes ou à éosinophiles",
+        "Méthylprednisolone 500 à 1000 mg IV par jour pendant 3 jours",
+        "Prednisone 1 mg/kg puis décroissance ; ciclosporine ou tacrolimus pour les cellules géantes",
+        "Globulines antithymocytes en centre",
+        "Durée de 12 mois ou plus ; DFGe inférieur à 30 : prudence avec la ciclosporine"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Profils",
+   "noeuds": [
+    {
+     "id": "dx1",
+     "type": "profil",
+     "label": "Reflux gastro-œsophagien (RGO) avec oppression rétrosternale",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une brûlure rétrosternale post-prandiale avec régurgitations acides, soulagée par les antiacides, oriente vers un reflux, une fois l'origine cardiaque écartée.",
+     "si": "Le patient ressent une brûlure qui remonte derrière le sternum après les repas ou couché, avec un goût acide, sans lien avec l'effort.",
+     "geste": "Le médecin donne l'alginate au coucher, prescrit un inhibiteur de la pompe à protons 30 à 60 minutes avant le repas pendant quatre à huit semaines, conseille de surélever la tête du lit et de dîner au moins trois heures avant le coucher, et demande une endoscopie devant une dysphagie, un amaigrissement, une anémie ferriprive ou un début après 50 à 55 ans.",
+     "mecanisme": {
+      "declencheur": "Le sphincter inférieur de l'œsophage se relâche de façon inappropriée.",
+      "cascade": "L'acide gastrique remonte et irrite la muqueuse œsophagienne.",
+      "consequence_cible": "La brûlure et les régurgitations apparaissent ; l'œsophagite chronique peut se compliquer d'une sténose ou d'un endobrachyœsophage."
+     },
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "K21.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "L'anamnèse précise l'inconfort rétrosternal post-prandial, les régurgitations acides, l'absence d'irradiation à l'effort et le soulagement par les antiacides.",
+       "Le repérage des apnées du sommeil, d'un dîner tardif à moins de trois heures du coucher et du décubitus latéral droit oriente vers les leviers mécaniques correctifs.",
+       "La revue thérapeutique identifie les anti-inflammatoires non stéroïdiens, les bisphosphonates, les anticalciques, les dérivés nitrés et les benzodiazépines.",
+       "Une dysphagie progressive, une odynophagie, un amaigrissement, une anémie ferriprive ou un début après 50 à 55 ans constituent des drapeaux rouges imposant l'endoscopie urgente."
+      ],
+      "diagnostic": [
+       "Chez le sujet de moins de 50 ans sans signe d'alarme, le diagnostic initial est clinique et reste appuyé par la réponse au traitement empirique de quatre à huit semaines.",
+       "Le Consensus de Lyon 2.0 définit les grades B, C et D de Los Angeles, la sténose peptique et l'œsophage de Barrett comme preuves endoscopiques formelles.",
+       "En pH-impédancemétrie sans traitement, un temps d'exposition acide supérieur à 6 pour cent confirme le reflux, tandis qu'une valeur inférieure à 4 pour cent l'écarte."
+      ],
+      "protocole_lignes": [
+       "Soulagement aigu immédiat et traitement d'appoint | Alginate de sodium 500 mg et hydrogénocarbonate de sodium 267 mg (suspension buvable ou comprimés à mâcher) | 10 à 20 ml par voie orale (ou 2 à 4 comprimés à mâcher) après le dîner et immédiatement au coucher | En monothérapie dans les formes …",
+       "Première ligne de fond (forme nocturne sans signe d'alarme) | Oméprazole ou Ésoméprazole ou Pantoprazole (inhibiteur de la pompe à protons) | 20 mg à 40 mg une fois par jour par voie orale, pris 30 à 60 minutes avant le petit-déjeuner (ou avant le dîner si reflux strictement nocturne) | Durée …",
+       "Deuxième ligne et optimisation en cas d'échappement nocturne | Fractionnement de l'inhibiteur de la pompe à protons ou ajout ponctuel d'un antagoniste H2 (famotidine sous réserve de disponibilité suisse) et alginate au coucher | Ésoméprazole 20 mg matin et 20 mg soir (30 minutes avant les repas) ou …",
+       "Troisième ligne dans l'hypersensibilité œsophagienne ou le reflux prouvé réfractaire | Neuromodulateur viscéral (Amitriptyline ou Citalopram) ou Chirurgie anti-reflux (fundoplicature laparoscopique de Nissen ou de Toupet) | Amitriptyline 10 à 25 mg par voie orale au coucher (usage hors étiquette …"
+      ],
+      "pkpd": [
+       "Ésoméprazole — Œsophagite par reflux : 40 mg une fois par jour pendant 4 à 8 semaines par voie orale 30 à 60 minutes avant le repas ; traitement symptomatique et entretien : 20 mg une fois par jour.",
+       "Pantoprazole — Reflux symptomatique léger : 20 mg une fois par jour ; œsophagite modérée à sévère : 40 mg une fois par jour pendant 4 à 8 semaines par voie orale 30 à 60 minutes avant le repas.",
+       "Alginate de sodium / Hydrogénocarbonate de sodium — 10 à 20 ml de suspension buvable ou 2 à 4 comprimés à mâcher par voie orale après les repas et immédiatement avant le coucher, jusqu'à 4 fois par …",
+       "Oméprazole — 20 mg par voie orale une fois par jour 30 à 60 minutes avant le petit-déjeuner pendant 4 à 8 semaines ; majoration possible à 40 mg une fois par jour dans les œsophagites sévères.",
+       "Amitriptyline — Débuter à 10 mg par voie orale une heure avant le coucher, avec titration progressive possible jusqu'à 25 mg par jour selon tolérance et réponse symptomatique sur 4 à 8 semaines."
+      ],
+      "sources_suisses": [
+       "Swissmedic — Institut suisse des produits thérapeutiques : Information professionnelle des médicaments (AIPS) : Inhibiteurs de la pompe à protons (oméprazole, …",
+       "HCI Solutions / Compendium suisse des médicaments : Monographies des spécialités anti-reflux, antiacides et psychotropes enregistrées en Suisse",
+       "Smarter Medicine / Société Suisse de Médecine Interne Générale (SSMIG) : Recommandations Top 5 pour la médecine interne ambulatoire et hospitalière : …",
+       "Hôpitaux Universitaires de Genève (HUG) et Revue Médicale Suisse : Prise en charge ambulatoire du reflux gastro-œsophagien, protocole de sevrage des …"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.1",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécule et classe (Compendium suisse)",
+       "Posologie exacte et horaire d'administration",
+       "Critères d'escalade et durée",
+       "Surveillance et points de vigilance"
+      ],
+      "lignes": [
+       [
+        "Soulagement aigu immédiat et traitement d'appoint",
+        "Alginate de sodium 500 mg et hydrogénocarbonate de sodium 267 mg (suspension buvable ou comprimés à mâcher)",
+        "10 à 20 ml par voie orale (ou 2 à 4 comprimés à mâcher) après le dîner et immédiatement au coucher",
+        "En monothérapie dans les formes intermittentes légères ou en association au coucher pour couvrir la percée nocturne ; usage selon le besoin",
+        "Vérifier l'apport sodé (environ 6 mmol de sodium pour 10 ml) en cas d'insuffisance cardiaque ou d'hypertension sévère ; espacer d'au moins 2 heures des autres prises orales"
+       ],
+       [
+        "Première ligne de fond (forme nocturne sans signe d'alarme)",
+        "Oméprazole ou Ésoméprazole ou Pantoprazole (inhibiteur de la pompe à protons)",
+        "20 mg à 40 mg une fois par jour par voie orale, pris 30 à 60 minutes avant le petit-déjeuner (ou avant le dîner si reflux strictement nocturne)",
+        "Durée initiale 4 semaines si reflux non érosif à 8 semaines si œsophagite documentée ; réévaluation clinique programmée entre 4 et 8 semaines",
+        "Proscrire tout anti-inflammatoire non stéroïdien ; si antalgie somatique nécessaire, paracétamol 1 g par voie orale jusqu'à 3 à 4 g par jour ; préférer le pantoprazole si co-prescription de clopidogrel"
+       ],
+       [
+        "Deuxième ligne et optimisation en cas d'échappement nocturne",
+        "Fractionnement de l'inhibiteur de la pompe à protons ou ajout ponctuel d'un antagoniste H2 (famotidine sous réserve de disponibilité suisse) et alginate au coucher",
+        "Ésoméprazole 20 mg matin et 20 mg soir (30 minutes avant les repas) ou ajout de famotidine 20 à 40 mg au coucher (maximum 14 jours continus) avec alginate 10 à 20 ml",
+        "En cas d'échec après 4 à 8 semaines malgré observance horaire stricte ; programmer une œsophago-gastro-duodénoscopie avant toute poursuite au-delà de 8 semaines",
+        "Tachyphylaxie rapide sous antagoniste H2 après 7 à 14 jours d'usage continu ; réduire la dose de famotidine de 50 pour cent si le débit de filtration glomérulaire est inférieur à 50 ml par minute"
+       ],
+       [
+        "Troisième ligne dans l'hypersensibilité œsophagienne ou le reflux prouvé réfractaire",
+        "Neuromodulateur viscéral (Amitriptyline ou Citalopram) ou Chirurgie anti-reflux (fundoplicature laparoscopique de Nissen ou de Toupet)",
+        "Amitriptyline 10 à 25 mg par voie orale au coucher (usage hors étiquette antalgique viscéral) ou Citalopram 20 mg le matin ; chirurgie si reflux prouvé à la pH-impédancemétrie",
+        "Uniquement après endoscopie biopsiée normale, manométrie haute résolution écartant une achalasie et pH-impédancemétrie confirmant le phénotype",
+        "Surveiller les effets anticholinergiques et l'intervalle QTc sous amitriptyline ; évaluer le risque de dysphagie et de syndrome des gaz bloqués post-fundoplicature"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "dx2",
+     "type": "profil",
+     "label": "Trouble anxieux / attaque de panique avec oppression thoracique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une oppression thoracique en crise, avec palpitations, paresthésies et peur de mourir, oriente vers une attaque de panique, après l'exclusion d'une cause organique.",
+     "si": "Le patient décrit des crises brutales d'oppression, de manque d'air et de palpitations, avec une peur intense, souvent dans un contexte de stress.",
+     "geste": "Le médecin exclut d'abord une cause cardiaque, évalue le risque suicidaire, rassure de façon structurée, réserve le lorazépam 1 à 2,5 mg aux crises sévères et propose une thérapie cognitivo-comportementale avec un ISRS débuté à faible dose, comme la sertraline.",
+     "mecanisme": {
+      "declencheur": "Un stress ou une sensibilité anxieuse active brutalement le système d'alarme.",
+      "cascade": "La décharge sympathique accélère le cœur et la respiration, et l'hyperventilation donne des paresthésies.",
+      "consequence_cible": "La peur des symptômes entretient la crise ; une première crise après 50 ans impose un bilan organique."
+     },
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "F41.0",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "L'anamnèse documente l'oppression thoracique diffuse, le manque d'air, les paresthésies péribuccales, les palpitations, la peur de mourir et les déclencheurs psychosociaux.",
+       "Une première crise de panique inaugurale après 50 ans sans passé anxieux constitue un drapeau rouge imposant un bilan organique approfondi.",
+       "La douleur thoracique typique, la dyspnée persistante et la syncope excluent une attribution primaire au trouble anxieux sans exploration urgente.",
+       "L'évaluation systématique de la consommation de caféine, d'alcool, de toxiques et du risque suicidaire fait partie intégrante de l'anamnèse initiale."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur la convergence entre critères cliniques structurés DSM-5 ou CIM-10 et bilan somatique minimal rassurant.",
+       "Le trouble anxieux généralisé requiert au moins six mois d'inquiétudes excessives et trois symptômes somatiques ou cognitifs associés.",
+       "L'attaque de panique exige au moins quatre des treize symptômes cardinaux, dont la douleur thoracique et l'étouffement, avec un pic atteint en quelques minutes."
+      ],
+      "protocole_lignes": [
+       "Crise aiguë sévère invalidante | Lorazépam (Temesta) | 1 à 2,5 mg PO ou sublingual en prise ponctuelle unique (sujet âgé : 0,5 à 1 mg) | Ponctuelle, au maximum 2 à 4 semaines | Sédation, chutes, risque de dépendance ; contre-indiqué en insuffisance respiratoire sévère",
+       "Agitation sévère aiguë / panique désorganisée | Lorazépam avec ou sans Halopéridol ou Olanzapine | Lorazépam 1 à 2,5 mg PO/IM et si besoin Halopéridol 2,5 à 5 mg PO/IM ou Olanzapine 5 à 10 mg PO/IM | Urgence ponctuelle après évaluation risque suicidaire / PAFA | Ne pas associer olanzapine IM et …",
+       "1re ligne fond (TAG et Trouble Panique) | Sertraline (ISRS) | Début 25 mg/j PO le matin pendant 7 jours, puis 50 mg/j ; titrer par paliers de 50 mg jusqu'à 50–150 mg/j (max 200 mg/j) | Minimum 6 à 12 mois après rémission complète | Suivi J7-J14 et S2-S4 (levée d'inhibition, idées suicidaires, …",
+       "1re ligne fond (TAG et Trouble Panique) | Escitalopram (ISRS) | Début 5 mg/j PO le matin pendant 7 jours, puis 10 mg/j ; cible 10–20 mg/j (max 10 mg/j si âge > 65 ans) | Minimum 6 à 12 mois après rémission complète | ECG si facteur de risque QTc ou âge > 65 ans ; éviter association aux médicaments …"
+      ],
+      "pkpd": [
+       "Sertraline — Initiation à 25 mg/j PO le matin pendant 7 jours pour limiter l'anxiété paradoxale, puis 50 mg/j ; augmentation par paliers de 50 mg toutes les 1 à 2 semaines si nécessaire jusqu'à …",
+       "Escitalopram — Initiation à 5 mg/j PO le matin pendant 7 jours pour éviter l'aggravation anxieuse initiale, puis 10 mg/j ; augmentation possible à 20 mg/j chez l'adulte jeune si réponse insuffisante …",
+       "Venlafaxine — Forme à libération prolongée (XR) : débuter à 37,5 mg/j PO le matin au cours d'un repas pendant 7 jours, puis 75 mg/j ; augmentation progressive par paliers de 37,5 à 75 mg toutes les 1 …",
+       "Lorazépam — Crise aiguë de panique sévère : 1 à 2,5 mg PO ou sublingual en prise ponctuelle (0,5 à 1 mg chez le sujet âgé). Agitation sévère aiguë : 1 à 2,5 mg PO ou IM, répétable selon protocole …",
+       "Prégabaline — Initiation à 150 mg/j PO répartis en 2 à 3 prises (75 mg matin et soir) ; augmentation par paliers de 150 mg par semaine jusqu'à 300–600 mg/j selon la tolérance et la réponse. …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Autorité suisse d'autorisation et de surveillance des produits thérapeutiques : Information professionnelle suisse (AIPS) des médicaments …",
+       "HCI Solutions SA — Compendium suisse des médicaments : Monographies pharmacocliniques suisses et module d'interactions médicamenteuses des psychotropes …",
+       "Société suisse de psychiatrie et psychothérapie (SSPP / SGPP) et Forum Médical Suisse : Recommandations suisses pour le traitement des troubles anxieux …",
+       "Office fédéral de la santé publique (OFSP) et Observatoire suisse de la santé (Obsan) : Ordonnance sur les prestations de l'assurance des soins (OPAS), article …"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.2",
+      "colonnes": [
+       "Ligne / Contexte",
+       "Molécule / Intervention",
+       "Posologie et Escalade Suisse",
+       "Durée",
+       "Surveillance et Vigilance"
+      ],
+      "lignes": [
+       [
+        "Crise aiguë sévère invalidante",
+        "Lorazépam (Temesta)",
+        "1 à 2,5 mg PO ou sublingual en prise ponctuelle unique (sujet âgé : 0,5 à 1 mg)",
+        "Ponctuelle, au maximum 2 à 4 semaines",
+        "Sédation, chutes, risque de dépendance ; contre-indiqué en insuffisance respiratoire sévère"
+       ],
+       [
+        "Agitation sévère aiguë / panique désorganisée",
+        "Lorazépam avec ou sans Halopéridol ou Olanzapine",
+        "Lorazépam 1 à 2,5 mg PO/IM et si besoin Halopéridol 2,5 à 5 mg PO/IM ou Olanzapine 5 à 10 mg PO/IM",
+        "Urgence ponctuelle après évaluation risque suicidaire / PAFA",
+        "Ne pas associer olanzapine IM et benzodiazépine IM à moins de 2 heures d'intervalle (risque de dépression respiratoire et collapsus) ; contrôle QTc sous halopéridol"
+       ],
+       [
+        "1re ligne fond (TAG et Trouble Panique)",
+        "Sertraline (ISRS)",
+        "Début 25 mg/j PO le matin pendant 7 jours, puis 50 mg/j ; titrer par paliers de 50 mg jusqu'à 50–150 mg/j (max 200 mg/j)",
+        "Minimum 6 à 12 mois après rémission complète",
+        "Suivi J7-J14 et S2-S4 (levée d'inhibition, idées suicidaires, anxiété paradoxale) ; natrémie chez sujet âgé ; sueurs paradoxales"
+       ],
+       [
+        "1re ligne fond (TAG et Trouble Panique)",
+        "Escitalopram (ISRS)",
+        "Début 5 mg/j PO le matin pendant 7 jours, puis 10 mg/j ; cible 10–20 mg/j (max 10 mg/j si âge > 65 ans)",
+        "Minimum 6 à 12 mois après rémission complète",
+        "ECG si facteur de risque QTc ou âge > 65 ans ; éviter association aux médicaments allongeant le QTc"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "dx3",
+     "type": "profil",
+     "label": "Angor stable (syndrome coronarien chronique)",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une gêne rétrosternale constrictive déclenchée par l'effort, qui cède en quelques minutes au repos ou à la trinitrine, oriente vers un angor stable.",
+     "si": "Le patient à risque cardiovasculaire ressent une oppression à l'effort, au froid ou après un repas, qui disparaît au repos.",
+     "geste": "Le médecin fait arrêter l'effort, prescrit la trinitrine sublinguale 0,4 mg répétée au maximum trois fois à cinq minutes, compose le 144 si la douleur persiste après trois doses ou dure plus de 20 minutes, contre-indique la trinitrine sous 90 mmHg de systolique, et débute le métoprolol succinate 47,5 à 190 mg par jour ou l'amlodipine 5 à 10 mg par jour.",
+     "mecanisme": {
+      "declencheur": "Une sténose coronaire fixe limite le débit coronaire.",
+      "cascade": "À l'effort, la demande en oxygène du myocarde dépasse l'apport.",
+      "consequence_cible": "L'ischémie transitoire donne l'angor ; un angor crescendo ou de repos signe un syndrome coronarien aigu."
+     },
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "I20.8",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une douleur de repos de plus de 20 minutes impose le 144 et un ECG dans les dix minutes.",
+       "L'angor crescendo ou de novo sévère est un syndrome coronarien aigu qui exige une troponine 0/1 heure.",
+       "La syncope d'effort oriente vers une arythmie ventriculaire ou une sténose aortique serrée.",
+       "Une asymétrie tensionnelle ou une hypoxémie orientent vers une dissection aortique ou une embolie pulmonaire."
+      ],
+      "diagnostic": [
+       "Le diagnostic exige une ischémie documentée ou une sténose significative corrélée aux symptômes.",
+       "La probabilité clinique ESC oriente vers le coroscanner si elle est faible et vers un test fonctionnel si elle est élevée.",
+       "Le coroscanner possède une valeur prédictive négative supérieure à 95 pour cent."
+      ],
+      "conduite_aigue": [
+       "La crise impose l'arrêt de l'effort et la trinitrine sublinguale 0,4 mg, répétée au maximum trois fois à cinq minutes.",
+       "Une douleur persistante après trois doses ou durant plus de 20 minutes impose le 144.",
+       "La trinitrine est contre-indiquée sous 90 mmHg de systolique et après un inhibiteur de la phosphodiestérase 5.",
+       "Sans sus-décalage, la troponine ultrasensible 0/1 heure et le score HEART orientent la décision."
+      ],
+      "protocole_lignes": [
+       "Crise | Trinitrine sublinguale 0,4 mg, à répéter après 5 minutes, au maximum 3 doses | Au-delà de 3 doses ou 20 minutes : 144 | Sujet âgé : prise assise ; grossesse : utilisable si nécessaire ; pas d'adaptation rénale | Pression artérielle, céphalées, contre-indication des inhibiteurs de la …",
+       "1re ligne anti-angineuse | Métoprolol succinate 47,5 à 190 mg par jour ou amlodipine 5 à 10 mg par jour | Titration toutes les 2 à 4 semaines vers une fréquence de 55 à 60 par minute ; traitement au long cours | Sujet âgé : débuter à mi-dose ; grossesse : métoprolol préféré ; DFGe < 30 : pas …",
+       "2e ligne anti-angineuse | Association bêtabloquant et amlodipine, ou isosorbide mononitrate 20 à 60 mg avec fenêtre sans nitré, ou ranolazine 375 à 750 mg deux fois par jour | Ajout si angor persistant après 4 à 6 semaines | Ranolazine contre-indiquée si DFGe < 30 ; sujet âgé : risque d'hypotension …",
+       "3e ligne | Ivabradine 5 à 7,5 mg deux fois par jour si rythme sinusal et fréquence élevée, ou revascularisation | Coronarographie avec FFR si angor réfractaire ou haut risque | Ivabradine contre-indiquée pendant la grossesse ; prudence si DFGe < 15 | Bradycardie, phosphènes"
+      ],
+      "pkpd": [
+       "Nitroglycérine (trinitrine) — 0,4 mg en spray sublingual ou 0,8 mg en capsule à croquer, à répéter après 5 minutes, au maximum 3 doses ; au-delà, composer le 144.",
+       "Métoprolol succinate — 47,5 mg une fois par jour, augmenté par paliers de 2 à 4 semaines jusqu'à 95 à 190 mg une fois par jour selon la fréquence cardiaque.",
+       "Amlodipine — 5 mg une fois par jour, augmenté à 10 mg après 2 à 4 semaines si nécessaire ; 2,5 mg chez le sujet âgé fragile.",
+       "Acide acétylsalicylique 100 mg — 100 mg une fois par jour à vie ; dose de charge de 250 à 500 mg en cas de suspicion de syndrome coronarien aigu.",
+       "Atorvastatine — 40 à 80 mg une fois par jour, à n'importe quel moment de la journée ; contrôle du LDL après 6 à 8 semaines."
+      ],
+      "sources_suisses": [
+       "Swissmedic : Information professionnelle des dérivés nitrés, bêtabloquants, anticalciques, aspirine et statines",
+       "HCI Solutions : Compendium suisse des médicaments",
+       "Groupe de travail Lipides et Athérosclérose (AGLA) : Recommandations de l'AGLA pour la prévention cardiovasculaire et la prise en charge des dyslipidémies",
+       "Smarter Medicine – Choosing Wisely Switzerland : Listes Top 5 de cardiologie et de médecine interne générale"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.3",
+      "colonnes": [
+       "Ligne",
+       "Molécule et posologie",
+       "Escalade et durée",
+       "Adaptations grossesse, sujet âgé, DFGe < 30",
+       "Surveillance"
+      ],
+      "lignes": [
+       [
+        "Crise",
+        "Trinitrine sublinguale 0,4 mg, à répéter après 5 minutes, au maximum 3 doses",
+        "Au-delà de 3 doses ou 20 minutes : 144",
+        "Sujet âgé : prise assise ; grossesse : utilisable si nécessaire ; pas d'adaptation rénale",
+        "Pression artérielle, céphalées, contre-indication des inhibiteurs de la phosphodiestérase 5"
+       ],
+       [
+        "1re ligne anti-angineuse",
+        "Métoprolol succinate 47,5 à 190 mg par jour ou amlodipine 5 à 10 mg par jour",
+        "Titration toutes les 2 à 4 semaines vers une fréquence de 55 à 60 par minute ; traitement au long cours",
+        "Sujet âgé : débuter à mi-dose ; grossesse : métoprolol préféré ; DFGe < 30 : pas d'adaptation",
+        "Fréquence cardiaque, pression, œdèmes sous amlodipine"
+       ],
+       [
+        "2e ligne anti-angineuse",
+        "Association bêtabloquant et amlodipine, ou isosorbide mononitrate 20 à 60 mg avec fenêtre sans nitré, ou ranolazine 375 à 750 mg deux fois par jour",
+        "Ajout si angor persistant après 4 à 6 semaines",
+        "Ranolazine contre-indiquée si DFGe < 30 ; sujet âgé : risque d'hypotension orthostatique",
+        "QTc sous ranolazine, céphalées sous nitrés"
+       ],
+       [
+        "3e ligne",
+        "Ivabradine 5 à 7,5 mg deux fois par jour si rythme sinusal et fréquence élevée, ou revascularisation",
+        "Coronarographie avec FFR si angor réfractaire ou haut risque",
+        "Ivabradine contre-indiquée pendant la grossesse ; prudence si DFGe < 15",
+        "Bradycardie, phosphènes"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "dx4",
+     "type": "profil",
+     "label": "Syndrome costo-chondral / douleur pariétale bénigne",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur thoracique que la palpation d'une jonction chondrocostale reproduit exactement oriente vers une douleur pariétale, après l'exclusion des urgences.",
+     "si": "Le patient décrit une douleur localisée, aggravée par les mouvements et la respiration profonde, que la pression du doigt reproduit.",
+     "geste": "Le médecin démontre la reproduction à la palpation pour rassurer, prescrit le paracétamol 1 g quatre fois par jour, au maximum 4 g, ajoute l'ibuprofène 400 à 600 mg trois fois par jour pendant cinq à dix jours si besoin, et enregistre un ECG devant une douleur de repos avec sueurs.",
+     "mecanisme": {
+      "declencheur": "Un microtraumatisme, une toux ou un effort inflamme les cartilages costaux.",
+      "cascade": "L'inflammation sensibilise les nerfs intercostaux de la paroi.",
+      "consequence_cible": "La douleur reste localisée et reproductible ; elle guérit en quelques semaines avec un antalgique simple."
+     },
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "M94.0",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une fièvre avec tuméfaction chaude oriente vers une arthrite septique, surtout chez le toxicomane intraveineux.",
+       "Un antécédent de cancer et une douleur nocturne progressive imposent de rechercher une métastase osseuse.",
+       "Une dyspnée ou une hypoxémie imposent d'exclure une embolie pulmonaire ou un pneumothorax.",
+       "Une douleur de repos avec sueurs froides ou instabilité impose un ECG dans les dix minutes et le 144."
+      ],
+      "diagnostic": [
+       "Le diagnostic est clinique et repose sur une douleur reproduite exactement à la palpation, avec un examen normal.",
+       "Un score de Marburg de 0 à 2 correspond à un risque coronaire très faible en premier recours.",
+       "L'ECG est indiqué si l'âge dépasse 40 ans ou si des facteurs de risque cardiovasculaire sont présents."
+      ],
+      "conduite_aigue": [
+       "La réassurance après démonstration de la reproduction à la palpation réduit la douleur et l'anxiété.",
+       "Le paracétamol 1 g quatre fois par jour, au maximum 4 g, est l'antalgique de première intention.",
+       "L'ibuprofène 400 à 600 mg trois fois par jour est limité à cinq à dix jours avec protection gastrique si besoin.",
+       "Les AINS oraux sont évités si le DFGe est inférieur à 30, en cas d'ulcère ou au troisième trimestre de grossesse."
+      ],
+      "protocole_lignes": [
+       "1re ligne | Paracétamol 1 g quatre fois par jour, maximum 4 g par jour, et diclofénac gel trois à quatre fois par jour | 5 à 14 jours, puis selon la douleur | Grossesse : paracétamol autorisé ; sujet âgé ou hépatopathie : maximum 3 g ; DFGe < 30 : espacer à 6 heures | Échelle visuelle analogique à …",
+       "2e ligne | Ibuprofène 400 à 600 mg trois fois par jour au repas, avec pantoprazole 20 mg si risque digestif | 5 à 10 jours au maximum | Contre-indiqué au troisième trimestre et si DFGe < 30 ; sujet âgé : éviter ou durée minimale avec IPP | Créatinine, pression artérielle, tolérance digestive",
+       "Alternative | Métamizole 500 mg à 1 g jusqu'à quatre fois par jour | Courte durée si AINS contre-indiqués | Grossesse : éviter au premier et troisième trimestre ; sujet âgé : réduire la dose ; DFGe < 30 : éviter les doses répétées élevées | Fièvre ou angine : formule sanguine en urgence",
+       "3e ligne | Infiltration échoguidée de lidocaïne et de corticoïde au contact de la jonction | Après 6 à 8 semaines d'échec du traitement conservateur | Grossesse : à discuter ; sujet âgé : pas d'adaptation | Soulagement, absence de pneumothorax"
+      ],
+      "pkpd": [
+       "Paracétamol — 1 g toutes les 6 heures, maximum 4 g par jour ; maximum 3 g par jour chez le sujet âgé, dénutri ou hépatopathe.",
+       "Ibuprofène — 400 à 600 mg trois fois par jour au repas, maximum 2400 mg par jour, pendant 5 à 10 jours au maximum.",
+       "Diclofénac diéthylamine gel — Application de 2 à 4 g de gel trois à quatre fois par jour sur la zone douloureuse, pendant 7 à 14 jours.",
+       "Métamizole sodique — 500 mg à 1 g jusqu'à quatre fois par jour, maximum 4 g par jour."
+      ],
+      "sources_suisses": [
+       "Swissmedic : Information professionnelle du paracétamol, de l'ibuprofène, du diclofénac et du métamizole",
+       "HCI Solutions : Compendium suisse des médicaments",
+       "Smarter Medicine – Choosing Wisely Switzerland : Listes Top 5 de médecine interne générale ambulatoire",
+       "Forum Médical Suisse : Douleur thoracique en médecine de premier recours"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.4",
+      "colonnes": [
+       "Ligne",
+       "Molécule et posologie",
+       "Escalade et durée",
+       "Adaptations grossesse, sujet âgé, DFGe < 30",
+       "Surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne",
+        "Paracétamol 1 g quatre fois par jour, maximum 4 g par jour, et diclofénac gel trois à quatre fois par jour",
+        "5 à 14 jours, puis selon la douleur",
+        "Grossesse : paracétamol autorisé ; sujet âgé ou hépatopathie : maximum 3 g ; DFGe < 30 : espacer à 6 heures",
+        "Échelle visuelle analogique à J7, transaminases si alcool"
+       ],
+       [
+        "2e ligne",
+        "Ibuprofène 400 à 600 mg trois fois par jour au repas, avec pantoprazole 20 mg si risque digestif",
+        "5 à 10 jours au maximum",
+        "Contre-indiqué au troisième trimestre et si DFGe < 30 ; sujet âgé : éviter ou durée minimale avec IPP",
+        "Créatinine, pression artérielle, tolérance digestive"
+       ],
+       [
+        "Alternative",
+        "Métamizole 500 mg à 1 g jusqu'à quatre fois par jour",
+        "Courte durée si AINS contre-indiqués",
+        "Grossesse : éviter au premier et troisième trimestre ; sujet âgé : réduire la dose ; DFGe < 30 : éviter les doses répétées élevées",
+        "Fièvre ou angine : formule sanguine en urgence"
+       ],
+       [
+        "3e ligne",
+        "Infiltration échoguidée de lidocaïne et de corticoïde au contact de la jonction",
+        "Après 6 à 8 semaines d'échec du traitement conservateur",
+        "Grossesse : à discuter ; sujet âgé : pas d'adaptation",
+        "Soulagement, absence de pneumothorax"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "dx5",
+     "type": "profil",
+     "label": "Asthme bronchique non contrôlé avec oppression thoracique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une oppression thoracique avec sifflements, toux nocturne ou dyspnée qui cède sous bronchodilatateur oriente vers un asthme non contrôlé.",
+     "si": "Le patient asthmatique ressent une oppression, siffle et tousse la nuit ou à l'effort, et utilise souvent son bronchodilatateur.",
+     "geste": "Le médecin donne le salbutamol 4 à 10 bouffées par chambre toutes les 20 minutes pendant la première heure, la prednisone 40 à 50 mg par jour pendant cinq à sept jours sans décroissance, vise une saturation de 93 à 95 pour cent dans l'exacerbation sévère, et enregistre un ECG avec une troponine si l'oppression constrictive ne cède pas sous bronchodilatateur.",
+     "mecanisme": {
+      "declencheur": "Une inflammation bronchique chronique mal contrôlée rend les bronches hyperréactives.",
+      "cascade": "Le bronchospasme et le mucus réduisent le calibre bronchique.",
+      "consequence_cible": "L'oppression et les sifflements apparaissent ; plus d'un flacon de salbutamol par mois signale un risque vital."
+     },
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "J45.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "L'asthme aigu grave associe phrases incomplètes, fréquence respiratoire supérieure à 30 et SpO2 inférieure à 92 pour cent.",
+       "Le silence auscultatoire et une hypercapnie pendant la crise traduisent un épuisement ventilatoire.",
+       "Une intubation antérieure ou plus d'un flacon de salbutamol par mois signalent un risque vital.",
+       "Une oppression constrictive qui ne cède pas sous bronchodilatateur impose un ECG et une troponine."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe des symptômes respiratoires variables et une limitation expiratoire variable documentée.",
+       "Une hausse du VEMS d'au moins 12 pour cent et 200 mL après salbutamol confirme la réversibilité.",
+       "Une variabilité du DEP de plus de 10 pour cent sur deux semaines confirme une obstruction variable."
+      ],
+      "conduite_aigue": [
+       "Le salbutamol est donné à 4 à 10 bouffées par chambre toutes les 20 minutes pendant la première heure.",
+       "La prednisone 40 à 50 mg par jour pendant cinq à sept jours ne nécessite pas de décroissance.",
+       "L'oxygène vise une saturation de 93 à 95 pour cent dans l'exacerbation sévère.",
+       "Le sulfate de magnésium 2 g intraveineux est indiqué dans l'asthme aigu grave réfractaire."
+      ],
+      "protocole_lignes": [
+       "Crise légère à modérée | Salbutamol 4 à 10 bouffées de 100 microgrammes par chambre toutes les 20 minutes la première heure, ou budésonide-formotérol 1 à 2 inhalations | Prednisone 40 à 50 mg par jour 5 à 7 jours si réponse incomplète | Grossesse : traitement identique, l'hypoxie est plus …",
+       "1re ligne, paliers 1 et 2 | Budésonide-formotérol 200/6 microgrammes à la demande | Passage au palier 3 si plus de 2 jours de symptômes par semaine | Grossesse : budésonide préféré, poursuite du traitement ; pas d'adaptation rénale | Score ACT, nombre d'inhalations",
+       "2e ligne, paliers 3 et 4 | Budésonide-formotérol 200/6 microgrammes une à deux inhalations deux fois par jour en maintenance et secours | Maximum 8 inhalations par jour, temporairement 12 ; réévaluation à 3 mois | Sujet âgé : vérifier la capacité d'inhalation et préférer un dispositif adapté | …",
+       "3e ligne, palier 5 | Ajout de tiotropium 5 microgrammes par jour, puis biothérapie selon le phénotype | Adressage au pneumologue ; évaluation de la biothérapie à 4 mois | Grossesse : biothérapie à discuter avec le spécialiste ; tiotropium : prudence si DFGe < 30 | Exacerbations, corticoïdes oraux, …"
+      ],
+      "pkpd": [
+       "Salbutamol — 100 à 200 microgrammes à la demande ; en crise, 4 à 10 bouffées par chambre toutes les 20 minutes pendant la première heure.",
+       "Budésonide et formotérol — 200/6 microgrammes une à deux inhalations deux fois par jour en maintenance, plus une inhalation à la demande ; maximum 8 par jour, temporairement 12.",
+       "Prednisone — 40 à 50 mg une fois par jour le matin pendant 5 à 7 jours, sans décroissance.",
+       "Tiotropium — 5 microgrammes une fois par jour, soit deux bouffées de 2,5 microgrammes par inhalateur à brumisation.",
+       "Mépolizumab — 100 mg en injection sous-cutanée toutes les 4 semaines."
+      ],
+      "sources_suisses": [
+       "Swissmedic : Information professionnelle du salbutamol, du budésonide-formotérol, du tiotropium, de la prednisone et du mépolizumab",
+       "HCI Solutions : Compendium suisse des médicaments",
+       "Ligue pulmonaire suisse : Asthme : éducation thérapeutique, plan d'action et conseils aux patients",
+       "SUVA : Asthme professionnel : prévention et reconnaissance"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.5",
+      "colonnes": [
+       "Ligne ou palier",
+       "Molécule et posologie",
+       "Escalade et durée",
+       "Adaptations grossesse, sujet âgé, DFGe < 30",
+       "Surveillance"
+      ],
+      "lignes": [
+       [
+        "Crise légère à modérée",
+        "Salbutamol 4 à 10 bouffées de 100 microgrammes par chambre toutes les 20 minutes la première heure, ou budésonide-formotérol 1 à 2 inhalations",
+        "Prednisone 40 à 50 mg par jour 5 à 7 jours si réponse incomplète",
+        "Grossesse : traitement identique, l'hypoxie est plus dangereuse que les médicaments ; sujet âgé : surveiller tachycardie et kaliémie ; DFGe < 30 : pas d'adaptation",
+        "DEP et SpO2 à 1 heure"
+       ],
+       [
+        "1re ligne, paliers 1 et 2",
+        "Budésonide-formotérol 200/6 microgrammes à la demande",
+        "Passage au palier 3 si plus de 2 jours de symptômes par semaine",
+        "Grossesse : budésonide préféré, poursuite du traitement ; pas d'adaptation rénale",
+        "Score ACT, nombre d'inhalations"
+       ],
+       [
+        "2e ligne, paliers 3 et 4",
+        "Budésonide-formotérol 200/6 microgrammes une à deux inhalations deux fois par jour en maintenance et secours",
+        "Maximum 8 inhalations par jour, temporairement 12 ; réévaluation à 3 mois",
+        "Sujet âgé : vérifier la capacité d'inhalation et préférer un dispositif adapté",
+        "Technique d'inhalation, candidose, dysphonie"
+       ],
+       [
+        "3e ligne, palier 5",
+        "Ajout de tiotropium 5 microgrammes par jour, puis biothérapie selon le phénotype",
+        "Adressage au pneumologue ; évaluation de la biothérapie à 4 mois",
+        "Grossesse : biothérapie à discuter avec le spécialiste ; tiotropium : prudence si DFGe < 30",
+        "Exacerbations, corticoïdes oraux, éosinophiles"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "dx6",
+     "type": "profil",
+     "label": "Spasme œsophagien diffus",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur rétrosternale constrictive en avalant, surtout des liquides froids, oriente vers un spasme œsophagien, mais seulement après l'exclusion d'une coronaropathie.",
+     "si": "Le patient décrit des crises de douleur constrictive derrière le sternum, parfois en mangeant, avec une dysphagie intermittente.",
+     "geste": "Le médecin traite d'abord la crise comme une douleur thoracique inconnue avec ECG et troponine, soulage par la trinitrine 0,4 mg sublinguale hors inhibiteur de la phosphodiestérase 5, évite les opioïdes, conseille d'éviter les liquides froids et prescrit l'ésoméprazole 40 mg par jour si un reflux est possible.",
+     "mecanisme": {
+      "declencheur": "Le contrôle nerveux du muscle lisse œsophagien se dérègle.",
+      "cascade": "Des contractions simultanées et intenses remplacent le péristaltisme normal.",
+      "consequence_cible": "La douleur imite l'angor et cède souvent sous trinitrine ; une crise inhabituelle impose de nouveau l'ECG et la troponine."
+     },
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "K22.4",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une coronaropathie doit être exclue par ECG à 10 minutes et troponine hypersensible avant de retenir le diagnostic.",
+       "Dissection aortique, embolie pulmonaire et rupture œsophagienne sont les autres urgences à exclure.",
+       "Dysphagie progressive, amaigrissement, anémie ou hématémèse imposent une endoscopie rapide.",
+       "Une impaction alimentaire impose une endoscopie en urgence."
+      ],
+      "diagnostic": [
+       "Une coronaropathie doit être exclue par ECG à 10 minutes et troponine hypersensible avant de retenir le diagnostic.",
+       "Dissection aortique, embolie pulmonaire et rupture œsophagienne sont les autres urgences à exclure.",
+       "Dysphagie progressive, amaigrissement, anémie ou hématémèse imposent une endoscopie rapide."
+      ],
+      "conduite_aigue": [
+       "La crise est d'abord traitée comme une douleur thoracique inconnue, avec ECG, troponine et 144 si doute.",
+       "La trinitrine sublinguale soulage souvent la crise, mais reste contre-indiquée après un inhibiteur de la phosphodiestérase 5.",
+       "Les opioïdes sont à éviter, car ils aggravent les contractions spastiques de l'œsophage.",
+       "La rassurance et l'éviction des liquides froids réduisent l'intensité et la fréquence des crises."
+      ],
+      "protocole_lignes": [
+       "1re ligne | Ésoméprazole 40 mg par jour avant le petit-déjeuner si reflux possible ; éviction des déclencheurs | 8 semaines, puis dose minimale efficace | Relaxant du muscle lisse si échec | Grossesse : IPP utilisable ; sujet âgé et DFGe inférieur à 30 : pas d'adaptation",
+       "Crise aiguë | Trinitrine 0,4 mg sublinguale ou nifédipine 10 mg sublinguale ; paracétamol 1 g, maximum 3 à 4 g par jour | Prise ponctuelle | ECG et troponine si crise inhabituelle | Sujet âgé : risque d'hypotension, débuter à demi-dose ; grossesse : avis spécialisé",
+       "2e ligne | Diltiazem 60 à 90 mg 3 à 4 fois par jour ou nifédipine ou nitrés retard | 4 à 6 semaines, réévaluation | Tricyclique si douleur prédominante | Sujet âgé : surveiller pression et chutes ; DFGe inférieur à 30 : pas d'adaptation du diltiazem",
+       "2e ligne alternative | Amitriptyline 10 à 25 mg le soir ou trazodone 100 à 150 mg par jour | 6 à 8 semaines | Toxine botulique si échec | Sujet âgé : préférer la trazodone, ECG si QT ; grossesse : avis spécialisé"
+      ],
+      "pkpd": [
+       "Nifédipine (Adalat et génériques) — 10 mg par voie sublinguale lors d'une crise, ou 10 à 20 mg 30 minutes avant les repas ; DFGe < 30 : pas d'adaptation ; grossesse : avis spécialisé ; sujet âgé : …",
+       "Dinitrate d'isosorbide (Isoket et génériques) — 5 mg par voie sublinguale lors d'une crise ou 10 minutes avant un repas déclenchant ; forme retard possible en traitement de fond ; DFGe < 30 : pas …",
+       "Ésoméprazole (Nexium et génériques) — 40 mg par jour PO 30 minutes avant le petit-déjeuner pendant 8 semaines, puis dose minimale efficace ; DFGe < 30 : pas d'adaptation ; grossesse : utilisable si …",
+       "Toxine onabotulinique de type A (Botox) — 100 unités réparties dans la paroi de l'œsophage distal sous endoscopie ; réinjection après 3 à 6 mois si efficace ; DFGe < 30 : pas d'adaptation ; grossesse …",
+       "Amitriptyline (Saroten) — 10 mg le soir, augmentation à 25 mg selon la tolérance ; sujet âgé : 10 mg au maximum au début ; DFGe < 30 : pas d'adaptation habituelle, prudence ; grossesse : avis …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Adalat, Isoket, Nexium, Botox, Saroten (n° 66978)",
+       "HCI Solutions — Compendium suisse des médicaments : Compendium.ch : monographies des spécialités disponibles en Suisse",
+       "Société suisse de gastroentérologie : Standards suisses de manométrie haute résolution et d'endoscopie interventionnelle",
+       "International High-Resolution Manometry Working Group : Esophageal motility disorders on high-resolution manometry: Chicago classification version 4.0"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.6",
+      "colonnes": [
+       "Étape",
+       "Traitement et posologie",
+       "Durée et évaluation",
+       "Escalade",
+       "Adaptations"
+      ],
+      "lignes": [
+       [
+        "1re ligne",
+        "Ésoméprazole 40 mg par jour avant le petit-déjeuner si reflux possible ; éviction des déclencheurs",
+        "8 semaines, puis dose minimale efficace",
+        "Relaxant du muscle lisse si échec",
+        "Grossesse : IPP utilisable ; sujet âgé et DFGe inférieur à 30 : pas d'adaptation"
+       ],
+       [
+        "Crise aiguë",
+        "Trinitrine 0,4 mg sublinguale ou nifédipine 10 mg sublinguale ; paracétamol 1 g, maximum 3 à 4 g par jour",
+        "Prise ponctuelle",
+        "ECG et troponine si crise inhabituelle",
+        "Sujet âgé : risque d'hypotension, débuter à demi-dose ; grossesse : avis spécialisé"
+       ],
+       [
+        "2e ligne",
+        "Diltiazem 60 à 90 mg 3 à 4 fois par jour ou nifédipine ou nitrés retard",
+        "4 à 6 semaines, réévaluation",
+        "Tricyclique si douleur prédominante",
+        "Sujet âgé : surveiller pression et chutes ; DFGe inférieur à 30 : pas d'adaptation du diltiazem"
+       ],
+       [
+        "2e ligne alternative",
+        "Amitriptyline 10 à 25 mg le soir ou trazodone 100 à 150 mg par jour",
+        "6 à 8 semaines",
+        "Toxine botulique si échec",
+        "Sujet âgé : préférer la trazodone, ECG si QT ; grossesse : avis spécialisé"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "dx7",
+     "type": "profil",
+     "label": "Péricardite subaiguë ou chronique idiopathique/virale",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur thoracique aggravée par l'inspiration et le décubitus, soulagée penché en avant, avec un frottement, oriente vers une péricardite.",
+     "si": "Le patient, souvent jeune après une virose, décrit une douleur rétrosternale pleurale et positionnelle, parfois avec de la fièvre.",
+     "geste": "Le médecin prescrit l'aspirine 750 à 1000 mg ou l'ibuprofène 600 mg toutes les huit heures avec un IPP, ajoute la colchicine 0,5 mg une ou deux fois par jour selon le poids pendant trois mois, évite les corticoïdes précoces, hospitalise si la fièvre dépasse 38 °C ou si l'épanchement dépasse 20 mm, et compose le 144 devant une tamponnade.",
+     "mecanisme": {
+      "declencheur": "Un virus ou une maladie inflammatoire atteint le péricarde.",
+      "cascade": "Les feuillets inflammés frottent l'un contre l'autre et peuvent sécréter un épanchement.",
+      "consequence_cible": "La douleur positionnelle et le frottement apparaissent ; un épanchement abondant peut comprimer le cœur."
+     },
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "I30.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "La tamponnade impose le 144, une échocardiographie et une péricardiocentèse en urgence.",
+       "Une fièvre supérieure à 38 °C, un épanchement de plus de 20 mm ou l'échec des AINS imposent l'hospitalisation.",
+       "Une troponine élevée, une immunodépression ou une anticoagulation sont des facteurs mineurs de gravité.",
+       "Un sus-décalage convexe avec images en miroir oriente vers un infarctus et non vers une péricardite."
+      ],
+      "diagnostic": [
+       "Le diagnostic exige au moins deux critères ESC parmi douleur typique, frottement, ECG évocateur et épanchement.",
+       "L'ECG du stade I associe un sus-décalage concave diffus du ST et un sous-décalage du PQ.",
+       "En aVR, le ST est sous-décalé et le PQ sus-décalé."
+      ],
+      "conduite_aigue": [
+       "L'aspirine 750 à 1000 mg ou l'ibuprofène 600 mg toutes les huit heures sont associés à un IPP.",
+       "La colchicine 0,5 mg une ou deux fois par jour selon le poids est prescrite trois mois dès le premier épisode.",
+       "Le sportif interrompt la compétition au moins trois mois, et trois à six mois en cas de myopéricardite.",
+       "Les corticoïdes précoces augmentent le risque de récidive et sont réservés aux échecs ou contre-indications."
+      ],
+      "protocole_lignes": [
+       "1re ligne | Aspirine 750 à 1000 mg toutes les 8 heures ou ibuprofène 600 mg toutes les 8 heures, avec pantoprazole 20 à 40 mg | 1 à 2 semaines à pleine dose, puis décroissance selon la CRP | Grossesse : AINS jusqu'à 20 semaines puis prednisone ; sujet âgé : aspirine préférée ; DFGe < 30 : AINS …",
+       "1re ligne associée | Colchicine 0,5 mg une fois par jour si moins de 70 kg, deux fois par jour si 70 kg ou plus | 3 mois pour un premier épisode, au moins 6 mois pour une récidive | Grossesse : déconseillée selon l'ESC 2015, à discuter ; sujet âgé : demi-dose ; DFGe < 30 : réduction ou éviction | …",
+       "2e ligne | Prednisone 0,2 à 0,5 mg par kg par jour avec colchicine | Décroissance très lente sous 15 mg par jour | Grossesse : prednisone utilisable ; sujet âgé : calcium, vitamine D ; pas d'adaptation rénale | Glycémie, pression artérielle, densitométrie",
+       "3e ligne | Anakinra 100 mg par jour en sous-cutané, ou azathioprine, ou immunoglobulines intraveineuses | Formes réfractaires, plusieurs mois, centre spécialisé | Anakinra : espacer les injections si DFGe < 30 ; grossesse : avis spécialisé | Neutrophiles, infections, CRP"
+      ],
+      "pkpd": [
+       "Colchicine — 0,5 mg une fois par jour si moins de 70 kg, 0,5 mg deux fois par jour si 70 kg ou plus ; 3 mois pour un premier épisode, au moins 6 mois en cas de récidive.",
+       "Acide acétylsalicylique — 750 à 1000 mg toutes les 8 heures pendant 1 à 2 semaines, puis décroissance de 250 à 500 mg toutes les 1 à 2 semaines.",
+       "Ibuprofène — 600 mg toutes les 8 heures pendant 1 à 2 semaines, puis décroissance de 200 à 400 mg toutes les 1 à 2 semaines selon la CRP.",
+       "Prednisone — 0,2 à 0,5 mg par kg par jour, puis décroissance très lente par paliers de 1 à 2,5 mg toutes les 2 à 6 semaines sous 15 mg.",
+       "Anakinra — 100 mg une fois par jour en injection sous-cutanée, pendant plusieurs mois avec décroissance progressive."
+      ],
+      "sources_suisses": [
+       "Swissmedic : Information professionnelle de la colchicine, de l'aspirine, de l'ibuprofène, de la prednisone et de l'anakinra",
+       "HCI Solutions : Compendium suisse des médicaments",
+       "Société suisse de cardiologie : Recommandations de la Société suisse de cardiologie, adoption des recommandations ESC",
+       "Swiss Olympic et Société suisse de médecine du sport : Médecine du sport et reprise après myocardite ou péricardite"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.7",
+      "colonnes": [
+       "Ligne",
+       "Molécule et posologie",
+       "Escalade et durée",
+       "Adaptations grossesse, sujet âgé, DFGe < 30",
+       "Surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne",
+        "Aspirine 750 à 1000 mg toutes les 8 heures ou ibuprofène 600 mg toutes les 8 heures, avec pantoprazole 20 à 40 mg",
+        "1 à 2 semaines à pleine dose, puis décroissance selon la CRP",
+        "Grossesse : AINS jusqu'à 20 semaines puis prednisone ; sujet âgé : aspirine préférée ; DFGe < 30 : AINS contre-indiqués",
+        "Douleur, CRP toutes les 1 à 2 semaines, tolérance digestive"
+       ],
+       [
+        "1re ligne associée",
+        "Colchicine 0,5 mg une fois par jour si moins de 70 kg, deux fois par jour si 70 kg ou plus",
+        "3 mois pour un premier épisode, au moins 6 mois pour une récidive",
+        "Grossesse : déconseillée selon l'ESC 2015, à discuter ; sujet âgé : demi-dose ; DFGe < 30 : réduction ou éviction",
+        "Diarrhée, transaminases, créatine kinase, interactions"
+       ],
+       [
+        "2e ligne",
+        "Prednisone 0,2 à 0,5 mg par kg par jour avec colchicine",
+        "Décroissance très lente sous 15 mg par jour",
+        "Grossesse : prednisone utilisable ; sujet âgé : calcium, vitamine D ; pas d'adaptation rénale",
+        "Glycémie, pression artérielle, densitométrie"
+       ],
+       [
+        "3e ligne",
+        "Anakinra 100 mg par jour en sous-cutané, ou azathioprine, ou immunoglobulines intraveineuses",
+        "Formes réfractaires, plusieurs mois, centre spécialisé",
+        "Anakinra : espacer les injections si DFGe < 30 ; grossesse : avis spécialisé",
+        "Neutrophiles, infections, CRP"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "dx8",
+     "type": "profil",
+     "label": "Hernie hiatale volumineuse symptomatique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une gêne post-prandiale avec plénitude, régurgitations ou anémie chez un sujet âgé oriente vers une hernie hiatale volumineuse ; la triade de Borchardt signe un volvulus.",
+     "si": "Le sujet âgé ressent une gêne ou une oppression après les repas, une plénitude, parfois une dyspnée post-prandiale ou une anémie ferriprive.",
+     "geste": "Le médecin enregistre d'abord un ECG avec une troponine devant une douleur brutale, prescrit l'alginate 10 à 20 mL après les repas et au coucher et le pantoprazole 40 mg par jour, demande une gastroscopie devant une dysphagie, une perte de poids ou une anémie, et adresse un volvulus en chirurgie urgente après jeûne et sonde nasogastrique.",
+     "mecanisme": {
+      "declencheur": "L'orifice hiatal du diaphragme s'élargit avec l'âge et la pression abdominale.",
+      "cascade": "L'estomac remonte dans le thorax et peut tourner sur son axe.",
+      "consequence_cible": "La gêne post-prandiale et l'anémie s'installent ; le volvulus étrangle l'estomac et impose la chirurgie."
+     },
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "K44.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "La triade de Borchardt associe douleur brutale, vomissements improductifs et impossibilité de passer une sonde.",
+       "Une douleur thoracique brutale impose d'abord un ECG en dix minutes et une troponine ultrasensible.",
+       "Fièvre, lactates élevés ou pneumomédiastin orientent vers une nécrose ou une perforation gastrique.",
+       "Une dysphagie, une perte de poids ou une anémie ferriprive imposent une gastroscopie rapide."
+      ],
+      "diagnostic": [
+       "Une distance de plus de deux centimètres entre la ligne Z et l'empreinte diaphragmatique confirme une hernie par glissement.",
+       "Le transit baryté précise la taille du sac et révèle un volvulus organo-axial.",
+       "Le scanner thoraco-abdominal est l'examen de choix des hernies volumineuses et compliquées."
+      ],
+      "conduite_aigue": [
+       "L'alginate 10 à 20 mL et la position debout soulagent la gêne post-prandiale non compliquée.",
+       "Le volvulus impose jeûne, décompression par sonde nasogastrique et chirurgie urgente.",
+       "La chirurgie urgente réduit l'estomac, résèque le sac et ferme les piliers du diaphragme.",
+       "Une hémorragie impose un IPP intraveineux et une gastroscopie dans les 24 heures."
+      ],
+      "protocole_lignes": [
+       "1re ligne | Mesures hygiéno-diététiques, alginate 10 à 20 mL après les repas et au coucher, paracétamol 1 g si douleur | Continu ; réévaluation à 2 à 6 semaines | Grossesse : alginate autorisé ; sujet âgé : attention à l'apport sodé ; DFGe < 30 : prudence avec le sodium | Symptômes, poids",
+       "2e ligne | Pantoprazole 40 mg par jour 30 minutes avant le petit-déjeuner | 8 semaines puis dose minimale efficace | Grossesse : oméprazole préféré ; sujet âgé : vitamine B12 et magnésium ; pas d'adaptation rénale | Cicatrisation, magnésium, B12",
+       "Anémie associée | Fer polymaltose 100 mg par jour ou carboxymaltose ferrique 500 à 1000 mg en perfusion | Fer intraveineux si intolérance ou anémie sévère ; contrôle à 3 mois | Grossesse : fer intraveineux possible après le premier trimestre ; DFGe < 30 : fer intraveineux préféré | Hémoglobine, …",
+       "3e ligne | Cure laparoscopique : réduction, excision du sac, fermeture des piliers et fundoplicature de Nissen ou de Toupet | Hernie para-œsophagienne symptomatique ou anémie récidivante | Sujet âgé : évaluation de la fragilité, gastropexie si risque élevé ; grossesse : chirurgie différée sauf …"
+      ],
+      "pkpd": [
+       "Pantoprazole — 40 mg une fois par jour 30 minutes avant le petit-déjeuner pendant 8 semaines, puis 20 mg en entretien.",
+       "Alginate de sodium et bicarbonate de sodium — 10 à 20 mL après les repas et au coucher, jusqu'à quatre fois par jour.",
+       "Complexe hydroxyde ferrique polymaltose — 100 mg par jour pendant ou après le repas, pendant 3 mois après la normalisation de l'hémoglobine.",
+       "Carboxymaltose ferrique — 500 à 1000 mg en perfusion de 15 minutes, maximum 1000 mg par semaine, selon le déficit en fer.",
+       "Paracétamol — 1 g toutes les 6 heures si nécessaire, maximum 4 g par jour, ou 3 g chez le sujet âgé ou dénutri."
+      ],
+      "sources_suisses": [
+       "Swissmedic : Information professionnelle du pantoprazole, des alginates, du fer polymaltose et du carboxymaltose ferrique",
+       "HCI Solutions : Compendium suisse des médicaments",
+       "Smarter Medicine – Choosing Wisely Switzerland : Listes Top 5 de gastro-entérologie et de médecine interne générale",
+       "Consensus international de Lyon : Updates to the modern diagnosis of GERD: Lyon consensus 2.0"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.8",
+      "colonnes": [
+       "Ligne",
+       "Molécule ou geste et posologie",
+       "Escalade et durée",
+       "Adaptations grossesse, sujet âgé, DFGe < 30",
+       "Surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne",
+        "Mesures hygiéno-diététiques, alginate 10 à 20 mL après les repas et au coucher, paracétamol 1 g si douleur",
+        "Continu ; réévaluation à 2 à 6 semaines",
+        "Grossesse : alginate autorisé ; sujet âgé : attention à l'apport sodé ; DFGe < 30 : prudence avec le sodium",
+        "Symptômes, poids"
+       ],
+       [
+        "2e ligne",
+        "Pantoprazole 40 mg par jour 30 minutes avant le petit-déjeuner",
+        "8 semaines puis dose minimale efficace",
+        "Grossesse : oméprazole préféré ; sujet âgé : vitamine B12 et magnésium ; pas d'adaptation rénale",
+        "Cicatrisation, magnésium, B12"
+       ],
+       [
+        "Anémie associée",
+        "Fer polymaltose 100 mg par jour ou carboxymaltose ferrique 500 à 1000 mg en perfusion",
+        "Fer intraveineux si intolérance ou anémie sévère ; contrôle à 3 mois",
+        "Grossesse : fer intraveineux possible après le premier trimestre ; DFGe < 30 : fer intraveineux préféré",
+        "Hémoglobine, ferritine, phosphate sous carboxymaltose"
+       ],
+       [
+        "3e ligne",
+        "Cure laparoscopique : réduction, excision du sac, fermeture des piliers et fundoplicature de Nissen ou de Toupet",
+        "Hernie para-œsophagienne symptomatique ou anémie récidivante",
+        "Sujet âgé : évaluation de la fragilité, gastropexie si risque élevé ; grossesse : chirurgie différée sauf urgence",
+        "Dysphagie, récidive, nutrition"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "dx9",
+     "type": "profil",
+     "label": "Hyperventilation chronique dysfonctionnelle",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une gêne thoracique avec soupirs fréquents et sensation de manque d'air sans cause organique oriente vers une hyperventilation dysfonctionnelle.",
+     "si": "Le patient décrit une gêne respiratoire chronique, des soupirs, des paresthésies et une fatigue, avec un examen et une SpO2 normaux.",
+     "geste": "Le médecin traite d'abord la crise comme une douleur thoracique inconnue avec ECG, saturation et glycémie, explique le mécanisme bénin, guide une respiration lente, nasale et abdominale, déconseille le sac en papier et prescrit une physiothérapie respiratoire selon la méthode de Papworth.",
+     "mecanisme": {
+      "declencheur": "Une habitude respiratoire anormale s'installe, souvent après un stress ou une maladie respiratoire.",
+      "cascade": "La ventilation excessive abaisse la PaCO2 et entretient les symptômes.",
+      "consequence_cible": "La gêne, les paresthésies et l'anxiété se renforcent mutuellement ; la rééducation respiratoire rompt ce cercle."
+     },
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "R06.4",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une douleur thoracique impose d'abord ECG à 10 minutes, troponine 0/1 heure et score HEART.",
+       "L'embolie pulmonaire provoque aussi une hypocapnie ; les scores de Wells et PERC et le gradient alvéolo-artériel orientent.",
+       "Désaturation à l'effort, anomalie auscultatoire, hémoptysie et perte de poids imposent un bilan organique.",
+       "Une respiration de Kussmaul d'acidose métabolique imite une hyperventilation anxieuse : glycémie et gazométrie tranchent."
+      ],
+      "diagnostic": [
+       "Une douleur thoracique impose d'abord ECG à 10 minutes, troponine 0/1 heure et score HEART.",
+       "L'embolie pulmonaire provoque aussi une hypocapnie ; les scores de Wells et PERC et le gradient alvéolo-artériel orientent.",
+       "Désaturation à l'effort, anomalie auscultatoire, hémoptysie et perte de poids imposent un bilan organique."
+      ],
+      "conduite_aigue": [
+       "La crise est d'abord traitée comme une douleur thoracique inconnue, avec ECG, saturation et glycémie.",
+       "La réassurance et l'explication du mécanisme bénin constituent le traitement principal de la crise.",
+       "La respiration lente, nasale et abdominale avec expiration prolongée diminue les symptômes en quelques minutes.",
+       "Le sac en papier est déconseillé, car il provoque une hypoxémie et retarde le diagnostic d'une cause organique."
+      ],
+      "protocole_lignes": [
+       "Crise aiguë | Exclusion organique, réassurance, respiration lente et nasale ; paracétamol 1 g si douleur, maximum 3 à 4 g par jour | Quelques minutes | Lorazépam 1 mg ponctuel si panique sévère | Grossesse : hyperventilation physiologique à expliquer ; sujet âgé : rechercher une cause organique",
+       "1re ligne | Physiothérapie respiratoire spécialisée, méthode de Papworth | 5 à 9 séances sur 2 à 3 mois | TCC si anxiété persistante | Sujet âgé : séances adaptées à la mobilité ; DFGe inférieur à 30 : aucune contre-indication",
+       "2e ligne | Thérapie cognitivo-comportementale | 8 à 16 séances hebdomadaires | ISRS si trouble anxieux | Grossesse : TCC à privilégier",
+       "Trouble anxieux associé | Sertraline 25 à 50 mg puis 50 à 200 mg par jour ou escitalopram 5 à 10 mg puis 10 à 20 mg par jour | Effet à 4 à 6 semaines, durée de 6 à 12 mois après rémission | Avis psychiatrique si échec | Sujet âgé : escitalopram au maximum 10 mg ; grossesse : sertraline à privilégier"
+      ],
+      "pkpd": [
+       "Sertraline (Zoloft) — 25 mg par jour pendant 1 semaine, puis 50 mg, augmentation jusqu'à 200 mg par jour selon la réponse ; sujet âgé : débuter à 25 mg ; DFGe < 30 : pas d'adaptation ; grossesse : …",
+       "Escitalopram (Cipralex) — 5 mg par jour pendant 1 semaine dans le trouble panique, puis 10 mg, au maximum 20 mg ; sujet âgé : au maximum 10 mg ; DFGe < 30 : prudence ; grossesse : avis spécialisé",
+       "Lorazépam (Temesta) — 0,5 à 1 mg par voie orale ou sublinguale en prise unique lors d'une crise de panique sévère ; durée maximale de quelques jours ; sujet âgé : 0,5 mg ; DFGe < 30 : prudence ; …",
+       "Paracétamol (Dafalgan) — 1 g toutes les 6 heures si nécessaire, maximum 4 g par jour ; maximum 3 g si sujet âgé fragile, dénutrition ou hépatopathie ; DFGe < 30 : intervalle de 6 à 8 heures ; …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Zoloft (n° 52251), Cipralex (n° 55961), Temesta (n° 36203), Dafalgan (n° 47503)",
+       "HCI Solutions — Compendium suisse des médicaments : Compendium.ch : monographies des spécialités disponibles en Suisse",
+       "Physioswiss — Association suisse de physiothérapie : Physiothérapie respiratoire et rééducation de la respiration",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes Top 5 de la médecine interne générale"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.9",
+      "colonnes": [
+       "Étape",
+       "Traitement et modalités",
+       "Durée et évaluation",
+       "Escalade",
+       "Adaptations"
+      ],
+      "lignes": [
+       [
+        "Crise aiguë",
+        "Exclusion organique, réassurance, respiration lente et nasale ; paracétamol 1 g si douleur, maximum 3 à 4 g par jour",
+        "Quelques minutes",
+        "Lorazépam 1 mg ponctuel si panique sévère",
+        "Grossesse : hyperventilation physiologique à expliquer ; sujet âgé : rechercher une cause organique"
+       ],
+       [
+        "1re ligne",
+        "Physiothérapie respiratoire spécialisée, méthode de Papworth",
+        "5 à 9 séances sur 2 à 3 mois",
+        "TCC si anxiété persistante",
+        "Sujet âgé : séances adaptées à la mobilité ; DFGe inférieur à 30 : aucune contre-indication"
+       ],
+       [
+        "2e ligne",
+        "Thérapie cognitivo-comportementale",
+        "8 à 16 séances hebdomadaires",
+        "ISRS si trouble anxieux",
+        "Grossesse : TCC à privilégier"
+       ],
+       [
+        "Trouble anxieux associé",
+        "Sertraline 25 à 50 mg puis 50 à 200 mg par jour ou escitalopram 5 à 10 mg puis 10 à 20 mg par jour",
+        "Effet à 4 à 6 semaines, durée de 6 à 12 mois après rémission",
+        "Avis psychiatrique si échec",
+        "Sujet âgé : escitalopram au maximum 10 mg ; grossesse : sertraline à privilégier"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "dx10",
+     "type": "profil",
+     "label": "Cardiomyopathie hypertrophique (CMH) avec gêne thoracique d'effort",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une gêne thoracique d'effort avec syncope, souffle systolique ou mort subite familiale chez un sujet jeune oriente vers une cardiomyopathie hypertrophique.",
+     "si": "Le jeune adulte ou le sportif ressent une gêne, une dyspnée ou un malaise à l'effort, avec un souffle qui augmente debout ou à la manœuvre de Valsalva.",
+     "geste": "Le médecin fait arrêter le sport après une syncope d'effort, demande une échocardiographie, prescrit le bisoprolol 2,5 à 10 mg par jour dans la forme obstructive, évite les dérivés nitrés et les inotropes, corrige une hypotension obstructive par un remplissage prudent et la phényléphrine, et discute un défibrillateur selon le score HCM Risk-SCD.",
+     "mecanisme": {
+      "declencheur": "Une mutation des protéines du sarcomère épaissit le myocarde.",
+      "cascade": "Le septum hypertrophié gêne l'éjection, et le myocarde épais manque d'oxygène à l'effort.",
+      "consequence_cible": "La gêne d'effort, la syncope et la mort subite par arythmie menacent ; le défibrillateur protège les patients à haut risque."
+     },
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "faits_fiche_auditee": {
+      "cim": "I42.1",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une syncope pendant l'effort chez un jeune sportif impose l'arrêt immédiat du sport et un bilan complet.",
+       "Tachycardie ventriculaire non soutenue, septum d'au moins 30 mm et mort subite familiale augmentent le risque.",
+       "Une fibrose d'au moins 15 % à l'IRM ou un anévrisme apical justifient la discussion d'un défibrillateur.",
+       "Une fibrillation atriale impose une anticoagulation quel que soit le score CHA2DS2-VASc."
+      ],
+      "diagnostic": [
+       "Une syncope pendant l'effort chez un jeune sportif impose l'arrêt immédiat du sport et un bilan complet.",
+       "Tachycardie ventriculaire non soutenue, septum d'au moins 30 mm et mort subite familiale augmentent le risque.",
+       "Une fibrose d'au moins 15 % à l'IRM ou un anévrisme apical justifient la discussion d'un défibrillateur."
+      ],
+      "conduite_aigue": [
+       "L'arrêt cardiaque se traite par massage immédiat et défibrillation précoce selon l'algorithme standard.",
+       "Une mort subite récupérée impose un défibrillateur implantable en prévention secondaire.",
+       "L'hypotension obstructive se traite par remplissage prudent et vasoconstricteur, jamais par dobutamine.",
+       "La forme obstructive impose d'éviter dérivés nitrés et inotropes, et de corriger une hypotension par phényléphrine."
+      ],
+      "protocole_lignes": [
+       "Forme obstructive symptomatique | Bisoprolol 2,5 à 10 mg par jour ou métoprolol 50 à 200 mg par jour | Vérapamil 120 à 480 mg par jour si bêtabloquant inefficace ou mal toléré | Mavacamten 2,5 à 15 mg par jour ; myectomie ou alcoolisation septale si gradient d'au moins 50 mmHg | Traitement au long …",
+       "Prévention de la mort subite | Calcul du score HCM Risk-SCD à chaque bilan | Défibrillateur si risque d'au moins 6 % à 5 ans ; discussion entre 4 et 6 % | Défibrillateur en prévention secondaire après arrêt ou tachycardie soutenue | Contrôle de l'appareil tous les 3 à 6 mois",
+       "Fibrillation atriale | Apixaban 5 mg deux fois par jour quel que soit le score CHA2DS2-VASc | Bêtabloquant ou vérapamil pour la fréquence ; amiodarone 200 mg par jour pour le rythme | Ablation par cathéter si récidives symptomatiques | DFGe 15 à 29 : apixaban 2,5 mg deux fois par jour ; grossesse : …",
+       "Hypotension liée à l'obstruction | NaCl 0,9 % 250 à 500 mL IV | Phényléphrine ou noradrénaline IV | Échocardiographie urgente, soins intensifs | Dobutamine et dérivés nitrés contre-indiqués"
+      ],
+      "pkpd": [
+       "Bisoprolol (Concor et génériques) — 2,5 mg par jour puis titration jusqu'à 10 mg ; DFGe inférieur à 20 : maximum 10 mg ; sujet âgé : titration lente ; grossesse : métoprolol préféré",
+       "Vérapamil (Isoptin et génériques) — 40 mg trois fois par jour puis jusqu'à 480 mg par jour ; insuffisance hépatique : réduire ; DFGe inférieur à 30 : prudence ; grossesse : prudence",
+       "Mavacamten (Camzyos) — Début à 5 mg par jour, puis 2,5 à 15 mg selon l'échocardiographie ; DFGe inférieur à 30 : données limitées ; grossesse : contre-indiqué",
+       "Amiodarone (Cordarone et génériques) — Arrêt : 300 mg IV après le 3e choc ; entretien : 200 mg par jour après charge ; DFGe inférieur à 30 : sans adaptation ; grossesse : à éviter",
+       "Apixaban (Eliquis) — 5 mg deux fois par jour ; 2,5 mg deux fois par jour si deux critères parmi âge d'au moins 80 ans, poids d'au plus 60 kg, créatinine d'au moins 133 µmol/L ; DFGe 15 à 29 : 2,5 mg …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : bisoprolol, vérapamil, mavacamten, amiodarone, apixaban",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des bêtabloquants, inhibiteurs calciques, inhibiteurs de la myosine et anticoagulants oraux …",
+       "Swiss Olympic et Société suisse de médecine du sport : Recommandations sur le dépistage cardiologique des athlètes",
+       "Académie suisse des sciences médicales (ASSM) : Directives médico-éthiques : constat du décès en vue de la transplantation et mesures de réanimation"
+      ]
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.10",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Forme obstructive symptomatique",
+        "Bisoprolol 2,5 à 10 mg par jour ou métoprolol 50 à 200 mg par jour",
+        "Vérapamil 120 à 480 mg par jour si bêtabloquant inefficace ou mal toléré",
+        "Mavacamten 2,5 à 15 mg par jour ; myectomie ou alcoolisation septale si gradient d'au moins 50 mmHg",
+        "Traitement au long cours ; grossesse : métoprolol, mavacamten contre-indiqué ; sujet âgé : titration lente"
+       ],
+       [
+        "Prévention de la mort subite",
+        "Calcul du score HCM Risk-SCD à chaque bilan",
+        "Défibrillateur si risque d'au moins 6 % à 5 ans ; discussion entre 4 et 6 %",
+        "Défibrillateur en prévention secondaire après arrêt ou tachycardie soutenue",
+        "Contrôle de l'appareil tous les 3 à 6 mois"
+       ],
+       [
+        "Fibrillation atriale",
+        "Apixaban 5 mg deux fois par jour quel que soit le score CHA2DS2-VASc",
+        "Bêtabloquant ou vérapamil pour la fréquence ; amiodarone 200 mg par jour pour le rythme",
+        "Ablation par cathéter si récidives symptomatiques",
+        "DFGe 15 à 29 : apixaban 2,5 mg deux fois par jour ; grossesse : héparine de bas poids moléculaire"
+       ],
+       [
+        "Hypotension liée à l'obstruction",
+        "NaCl 0,9 % 250 à 500 mL IV",
+        "Phényléphrine ou noradrénaline IV",
+        "Échocardiographie urgente, soins intensifs",
+        "Dobutamine et dérivés nitrés contre-indiqués"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucun drapeau rouge"
+  },
+  {
+   "de": "dx11",
+   "vers": "dx15",
+   "type": "transverse",
+   "label": "douleur thoracique aiguë"
+  },
+  {
+   "de": "dx12",
+   "vers": "dx13",
+   "type": "transverse",
+   "label": "douleur pleurale et dyspnée"
+  },
+  {
+   "de": "dx14",
+   "vers": "dx7",
+   "type": "transverse",
+   "label": "myopéricardite"
+  },
+  {
+   "de": "dx3",
+   "vers": "dx10",
+   "type": "transverse",
+   "label": "gêne d'effort"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx6",
+   "type": "transverse",
+   "label": "douleur œsophagienne"
+  },
+  {
+   "de": "dx8",
+   "vers": "dx1",
+   "type": "transverse",
+   "label": "reflux"
+  },
+  {
+   "de": "dx2",
+   "vers": "dx9",
+   "type": "transverse",
+   "label": "hyperventilation"
+  },
+  {
+   "de": "dx3",
+   "vers": "dx11",
+   "type": "retour",
+   "label": "angor crescendo ou de repos"
+  },
+  {
+   "de": "dx2",
+   "vers": "dx11",
+   "type": "retour",
+   "label": "première crise tardive"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx12",
+   "type": "retour",
+   "label": "dyspnée ou hypoxémie"
+  },
+  {
+   "de": "dx9",
+   "vers": "dx12",
+   "type": "retour",
+   "label": "gradient alvéolo-artériel élevé"
+  },
+  {
+   "de": "dx6",
+   "vers": "dx11",
+   "type": "retour",
+   "label": "crise inhabituelle"
+  },
+  {
+   "de": "dx7",
+   "vers": "dx11",
+   "type": "retour",
+   "label": "sus-décalage convexe"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

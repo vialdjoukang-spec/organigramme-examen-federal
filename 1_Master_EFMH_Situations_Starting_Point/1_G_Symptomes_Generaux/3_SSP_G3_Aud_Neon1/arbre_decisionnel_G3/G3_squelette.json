@@ -1,0 +1,643 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 3,
+  "code": "G3",
+  "titre": "Soif excessive, polydipsie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/1_G_Symptomes_Generaux/3_SSP_G3_Aud_Neon1/json_G3_audité_1X_neon",
+  "regle_or": "Le médecin ferme d'abord les urgences métaboliques et électrolytiques, puis la calcémie et l'hypophyse, puis les causes chroniques simples, et n'explore la polyurie hypotonique qu'à la fin, par la copeptine."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une soif excessive ou une consommation excessive de liquides.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "G3 · Soif excessive, polydipsie",
+     "court": "Le médecin distingue d'emblée la soif avec polyurie de la simple bouche sèche.",
+     "si": "Le patient boit beaucoup, se lève la nuit pour uriner ou décrit une bouche sèche permanente.",
+     "geste": "Le médecin entre dans la cascade par l'évaluation vitale et la glycémie capillaire.",
+     "src": "Phase_A §1, §10",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "mecanisme": {
+      "declencheur": "La soif naît des osmorécepteurs hypothalamiques ou d'une bouche sèche.",
+      "cascade": "Une perte d'eau rénale, une hyperosmolalité ou un tarissement salivaire stimulent la prise de boisson.",
+      "consequence_cible": "Le médecin sépare la polyurie de la xérostomie, puis la polyurie osmotique de la polyurie hypotonique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il instable, confus ou en acidose ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · glycémie capillaire · natrémie stat",
+     "court": "Le médecin mesure constantes, glycémie et natrémie avant toute autre question ; des convulsions ou une confusion grave signent une urgence immédiate.",
+     "si": "Des vomissements, une respiration de Kussmaul, une obnubilation, une hypotension, une confusion ou des convulsions accompagnent la soif.",
+     "geste": "Le médecin mesure les constantes, la glycémie capillaire, la cétonémie, la natrémie, la kaliémie et la calcémie corrigée, puis oriente vers la branche d'urgence correspondante. Des convulsions ou une confusion grave imposent le déchocage immédiat ; si la natrémie est basse, il perfuse sans attendre 150 mL de NaCl 3 % IV en 20 minutes.",
+     "src": "Phase_A §10",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "mecanisme": {
+      "declencheur": "Une hyperglycémie majeure ou un désordre de la natrémie peut menacer le cerveau.",
+      "cascade": "L'osmolalité plasmatique déplace l'eau entre les compartiments et lèse les neurones.",
+      "consequence_cible": "La glycémie et la natrémie mesurées d'emblée orientent vers la branche d'urgence."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences métaboliques et électrolytiques",
+   "question": "Une hyperglycémie grave ou un désordre de la natrémie menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "acido",
+     "type": "rouge",
+     "label": "Acidocétose diabétique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "court": "Kussmaul et glycémie ≥ 11,1 mmol/L, ou un inhibiteur du SGLT2 quelle que soit la glycémie, font doser cétonémie, gaz veineux et kaliémie.",
+     "si": "Des vomissements, une respiration de Kussmaul ou une obnubilation s'associent à une glycémie capillaire d'au moins 11,1 mmol/L, ou surviennent sous inhibiteur du SGLT2 même avec une glycémie normale (forme euglycémique, près de 10 % des acidocétoses).",
+     "geste": "Le médecin dose le bêta-hydroxybutyrate, les gaz du sang veineux et la kaliémie, puis réhydrate par NaCl 0,9 % avant toute insuline. Si K+ < 3,3 mmol/L, il diffère l'insuline et perfuse d'abord du KCl à 20 à 40 mmol/h jusqu'à K+ ≥ 3,3 mmol/L ; il lance ensuite l'insuline à 0,1 UI/kg/h sans bolus.",
+     "src": "Phase_A §10 ; DX.14",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "mecanisme": {
+      "declencheur": "Le rapport insuline sur glucagon s'effondre.",
+      "cascade": "La lipase hormono-sensible et la CPT-1 détournent l'acétyl-CoA vers la cétogenèse.",
+      "consequence_cible": "L'acidose et la diurèse osmotique déshydratent et vident le potassium intracellulaire ; le NaCl 0,9 %, le KCl si K+ < 3,3 mmol/L, puis l'insuline bloquent la cétogenèse sans arrêt cardiaque hypokaliémique."
+     }
+    },
+    {
+     "id": "hhs",
+     "type": "rouge",
+     "label": "État hyperosmolaire",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "court": "Une hyperglycémie majeure sans acidose franche impose le NaCl 0,9 % seul en première heure, puis une insuline à faible débit.",
+     "si": "Une hyperglycémie majeure s'accompagne d'une déshydratation profonde et d'une obnubilation, sans acidose franche.",
+     "geste": "Le médecin perfuse le NaCl 0,9 % seul pendant la première heure, avant toute insuline. Il diffère l'insuline si K+ < 3,3 mmol/L, puis la débute à 0,05 UI/kg/h sans bolus seulement quand la baisse glycémique sous solutés seuls devient inférieure à 3,0 mmol/L/h (sauf cétonémie > 1,0 mmol/L) ; il limite la baisse de la natrémie à 10 mmol/L par 24 h au plus.",
+     "src": "Phase_A §10 ; DX.15",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "mecanisme": {
+      "declencheur": "Une insulinémie résiduelle bloque la lipolyse sans contrôler la glycémie.",
+      "cascade": "L'hyperglycémie majeure entraîne une diurèse osmotique prolongée.",
+      "consequence_cible": "L'hyperosmolalité obnubile sans acidose franche ; le remplissage seul en première heure précède l'insuline."
+     }
+    },
+    {
+     "id": "hyperna",
+     "type": "rouge",
+     "label": "Hypernatrémie sévère",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "court": "Une natrémie ≥ 150 mmol/L avec des urines diluées signe la décompensation ; hypotension et somnolence en marquent la gravité.",
+     "si": "La natrémie atteint 150 mmol/L avec une osmolalité urinaire inférieure à 300 mOsm/kg ; une hypotension, une tachycardie ou une somnolence en signent la gravité.",
+     "geste": "Le médecin fait boire de l'eau au patient conscient ; si le patient ne peut pas boire, il perfuse du glucose 5 % IV selon le déficit en eau libre. Il réserve un bolus de NaCl 0,9 % 500 mL à l'hypovolémie sévère, limite la baisse de la natrémie à 0,5 mmol/L/h et 10 mmol/L/24 h, et injecte la desmopressine 1 à 4 µg IV ou IM si un déficit en AVP est en cause.",
+     "src": "Phase_A §10 ; DX.16",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "mecanisme": {
+      "declencheur": "L'eau libre manque, par perte rénale ou faute d'accès à la boisson.",
+      "cascade": "L'hyperosmolalité déshydrate les neurones.",
+      "consequence_cible": "La confusion et l'hypotension apparaissent ; l'eau libre, donnée lentement par la bouche ou par le glucose 5 % IV, corrige le déficit sans œdème cérébral."
+     }
+    },
+    {
+     "id": "hypona",
+     "type": "rouge",
+     "label": "Intoxication à l'eau",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "urgent",
+     "court": "Une hyponatrémie symptomatique impose l'arrêt des boissons et des bolus de 150 mL de NaCl 3 %.",
+     "si": "Une confusion ou des convulsions surviennent chez un grand buveur d'eau, ou sous thiazidique ou desmopressine.",
+     "geste": "Le médecin mesure la natrémie en urgence et interdit toute boisson. Devant des symptômes sévères, il perfuse 150 mL de NaCl 3 % IV en 20 minutes, contrôle la natrémie et répète le bolus deux fois au maximum jusqu'à une hausse de 5 mmol/L ; il limite la hausse à 10 mmol/L les 24 premières heures, puis à 8 mmol/L par 24 h.",
+     "src": "Phase_A §10 ; DX.18",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "mecanisme": {
+      "declencheur": "L'apport d'eau dépasse la capacité d'excrétion rénale, limitée par l'apport en solutés.",
+      "cascade": "L'eau entre dans les neurones et crée un œdème cérébral.",
+      "consequence_cible": "Confusion et convulsions apparaissent ; l'arrêt des boissons et le NaCl 3 % retirent l'eau du cerveau."
+     }
+    },
+    {
+     "id": "dg",
+     "type": "rouge",
+     "label": "Diabète gestationnel décompensé",
+     "dx": [
+      "DX.19"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Une femme enceinte déshydratée est placée en décubitus latéral gauche et réhydratée.",
+     "si": "Une femme enceinte au 2e ou 3e trimestre présente une soif intense, une polyurie et des signes de déshydratation.",
+     "geste": "Le médecin installe la patiente en décubitus latéral gauche, lance l'expansion volémique par NaCl 0,9 %, dose le bêta-hydroxybutyrate et le pH pour écarter une acidocétose gravidique, et injecte l'insuline rapide SC selon la glycémie (4 à 8 UI).",
+     "src": "DX.19",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "L'hormone lactogène placentaire et la progestérone réduisent la sensibilité maternelle à l'insuline.",
+      "cascade": "L'hyperglycémie provoque une diurèse osmotique.",
+      "consequence_cible": "La déshydratation menace la perfusion utéro-placentaire ; le décubitus latéral gauche et le remplissage la restaurent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Calcium et hypophyse",
+   "question": "Une hypercalcémie ou une lésion hypophysaire expliquent-elles la soif ?",
+   "noeuds": [
+    {
+     "id": "crise_ca",
+     "type": "rouge",
+     "label": "Crise hypercalcémique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "court": "Une calcémie > 3,5 mmol/L impose le NaCl 0,9 % avant tout autre traitement.",
+     "si": "La calcémie corrigée dépasse 3,5 mmol/L ou s'accompagne de symptômes graves.",
+     "geste": "Le médecin lance l'expansion volémique par NaCl 0,9 %, sans Ringer lactate, pour une diurèse de 100 à 150 mL par heure.",
+     "src": "Phase_A §10 ; DX.17",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "mecanisme": {
+      "declencheur": "Le calcium active le récepteur CaSR du rein.",
+      "cascade": "Le CaSR détruit les aquaporines-2 et crée une résistance à la vasopressine.",
+      "consequence_cible": "Polyurie, déshydratation et troubles neurologiques apparaissent ; le NaCl 0,9 % restaure la diurèse et l'élimination du calcium."
+     }
+    },
+    {
+     "id": "ca_mal",
+     "type": "rouge",
+     "label": "Hypercalcémie maligne",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "court": "Une PTH effondrée avec néoplasie signe l'hypercalcémie maligne.",
+     "si": "La calcémie corrigée dépasse 3,0 mmol/L, la PTH est effondrée et le patient a une néoplasie ou maigrit.",
+     "geste": "Le médecin hydrate par voie isotonique, puis administre l'acide zolédronique 4 mg IV sur 15 minutes, qu'il évite ou adapte si la clairance de la créatinine est inférieure à 30–35 mL/min.",
+     "src": "Phase_A §10 ; DX.11",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "mecanisme": {
+      "declencheur": "Une tumeur solide sécrète la PTHrP ou envahit l'os.",
+      "cascade": "La PTHrP active la résorption osseuse et la réabsorption tubulaire du calcium.",
+      "consequence_cible": "L'hypercalcémie survient avec une PTH effondrée ; l'hydratation et l'acide zolédronique freinent la résorption osseuse."
+     }
+    },
+    {
+     "id": "hpt",
+     "type": "profil",
+     "label": "Hyperparathyroïdie primaire",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Une PTH élevée ou inappropriée sur deux dosages confirme le diagnostic.",
+     "si": "La calcémie corrigée est élevée et la PTH est élevée ou inappropriément normale.",
+     "geste": "Le médecin confirme sur deux prélèvements espacés d'au moins deux semaines, puis oriente vers la chirurgie si les critères sont remplis.",
+     "src": "Phase_A §10 ; DX.5",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "L'adénome parathyroïdien exprime moins de récepteurs CaSR.",
+      "cascade": "Le seuil de freinage de la PTH monte.",
+      "consequence_cible": "La calcémie reste haute avec une PTH inappropriée ; la chirurgie retire l'adénome."
+     }
+    },
+    {
+     "id": "hypoph",
+     "type": "rouge",
+     "label": "Lésion hypophysaire (histiocytose)",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Céphalées, hémianopsie bitemporale ou chirurgie hypophysaire imposent IRM et bilan hormonal.",
+     "si": "La soif s'associe à des céphalées progressives, à un déficit du champ visuel bitemporal ou à une chirurgie hypophysaire récente.",
+     "geste": "Le médecin demande en filière urgente une IRM cérébrale et un bilan hormonal antéhypophysaire ; il dépiste et substitue d'abord une insuffisance corticotrope, par l'hydrocortisone avant la lévothyroxine.",
+     "src": "Phase_A §10 ; DX.12",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "Une lésion de la tige pituitaire interrompt les axones des neurones hypothalamiques à vasopressine.",
+      "cascade": "La sécrétion d'AVP s'effondre.",
+      "consequence_cible": "Une polyurie hypotonique et une soif intense apparaissent ; l'IRM localise la lésion et la desmopressine remplace l'hormone."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Causes chroniques simples",
+   "question": "Un dosage simple identifie-t-il une cause chronique ?",
+   "noeuds": [
+    {
+     "id": "dt1",
+     "type": "rouge",
+     "label": "Diabète de type 1 inaugural",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "court": "Une glycémie ≥ 11,1 mmol/L avec amaigrissement pose le diagnostic sans attendre.",
+     "si": "Une glycémie aléatoire d'au moins 11,1 mmol/L s'associe à une polydipsie et à un amaigrissement chez un sujet jeune.",
+     "geste": "Le médecin pose le diagnostic sans attendre, recherche une cétose et organise l'insulinothérapie.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Des lymphocytes T détruisent les cellules bêta pancréatiques.",
+      "cascade": "La carence en insuline devient symptomatique lorsqu'il ne subsiste plus que 10 à 20 pour cent de masse fonctionnelle.",
+      "consequence_cible": "La glycosurie entraîne polyurie, soif et amaigrissement ; l'insuline remplace d'emblée l'hormone manquante."
+     }
+    },
+    {
+     "id": "dt2",
+     "type": "profil",
+     "label": "Diabète de type 2",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Une glycémie à jeun ≥ 7,0 mmol/L ou une HbA1c ≥ 6,5 % établit le diagnostic.",
+     "si": "La glycémie à jeun atteint 7,0 mmol/L ou l'HbA1c atteint 6,5 %.",
+     "geste": "Le médecin pose le diagnostic de diabète et applique les recommandations de la Société suisse d'endocrinologie et de diabétologie.",
+     "src": "Phase_A §10 ; DX.1",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "La résistance à l'insuline bloque les transporteurs GLUT4 musculaires.",
+      "cascade": "Le foie produit trop de glucose par néoglucogenèse.",
+      "consequence_cible": "La glycosurie provoque polyurie et soif ; les mesures hygiéno-diététiques et la metformine corrigent l'hyperglycémie."
+     }
+    },
+    {
+     "id": "irc",
+     "type": "profil",
+     "label": "Insuffisance rénale chronique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "court": "Un DFGe < 60 mL/min ou une albuminurie durant plus de 3 mois établit l'IRC.",
+     "si": "Le débit de filtration glomérulaire estimé est inférieur à 60 mL/min, ou une albuminurie persiste plus de 3 mois.",
+     "geste": "Le médecin confirme la persistance au-delà de trois mois pour distinguer l'IRC d'une lésion aiguë.",
+     "src": "Phase_A §10 ; DX.6",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "mecanisme": {
+      "declencheur": "Les néphrons survivants hyperfiltrent pour compenser.",
+      "cascade": "Le rein perd sa capacité de concentrer les urines.",
+      "consequence_cible": "Une polyurie isosthénurique apparaît ; la confirmation à trois mois et la néphroprotection ralentissent la progression."
+     }
+    },
+    {
+     "id": "aldo",
+     "type": "profil",
+     "label": "Hyperaldostéronisme primaire",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "court": "Une HTA avec hypokaliémie fait mesurer le rapport aldostérone/rénine.",
+     "si": "Une hypertension s'associe à une hypokaliémie et à une polyurie.",
+     "geste": "Le médecin mesure le rapport aldostérone/rénine le matin, après correction de la kaliémie et relais par des antihypertenseurs neutres.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "mecanisme": {
+      "declencheur": "L'aldostérone active ENaC et la pompe Na+/K+-ATPase du tube collecteur.",
+      "cascade": "Le rein retient le sodium et perd le potassium.",
+      "consequence_cible": "L'hypokaliémie réduit la concentration urinaire et provoque une polyurie ; la spironolactone ou la chirurgie ciblent l'excès d'aldostérone."
+     }
+    },
+    {
+     "id": "plo",
+     "type": "profil",
+     "label": "Polyurie post-levée d'obstacle",
+     "dx": [
+      "DX.20"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Après une levée d'obstacle, la boisson libre suffit chez le patient stable.",
+     "si": "Une polyurie importante suit la levée d'un obstacle urologique.",
+     "geste": "Le médecin laisse boire selon la soif le patient stable et vigilant, et perfuse s'il apparaît une hypovolémie.",
+     "src": "DX.20",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "mecanisme": {
+      "declencheur": "L'urée accumulée pendant l'obstruction est filtrée dès la levée de l'obstacle.",
+      "cascade": "Elle exerce une diurèse osmotique puissante.",
+      "consequence_cible": "Une polyurie importante et transitoire apparaît ; la boisson libre suffit chez le patient stable."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Bouche sèche sans polyurie",
+   "question": "La soif traduit-elle une sécheresse buccale plutôt qu'une polyurie ?",
+   "noeuds": [
+    {
+     "id": "sjogren",
+     "type": "profil",
+     "label": "Syndrome de Sjögren",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "court": "Sécheresse buccale et oculaire avec anti-SSA et score ≥ 4 posent le diagnostic.",
+     "si": "La polyurie est absente ; une sécheresse buccale et oculaire s'associe à des anticorps anti-SSA positifs.",
+     "geste": "Le médecin retient le syndrome de Sjögren primaire si le score ACR/EULAR atteint 4.",
+     "src": "Phase_A §10 ; DX.9",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Une épithélite auto-immune infiltre les glandes salivaires et lacrymales.",
+      "cascade": "Les interférons et BAFF activent les lymphocytes T et B.",
+      "consequence_cible": "La bouche et les yeux s'assèchent sans polyurie ; le score ACR/EULAR confirme et la surveillance dépiste le lymphome."
+     }
+    },
+    {
+     "id": "xero",
+     "type": "profil",
+     "label": "Xérostomie médicamenteuse",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "court": "La chronologie et la régression à l'arrêt établissent l'imputabilité.",
+     "si": "La bouche sèche suit l'introduction d'un anticholinergique, d'un antidépresseur ou d'un diurétique.",
+     "geste": "Le médecin établit l'imputabilité par la chronologie et la régression après arrêt ou substitution.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "mecanisme": {
+      "declencheur": "Un anticholinergique bloque les récepteurs M3 des acini salivaires.",
+      "cascade": "La salive se tarit.",
+      "consequence_cible": "La bouche sèche fait boire sans polyurie ; l'arrêt ou la substitution du médicament restaure la salivation."
+     }
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titre": "Branche 5 · Polyurie hypotonique (Uosm < 300)",
+   "question": "Que dit la copeptine ?",
+   "noeuds": [
+    {
+     "id": "din",
+     "type": "profil",
+     "label": "Diabète insipide néphrogénique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Une copeptine basale ≥ 21,4 pmol/L signe la résistance rénale à l'AVP.",
+     "si": "La polyurie est hypotonique et la copeptine basale atteint 21,4 pmol/L, souvent sous lithium.",
+     "geste": "Le médecin retient la résistance rénale à l'arginine-vasopressine et recherche le lithium ou une cause génétique.",
+     "src": "Phase_A §10 ; DX.8",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "mecanisme": {
+      "declencheur": "Le lithium entre dans les cellules principales du tube collecteur par ENaC.",
+      "cascade": "Il réduit l'expression des aquaporines-2 et crée une résistance à l'AVP.",
+      "consequence_cible": "La copeptine basale reste haute ; l'adaptation du lithium ou l'amiloride ciblent le mécanisme."
+     }
+    },
+    {
+     "id": "pp",
+     "type": "profil",
+     "label": "Polydipsie primaire",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "court": "Une copeptine stimulée > 4,9 pmol/L affirme la polydipsie primaire.",
+     "si": "La copeptine basale est basse et la copeptine stimulée dépasse 4,9 pmol/L au NaCl 3 %, ou 3,8 pmol/L à l'arginine.",
+     "geste": "Le médecin réduit progressivement les apports et propose une thérapie comportementale.",
+     "src": "Phase_A §10 ; DX.2",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "mecanisme": {
+      "declencheur": "Le patient boit trop d'eau de façon primaire.",
+      "cascade": "La suppression chronique de l'AVP lave le gradient médullaire et réduit l'aquaporine-2.",
+      "consequence_cible": "La polyurie suit la boisson ; la copeptine stimulée haute confirme, et la réduction progressive des apports corrige."
+     }
+    },
+    {
+     "id": "dic",
+     "type": "profil",
+     "label": "Diabète insipide central",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Une copeptine stimulée sous le seuil confirme le déficit en AVP.",
+     "si": "La copeptine stimulée reste sous le seuil, ou une hypernatrémie s'associe à des urines diluées.",
+     "geste": "Le médecin confirme le déficit en arginine-vasopressine, demande l'IRM, substitue d'abord une insuffisance corticotrope associée, puis prescrit la desmopressine ; il ne traite jamais une hyponatrémie sous desmopressine par davantage de desmopressine.",
+     "src": "Phase_A §10 ; DX.7",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "Les neurones magnocellulaires hypothalamiques sécrètent trop peu d'AVP et de copeptine.",
+      "cascade": "Le tube collecteur n'insère plus les aquaporines-2.",
+      "consequence_cible": "Une polyurie hypotonique apparaît ; la copeptine stimulée basse confirme et la desmopressine remplace l'hormone."
+     }
+    },
+    {
+     "id": "wolf",
+     "type": "profil",
+     "label": "Syndrome de Wolfram",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "chronique",
+     "court": "Un diabète juvénile séronégatif avec atrophie optique fait séquencer WFS1.",
+     "si": "Un diabète sucré juvénile séronégatif s'associe à une atrophie optique bilatérale et à un diabète insipide.",
+     "geste": "Le médecin demande le séquençage du gène WFS1.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "mecanisme": {
+      "declencheur": "Une mutation de WFS1 prive les cellules sécrétrices et les neurones de la wolframine.",
+      "cascade": "Le stress du réticulum endoplasmique détruit cellules bêta et neurones.",
+      "consequence_cible": "Diabète, atrophie optique et diabète insipide s'associent ; le séquençage confirme et la prise en charge reste multidisciplinaire."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "branche 1 fermée"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "calcium et hypophyse normaux"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "dosages simples normaux"
+  },
+  {
+   "de": "@5",
+   "vers": "@6",
+   "type": "non",
+   "label": "polyurie hypotonique confirmée"
+  },
+  {
+   "de": "acido",
+   "vers": "hhs",
+   "type": "transverse",
+   "label": "NaCl 0,9 % et K+ ≥ 3,3 avant insuline"
+  },
+  {
+   "de": "hyperna",
+   "vers": "hypona",
+   "type": "transverse",
+   "label": "natrémie dans les deux sens"
+  },
+  {
+   "de": "crise_ca",
+   "vers": "hpt",
+   "type": "transverse",
+   "label": "la PTH tranche"
+  },
+  {
+   "de": "dt1",
+   "vers": "dt2",
+   "type": "transverse",
+   "label": "glycémie ≥ 11,1 ou HbA1c"
+  },
+  {
+   "de": "sjogren",
+   "vers": "xero",
+   "type": "transverse",
+   "label": "bouche sèche sans polyurie"
+  },
+  {
+   "de": "din",
+   "vers": "dic",
+   "type": "transverse",
+   "label": "copeptine basale puis stimulée"
+  },
+  {
+   "de": "dt1",
+   "vers": "acido",
+   "type": "retour",
+   "label": "cétose : acidocétose"
+  },
+  {
+   "de": "dic",
+   "vers": "hypoph",
+   "type": "retour",
+   "label": "IRM : cause hypophysaire"
+  },
+  {
+   "de": "pp",
+   "vers": "hypona",
+   "type": "retour",
+   "label": "confusion : natrémie stat"
+  }
+ ]
+}

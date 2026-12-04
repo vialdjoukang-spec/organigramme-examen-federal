@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel F2.14</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 162,
+  "code": "F2.14",
+  "titre": "Hormones thyroïdiennes anormales",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/3_F_Constatations_Cliniques_Paracliniques/162_SSP_F2.14/json_F2.14_à_Auditer",
+  "regle_or": "Le médecin traite sans attendre les résultats un orage thyroïdien ou un coma myxœdémateux, arrête l'antithyroïdien devant toute fièvre avec mal de gorge, et pense toujours à la maladie non thyroïdienne, à la biotine et à l'hypothyroïdie centrale avant d'interpréter une TSH."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le bilan du patient montre une TSH, une T4 libre ou une T3 libre anormales.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F2.14 · Hormones thyroïdiennes anormales",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une anomalie thyroïdienne traduit une hyperthyroïdie, une hypothyroïdie, une atteinte de l'hypophyse, un médicament ou une maladie générale.",
+     "si": "Le bilan montre une TSH haute ou basse, avec une T4 libre ou une T3 libre normales, hautes ou basses.",
+     "geste": "Le médecin dose la T4 libre devant une TSH haute, la T4 libre et la T3 libre devant une TSH basse, cherche les signes de gravité, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'auto-immunité, un nodule, une inflammation, un médicament ou l'hypophyse dérèglent la production d'hormones.",
+      "cascade": "La glande produit trop ou trop peu, ou le rétrocontrôle par la TSH se dérègle.",
+      "consequence_cible": "Le métabolisme, le cœur et le cerveau s'accélèrent ou se ralentissent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient présente-t-il un orage thyroïdien, un coma myxœdémateux ou une complication aiguë ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Température · conscience · rythme · neutrophiles · vision",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une fièvre avec délire et tachycardie, une hypothermie avec coma, une FA rapide, une fièvre sous antithyroïdien, une paralysie ou une baisse de vision imposent un traitement immédiat.",
+     "si": "Le patient présente une fièvre, une agitation, un coma, une dyspnée, une faiblesse brutale des membres ou une vision qui baisse.",
+     "geste": "Le médecin prend température, conscience, rythme et pression, dose les neutrophiles et le potassium, examine la vision et traite sans attendre les dosages hormonaux.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Un excès ou un manque extrême d'hormones, un médicament ou une inflammation orbitaire décompensent l'organisme.",
+      "cascade": "Le cœur, le cerveau, la moelle, les muscles ou le nerf optique sont atteints.",
+      "consequence_cible": "La mortalité de l'orage et du coma myxœdémateux reste élevée."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un orage thyroïdien, un coma myxœdémateux, une décompensation cardiaque, une agranulocytose, une paralysie périodique ou une neuropathie optique expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "orage",
+     "type": "rouge",
+     "label": "Crise thyréotoxique aiguë (orage thyroïdien)",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une hyperthermie avec agitation, tachycardie et troubles digestifs chez un hyperthyroïdien impose le traitement immédiat sans attendre les dosages.",
+     "si": "Le patient hyperthyroïdien présente une fièvre élevée, une agitation ou un délire, une tachycardie ou une FA et des vomissements.",
+     "geste": "Le médecin calcule le score de Burch-Wartofsky, prélève les hormones et traite aussitôt par PTU, Lugol, hydrocortisone et propranolol en soins intensifs.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une infection, une chirurgie ou un arrêt des antithyroïdiens décompensent une thyrotoxicose.",
+      "cascade": "Les hormones libres augmentent la sensibilité aux catécholamines.",
+      "consequence_cible": "Le cœur, le cerveau et la thermorégulation défaillent."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique multimodal de l'orage thyroïdien (les '4 B' + Réanimation)",
+      "colonnes": [
+       "Étape / Cible",
+       "Médicament (posologie USI)",
+       "Précaution vitale"
+      ],
+      "lignes": [
+       [
+        "1. Bloquer synthèse (+ T4->T3)",
+        "PTU (Propycil®) 500-1000 mg charge puis 200-250 mg /4 h PO/SNG",
+        "Préféré au carbimazole (bloque aussi T4->T3)"
+       ],
+       [
+        "2. Bloquer libération hormonale",
+        "Solution de Lugol 5 % : 8-10 gouttes /6-8 h PO/SNG",
+        "IMPÉRATIF : administrer ≥ 1 HEURE APRÈS le PTU !"
+       ],
+       [
+        "3. Bloquer T4->T3 + axe surrénalien",
+        "Hydrocortisone IV (Solu-Cortef®) 300 mg puis 100 mg /8 h",
+        "Traite l'insuffisance surrénalienne relative"
+       ],
+       [
+        "4. Bloquer effets bêta-adrénergiques",
+        "Propranolol 60-80 mg /4-6 h OU Esmolol IV continu",
+        "ETT au lit ; Esmolol IV si FEVG basse ou asthme"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "coma",
+     "type": "rouge",
+     "label": "Coma myxœdémateux",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une hypothermie avec troubles de conscience chez un hypothyroïdien impose l'hydrocortisone puis la lévothyroxine IV.",
+     "si": "Le patient âgé hypothyroïdien présente une hypothermie, une somnolence ou un coma, une bradycardie et une hyponatrémie.",
+     "geste": "Le médecin prélève TSH, T4 libre et cortisol, injecte l'hydrocortisone puis la lévothyroxine IV, réchauffe doucement et cherche un sepsis caché.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "Une infection, le froid ou un sédatif décompensent une hypothyroïdie ancienne.",
+      "cascade": "Le métabolisme et la ventilation ralentissent.",
+      "consequence_cible": "L'hypothermie, l'hypoventilation et le collapsus menacent la vie."
+     }
+    },
+    {
+     "id": "ic_fa",
+     "type": "rouge",
+     "label": "Insuffisance cardiaque aiguë ou FA rapide sur thyrotoxicose",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une FA rapide ou un œdème pulmonaire chez un patient thyrotoxique impose le contrôle de la fréquence et le traitement de la thyrotoxicose.",
+     "si": "Le patient présente une dyspnée, des œdèmes, une FA très rapide et des signes d'hyperthyroïdie.",
+     "geste": "Le médecin évalue l'hémodynamique, cherche un orage, ralentit la fréquence par bêtabloquant si possible et calcule le score CHA2DS2-VA.",
+     "src": "DX.18",
+     "mecanisme": {
+      "declencheur": "L'excès d'hormones accélère le cœur et augmente le débit.",
+      "cascade": "Le cœur s'épuise et les oreillettes fibrillent.",
+      "consequence_cible": "L'œdème pulmonaire et l'AVC menacent."
+     }
+    },
+    {
+     "id": "agranulo",
+     "type": "rouge",
+     "label": "Agranulocytose sous antithyroïdiens",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une fièvre avec mal de gorge sous antithyroïdien impose l'arrêt définitif du traitement et la formule sanguine en urgence.",
+     "si": "Le patient sous carbimazole ou PTU présente une fièvre, une angine ou des aphtes.",
+     "geste": "Le médecin arrête définitivement l'antithyroïdien, dose la formule, prélève les hémocultures et administre l'antibiotique IV dans l'heure.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'antithyroïdien détruit les neutrophiles par un mécanisme immunitaire.",
+      "cascade": "Les neutrophiles disparaissent du sang.",
+      "consequence_cible": "L'infection diffuse sans défense."
+     },
+     "traitement": {
+      "titre": "Protocole d'urgence hospitalière de la neutropénie fébrile sous ATS",
+      "colonnes": [
+       "Temps",
+       "Action impérative",
+       "Précaution spécifique"
+      ],
+      "lignes": [
+       [
+        "T0 (immédiat)",
+        "Arrêt définitif ATS, isolement protecteur, examen complet",
+        "PAS de toucher rectal ; exclure métamizole (Novalgin®)"
+       ],
+       [
+        "T0 à T+30 min",
+        "2 paires d'hémocultures, ECBU, frottis gorge, FSC, foie, TSH/T4L, Rx thorax",
+        "Ne pas attendre les résultats pour injecter l'antibiotique"
+       ],
+       [
+        "< 60 minutes",
+        "Céfépime 2 g IV /8 h OU Pipéracilline-Tazobactam 4,5 g IV /6-8 h",
+        "Ajouter Vancomycine si choc septique, mucite sévère ou cathéter"
+       ],
+       [
+        "J1 à sortie d'aplasie",
+        "G-CSF (filgrastim 5 µg/kg/j SC) si PNN < 0,1 ou sepsis + bêtabloquant",
+        "Stop G-CSF quand PNN > 1,0 G/L ; préparer traitement radical"
+       ]
+      ],
+      "fichier": "DX.17.json"
+     }
+    },
+    {
+     "id": "paralysie",
+     "type": "rouge",
+     "label": "Paralysie périodique hypokaliémique thyrotoxique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une paralysie flasque au réveil avec potassium très bas et tachycardie signe une paralysie périodique thyrotoxique.",
+     "si": "Le patient, souvent un homme jeune, se réveille avec une faiblesse des quatre membres, sans trouble sensitif, après un repas riche ou un effort.",
+     "geste": "Le médecin dose le potassium et la TSH, administre le propranolol et un potassium prudent, et surveille l'hyperkaliémie de rebond.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les hormones thyroïdiennes stimulent la pompe sodium-potassium.",
+      "cascade": "Le potassium entre massivement dans les muscles.",
+      "consequence_cible": "Les muscles se paralysent et le cœur risque l'arythmie."
+     },
+     "traitement": {
+      "titre": "Protocole d'urgence de la PPHT — Ce qu'il faut FAIRE et NE PAS FAIRE",
+      "colonnes": [
+       "Axe thérapeutique",
+       "À FAIRE (recommandé)",
+       "À NE JAMAIS FAIRE (piège mortel)"
+      ],
+      "lignes": [
+       [
+        "Blocage du shift potassique",
+        "Propranolol (non sélectif bêta-2) PO ou IV prudent",
+        "Utiliser un bêta-1 sélectif seul ou omettre le propranolol"
+       ],
+       [
+        "Recharge potassique",
+        "KCl prudent (≤ 10 mmol/h, max 60-90 mmol/24 h), stop si K+ > 3,0-3,5",
+        "Perfusion massive de KCl (> 90 mmol/24 h -> HYPERKALIÉMIE DE REBOND !)"
+       ],
+       [
+        "Soluté de perfusion",
+        "NaCl 0,9 % exclusivement",
+        "Soluté glucosé (G5 %, G10 %) ou insuline -> aggrave le shift !"
+       ],
+       [
+        "Prévention des récidives",
+        "Propranolol + carbimazole -> euthyroïdie / traitement radical",
+        "Supplémentation chronique en K+ ou acétazolamide (inefficaces)"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "orbitopathie",
+     "type": "rouge",
+     "label": "Orbitopathie sévère avec neuropathie optique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une baisse de vision ou une perte des couleurs chez un patient atteint de Basedow impose les bolus de méthylprednisolone.",
+     "si": "Le patient présente une exophtalmie, une diplopie, une vision des couleurs altérée ou une baisse d'acuité.",
+     "geste": "Le médecin teste acuité, couleurs et réflexe pupillaire, adresse en ophtalmologie en urgence et organise les bolus de méthylprednisolone.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les anticorps anti-récepteur de la TSH activent les fibroblastes de l'orbite.",
+      "cascade": "Les muscles et la graisse de l'orbite gonflent.",
+      "consequence_cible": "Le nerf optique se comprime à l'apex."
+     },
+     "traitement": {
+      "titre": "Protocole EUGOGO 2021 de prise en charge de la neuropathie optique dysthyroïdienne (DON)",
+      "colonnes": [
+       "Étape",
+       "Intervention",
+       "Critère de sécurité / décision"
+      ],
+      "lignes": [
+       [
+        "Bilan pré-bolus",
+        "ASAT/ALAT/bilirubine, VHB/VHC, glycémie/HbA1c, TA",
+        "Exclure hépatite sévère ou réactivation VHB"
+       ],
+       [
+        "1re ligne urgente (J1-J3)",
+        "Méthylprednisolone IV 500-1000 mg/j x 3 j (répétable S2)",
+        "Perfusion lente 60-90 min + IPP ; MAX 8 g cumulés !"
+       ],
+       [
+        "Réévaluation (J7-J14)",
+        "Acuité visuelle, Ishihara, RAPD, champ visuel",
+        "Amélioration -> poursuivre protocole hebdomadaire ; Échec -> chirurgie"
+       ],
+       [
+        "Chirurgie urgente",
+        "Décompression orbitaire osseuse (paroi médiale/apex)",
+        "Sauve la vision dans 70-90 % des cas réfractaires aux bolus"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Thyrotoxicoses",
+   "question": "Une maladie de Basedow, un nodule toxique, une thyroïdite, un adénome thyréotrope ou une forme infraclinique expliquent-ils la TSH basse ?",
+   "noeuds": [
+    {
+     "id": "basedow",
+     "type": "profil",
+     "label": "Maladie de Basedow",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une TSH effondrée avec TRAb positifs, goitre diffus et orbitopathie signe une maladie de Basedow.",
+     "si": "Le patient présente tachycardie, amaigrissement, thermophobie, tremblement, goitre vasculaire et parfois exophtalmie.",
+     "geste": "Le médecin dose les TRAb, prescrit un bêtabloquant et un antithyroïdien, et informe du risque d'agranulocytose.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "Des anticorps stimulent le récepteur de la TSH.",
+      "cascade": "La glande produit trop d'hormones et grossit.",
+      "consequence_cible": "La thyrotoxicose touche le cœur, l'os et parfois l'orbite."
+     }
+    },
+    {
+     "id": "nodulaire",
+     "type": "profil",
+     "label": "Adénome toxique ou goitre multinodulaire toxique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une TSH basse avec TRAb négatifs et nodules hyperfixants signe une hyperthyroïdie nodulaire.",
+     "si": "Le patient âgé présente une FA, une perte de poids ou un goitre nodulaire, sans orbitopathie.",
+     "geste": "Le médecin demande la scintigraphie, cherche des signes compressifs et discute iode radioactif ou chirurgie.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "Une mutation du récepteur de la TSH rend un nodule autonome.",
+      "cascade": "Le nodule produit des hormones sans contrôle.",
+      "consequence_cible": "La thyrotoxicose s'installe insidieusement."
+     }
+    },
+    {
+     "id": "quervain",
+     "type": "profil",
+     "label": "Thyroïdite subaiguë de De Quervain",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur cervicale fébrile avec thyroïde très sensible et VS élevée signe une thyroïdite de De Quervain.",
+     "si": "Le patient présente une douleur du cou irradiant aux oreilles après une infection virale, avec une thyroïde douloureuse.",
+     "geste": "Le médecin dose VS et CRP, constate une scintigraphie blanche et prescrit AINS ou corticoïdes avec un bêtabloquant.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Un virus enflamme la thyroïde.",
+      "cascade": "Les follicules se rompent et libèrent les hormones stockées.",
+      "consequence_cible": "Une thyrotoxicose transitoire précède parfois une hypothyroïdie."
+     }
+    },
+    {
+     "id": "post_partum",
+     "type": "profil",
+     "label": "Thyroïdite du post-partum",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une thyrotoxicose indolore dans l'année qui suit un accouchement, avec TRAb négatifs, signe une thyroïdite du post-partum.",
+     "si": "La patiente présente palpitations et nervosité quelques mois après l'accouchement, puis asthénie.",
+     "geste": "Le médecin dose TRAb et anti-TPO, traite les symptômes par bêtabloquant et surveille l'hypothyroïdie qui suit.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "L'immunité se réactive après la grossesse.",
+      "cascade": "Les lymphocytes détruisent les follicules.",
+      "consequence_cible": "Une thyrotoxicose transitoire précède une hypothyroïdie parfois définitive."
+     }
+    },
+    {
+     "id": "tshome",
+     "type": "profil",
+     "label": "Adénome thyréotrope ou résistance aux hormones thyroïdiennes",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une T4 libre élevée avec une TSH normale ou élevée impose de vérifier le dosage puis de chercher un adénome hypophysaire.",
+     "si": "Le patient présente une thyrotoxicose avec goitre et parfois céphalées ou trouble du champ visuel, ou se sent bien avec un petit goitre.",
+     "geste": "Le médecin confirme sur une autre plateforme, exclut la biotine, puis demande l'IRM hypophysaire et le champ visuel.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Un adénome hypophysaire sécrète la TSH, ou un récepteur hormonal résiste.",
+      "cascade": "La TSH reste inadaptée à la T4 libre élevée.",
+      "consequence_cible": "La glande grossit et l'adénome peut comprimer le chiasma."
+     }
+    },
+    {
+     "id": "hyper_infra",
+     "type": "profil",
+     "label": "Hyperthyroïdie infraclinique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une TSH basse avec T4 libre et T3 libre normales impose le contrôle et l'évaluation du risque cardiaque et osseux.",
+     "si": "Le patient se sent bien ou présente des palpitations frustes, parfois une FA ou une ostéoporose.",
+     "geste": "Le médecin dose T4 libre et T3 libre, confirme à 2 ou 3 mois et traite selon l'âge, le cœur et l'os.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Un nodule autonome ou un surdosage produisent un léger excès d'hormones.",
+      "cascade": "L'hypophyse freine la TSH.",
+      "consequence_cible": "Le risque de FA et d'ostéoporose augmente."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Hypothyroïdies",
+   "question": "Une thyroïdite de Hashimoto, une hypothyroïdie infraclinique ou une atteinte hypophysaire expliquent-elles le bilan ?",
+   "noeuds": [
+    {
+     "id": "hashimoto",
+     "type": "profil",
+     "label": "Hypothyroïdie primaire sur thyroïdite de Hashimoto",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une TSH élevée avec T4 libre basse et anti-TPO positifs signe une thyroïdite de Hashimoto.",
+     "si": "Le patient présente fatigue, frilosité, prise de poids, constipation, peau sèche ou ralentissement.",
+     "geste": "Le médecin dose la T4 libre et les anti-TPO, puis débute la lévothyroxine et contrôle la TSH après 6 à 8 semaines.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Les lymphocytes T détruisent la thyroïde.",
+      "cascade": "La glande produit moins d'hormones et la TSH monte.",
+      "consequence_cible": "Le métabolisme ralentit."
+     }
+    },
+    {
+     "id": "centrale",
+     "type": "profil",
+     "label": "Hypothyroïdie centrale",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une T4 libre basse avec une TSH basse ou normale impose de chercher une atteinte hypophysaire et une insuffisance corticotrope.",
+     "si": "Le patient présente fatigue, céphalées, troubles visuels, hypotension ou antécédent de chirurgie ou de radiothérapie hypophysaire.",
+     "geste": "Le médecin dose cortisol et autres hormones hypophysaires, donne l'hydrocortisone avant la lévothyroxine si le cortisol manque et demande l'IRM.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "L'hypophyse ou l'hypothalamus ne produisent plus assez de TSH.",
+      "cascade": "La thyroïde saine n'est plus stimulée.",
+      "consequence_cible": "Les autres axes hypophysaires manquent souvent aussi."
+     }
+    },
+    {
+     "id": "hypo_infra",
+     "type": "profil",
+     "label": "Hypothyroïdie infraclinique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une TSH élevée avec T4 libre normale impose un contrôle avant toute décision.",
+     "si": "Le patient présente peu ou pas de symptômes, parfois des anti-TPO positifs ou un désir de grossesse.",
+     "geste": "Le médecin recontrôle TSH et T4 libre à 6 à 12 semaines, dose une fois les anti-TPO et traite selon la valeur, la grossesse et les symptômes.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "La glande compense une baisse légère de production.",
+      "cascade": "La TSH monte pour maintenir la T4 libre.",
+      "consequence_cible": "Le LDL et le risque coronarien augmentent si la TSH monte nettement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Médicaments, traitements et pièges",
+   "question": "Un médicament, un traitement substitutif mal dosé ou une maladie générale expliquent-ils le bilan ?",
+   "noeuds": [
+    {
+     "id": "medicament",
+     "type": "profil",
+     "label": "Dysthyroïdie médicamenteuse",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dysthyroïdie sous amiodarone, lithium ou immunothérapie impose de distinguer le mécanisme avant de traiter.",
+     "si": "Le patient prend de l'amiodarone, du lithium ou une immunothérapie et présente une arythmie qui récidive, une fatigue ou une humeur qui change.",
+     "geste": "Le médecin dose TSH, T4 libre et T3 libre, distingue les types d'hyperthyroïdie sous amiodarone et adresse en endocrinologie.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "L'amiodarone apporte de l'iode et lèse la thyroïde ; le lithium freine la libération d'hormones.",
+      "cascade": "La glande produit trop ou trop peu.",
+      "consequence_cible": "Une hyperthyroïdie masquée aggrave l'arythmie."
+     }
+    },
+    {
+     "id": "substitution",
+     "type": "profil",
+     "label": "Dysthyroïdie après chirurgie ou iode radioactif",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une TSH anormale sous lévothyroxine après thyroïdectomie ou iode radioactif impose d'ajuster la dose.",
+     "si": "Le patient opéré ou traité par iode radioactif présente une TSH trop basse ou trop haute sous lévothyroxine.",
+     "geste": "Le médecin vérifie la prise à jeun et les interactions, ajuste la dose et contrôle la TSH 6 à 8 semaines plus tard.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "La glande ne produit plus d'hormones.",
+      "cascade": "La dose de lévothyroxine fixe seule le taux d'hormones.",
+      "consequence_cible": "Le surdosage favorise FA et ostéoporose."
+     }
+    },
+    {
+     "id": "ntis",
+     "type": "profil",
+     "label": "Syndrome de basse T3 (maladie non thyroïdienne)",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une T3 libre basse avec une TSH basse ou normale chez un patient gravement malade signe une maladie non thyroïdienne.",
+     "si": "Le patient hospitalisé souffre d'un sepsis, d'une maladie grave, d'un jeûne ou d'une anorexie mentale.",
+     "geste": "Le médecin ne substitue pas, traite la maladie de fond et recontrôle le bilan après la guérison.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "La maladie grave freine la conversion de T4 en T3.",
+      "cascade": "La T3 baisse et la TSH reste basse ou normale.",
+      "consequence_cible": "Le bilan se normalise avec la guérison."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "TSH élevée"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "profil atypique"
+  },
+  {
+   "de": "orage",
+   "vers": "ic_fa",
+   "type": "transverse",
+   "label": "fièvre et délire"
+  },
+  {
+   "de": "coma",
+   "vers": "centrale",
+   "type": "transverse",
+   "label": "cortisol"
+  },
+  {
+   "de": "agranulo",
+   "vers": "basedow",
+   "type": "transverse",
+   "label": "antithyroïdien"
+  },
+  {
+   "de": "orbitopathie",
+   "vers": "basedow",
+   "type": "transverse",
+   "label": "TRAb"
+  },
+  {
+   "de": "paralysie",
+   "vers": "basedow",
+   "type": "transverse",
+   "label": "potassium"
+  },
+  {
+   "de": "basedow",
+   "vers": "orage",
+   "type": "retour",
+   "label": "fièvre et délire"
+  },
+  {
+   "de": "nodulaire",
+   "vers": "ic_fa",
+   "type": "retour",
+   "label": "FA rapide"
+  },
+  {
+   "de": "quervain",
+   "vers": "post_partum",
+   "type": "transverse",
+   "label": "douleur"
+  },
+  {
+   "de": "hyper_infra",
+   "vers": "substitution",
+   "type": "transverse",
+   "label": "lévothyroxine"
+  },
+  {
+   "de": "hashimoto",
+   "vers": "coma",
+   "type": "retour",
+   "label": "hypothermie"
+  },
+  {
+   "de": "hypo_infra",
+   "vers": "hashimoto",
+   "type": "suite",
+   "label": "TSH qui monte"
+  },
+  {
+   "de": "ntis",
+   "vers": "centrale",
+   "type": "transverse",
+   "label": "T4 libre basse"
+  },
+  {
+   "de": "medicament",
+   "vers": "ic_fa",
+   "type": "retour",
+   "label": "arythmie"
+  },
+  {
+   "de": "tshome",
+   "vers": "centrale",
+   "type": "transverse",
+   "label": "hypophyse"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

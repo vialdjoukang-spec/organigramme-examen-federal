@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme S4.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+.alerte-ssp{max-width:1200px;margin:0 auto 12px;background:#fff;border:2px solid var(--rouge);border-left-width:8px;border-radius:12px;padding:9px 14px;font-size:13px;color:#7a1d24}
+@media print{.alerte-ssp{border-color:#000!important;color:#000!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="alerte-ssp" id="alerteSSP" hidden></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 63, "code": "S4.2", "titre": "Anurie, pollakiurie, oligurie, polyurie", "circuit": "MONOGRAPHIQUE", "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S4_Pelvis_Urogenital_Reproduction/63_SSP_S4.2/json_S4.2_à_Auditer", "regle_or": "Le médecin sépare d'abord le globe vésical de l'anurie vraie par le BladderScan, traite toute hyperkaliémie menaçante, arrête les néphrotoxiques, puis classe l'insuffisance rénale en pré-rénale, rénale ou obstructive et la polyurie en osmotique ou aqueuse."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin sépare d'abord le globe de l'anurie vraie, puis cherche l'obstacle, l'acidocétose, le SHU et la glomérulonéphrite rapidement progressive.", "entree": "q_rau"}, {"id": "E2", "n": "É2", "titre": "Classer le trouble de la diurèse", "but": "Le médecin sépare l'oligurie, la polyurie osmotique, la polyurie aqueuse et la pollakiurie sans polyurie.", "entree": "q_oligurie"}, {"id": "E3A", "n": "É3A", "titre": "Oligurie ou insuffisance rénale aiguë", "but": "Le médecin classe l'insuffisance rénale en nécrose tubulaire, néphrite interstitielle ou cause fonctionnelle.", "entree": "q_nta"}, {"id": "E3B", "n": "É3B", "titre": "Polyurie osmotique ou calcique", "but": "Le médecin identifie le glucose ou le calcium qui empêche le rein de concentrer.", "entree": "q_diabete"}, {"id": "E3C", "n": "É3C", "titre": "Polyurie aqueuse", "but": "Le médecin oppose le diabète insipide à la polydipsie primaire par la natrémie et la copeptine.", "entree": "q_di"}, {"id": "E3D", "n": "É3D", "titre": "Pollakiurie sans polyurie", "but": "Le médecin cherche une infection, un obstacle prostatique ou une vessie hyperactive.", "entree": "q_cystite"}], "passages": {"E1>E2": "Aucune urgence ne se dessine : le médecin classe maintenant le trouble de la diurèse.", "E2>E3A": "La diurèse baisse ou la créatinine monte : le médecin classe l'insuffisance rénale.", "E2>E3B": "La polyurie s'accompagne de glucose ou de calcium : le médecin identifie le soluté en cause.", "E2>E3C": "La polyurie ne contient ni glucose ni calcium en excès : le médecin explore une polyurie aqueuse.", "E2>E3D": "Le patient urine souvent sans uriner plus : le médecin cherche une cause vésicale ou prostatique."}, "q": {"q_rau": {"e": "E1", "q": "La vessie contient-elle plus de 400 mL au BladderScan chez un patient qui n'urine plus et souffre ?", "pourquoi": "Un globe vésical donne une fausse anurie ; le sondage soulage et protège les reins.", "comment": "Le médecin palpe et percute l'hypogastre, mesure le volume vésical à l'échographie et pose une sonde.", "oui": "dx:rau", "non": "q_obstacle", "lo": "globe", "ln": "vessie vide"}, "q_obstacle": {"e": "E1", "q": "L'échographie montre-t-elle une dilatation des cavités rénales chez un patient anurique ?", "pourquoi": "Un obstacle bilatéral ou sur rein unique bloque toute la filtration et impose une dérivation urgente.", "comment": "Le médecin réalise une échographie rénale, dose la kaliémie et appelle l'urologue.", "oui": "dx:obstacle", "non": "q_acido", "lo": "cavités dilatées", "ln": "cavités fines"}, "q_acido": {"e": "E1", "q": "La polyurie a-t-elle laissé place à une déshydratation avec vomissements, respiration rapide et haleine cétonique ?", "pourquoi": "Une acidocétose diabétique commence par une polyurie osmotique, puis épuise la volémie.", "comment": "Le médecin mesure la glycémie, la cétonémie et un gaz veineux, dose la kaliémie et débute l'insuline IV avec le potassium.", "oui": "dx:acido", "non": "q_shu", "lo": "acidocétose", "ln": "pas de cétose"}, "q_shu": {"e": "E1", "q": "L'insuffisance rénale s'accompagne-t-elle d'une anémie avec schizocytes et d'une thrombopénie ?", "pourquoi": "Une microangiopathie thrombotique obstrue les capillaires glomérulaires ; un déficit en ADAMTS13 doit être exclu.", "comment": "Le médecin demande formule sanguine, frottis, LDH, haptoglobine et ADAMTS13.", "oui": "dx:shu", "non": "q_gnrp", "lo": "microangiopathie", "ln": "lignées normales"}, "q_gnrp": {"e": "E1", "q": "La créatinine monte-t-elle en quelques jours avec des hématies dysmorphiques ou des cylindres hématiques ?", "pourquoi": "Une glomérulonéphrite rapidement progressive détruit les glomérules en quelques semaines sans traitement.", "comment": "Le médecin lit le sédiment urinaire, dose ANCA, anti-MBG et complément, et adresse en néphrologie pour biopsie.", "oui": "dx:gnrp", "non": "q_oligurie", "lo": "sédiment actif", "ln": "sédiment calme"}, "q_oligurie": {"e": "E2", "q": "La diurèse est-elle inférieure à 0,5 mL/kg/h, ou la créatinine monte-t-elle ?", "pourquoi": "Ces critères définissent une insuffisance rénale aiguë, qui se classe en pré-rénale, rénale ou obstructive.", "comment": "Le médecin mesure la diurèse horaire et compare la créatinine à une valeur antérieure.", "oui": "q_nta", "non": "q_polyurie", "lo": "oligurie", "ln": "diurèse conservée"}, "q_polyurie": {"e": "E2", "q": "La diurèse des 24 heures dépasse-t-elle 3 litres ?", "pourquoi": "Une polyurie vraie traduit une diurèse osmotique ou aqueuse, et non une simple pollakiurie.", "comment": "Le médecin fait recueillir les urines de 24 heures et tenir un calendrier mictionnel.", "oui": "q_solute", "non": "q_cystite", "lo": "polyurie", "ln": "pollakiurie"}, "q_solute": {"e": "E2", "q": "La bandelette montre-t-elle du glucose, ou la calcémie est-elle élevée ?", "pourquoi": "Le glucose et le calcium empêchent le rein de concentrer et causent une polyurie osmotique ou calcique.", "comment": "Le médecin trempe une bandelette urinaire et dose glycémie, calcémie et kaliémie.", "oui": "q_diabete", "non": "q_di", "lo": "soluté", "ln": "urine diluée"}, "q_nta": {"e": "E3A", "q": "L'oligurie persiste-t-elle malgré le remplissage, après un sepsis, un choc ou un produit néphrotoxique ?", "pourquoi": "Une ischémie ou un toxique tuent les cellules tubulaires, qui ne concentrent plus l'urine.", "comment": "Le médecin évalue la réponse au remplissage, mesure le sodium urinaire et cherche des cylindres granuleux.", "oui": "dx:nta", "non": "q_ntia", "lo": "nécrose tubulaire", "ln": "réponse au remplissage"}, "q_ntia": {"e": "E3A", "q": "Une leucocyturie stérile est-elle apparue après un médicament nouveau, avec éruption ou éosinophilie ?", "pourquoi": "Une réaction immuno-allergique enflamme l'interstitium rénal.", "comment": "Le médecin relit les médicaments récents, demande un ECBU, une formule sanguine et arrête le médicament suspect.", "oui": "dx:ntia", "non": "q_prerenale", "lo": "leucocyturie stérile", "ln": "sédiment normal"}, "q_prerenale": {"e": "E3A", "q": "Le patient déshydraté ou sous AINS et IEC a-t-il un sodium urinaire bas ?", "pourquoi": "Une baisse de perfusion rénale fait réabsorber le sodium ; le rein reste sain et récupère au remplissage.", "comment": "Le médecin évalue la volémie, mesure le sodium urinaire et suspend AINS, IEC et diurétiques.", "oui": "dx:prerenale", "non": "imp:ira", "lo": "fonctionnelle", "ln": "sodium urinaire élevé"}, "q_diabete": {"e": "E3B", "q": "La bandelette montre-t-elle une glycosurie avec une glycémie élevée ?", "pourquoi": "Le glucose filtré au-delà du seuil rénal entraîne l'eau : c'est la diurèse osmotique du diabète.", "comment": "Le médecin mesure la glycémie et l'HbA1c et cherche une cétonurie.", "oui": "dx:diabete", "non": "q_hypercalc", "lo": "glycosurie", "ln": "pas de glucose"}, "q_hypercalc": {"e": "E3B", "q": "La calcémie corrigée est-elle élevée ?", "pourquoi": "Le calcium bloque la réponse du tubule à l'hormone antidiurétique.", "comment": "Le médecin dose la calcémie avec l'albumine, la PTH et la kaliémie.", "oui": "dx:hypercalc", "non": "q_di", "lo": "calcium élevé", "ln": "calcium normal"}, "q_di": {"e": "E3C", "q": "La natrémie est-elle élevée chez un patient qui urine beaucoup une urine diluée ?", "pourquoi": "Un manque d'hormone antidiurétique ou une résistance rénale fait perdre de l'eau libre, ce qui concentre le sang.", "comment": "Le médecin dose natrémie, osmolalité plasmatique et urinaire, puis la copeptine.", "oui": "dx:di", "non": "q_potomanie", "lo": "natrémie élevée", "ln": "natrémie normale ou basse"}, "q_potomanie": {"e": "E3C", "q": "La polyurie est-elle surtout diurne, avec une natrémie normale-basse ?", "pourquoi": "Un apport d'eau excessif dilue le sang et freine l'hormone antidiurétique.", "comment": "Le médecin fait préciser le volume bu, interroge sur un trouble psychique et dose la copeptine stimulée si le doute persiste.", "oui": "dx:potomanie", "non": "imp:polyurie", "lo": "polydipsie", "ln": "profil absent"}, "q_cystite": {"e": "E3D", "q": "La pollakiurie s'accompagne-t-elle de brûlures mictionnelles, sans fièvre ?", "pourquoi": "Une infection de la vessie irrite la muqueuse et provoque des besoins fréquents et douloureux.", "comment": "Le médecin trempe une bandelette à la recherche de leucocytes et de nitrites et prend la température.", "oui": "dx:cystite", "non": "q_hbp", "lo": "brûlures", "ln": "pas de brûlure"}, "q_hbp": {"e": "E3D", "q": "L'homme âgé se lève-t-il la nuit pour uriner, avec un jet faible ou une poussée abdominale ?", "pourquoi": "Une prostate hypertrophiée rétrécit l'urètre et laisse un résidu qui raccourcit l'intervalle entre les mictions.", "comment": "Le médecin réalise un toucher rectal, mesure le résidu post-mictionnel et fait tenir un calendrier mictionnel.", "oui": "dx:hbp", "non": "q_hyperactive", "lo": "obstacle prostatique", "ln": "profil absent"}, "q_hyperactive": {"e": "E3D", "q": "Le patient ressent-il des besoins urgents difficiles à retenir, sans infection ?", "pourquoi": "Des contractions involontaires du détrusor provoquent l'urgenturie.", "comment": "Le médecin vérifie que la bandelette est négative et fait tenir un calendrier mictionnel.", "oui": "dx:hyperactive", "non": "imp:pollak", "lo": "urgenturie", "ln": "aucune urgence"}}, "impasses": {"ira": {"titre": "L'insuffisance rénale reste inexpliquée", "texte": "Le médecin demande une échographie rénale, un sédiment urinaire et une protéinurie, et adresse en néphrologie."}, "polyurie": {"titre": "La polyurie reste inexpliquée", "texte": "Le médecin dose la copeptine basale puis stimulée et cherche un traitement par lithium."}, "pollak": {"titre": "Aucune cause de pollakiurie ne se confirme", "texte": "Le médecin fait réaliser un ECBU et une cytologie urinaire et adresse en urologie si une hématurie apparaît."}}, "sorties": {"hbp": [{"q": "Plus d'un tiers de la diurèse est-il émis la nuit ?", "vers": "q_polyurie", "pourquoi": "Une polyurie nocturne doit être exclue avant d'attribuer la nycturie à la prostate."}], "prerenale": [{"q": "La créatinine reste-t-elle élevée malgré le remplissage ?", "vers": "q_nta", "pourquoi": "Une insuffisance fonctionnelle prolongée peut évoluer vers la nécrose tubulaire."}], "cystite": [{"q": "Une fièvre ou une douleur lombaire apparaissent-elles ?", "vers": "q_obstacle", "pourquoi": "Une infection haute impose de chercher un obstacle."}], "potomanie": [{"q": "Le patient devient-il confus ?", "vers": "q_oligurie", "pourquoi": "Une hyponatrémie symptomatique impose un bilan rénal et électrolytique urgent."}]}, "dx": {"rau": {"id": "rau", "type": "rouge", "label": "Rétention aiguë d'urines", "dx": ["DX.12"], "urgence": "urgent", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une vessie pleine de plus de 400 mL avec douleur signe une fausse anurie.", "si": "Le patient âgé ou sous anticholinergique ne peut plus uriner et souffre d'un globe sus-pubien.", "geste": "Le médecin draine par sondage ; une prostatite fébrile impose un cathéter sus-pubien et l'antibiothérapie.", "src": "Phase_A §4 ; DX.12", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Un obstacle sous-vésical ou un médicament bloque la vidange.", "cascade": "Le détrusor se distend au-delà de sa limite élastique.", "consequence_cible": "La douleur apparaît ; la vidange brutale expose à l'hématurie a vacuo."}, "traitement": {"titre": "Protocole thérapeutique chiffré et escalade clinique selon le Compendium suisse AIPS", "colonnes": ["Situation clinique", "Mesures immédiates et posologies chiffrées (Compendium AIPS)", "Contre-indications et surveillance (escalade)"], "lignes": [["RAU simple apyrétique (HBP / cause médicamenteuse) — urgence immédiate (< 24 h)", "Sécurisation des constantes + antalgie paracétamol 1 g PO/IV toutes les 6 h (max 4 g/j) + hydratation 1,5–2 L/j PO (ou NaCl 0,9 % 500–1000 mL IV si vomissements/malaise) + gel lidocaïne urétral + sondage vésical aseptique immédiat (sonde béquillée Tiemann Ch 16–18 si HBP) + ECBU au sondage + tamsulosine 0,4 mg/j PO (ou alfuzosine 10 mg/j) dans les 24 h.", "Ne jamais forcer en cas de résistance (risque fausse route). Vérifier absence d'hypotension orthostatique ou d'allergie sous alpha-bloquant ; stopper tout anticholinergique ou vasoconstricteur nasal."], ["RAU fébrile (prostatite aiguë) ou traumatisme urétral / échec sondage", "Contre-indication absolue au sondage urétral -> pose urgente d'un cystocathéter sus-pubien sous anesthésie locale et échographie (globe > 400 mL, TP/plaquettes vérifiés) + ECBU sus-pubien + hémocultures + ceftriaxone 2 g/j IV (ou ciprofloxacine 500 mg 2×/j PO si non grave et sensibilité attendue, durée totale 14 jours).", "Contre-indications du cystocathéter : vessie vide, tumeur vésicale connue, coagulopathie non corrigée, cicatrice abdominale adhérente sans échoguidage."], ["Relais J2–J3 : épreuve de désondage et surveillance biologique SI", "Réévaluation clinique et biologique (NFS, CRP, créatinine, électrolytes, lecture ECBU) à 24–72 h. Épreuve de désondage après 48–72 h de tamsulosine (contrôle miction et résidu post-mictionnel au BladderScan < 100–150 mL). Si échec ou volume initial > 1500 mL : maintien drainage ou autosondage intermittent + avis urologique pour RTUP/HoLEP (+ finastéride 5 mg/j ou dutastéride 0,5 mg/j si prostate > 40 mL).", "Si diurèse horaire initiale > 200 mL/h après sondage : surveiller et compenser un syndrome de levée d'obstacle. Différer tout dosage du PSA de 4 à 6 semaines."]], "fichier": "DX.12.json"}}, "obstacle": {"id": "obstacle", "type": "rouge", "label": "Anurie obstructive", "dx": ["DX.11"], "urgence": "immédiat", "famille": "F3 · Néphron et équilibre hydro-électrolytique", "court": "Une anurie vraie avec dilatation des cavités impose la dérivation urinaire urgente.", "si": "Le patient au rein unique ou porteur d'un obstacle bilatéral n'urine plus, parfois avec des douleurs lombaires.", "geste": "Le médecin traite l'hyperkaliémie, demande l'échographie et fait poser des sondes JJ ou des néphrostomies.", "src": "DX.11", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Un obstacle bloque les deux uretères ou celui d'un rein unique.", "cascade": "La pression dans la capsule de Bowman annule la filtration, puis l'artériole afférente se contracte.", "consequence_cible": "L'anurie s'installe ; la levée rapide de l'obstacle préserve le rein."}, "traitement": {"titre": "Protocole thérapeutique chiffré et escalade clinique selon le Compendium suisse AIPS", "colonnes": ["Phase / Situation clinique", "Traitement immédiat et posologies chiffrées (Compendium AIPS)", "Contre-indications et surveillance (escalade)"], "lignes": [["Mise en condition aux urgences et antalgie titrée (H0)", "Pose voie veineuse périphérique fiable + scope continu ; O2 titré cible SpO2 92–96 % ; Ringer-Lactate 500 mL IV uniquement si PAS < 90 mmHg (éviter perfusion systématique si surcharge) ; paracétamol 1 g IV/6 h (max 4 g/j) + morphine IV titrée 2–3 mg toutes les 5 min si EVA >= 7.", "Proscrire formellement tous les AINS et produits de contraste iodés. Arrêt immédiat metformine, IEC/ARA2 et diurétiques."], ["Hyperkaliémie menaçante (> 6,0–6,5 mmol/L ou anomalies ECG)", "Gluconate de calcium 10 % : 10–20 mL IV lent sur 2–5 min (stabilisation membranaire < 3 min) + insuline rapide 10 UI dans 250 mL glucose 10 % (ou 50 mL G50 %) IV sur 15–30 min + salbutamol nébulisé 10 mg.", "Si hyperkaliémie réfractaire, acidose pH < 7,15 ou OAP réfractaire : escalade immédiate vers hémodialyse en urgence avant ou en parallèle de la dérivation."], ["Dérivation urinaire urgente et antibiothérapie si pyonéphrose", "Sondes JJ bilatérales endoscopiques (lithiase) ou néphrostomies percutanées bilatérales (envahissement trigonal néoplasique, sepsis sévère, instabilité). Si fièvre/sepsis : ceftriaxone 2 g/j IV (ou pipéracilline-tazobactam 4,5 g IV selon gravité, adapté au DFG) après hémocultures + prélèvement ECBU pyélique.", "Vérifier TP/INR, TCA, plaquettes avant ponction percutanée. Ne jamais différer la dérivation sous prétexte d'attente de résultats biologiques non vitaux."]], "fichier": "DX.11.json"}}, "gnrp": {"id": "gnrp", "type": "rouge", "label": "Glomérulonéphrite rapidement progressive", "dx": ["DX.14"], "urgence": "immédiat", "famille": "F5 · Immunité et inflammation", "court": "Une insuffisance rénale rapide avec hématies dysmorphiques et cylindres hématiques impose la biopsie et les corticoïdes.", "si": "La créatinine s'élève en quelques jours avec hématurie, protéinurie, hypertension ou signes systémiques.", "geste": "Le médecin adresse en néphrologie, administre les bolus de méthylprednisolone et associe rituximab ou cyclophosphamide, avec échanges plasmatiques selon l'anticorps.", "src": "DX.14", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Des anticorps anti-MBG, des complexes immuns ou des ANCA attaquent les glomérules.", "cascade": "La paroi capillaire se rompt et la fibrine passe dans l'espace de Bowman.", "consequence_cible": "Des croissants se forment et détruisent les glomérules en quelques semaines."}, "traitement": {"titre": "Protocole thérapeutique chiffré et escalade clinique selon le Compendium suisse AIPS et KDIGO", "colonnes": ["Phase / Sous-type immunologique", "Posologies chiffrées et gestes immédiats (Compendium AIPS)", "Contre-indications et surveillance (escalade)"], "lignes": [["Phase d'induction urgente universelle (J1–J3)", "Bolus de méthylprednisolone (Solumedrol) 500 à 1000 mg/j IV sur 30–60 min pendant 3 jours consécutifs, suivis de prednisone 1 mg/kg/j PO (max 60–80 mg/j) avec décroissance protocolée PEXIVAS ; contrôle HTA et diurétiques IV si surcharge ; hémodialyse urgente si anurie + K+ > 6,0 mmol/L, OAP réfractaire ou acidose sévère.", "Exclure impérativement une infection active non contrôlée (endocardite, abcès) avant bolus. Surveillance glycémique, tensionnelle et ionique."], ["Immunosuppression d'induction associée (vascularite ANCA / Goodpasture / Lupus)", "Vascularite ANCA : rituximab (MabThera) 375 mg/m² IV × 4/semaine (ou 1 g IV à J1 et J15) OU cyclophosphamide (Endoxan) IV 15 mg/kg toutes les 2–3 semaines (adapté à l'âge et au DFG) +/- avacopan 30 mg 2×/j PO. Goodpasture anti-MBG : cyclophosphamide + corticoïdes. Lupus classe IV : MMF 2–3 g/j ou cyclophosphamide 500 mg IV/2 sem (Euro-Lupus).", "Sérologies VHB, VHC, VIH et IGRA obligatoires avant rituximab/cyclophosphamide. Contraception stricte obligatoire. Mesna et hydratation si cyclophosphamide."], ["Échanges plasmatiques (aphérèse en urgence)", "Échanges plasmatiques quotidiens (ou 7–14 séances sur 2–3 semaines selon titres) au plasma frais congelé si hémorragie active/biopsie récente, sinon albumine 5 % : OBLIGATOIRES dans tout syndrome anti-MBG jusqu'à négativation sérique et dans toute hémorragie alvéolaire diffuse hypoxémiante.", "Surveiller hémostase, fibrinogène, calcémie ionisée (citrate) et risque infectieux sur cathéter central ; ventilation en réanimation si détresse respiratoire."]], "fichier": "DX.14.json"}}, "nta": {"id": "nta", "type": "rouge", "label": "Nécrose tubulaire aiguë", "dx": ["DX.15"], "urgence": "immédiat", "famille": "F3 · Néphron et équilibre hydro-électrolytique", "court": "Une oligurie qui ne répond pas au remplissage après un sepsis ou un choc signe la nécrose tubulaire.", "si": "L'oligurie persiste après un sepsis, un choc ou un produit néphrotoxique, avec sodium urinaire élevé.", "geste": "Le médecin applique le bundle sepsis, arrête les néphrotoxiques et pose l'indication d'épuration selon les critères AEIOU.", "src": "DX.15", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "L'ischémie ou la toxine épuisent l'ATP des cellules tubulaires.", "cascade": "Les cellules nécrosées obstruent les tubules et le filtrat rétrodiffuse.", "consequence_cible": "La diurèse s'effondre, puis une phase polyurique accompagne la récupération."}, "traitement": {"titre": "Protocole thérapeutique chiffré et escalade clinique selon le Compendium suisse AIPS et Surviving Sepsis", "colonnes": ["Phase / Situation clinique", "Mesures immédiates et posologies chiffrées (Compendium AIPS)", "Contre-indications et surveillance (escalade)"], "lignes": [["Bundle sepsis 1 heure (NTA sur sepsis ou choc septique)", "1) Prélever 2 paires d'hémocultures + lactates artériels/veineux avant antibiotiques ; 2) Remplissage cristalloïdes équilibrés Ringer-Lactate 30 mL/kg IV sur 3 h si hypoperfusion/lactates élevés ; 3) Antibiothérapie IV < 1 h : pipéracilline/tazobactam 4,5 g IV/6 h (1re dose pleine puis adapter au DFG) OU ceftriaxone 2 g/j IV + métronidazole 500 mg/8 h ; 4) Noradrénaline IVSE (0,05–1 µg/kg/min) si PAM < 65 mmHg.", "Stopper tout remplissage aveugle dès apparition de signes de surcharge pulmonaire ou confirmation d'anurie persistante. Contrôle lactatémie H2–H4 (clairance > 10–20 %)."], ["Support néphrologique et critères AEIOU de dialyse d'urgence", "Arrêt immédiat de tous les néphrotoxiques (AINS, aminosides, vancomycine, IEC/ARA2, contraste iodé, metformine) ; restriction K+ et hydrosodée stricte si anurie ; si K+ > 6,5 mmol/L avec anomalies ECG : gluconate de calcium 10 % 10–20 mL IV + insuline-glucose IV -> escalade immédiate vers hémodialyse ou CRRT si critères AEIOU (pH < 7,15, K+ > 6,5 mmol/L, Intoxication, OAP réfractaire aux diurétiques, encéphalopathie/péricardite Urémique).", "Ne pas utiliser de furosémide ni de dopamine à faible dose pour tenter de guérir une NTA constituée (Smarter Medicine / KDIGO)."], ["Suite J2–J7 et phase de reprise polyurique (1–3 semaines)", "Désescalade antibiotique ciblée à 48–72 h selon antibiogramme pour 5–7 jours + contrôle complet du foyer (drainage/chirurgie) ; prophylaxie thromboembolique adaptée au DFG (héparine non fractionnée ou HBPM adaptée si DFG < 30 mL/min) ; lors de la reprise diurétique (> 3 L/j) : compenser prudemment eau et électrolytes selon ionogramme.", "Surveillance continue : diurèse horaire (> 0,5 mL/kg/h), PA moyenne, SpO2, ionogramme biquotidien, créatinine et procalcitonine. Éviter toute hypotension per-dialytique."]], "fichier": "DX.15.json"}}, "shu": {"id": "shu", "type": "rouge", "label": "Syndrome hémolytique et urémique", "dx": ["DX.10"], "urgence": "immédiat", "famille": "F2 · Coagulation et thrombose", "court": "Une insuffisance rénale avec anémie hémolytique et thrombopénie impose le dosage d'ADAMTS13.", "si": "Une anurie suit une diarrhée sanglante ou survient avec pâleur, pétéchies et schizocytes.", "geste": "Le médecin réanime prudemment, traite le SHU atypique par éculizumab et recourt aux échanges plasmatiques si ADAMTS13 est effondré.", "src": "DX.10", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "La shigatoxine ou un complément déréglé attaquent l'endothélium glomérulaire.", "cascade": "Le complexe d'attaque membranaire ou la toxine provoquent des microthromboses.", "consequence_cible": "Les globules rouges se fragmentent et le rein cesse de filtrer."}, "traitement": {"titre": "Protocole thérapeutique chiffré et escalade clinique selon le Compendium suisse AIPS et SwissPedDose", "colonnes": ["Entité / Phase clinique", "Traitement immédiat et posologies chiffrées (Compendium AIPS)", "Contre-indications et critères d'escalade"], "lignes": [["SHU typique post-EHEC (enfant / adulte) — soins intensifs", "Réanimation hydroélectrolytique prudente guidée par volémie et entrées-sorties ; contrôle HTA par nicardipine IV ou inhibiteur calcique ; transfusion CGR si Hb < 60–70 g/L ou mauvaise tolérance ; paracétamol 15 mg/kg/6 h (enfant SwissPedDose) ou 1 g/6 h (adulte). Dialyse précoce si anurie > 24 h, K+ > 6,0 mmol/L, OAP ou acidose pH < 7,15.", "Éviction ABSOLUE des antibiotiques et du lopéramide dans les diarrhées à EHEC (majoration Shiga-toxine). Contre-indication des AINS et de la transfusion plaquettaire (sauf hémorragie vitale ou geste vital sous thrombopénie extrême)."], ["SHU atypique du complément (SHUa)", "Éculizumab (Soliris) en urgence : adulte 900 mg IV hebdomadaire × 4 semaines puis 1200 mg IV à S5 et toutes les 2 semaines (ou ravulizumab selon poids ; schéma pédiatrique SwissPedDose/Compendium). Vaccination anti-méningococcique ACWY + B immédiate + antibioprophylaxie (pénicilline V ou macrolide) durant au moins 2 semaines post-vaccination (ou toute la durée du traitement chez l'enfant).", "Débuter sans attendre les résultats génétiques dès exclusion EHEC et PTT (ADAMTS13 > 10 %). En l'absence d'anti-C5 disponible dans l'heure et si doute avec PTT : échanges plasmatiques en pont. Risque vital d'infection invasive à Neisseria meningitidis."], ["Diagnostic différentiel urgent adulte : suspicion de PTT avant résultat ADAMTS13 (< 10 %)", "Échanges plasmatiques quotidiens en urgence (1,5 volume plasmatique/j avec PFC) jusqu'à plaquettes > 150 G/L pendant 2 jours + méthylprednisolone 1 mg/kg/j IV + caplacizumab (Cablivi) 10 mg IV avant 1er échange puis 10 mg/j SC. Consolidation si PTT immunologique confirmé : rituximab 375 mg/m² IV hebdomadaire × 4 doses.", "Contre-indication absolue à la transfusion plaquettaire hors hémorragie vitale. Surveillance quotidienne plaquettes, LDH, haptoglobine, schizocytes et troponine puis dosage trimestriel d'ADAMTS13."]], "fichier": "DX.10.json"}}, "prerenale": {"id": "prerenale", "type": "profil", "label": "Insuffisance rénale fonctionnelle", "dx": ["DX.4"], "urgence": "urgent", "famille": "F3 · Néphron et équilibre hydro-électrolytique", "court": "Une oligurie avec sodium urinaire bas chez un patient déshydraté ou sous AINS et IEC relève du remplissage.", "si": "Le patient déshydraté, en insuffisance cardiaque ou cirrhotique urine peu, souvent sous AINS, IEC ou diurétiques.", "geste": "Le médecin arrête les médicaments en cause, remplit par cristalloïdes en cas d'hypovolémie et prescrit l'albumine chez le cirrhotique.", "src": "DX.4", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La perfusion rénale baisse.", "cascade": "Les AINS contractent l'artériole afférente et les IEC dilatent l'efférente.", "consequence_cible": "La pression de filtration s'effondre ; la correction rapide évite la nécrose tubulaire."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré Compendium AIPS, posologies et escalade", "colonnes": ["Étape et indication clinique", "Intervention ou spécialité suisse", "Posologie adulte et pédiatrique SwissPedDose", "Durée et critères d'escalade", "Surveillance et contre-indications"], "lignes": [["1re mesure immédiate (arrêt iatrogénie)", "Suspension AINS, IEC, ARA2, diurétiques, metformine et iSGLT2", "Arrêt complet immédiat dès le diagnostic ; substitution antalgique par paracétamol 1 g PO/IV toutes les 6 h (max 4 g/j ; enfant 15 mg/kg/6 h)", "Maintien de l'arrêt jusqu'à récupération complète ; réintroduction progressive à 7-14 j après normalisation", "Ne jamais maintenir la metformine si DFG < 30 mL/min ou IRA aiguë (risque acidose lactique)"], ["1re ligne remplissage hypovolémie vraie", "Ringer-Lactate ou chlorure de sodium 0,9 pour cent IV", "Adulte : bolus de 250 à 500 mL IV sur 30 à 60 min (1 à 2 L initiaux selon déshydratation) ; pédiatrie SwissPedDose : 10 à 20 mL/kg IV si hypovolémie sévère", "Réévaluation après chaque bolus pour viser PAM > 65 mmHg et diurèse > 0,5 mL/kg/h ; escalade soins intensifs et noradrénaline si choc persistant", "Proscrire colloïdes synthétiques (HEA) et stopper remplissage si râles crépitants ou OAP ; prudence si K+ très élevé avec Ringer"], ["Hypovolémie efficace sur cirrhose avec ascite", "Albumine humaine 20 pour cent (Albumin CSL)", "1 g/kg/jour IV (maximum 100 g/jour) pendant 48 heures en association à l'arrêt des diurétiques", "Réévaluation à 48 heures ; escalade vers terlipressine + albumine en avis spécialisé si critères de syndrome hépato-rénal", "Surveiller tolérance respiratoire et tensionnelle ; éviter NaCl 0,9 % excessif majorant l'ascite"], ["Urgence hyperkaliémie menaçante > 6,0 mmol/L ou ECG", "Gluconate de calcium 10 %, insuline rapide (Actrapid) + glucose, salbutamol (Ventolin)", "Gluconate Ca 10 % 10 mL IV sur 2-5 min puis insuline 10 UI + glucose 25 g IV et salbutamol 10 mg nébulisé", "Répéter gluconate Ca à 5-10 min si ECG pathologique ; escalade immédiate vers hémodialyse si réfractaire ou anurie", "Monitorage ECG continu ; vérifier glycémie capillaire horaire après insuline-glucose pour éviter hypoglycémie"]], "fichier": "DX.4.json"}}, "ntia": {"id": "ntia", "type": "profil", "label": "Néphrite tubulo-interstitielle aiguë", "dx": ["DX.9"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Une leucocyturie stérile après un nouveau médicament fait évoquer une néphrite immuno-allergique.", "si": "La créatinine monte quelques jours à semaines après un IPP, un AINS ou une bêta-lactamine, avec leucocyturie aseptique.", "geste": "Le médecin arrête définitivement le médicament et prescrit la prednisone si la fonction ne s'améliore pas.", "src": "DX.9", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "Le médicament déclenche une hypersensibilité retardée.", "cascade": "Les lymphocytes T infiltrent l'interstitium rénal.", "consequence_cible": "Les tubules s'enflamment, indépendamment de la dose."}, "traitement": {"titre": "Protocole thérapeutique chiffré et escalade clinique selon le Compendium suisse AIPS", "colonnes": ["Entité / Situation clinique", "Traitement immédiat et posologies chiffrées (Compendium AIPS)", "Escalade et critères de surveillance"], "lignes": [["NTIA immuno-allergique médicamenteuse — phase aiguë (J0–J7)", "Arrêt immédiat et définitif du médicament suspect (IPP, AINS, bêta-lactamine, sulfamide, ICI) + maintien euvolémie + arrêt de tout autre néphrotoxique. Si douleur/fièvre : paracétamol 1 g PO/IV toutes les 6 heures (max 4 g/j).", "Contrôle créatinine, K+, bicarbonates à 48–72 h puis hebdomadaire. Si IRA sévère avec K+ > 6,5 mmol/L, OAP ou acidose pH < 7,15 : escalade vers hémodialyse d'urgence."], ["NTIA médicamenteuse sans amélioration rapide à J5–J7 ou forme sévère / DRESS / ICI", "Prednisone orale 0,5 à 1 mg/kg/j (40 à 60 mg/j en prise matinale unique) pendant 2 à 4 semaines puis décroissance progressive sur 4 à 8 semaines (8 à 12 semaines si ICI). Si forme sévère ou DRESS : bolus méthylprednisolone 250 à 500 mg/j IV × 1 à 3 jours en milieu hospitalier.", "Exclure impérativement toute infection bactérienne active avant corticoïdes ; surveillance hebdomadaire créatinine, glycémie, TA et rebond lors de la décroissance."], ["Forme infectieuse bactérienne (N10 : pyélonéphrite ou prostatite aiguë fébrile)", "Ceftriaxone 2 g/j IV (ou ciprofloxacine 500 mg 2×/j PO si non grave et sensibilité attendue) + paracétamol 1 g/6 h + hydratation > 1,5–2 L/j + levée d'obstacle urinaire urgente si rétention. Désescalade selon ECBU à 48 h : durée totale 7 j (pyélonéphrite) ou 14 j (prostatite).", "Apyrexie attendue à 48–72 h ; si fièvre persistante : échographie ou TDM abdominale en urgence pour écarter abcès rénal ou obstacle pyélique. Rappel : cystite simple féminine uniquement par fosfomycine 3 g dose unique ou nitrofurantoïne 100 mg 2×/j × 5 j (jamais si fièvre rénale)."]], "fichier": "DX.9.json"}}, "acido": {"id": "acido", "type": "rouge", "label": "Acidocétose diabétique", "dx": ["DX.13"], "urgence": "immédiat", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une polyurie suivie de déshydratation, vomissements et haleine cétonique impose l'insuline IV et le potassium.", "si": "Un patient diabétique ou inconnu présente soif, polyurie, vomissements, douleurs abdominales et respiration ample.", "geste": "Le médecin réhydrate par NaCl 0,9 %, corrige le potassium avant l'insuline si celui-ci est inférieur à 3,3 mmol/L, puis perfuse l'insuline sans bolus.", "src": "DX.13", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'insuline manque et le glucagon domine.", "cascade": "La lipolyse et la cétogenèse produisent des acides cétoniques qui consomment les bicarbonates.", "consequence_cible": "L'acidose à trou anionique et la diurèse osmotique déshydratent."}, "traitement": {"titre": "Protocole thérapeutique chiffré et escalade clinique selon le Compendium suisse AIPS et SwissPedDose", "colonnes": ["Étape chronologique", "Mesures immédiates et posologies chiffrées (Compendium AIPS)", "Contre-indications et surveillance (escalade)"], "lignes": [["Étape 1 (H0–H1) : Réhydratation intraveineuse immédiate", "Adulte : NaCl 0,9 % 1000 mL IV sur la 1re heure (puis 250–500 mL/h selon volémie ; relais NaCl 0,45 % si Na+ corrigé > 145–150 mmol/L). Enfant (SwissPedDose) : bolus 10–20 mL/kg sur 1 h uniquement si choc, puis réhydratation lente calculée sur 48 h.", "Ne jamais débuter l'insuline avant d'avoir lancé la réhydratation IV et connu la kaliémie. Éviter les apports excessifs rapides en pédiatrie (risque œdème cérébral)."], ["Étape 2 (H0–H2) : Contrôle et supplémentation du potassium", "Si K+ < 3,3 mmol/L : DIFFÉRER l'insuline et perfuser KCl 20–40 mmol/h IV sur voie fiable jusqu'à K+ >= 3,3–3,5 mmol/L. Si K+ 3,3–5,2 mmol/L : ajouter systématiquement 20–30 mmol KCl par litre de perfusion (cible K+ 4,0–5,0 mmol/L). Si K+ > 5,3 mmol/L : attendre 2 h sans KCl puis débuter dès K+ <= 5,2 mmol/L et diurèse présente.", "Danger mortel absolu d'arrêt cardiaque hypokaliémique si insuline administrée lorsque K+ < 3,3 mmol/L. Contrôle kaliémie toutes les 2 à 4 heures."], ["Étape 3 (H1 jusqu'à résolution) : Insulinothérapie IVSE continue et relais glucose", "Insuline rapide IVSE 0,1 U/kg/h (sans bolus initial). Dès que glycémie <= 11–14 mmol/L (ou d'emblée si acidocétose euglycémique sous iSGLT2) : ajouter perfusion parallèle de Glucose 5 % ou 10 % pour maintenir glycémie 8–12 mmol/L tout en poursuivant l'insuline IVSE jusqu'à pH > 7,30, HCO3- >= 15–18 mmol/L, trou anionique <= 12 et cétonémie < 0,6 mmol/L.", "Glycémie capillaire toutes les heures ; cétonémie et gazométrie toutes les 2–4 heures. Bicarbonate IV proscrit en routine (uniquement si pH < 6,90 menaçant la vie aux soins intensifs). Énoxaparine 40 mg/j SC si adulte alité."], ["Étape 4 : Transition sous-cutanée et éducation chronique", "Lorsque alimentation orale reprise, pH > 7,30 et cétonémie < 0,6 mmol/L : injecter l'insuline basale sous-cutanée (glargine/dégludec/détémir ou reprise pompe) 1 à 2 heures AVANT d'arrêter la seringue d'insuline IV. Traitement facteur déclenchant (antibiotiques si foyer prouvé) + arrêt iSGLT2.", "Ne jamais arrêter l'insuline IVSE avant la couverture sous-cutanée (risque rechute rapide). Éducation écrite : ne jamais stopper l'insuline basale ; protocole jours de maladie."]], "fichier": "DX.13.json"}}, "diabete": {"id": "diabete", "type": "profil", "label": "Diabète décompensé", "dx": ["DX.3"], "urgence": "urgent", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une polyurie avec glycosurie signe la diurèse osmotique du diabète.", "si": "Le patient urine beaucoup, boit beaucoup et maigrit.", "geste": "Le médecin mesure la glycémie et la bandelette, puis instaure metformine et inhibiteur de SGLT2 ou l'insuline selon le type.", "src": "DX.3", "lignes": [0, 1, 2], "mecanisme": {"declencheur": "La glycémie dépasse environ 10 mmol/L.", "cascade": "Les transporteurs SGLT saturent et le glucose reste dans l'urine.", "consequence_cible": "Le glucose entraîne l'eau par effet osmotique."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré Compendium AIPS, posologies et escalade", "colonnes": ["Situation clinique et ligne", "Molécule et spécialité suisse", "Posologie adulte et pédiatrique SwissPedDose", "Durée et critères d'escalade", "Surveillance et contre-indications"], "lignes": [["1re ligne urgente acidocétose ou hyperosmolarité", "Chlorure de sodium 0,9 pour cent IV, KCl et insuline rapide (Actrapid)", "NaCl 0,9 % 1 L sur 1re heure puis 500 mL/h (pédiatrie : 10-20 mL/kg si choc puis réhydratation sur 48 h) ; insuline IVSE 0,1 U/kg/h + KCl 20-40 mmol/L", "Poursuite IV jusqu'à pH > 7,30, HCO3- > 18 mmol/L et cétonémie < 0,6 mmol/L ; ajouter glucose 5 % dès glycémie < 14 mmol/L", "Différer l'insuline IV si K+ < 3,3 mmol/L ; surveiller glycémie horaire, K+ et gazométrie toutes les 2 à 4 heures"], ["1re ligne chronique diabète type 2 (socle SSED)", "Metformine (Glucophage) associée à empagliflozine (Jardiance) ou sémaglutide (Ozempic)", "Metformine 500 mg 1 à 2x/j puis titration 1000 mg 2x/j PO ; empagliflozine 10 mg/j PO ; sémaglutide 0,25 mg puis 0,5 à 1 mg/semaine SC", "Traitement chronique ; escalade vers trithérapie ou insuline basale si HbA1c reste supérieure à 7 pour cent après 3 mois", "Metformine contre-indiquée si DFG < 30 mL/min (max 1000 mg/j si 30-45) ; suspendre metformine et iSGLT2 lors de déshydratation"], ["1re ligne diabète type 1 et DT2 très glucotoxique", "Insuline glargine (Lantus ou Toujeo) ou dégludec (Tresiba) plus insuline asparte (NovoRapid)", "Schéma basal-bolus : 0,4 à 0,6 UI/kg/jour répartis à 50 % en insuline basale et 50 % en bolus prandiaux rapides selon glucides", "Traitement vital à vie dans le DT1 ; escalade vers pompe à insuline ou boucle fermée si variabilité glycémique sévère", "Éviter l'arrêt de l'insuline basale même à jeun ; éducation aux resucrages et détection précoce des cétones"]], "fichier": "DX.3.json"}}, "hypercalc": {"id": "hypercalc", "type": "profil", "label": "Hypercalcémie", "dx": ["DX.8"], "urgence": "semi-urgent", "famille": "F3 · Néphron et équilibre hydro-électrolytique", "court": "Une polyurie avec bandelette négative fait doser la calcémie et la kaliémie.", "si": "La polyurie s'accompagne de constipation, de fatigue ou de confusion.", "geste": "Le médecin dose la calcémie corrigée, réhydrate, puis prescrit l'acide zolédronique ; une hyperparathyroïdie primaire relève de la chirurgie.", "src": "DX.8", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le calcium active le récepteur CaSR rénal.", "cascade": "Il inhibe le cotransporteur NKCC2 et l'action de l'ADH.", "consequence_cible": "Le rein ne concentre plus et une polyurie aqueuse apparaît."}, "traitement": {"titre": "Protocole thérapeutique chiffré et escalade clinique selon le Compendium suisse AIPS", "colonnes": ["Phase / Sévérité", "Mesures immédiates et posologies chiffrées (Compendium AIPS)", "Contre-indications et surveillance (escalade)"], "lignes": [["Hypercalcémie aiguë sévère (> 3,5 mmol/L ou symptômes neurologiques/ECG) — 1re heure", "Hospitalisation + arrêt Ca2+/vitamine D/thiazidiques/lithium + réhydratation IV massive NaCl 0,9 % 200 à 300 mL/h (3 à 6 L/24 h selon volémie et cœur) ; ajout furosémide IV 20 à 40 mg uniquement si surcharge pulmonaire avérée.", "Ne jamais administrer de diurétique avant correction de l'hypovolémie. Monitorage ECG continu et contrôle Na+, K+, Ca2+ corrigé, créatinine toutes les 6 à 12 heures."], ["Traitement hypocalcémiant d'action rapide (0–48 h)", "Calcitonine de saumon (Miacalcic) 4 UI/kg SC ou IM toutes les 12 heures pendant 48 heures maximum (effet dès 4–6 h, baisse de 0,3 à 0,5 mmol/L).", "Surveiller tolérance (nausées, bouffées vasomotrices) ; stopper à 48 heures en raison de la tachyphylaxie rapide des récepteurs ostéoclastiques."], ["Traitement anti-résorptif de fond (relais 48–72 h) et escalade si IRC", "Acide zolédronique (Zometa) 4 mg IV sur 15–30 minutes si DFG >= 35 mL/min. Si DFG < 30–35 mL/min ou échec : dénosumab (Xgeva) 120 mg SC. Si granulomatose/lymphome/intoxication vitamine D : prednisone 40–60 mg/j PO.", "Zolédronate contre-indiqué si DFG < 30–35 mL/min (néphrotoxicité). Contrôle Ca2+ à J5–J10 post-dénosumab (risque hypocalcémie retardée). Si anurie ou Ca2+ > 4,5 mmol/L réfractaire : escalade vers hémodialyse sans calcium."], ["Traitement chronique ambulatoire (HPT primaire vs maligne)", "Parathyroïdectomie mini-invasive si symptomatique, < 50 ans, Ca2+ > +0,25 mmol/L, DFG < 60, lithiase ou ostéoporose. Si contre-indication/refus opératoire : cinacalcet (Mimpara) 30 mg PO 1–2×/j titré jusqu'à normalisation. Si maligne : traitement oncologique + zolédronate ou dénosumab mensuel.", "Maintien hydratation >= 2 L/j, éviter régime hypocalcique strict ; contrôle calcémie post-opératoire à H12, H24, J7 (dépister syndrome de l'os affamé)."]], "fichier": "DX.8.json"}}, "di": {"id": "di", "type": "profil", "label": "Diabète insipide", "dx": ["DX.6"], "urgence": "semi-urgent", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une polyurie hypotonique avec natrémie élevée fait doser la copeptine.", "si": "Le patient urine de grandes quantités d'urines diluées et boit sans cesse, y compris la nuit, parfois sous lithium.", "geste": "Le médecin dose la copeptine, prescrit la desmopressine en cas de forme centrale et un thiazidique avec amiloride en cas de forme néphrogénique.", "src": "DX.6", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'ADH manque ou le tube collecteur n'y répond pas.", "cascade": "Les aquaporines-2 ne s'insèrent plus dans la membrane apicale.", "consequence_cible": "L'eau libre fuit et la natrémie monte si le patient ne boit pas assez."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré Compendium AIPS, posologies et escalade", "colonnes": ["Forme clinique et ligne", "Molécule et spécialité suisse", "Posologie adulte et pédiatrique SwissPedDose", "Durée et critères d'escalade", "Contre-indications et surveillance"], "lignes": [["Urgence hypernatrémie sévère (> 150 mmol/L)", "Eau libre orale/sonde ou glucose 5 % IV + DDAVP parentéral si central", "Réhydratation hypotonique calculée pour baisser Na+ de maximum 8 à 10 mmol/L par 24 h ; si central : DDAVP 1 à 2 µg IV/SC toutes les 12 h", "Correction progressive sur 48-72 h ; escalade en soins intensifs si troubles neurologiques ou convulsions", "Surveiller natrémie toutes les 4 à 6 heures ; proscrire correction rapide > 10 mmol/L/24 h (risque d'œdème cérébral)"], ["1re ligne chronique diabète insipide central", "Desmopressine sublinguale ou comprimé (Minirin Melt / Minirin) ou spray nasal", "Adulte : débuter à 60 µg sublingual le soir (ou 0,1 mg PO), puis titration 60 à 120 µg 2 à 3 fois/jour ; enfant SwissPedDose : 60 µg/j puis titration selon poids et diurèse", "Traitement substitutif au long cours ; laisser 1 fenêtre de polyurie par semaine pour purger l'eau retenue", "Contre-indiqué si polydipsie primaire ou hyponatrémie ; contrôler natrémie à J3-J7 puis tous les 3-6 mois (risque hyponatrémie surdosage)"], ["1re ligne diabète insipide néphrogénique (étiologique)", "Arrêt lithium si possible, correction Ca2+/K+ et régime hyposodé", "Suspension du lithium en accord avec psychiatre (ou réduction à dose minimale efficace) ; régime pauvre en sel (< 4-5 g/j)", "Réévaluation clinique et osmolarité à 4-8 semaines ; escalade vers diurétique paradoxal si polyurie reste > 3-4 L/j", "Ne jamais interrompre brutalement un lithium sans relais psychiatrique sécurisé ; maintien d'accès illimité à l'eau"], ["2e ligne diabète insipide néphrogénique persistant", "Hydrochlorothiazide (Esidrex) + amiloride (ou Moduretic) +/- AINS (indométacine/ibuprofène)", "Hydrochlorothiazide 25 mg 1 à 2x/j PO + amiloride 5 à 10 mg/j PO (bloque ENaC et épargne K+) ; ajout ponctuel indométacine 25-50 mg 2x/j si réfractaire", "Réduction attendue de 30 à 50 % du volume urinaire en 1 à 2 semaines ; suivi chronique encadré", "Attention : les thiazidiques et AINS augmentent la lithiémie (risque d'intoxication au lithium si maintenu) ; surveiller DFG et K+"]], "fichier": "DX.6.json"}}, "potomanie": {"id": "potomanie", "type": "profil", "label": "Polydipsie primaire", "dx": ["DX.7"], "urgence": "chronique", "famille": "F3 · Néphron et équilibre hydro-électrolytique", "court": "Une polyurie diurne avec natrémie normale-basse oriente vers une polydipsie primaire.", "si": "Le patient boit de très grandes quantités, souvent dans un contexte psychiatrique, avec une natrémie basse.", "geste": "Le médecin restreint progressivement les apports, revoit les psychotropes et traite une hyponatrémie convulsive par NaCl 3 %.", "src": "DX.7", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'excès d'eau freine la sécrétion d'ADH.", "cascade": "Le gradient médullaire rénal se lave.", "consequence_cible": "La polyurie diluée persiste et l'hyponatrémie menace lorsque l'apport dépasse l'élimination."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré Compendium AIPS, posologies et escalade", "colonnes": ["Situation clinique et ligne", "Traitement ou spécialité suisse", "Posologie et débit contrôlé", "Durée et critères d'escalade", "Surveillance et contre-indications"], "lignes": [["Urgence hyponatrémie aiguë convulsive (< 120 mmol/L)", "Chlorure de sodium hypertonique à 3 pour cent (NaCl 3 %)", "Adulte : bolus IV de 100 à 150 mL sur 20 minutes (enfant SwissPedDose : 2 mL/kg, max 100 mL), renouvelable 1 à 2 fois jusqu'à +4 à +6 mmol/L de Na+", "Arrêt des bolus dès cessation des convulsions ou hausse de 5 mmol/L ; transfert en soins intensifs", "Plafond strict <= 8 à 10 mmol/L de hausse sur 24 h (risque de myélinolyse centropontine) ; ionogramme toutes les 2 à 4 h"], ["Hyponatrémie légère à modérée sans signe neurologique", "Restriction hydrique douce encadrée et apports osmoles", "Apports totaux limités à 800 à 1200 mL/24 h avec alimentation normale riche en protéines et sel modéré", "24 à 72 heures jusqu'à normalisation de la natrémie ; surveillance de l'aquarèse spontanée", "Contre-indiqué dans le diabète insipide ; contrôler poids et Na+ quotidiens ; freiner par eau libre ou DDAVP si autocorrection > 8 mmol/L/24 h"], ["Freinage d'une autocorrection trop rapide en soins intensifs", "Glucose 5 % IV ou desmopressine (Minirin) encadrée", "DDAVP 1 à 2 µg IV/SC toutes les 6 à 8 h + apports calculés en glucose 5 % IV pour bloquer l'aquarèse et maintenir hausse Na+ <= 8 mmol/L/24 h", "Transitoire sur 24 à 48 heures uniquement en réanimation lors d'une remontée menaçante de la natrémie", "Réservé exclusivement aux soins intensifs pour prévenir la myélinolyse centropontine ; absolument proscrit en ambulatoire"], ["1re ligne chronique psychiatrique et comportementale", "Restriction hydrique progressive + révision psychotropes (clozapine si indiqué)", "Réduction graduée de 200 à 300 mL tous les 3 à 5 jours vers 1,5 à 2 L/j ; éviction des molécules xérostomiantes ou ISRS déclenchant SIADH", "Suivi chronique mensuel puis trimestriel ; escalade vers hospitalisation psychiatrique brève si prise de poids rapide > 3 kg/j", "Vérifier NFS hebdomadaire puis mensuelle si introduction de clozapine (risque d'agranulocytose)"]], "fichier": "DX.7.json"}}, "cystite": {"id": "cystite", "type": "profil", "label": "Cystite aiguë simple", "dx": ["DX.1"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Une pollakiurie avec brûlures sans fièvre relève de la fosfomycine ou de la nitrofurantoïne.", "si": "Une femme présente des brûlures mictionnelles, des envies fréquentes et parfois une hématurie, sans fièvre ni douleur lombaire.", "geste": "Le médecin écarte une pyélonéphrite, prescrit fosfomycine ou nitrofurantoïne et recherche une tumeur vésicale devant une hématurie chez un fumeur âgé.", "src": "Phase_A §4 ; DX.1", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Escherichia coli se fixe sur l'urothélium par ses adhésines FimH.", "cascade": "L'inflammation libère les prostaglandines qui activent les fibres sensitives.", "consequence_cible": "Les envies fréquentes et la brûlure apparaissent."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré Compendium AIPS, posologies et escalade", "colonnes": ["Ligne et indication clinique", "Molécule et spécialité suisse", "Posologie adulte et pédiatrique SwissPedDose", "Durée et critères d'escalade", "Surveillance et contre-indications DFG"], "lignes": [["1re ligne cystite aiguë simple (choix A)", "Fosfomycine-trométamol (Monuril, Compendium suisse des médicaments)", "Adulte : 3 g en 1 sachet dissous dans un verre d'eau PO en dose unique le soir après miction (hors indication usuelle jeune enfant)", "Dose unique ; escalade vers ECBU et 2e ligne ciblée si persistance ou réapparition des symptômes après 72 heures", "Contre-indiquée si clairance inférieure à 10 à 20 mL/min ou hémodialyse ; éviter prise simultanée avec métoclopramide"], ["1re ligne cystite aiguë simple (choix B)", "Nitrofurantoïne macrocristalline retard (Uvamin retard)", "Adulte : 100 mg PO toutes les 12 heures au cours des repas ; enfant dès 1 mois (SwissPedDose) : 5 à 7 mg/kg/jour en 4 prises (max 400 mg/jour)", "5 jours chez la femme sans facteur de complication ; escalade vers ECBU et traitement adapté si échec à 72 heures ou fièvre", "Formellement contre-indiquée si DFG inférieur à 30 mL/min, déficit en G6PD ou dernier mois de grossesse"], ["2e ligne après antibiogramme ou cystite gravidique", "Pivmécillinam ou céfuroxime-axétil ou cotrimoxazole (Bactrim selon sensibilité)", "Pivmécillinam 400 mg 2 à 3 fois/jour PO ; cotrimoxazole forte 800/160 mg 2 fois/jour PO uniquement si sensibilité prouvée", "3 à 5 jours (5 à 7 jours si femme enceinte sous bêta-lactamine adaptée) ; escalade parentérale par ceftriaxone 2 g/jour IV si pyélonéphrite", "Éviter fluoroquinolones en 1re ligne (Smarter Medicine) ; adapter le cotrimoxazole si DFG inférieur à 30 mL/min"], ["Antalgie symptomatique et hydratation associée", "Paracétamol (Dafalgan ou Panadol) et apports hydriques oraux", "Adulte : 1 g PO toutes les 6 heures si besoin (max 4 g/jour) ; enfant (SwissPedDose) : 15 mg/kg/6 h (max 60 mg/kg/jour) plus eau 1,5 à 2 L/jour", "24 à 72 heures jusqu'à résolution des brûlures ; arrêt dès sédation symptomatique", "Éviter les AINS chez la patiente âgée, déshydratée ou insuffisante rénale ; adapter le paracétamol si hépatopathie sévère"]], "fichier": "DX.1.json"}}, "hbp": {"id": "hbp", "type": "profil", "label": "Hyperplasie bénigne de la prostate", "dx": ["DX.2"], "urgence": "chronique", "famille": "F7 · Synapses et cibles pharmacologiques", "court": "Une nycturie et une dysurie chez l'homme âgé orientent vers l'HBP, après exclusion d'une polyurie nocturne.", "si": "Un homme âgé se lève la nuit pour uriner, pousse pour vider la vessie et présente un jet faible.", "geste": "Le médecin prescrit un alpha-bloquant, ajoute un inhibiteur de la 5-alpha-réductase si la prostate est volumineuse et sonde en cas de rétention.", "src": "DX.2", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'adénome grossit sous la dihydrotestostérone et le muscle prostatique se contracte.", "cascade": "L'obstacle fait hypertrophier le détrusor.", "consequence_cible": "La vessie devient hyperactive et la vidange incomplète."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré Compendium AIPS, posologies et escalade", "colonnes": ["Ligne et indication clinique", "Molécule et spécialité suisse", "Posologie et voie d'administration", "Durée et critères d'escalade", "Contre-indications et surveillance"], "lignes": [["1re ligne symptomatique (action rapide) et aide au désondage", "Tamsulosine (Pradif T) ou alfuzosine (Xatral Uno)", "Tamsulosine 0,4 mg PO 1 fois par jour après le petit-déjeuner ; ou alfuzosine 10 mg PO 1 fois par jour après le repas du soir", "Traitement chronique continu ; épreuve de désondage à 48 à 72 heures si rétention aiguë ; escalade bithérapie ou chirurgie si IPSS reste élevé", "Surveiller hypotension orthostatique ; alerter l'ophtalmologue avant chirurgie de la cataracte (syndrome iris mou) ; pas d'adaptation si DFG supérieur à 10 mL/min"], ["2e ligne combinée si volume prostatique supérieur à 40 mL", "Finastéride (Proscar) ou dutastéride (Avodart)", "Finastéride 5 mg PO 1 fois par jour ; ou dutastéride 0,5 mg PO 1 fois par jour en association avec l'alpha-bloquant", "Traitement au long cours (effet maximal évalué après 3 à 6 mois) ; réduit le risque de rétention et de chirurgie ; escalade vers RTUP si échec", "Contre-indiqué chez la femme enceinte (manipulation comprimés écrasés interdite) ; multiplier par 2 le PSA après 6 mois ; informer sur libido"], ["Alternative si dysfonction érectile associée ou urgenturies résiduelles", "Tadalafil (Cialis) ou mirabégron (Betmiga)", "Tadalafil 5 mg PO 1 fois par jour ; mirabégron 25 à 50 mg PO 1 fois par jour en ajout prudent si résidu inférieur à 150 mL", "Réévaluation clinique à 4 à 8 semaines avec mesure du résidu post-mictionnel ; arrêt immédiat si aggravation de la dysurie", "Tadalafil contre-indiqué avec dérivés nitrés (hypotension fatale) ; mirabégron contre-indiqué si HTA sévère supérieure à 180/110 mmHg"], ["Urgence rétention aiguë d'urines et antalgie associée", "Sondage vésical aseptique et paracétamol (Dafalgan)", "Drainage vésical immédiat par sonde Foley CH 14 à 18 (ou cathéter sus-pubien si prostatite fébrile) ; paracétamol 1 g PO/IV toutes les 6 h (max 4 g/j)", "Maintien sonde 48 à 72 heures sous alpha-bloquant ; escalade chirurgicale par RTUP ou HoLEP si échec répété du désondage", "Surveiller diurèse horaire et hématurie a vacuo si globe supérieur à 1000 mL ; éviter les AINS néphrotoxiques et les anticholinergiques"]], "fichier": "DX.2.json"}}, "hyperactive": {"id": "hyperactive", "type": "profil", "label": "Vessie hyperactive", "dx": ["DX.5"], "urgence": "chronique", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une urgenturie sans infection relève de la rééducation, puis du mirabégron ou d'un antimuscarinique.", "si": "Le patient ressent des envies urgentes et fréquentes, parfois avec fuites, sans infection.", "geste": "Le médecin écarte une infection, prescrit la rééducation et l'entraînement vésical, puis le mirabégron.", "src": "DX.5", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le détrusor se contracte de façon involontaire pendant le remplissage.", "cascade": "L'urothélium libère ATP et acétylcholine qui sensibilisent les afférences.", "consequence_cible": "L'urgence survient pour de faibles volumes."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré Compendium AIPS, posologies et escalade", "colonnes": ["Palier et indication clinique", "Traitement ou spécialité suisse", "Posologie et modalités d'administration", "Durée et critères d'escalade", "Contre-indications et surveillance"], "lignes": [["1re ligne obligatoire non pharmacologique et confort", "Rééducation périnéale, entraînement vésical et paracétamol si inconfort", "Entraînement vésical progressif quotidien + physiothérapie 6-12 séances ; paracétamol 1 g PO si besoin (max 3-4 g/j ; enfant 15 mg/kg/6 h)", "6 à 12 semaines avant toute escalade ; réévaluation à 2-6 semaines et calendrier à 6-12 semaines", "Éviter antibiotiques et examens invasifs sans drapeau rouge (Smarter Medicine Suisse)"], ["2e ligne bêta-3-agoniste (privilégié si sujet âgé)", "Mirabégron (Betmiga, Compendium suisse des médicaments)", "Adulte : 50 mg PO 1 fois par jour le matin (réduire à 25 mg/jour si DFG entre 15 et 29 mL/min ou insuffisance hépatique modérée)", "Évaluation clinique à 4 à 8 semaines ; escalade vers association ou 3e ligne si échec après 12 semaines", "Contre-indiqué si HTA sévère >= 180/110 mmHg ; surveiller la pression artérielle ; zéro charge anticholinergique"], ["2e ligne anticholinergique sélectif M3", "Solifénacine (Vesicare) ou chlorure de trospium (Spasmo-Urgenin Neo)", "Solifénacine 5 mg PO 1 fois/jour (max 10 mg/j ; max 5 mg/j si DFG < 30 mL/min) ; trospium 20 mg 2x/j ou 60 mg retard 1x/j à jeun", "Réévaluation tolérance à 2-6 semaines et calendrier à 6-12 semaines ; arrêt si sécheresse buccale ou confusion", "Contre-indiqué si rétention urinaire, glaucome par fermeture de l'angle non traité, myasthénie ou mégacôlon toxique"], ["Adjuvant local chez femme ménopausée", "Estriol vaginal local (Ovestin)", "0,5 mg ovule ou crème vaginale 1x/jour pendant 14 jours puis 2 fois par semaine au long cours", "Évaluation à 6 à 12 semaines en complément de la rééducation périnéale", "Contre-indiqué si cancer du sein hormono-dépendant actif ou saignement génital inexpliqué"]], "fichier": "DX.5.json"}}}, "versions": ["D"], "alerte": "ALGORITHME PROVISOIRE : écrit avant la porte des skills médicaux, il attend sa révision. Contrôles médicaux non satisfaits : ordre du danger : q_obstacle (Anurie obstructive, immédiat) vient après q_rau moins grave ; réordonne ou justifie par une clé « derogation » · ordre du danger : q_acido (Acidocétose diabétique, immédiat) vient après q_rau moins grave ; réordonne ou justifie par une clé « derogation » · ordre du danger : q_shu (Syndrome hémolytique et urémique, immédiat) vient après q_rau moins grave ; réordonne ou justifie par une clé « derogation » (+1). Fiches de ce SSP non encore auditées : questions, seuils et traitements restent provisoires."};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+if (D.alerte) { const a = $("#alerteSSP"); a.textContent = D.alerte; a.hidden = false; }
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

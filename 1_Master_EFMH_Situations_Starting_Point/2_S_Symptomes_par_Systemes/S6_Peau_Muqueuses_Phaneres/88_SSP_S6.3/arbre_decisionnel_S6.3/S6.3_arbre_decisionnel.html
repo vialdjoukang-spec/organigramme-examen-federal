@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S6.3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 88,
+  "code": "S6.3",
+  "titre": "Hyperpigmentation ou hypopigmentation",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S6_Peau_Muqueuses_Phaneres/88_SSP_S6.3/json_S6.3_à_Auditer",
+  "regle_or": "Le médecin traite d'abord la crise addisonienne par hydrocortisone sans attendre, la méthémoglobinémie par oxygène et bleu de méthylène hors déficit en G6PD, retire en totalité toute lésion pigmentée évolutive, puis distingue les dyschromies inflammatoires, fongiques, médicamenteuses, métaboliques et génétiques."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une peau plus foncée ou plus claire par endroits ou de façon diffuse.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S6.3 · Dyschromies",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "La couleur de la peau dépend des mélanocytes, de la mélanine transférée aux kératinocytes, de l'hémoglobine et de dépôts anormaux.",
+     "si": "Le patient remarque des taches brunes, ardoisées, blanches ou une coloration diffuse de la peau ou des muqueuses.",
+     "geste": "Le médecin précise la topographie, les muqueuses, l'évolution, les médicaments et les signes généraux, examine à la lampe de Wood et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les mélanocytes produisent trop, trop peu ou meurent, ou un pigment étranger se dépose.",
+      "cascade": "Une hormone, une inflammation, un champignon, un médicament ou une mutation en sont responsables.",
+      "consequence_cible": "La teinte, la topographie et les muqueuses orientent la cause."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une mélanodermie avec choc, une cyanose réfractaire ou une lésion pigmentée évolutive sont-elles présentes ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · natrémie · SpO2 · ABCDE",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une crise addisonienne impose l'hydrocortisone IV immédiate ; une SpO2 bloquée autour de 85 % malgré l'oxygène impose la co-oxymétrie.",
+     "si": "Le patient bronzé présente vomissements, douleurs abdominales et hypotension, ou une coloration gris-bleuté avec SpO2 basse, ou une lésion pigmentée qui change.",
+     "geste": "Le médecin injecte 100 mg d'hydrocortisone et du NaCl 0,9 % sans attendre le cortisol, demande la co-oxymétrie devant une cyanose réfractaire et retire en totalité une lésion suspecte.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Un déficit en cortisol, une méthémoglobine ou un mélanome menacent.",
+      "cascade": "Le choc, l'hypoxie tissulaire ou la dissémination progressent.",
+      "consequence_cible": "Le tri sauve la vie ou permet l'exérèse précoce."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une insuffisance surrénalienne, une méthémoglobinémie ou un mélanome imposent-ils un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "crise",
+     "type": "rouge",
+     "label": "Crise addisonienne",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un choc avec douleurs abdominales, hyponatrémie et hyperkaliémie chez un patient bronzé impose l'hydrocortisone IV.",
+     "si": "Un patient à la peau bronzée présente vomissements, douleurs abdominales, hypotension et confusion.",
+     "geste": "Le médecin injecte l'hydrocortisone, perfuse NaCl 0,9 % et glucose, protège le cœur en cas d'hyperkaliémie et traite le facteur déclenchant.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cortisol et l'aldostérone manquent brutalement.",
+      "cascade": "Les vaisseaux ne répondent plus aux catécholamines et le rein perd le sodium.",
+      "consequence_cible": "Le choc, l'hypoglycémie et l'hyperkaliémie s'installent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium suisse et Escalade",
+      "colonnes": [
+       "Phase de prise en charge",
+       "Molécule et référence suisse",
+       "Posologie, voie et durée exactes",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne vitale immédiate (0 à 15 min)",
+        "Hydrocortisone hémisuccinate Solu-Cortef (Compendium suisse des médicaments)",
+        "100 mg en bolus intraveineux immédiat (ou IM si voie impossible), puis 200 mg sur 24 heures en perfusion continue ou 50 mg IV toutes les 6 h",
+        "Aucune contre-indication en urgence vitale ; ne jamais attendre cortisol ni ACTH avant d'injecter ; sature les récepteurs minéralocorticoïdes à cette dose"
+       ],
+       [
+        "Remplissage vasculaire et glucose",
+        "NaCl 0,9 % isotonique et Glucose 10 % ou 20 % (Compendium suisse des médicaments)",
+        "NaCl 0,9 % 1000 mL en 1re heure puis 3 à 4 L sur 24 h selon tolérance ; si hypoglycémie : bolus glucosé puis perfusion glucosée continue",
+        "Monitorer natrémie toutes les 2 à 4 h pour éviter une correction supérieure à 8 à 10 mmol/L par 24 h ; surveiller auscultation pulmonaire"
+       ],
+       [
+        "Protection cardiaque hyperkaliémie",
+        "Gluconate de calcium 10 % et traitement du facteur déclenchant",
+        "10 à 20 mL de gluconate de calcium 10 % IV lent sur 3 à 5 min si anomalies ECG ; antibiothérapie IV adaptée si infection déclenchante",
+        "Monitoring ECG continu ; contrôle horaire de la kaliémie et de la glycémie en unité de soins intensifs"
+       ],
+       [
+        "2e ligne relais oral (J2 à J4)",
+        "Hydrocortisone comprimés Hydrocortone (Compendium suisse des médicaments)",
+        "Décroissance progressive vers 60 mg puis 30 mg par jour puis entretien chronique 15 à 25 mg par jour en 2 à 3 prises (dose principale au réveil)",
+        "Réintroduire la fludrocortisone dès que l'hydrocortisone descend sous 50 mg par jour et que l'alimentation orale est reprise"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "methb",
+     "type": "rouge",
+     "label": "Méthémoglobinémie",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une cyanose gris-bleuté réfractaire à l'oxygène avec sang chocolat impose le bleu de méthylène, sauf déficit en G6PD.",
+     "si": "Une coloration gris-bleuté apparaît après dapsone, anesthésique local, nitrites ou poppers, avec SpO2 autour de 85 % malgré l'oxygène.",
+     "geste": "Le médecin donne l'oxygène à haut débit, arrête l'agent causal et administre le bleu de méthylène au-delà de 20 à 30 %, sauf déficit en G6PD.",
+     "src": "Phase_A §4 ; DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le fer de l'hémoglobine s'oxyde en fer ferrique.",
+      "cascade": "Il ne fixe plus l'oxygène et dévie la courbe de dissociation.",
+      "consequence_cible": "Les tissus s'asphyxient alors que l'oxymètre affiche environ 85 %."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique d'urgence, escalade et posologies (Compendium suisse)",
+      "colonnes": [
+       "Palier de gravité / statut G6PD",
+       "1re intention immédiate",
+       "2e ligne / escalade réanimation",
+       "Surveillance et cible à 1 heure"
+      ],
+      "lignes": [
+       [
+        "MetHb < 20 % asymptomatique (sujet sain)",
+        "Oxygène haut débit si gêne + arrêt immédiat de l'agent causal (dapsone, spray anesthésique, nitrites) + décontamination cutanée/muqueuse",
+        "Charbon activé si ingestion orale récente massive (< 1–2 h) sur avis Tox Info Suisse",
+        "Contrôle co-oxymétrique en surveillance continue durant 4–12 h (24 h si dapsone)"
+       ],
+       [
+        "MetHb > 20–30 % ou patient symptomatique (sans déficit G6PD)",
+        "O2 haut débit 15 L/min + arrêt causal + BLEU DE MÉTHYLÈNE 1 à 2 mg/kg IV lent sur 5 min + rinçage NaCl 0.9 %",
+        "Si MetHb > 20–30 % persistante à 1 h : 2e dose de 1 mg/kg IV lent (max cumulé absolu < 7 mg/kg) ; soins intensifs",
+        "Contrôle MetHb obligatoire à 1 h post-bleu de méthylène (résolution attendue < 1 h) ; surveillance 24–48 h"
+       ],
+       [
+        "Déficit connu ou suspecté en G6PD",
+        "PROSCRIRE le bleu de méthylène ; O2 haut débit + arrêt agent causal + acide ascorbique IV à forte dose (1–2 g IV répétables)",
+        "Exsanguino-transfusion ou transfusion culots globulaires + oxygénothérapie hyperbare si forme grave réfractaire",
+        "Bilan d'hémolyse serré (NFS, LDH, haptoglobine, créatinine) et soins intensifs"
+       ],
+       [
+        "Hypotension sur nitrites / poppers ou syndrome sérotoninergique sous ISRS",
+        "Remplissage cristalloïde NaCl 0.9 % 500–1000 mL IV ± vasopresseur si choc vasodilatateur ; surveillance température/clonus",
+        "Cyproheptadine et arrêt des agents sérotoninergiques si syndrome sérotoninergique post-antidote",
+        "Monitorage continu scopé en soins intensifs jusqu'à stabilisation"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "melanome",
+     "type": "rouge",
+     "label": "Mélanome",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une lésion pigmentée asymétrique, polychrome ou évolutive impose l'exérèse-biopsie totale avec marge de 2 mm.",
+     "si": "Une tache pigmentée apparaît ou change de taille, de forme ou de couleur, parfois en relief ou saignante.",
+     "geste": "Le médecin examine en dermoscopie, retire la lésion en totalité, puis adresse pour reprise et bilan d'extension.",
+     "src": "Phase_A §4 ; DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les UV intermittents induisent des mutations activatrices de la voie MAPK comme BRAF.",
+      "cascade": "La perte de CDKN2A et PTEN libère la croissance verticale.",
+      "consequence_cible": "La tumeur envahit le derme et métastase."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium suisse et Escalade",
+      "colonnes": [
+       "Stade ou ligne thérapeutique",
+       "Protocole ou molécule référence suisse",
+       "Posologie, schéma et durée",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re étape diagnostique et chirurgicale",
+        "Exérèse-biopsie totale marge 2 mm puis reprise chirurgicale élargie (1 à 2 cm) et antalgie paracétamol (Compendium suisse des médicaments)",
+        "Exérèse totale sous 2 semaines ; antalgie post-opératoire paracétamol 1 g PO toutes les 6 h (max 4 g/j) ; reprise selon Breslow avec ganglion sentinelle si >= 0,8 mm",
+        "Jamais de biopsie-rasage shave ni de laser ; vérifier allergies anesthésiques, anticoagulants et constantes avant chirurgie"
+       ],
+       [
+        "1re ligne adjuvante ou métastatique immunothérapie",
+        "Pembrolizumab Keytruda ou Nivolumab Opdivo (Compendium suisse des médicaments)",
+        "Pembrolizumab 200 mg IV toutes les 3 semaines (ou 400 mg toutes les 6 semaines) ; Nivolumab 240 mg IV toutes les 2 semaines (ou 480 mg toutes les 4 semaines) durant 1 an en adjuvant",
+        "Dépister avant chaque cycle NFS, CRP, créatinine/DFG, électrolytes, bilan hépatique et TSH pour toxicités dysimmunitaires ; vérifier absence de grossesse"
+       ],
+       [
+        "Escalade combinée métastatique ou haut risque",
+        "Nivolumab Opdivo plus Ipilimumab Yervoy (Compendium suisse des médicaments)",
+        "Nivolumab 1 mg/kg IV plus Ipilimumab 3 mg/kg IV toutes les 3 semaines pour 4 cures puis entretien nivolumab seul",
+        "Taux élevé d'effets indésirables auto-immuns grades 3 à 4 (colite, hépatite, hypophysite) imposant corticothérapie rapide si toxicité"
+       ],
+       [
+        "1re ou 2e ligne si mutation BRAF V600",
+        "Dabrafénib Tafinlar plus Tramétinib Mekinist ou Encorafénib plus Binimétinib (Compendium suisse des médicaments)",
+        "Dabrafénib 150 mg PO deux fois par jour associé au Tramétinib 2 mg PO une fois par jour en continu (1 an en adjuvant)",
+        "Surveiller fièvre médicamenteuse, ECG avec QTc, fraction d'éjection cardiaque et fond d'œil ; éviter grossesse ; relais immunothérapie si progression"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Hyperpigmentations systémiques",
+   "question": "Une maladie endocrinienne, métabolique, génétique ou un médicament expliquent-ils l'hyperpigmentation ?",
+   "noeuds": [
+    {
+     "id": "addison",
+     "type": "rouge",
+     "label": "Maladie d'Addison",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une mélanodermie des plis et des muqueuses avec asthénie et hypotension fait doser cortisol et ACTH.",
+     "si": "Le patient fatigué, amaigri et hypotendu présente une peau bronzée, notamment dans les plis et sur les gencives.",
+     "geste": "Le médecin dose cortisol et ACTH, substitue par hydrocortisone et fludrocortisone et éduque à l'adaptation des doses en cas de stress.",
+     "src": "Phase_A §4 ; DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cortisol ne freine plus la POMC.",
+      "cascade": "L'ACTH et l'alpha-MSH augmentent.",
+      "consequence_cible": "Elles stimulent les récepteurs MC1R des mélanocytes."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet, Posologie et Escalade dans la maladie d'Addison",
+      "colonnes": [
+       "Situation clinique",
+       "Molécule et référence Compendium suisse",
+       "Posologie, répartition et durée",
+       "Surveillance et escalade thérapeutique"
+      ],
+      "lignes": [
+       [
+        "Crise addisonienne aiguë (1re ligne vitale)",
+        "Hydrocortisone succinate injectable (Hydrocortisone — Compendium suisse des médicaments) + NaCl 0,9 %",
+        "100 mg IV bolus immédiat (ou IM si absence de voie veineuse) puis 200 mg sur 24 heures en perfusion continue ou 50 mg IV toutes les 6 heures, avec 3 à 4 L de NaCl 0,9 % sur 24 heures",
+        "Monitoring continu tensionnel et ECG, contrôle ionogramme et glycémie toutes les 2 à 4 heures, relais oral progressif après arrêt des vomissements et résolution de la cause"
+       ],
+       [
+        "Substitution glucocorticoïde chronique (traitement à vie)",
+        "Hydrocortisone orale (Hydrocortisone — Compendium suisse des médicaments)",
+        "15 à 25 mg par jour à vie répartis selon le rythme circadien : 10 mg au réveil, 5 mg à midi et 5 mg vers 16 heures (ou 2 prises 15 mg + 5 mg)",
+        "Évaluation clinique du bien-être, du poids et de la pression artérielle ; éviter tout surdosage supérieur à 25 mg/j ; recherche d'ostéopénie si dose élevée"
+       ],
+       [
+        "Substitution minéralocorticoïde chronique (traitement à vie)",
+        "Fludrocortisone orale (Fludrocortisone — Compendium suisse des médicaments)",
+        "50 à 200 µg une fois par jour le matin à vie (dose usuelle 100 µg/j), associée à un apport alimentaire normal en sel",
+        "Contrôle annuel du sodium, du potassium, de la pression artérielle couché et debout et de la rénine ; ajustement à la hausse en été si sudation abondante"
+       ],
+       [
+        "Escalade en cas de fièvre, stress ou chirurgie (règle des jours de maladie)",
+        "Hydrocortisone orale ou injectable d'urgence (Hydrocortisone — Compendium suisse des médicaments)",
+        "Doubler la dose si fièvre > 38 degrés, tripler si fièvre > 39 degrés ou infection sévère pendant 2 à 3 jours ; injection IM de 100 mg si vomissements ou diarrhée",
+        "Consulter immédiatement si absence d'amélioration en 24 heures ou incapacité d'absorption orale ; couverture IV systématique de 100 mg à l'induction d'une chirurgie majeure"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "hemochromatose",
+     "type": "profil",
+     "label": "Hémochromatose",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une peau bronzée avec diabète et ferritine élevée impose le coefficient de saturation et le génotype HFE.",
+     "si": "Un homme d'âge mûr présente une peau grisâtre, une fatigue, des arthralgies et parfois un diabète.",
+     "geste": "Le médecin dose ferritine et saturation de la transferrine, recherche la mutation HFE et prescrit des saignées hebdomadaires.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hepcidine manque.",
+      "cascade": "La ferroportine reste active et l'intestin absorbe trop de fer.",
+      "consequence_cible": "Le fer libre toxique s'accumule dans le foie, le pancréas, le cœur et la peau."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet, Saignées, Chélation et Escalade dans l'hémochromatose héréditaire",
+      "colonnes": [
+       "Phase thérapeutique",
+       "Intervention ou molécule (Compendium suisse)",
+       "Posologie, volume et objectif cible",
+       "Surveillance et critères d'adaptation"
+      ],
+      "lignes": [
+       [
+        "Phase d'induction (1re ligne curative)",
+        "Phlébotomies thérapeutiques hebdomadaires (saignées de 400 à 500 mL de sang total)",
+        "1 séance par semaine (ou toutes les 2 semaines si poids faible ou âge avancé), retrait de 7 mL/kg (max 500 mL = 250 mg de fer) jusqu'à ferritine < 50 µg/L",
+        "Contrôle de l'hémoglobine avant séance (reporter si Hb < 110 g/L) ; ferritine toutes les 4 saignées puis à chaque séance sous 100 µg/L"
+       ],
+       [
+        "Phase d'entretien à vie (1re ligne préventive)",
+        "Phlébotomies d'entretien espacées + éviction alcool et suppléments fer ou vitamine C",
+        "2 à 4 saignées par an adaptées pour maintenir la ferritine cible entre 20 et 50 µg/L et la saturation < 50 %",
+        "Dosage ferritine et saturation transferrine avant chaque séance ; échographie hépatique et alpha-fœtoprotéine tous les 6 mois à vie si cirrhose"
+       ],
+       [
+        "2e ligne (contre-indication aux saignées)",
+        "Déféroxamine parentérale (Déféroxamine — Compendium suisse des médicaments) ou déférasirox oral (Déférasirox — Compendium suisse des médicaments)",
+        "Déférasirox 10 à 20 mg/kg/j en 1 prise orale ou déféroxamine 20 à 40 mg/kg/j en perfusion sous-cutanée lente 5 jours par semaine",
+        "Surveillance mensuelle de la créatinine, protéinurie, transaminases, audiométrie et examen ophtalmologique annuel ; réservé aux anémies ou cœurs instables"
+       ],
+       [
+        "Traitement des complications associées",
+        "Insuline ou metformine (diabète), testostérone (hypogonadisme), colchicine ou paracétamol (arthropathies)",
+        "Paracétamol max 2 à 3 g/j hors cirrhose décompensée ; colchicine 0,5 à 1 mg/j lors d'accès aigu de chondrocalcinose",
+        "Suivi endocrinologique, cardiologique (IEC, bêtabloquants si dysfonction VG) et hépatologique coordonné"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "porphyrie",
+     "type": "profil",
+     "label": "Porphyrie cutanée tardive",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des bulles des mains sur zones exposées avec fragilité cutanée font doser les porphyrines.",
+     "si": "Le patient présente des bulles et des cicatrices sur le dos des mains, une hyperpilosité et une pigmentation, souvent alcoolique ou porteur du VHC.",
+     "geste": "Le médecin dose les porphyrines urinaires, prescrit photoprotection et saignées, traite le VHC et arrête l'alcool.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le fer hépatique inhibe l'uroporphyrinogène décarboxylase.",
+      "cascade": "Les porphyrines s'accumulent dans la peau.",
+      "consequence_cible": "Elles captent la lumière vers 400 nm et lèsent l'épiderme."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique complet, lignes d'escalade et posologies (Compendium suisse)",
+      "colonnes": [
+       "Phase / Contexte",
+       "1re intention immédiate",
+       "2e ligne / escalade ciblée",
+       "Durée, cible et précautions suisses"
+      ],
+      "lignes": [
+       [
+        "Mesures de première ligne (tous patients)",
+        "Photoprotection physique opaque (gants, manches longues, oxydes de fer 400 nm) + arrêt total alcool, oestrogènes et suppléments de fer/vitamine C",
+        "Soins locaux doux des érosions (pansements hydrocolloïdes sans antibiothérapie systématique inutile)",
+        "Démarrage immédiat dès la suspicion clinique avant même les résultats chromatographiques"
+       ],
+       [
+        "Déplétion martiale (surcharge en fer / HFE / hépatopathie)",
+        "Saignées thérapeutiques (phlébotomies) de 300 à 450 mL toutes les 2 à 4 semaines",
+        "Espacement progressif en saignées d'entretien dès normalisation des porphyrines",
+        "Ferritine cible 20 à 50 µg/L avec maintien de l'hémoglobine > 110 g/L ; rémission clinique en 6–12 mois"
+       ],
+       [
+        "Alternative ou faible surcharge martiale",
+        "Hydroxychloroquine très faible dose : 100 à 200 mg deux fois par semaine PO (Compendium suisse)",
+        "Ou association prudente saignées + antiviraux si tolérance veineuse limitée",
+        "PROSCRIRE la dose de 400 mg/j (risque d'hépatite cytolytique aiguë) ; suivi transaminases et porphyrines"
+       ],
+       [
+        "Cofacteur viral VHC ou situation dialysée",
+        "Traitement curatif VHC par antiviraux d'action directe (sofosbuvir/velpatasvir selon Compendium suisse)",
+        "Patient hémodialysé : érythropoïétine recombinante ± déféroxamine spécialisée si surcharge",
+        "Éradication virale VHC entraînant souvent une rémission complète et durable de la porphyrie"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "acanthosis",
+     "type": "profil",
+     "label": "Acanthosis nigricans",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une peau épaissie et brune des plis chez un obèse traduit l'insulinorésistance ; un début brutal après 50 ans fait rechercher un cancer.",
+     "si": "Le patient présente des plaques brunes, épaisses et veloutées du cou et des aisselles.",
+     "geste": "Le médecin recherche une insulinorésistance, prescrit metformine et réduction pondérale, et recherche un cancer digestif devant une forme brutale du sujet mince.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'insuline en excès active les récepteurs IGF-1 des kératinocytes.",
+      "cascade": "L'épiderme prolifère.",
+      "consequence_cible": "L'hyperkératose et la papillomatose donnent la couleur sombre."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet, Posologie et Escalade dans l'acanthosis nigricans",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécule ou intervention (Compendium suisse)",
+       "Posologie, durée et modalités",
+       "Surveillance et critères d'escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne étiologique métabolique",
+        "Metformine (Metformine — Compendium suisse des médicaments) associée à la réduction pondérale",
+        "Débuter à 500 mg 1 fois par jour au repas pendant 7 jours puis augmenter à 500 mg matin et soir, cible 1500 à 2000 mg/j au long cours",
+        "Contrôle du DFG avant initiation puis annuel (contre-indiquée si DFG < 30 millilitres par minute), HbA1c à 3 mois, escalade vers agoniste GLP-1 si objectif HbA1c non atteint"
+       ],
+       [
+        "1re ligne topique kératolytique",
+        "Urée 5 à 10 % crème (Urée topique — Compendium suisse des médicaments) ou acide lactique 5 à 12 %",
+        "Application locale 1 à 2 fois par jour sur peau propre et sèche des plis pendant 8 à 12 semaines",
+        "Surveillance d'une éventuelle irritation des plis, espacement si érythème, passage en 2e ligne topique si épaississement persistant"
+       ],
+       [
+        "2e ligne métabolique associée",
+        "Sémaglutide sous-cutané (Sémaglutide — Compendium suisse des médicaments) si diabète de type 2 avec obésité réfractaire",
+        "0,25 mg par semaine pendant 4 semaines puis 0,5 mg et éventuellement 1 mg par semaine en injection sous-cutanée",
+        "Suivi de la tolérance digestive, du poids, de l'HbA1c trimestrielle et vérification des critères de remboursement LAMal"
+       ],
+       [
+        "2e ligne topique kératolytique",
+        "Trétinoïne crème 0,025 à 0,05 % (Trétinoïne — Compendium suisse des médicaments) ou adapalène 0,1 %",
+        "Application en fine couche le soir uniquement sur les plaques ciblées pendant 8 à 16 semaines avec photoprotection diurne",
+        "Contre-indication absolue durant la grossesse, réévaluation cutanée à 6 semaines, association à un émollient neutre si xérose"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "medic",
+     "type": "profil",
+     "label": "Hyperpigmentation médicamenteuse",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une teinte ardoisée sous amiodarone, minocycline ou hydroxychloroquine relève de la photoprotection et de l'adaptation du traitement.",
+     "si": "Le patient sous amiodarone, minocycline ou hydroxychloroquine présente une coloration gris-bleuté des zones exposées ou des tibias.",
+     "geste": "Le médecin prescrit la photoprotection et discute avec le prescripteur la réduction ou le remplacement du médicament.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des granules pigmentés insolubles s'accumulent dans les macrophages dermiques.",
+      "cascade": "Les UV et la lumière visible accentuent leur oxydation.",
+      "consequence_cible": "La coloration ardoisée persiste longtemps après l'arrêt."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium suisse et Escalade",
+      "colonnes": [
+       "Étape de prise en charge",
+       "Mesure ou molécule de substitution",
+       "Posologie, durée et modalités pratiques",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne universelle immédiate",
+        "Photoprotecteur large spectre SPF 50+ teinté à l'oxyde de fer (Compendium suisse des médicaments)",
+        "Application quotidienne chaque matin à 2 mg par cm² sur visage, cou et mains avec renouvellement toutes les 2 heures en extérieur",
+        "Bloque UVB, UVA longs et lumière visible ; réduit la photo-oxydation des dépôts d'amiodarone ; vérifier statut vitamine D en hiver"
+       ],
+       [
+        "1re ligne substitution dermatologique",
+        "Arrêt de la minocycline et relais par doxycycline (Compendium suisse des médicaments)",
+        "Doxycycline 50 à 100 mg par jour par voie orale pendant 8 à 12 semaines si traitement anti-acnéique encore requis",
+        "Prendre debout avec un grand verre d'eau pour éviter l'œsophagite ; contre-indiquée durant la grossesse et chez l'enfant de moins de 8 ans"
+       ],
+       [
+        "1re ligne adaptation cardiologique",
+        "Réduction posologique d'amiodarone Cordarone ou substitution (Compendium suisse des médicaments)",
+        "Maintien provisoire sans interruption sauvage puis réduction vers 100 à 200 mg par jour ou relais vers flécaïnide 100 à 200 mg par jour selon cardiologue",
+        "Contre-indication des antiarythmiques de classe IC sur cardiopathie ischémique ou fraction d'éjection basse ; suivi TSH tous les 6 mois"
+       ],
+       [
+        "2e ligne adaptation rhumatologique",
+        "Ajustement de l'hydroxychloroquine Plaquenil (Compendium suisse des médicaments)",
+        "Plafonnement strict à maximum 5 mg par kg de poids réel par jour (200 à 400 mg par jour) sans arrêt intempestif",
+        "Évaluer la clairance rénale ; dépistage ophtalmologique annuel obligatoire après 5 ans d'exposition ou dès l'instauration si facteur de risque"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "genetique",
+     "type": "profil",
+     "label": "Neurofibromatose de type 1 ou Peutz-Jeghers",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Six taches café-au-lait ou plus, ou des lentigines péribuccales, imposent un suivi génétique et oncologique.",
+     "si": "L'enfant présente plusieurs taches café-au-lait et des lentigines axillaires, ou des taches pigmentées des lèvres avec douleurs abdominales.",
+     "geste": "Le médecin adresse en consultation génétique, surveille la vision dans la NF1 et organise la surveillance endoscopique dans le Peutz-Jeghers.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La neurofibromine ne freine plus RAS, ou le gène STK11 est inactivé.",
+      "cascade": "La voie MEK ou la croissance cellulaire s'activent.",
+      "consequence_cible": "Les tumeurs bénignes et malignes apparaissent ; le sélumétinib cible MEK."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique complet, lignes d'escalade et prise en charge ciblée (Compendium suisse)",
+      "colonnes": [
+       "Situation clinique",
+       "1re intention / urgence immédiate",
+       "2e ligne / thérapie ciblée ou chirurgie",
+       "Suivi et cibles de sécurité"
+      ],
+      "lignes": [
+       [
+        "Invagination intestinale aiguë (Peutz-Jeghers)",
+        "Prise en charge chirurgicale urgente sans délai : réanimation hydro-électrolytique, sonde gastrique et réduction chirurgicale épargnant le grêle",
+        "Polypectomie per-opératoire sous entéroscopie associée des gros polypes accessibles pour prévenir les récidives",
+        "Surveillance nutritionnelle post-opératoire et entéro-IRM programmée tous les 1–3 ans"
+       ],
+       [
+        "Neurofibrome plexiforme inopérable symptomatique (NF1)",
+        "Évaluation multidisciplinaire chirurgicale et antalgie neuropathique adaptée si compression ou douleur",
+        "Sélumétinib 25 mg/m² deux fois par jour à jeun (Compendium suisse des médicaments) en centre pédiatrique/expert",
+        "Échocardiographie (FEVG), examen ophtalmologique rétinien et CPK trimestriels ; suivi IRM volumétrique"
+       ],
+       [
+        "Gliome des voies optiques évolutif / HTA sévère (NF1)",
+        "Chimiothérapie vincristine + carboplatine si baisse d'acuité visuelle progressive (éviter radiothérapie) ; dosage métanéphrines si HTA",
+        "Alpha-bloquant puis bêta-bloquant et résection si phéochromocytome ; angioplastie si sténose artère rénale",
+        "Acuité visuelle et champ visuel rapprochés ; contrôle tensionnel strict"
+       ],
+       [
+        "Prévention oncologique Peutz-Jeghers (chronique)",
+        "Résection endoscopique programmée des polypes gastriques, coliques et grêliques > 10–15 mm par gastroscopie, coloscopie et entéroscopie",
+        "Surveillance annuelle mammaire (IRM dès 25–30 ans), gynécologique et pancréatique spécialisée (dès 30–35 ans)",
+        "Dépistage familial STK11 et suivi annuel spécialisé multidisciplinaire à vie"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Dyschromies cutanées localisées",
+   "question": "Une cause cutanée locale explique-t-elle la tache claire ou foncée ?",
+   "noeuds": [
+    {
+     "id": "vitiligo",
+     "type": "profil",
+     "label": "Vitiligo",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des macules blanc craie à bord net, fluorescentes à la lampe de Wood, signent le vitiligo.",
+     "si": "Le patient présente des taches complètement blanches, bien limitées, souvent symétriques.",
+     "geste": "Le médecin prescrit photoprotection, tacrolimus sur le visage, dermocorticoïde sur le corps ou ruxolitinib crème, et recherche une thyroïdite.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les lymphocytes T CD8 détruisent les mélanocytes.",
+      "cascade": "L'interféron gamma et la voie JAK-STAT recrutent davantage de lymphocytes.",
+      "consequence_cible": "Les mélanocytes disparaissent et la peau devient blanche."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium suisse et Escalade",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécule et référence suisse",
+       "Posologie, durée et schéma",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "Mesure de base obligatoire",
+        "Photoprotecteur large spectre SPF 50+ (Compendium suisse des médicaments)",
+        "Application quotidienne généreuse le matin à 2 mg par cm² et renouvellement toutes les 2 heures au soleil",
+        "Prévient les coups de soleil et l'effet Koebner actinique ; réduit le contraste avec la peau saine"
+       ],
+       [
+        "1re ligne visage et plis",
+        "Tacrolimus topique Protopic 0,1 % ou 0,03 % (Compendium suisse des médicaments)",
+        "Application mince 2 fois par jour pendant 3 à 6 mois puis entretien proactif 2 fois par semaine",
+        "Privilégier 0,03 % chez l'enfant de 2 à 15 ans ; évite l'atrophie cutanée ; picotements transitoires initiaux"
+       ],
+       [
+        "1re ligne tronc et membres",
+        "Mométasone Elocom ou Clobétasol Dermovate (Compendium suisse des médicaments)",
+        "1 application par jour en schéma intermittent 15 jours par mois sur 3 à 6 mois (maximum 50 g par semaine pour clobétasol)",
+        "Surveiller l'apparition d'atrophie dermique ou de vergetures ; relayer vers tacrolimus ou anti-JAK si zone sensible"
+       ],
+       [
+        "1re ou 2e ligne ciblée anti-JAK",
+        "Ruxolitinib crème 15 mg/g Opzelura (Compendium suisse des médicaments)",
+        "Application mince 2 fois par jour sur maximum 10 % de surface corporelle dès 12 ans durant 6 à 12 mois",
+        "Contre-indiqué durant la grossesse et l'allaitement ; surveiller réactions locales acnéiformes"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "versicolor",
+     "type": "profil",
+     "label": "Pityriasis versicolor",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des taches claires ou brunes squameuses du tronc avec signe du copeau relèvent du kétoconazole.",
+     "si": "Le patient présente des taches claires ou rosées du tronc, finement squameuses, plus visibles après le soleil.",
+     "geste": "Le médecin confirme par le signe du copeau et prescrit le kétoconazole moussant, puis un antifongique oral si l'atteinte est étendue.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Malassezia passe de la forme levure à la forme filamenteuse.",
+      "cascade": "Elle produit de l'acide azélaïque à partir du sébum.",
+      "consequence_cible": "L'acide azélaïque freine les mélanocytes et la peau ne bronze pas sous les taches."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium suisse et Escalade",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécule et référence suisse",
+       "Posologie, durée et schéma",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne topique de référence",
+        "Kétoconazole 2 % gel moussant Nizoral (Compendium suisse des médicaments)",
+        "Application sur le corps et le cuir chevelu avec temps de pose de 5 à 10 minutes une fois par jour pendant 5 jours consécutifs",
+        "Tolérance locale excellente ; prévenir que la repigmentation demande plusieurs mois après guérison mycologique"
+       ],
+       [
+        "1re ligne topique alternative",
+        "Sulfure de sélénium 2,5 % suspension (Compendium suisse des médicaments)",
+        "Application sur tronc et cuir chevelu avec pose de 10 minutes par jour pendant 7 jours puis rinçage soigneux",
+        "Retirer les bijoux avant pose ; éviter sur peau lésée ou durant la grossesse par prudence ; risque d'irritation si pose prolongée"
+       ],
+       [
+        "2e ligne orale (atteinte très étendue ou récidivante)",
+        "Fluconazole Diflucan (Compendium suisse des médicaments)",
+        "300 mg par voie orale une fois par semaine pendant 2 semaines consécutives (ou 400 mg en prise unique répétée à 7 jours)",
+        "Vérifier absence de grossesse et interactions médicamenteuses CYP et QT ; la terbinafine orale est totalement inefficace"
+       ],
+       [
+        "2e ligne orale alternative",
+        "Itraconazole Sporanox (Compendium suisse des médicaments)",
+        "200 mg par jour par voie orale pendant 5 à 7 jours au milieu d'un repas",
+        "Contre-indiqué en insuffisance cardiaque, grossesse et avec statines ou anticoagulants CYP3A4 ; douche différée après sport"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "alba",
+     "type": "profil",
+     "label": "Pityriasis alba",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des taches claires mal limitées des joues chez un enfant atopique relèvent des émollients.",
+     "si": "Un enfant atopique présente des taches claires, mal limitées et légèrement squameuses des joues.",
+     "geste": "Le médecin rassure, prescrit des émollients et une hydrocortisone courte en cas d'inflammation.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un eczéma discret réduit le transfert des mélanosomes.",
+      "cascade": "Les mélanocytes restent présents.",
+      "consequence_cible": "La peau s'éclaircit transitoirement puis repigmente."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet, Soins Topiques et Escalade dans le pityriasis alba",
+      "colonnes": [
+       "Palier thérapeutique",
+       "Intervention ou molécule (Compendium suisse)",
+       "Posologie, durée et modalités",
+       "Surveillance et critères d'escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne universelle (socle quotidien)",
+        "Émollients neutres sans parfum (Dexeryl / Excipial — Compendium suisse des médicaments) et photoprotection SPF 50+",
+        "Application émolliente 1 à 2 fois par jour après toilette tiède au syndet doux pendant plusieurs mois ; écran solaire avant exposition extérieure",
+        "Réévaluation clinique à 2 à 6 semaines ; contrôle de la disparition des squames ; zéro antifongique ni antibiothérapie"
+       ],
+       [
+        "2e ligne ponctuelle (si érythème ou prurit actif)",
+        "Hydrocortisone crème 0,5 à 1 % (Hydrocortisone topique — Compendium suisse des médicaments)",
+        "Application en fine couche 1 fois par jour le soir sur les plaques inflammatoires pendant une durée très brève de 5 à 7 jours maximum",
+        "Arrêt dès résolution de l'érythème et du prurit ; poursuite des émollients ; ne jamais prolonger sur le visage pour éviter l'atrophie cutanée"
+       ],
+       [
+        "3e ligne spécialisée (formes faciales récidivantes)",
+        "Pimécrolimus crème 1 % (Pimécrolimus — Compendium suisse des médicaments) ou tacrolimus pommade 0,03 % (Tacrolimus topique — Compendium suisse des médicaments)",
+        "Application biquotidienne sur les zones faciales inflammatoires réfractaires chez l'enfant de plus de 2 ans jusqu'à disparition des signes actifs, puis relais émollient",
+        "Éviter l'exposition solaire intense sans écran sous traitement ; surveillance pédiatrique ou dermatologique ; picotements transitoires possibles au début"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "tubereuse",
+     "type": "profil",
+     "label": "Sclérose tubéreuse",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Trois macules hypomélaniques en feuille de frêne ou plus avec épilepsie font évoquer une sclérose tubéreuse.",
+     "si": "Un enfant présente des taches blanches en feuille de frêne et parfois des convulsions ou des angiofibromes du visage.",
+     "geste": "Le médecin adresse en neurologie pédiatrique et génétique, traite les spasmes par vigabatrine et les tumeurs par évérolimus.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le complexe hamartine-tubérine ne freine plus mTOR.",
+      "cascade": "La voie mTOR reste active en permanence.",
+      "consequence_cible": "Des hamartomes se forment dans le cerveau, la peau et le rein."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium suisse et Escalade",
+      "colonnes": [
+       "Indication clinique ciblée",
+       "Molécule et référence suisse",
+       "Posologie, schéma et durée",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne urgente spasmes infantiles",
+        "Vigabatrine Sabril (Compendium suisse des médicaments)",
+        "Débuter à 50 mg/kg/j en 2 prises orales et augmenter rapidement jusqu'à 100 à 150 mg/kg/j selon contrôle des spasmes",
+        "Contrôle EEG à 2 semaines ; surveillance champ visuel périmétrique (toxicité rétinienne cumulative) ; relais ou association si échec à 14 jours"
+       ],
+       [
+        "1re ligne ciblée SEGA et angiomyolipomes > 3 cm",
+        "Évérolimus Votubia (Compendium suisse des médicaments)",
+        "SEGA : dose initiale 4,5 mg/m²/j une fois par jour adaptée au taux résiduel cible de 5 à 15 ng/mL ; Angiomyolipome adulte : 10 mg par jour en continu",
+        "Contrôler stomatite aphteuse, numération sanguine, bilan lipidique et glycémie ; interrompre temporairement en cas d'infection sévère ou chirurgie"
+       ],
+       [
+        "1re ligne cutanée angiofibromes faciaux",
+        "Sirolimus topique crème ou gel 0,2 % à 1 % (préparation magistrale ou spécialité enregistrée)",
+        "Application mince une à deux fois par jour sur les lésions faciales propres pendant au moins 3 à 6 mois en entretien",
+        "Éviter le contact avec les muqueuses oculaires et buccales ; photoprotection SPF 50+ ; escalade par laser CO2 si lésions fibreuses épaisses"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "melasma",
+     "type": "profil",
+     "label": "Mélasma",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des taches brunes symétriques du visage chez une femme enceinte ou sous pilule relèvent de la photoprotection teintée.",
+     "si": "Une femme présente des taches brunes symétriques des joues, du front ou de la lèvre supérieure.",
+     "geste": "Le médecin exclut une maladie d'Addison si les muqueuses sont atteintes, prescrit une photoprotection teintée et l'acide azélaïque ou le trio de Kligman hors grossesse.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les UV, la lumière visible et les hormones stimulent les mélanocytes.",
+      "cascade": "La lumière visible active l'opsine 3 des phototypes foncés.",
+      "consequence_cible": "La mélanine s'accumule de façon symétrique."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium suisse et Escalade",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécule et référence suisse",
+       "Posologie, durée et schéma",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "Mesure de base indispensable toute l'année",
+        "Photoprotection SPF 50+ teintée contenant des oxydes de fer (Compendium suisse des médicaments)",
+        "Application quotidienne généreuse le matin toute l'année et renouvellement toutes les 2 heures au soleil",
+        "Bloque UVB, UVA et lumière visible (400–500 nm) ; indispensable durant grossesse et après guérison partielle"
+       ],
+       [
+        "1re ligne d'attaque (hors grossesse)",
+        "Trio de Kligman : hydroquinone 5 % + trétinoïne 0,1 % + hydrocortisone 1 % Pigmanorm (Compendium suisse des médicaments)",
+        "1 application mince le soir uniquement sur les taches pendant 8 à 12 semaines (maximum 16 semaines)",
+        "Contre-indication absolue grossesse et allaitement ; stopper avant 4 à 6 mois pour prévenir l'ochronose exogène"
+       ],
+       [
+        "1re ligne grossesse ou relais d'entretien",
+        "Acide azélaïque topique 15 % gel ou 20 % crème Skinoren (Compendium suisse des médicaments)",
+        "Application 2 fois par jour pendant 3 à 6 mois en relais ou en monothérapie sûre durant grossesse",
+        "Picotements transitoires initiaux possibles ; tolérance excellente au long cours sans risque d'ochronose"
+       ],
+       [
+        "2e ou 3e ligne réfractaire spécialisée",
+        "Acide tranexamique Cyklokapron hors étiquette ou préparations topiques ciblées (Compendium suisse des médicaments)",
+        "250 mg par voie orale 2 fois par jour pendant 8 à 12 semaines après bilan du risque vasculaire",
+        "Exclure antécédent de thrombose, embolie pulmonaire, contraception œstroprogestative et grossesse"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "hpi",
+     "type": "profil",
+     "label": "Hyperpigmentation post-inflammatoire",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une tache brune à l'endroit d'une lésion inflammatoire ancienne relève du traitement de la cause et de la photoprotection.",
+     "si": "Une tache brune persiste après une acné, un eczéma ou une brûlure, surtout chez un phototype foncé.",
+     "geste": "Le médecin traite l'inflammation causale, prescrit la photoprotection et l'acide azélaïque ou un rétinoïde.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les prostaglandines et les leucotriènes stimulent les mélanocytes.",
+      "cascade": "Le transfert de mélanosomes aux kératinocytes augmente.",
+      "consequence_cible": "La tache brune apparaît, plus tenace si la mélanine tombe dans le derme."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique, Posologie Compendium suisse et Escalade",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécule et référence suisse",
+       "Posologie, durée et schéma",
+       "Surveillance, contre-indications et escalade"
+      ],
+      "lignes": [
+       [
+        "Priorité phase aiguë causale",
+        "Adapalène/peroxyde de benzoyle Epiduo ou Mométasone Elocom (Compendium suisse des médicaments)",
+        "Epiduo 1 fois le soir si acné active (introduction progressive) ; Elocom 1 fois par jour en cure courte si eczéma actif",
+        "Éteindre l'inflammation stoppe la cascade prostaglandines-leucotriènes ; éviter toute irritation mécanique ou chimique"
+       ],
+       [
+        "Socle photoprotecteur obligatoire",
+        "Écran solaire SPF 50+ teinté contenant des oxydes de fer (Compendium suisse des médicaments)",
+        "Application quotidienne le matin sur zones exposées durant 6 à 24 mois et renouvellement toutes les 2 heures au soleil",
+        "Prévient l'assombrissement par UV et lumière visible ; indispensable pour éviter la fixation du pigment"
+       ],
+       [
+        "1re ligne dépigmentante polyvalente",
+        "Acide azélaïque 15 % gel ou 20 % crème Skinoren (Compendium suisse des médicaments)",
+        "1 application matin et soir sur zones pigmentées pendant 3 à 6 mois (et plus si besoin)",
+        "Sûr sur phototypes IV–VI et utilisable pendant la grossesse ; picotements légers initiaux ; zéro risque d'ochronose"
+       ],
+       [
+        "1re ou 2e ligne rétinoïde (hors grossesse)",
+        "Trétinoïne 0,05 % Airol ou Adapalène 0,1 % Differin (Compendium suisse des médicaments)",
+        "1 application mince le soir 2 à 3 fois par semaine puis chaque soir selon tolérance durant 4 à 6 mois",
+        "Contre-indiqué durant grossesse et allaitement ; suspendre en cas d'érythème irritatif risquant un rebond sur peau foncée"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "aucune cause systémique"
+  },
+  {
+   "de": "crise",
+   "vers": "addison",
+   "type": "transverse",
+   "label": "même maladie, sans choc"
+  },
+  {
+   "de": "methb",
+   "vers": "medic",
+   "type": "transverse",
+   "label": "dapsone, nitrites"
+  },
+  {
+   "de": "melanome",
+   "vers": "hpi",
+   "type": "transverse",
+   "label": "dermoscopie"
+  },
+  {
+   "de": "addison",
+   "vers": "melasma",
+   "type": "transverse",
+   "label": "muqueuses atteintes"
+  },
+  {
+   "de": "hemochromatose",
+   "vers": "porphyrie",
+   "type": "transverse",
+   "label": "surcharge en fer"
+  },
+  {
+   "de": "acanthosis",
+   "vers": "melanome",
+   "type": "transverse",
+   "label": "forme paranéoplasique"
+  },
+  {
+   "de": "vitiligo",
+   "vers": "versicolor",
+   "type": "transverse",
+   "label": "lampe de Wood"
+  },
+  {
+   "de": "vitiligo",
+   "vers": "alba",
+   "type": "transverse",
+   "label": "bord net ou flou"
+  },
+  {
+   "de": "tubereuse",
+   "vers": "vitiligo",
+   "type": "transverse",
+   "label": "macule hypomélanique"
+  },
+  {
+   "de": "genetique",
+   "vers": "melanome",
+   "type": "transverse",
+   "label": "risque tumoral"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

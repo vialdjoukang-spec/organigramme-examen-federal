@@ -1,0 +1,543 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 80,
+  "code": "S5.1",
+  "titre": "Posture anormale et déformations du dos",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S5_Locomoteur_Dos_Articulations/80_SSP_S5.1/json_S5.1_à_Auditer",
+  "regle_or": "Le médecin élimine d'abord la compression médullaire, la fracture sur rachis ankylosé, l'infection rachidienne et la défaillance respiratoire, puis sépare la déformation structurale de l'attitude posturale par l'âge, la gibbosité et la réductibilité."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une posture anormale ou une déformation du dos.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S5.1 · Déformation du dos",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "La statique rachidienne dépend des vertèbres, des disques, des muscles extenseurs et de la commande neurologique.",
+     "si": "Le patient ou ses parents remarquent une scoliose, une cyphose, une antéflexion du tronc ou une tête qui tombe.",
+     "geste": "Le médecin précise l'âge, la douleur, la raideur, les signes neurologiques et la fièvre, réalise le test d'Adams et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une croissance asymétrique, une fracture, une inflammation, une infection ou une faiblesse musculaire déforment le rachis.",
+      "cascade": "La déformation déplace le centre de gravité et augmente les contraintes.",
+      "consequence_cible": "Elle s'aggrave avec la croissance, l'ostéoporose ou la faiblesse musculaire."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Un déficit neurologique, une fièvre, un traumatisme ou une détresse respiratoire accompagnent-ils la déformation ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Neurologie · fièvre · traumatisme · gaz du sang",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Déficit moteur, troubles sphinctériens, Babinski, fièvre, douleur nocturne ou traumatisme minime sur rachis ankylosé imposent l'IRM ou le scanner urgents.",
+     "si": "La déformation s'accompagne d'un déficit, d'une fièvre, d'une douleur nocturne, d'une chute sur rachis raide ou d'une dyspnée.",
+     "geste": "Le médecin examine la neurologie, prélève hémocultures en cas de fièvre, immobilise après traumatisme, administre la dexaméthasone IV en cas de compression métastatique et demande l'IRM.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une compression, une fracture ou une infection menacent la moelle.",
+      "cascade": "L'ischémie médullaire progresse en quelques heures.",
+      "consequence_cible": "Le tri protège la marche et la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une fracture, une infection, une métastase ou une défaillance respiratoire imposent-elles un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "fracture",
+     "type": "rouge",
+     "label": "Fracture sur rachis ankylosé ou traumatisme",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une chute minime sur rachis ankylosé impose le scanner, même sans déficit.",
+     "si": "Un patient atteint de spondylarthrite ou d'hyperostose chute et présente une douleur rachidienne nouvelle.",
+     "geste": "Le médecin immobilise en rectitude, soulage, demande le scanner et adresse en neurochirurgie.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le rachis ankylosé forme un long levier fragile.",
+      "cascade": "Une chute simple concentre l'énergie sur un seul niveau.",
+      "consequence_cible": "Les trois colonnes cèdent et la moelle se trouve exposée."
+     }
+    },
+    {
+     "id": "metastase",
+     "type": "rouge",
+     "label": "Compression médullaire métastatique",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une dorsalgie nocturne chez un patient cancéreux avec signes neurologiques impose la dexaméthasone et l'IRM.",
+     "si": "Un patient cancéreux présente une dorsalgie croissante, nocturne, puis faiblesse des jambes ou troubles sphinctériens.",
+     "geste": "Le médecin administre la dexaméthasone IV, soulage et adresse pour décompression chirurgicale ou radiothérapie urgente selon la radiosensibilité.",
+     "src": "Phase_A §10 ; DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cellules tumorales gagnent les vertèbres par le plexus de Batson.",
+      "cascade": "La masse épidurale ou le tassement compriment la moelle.",
+      "consequence_cible": "L'ischémie veineuse puis artérielle menace la marche."
+     }
+    },
+    {
+     "id": "discite",
+     "type": "rouge",
+     "label": "Spondylodiscite",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une dorsalgie fébrile avec déformation cyphotique impose hémocultures et biopsie avant antibiothérapie si le patient est stable.",
+     "si": "Une douleur rachidienne continue s'accompagne de fièvre, de sueurs nocturnes ou d'une cyphose angulaire récente.",
+     "geste": "Le médecin prélève hémocultures et biopsie disco-vertébrale, puis débute l'antibiothérapie, ou la quadrithérapie en cas de mal de Pott.",
+     "src": "Phase_A §10 ; DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les germes atteignent le plateau vertébral par les artérioles métaphysaires.",
+      "cascade": "L'ostéolyse détruit le mur antérieur.",
+      "consequence_cible": "La vertèbre s'effondre en avant et forme une cyphose angulaire."
+     }
+    },
+    {
+     "id": "cou",
+     "type": "rouge",
+     "label": "Torticolis fébrile sur abcès rétropharyngien",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un torticolis fébrile avec dysphagie ou stridor impose la protection des voies aériennes.",
+     "si": "Un enfant ou un adulte présente fièvre, torticolis douloureux, dysphagie, trismus ou stridor.",
+     "geste": "Le médecin protège les voies aériennes, prélève les hémocultures, débute l'antibiothérapie IV et fait drainer l'abcès.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une infection ORL gagne les ganglions rétropharyngiens.",
+      "cascade": "L'œdème distend le ligament transverse de C1-C2.",
+      "consequence_cible": "L'abcès menace les voies aériennes et la subluxation menace la moelle."
+     }
+    },
+    {
+     "id": "respir",
+     "type": "rouge",
+     "label": "Insuffisance respiratoire sur cyphoscoliose",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une dyspnée avec hypercapnie sur cyphoscoliose sévère impose la ventilation non invasive.",
+     "si": "Un patient porteur d'une cyphoscoliose sévère devient dyspnéique, somnolent ou céphalalgique.",
+     "geste": "Le médecin mesure les gaz du sang, débute la ventilation non invasive, limite l'oxygène et traite la cause déclenchante.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La déformation thoracique effondre la compliance de la paroi.",
+      "cascade": "La respiration devient superficielle et le diaphragme travaille mal.",
+      "consequence_cible": "L'hypoventilation nocturne puis diurne provoque l'hypercapnie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Déformations de l'enfant et de l'adolescent",
+   "question": "La déformation est-elle structurale ou fonctionnelle chez un jeune ?",
+   "noeuds": [
+    {
+     "id": "idiopathique",
+     "type": "profil",
+     "label": "Scoliose idiopathique de l'adolescent",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une gibbosité au test d'Adams chez un adolescent signe une scoliose structurale, à surveiller pendant la croissance.",
+     "si": "Un adolescent présente une asymétrie des épaules ou une gibbosité à l'antéflexion.",
+     "geste": "Le médecin mesure l'angle de Cobb, surveille pendant la croissance et prescrit un corset au-delà de 20 à 25 degrés ; une scoliose douloureuse ou convexe à gauche impose l'IRM.",
+     "src": "Phase_A §4 ; DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La croissance vertébrale devient asymétrique.",
+      "cascade": "La loi de Hueter-Volkmann freine la croissance du côté concave comprimé.",
+      "consequence_cible": "La courbure s'auto-aggrave pendant la poussée pubertaire."
+     }
+    },
+    {
+     "id": "attitude",
+     "type": "profil",
+     "label": "Attitude scoliotique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une courbure sans gibbosité qui disparaît assis traduit une inégalité de longueur des membres.",
+     "si": "Un enfant présente une courbure qui disparaît en position assise ou couchée.",
+     "geste": "Le médecin mesure l'inégalité des membres inférieurs et prescrit une talonnette si nécessaire.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une jambe plus courte fait basculer le bassin.",
+      "cascade": "Le rachis compense par une courbure lombaire.",
+      "consequence_cible": "La courbure reste souple et sans rotation vertébrale."
+     }
+    },
+    {
+     "id": "scheuermann",
+     "type": "profil",
+     "label": "Maladie de Scheuermann",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une cyphose thoracique rigide de l'adolescent avec vertèbres cunéiformes signe la maladie de Scheuermann.",
+     "si": "Un adolescent présente un dos rond qui ne se corrige pas en extension, avec douleurs dorsales.",
+     "geste": "Le médecin demande la radiographie, prescrit la kinésithérapie et un corset si la cyphose dépasse 50 à 60 degrés.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'ossification des listels antérieurs se trouble pendant la croissance.",
+      "cascade": "Les plateaux cartilagineux fragiles laissent passer des nodules de Schmorl.",
+      "consequence_cible": "Les vertèbres deviennent cunéiformes et la cyphose se fige."
+     }
+    },
+    {
+     "id": "congenitale",
+     "type": "profil",
+     "label": "Scoliose congénitale",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une scoliose rigide du petit enfant avec hémivertèbre impose la recherche de malformations rénales, cardiaques et médullaires.",
+     "si": "Une courbure rigide apparaît dès la petite enfance.",
+     "geste": "Le médecin demande radiographie et IRM, recherche les malformations associées et adresse en chirurgie rachidienne pédiatrique.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La segmentation vertébrale se trouble entre la 4e et la 6e semaine embryonnaire.",
+      "cascade": "Une hémivertèbre crée une croissance asymétrique focale.",
+      "consequence_cible": "La courbure rigide progresse surtout dans la petite enfance."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Déformations de l'adulte",
+   "question": "Une cause inflammatoire, dégénérative ou posturale explique-t-elle la déformation ?",
+   "noeuds": [
+    {
+     "id": "spa",
+     "type": "profil",
+     "label": "Spondyloarthrite axiale",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une lombalgie inflammatoire nocturne avec raideur matinale chez l'adulte jeune oriente vers la spondyloarthrite.",
+     "si": "Un adulte jeune se réveille en deuxième partie de nuit avec une raideur matinale prolongée qui cède à l'effort.",
+     "geste": "Le médecin demande HLA-B27, CRP et IRM des sacro-iliaques, prescrit les AINS puis un anti-TNF ou un anti-IL-17.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'axe IL-23 et IL-17 enflamme les enthèses vertébrales.",
+      "cascade": "L'inflammation érode puis ossifie les coins vertébraux.",
+      "consequence_cible": "La colonne s'enraidit en cyphose."
+     }
+    },
+    {
+     "id": "listhesis",
+     "type": "profil",
+     "label": "Spondylolisthésis",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une lombalgie d'hyperextension chez un sportif ou une radiculalgie chez l'âgé fait rechercher un glissement vertébral.",
+     "si": "Un sportif souffre en hyperextension ou une personne âgée présente des douleurs radiculaires.",
+     "geste": "Le médecin demande les radiographies dynamiques, prescrit repos relatif et antalgiques, puis une arthrodèse si le glissement est instable.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une fracture de fatigue de l'isthme ou une arthrose facettaire désolidarise la vertèbre.",
+      "cascade": "Le corps glisse en avant.",
+      "consequence_cible": "La racine se comprime et la statique s'altère."
+     }
+    },
+    {
+     "id": "postural",
+     "type": "profil",
+     "label": "Syndrome postural",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une dorsolombalgie de posture sans signe d'alarme relève de l'éducation et de l'activité physique.",
+     "si": "Un travailleur sédentaire présente des douleurs dorsales et cervicales liées à la posture.",
+     "geste": "Le médecin rassure, conseille l'activité physique et l'ergonomie et prescrit un antalgique bref.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les pectoraux et fléchisseurs de hanche se raccourcissent.",
+      "cascade": "Les fléchisseurs profonds du cou et les abdominaux s'affaiblissent.",
+      "consequence_cible": "Les syndromes croisés supérieur et inférieur déséquilibrent la posture."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Déformations du sujet âgé et neuromusculaires",
+   "question": "Une ostéoporose ou une faiblesse musculaire expliquent-elles l'antéflexion ?",
+   "noeuds": [
+    {
+     "id": "osteopor",
+     "type": "profil",
+     "label": "Hypercyphose ostéoporotique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une cyphose progressive avec perte de taille impose densitométrie et exclusion d'un myélome.",
+     "si": "Une personne âgée perd de la taille et se voûte, parfois après des douleurs dorsales.",
+     "geste": "Le médecin prescrit calcium et vitamine D, puis alendronate, acide zolédronique ou dénosumab, et exclut myélome et métastases.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La trabéculation antérieure des vertèbres se raréfie.",
+      "cascade": "Les corps vertébraux s'écrasent en avant.",
+      "consequence_cible": "Le centre de gravité avance et les tassements s'enchaînent."
+     }
+    },
+    {
+     "id": "campto",
+     "type": "profil",
+     "label": "Camptocormie et tête tombante",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une antéflexion réductible du tronc ou une tête tombante oriente vers une dystonie, une myopathie ou une myasthénie.",
+     "si": "Le tronc se fléchit en avant debout et se redresse couché, ou la tête tombe en avant.",
+     "geste": "Le médecin revoit les médicaments, adapte la lévodopa en cas de Parkinson, recherche une myosite ou une myasthénie et prescrit le traitement correspondant.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les muscles extenseurs du rachis ne maintiennent plus la station debout.",
+      "cascade": "Une dystonie axiale, une myosite ou un bloc neuromusculaire les affaiblissent.",
+      "consequence_cible": "Le tronc ou la tête cèdent à la gravité."
+     }
+    },
+    {
+     "id": "dystrophie",
+     "type": "profil",
+     "label": "Dystrophie musculaire et myopathie axiale",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une hyperlordose avec faiblesse des ceintures fait rechercher une dystrophie musculaire et une atteinte cardiaque.",
+     "si": "Un enfant ou un adulte présente une faiblesse des ceintures, une démarche dandinante et une hyperlordose.",
+     "geste": "Le médecin dose les CK, demande l'EMG et la génétique, prescrit la prednisone dans la dystrophie de Duchenne et protège le cœur.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La dystrophine ou les sarcoglycanes manquent.",
+      "cascade": "Le sarcolemme se rompt à chaque contraction.",
+      "consequence_cible": "Les fibres meurent et sont remplacées par de la graisse."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "adulte"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "sujet âgé ou faiblesse musculaire"
+  },
+  {
+   "de": "fracture",
+   "vers": "spa",
+   "type": "transverse",
+   "label": "rachis ankylosé"
+  },
+  {
+   "de": "metastase",
+   "vers": "osteopor",
+   "type": "transverse",
+   "label": "tassement : exclure une tumeur"
+  },
+  {
+   "de": "discite",
+   "vers": "cou",
+   "type": "transverse",
+   "label": "fièvre rachidienne"
+  },
+  {
+   "de": "respir",
+   "vers": "dystrophie",
+   "type": "transverse",
+   "label": "faiblesse respiratoire"
+  },
+  {
+   "de": "idiopathique",
+   "vers": "attitude",
+   "type": "transverse",
+   "label": "test d'Adams"
+  },
+  {
+   "de": "idiopathique",
+   "vers": "congenitale",
+   "type": "transverse",
+   "label": "rigide et précoce"
+  },
+  {
+   "de": "scheuermann",
+   "vers": "postural",
+   "type": "transverse",
+   "label": "cyphose souple ou rigide"
+  },
+  {
+   "de": "listhesis",
+   "vers": "scheuermann",
+   "type": "transverse",
+   "label": "adolescent sportif"
+  },
+  {
+   "de": "campto",
+   "vers": "osteopor",
+   "type": "transverse",
+   "label": "cyphose fixée ou réductible"
+  },
+  {
+   "de": "respir",
+   "vers": "idiopathique",
+   "type": "retour",
+   "label": "courbure sévère"
+  }
+ ]
+}

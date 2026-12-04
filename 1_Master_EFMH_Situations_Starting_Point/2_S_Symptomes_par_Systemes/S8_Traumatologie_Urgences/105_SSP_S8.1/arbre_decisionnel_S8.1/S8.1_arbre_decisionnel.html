@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S8.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 105,
+  "code": "S8.1",
+  "titre": "Traumatismes abdominaux",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/105_SSP_S8.1/json_S8.1_à_Auditer",
+  "regle_or": "Le médecin conduit le bilan ABCDE avec eFAST, envoie au bloc sans scanner tout patient instable à eFAST positif, cherche une hémorragie rétropéritonéale ou pelvienne quand l'eFAST est négatif et ne sonde jamais à l'aveugle devant un sang au méat."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient a subi un traumatisme fermé ou pénétrant de l'abdomen.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S8.1 · Traumatisme abdominal",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un traumatisme abdominal peut saigner dans le péritoine ou le rétropéritoine sans signe initial évident.",
+     "si": "Le patient a reçu un choc, une décélération, une ceinture de sécurité ou une plaie sur l'abdomen.",
+     "geste": "Le médecin précise le mécanisme, mesure les constantes, cherche un signe de la ceinture et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les organes pleins saignent, les organes creux se perforent, les vaisseaux se déchirent.",
+      "cascade": "Le sang ou le contenu digestif envahissent les cavités.",
+      "consequence_cible": "L'état hémodynamique dicte la suite."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il instable sur le plan hémodynamique ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "ABCDE · eFAST · hémodynamique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un patient instable à eFAST positif va au bloc sans scanner ; un choc à eFAST négatif oriente vers le rétropéritoine ou le bassin.",
+     "si": "Le patient présente tachycardie, hypotension, distension abdominale, défense ou éviscération.",
+     "geste": "Le médecin pose deux voies veineuses larges, réalise l'eFAST, donne l'acide tranexamique, active la transfusion et décide bloc, angiographie ou scanner.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une hémorragie interne ou une contamination péritonéale menacent la vie.",
+      "cascade": "Hypothermie, acidose et coagulopathie s'auto-entretiennent.",
+      "consequence_cible": "La triade létale tue si l'hémostase tarde."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales",
+   "question": "Un choc hémorragique, une lésion vasculaire, une perforation, un compartiment abdominal ou un hématome rétropéritonéal expliquent-ils l'état ?",
+   "noeuds": [
+    {
+     "id": "choc",
+     "type": "rouge",
+     "label": "Choc hémorragique sur rupture splénique ou hépatique",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un patient instable avec eFAST positif va au bloc immédiatement.",
+     "si": "Le patient pâlit, devient tachycarde et hypotendu, avec un abdomen distendu.",
+     "geste": "Le médecin réanime avec remplissage limité, acide tranexamique et transfusion 1:1:1, puis adresse au bloc pour hémostase ou packing.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La rate ou le foie se rompent massivement.",
+      "cascade": "La perte volémique dépasse 30 à 40 %.",
+      "consequence_cible": "La triade létale s'installe."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique de réanimation hémostatique, damage control et contre-indication de l'énoxaparine",
+      "colonnes": [
+       "Palier et phase clinique",
+       "Posologies et gestes exacts (Compendium suisse / ATLS)",
+       "Indications et contre-indications absolues",
+       "Surveillance et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Déchoquage immédiat et acide tranexamique",
+        "2 VVP gros calibre, O2 titré (SpO2 92–96 %), Ringer-Lactate réchauffé 500 mL IV si PAS < 90 mmHg (cible PAS 80–90 mmHg hors TC), acide tranexamique 1 g IV en 10 minutes (< 3 h) puis 1 g IV sur 8 h",
+        "Tout choc hémorragique actif ; proscrire remplissage cristalloïde massif et proscrire formellement les AINS ; jamais d'anticoagulation",
+        "eFAST positif + instable = bloc opératoire immédiat sans CT ; gazométrie et ROTEM à H0"
+       ],
+       [
+        "2e ligne — Transfusion massive 1:1:1 et damage control",
+        "Transfusion 1:1:1 (CGR:PFC:plaquettes), fibrinogène 2–4 g IV selon ROTEM, calcium IV si Ca ionisé < 1,1 mmol/L ; antalgie paracétamol 1 g IV + morphine 2–3 mg IV/5 min si EVA >= 7 ; laparotomie écourtée (packing / splénectomie) et laparostomie",
+        "Choc classe III–IV réfractaire ou rupture spléno-hépatique massive AAST IV–V ; ÉNOXAPARINE 40 mg/j SC FORMELLEMENT CONTRE-INDIQUÉE tant que saignement actif ou coagulopathie persiste",
+        "Compression pneumatique intermittente seule en phase hémorragique ; monitorage continu PA, diurèse > 0,5 mL/kg/h, PIA"
+       ],
+       [
+        "3e ligne — Relais post-opératoire après hémostase sécurisée",
+        "Retrait du packing à 24–48 h, fermeture pariétale différée, prophylaxie post-splénectomie OFSP à J14, énoxaparine 40 mg/j SC (adaptée DFG) uniquement après hémostase chirurgicale confirmée et coagulation normalisée",
+        "Stabilité hémodynamique durable sans saignement actif ni coagulopathie ; radio-embolisation complémentaire si resaignement artériel hépatique",
+        "Suivi lactates H2–H6, dépistage syndrome du compartiment abdominal et réhabilitation précoce"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "vasculaire",
+     "type": "rouge",
+     "label": "Lésion vasculaire abdominale majeure",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un collapsus immédiat ou une ischémie des deux membres inférieurs signent une lésion de l'aorte ou de la veine cave.",
+     "si": "Le patient s'effondre après une décélération extrême ou présente des membres inférieurs froids sans pouls.",
+     "geste": "Le médecin réanime avec acide tranexamique et transfusion, et adresse en chirurgie vasculaire pour réparation.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'écrasement contre le rachis déchire l'aorte, la veine cave ou les mésentériques.",
+      "cascade": "L'hémorragie cataclysmique s'installe.",
+      "consequence_cible": "Les membres ou l'intestin s'ischémient."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré d'urgence vasculaire et réanimation (Compendium suisse)",
+      "colonnes": [
+       "Étape thérapeutique",
+       "Posologie et protocole chiffré exact",
+       "Escalade chirurgicale / endovasculaire",
+       "Contre-indications absolues"
+      ],
+      "lignes": [
+       [
+        "Réanimation hémostatique initiale",
+        "2 voies veineuses gros calibre ; acide tranexamique 1 g IV sur 10 min (< 3 h) puis 1 g IV sur 8 h ; transfusion massive 1:1:1 (CGR:PFC:plaquettes) + fibrinogène 2–4 g IV guidé par ROTEM ; maintien PAS 80–90 mmHg avant clampage",
+        "Si choc réfractaire : transfert immédiat bloc opératoire (laparotomie directe sans CT) ou ballon REBOA transitoire en Trauma Center",
+        "Proscrire absolument tout remplissage cristalloïde excessif aggravant dilution/coagulopathie et toute héparine (énoxaparine) avant réparation"
+       ],
+       [
+        "Réparation vasculaire et antalgie aiguë",
+        "Paracétamol 1 g IV toutes les 6 h (max 4 g/j) + titration morphine 2–3 mg IV/5 min si EVA >= 7/10 ; si perforation digestive associée : pipéracilline-tazobactam 4.5 g IV/8 h ou ceftriaxone 2 g/j + métronidazole 500 mg/8 h",
+        "Clampage aortique/cave, suture directe, pontage veineux/prothétique (ou shunt en damage control) ; EVAR/TEVAR ou stent couvert iliaque si patient stabilisé et anatomie favorable",
+        "Contre-indication absolue de l'ibuprofène et de tout AINS (aggravation hémorragique et toxicité rénale aiguë sur reperfusion)"
+       ],
+       [
+        "Phase post-opératoire et prévention secondaire",
+        "Surveillance horaire pouls distaux, lactates, CK, K+ et créatinine ; introduction aspirine 100 mg/j PO (+/- clopidogrel) après réparation artérielle et hémostase sûre ; thromboprophylaxie mécanique puis énoxaparine 40 mg/j SC différée",
+        "Fasciotomie décompressive immédiate si syndrome des loges des jambes ; laparotomie second look si suspicion d'ischémie mésentérique",
+        "Ne jamais ouvrir un hématome rétropéritonéal médian zone I avant d'avoir sécurisé le contrôle vasculaire proximal"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "perforation",
+     "type": "rouge",
+     "label": "Perforation d'organe creux avec péritonite",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une défense ou une contracture après traumatisme avec pneumopéritoine imposent la laparotomie.",
+     "si": "Le patient développe en quelques heures une douleur diffuse, une défense, de la fièvre et un iléus.",
+     "geste": "Le médecin réanime, débute l'antibiothérapie et adresse pour laparotomie urgente.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'anse fermée éclate ou se cisaille aux zones fixes.",
+      "cascade": "Le contenu digestif contamine le péritoine.",
+      "consequence_cible": "La péritonite évolue vers le sepsis."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique suisse : réanimation, antibiothérapie IV large spectre et chirurgie urgente",
+      "colonnes": [
+       "Palier thérapeutique",
+       "Posologies et mesures exactes (Compendium suisse / SSI)",
+       "Indications et contre-indications formelles",
+       "Suivi et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Réanimation, antalgie et antibiothérapie IV urgente",
+        "Ringer-Lactate 500 mL IV si PAS < 90 mmHg, O2 titré (SpO2 92–96 %), paracétamol 1 g IV/6 h + morphine 2–3 mg IV/5 min si EVA >= 7 ; Pipéracilline-Tazobactam 4,5 g IV/6–8 h OU Ceftriaxone 2 g IV + Métronidazole 500 mg IV/8 h OU Co-Amoxicilline 2,2 g IV/8 h",
+        "Dès forte suspicion de perforation digestive ; contre-indication stricte des AINS (ibuprofène proscrit) ; adapter posologie au DFG et bilan hépatique selon Compendium suisse des médicaments",
+        "Maintien à jeun, SNG si distension/vomissements, prélèvement hémocultures avant ou sans retarder l'injection"
+       ],
+       [
+        "2e ligne — Chirurgie urgente (< 6–12 h) et prophylaxie différée",
+        "Laparotomie urgente (suture, résection-anastomose ou stomie) + lavage péritonéal abondant ; compression pneumatique intermittente en phase péri-opératoire puis énoxaparine 40 mg/j SC uniquement après contrôle chirurgical et stabilité hémostatique confirmée",
+        "Toute perforation ou liquide libre isolé avec clinique suspecte ; pas d'anticoagulation prophylactique tant que la stabilité hémostatique post-opératoire n'est pas sécurisée",
+        "Monitorage continu PA, FC, SpO2, diurèse > 0,5 mL/kg/h, réévaluation biologique H2–H6"
+       ],
+       [
+        "3e ligne — Escalade si péritonite stercorale ou choc septique",
+        "Noradrénaline IV pour PAM >= 65 mmHg, laparostomie aspirative temporaire (damage control digestif sans anastomose immédiate), réanimation intensive et nutrition parentérale puis entérale",
+        "Choc septique réfractaire, contamination fécale massive ou perforation colique délabrante exposant au lâchage anastomotique",
+        "Contrôle drains, CRP/leucocytes, température et fermeture ou réhabilitation secondaire"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "sca",
+     "type": "rouge",
+     "label": "Syndrome du compartiment abdominal",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une pression intravésicale supérieure à 20 mmHg avec défaillance d'organe impose la décompression chirurgicale.",
+     "si": "Le patient massivement transfusé présente un abdomen tendu, une anurie et une hypoxémie.",
+     "geste": "Le médecin mesure la pression intravésicale, aspire par sonde gastrique et rectale et adresse pour laparotomie décompressive.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'œdème et le sang élèvent la pression intra-abdominale.",
+      "cascade": "La veine cave et les veines rénales se compriment.",
+      "consequence_cible": "Le débit cardiaque chute et l'anurie s'installe."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole chiffré médical, chirurgical et réanimation du SCA (Compendium suisse / WSACS)",
+      "colonnes": [
+       "Phase clinique",
+       "Traitement médical et support chiffré",
+       "Geste chirurgical et escalade",
+       "Sécurité et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Hypertension intra-abdominale (12–20 mmHg)",
+        "Sonde nasogastrique + tube rectal en aspiration ; évacuation échoguidée d'ascite ; sédation profonde ou bolus de cisatracurium ; restriction stricte des cristalloïdes ; noradrénaline titrée pour PPA (PAM moins PIA) >= 60 mmHg",
+        "Mesure répétée de la PIV toutes les 4 h en décubitus dorsal strict (instillation <= 25 mL NaCl) ; préparer accès au bloc opératoire si tendance ascendante",
+        "Proscrire tout bolus massif de cristalloïdes pour forcer la diurèse ; vérifier que l'antalgie titrée (paracétamol 1 g IV/6 h + sufentanil/morphine) est adaptée au DFG"
+       ],
+       [
+        "SCA constitué (PIA > 20 mmHg + défaillance)",
+        "Oxygénothérapie ventilatoire protectrice à PEP modérée + poursuite noradrénaline + anticipation anesthésique du collapsus et de l'hyperkaliémie de reperfusion à l'incision",
+        "Laparotomie médiane xipho-pubienne décompressive immédiate + inspection viscérale + fermeture temporaire par laparostomie / VAC abdominal",
+        "Aucune héparine (énoxaparine 40 mg/j SC) ni AINS pendant la phase hémorragique active ; utiliser compression pneumatique intermittente en attente d'hémostase"
+       ],
+       [
+        "Phase post-décompression (J1–J10)",
+        "Surveillance horaire PIV, diurèse, lactates et PAM-PIA >= 60 mmHg ; antibiothérapie adaptée selon culture/perforation ; reprise nutrition entérale précoce si grêle intact ; introduction énoxaparine 40 mg/j SC dès hémostase sûre selon Compendium suisse",
+        "Reprise au bloc toutes les 48 h : fermeture aponévrotique progressive si régression oedème sans PIA > 15 mmHg, sinon greffe cutanée et cure d'éventration à 6–12 mois",
+        "Éviter fermeture aponévrotique forcée recréant un SCA tertiaire ; surveiller risque de fistule entéro-atmosphérique sous pansement aspiratif"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "retro",
+     "type": "rouge",
+     "label": "Hématome rétropéritonéal post-traumatique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un choc avec eFAST négatif impose de rechercher une hémorragie rétropéritonéale ou pelvienne.",
+     "si": "Le patient reste instable alors que l'eFAST ne montre pas d'épanchement, souvent avec une fracture du bassin.",
+     "geste": "Le médecin pose une ceinture pelvienne, donne l'acide tranexamique et adresse pour angio-embolisation.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le sang s'accumule dans l'espace rétropéritonéal.",
+      "cascade": "Cet espace non tamponné peut contenir plusieurs litres.",
+      "consequence_cible": "Le choc persiste et un iléus réflexe apparaît."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet, réanimation hémostatique et antalgie sans AINS",
+      "colonnes": [
+       "Étape thérapeutique",
+       "Posologie et modalités selon le Compendium suisse et les HUG",
+       "Contre-indications et précautions",
+       "Escalade et critères de suivi"
+      ],
+      "lignes": [
+       [
+        "Hémostase mécanique, transfusion et antalgie sans AINS (1re intention)",
+        "Ceinture pelvienne sur les grands trochanters en zone III ; acide tranexamique 1 g IV en 10 min dans les 3 h puis 1 g sur 8 h ; transfusion massive ratio 1:1:1 + fibrinogène 2–4 g IV + gluconate de calcium (Ca2+ > 1,1 mmol/L) ; paracétamol 1 g jusqu'à 4 fois par jour IV + morphine IV titrée 2–3 mg toutes les 5 min si EVA >= 7",
+        "Proscription absolue de tout anti-inflammatoire non stéroïdien AINS (hématome actif et risque rénal) ; acide tranexamique contre-indiqué si délai > 3 h ou insuffisance rénale grave ; ne jamais tester la stabilité du bassin",
+        "Surveiller PA sanglante, lactates, déficit de base et hémoglobine ; réchauffer activement le patient pour éviter la triade létale"
+       ],
+       [
+        "Contrôle endovasculaire ou chirurgical (2e intention)",
+        "Angio-embolisation artérielle sélective des branches iliaques internes ou rénales si blush au CT ou hématome >= 500 cm³ ; packing prépéritonéal + fixateur externe ou clamp en C si instabilité veineuse persistante ; REBOA en zone III si in extremis",
+        "Vérifier fonction rénale et surveiller le risque ischémique ou nécrose cutanée sous ceinture au-delà de 24–48 heures ; retirer la ceinture dès fixation",
+        "En cas d'échec ou récidive hypotensive après embolisation : exclure une source extrapelvienne puis discuter nouvelle angiographie ; révision du packing à 48–72 h"
+       ],
+       [
+        "Soins intensifs, PIA et relais antithrombotique (3e intention)",
+        "Surveillance PIA toutes les 4 h (laparotomie décompressive si syndrome du compartiment abdominal > 20 mmHg avec défaillance) ; débuter énoxaparine 40 mg SC/j dès hémostase solidement acquise (24–48 h sans déglobulisation)",
+        "Ne jamais initier d'héparine avant contrôle hémorragique certain ; adapter énoxaparine si clairance < 30 mL/min",
+        "Ostéosynthèse définitive différée après J4 si polytraumatisé ; transfert ultérieur en chirurgie traumatologique et rééducation"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Organes pleins chez le patient stable",
+   "question": "Une lésion de la rate, du foie, du rein ou du duodéno-pancréas explique-t-elle le tableau ?",
+   "noeuds": [
+    {
+     "id": "rate",
+     "type": "profil",
+     "label": "Traumatisme splénique fermé",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur de l'hypochondre gauche projetée à l'épaule fait rechercher une lésion splénique.",
+     "si": "Le patient stable a reçu un choc sur les dernières côtes gauches et ressent une douleur à l'épaule gauche.",
+     "geste": "Le médecin surveille en milieu chirurgical sous traitement non opératoire et adresse pour embolisation en cas de blush.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La décélération lacère la capsule splénique.",
+      "cascade": "L'hémopéritoine irrite le nerf phrénique.",
+      "consequence_cible": "La rate peut saigner secondairement."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique aigu, radio-embolisation et antalgie sans AINS du traumatisme splénique",
+      "colonnes": [
+       "Ligne et contexte clinique",
+       "Protocole médicamenteux et gestes suisses (AIPS / CHUV / HUG)",
+       "Contre-indications absolues et précautions",
+       "Surveillance et critères d'escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne NOM stable (grades I–III)",
+        "Repos strict au lit initial, 2 voies veineuses larges, groupe sanguin/RAI, paracétamol 1000 mg 4×/jour IV/PO (max 4 g/j) ; contention veineuse ; acide tranexamique 1 g IV lent si < 3 h et saignement actif",
+        "AINS (ibuprofène, diclofénac, kétoprofène) FORMELLEMENT CONTRE-INDIQUÉS (risque hémorragique majeur) ; limiter paracétamol à 2 g/j si cirrhose ; acide tranexamique CI si > 3 h ou IR grave",
+        "Surveillance hémodynamique horaire, Hb toutes les 8–12 h, arrêt paracétamol IV après 48 h pour relais PO"
+       ],
+       [
+        "2e ligne antalgique (EVA >= 7) et correction hémostatique",
+        "Morphine HCl IV titrée par paliers de 2 à 3 mg toutes les 5 minutes sous monitoring ; fibrinogène (Haemocomplettan P 1–2 g) si fibrinogène < 1,5 g/L ; Beriplex + vitamine K si AVK ; surveillance calcium ionisé si transfusion",
+        "Morphine contre-indiquée en allaitement ; prudence si traumatisme crânien ou choc non compensé ; adapter acide tranexamique si créatinine 120–249 µmol/L",
+        "Échec antalgique ou chute d'Hb impose réévaluation clinique immédiate et scanner injecté"
+       ],
+       [
+        "3e ligne interventionnelle ou échec du NOM",
+        "Radio-embolisation sélective de l'artère splénique si blush artériel ou pseudo-anévrisme ; énoxaparine 20–40 mg SC/j débutée à 48–72 h si stabilité confirmée (adulte) ; splénectomie si instabilité réfractaire",
+        "Ne jamais différer la laparotomie chez le patient instable pour réaliser une embolisation ou un scanner ; éviter HBPM chez l'enfant (contention aux HUG)",
+        "Si splénectomie : schéma vaccinal CHUV/OFSP + ordonnance de réserve amoxicilline/acide clavulanique avant sortie"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "foie",
+     "type": "profil",
+     "label": "Traumatisme hépatique fermé",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur de l'hypochondre droit avec transaminases élevées fait rechercher une lésion hépatique.",
+     "si": "Le patient stable a reçu un choc antérieur ou une décélération et présente une cytolyse.",
+     "geste": "Le médecin surveille en soins intensifs sous traitement conservateur et adresse pour embolisation en cas de blush ou d'hémobilie.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le lobe droit s'écrase contre le rachis.",
+      "cascade": "Les hépatocytes libèrent les transaminases.",
+      "consequence_cible": "L'hémobilie ou la péritonite biliaire compliquent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique aigu, radio-embolisation, drainage biliaire et antalgie sans AINS du traumatisme hépatique",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Protocole médicamenteux et gestes techniques suisses",
+       "Contre-indications et adaptations hépatiques",
+       "Surveillance et critères d'escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne conservatrice en USI (grades I–III stables)",
+        "Repos au lit, 2 voies veineuses larges, groupe sanguin/RAI, monitoring continu ; acide tranexamique 1 g IV lent si < 3 h et hémorragie active ; paracétamol 500–1000 mg toutes les 6–8 h adapté à la cytolyse",
+        "AINS (ibuprofène, diclofénac, kétoprofène) FORMELLEMENT CONTRE-INDIQUÉS (risque hémorragique majeur) ; limiter impérativement le paracétamol à <= 2 g/jour si cirrhose ou cytolyse sévère",
+        "Monitoring horaire, Hb toutes les 6–12 h, bilan hépatique sérié (ASAT/ALAT, bilirubine) ; arrêt paracétamol IV <= 48 h"
+       ],
+       [
+        "2e ligne antalgique (EVA >= 7) et correction hémostatique",
+        "Morphine HCl IV titrée par paliers de 2 à 3 mg toutes les 5 minutes sous monitoring ; fibrinogène (Haemocomplettan P 1–2 g) si < 1,5 g/L ; Beriplex + vitamine K si AVK ; contrôle calcium ionisé si transfusion",
+        "Morphine avec prudence en cas d'insuffisance hépatique grave (espacer les doses) et contre-indiquée pendant l'allaitement ; acide tranexamique CI si > 3 h ou IR grave",
+        "Réévaluation douleur à H1 et J7 ; douleur croissante ou chute d'Hb impose scanner multiphasique immédiat"
+       ],
+       [
+        "3e ligne interventionnelle (blush ou complication biliaire)",
+        "Radio-embolisation sélective si blush artériel ou hémobilie ; drainage percutané + ERCP avec prothèse si bilome ou fuite biliaire ; énoxaparine 20–40 mg SC/j après >= 48 h de stabilité ; laparotomie/packing si choc réfractaire",
+        "Ne pas retarder la laparotomie en cas de choc hémorragique réfractaire (WSES IV) ; prudence avec l'énoxaparine si insuffisance hépatique sévère ou coagulopathie",
+        "Si nécrose étendue post-embolisation : surveillance température et hémocultures (risque d'abcès hépatique)"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "rein",
+     "type": "profil",
+     "label": "Traumatisme rénal fermé",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hématurie après un choc lombaire fait rechercher une lésion rénale.",
+     "si": "Le patient présente une douleur lombaire, une hématurie et parfois des fractures des dernières côtes.",
+     "geste": "Le médecin prescrit le repos jusqu'à la fin de l'hématurie macroscopique, surveille l'hémoglobine et adresse pour embolisation en cas de blush.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le choc direct lacère le parenchyme rénal.",
+      "cascade": "La décélération peut thromboser l'artère rénale.",
+      "consequence_cible": "L'hématome ou l'urinome compliquent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique aigu, hydratation et antalgie sans AINS du traumatisme rénal fermé",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Protocole médicamenteux et mesures urologiques suisses",
+       "Contre-indications absolues et adaptations rénales",
+       "Surveillance et critères d'escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne conservatrice (grades I–III stables)",
+        "Repos strict au lit jusqu'à disparition de l'hématurie macroscopique ; hydratation orale ou IV adaptée (Ringer-acétate ou NaCl 0,9 %) ; paracétamol 1000 mg PO/IV toutes les 6 h (max 4 g/j)",
+        "AINS (ibuprofène, diclofénac, kétoprofène) FORMELLEMENT CONTRE-INDIQUÉS (néphrotoxicité + saignement) ; si clairance 10–30 mL/min : intervalle paracétamol >= 6 h (CI IV si < 10 mL/min) ; Ringer-acétate CI si IR sévère",
+        "Surveillance diurèse, aspect des urines, TA, pouls, Hb et créatinine ; arrêt paracétamol IV <= 48 h"
+       ],
+       [
+        "2e ligne antalgique (EVA >= 7) et hémostatique",
+        "Morphine HCl IV titrée par paliers de 2 à 3 mg toutes les 5 minutes sous monitoring ; acide tranexamique uniquement si hémorragie grave < 3 h à dose adaptée à la créatinine (10 mg/kg/12 h si créat 120–249 µmol/L)",
+        "Morphine avec grande prudence si insuffisance rénale grave (accumulation M6G) et contre-indiquée en allaitement ; acide tranexamique CI si IR grave ou > 3 h (risque caillots urétéraux obstructifs)",
+        "Réévaluation douleur à H1 et J7 ; douleur croissante ou caillotage vésical impose avis urologique urgent"
+       ],
+       [
+        "3e ligne interventionnelle (blush, urinome ou échec)",
+        "Angio-embolisation sélective si blush artériel ou hématome > 2,5–3,5 cm en grade III ; énoxaparine prophylactique (adaptée si clairance < 30 mL/min) après disparition de l'hématurie macroscopique ; chirurgie si instable",
+        "Ne jamais sonder aveuglément si sang au méat (urétrographie rétrograde préalable) ; vérifier le rein controlatéral avant toute décision invasive",
+        "Si fièvre ou urinome : CT tardif et pose de sonde urétérale ou drainage"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "pancreas",
+     "type": "profil",
+     "label": "Traumatisme duodéno-pancréatique fermé",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un choc épigastrique avec douleur dorsale et lipase élevée fait rechercher une lésion duodéno-pancréatique.",
+     "si": "Le patient a reçu un guidon ou un volant dans l'épigastre et souffre dans le dos.",
+     "geste": "Le médecin met au repos digestif, pose une sonde gastrique, adresse en chirurgie et organise la nutrition entérale.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'isthme pancréatique s'écrase contre le rachis.",
+      "cascade": "Le canal de Wirsung se rompt et libère les enzymes.",
+      "consequence_cible": "L'autodigestion crée nécrose et fistule."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet, antalgie sans AINS et nutrition spécialisée",
+      "colonnes": [
+       "Étape thérapeutique",
+       "Posologie et modalités selon le Compendium suisse",
+       "Contre-indications et précautions",
+       "Escalade et critères de suivi"
+      ],
+      "lignes": [
+       [
+        "Mise au repos digestif et antalgie sans AINS (1re intention)",
+        "Jeûne strict, sonde nasogastrique en aspiration si hématome ou vomissements, Ringer acétate IV adapté, paracétamol 1 g jusqu'à 4 fois par jour IV (max 4 g/j adulte > 50 kg) et titration morphine IV 2 à 3 mg toutes les 5 minutes si EVA >= 7",
+        "Contre-indication absolue de tout anti-inflammatoire non stéroïdien AINS (risque hémorragique rétropéritonéal, digestif et rénal) ; limiter le paracétamol à 2 g/j si atteinte hépatique ; naloxone prête sous morphine",
+        "Contrôler la douleur, la lipase et la CRP toutes les 6 heures initialement puis réévaluer l'abdomen en série"
+       ],
+       [
+        "Traitement conservateur ou interventionnel ciblé (2e intention)",
+        "Acide tranexamique 1 g IV en 10 min puis 1 g/8 h si choc hémorragique dans les 3 h ; antibioprophylaxie et antibiothérapie digestive si perforation ; endoprothèse canalaire par CPRE sur rupture céphalique sans perforation",
+        "CPRE formellement contre-indiquée en cas de perforation duodénale ; éviter la suture directe des lacérations pancréatiques favorisant les pseudokystes ; adapter l'acide tranexamique au DFG",
+        "Si échec d'amélioration clinique ou obstruction duodénale > 14 jours ou rupture distale du Wirsung : passage au bloc opératoire"
+       ],
+       [
+        "Support nutritionnel et prise en charge des séquelles (3e intention)",
+        "Nutrition entérale jéjunale post-pylorique précoce ou nutrition parentérale dès J7 d'obstruction duodénale ; supplémentation par pancréatine orale (25 000 à 40 000 UI de lipase par repas) si insuffisance exocrine secondaire",
+        "Surveiller la glycémie capillaire et le bilan hépatique sous nutrition parentérale et adapter les doses de pancréatine au contenu lipidique des repas",
+        "Suivi rapproché minimum 6 mois en chirurgie viscérale et gastro-entérologie avec échographie ou MRCP ciblée"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Organes creux, diaphragme et vessie",
+   "question": "Une lésion du mésentère, du diaphragme ou de la vessie explique-t-elle le tableau ?",
+   "noeuds": [
+    {
+     "id": "mesentere",
+     "type": "profil",
+     "label": "Avulsion mésentérique avec ischémie intestinale",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une décélération suivie de douleur, rectorragies et acidose lactique fait évoquer une ischémie mésentérique.",
+     "si": "Le patient ceinturé présente une douleur croissante, des rectorragies ou un choc.",
+     "geste": "Le médecin met à jeun, réanime et adresse pour laparotomie urgente.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le cisaillement arrache la racine du mésentère.",
+      "cascade": "Les artères terminales cessent de perfuser l'intestin.",
+      "consequence_cible": "Le segment intestinal se nécrose en quelques heures."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré médico-chirurgical et nutritionnel (Compendium suisse)",
+      "colonnes": [
+       "Phase thérapeutique",
+       "Traitement médical chiffré et antalgie",
+       "Stratégie chirurgicale et escalade",
+       "Sécurité et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Phase pré-opératoire immédiate",
+        "Mise à jeun strict + sonde nasogastrique si iléus/vomissements + réhydratation IV adaptée + paracétamol 1 g IV/6 h (max 4 g/j) + titration morphine 2–3 mg IV/5 min si EVA >= 7/10 uniquement après examen chirurgical",
+        "Antibioprophylaxie IV à l'induction : céfuroxime 1.5 g IV + métronidazole 500 mg IV (ou pipéracilline-tazobactam 4.5 g IV/8 h si ischémie avancée/péritonite)",
+        "Proscription absolue de l'ibuprofène et de tout AINS (saignement mésentérique, ischémie muqueuse, lâchage anastomotique) ; prescriptions conformes au Compendium suisse"
+       ],
+       [
+        "Temps chirurgical urgent",
+        "Maintien normothermie et transfusion équilibrée si hématome mésentérique hémorragique ; vérification per-opératoire de perfusion par flux marginal ou vert d'indocyanine",
+        "Laparotomie (ou laparoscopie exploratrice si doute) : hémostase mésentérique + résection urgente du segment nécrosé avec anastomose immédiate (si stable/propre) ou stomie / second look à 24–36 h (si choc/péritonite)",
+        "Ne jamais laisser en place un segment grêlique douteux sans programmer un second look chirurgical ; inspecter systématiquement duodénum et côlon"
+       ],
+       [
+        "Soins post-opératoires et syndrome du grêle court",
+        "Surveillance transit, lactates, CRP, température ; introduction énoxaparine 40 mg/j SC à J1 après hémostase ; si résection > 150–200 cm : nutrition parentérale/entérale adaptée, vitamine B12 IM et électrolytes",
+        "CT injecté urgent si douleur récurrente, tachycardie ou fièvre à J4–J8 (dépistage lâchage anastomotique) ; fermeture stomie programmée à 8–12 semaines",
+        "Ne pas reprendre l'alimentation orale avant reprise franche du transit ; contrôler l'absorption hydro-électrolytique si stomie à haut débit"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "diaphragme",
+     "type": "profil",
+     "label": "Rupture diaphragmatique traumatique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une dyspnée avec bruits digestifs dans le thorax gauche fait évoquer une hernie diaphragmatique traumatique.",
+     "si": "Le patient présente une dyspnée après un choc latéral ou une ceinture, avec une image aérique dans l'hémithorax gauche.",
+     "geste": "Le médecin pose une sonde gastrique, ne draine jamais à l'aveugle et adresse pour réparation chirurgicale.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'hyperpression abdominale déchire la coupole gauche.",
+      "cascade": "Le gradient abdomino-pleural aspire les viscères dans le thorax.",
+      "consequence_cible": "Un drain posé à tort perfore l'estomac hernié."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique suisse : décompression, réparation chirurgicale et antalgie sans AINS",
+      "colonnes": [
+       "Palier thérapeutique",
+       "Protocole et posologies exactes (Compendium suisse)",
+       "Indications et contre-indications formelles",
+       "Surveillance et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Stabilisation, décompression et chirurgie",
+        "Oxygénothérapie titrée (cible SpO2 > 94 %), sonde nasogastrique en aspiration douce prudente, réparation chirurgicale systématique (laparotomie médiane en aigu ou laparoscopie si petite brèche stable) par suture non résorbable",
+        "Réparation obligatoire dès le diagnostic confirmé ; interdiction de forcer une SNG sur résistance ; contre-indication formelle de tout drain pleural avant d'écarter une hernie gastrique",
+        "Contrôle visuel des viscères réduits, drain thoracique sous vue si hémopneumothorax associé"
+       ],
+       [
+        "2e ligne — Antalgie et antibioprophylaxie péri-opératoire",
+        "Paracétamol 1 g 4×/j IV/PO (max 4 g/j), morphine titrée 2–3 mg IV toutes les 5 minutes si douleur sévère, Céfuroxime 1,5 g IV (ou Co-Amoxicilline 1,2–2,2 g IV si perforation associée)",
+        "Contre-indication stricte de tout AINS (risque hémorragique et rénal péri-opératoire) ; proscription totale des traitements hors sujet d'autres spécialités",
+        "Relais oral dès reprise du transit ; évaluation EVA douleur à H1 et J7 et fonction rénale"
+       ],
+       [
+        "3e ligne — Escalade si forme tardive ou viscère étranglé",
+        "Thoracotomie postéro-latérale ou double abord thoraco-abdominal pour libération d'adhérences pleurales anciennes et résection de tout segment gastrique ou colique nécrosé",
+        "Hernie chronique adhérente, strangulation ischémique, nécrose ou perforation intrathoracique ; prothèse synthétique réservée aux pertes de substance majeures",
+        "Hospitalisation en soins intensifs, contrôle des lactates et radiographie thoracique répétée"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "vessieintra",
+     "type": "profil",
+     "label": "Rupture vésicale intrapéritonéale",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hématurie avec ascite et créatinine qui monte fait évoquer une rupture vésicale intrapéritonéale.",
+     "si": "Le patient à vessie pleine a reçu un choc hypogastrique et n'urine plus.",
+     "geste": "Le médecin corrige l'hyperkaliémie, prescrit l'antibioprophylaxie et adresse pour suture chirurgicale.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le dôme vésical éclate dans le péritoine.",
+      "cascade": "Le péritoine réabsorbe urée, créatinine et potassium.",
+      "consequence_cible": "Une pseudo-insuffisance rénale apparaît."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré médico-chirurgical urologique (Compendium suisse)",
+      "colonnes": [
+       "Étape de prise en charge",
+       "Protocole médicamenteux et posologique exact",
+       "Acte chirurgical et drainage",
+       "Contre-indications et précautions"
+      ],
+      "lignes": [
+       [
+        "Accueil et correction métabolique pré-opératoire",
+        "Voie veineuse périphérique + NaCl 0.9 % ou Ringer adapté ; si hyperkaliémie menaçante à l'ECG : gluconate de calcium 10 % 10 mL IV lent + 10 UI insuline rapide dans 250 mL glucose 10 % ; antalgie par paracétamol 1 g IV/6 h + titration morphine 2–3 mg IV/5 min",
+        "Sondage urétral doux UNIQUEMENT après vérification d'absence d'urétrorragie, sang au méat ou prostate ascensionnée (sinon cathéter sus-pubien)",
+        "Proscrire formellement ibuprofène et tout AINS (néphrotoxicité sur créatinine élevée et risque hémorragique pelvien)"
+       ],
+       [
+        "Exploration chirurgicale urgente et antibiothérapie",
+        "Antibioprophylaxie/antibiothérapie péri-opératoire IV : céfuroxime 1.5 g IV ou ceftriaxone 2 g/j IV (+ métronidazole 500 mg/8 h si diagnostic tardif > 24 h suspect d'infection péritonéale)",
+        "Laparoscopie exploratrice (patient stable isolé) ou laparotomie médiane : évacuation uro-péritoine, inspection uretères/viscères, suture du dôme en 2 plans par fil résorbable",
+        "Utiliser exclusivement la galénique suisse validée ; vérifier l'étanchéité de la suture par remplissage per-opératoire avant fermeture"
+       ],
+       [
+        "Hospitalisation urologique et retrait sécurisé J10–J14",
+        "Poursuite paracétamol 1 g PO/6 h ; introduction énoxaparine 40 mg/j SC à J1–J2 dès disparition de l'hématurie caillotante active selon Compendium suisse ; hydratation orale 1.5–2 L/j",
+        "Maintien sonde de Foley gros calibre 18–22 Ch pendant 10 à 14 jours ; ablation STRICTEMENT conditionnée à une cystographie de contrôle sans fuite à J10–J14",
+        "Ne jamais clamper ou retirer la sonde avant le cliché de contrôle ; surveiller obstruction par caillot toutes les heures"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "vessieextra",
+     "type": "profil",
+     "label": "Rupture vésicale extrapéritonéale",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hématurie sur fracture du bassin fait rechercher une rupture vésicale extrapéritonéale.",
+     "si": "Le patient a une fracture du bassin et une hématurie, parfois du sang au méat.",
+     "geste": "Le médecin exclut une lésion urétrale avant tout sondage, puis draine par sonde de Foley et contrôle par cystographie.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les fragments osseux ou les ligaments déchirent la vessie.",
+      "cascade": "L'urine s'écoule dans l'espace de Retzius.",
+      "consequence_cible": "L'hématome pelvien s'infecte."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet, drainage vésical, antalgie sans AINS et chirurgie",
+      "colonnes": [
+       "Étape thérapeutique",
+       "Posologie et modalités selon le Compendium suisse et l'EAU",
+       "Contre-indications et précautions",
+       "Escalade et critères de contrôle"
+      ],
+      "lignes": [
+       [
+        "Dérivation urinaire et antalgie sans AINS (1re intention)",
+        "Sonde de Foley gros calibre (20–22 Ch) pendant 10–14 jours après exclusion d'atteinte urétrale, ou cathéter sus-pubien échoguidé si sang au méat ; paracétamol 1 g jusqu'à 4 fois par jour PO/IV (max 4 g/j) et titration morphine IV 2 à 3 mg toutes les 5 minutes si EVA >= 7",
+        "Interdiction formelle du sondage aveugle si urétrorragie/sang au méat/prostate ascensionnée ; proscription absolue de tout anti-inflammatoire non stéroïdien AINS (hématome pelvien actif)",
+        "Surveiller perméabilité du drainage, aspect des urines, fièvre et hémodynamique ; prévoir acide tranexamique 1 g IV en 10 min puis 1 g/8 h si choc pelvien < 3 h"
+       ],
+       [
+        "Réparation chirurgicale ciblée et thromboprophylaxie (2e intention)",
+        "Suture chirurgicale immédiate en cas de rupture du col vésical, fragment osseux dans la paroi, lésion rectale/vaginale, incarcération pariétale ou lors d'une ostéosynthèse pelvienne ; énoxaparine 40 mg SC/j dès hémostase acquise",
+        "Adapter l'énoxaparine et l'acide tranexamique à la fonction rénale ; ne pas réaliser d'urétroplastie immédiate avant 48 heures en cas de rupture urétrale associée",
+        "Antibioprophylaxie périopératoire ciblée ou antibiothérapie adaptée en cas de surinfection d'hématome pelvien documentée"
+       ],
+       [
+        "Contrôle radiologique et relais ambulatoire (3e intention)",
+        "Cystographie rétrograde de contrôle à J10–J14 avant toute ablation de sonde ou de cathéter sus-pubien ; prolongation du drainage de 7 à 10 jours si fuite résiduelle mineure",
+        "Ne jamais retirer la sonde sans preuve radiologique d'étanchéité complète ; surveiller l'apparition de sténose urétrale ou de fistule pelvienne",
+        "Urétroplastie différée >= 3 mois si rupture urétrale complète dérivée initialement ; suivi conjoint urologue et orthopédiste"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Lésions pariétales",
+   "question": "Une plaie sans lésion viscérale, un hématome de paroi ou une contusion simple expliquent-ils la douleur ?",
+   "noeuds": [
+    {
+     "id": "plaie",
+     "type": "profil",
+     "label": "Plaie pénétrante sans lésion viscérale",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une plaie qui franchit le fascia impose l'exploration ; un objet planté reste en place jusqu'au bloc.",
+     "si": "Le patient stable présente une plaie par arme blanche sans péritonite.",
+     "geste": "Le médecin lave et pare la plaie, vérifie le tétanos, prescrit l'antibioprophylaxie et adresse pour laparoscopie en cas de doute.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La lame peut franchir le fascia.",
+      "cascade": "Une lésion occulte du grêle ou du côlon peut passer inaperçue.",
+      "consequence_cible": "Le retrait d'un objet planté supprime la tamponnade."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique suisse, soins locaux, tétanos et antalgie sans AINS",
+      "colonnes": [
+       "Palier et objectif thérapeutique",
+       "Posologie et gestes exacts (Compendium suisse / OFSP)",
+       "Indications et contre-indications formelles",
+       "Surveillance et escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Soins de plaie et prophylaxie antitétanique",
+        "Lavage abondant au sérum physiologique 500–1000 mL, parage sous lidocaïne 1–2 %, rappel vaccinal dTpa/dT OFSP et immunoglobulines antitétaniques 250 UI IM si statut incomplet ou inconnu",
+        "Systématique pour toute plaie ; maintien strict sur place de tout objet planté jusqu'au bloc opératoire ; vérification obligatoire des allergies aux anesthésiques",
+        "Contrôle visuel quotidien des berges et ablation des fils à J7–J10 en médecine de famille"
+       ],
+       [
+        "2e ligne — Antibioprophylaxie ciblée et antalgie sécurisée",
+        "Co-Amoxicilline 1,2 g IV (ou Céfuroxime 1,5 g IV + Métronidazole 500 mg IV si allergie pénicilline) ; paracétamol 1 g 4×/j PO/IV (max 4 g/j) et si douleur sévère morphine titrée 2–3 mg IV toutes les 5 minutes",
+        "Antibioprophylaxie si plaie souillée ou franchissant le fascia ; contre-indication formelle des AINS devant le risque hémorragique et le masquage péritonéal",
+        "Réévaluation de la douleur à H1 et J7 ; arrêt de l'antibiothérapie à 24 h si exploration négative"
+       ],
+       [
+        "3e ligne — Escalade chirurgicale en urgence",
+        "Laparoscopie diagnostique ou laparotomie médiane exploratrice en cas de doute persistant, de défense péritonéale ou d'instabilité circulatoire",
+        "Éviscération, pneumopéritoine, péritonite secondaire, chute d'hémoglobine ou plaie thoraco-abdominale gauche suspecte de brèche diaphragmatique",
+        "Relais post-opératoire en chirurgie viscérale avec contrôle biologique et mobilisation précoce"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "gaine",
+     "type": "profil",
+     "label": "Hématome de la gaine des droits",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une masse pariétale douloureuse sous anticoagulant après un effort ou une toux fait évoquer un hématome de la gaine.",
+     "si": "Le patient anticoagulé ressent une douleur pariétale brutale avec masse palpable qui ne disparaît pas à la contraction.",
+     "geste": "Le médecin arrête l'antithrombotique, antagonise si besoin, applique la glace et adresse pour embolisation si l'hémoglobine chute.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'artère épigastrique inférieure se déchire.",
+      "cascade": "Sous la ligne arquée, aucune gaine postérieure ne tamponne le saignement.",
+      "consequence_cible": "L'hématome diffuse vers le pelvis."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique complet, antalgie sans AINS et antagonisation urgente",
+      "colonnes": [
+       "Étape thérapeutique",
+       "Posologie et modalités selon le Compendium suisse",
+       "Contre-indications et précautions",
+       "Critères d'escalade et surveillance"
+      ],
+      "lignes": [
+       [
+        "Mesures locales et antalgie sans AINS (1re intention)",
+        "Repos strict au lit, vessie de glace intermittente et paracétamol 1 g jusqu'à 4 fois par jour PO ou IV (maximum 4 g/j chez l'adulte > 50 kg, intervalle minimal 4 heures) ; ajouter morphine IV titrée 2 à 3 mg toutes les 5 minutes si EVA >= 7",
+        "Contre-indication formelle absolue de tout anti-inflammatoire non stéroïdien AINS (risque d'aggravation hémorragique et rénale) ; limiter le paracétamol à 2 g/j si insuffisance hépatique",
+        "Surveiller l'EVA douleur, la fréquence respiratoire sous morphine (naloxone prête) et l'hémoglobine toutes les 6 à 8 heures"
+       ],
+       [
+        "Antagonisation urgente des anticoagulants (2e intention)",
+        "Arrêt immédiat de l'antithrombotique ; sous AVK : concentré de complexe prothrombinique 25 à 50 UI/kg IV + vitamine K1 10 mg IV ; sous dabigatran : idarucizumab 5 g IV ; sous anti-Xa : andexanet alfa ou PPSB 50 UI/kg IV",
+        "Vérifier l'heure exacte de dernière prise et la fonction rénale ; éviter toute ponction évacuatrice ou incision chirurgicale de la collection",
+        "Contrôler l'INR ou l'activité anti-Xa après correction et transfuser des concentrés érythrocytaires si choc ou tolérance anémique altérée"
+       ],
+       [
+        "Contrôle vasculaire endovasculaire et chirurgical (3e intention)",
+        "Angio-embolisation sélective de l'artère épigastrique inférieure par microcathéter (spires métalliques ou gélatine résorbable) si extravasation active au CT ou instabilité persistante ; ligature chirurgicale uniquement en ultime recours",
+        "Vérifier le bilan rénal avant nouvelle injection d'iode et dépister un syndrome du compartiment ou une compression vésicale nécessitant sondage",
+        "Maintien en surveillance continue 24 à 48 heures puis discussion pluridisciplinaire de reprise antithrombotique entre J2 et J14"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "contusion",
+     "type": "profil",
+     "label": "Contusion simple de la paroi abdominale",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur pariétale isolée sans défense, sans signe de ceinture et avec constantes normales signe une contusion simple.",
+     "si": "Le patient a reçu un choc mineur et ressent une douleur localisée de la paroi.",
+     "geste": "Le médecin prescrit le paracétamol et donne les signes d'alerte qui imposent de revenir.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La paroi absorbe l'énergie du choc.",
+      "cascade": "Les muscles droits protègent les viscères.",
+      "consequence_cible": "La douleur reste superficielle et bénigne."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué de la contusion simple de la paroi abdominale",
+      "colonnes": [
+       "Ligne et contexte clinique",
+       "Protocole pharmacologique et mesures locales (Compendium suisse)",
+       "Contre-indications et précautions",
+       "Surveillance et critères d'escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne ambulatoire non compliquée",
+        "Paracétamol (Dafalgan) 1000 mg toutes les 6 heures PO (maximum 4 g/jour chez l'adulte > 50 kg ; 15 mg/kg/dose selon SwissPedDose chez l'enfant) + glaçage local 15–20 min 3–4×/jour pendant 48 h + repos relatif",
+        "Limiter le paracétamol à 2 g/jour en cas d'insuffisance hépatique ou d'alcoolisme chronique ; espacer à >= 6 h si clairance < 30 mL/min",
+        "Réévaluation clinique à 24–48 heures ; consignes strictes de retour immédiat si douleur croissante, vomissements ou lipothymie"
+       ],
+       [
+        "2e ligne si douleur sévère aux urgences (EVA >= 7) en cours d'exclusion",
+        "Morphine HCl IV titrée par paliers de 2 à 3 mg toutes les 5 minutes sous monitorage cardiorespiratoire jusqu'à soulagement",
+        "Prudence si syndrome abdominal non élucidé ; contre-indiquée en allaitement ; pas de conduite automobile ; éviter les AINS tant qu'une lésion occulte n'est pas écartée",
+        "Toute douleur nécessitant des opioïdes impose de réaliser un CT abdominal injecté et d'exclure un hématome des droits ou une lésion viscérale"
+       ],
+       [
+        "3e ligne en cas de complication pariétale ou viscérale secondaire",
+        "Arrêt de l'antalgie simple ambulatoire ; prise en charge hospitalière, hémostase ou radio-embolisation si hématome expansif de la gaine des droits sous anticoagulants",
+        "Antagonisation spécifique si hémorragie sous AVK (Beriplex + vitamine K) ou AOD (idarucizumab / andexanet) selon bilan de crase",
+        "Monitoring hémodynamique continu, contrôle sérié de l'hémoglobine et avis chirurgical immédiat"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "patient stable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "organes pleins intacts"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "scanner sans lésion profonde"
+  },
+  {
+   "de": "choc",
+   "vers": "retro",
+   "type": "transverse",
+   "label": "eFAST négatif"
+  },
+  {
+   "de": "vasculaire",
+   "vers": "mesentere",
+   "type": "transverse",
+   "label": "ischémie"
+  },
+  {
+   "de": "perforation",
+   "vers": "mesentere",
+   "type": "transverse",
+   "label": "rectorragies"
+  },
+  {
+   "de": "sca",
+   "vers": "choc",
+   "type": "transverse",
+   "label": "transfusion massive"
+  },
+  {
+   "de": "rate",
+   "vers": "choc",
+   "type": "retour",
+   "label": "instabilité"
+  },
+  {
+   "de": "foie",
+   "vers": "choc",
+   "type": "retour",
+   "label": "instabilité"
+  },
+  {
+   "de": "rein",
+   "vers": "retro",
+   "type": "transverse",
+   "label": "hématurie"
+  },
+  {
+   "de": "pancreas",
+   "vers": "perforation",
+   "type": "transverse",
+   "label": "rétropneumopéritoine"
+  },
+  {
+   "de": "vessieintra",
+   "vers": "vessieextra",
+   "type": "transverse",
+   "label": "cystographie"
+  },
+  {
+   "de": "vessieextra",
+   "vers": "retro",
+   "type": "transverse",
+   "label": "fracture du bassin"
+  },
+  {
+   "de": "contusion",
+   "vers": "perforation",
+   "type": "retour",
+   "label": "défense secondaire"
+  },
+  {
+   "de": "gaine",
+   "vers": "contusion",
+   "type": "transverse",
+   "label": "anticoagulant"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

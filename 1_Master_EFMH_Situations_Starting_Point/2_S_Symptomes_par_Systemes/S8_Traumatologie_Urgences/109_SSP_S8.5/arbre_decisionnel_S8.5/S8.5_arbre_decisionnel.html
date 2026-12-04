@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S8.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 109,
+  "code": "S8.5",
+  "titre": "Noyade ou quasi-noyade",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/109_SSP_S8.5/json_S8.5_à_Auditer",
+  "regle_or": "Le médecin extrait la victime à l'horizontale en protégeant l'axe cervical après un plongeon, commence par cinq insufflations puis la RCP en cas d'arrêt, classe le patient selon Szpilman et recherche toujours la cause de la submersion."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient a été retiré de l'eau après une submersion.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S8.5 · Noyade",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "La noyade tue par hypoxie ; le cœur s'arrête après la respiration.",
+     "si": "Le patient a été sorti de l'eau, conscient ou non, toussant, dyspnéique ou en arrêt.",
+     "geste": "Le médecin précise la durée de submersion, la température et la qualité de l'eau, le plongeon et les gestes réalisés, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'eau inhalée envahit les alvéoles.",
+      "cascade": "Le surfactant se dilue et les alvéoles se collabent.",
+      "consequence_cible": "L'hypoxémie atteint le cerveau et le cœur."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La victime respire-t-elle et garde-t-elle un pouls ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Szpilman · pouls central · axe cervical",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une apnée, une absence de pouls, un œdème pulmonaire avec hypotension ou un déficit après plongeon imposent la réanimation immédiate.",
+     "si": "La victime est inconsciente, apnéique, sans pouls, crache une spume rosée ou ne bouge plus les membres après un plongeon.",
+     "geste": "Le médecin maintient l'axe tête-cou-tronc, palpe le pouls central, donne cinq insufflations puis la RCP et classe selon les six grades de Szpilman.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "L'hypoxie sidère les centres respiratoires puis le myocarde.",
+      "cascade": "Le pouls distingue l'apnée isolée de l'arrêt cardiaque.",
+      "consequence_cible": "La ventilation précoce sauve le cerveau."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales",
+   "question": "Un arrêt, une apnée, un œdème pulmonaire grave, une lésion cervicale ou un accident de plongée menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "acr",
+     "type": "rouge",
+     "label": "Arrêt cardiorespiratoire par noyade (grade 6)",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une victime inconsciente sans pouls central relève de la RCP modifiée commençant par cinq insufflations.",
+     "si": "La victime extraite ne respire pas et n'a pas de pouls, en asystolie ou en activité électrique sans pouls.",
+     "geste": "Le médecin donne cinq insufflations puis la RCP, appelle le 144 ou la Rega, poursuit la réanimation prolongée en eau glacée et organise les soins post-arrêt.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypoxie sévère précède l'arrêt cardiaque.",
+      "cascade": "Le myocarde passe par la bradycardie extrême puis l'asystolie.",
+      "consequence_cible": "Une fibrillation initiale suggère une cause cardiaque primaire."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique complet de l'arrêt cardiorespiratoire par noyade (grade 6 de Szpilman, SRC / ERC)",
+      "colonnes": [
+       "Phase clinique",
+       "Critères et rythme initial",
+       "Protocole chiffré adulte / enfant et posologies suisses",
+       "Interdictions absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate : RCP modifiée noyade (secours de base)",
+        "Victime extraite inconsciente, apnéique, sans pouls central (asystolie ou AESP fréquentes)",
+        "Débuter par 5 ventilations de sauvetage initiales (1 s chacune) puis cycles 30:2 adulte (15:2 enfant à 2 sauveteurs) à 100–120 compressions/min ; sécher le thorax et poser le défibrillateur",
+        "ZÉRO manœuvre de Heimlich ou compression abdominale ; ne pas perdre de temps à drainer l'eau des poumons"
+       ],
+       [
+        "2e ligne : réanimation avancée normothermique (T >= 30 °C)",
+        "Persistance ACR sous BLS (SMUR / Rega 1414)",
+        "Ventilation BAVU O2 100 % puis intubation précoce + sonde gastrique ; adrénaline 1 mg IV/IO (enfant SwissPedDose 10 µg/kg = 0,1 mL/kg à 1:10 000) toutes les 3–5 min ; si FV/TV après 3 chocs : amiodarone 300 mg IV (enfant 5 mg/kg)",
+        "Vérifier température centrale œsophagienne ou épitympanique dédiée ; capnographie EtCO2 continue"
+       ],
+       [
+        "2e ligne modifiée : noyade en eau glacée (< 6 °C) / T < 30 °C",
+        "Température centrale < 30 °C (surtout enfant ou immersion froide)",
+        "Prolonger la RCP sans interruption (dispositif mécanique en hélicoptère Rega) vers centre ECMO (CHUV/HUG/Inselspital/USZ) ; ZÉRO adrénaline ni amiodarone < 30 °C ; max 3 chocs électriques si FV",
+        "Reprendre adrénaline à intervalle doublé (6–10 min) seulement entre 30 et 35 °C ; ne pas déclarer le décès avant réchauffement"
+       ],
+       [
+        "3e ligne post-ROSC : soins intensifs et neuro-réanimation",
+        "Retour à une circulation spontanée (ROSC)",
+        "Ventilation protectrice (Vt 6 mL/kg poids idéal, Pplat < 30 cmH2O, PEEP 8–15 cmH2O), objectif SpO2 94–98 % ; noradrénaline 0,05–0,5 µg/kg/min (PAM >= 65–70 mmHg) ; contrôle ciblé de la température (normothermie stricte <= 37,5 °C ou 33–36 °C)",
+        "Éviter hyperoxie sévère, hypocapnie et fièvre ; aucun pronostic neurologique définitif avant H72 hors sédation"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "apnee",
+     "type": "rouge",
+     "label": "Arrêt respiratoire isolé (grade 5)",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une victime apnéique avec pouls conservé relève de la ventilation seule.",
+     "si": "La victime ne respire pas ou fait des gasps, mais garde un pouls carotidien lent.",
+     "geste": "Le médecin ventile au masque, intube si la respiration ne reprend pas et prend en charge l'œdème pulmonaire en soins intensifs.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypoxie sidère les centres respiratoires.",
+      "cascade": "Le cœur continue de battre avec un sang désaturé.",
+      "consequence_cible": "Sans ventilation, l'arrêt cardiaque suit rapidement."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique complet de l'arrêt respiratoire isolé post-submersion (grade 5 de Szpilman)",
+      "colonnes": [
+       "Étape et palier clinique",
+       "Critères d'évaluation",
+       "Conduite et posologies chiffrées suisses",
+       "Surveillance et pièges critiques"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate : ventilation de sauvetage au bord de l'eau",
+        "Victime inconsciente, apnée ou gasps, pouls carotidien palpable (bradycardie fréquente)",
+        "5 insufflations initiales puis ventilation au BAVU sous O2 100 % (12–15 L/min) à 10–12 insufflations/min adulte (12–20/min enfant, 1 s/insufflation)",
+        "Ne PAS faire de compressions thoraciques tant que le pouls central bat ; zéro manœuvre de Heimlich ; éviter hyperventilation"
+       ],
+       [
+        "2e ligne : sécurisation des voies aériennes si apnée persistante",
+        "Absence de reprise ventilatoire spontanée en 2–3 min, GCS <= 8 ou spume abondante",
+        "Intubation orotrachéale séquence rapide (étomidate 0,2–0,3 mg/kg IV ou kétamine 1–2 mg/kg IV + rocuronium 1–1,2 mg/kg IV ; enfant SwissPedDose), puis sonde gastrique",
+        "Contrôle immédiat par capnographie EtCO2 et auscultation bilatérale ; surveiller disparition éventuelle du pouls (basculer en RCP grade 6)"
+       ],
+       [
+        "3e ligne aux soins intensifs : prise en charge du SDRA post-inhalation",
+        "Persistance hypoxémie (PaO2/FiO2 < 300 mmHg), opacités alvéolaires bilatérales",
+        "Ventilation protectrice (Vt 6 mL/kg poids idéal, Pplat < 30 cmH2O, PEEP 8–15 cmH2O) ; titration FiO2 pour SpO2 94–98 % ; décubitus ventral si PaO2/FiO2 < 150 mmHg",
+        "Noradrénaline 0,05–0,5 µg/kg/min si hypotension ; zéro antibiothérapie systématique sauf eau souillée ou pneumopathie à J1–J3"
+       ],
+       [
+        "Relais et sevrage ventilatoire",
+        "Amélioration hématose et éveil neurologique complet hors sédation",
+        "Épreuve de ventilation spontanée puis extubation ; O2 nasal haut débit ou VNI transitoire si besoin ; paracétamol 1 g IV/PO toutes les 6 h si douleur",
+        "Surveillance SpO2, température et état neurologique pendant 48–72 heures en soins intensifs"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "oapgrave",
+     "type": "rouge",
+     "label": "Œdème pulmonaire grave avec choc (grade 4)",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une spume rosée abondante avec crépitants diffus et hypotension signe un grade 4.",
+     "si": "La victime crache une mousse rosée, est cyanosée, hypotendue et épuisée.",
+     "geste": "Le médecin intube, ventile de façon protectrice selon le poids idéal, soutient l'hémodynamique et discute l'ECMO en cas d'hypoxémie réfractaire.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'eau inhalée lèse la membrane alvéolo-capillaire.",
+      "cascade": "Les alvéoles s'inondent et le surfactant disparaît.",
+      "consequence_cible": "L'hypoxémie et le choc s'auto-entretiennent."
+     },
+     "traitement": {
+      "titre": "Protocole de médecine intensive dans l'œdème pulmonaire aigu grave avec choc (grade 4 de Szpilman)",
+      "colonnes": [
+       "Domaine critique",
+       "Critères d'activation et seuils",
+       "Prise en charge immédiate (Soins intensifs CHUV / USZ / HUG)",
+       "Pièges critiques et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Contrôle des voies aériennes",
+        "OAP diffus + hypotension (PAS < 90 mmHg), spume rosée, épuisement ou Glasgow abaissé",
+        "Intubation orotrachéale séquence rapide avec étomidate 0,3 mg/kg IV ou kétamine 1,5 mg/kg IV + rocuronium 1 mg/kg IV ; aspiration douce sans lavage pulmonaire",
+        "NE PAS tenter de VNI prolongée si choc ou troubles de conscience ; éviter le propofol en bolus hypotenseur"
+       ],
+       [
+        "Ventilation mécanique protectrice",
+        "Tout patient intubé en grade 4 (risque majeur de SDRA)",
+        "Vt 6 mL/kg de poids idéal théorique, Pplat < 30 cmH2O, PEEP titrée 8–15 cmH2O, FiO2 pour SpO2 92–96 %",
+        "JAMAIS de grand volume courant (10–12 mL/kg) ni d'hypercapnie ou hyperoxie prolongée extrême"
+       ],
+       [
+        "Hypoxémie réfractaire et ECMO VV",
+        "PaO2/FiO2 < 150 puis < 80–100 malgré PEEP optimisée",
+        "Décubitus ventral prolongé (16 h/j) + curarisation courte (cisatracurium) ; discussion rapide d'ECMO veino-veineuse si réfractaire",
+        "Éliminer systématiquement un pneumothorax sous PEEP élevée avant de conclure à un SDRA réfractaire"
+       ],
+       [
+        "Soutien hémodynamique du choc",
+        "PAS < 90 mmHg ou PAM < 65 mmHg, marbrures, lactates > 2–4 mmol/L",
+        "Noradrénaline IV continue 0,05–0,5 microgramme/kg/min (cible PAM >= 65–70 mmHg) + bolus cristalloïdes prudents de 250–500 mL guidés par échocardiographie",
+        "NE PAS inonder le poumon par remplissage massif aveugle ni prescrire de furosémide en phase de choc"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "cervical",
+     "type": "rouge",
+     "label": "Traumatisme cervical du plongeon",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une tétraparésie avec hypotension et bradycardie après un plongeon signe une lésion médullaire avec choc neurogène.",
+     "si": "La victime a plongé en eau peu profonde, flotte face contre l'eau et ne bouge plus les membres.",
+     "geste": "Le médecin extrait en maintenant l'axe tête-cou-tronc, maintient la pression moyenne cible et adresse pour décompression neurochirurgicale.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La tête heurte le fond.",
+      "cascade": "Le rachis cervical se fracture et comprime la moelle.",
+      "consequence_cible": "La tétraplégie et le choc neurogène s'installent."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique urgent et chirurgical du traumatisme cervical par plongeon (S12-9)",
+      "colonnes": [
+       "Phase de prise en charge",
+       "Priorités cliniques et cibles hémodynamiques",
+       "Traitements pharmacologiques et posologies suisses",
+       "Restrictions critiques et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Extraction aquatique et libération des voies aériennes",
+        "Maintien strict axe tête-cou-tronc, subluxation mandibulaire sans hyperextension cervicale, priorité absolue à l'hypoxie",
+        "Oxygène 100 pour cent au masque ou ventilation assistée immédiate si apnée C3–C5 ; intubation vidéolaryngoscopique sous MILS",
+        "Proscrire formellement bascule de la tête en arrière, torsion cervicale ou manœuvre de Heimlich"
+       ],
+       [
+        "Choc neurogène (hypotension avec bradycardie)",
+        "Maintenir PAM cible 85–90 mmHg pendant les 7 premiers jours pour préserver la perfusion médullaire",
+        "Remplissage cristalloïde prudent NaCl 0,9 pour cent 500 mL titrés + Noradrénaline IVSE 0,05–0,5 microgramme/kg/min ; Atropine 0,5 mg IV si bradycardie symptomatique",
+        "Éviter surcharge volémique massive (risque œdème pulmonaire post-submersion) ; jamais de bêtabloquant"
+       ],
+       [
+        "Antalgie préopératoire graduée et protection gastrique",
+        "Réduire la douleur fracturaire cervicale (EVA H1–J7) tout en préservant l'hémostase péridurale urgente",
+        "Paracétamol 1000 mg IV toutes les 6 h (max 4 g/j) ; si douleur sévère : Morphine titrée 2–3 mg IV toutes les 5 min ; Oméprazole 20–40 mg IV/j en soins intensifs",
+        "AINS (ibuprofène, kétoprofène) STRICTEMENT CONTRE-INDIQUÉS en préopératoire (saignement péridural et toxicité rénale)"
+       ],
+       [
+        "Décompression chirurgicale et soins intensifs précoces",
+        "Réduction, décompression et stabilisation neurochirurgicale urgente du foyer fracturaire ; prophylaxie TVP dès feu vert chirurgical",
+        "Énoxaparine 40 mg SC/j dès validation de l'hémostase péridurale + bas de compression intermittents ; vérification DFG, allergies et grossesse",
+        "Ne pas administrer de méthylprednisolone haute dose en routine (rapport bénéfice-risque défavorable)"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "plongee",
+     "type": "rouge",
+     "label": "Barotraumatisme pulmonaire ou embolie gazeuse de plongée",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un signe neurologique ou thoracique dans les minutes qui suivent une remontée de plongée impose l'oxygène et la recompression.",
+     "si": "Le plongeur présente après la remontée un déficit, une confusion, une douleur thoracique ou une dyspnée.",
+     "geste": "Le médecin donne l'oxygène pur, draine un pneumothorax si besoin et organise le transfert en caisson hyperbare.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le gaz pulmonaire se dilate à la remontée glotte fermée.",
+      "cascade": "Les alvéoles se rompent et le gaz passe dans les artères.",
+      "consequence_cible": "Les bulles obstruent les artères cérébrales."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique complet du barotraumatisme pulmonaire et de l'embolie gazeuse (Médecine hyperbare suisse)",
+      "colonnes": [
+       "Phase de prise en charge",
+       "Critères et indication clinique",
+       "Posologie, pression et escalade thérapeutique",
+       "Restrictions critiques et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate au bord du lac / préhospitalier",
+        "Tout symptôme neurologique, thoracique ou malaise < 10 min post-remontée en bouteille",
+        "O2 normobare 100 % au masque haute concentration (12–15 L/min) ; décubitus dorsal strict horizontal ; cristalloïdes NaCl 0,9 % ou Ringer Lactate 500–1000 mL IV",
+        "JAMAIS de position de Trendelenburg (aggrave l'œdème cérébral) ; zéro soluté glucosé ; vol héliporté Rega basse altitude (< 300 m AGL)"
+       ],
+       [
+        "Gestes de sauvetage pleuraux si détresse associée",
+        "Pneumothorax clinique ou radiologique, surtout si compressif ou avant transport aérien / caisson",
+        "Exsufflation urgente au 2e EIC médioclaviculaire ou 4e–5e EIC axillaire suivie d'un drain thoracique aspiratif ou valve unidirectionnelle de Heimlich",
+        "Un pneumothorax non drainé contre-indique l'entrée en caisson ou risque un collapsus fatal à la décompression"
+       ],
+       [
+        "2e ligne de référence : recompression hyperbare d'urgence",
+        "Toute embolie gazeuse artérielle (même transitoire) ou déficit neurologique post-plongée",
+        "Transfert direct sans IRM préalable vers HUG Genève ou USZ Zurich : table US Navy 6 à 2,8 ATA (18 m) sous O2 100 % intermittent (durée 4 h 45, prolongeable)",
+        "Idéalement débutée < 4–6 heures ; contrôle répété du score NIHSS et Glasgow pendant et après les paliers"
+       ],
+       [
+        "3e ligne et consolidation en soins intensifs hyperbares",
+        "Déficits neurologiques résiduels après la 1re table ou œdème cérébral / convulsions",
+        "Séances hyperbares supplémentaires (2,0–2,4 ATA O2 100 % 1–2 fois/j) ; si convulsions : midazolam 10 mg IM/IV ou lorazépam 0,1 mg/kg IV puis lévétiracétam 60 mg/kg IV",
+        "Éviter anticoagulation et thrombolyse de routine ; prononcer une contre-indication définitive ou prolongée à la plongée en bouteille"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Complications respiratoires, neurologiques et thermiques",
+   "question": "Un SDRA, une encéphalopathie, un œdème modéré, une pneumopathie ou une hypothermie compliquent-ils la noyade ?",
+   "noeuds": [
+    {
+     "id": "sdra",
+     "type": "profil",
+     "label": "SDRA post-noyade",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une hypoxémie avec opacités bilatérales sous PEEP signe un SDRA.",
+     "si": "Le patient ventilé reste hypoxémique avec des infiltrats bilatéraux.",
+     "geste": "Le médecin ventile avec un volume courant protecteur, surveille pression de plateau et pression motrice et recherche une surinfection.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'eau et le liquide gastrique lèsent les alvéoles.",
+      "cascade": "L'inflammation rend la membrane perméable.",
+      "consequence_cible": "Le poumon devient rigide et hypoxémique."
+     },
+     "traitement": {
+      "titre": "Protocole de réanimation respiratoire selon la sévérité de Berlin dans le SDRA post-noyade",
+      "colonnes": [
+       "Stade de Berlin (PEEP >= 5 cmH2O)",
+       "Seuil PaO2/FiO2 et tableau",
+       "Stratégie ventilatoire et adjuvante (SSMI / CHUV-USZ)",
+       "Pièges critiques et contre-indications"
+      ],
+      "lignes": [
+       [
+        "SDRA léger",
+        "200 < PaO2/FiO2 <= 300 mmHg sous PEEP >= 5 cmH2O",
+        "O2 / VNI prudente si grade 3 conscient coopérant OU ventilation protectrice Vt 6 mL/kg poids idéal si déjà intubé, PEEP 5–10 cmH2O, bilan hydrique neutre",
+        "Surveiller étroitement toute dégradation entre H4 et H24 ; zéro antibiothérapie sans preuve infectieuse"
+       ],
+       [
+        "SDRA modéré (PaO2/FiO2 100–200)",
+        "100 < PaO2/FiO2 <= 200 mmHg sous PEEP >= 5 cmH2O",
+        "Intubation + ventilation protectrice stricte Vt 6 mL/kg poids idéal, Pplat < 30 cmH2O, PEEP titrée 10–14 cmH2O ; décubitus ventral 16 h/j dès que PaO2/FiO2 < 150",
+        "NE PAS utiliser un volume courant basé sur le poids réel obèse ; éviter la surcharge liquidienne"
+       ],
+       [
+        "SDRA sévère (PaO2/FiO2 <= 100)",
+        "PaO2/FiO2 <= 100 mmHg sous PEEP >= 5 cmH2O",
+        "Ventilation protectrice + décubitus ventral prolongé + curarisation continue <= 48 h par cisatracurium ; discuter ECMO VV si PaO2/FiO2 < 80 malgré DV",
+        "Toujours écarter un pneumothorax ou cœur pulmonaire aigu à l'échographie devant toute aggravation"
+       ],
+       [
+        "Complication infectieuse secondaire",
+        "Fièvre > 38,5 °C, expectorations purulentes, CRP/PCT en hausse à J2–J3",
+        "Prélèvement bronchique + hémocultures puis pipéracilline-tazobactam 4,5 g IV 3–4×/j ou céfépime + métronidazole ciblant Aeromonas/Pseudomonas",
+        "Ne pas confondre un infiltrat stérile initial de perte de surfactant avec une pneumopathie infectieuse précoce"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "encephalo",
+     "type": "profil",
+     "label": "Encéphalopathie anoxo-ischémique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un coma après une submersion prolongée relève de la neuroprotection et d'un pronostic différé.",
+     "si": "Le patient reste comateux après la reprise d'une circulation spontanée.",
+     "geste": "Le médecin maintient oxygénation, capnie, glycémie et température, traite les convulsions et établit le pronostic après 72 heures sur plusieurs critères.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cerveau manque d'oxygène pendant la submersion.",
+      "cascade": "Les neurones meurent par anoxie puis par reperfusion.",
+      "consequence_cible": "Un Glasgow à 3 sous hypothermie ne prédit rien."
+     },
+     "traitement": {
+      "titre": "Protocole de neuroprotection aiguë et bilan pronostique multimodal dans l'encéphalopathie anoxo-ischémique post-noyade",
+      "colonnes": [
+       "Fenêtre temporelle",
+       "Objectifs physiologiques et examens",
+       "Conduite thérapeutique suisse (SSMI / ERC / ESICM)",
+       "Pièges critiques et contre-indications"
+      ],
+      "lignes": [
+       [
+        "H0 à H72 : Neuroprotection et homéostasie stricte",
+        "SpO2 94–98 %, PaCO2 35–45 mmHg, glycémie 4–10 mmol/L, PAM >= 65–70 mmHg, T <= 37,5 °C",
+        "Contrôle ciblé de la température (zéro fièvre > 37,5 °C sur 72 h, paracétamol 1 g IV + refroidissement actif si besoin) ; noradrénaline si PAM basse ; insuline IV selon protocole glycémique",
+        "Éviter hyperoxie prolongée inutile, hypocapnie excessive (< 30 mmHg) et tout pic fébrile"
+       ],
+       [
+        "H0 à H48 : Dépistage et traitement des crises comitiales",
+        "Convulsions cliniques, myoclonies précoces ou coma inexpliqué",
+        "EEG continu ou répété ; lévétiracétam 60 mg/kg IV (max 4500 mg) sur 10 min puis 500–1500 mg 2×/j PO/IV ; clonazépam 0,5–1 mg IV ou valproate (hors femme jeune) si myoclonies ; sédation si EME",
+        "NE PAS traiter prophylactiquement sans anomalie clinique ou EEG ; éviter valproate chez la femme jeune"
+       ],
+       [
+        "H48 à H72 : Fenêtre d'élimination de la sédation",
+        "Température >= 36 °C, arrêt sédation courte (propofol/rémifentanil préférés) et curares",
+        "Attendre élimination complète avant évaluation clinique (plus longue si insuffisance rénale/hépatique ou midazolam) ; tester réponse motrice M1–M6 et réflexes photomoteurs/cornéens bilatéraux",
+        "JAMAIS de conclusion pronostique définitive avant 72 heures complètes sans sédation"
+       ],
+       [
+        "H72 à J5 : Bilan pronostique multimodal obligatoire",
+        "Au moins 2 critères concordants parmi clinique, EEG, PES, NSE et IRM",
+        "PES médian (rechercher abolition bilatérale ondes N20 avec N9/N13 intactes), EEG continu, NSE à H48–H72 (> 60 microgrammes/L sans hémolyse), IRM cérébrale DWI/FLAIR à J3–J5",
+        "Un critère isolé seul ne suffit jamais ; vérifier l'absence de lésion cervicale faussant N20"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "oapmodere",
+     "type": "profil",
+     "label": "Œdème pulmonaire modéré post-submersion (grade 3)",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une toux spumeuse avec crépitants diffus sans hypotension signe un grade 3.",
+     "si": "Le nageur fatigué ou victime d'une crampe tousse une mousse et manque d'air sans choc.",
+     "geste": "Le médecin donne l'oxygène à haut débit ou la VNI, intube si l'hypoxémie résiste et hospitalise en surveillance continue.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le choc thermique provoque des inspirations réflexes.",
+      "cascade": "L'eau inhalée inonde une partie des alvéoles.",
+      "consequence_cible": "L'hypoxémie reste corrigeable sans choc."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique urgent de l'œdème pulmonaire post-submersion grade 3 (VNI/CPAP et sevrage)",
+      "colonnes": [
+       "Ligne et contexte clinique",
+       "Stratégie ventilatoire et médicamenteuse",
+       "Paramètres, posologies et seuils suisses",
+       "Escalade, contre-indications et suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate : hypoxémie avec conscience préservée (GCS > 12, TA normale)",
+        "Oxygénothérapie haut débit ou Ventilation Non Invasive (VNI/CPAP) au masque facial, position demi-assise, déshabillage et réchauffement doux",
+        "PEEP 5 à 10 cmH2O (CPAP/VNI) ou O2 haut débit 30–60 L/min pour cible SpO2 94–98 % ; cristalloïdes tièdes uniquement si hypovolémie",
+        "ZÉRO antibiothérapie prophylactique systématique, ZÉRO diurétique (furosémide), ZÉRO corticoïde"
+       ],
+       [
+        "2e ligne / Escalade si hypoxémie réfractaire ou épuisement",
+        "Intubation orotrachéale en séquence rapide et ventilation mécanique protectrice en soins intensifs",
+        "Indiquée si PaO2/FiO2 < 150–200 mmHg sous VNI, hypercapnie croissante, vomissements ou baisse TA (passage grade 4) ; volume courant 6 mL/kg poids idéal + PEEP titrée",
+        "Vérifier pression de plateau <= 30 cmH2O et prévenir les vomissements sous masque"
+       ],
+       [
+        "Antibiotiques différés ou eau très souillée uniquement",
+        "Uniquement si submersion avérée en eau très souillée (eaux usées/vase) ou surinfection prouvée à J2–J3 après prélèvements",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6–8 h ou céfépime 2 g IV toutes les 8 h + métronidazole 500 mg IV toutes les 8 h selon antibiogramme et DFG",
+        "Vérifier allergies bêtalactamines, grossesse et DFG avant toute injection"
+       ],
+       [
+        "Surveillance hospitalière et résolution (24–72 heures)",
+        "Hospitalisation 24–48 h en surveillance continue/soins intensifs, physiothérapie respiratoire douce après sevrage VNI",
+        "Contrôle gazométrie à 1–2 h, SpO2 continue, température et CRP à J2–J3 ; sevrage O2 si SpO2 >= 94 % air ambiant",
+        "Consignes écrites de reconsultation si fièvre > 38 °C, toux purulente ou dyspnée après sortie"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "pneumopathie",
+     "type": "profil",
+     "label": "Pneumopathie d'inhalation post-noyade",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre et une toux qui apparaissent un à trois jours après une quasi-noyade signent une pneumopathie d'inhalation.",
+     "si": "Le patient sauvé d'une eau souillée développe secondairement fièvre, toux et expectorations.",
+     "geste": "Le médecin prélève puis débute pipéracilline-tazobactam ou céfépime avec métronidazole et escalade en cas de choc.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'eau souillée et le contenu gastrique apportent des germes.",
+      "cascade": "Les réflexes laryngés abolis laissent passer le liquide inhalé.",
+      "consequence_cible": "La pneumonie se déclare secondairement."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique empirique IV et relais oral de la pneumopathie d'inhalation post-noyade",
+      "colonnes": [
+       "Ligne thérapeutique et spectre ciblé",
+       "Molécules et voie d'administration",
+       "Posologie adulte et pédiatrique suisse (Compendium / SwissPedDose)",
+       "Relais, durée et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne empirique IV (Option A) : BGN aquatiques (Aeromonas, Pseudomonas, Burkholderia) + anaérobies",
+        "Pipéracilline-tazobactam en monothérapie IV après prélèvements microbiologiques",
+        "Adulte : 4,5 g IV toutes les 6 à 8 heures ; enfant SwissPedDose : 100 mg/kg pipéracilline toutes les 8 heures (max 4,5 g/dose)",
+        "Vérifier allergie pénicillines, grossesse et DFG ; relais oral guidé à 48–72 h pour 7 jours totaux"
+       ],
+       [
+        "1re ligne empirique IV (Option B) : BGN aquatiques + anaérobies digestifs",
+        "Céfépime IV associé au Métronidazole IV",
+        "Adulte : céfépime 2 g IV toutes les 8 heures + métronidazole 500 mg IV toutes les 8 heures ; enfant : céfépime 50 mg/kg/8 h + métronidazole 10 mg/kg/8 h",
+        "Couverture complète Pseudomonas/Aeromonas/Burkholderia + anaérobies ; adapter céfépime si DFG < 60 millilitres par minute"
+       ],
+       [
+        "Escalade si choc septique, BLSE ou suspicion Burkholderia pseudomallei / allergie grave",
+        "Méropénème IV (ou ciprofloxacine IV + clindamycine si allergie vraie sévère aux bêtalactamines)",
+        "Adulte : méropénème 1 à 2 g IV toutes les 8 heures ; ou ciprofloxacine 400 mg IV toutes les 8–12 heures + clindamycine 600 mg IV toutes les 8 heures",
+        "Concertation infectiologique systématique ; attention au risque de neurotoxicité et au QTc sous fluoroquinolone"
+       ],
+       [
+        "Relais oral guidé par l'antibiogramme dès apyrexie et amélioration",
+        "Antibiotique oral ciblé selon sensibilité isolée (par exemple ciprofloxacine ou co-amoxicilline si flore sensible sans pyocyanique)",
+        "Ciprofloxacine 500 à 750 mg PO toutes les 12 heures (si Pseudomonas/Aeromonas sensible) ou co-amoxicilline 875/125 mg PO toutes les 8 heures si flore sensible",
+        "Durée totale de 7 jours (prolongée uniquement si abcès pulmonaire ou empyème pleural)"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "hypothermie",
+     "type": "profil",
+     "label": "Hypothermie modérée associée",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une victime froide, frissonnante ou confuse après une immersion relève du réchauffement et d'une manipulation horizontale.",
+     "si": "Le patient sort d'un lac froid ou d'une rivière glaciaire, frissonne ou devient confus.",
+     "geste": "Le médecin manipule horizontalement, retire les habits mouillés, réchauffe, contrôle la glycémie et alerte la Rega si la température chute davantage.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'eau froide et le vent retirent la chaleur.",
+      "cascade": "La température centrale baisse rapidement.",
+      "consequence_cible": "Le cœur froid devient irritable."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique suisse d'urgence de l'hypothermie d'immersion (stades I et II)",
+      "colonnes": [
+       "Stade suisse et clinique",
+       "Extraction et protection thermique",
+       "Réchauffement actif et apports (posologies et seuils)",
+       "Surveillance, pièges et critères de bascule"
+      ],
+      "lignes": [
+       [
+        "Stade I (32–35 °C) : patient conscient avec frissons intenses",
+        "Extraction horizontale douce, déshabillage des habits mouillés, séchage par tamponnement, bonnet et couverture sèche coupe-vent",
+        "Réchauffement passif + actif doux externe (couverture chauffante 40–43 °C), boissons chaudes sucrées PO (250–500 mL) si vigilance parfaite et absence de vomissements",
+        "Surveiller SpO2 et auscultation (inhalation associée) ; sortie après 4–6 h si normothermie >= 36,5 °C et absence de comorbidité"
+       ],
+       [
+        "Stade II (28–32 °C) : obnubilé/confus sans frissons, bradycarde",
+        "Manipulation strictement horizontale sans secousse, découpe douce des habits trempés, isolation coupe-vent intégrale (tête incluse)",
+        "Réchauffement externe actif ciblé sur le TRONC (air chaud pulsé 40–43 °C, packs protégés thorax/aisselles/aines) ; cristalloïdes tièdes (Ringer Lactate ou NaCl 0,9 % à 38–42 °C, 250–500 mL IV titrés) si hypotension",
+        "PROSCRIRE boissons orales, bains chauds, massage ou chauffage des membres (afterdrop) ; zéro atropine/pacemaker pour bradycardie"
+       ],
+       [
+        "Correction glycémique ou bronchospasme associé",
+        "Contrôle glycémie capillaire immédiat systématique à l'accueil",
+        "Si glycémie < 3,5–4 mmol/L : glucose 20–40 % 10–20 g IV titrés (enfant SwissPedDose 2–5 mL/kg G10 % IV) ; thiamine 100 mg IV si éthylisme/dénutrition",
+        "Vérifier état de conscience après correction glycémique ; éviter hyperglycémie excessive"
+       ],
+       [
+        "Bascule critique vers stade III (< 28 °C) ou arythmie maligne",
+        "Maintien horizontal strict, alerte Rega 1414 et préparation intubation douce si inconscient",
+        "Transfert direct vers centre universitaire ECMO suisse (CHUV, HUG, Inselspital, USZ) si instabilité ou arrêt ; zéro adrénaline/amiodarone < 30 °C",
+        "Hospitalisation obligatoire en monitoring continu jusqu'à normothermie stable (> 36 °C) pour tout stade II"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Causes de la submersion",
+   "question": "Une arythmie, une crise, une syncope d'apnée, une hydrocution ou un simple accident expliquent-ils la submersion ?",
+   "noeuds": [
+    {
+     "id": "qtlong",
+     "type": "profil",
+     "label": "Syncope cardiaque à l'eau froide (QT long)",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un bon nageur qui coule brusquement sans lutte fait rechercher un QT long.",
+     "si": "Le nageur coule sans lutte en entrant dans l'eau froide, avec antécédent de syncope à l'effort ou de mort subite familiale.",
+     "geste": "Le médecin défibrille une fibrillation, traite les torsades par magnésium, prescrit le nadolol et discute le défibrillateur implantable.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le froid et l'effort stimulent le système adrénergique.",
+      "cascade": "Le canal potassique muté prolonge la repolarisation.",
+      "consequence_cible": "Une torsade de pointes provoque la perte de connaissance."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique aigu et chronique du syndrome du QT long déclenché par l'eau froide (I49-8)",
+      "colonnes": [
+       "Phase et situation clinique",
+       "Intervention et posologies suisses exactes",
+       "Objectifs et escalade rythmologique",
+       "Contre-indications absolues et pièges"
+      ],
+      "lignes": [
+       [
+        "Arrêt cardiaque sur les lieux ou FV en salle de réanimation",
+        "RCP immédiate (5 insufflations puis 30:2), défibrillation biphasique 150–200 J si FV/TV sans pouls ; cardioversion synchronisée 100–200 J si TV organisée avec instabilité hémodynamique",
+        "Reprise d'activité circulatoire spontanée et transfert immédiat en soins intensifs cardiologiques",
+        "Ne jamais interrompre le massage cardiaque avant restauration d'un pouls perfusant"
+       ],
+       [
+        "Torsades de pointes aiguës ou salves R sur T sur QTc allongé",
+        "Sulfate de magnésium 2 g (8 mmol) IV lent sur 10–15 min (SwissPedDose enfant : 25–50 mg/kg IV, max 2 g) + KCl IV pour kaliémie cible 4,0–4,5 mmol/L",
+        "Arrêt immédiat de tout médicament allongeant le QT ; si torsades bradycardie-dépendantes réfractaires : entraînement électrosystolique rapide à 90–110/min",
+        "PROSCRIPTION ABSOLUE d'amiodarone et de flécaïnide (allongent le QT et déclenchent orages de torsades)"
+       ],
+       [
+        "Stabilisation après contrôle des torsades de pointes",
+        "Bêtabloquant non sélectif protecteur : Nadolol 40–80 mg/j PO en 1 prise ou Propranolol 80–160 mg/j PO en 2–3 prises (enfant SwissPedDose 2–3 mg/kg/j)",
+        "Vérification DFG, allergies, absence d'asthme sévère et contexte de grossesse ; maintien strict en soins intensifs sous télémétrie continue",
+        "Éviter le métoprolol nettement moins protecteur ; rejeter tout collage hors sujet (pas d'adénosine, diltiazem ni AOD)"
+       ],
+       [
+        "Prévention secondaire au long cours et filière familiale",
+        "Défibrillateur automatique implantable (DAI) si mort subite récupérée ou récidive sous bêtabloquant ; éviction stricte de la nage non surveillée et eau froide",
+        "Bilan génétique moléculaire (KCNQ1, KCNH2, SCN5A, RYR2), dépistage familial en cascade et contrôle annuel créatinine/DFG et ECG",
+        "Ne jamais interrompre brutalement le bêtabloquant ; proscrire à vie la liste CredibleMeds"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "comitiale",
+     "type": "profil",
+     "label": "Crise comitiale dans l'eau",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une morsure latérale de langue ou une confusion prolongée oriente vers une crise comitiale à l'origine de la submersion.",
+     "si": "Le patient épileptique ou non a convulsé dans l'eau et reste confus.",
+     "geste": "Le médecin traite une crise prolongée par benzodiazépine puis antiépileptique IV, adapte le traitement de fond et informe sur l'interdiction de conduire.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La crise abolit les réflexes glottiques.",
+      "cascade": "Le muscle et le cerveau consomment l'oxygène.",
+      "consequence_cible": "L'hypoxémie s'aggrave rapidement."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique complet de la crise comitiale dans l'eau et de l'état de mal (Compendium suisse)",
+      "colonnes": [
+       "Palier clinique",
+       "Critères et indication",
+       "Posologie chiffrée adulte / enfant et escalade",
+       "Restrictions, toxicités et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne immédiate : sécurisation respiratoire et arrêt d'urgence",
+        "Toute crise post-submersion > 5 minutes ou crises répétées sans reprise de conscience",
+        "O2 haut débit ou CPAP (PEEP 5–10 cmH2O) si inhalation ; lorazépam 0,1 mg/kg IV (max 4 mg, renouvelable 1 fois à 5 min) ou midazolam 10 mg IM ou intranasal (SwissPedDose 0,15–0,2 mg/kg)",
+        "Vérifier glycémie capillaire immédiate ; thiamine 100 mg IV avant glucose si éthylisme suspecté ; surveillance SpO2 et ventilation"
+       ],
+       [
+        "2e ligne IV (état de mal persistant à 10–15 min)",
+        "Échec des benzodiazépines après 2 doses ou crise persistante",
+        "Lévétiracétam 60 mg/kg IV (max 4500 mg) en perfusion sur 10 minutes ; alternative si épilepsie focale : lacosamide 200–400 mg IV sur 15 minutes",
+        "ÉVITER FORMELLEMENT le valproate chez la femme jeune en âge de procréer (tératogénicité majeure) ; adapter le lévétiracétam si insuffisance rénale"
+       ],
+       [
+        "3e ligne (état de mal réfractaire > 30 min)",
+        "Persistance clinique ou EEG malgré 1re et 2e lignes",
+        "Intubation orotrachéale séquence rapide en médecine intensive et anesthésie générale par propofol (bolus 1–2 mg/kg puis 2–5 mg/kg/h) ou midazolam IV continu",
+        "Monitorage EEG continu et surveillance hémodynamique par voie artérielle ; correction stricte de l'acidose et de l'hypoxémie"
+       ],
+       [
+        "Relais et traitement de fond chronique",
+        "Épilepsie connue déséquilibrée ou crise inaugurale à haut risque de récidive",
+        "Lévétiracétam 500–1500 mg 2 fois/jour PO ou lamotrigine en titration lente 25 mg/j puis augmentation paliers 25 mg/1–2 semaines jusqu'à 100–200 mg/j",
+        "Proscrire le valproate chez la femme en âge de procréer ; surveillance éruption cutanée sous lamotrigine et humeur sous lévétiracétam"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "blackout",
+     "type": "profil",
+     "label": "Syncope d'apnée par hyperventilation",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une perte de connaissance silencieuse pendant une apnée précédée d'hyperventilation signe une syncope hypoxique.",
+     "si": "Le nageur hyperventile puis tente une longue apnée en piscine et perd connaissance sans lutter.",
+     "geste": "Le médecin ventile et réanime si besoin, donne l'oxygène, réalise l'ECG et surveille un QTc allongé.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hyperventilation abaisse le CO2.",
+      "cascade": "L'envie de respirer disparaît alors que l'oxygène baisse.",
+      "consequence_cible": "Le cerveau perd connaissance avant toute alarme."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique et de surveillance de la syncope en eau peu profonde (urgences et escalade)",
+      "colonnes": [
+       "Situation clinique et stade",
+       "Mesures immédiates et posologies suisses",
+       "Escalade thérapeutique et durée",
+       "Critères de sortie et suivi"
+      ],
+      "lignes": [
+       [
+        "Extraction immédiate en arrêt respiratoire ou cardiorespiratoire",
+        "Sortie horizontale de l'eau, 5 insufflations initiales de sauvetage puis RCP 30:2 et défibrillateur automatisé externe selon rythme",
+        "Intubation orotrachéale si coma persistant, O2 FiO2 100 pour cent puis titration SpO2 94–98 pour cent, transfert soins intensifs",
+        "Réévaluation neurologique et cardiaque complète, exclusion formelle d'un QT long ou traumatisme"
+       ],
+       [
+        "Reprise de conscience rapide, examen normal (Szpilman grade 0–1)",
+        "Oxygénothérapie uniquement si SpO2 inférieure à 94 pour cent, réchauffement passif sec, hydratation orale 1,5 à 2 L/j",
+        "Aucune antibiothérapie prophylactique ni corticoïde ; maintien sous scope et oxymétrie continue 6 heures minimum",
+        "Sortie autorisée après 6 heures si asymptomatique, auscultation claire, ECG normal et consigne écrite"
+       ],
+       [
+        "Inhalation modérée d'eau (Szpilman grade 2–3, toux et râles)",
+        "Oxygénothérapie masque 10–15 L/min pour SpO2 >= 94 pour cent ; hydratation NaCl 0,9 pour cent 500–1000 mL IV si besoin ; vérification DFG, allergies et grossesse",
+        "Ventilation non invasive CPAP avec PEEP 5–10 cmH2O si hypoxémie réfractaire ; hospitalisation 24–48 heures en surveillance continue",
+        "Réévaluation clinique et biologique (NFS, CRP, créatinine, électrolytes) à 24–72 heures ; traitement étiologique si surinfection documentée"
+       ],
+       [
+        "Doute rythmique ou QTc allongé à l'ECG de contrôle",
+        "Monitorage télémétrique continu, correction électrolytique (kaliémie cible 4,0–4,5 mmol/L, magnésémie normale), arrêt de tout médicament allongeant le QT",
+        "Avis cardiologique rythmologique urgent avant toute reprise d'activité ; bêtabloquant protecteur si LQT confirmé",
+        "Bilan spécialisé (Holter, échocardiographie, épreuve d'effort, génétique familiale) et interdiction de nage non surveillée"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "hydrocution",
+     "type": "profil",
+     "label": "Hydrocution",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une perte de connaissance à l'entrée dans l'eau froide après soleil, repas ou alcool signe une hydrocution.",
+     "si": "Le baigneur entre brusquement dans l'eau froide, pâlit, voit noir et perd connaissance.",
+     "geste": "Le médecin sort la victime, la place en décubitus jambes surélevées, réchauffe et traite une inhalation secondaire.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le choc thermique déclenche un réflexe vagal.",
+      "cascade": "La fréquence cardiaque et la pression chutent.",
+      "consequence_cible": "La syncope provoque la submersion."
+     },
+     "traitement": {
+      "titre": "Protocole de prise en charge aiguë et de surveillance de l'hydrocution (T75-1)",
+      "colonnes": [
+       "Présentation clinique",
+       "Mesures immédiates sur place et aux urgences",
+       "Traitements et seuils de surveillance",
+       "Critères de sortie ou d'escalade"
+      ],
+      "lignes": [
+       [
+        "Syncope vagale brève avec récupération rapide à l'extraction",
+        "Sortie immédiate de l'eau, mise en décubitus dorsal jambes surélevées, retrait vêtements mouillés, séchage et réchauffement progressif",
+        "ECG 12 dérivations (QTc Bazett), glycémie, oxymétrie continue ; hydratation orale 1,5–2 L/j si conscient ; aucun paracétamol systématique",
+        "Surveillance 4–6 h aux urgences ; sortie avec consignes écrites 48 h si asymptomatique, ECG normal et SpO2 >= 95 pour cent"
+       ],
+       [
+        "Bradycardie vagale persistante ou hypotension prolongée",
+        "Maintien strict en décubitus dorsal, réchauffement progressif doux, voie veineuse périphérique et monitorage scopé continu",
+        "Remplissage prudent NaCl 0,9 pour cent 500–1000 mL IV ; Atropine 0,5 mg IV uniquement si bradycardie symptomatique réfractaire",
+        "Écarter syndrome du QT long, BAV ou syndrome coronarien aigu déclenché par le froid"
+       ],
+       [
+        "Inhalation d'eau secondaire à la perte de connaissance",
+        "Oxygénothérapie au masque titrée pour SpO2 >= 94 pour cent, radiographie thoracique ciblée, position demi-assise une fois conscience et TA stables",
+        "VNI/CPAP (PEEP 5–10 cmH2O) si œdème pulmonaire grade 3 ; antibiothérapie uniquement si pneumopathie documentée à 24–72 h (vérifier DFG, allergies, grossesse)",
+        "Hospitalisation 24–48 h en surveillance continue avec contrôle NFS, CRP, créatinine et électrolytes si évolution fébrile"
+       ],
+       [
+        "Submersion prolongée avec apnée ou arrêt cardiorespiratoire",
+        "Extraction horizontale, appel 144 / Rega 1414, 5 insufflations initiales de sauvetage puis RCP 30:2 et DAE",
+        "Intubation orotrachéale si coma, ventilation protectrice, réchauffement contrôlé si hypothermie associée",
+        "Transfert immédiat en soins intensifs pour réanimation post-anoxique"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "benigne",
+     "type": "profil",
+     "label": "Submersion bénigne sans inhalation (grades 1 et 2)",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une submersion brève avec toux immédiate sans perte de connaissance relève d'une surveillance de quelques heures.",
+     "si": "L'enfant ou l'adulte a bu la tasse, tousse, mais garde une auscultation normale ou quelques crépitants.",
+     "geste": "Le médecin réchauffe, donne l'oxygène si la saturation baisse et autorise le retour à domicile après une surveillance sans aggravation.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une petite quantité d'eau atteint le larynx.",
+      "cascade": "La toux protège les alvéoles.",
+      "consequence_cible": "Le poumon reste sain ou se rétablit vite."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence, surveillance 4–6 heures et critères de sortie (grades 1–2)",
+      "colonnes": [
+       "Étape et situation clinique",
+       "Conduite thérapeutique immédiate",
+       "Posologies et seuils suisses",
+       "Critères d'escalade ou de sortie"
+      ],
+      "lignes": [
+       [
+        "Accueil initial (grade 1 : toux + auscultation normale ; grade 2 : râles 1 champ)",
+        "Retrait des vêtements mouillés, réchauffement passif par couverture sèche, position demi-assise, immobilisation cervicale si plongeon",
+        "Surveillance continue SpO2, FR, FC, TA et température pendant 4 à 6 heures aux urgences",
+        "Si polypnée > 25/min, altération conscience ou crépitants bilatéraux : bascule vers grade 3"
+       ],
+       [
+        "1re ligne si désaturation transitoire",
+        "Oxygénothérapie nasale ou au masque simple uniquement si SpO2 < 94 % en air ambiant",
+        "Oxygène 2 à 6 L/min titré pour objectif SpO2 94–98 % (enfant et adulte)",
+        "Si besoin prolongé d'O2 ou SpO2 < 94 % persistante : radiographie thoracique, gazométrie et hospitalisation"
+       ],
+       [
+        "2e ligne symptomatique ciblée (si bronchospasme ou céphalée post-effort)",
+        "Bronchodilatateur uniquement si sibilances bronchospastiques documentées ; antalgie ponctuelle si douleur pariétale/céphalée sans masquer fièvre",
+        "Salbutamol 200 à 400 microgrammes inhalés (chambre d'inhalation) ; paracétamol 1 g PO adulte (15 mg/kg/dose enfant SwissPedDose, max 60 mg/kg/j)",
+        "ZÉRO antibioprophylaxie systématique, ZÉRO furosémide, ZÉRO corticoïde systématique"
+       ],
+       [
+        "Décision de sortie sécurisée après 4–6 heures",
+        "Validation médicale formelle des critères cumulatifs de retour à domicile et remise des consignes écrites",
+        "Asymptomatique + auscultation pulmonaire claire + SpO2 >= 95 % en air ambiant",
+        "Consignes écrites de reconsultation immédiate si fièvre, toux productive ou dyspnée dans les 48 heures"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "patient stabilisé"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "recherche de la cause"
+  },
+  {
+   "de": "apnee",
+   "vers": "acr",
+   "type": "transverse",
+   "label": "pouls central"
+  },
+  {
+   "de": "oapgrave",
+   "vers": "sdra",
+   "type": "suite",
+   "label": "hypoxémie persistante"
+  },
+  {
+   "de": "acr",
+   "vers": "encephalo",
+   "type": "suite",
+   "label": "après la reprise"
+  },
+  {
+   "de": "oapmodere",
+   "vers": "oapgrave",
+   "type": "retour",
+   "label": "hypotension"
+  },
+  {
+   "de": "pneumopathie",
+   "vers": "sdra",
+   "type": "transverse",
+   "label": "délai d'apparition"
+  },
+  {
+   "de": "hypothermie",
+   "vers": "acr",
+   "type": "retour",
+   "label": "bascule en arrêt"
+  },
+  {
+   "de": "qtlong",
+   "vers": "acr",
+   "type": "transverse",
+   "label": "fibrillation initiale"
+  },
+  {
+   "de": "comitiale",
+   "vers": "qtlong",
+   "type": "transverse",
+   "label": "morsure de langue"
+  },
+  {
+   "de": "blackout",
+   "vers": "qtlong",
+   "type": "transverse",
+   "label": "QTc"
+  },
+  {
+   "de": "hydrocution",
+   "vers": "qtlong",
+   "type": "transverse",
+   "label": "eau froide"
+  },
+  {
+   "de": "cervical",
+   "vers": "plongee",
+   "type": "transverse",
+   "label": "plongeon ou plongée"
+  },
+  {
+   "de": "benigne",
+   "vers": "oapmodere",
+   "type": "retour",
+   "label": "crépitants diffus"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

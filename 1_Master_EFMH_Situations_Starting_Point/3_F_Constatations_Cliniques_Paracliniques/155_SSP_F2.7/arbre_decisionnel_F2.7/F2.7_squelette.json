@@ -1,0 +1,566 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 155,
+  "code": "F2.7",
+  "titre": "Électrolytes anormaux",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/3_F_Constatations_Cliniques_Paracliniques/155_SSP_F2.7/json_F2.7_à_Auditer",
+  "regle_or": "Le médecin traite d'abord le trouble qui menace le cœur, le larynx ou le cerveau (hyperkaliémie avec ECG anormal, hypokaliémie sévère, hyponatrémie aiguë symptomatique, hypocalcémie avec tétanie, hypercalcémie sévère), corrige la natrémie lentement et exclut une insuffisance surrénalienne."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le bilan du patient montre un sodium, un potassium, un calcium ou un magnésium anormal.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F2.7 · Électrolytes anormaux",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Un électrolyte anormal traduit une perte, un excès d'apport, un transfert entre cellules et sang ou un trouble hormonal.",
+     "si": "Le bilan montre une natrémie, une kaliémie, une calcémie ou une magnésémie anormale, avec ou sans symptômes.",
+     "geste": "Le médecin vérifie la valeur sur un nouveau prélèvement, cherche les symptômes neurologiques et cardiaques, enregistre l'ECG, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le rein, l'intestin, les hormones (ADH, aldostérone, PTH, cortisol) ou les médicaments dérèglent l'équilibre des ions.",
+      "cascade": "L'ion concerné modifie l'excitabilité des membranes ou le volume des cellules.",
+      "consequence_cible": "Le cœur, les muscles et le cerveau souffrent selon l'ion et la vitesse d'installation."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le trouble menace-t-il immédiatement le cœur, le larynx ou le cerveau ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "ECG · conscience · tétanie · volémie",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Un ECG anormal, une confusion, des convulsions, une tétanie ou un choc imposent la correction immédiate.",
+     "si": "Le patient présente des palpitations, une faiblesse, une confusion, des convulsions, des crampes, un spasme laryngé ou une hypotension.",
+     "geste": "Le médecin enregistre l'ECG, mesure le calcium ionisé et le pH sur gazométrie, exclut une pseudo-anomalie et traite selon l'ion en cause.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Un potassium ou un calcium extrêmes troublent le rythme ; une natrémie qui change vite fait gonfler ou rétracter le cerveau.",
+      "cascade": "Les membranes perdent leur potentiel de repos ou les neurones changent de volume.",
+      "consequence_cible": "L'arrêt cardiaque, le laryngospasme ou l'engagement cérébral menacent la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une hyperkaliémie, une hypokaliémie, une hyponatrémie aiguë, une hypocalcémie, une hypercalcémie sévère, une crise addisonienne ou une myélinolyse expliquent-elles le tableau ?",
+   "noeuds": [
+    {
+     "id": "hyperk",
+     "type": "rouge",
+     "label": "Hyperkaliémie menaçante",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hyperkaliémie avec signes ECG impose le calcium IV immédiat.",
+     "si": "Le patient insuffisant rénal ou sous bloqueur du SRAA présente une faiblesse, des T pointues, des QRS larges ou une bradycardie.",
+     "geste": "Le médecin injecte le calcium IV, fait passer le potassium dans les cellules, l'élimine et exclut une pseudo-hyperkaliémie.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "Le potassium extracellulaire monte.",
+      "cascade": "Il dépolarise les membranes et inactive les canaux sodiques.",
+      "consequence_cible": "Les ondes P disparaissent puis les ventricules s'arrêtent."
+     }
+    },
+    {
+     "id": "hypok",
+     "type": "rouge",
+     "label": "Hypokaliémie sévère avec trouble du rythme",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hypokaliémie sévère avec arythmie impose le potassium IV sous monitoring et la correction du magnésium.",
+     "si": "Le patient présente une faiblesse musculaire, des extrasystoles, un QT long ou des torsades.",
+     "geste": "Le médecin place le monitoring, apporte le potassium IV sur voie sûre, corrige le magnésium et mesure le potassium urinaire.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "Le potassium extracellulaire chute.",
+      "cascade": "La repolarisation s'allonge et des post-dépolarisations apparaissent.",
+      "consequence_cible": "Les torsades de pointes et la FV menacent."
+     }
+    },
+    {
+     "id": "hypona_aigue",
+     "type": "rouge",
+     "label": "Hyponatrémie aiguë sévère symptomatique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hyponatrémie avec convulsions, vomissements ou troubles de conscience impose le NaCl hypertonique en bolus.",
+     "si": "Le patient présente des céphalées, des vomissements, une confusion ou des convulsions avec une natrémie basse installée vite.",
+     "geste": "Le médecin administre le NaCl hypertonique en bolus pour une remontée ciblée, dose la natrémie souvent et exclut une hyperglycémie.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "La natrémie baisse en moins de 48 heures.",
+      "cascade": "L'eau entre dans les astrocytes.",
+      "consequence_cible": "Le cerveau gonfle et l'engagement menace."
+     }
+    },
+    {
+     "id": "hypoca_aigue",
+     "type": "rouge",
+     "label": "Hypocalcémie aiguë symptomatique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une tétanie ou un laryngospasme imposent le gluconate de calcium IV.",
+     "si": "Le patient présente des paresthésies péribuccales, des crampes, une tétanie, un laryngospasme ou des convulsions, souvent après une thyroïdectomie.",
+     "geste": "Le médecin mesure le calcium ionisé, administre le gluconate de calcium en bolus puis en perfusion, corrige le magnésium et prévoit le relais oral.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le calcium ionisé baisse.",
+      "cascade": "Le seuil d'ouverture des canaux sodiques des nerfs s'abaisse.",
+      "consequence_cible": "Les nerfs déchargent spontanément et le QT s'allonge."
+     }
+    },
+    {
+     "id": "hyperca_maligne",
+     "type": "rouge",
+     "label": "Hypercalcémie maligne sévère",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une hypercalcémie sévère avec confusion et déshydratation impose la réhydratation IV et les bisphosphonates.",
+     "si": "Le patient atteint d'un cancer présente une soif, une polyurie, une confusion, une constipation ou des vomissements.",
+     "geste": "Le médecin réhydrate par NaCl IV, administre un bisphosphonate ou le dénosumab, dose la PTH et surveille la fonction rénale.",
+     "src": "DX.16",
+     "mecanisme": {
+      "declencheur": "Une tumeur sécrète de la PTHrP ou détruit l'os.",
+      "cascade": "Le calcium sort de l'os et le rein ne concentre plus les urines.",
+      "consequence_cible": "La déshydratation aggrave l'hypercalcémie dans un cercle vicieux."
+     }
+    },
+    {
+     "id": "addison",
+     "type": "rouge",
+     "label": "Insuffisance surrénalienne primaire",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une hyponatrémie avec hyperkaliémie, hypotension et mélanodermie impose l'hydrocortisone sans attendre.",
+     "si": "Le patient présente une asthénie, une hypotension, des douleurs abdominales, des vomissements et une peau pigmentée.",
+     "geste": "Le médecin prélève le cortisol et l'ACTH, puis injecte l'hydrocortisone sans attendre les résultats et remplit par NaCl.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les surrénales ne produisent plus cortisol ni aldostérone.",
+      "cascade": "Le rein perd le sodium et retient le potassium.",
+      "consequence_cible": "Le choc devient réfractaire aux vasopresseurs."
+     }
+    },
+    {
+     "id": "myelinolyse",
+     "type": "rouge",
+     "label": "Myélinolyse centropontine",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une dysarthrie, une dysphagie ou une tétraparésie quelques jours après une correction trop rapide de la natrémie signent une myélinolyse.",
+     "si": "Le patient dont la natrémie a été corrigée trop vite présente une dysarthrie, une dysphagie, une tétraparésie ou des troubles de conscience.",
+     "geste": "Le médecin arrête tout apport sodé, ré-abaisse la natrémie par desmopressine et glucose 5 %, et exclut une thrombose basilaire.",
+     "src": "DX.18",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les neurones adaptés à une hyponatrémie chronique ont perdu leurs osmolytes.",
+      "cascade": "Une remontée trop rapide les rétracte.",
+      "consequence_cible": "La myéline du pont se détruit."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Sodium et eau",
+   "question": "Un SIADH, une perte de sel ou une perte d'eau expliquent-ils la natrémie ?",
+   "noeuds": [
+    {
+     "id": "hypona_hypovol",
+     "type": "profil",
+     "label": "Hyponatrémie hypovolémique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hyponatrémie avec déshydratation après diarrhées, vomissements ou diurétique signe une perte de sel.",
+     "si": "Le patient présente des pertes digestives ou prend un thiazidique, avec soif, hypotension orthostatique et pli cutané.",
+     "geste": "Le médecin mesure le sodium urinaire, réhydrate par NaCl isotonique et limite la remontée de la natrémie par 24 heures.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La baisse du volume stimule l'ADH malgré l'hypo-osmolalité.",
+      "cascade": "Le rein retient l'eau libre.",
+      "consequence_cible": "La natrémie baisse et remonte vite quand la volémie se corrige."
+     }
+    },
+    {
+     "id": "siadh",
+     "type": "profil",
+     "label": "Hyponatrémie euvolémique sur SIADH",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une hyponatrémie euvolémique avec urines concentrées et sodium urinaire élevé signe un SIADH après exclusion d'une insuffisance corticotrope.",
+     "si": "Le patient ne présente ni œdème ni déshydratation et prend un ISRS, un antiépileptique ou souffre d'une atteinte pulmonaire ou cérébrale.",
+     "geste": "Le médecin dose TSH et cortisol matinal, restreint les boissons et cherche la cause.",
+     "src": "DX.1, Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'ADH se sécrète sans stimulus adapté.",
+      "cascade": "Les aquaporines réabsorbent l'eau libre.",
+      "consequence_cible": "La natrémie baisse et la natriurèse reste élevée."
+     }
+    },
+    {
+     "id": "hyperna",
+     "type": "profil",
+     "label": "Hypernatrémie du sujet âgé",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hypernatrémie chez un sujet âgé qui ne boit plus impose la réhydratation lente et l'exclusion d'un état hyperosmolaire.",
+     "si": "Le patient âgé, dépendant ou confus présente une sécheresse des muqueuses, une fièvre ou une infection.",
+     "geste": "Le médecin dose la glycémie, calcule le déficit en eau et réhydrate lentement.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "Le patient perd de l'eau libre sans pouvoir boire.",
+      "cascade": "L'eau sort des neurones.",
+      "consequence_cible": "Le cerveau se rétracte et les veines ponts peuvent se rompre."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Potassium, magnésium et acide-base",
+   "question": "Un diurétique, un bloqueur du SRAA, une carence en magnésium ou une tubulopathie expliquent-ils l'anomalie ?",
+   "noeuds": [
+    {
+     "id": "hypok_diur",
+     "type": "profil",
+     "label": "Hypokaliémie modérée sous diurétiques",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hypokaliémie avec alcalose sous diurétique signe une perte rénale de potassium.",
+     "si": "Le patient sous diurétique de l'anse ou thiazidique présente des crampes ou une faiblesse modérée.",
+     "geste": "Le médecin supplémente en potassium, corrige le magnésium et discute un diurétique épargneur de potassium.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "Le diurétique augmente le débit de sodium dans le tubule distal.",
+      "cascade": "L'aldostérone fait sécréter le potassium.",
+      "consequence_cible": "La kaliémie baisse avec une alcalose métabolique."
+     }
+    },
+    {
+     "id": "hyperk_irc",
+     "type": "profil",
+     "label": "Hyperkaliémie modérée sur IRC et bloqueurs du SRAA",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hyperkaliémie modérée chez un insuffisant rénal sous IEC ou ARA2 impose de revoir le traitement après exclusion d'une pseudo-hyperkaliémie.",
+     "si": "Le patient insuffisant rénal prend un IEC, un ARA2, un épargneur de potassium, un AINS ou du triméthoprime.",
+     "geste": "Le médecin contrôle la kaliémie sans garrot prolongé, revoit les médicaments et les apports, et discute un chélateur.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "Le DFG baisse et les bloqueurs du SRAA réduisent l'aldostérone.",
+      "cascade": "Le rein excrète moins de potassium.",
+      "consequence_cible": "La kaliémie monte progressivement."
+     }
+    },
+    {
+     "id": "hypomg",
+     "type": "profil",
+     "label": "Hypomagnésémie chronique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hypokaliémie ou une hypocalcémie réfractaire font doser le magnésium.",
+     "si": "Le patient prend un IPP, un diurétique ou consomme de l'alcool, et présente crampes ou tremblements.",
+     "geste": "Le médecin calcule la fraction excrétée du magnésium, arrête l'IPP si possible et supplémente.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "L'IPP bloque l'absorption intestinale ou le rein perd le magnésium.",
+      "cascade": "Le magnésium bas ouvre les canaux ROMK et freine la PTH.",
+      "consequence_cible": "L'hypokaliémie et l'hypocalcémie deviennent réfractaires."
+     }
+    },
+    {
+     "id": "atr",
+     "type": "profil",
+     "label": "Acidose tubulaire rénale",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une acidose métabolique à trou anionique normal sans diarrhée fait évoquer une acidose tubulaire.",
+     "si": "Le patient présente une acidose chronique, des lithiases, une faiblesse ou une maladie auto-immune.",
+     "geste": "Le médecin exclut les pertes digestives, mesure le pH et le trou anionique urinaires et adresse en néphrologie.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Le tubule n'excrète plus les ions H+ ou perd le bicarbonate.",
+      "cascade": "Le sang s'acidifie sans trou anionique.",
+      "consequence_cible": "La kaliémie se déséquilibre et les lithiases apparaissent."
+     }
+    },
+    {
+     "id": "gitelman",
+     "type": "profil",
+     "label": "Syndrome de Gitelman ou de Bartter",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "chronique",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hypokaliémie avec alcalose et pression normale, sans diurétique ni vomissements, fait évoquer un Gitelman ou un Bartter.",
+     "si": "Le patient jeune présente crampes, fatigue et hypokaliémie chronique avec une pression normale.",
+     "geste": "Le médecin exclut les vomissements cachés par le chlore urinaire et l'abus de diurétiques, puis adresse en néphrologie.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Une mutation inactive un transporteur de sel du tubule.",
+      "cascade": "Le rein perd le sel et active l'aldostérone.",
+      "consequence_cible": "Le potassium et le magnésium fuient dans les urines."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Calcium",
+   "question": "Une hyperparathyroïdie, une tumeur, une hypoparathyroïdie ou une carence en vitamine D expliquent-elles la calcémie ?",
+   "noeuds": [
+    {
+     "id": "hyperca_tumeur",
+     "type": "profil",
+     "label": "Hypercalcémie paranéoplasique ou ostéolytique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une hypercalcémie avec PTH effondrée fait chercher une tumeur.",
+     "si": "Le patient présente une altération de l'état général, des douleurs osseuses ou un cancer connu.",
+     "geste": "Le médecin dose la PTH, la PTHrP et la vitamine D, fait l'électrophorèse des protéines et cherche la tumeur.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Une tumeur sécrète de la PTHrP ou détruit l'os.",
+      "cascade": "Le calcium sort de l'os sans contrôle.",
+      "consequence_cible": "La PTH s'effondre en retour."
+     }
+    },
+    {
+     "id": "hpt",
+     "type": "profil",
+     "label": "Hyperparathyroïdie primaire",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une hypercalcémie avec PTH élevée ou normale signe une hyperparathyroïdie primaire après exclusion d'une hypercalcémie hypocalciurique familiale.",
+     "si": "Le patient présente une hypercalcémie modérée découverte par hasard, des lithiases ou une ostéoporose.",
+     "geste": "Le médecin dose la PTH et la calciurie, recherche les complications rénales et osseuses et adresse au chirurgien si nécessaire.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Un adénome parathyroïdien sécrète la PTH sans frein.",
+      "cascade": "La PTH libère le calcium de l'os et le retient au rein.",
+      "consequence_cible": "L'os se fragilise et le rein forme des lithiases."
+     }
+    },
+    {
+     "id": "hypoca_chr",
+     "type": "profil",
+     "label": "Hypocalcémie chronique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une hypocalcémie chronique après thyroïdectomie ou par carence en vitamine D se distingue par le phosphate et la PTH.",
+     "si": "Le patient a subi une thyroïdectomie ou manque de vitamine D, et présente paresthésies ou crampes.",
+     "geste": "Le médecin corrige la calcémie par l'albumine, dose phosphate, PTH, vitamine D et magnésium, puis surveille la calcémie et la fonction rénale.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les parathyroïdes manquent ou la vitamine D fait défaut.",
+      "cascade": "L'intestin et l'os libèrent moins de calcium.",
+      "consequence_cible": "La calcémie baisse et l'excitabilité neuromusculaire augmente."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "natrémie normale"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "kaliémie normale"
+  },
+  {
+   "de": "hyperk",
+   "vers": "hyperk_irc",
+   "type": "transverse",
+   "label": "ECG anormal"
+  },
+  {
+   "de": "hypok",
+   "vers": "hypok_diur",
+   "type": "transverse",
+   "label": "arythmie"
+  },
+  {
+   "de": "hypona_aigue",
+   "vers": "myelinolyse",
+   "type": "transverse",
+   "label": "vitesse de correction"
+  },
+  {
+   "de": "addison",
+   "vers": "siadh",
+   "type": "transverse",
+   "label": "cortisol"
+  },
+  {
+   "de": "hypoca_aigue",
+   "vers": "hypoca_chr",
+   "type": "transverse",
+   "label": "tétanie"
+  },
+  {
+   "de": "hyperca_maligne",
+   "vers": "hyperca_tumeur",
+   "type": "transverse",
+   "label": "calcémie sévère"
+  },
+  {
+   "de": "hypona_hypovol",
+   "vers": "myelinolyse",
+   "type": "retour",
+   "label": "correction trop rapide"
+  },
+  {
+   "de": "siadh",
+   "vers": "hypona_aigue",
+   "type": "retour",
+   "label": "convulsions"
+  },
+  {
+   "de": "hypok_diur",
+   "vers": "hypomg",
+   "type": "transverse",
+   "label": "hypokaliémie réfractaire"
+  },
+  {
+   "de": "gitelman",
+   "vers": "hypok_diur",
+   "type": "transverse",
+   "label": "diurétique caché"
+  },
+  {
+   "de": "hpt",
+   "vers": "hyperca_tumeur",
+   "type": "transverse",
+   "label": "PTH"
+  },
+  {
+   "de": "hypomg",
+   "vers": "hypoca_chr",
+   "type": "transverse",
+   "label": "PTH freinée"
+  },
+  {
+   "de": "hyperk_irc",
+   "vers": "hyperk",
+   "type": "retour",
+   "label": "ECG anormal"
+  }
+ ]
+}

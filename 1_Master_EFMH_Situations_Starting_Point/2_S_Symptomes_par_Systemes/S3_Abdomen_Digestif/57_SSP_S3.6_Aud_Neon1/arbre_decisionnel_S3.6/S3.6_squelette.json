@@ -1,0 +1,529 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 57,
+  "code": "S3.6",
+  "titre": "Hématémèse",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S3_Abdomen_Digestif/57_SSP_S3.6_Aud_Neon1/json_S3.6_audité_1X_neon",
+  "regle_or": "Le médecin réanime avant d'explorer : il mesure l'index de choc, protège les voies aériennes, traite toute suspicion de cirrhose comme une rupture variqueuse et n'accepte une cause bénigne qu'après l'endoscopie."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient rejette du sang par la bouche.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S3.6 · Hématémèse",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Le sang rouge vif ou en marc de café rejeté par vomissement signe un saignement situé au-dessus de l'angle de Treitz.",
+     "si": "Le patient vomit du sang rouge, des caillots ou un liquide noir en marc de café.",
+     "geste": "Le médecin confirme l'origine digestive, puis entre par le tri hémodynamique avant toute exploration.",
+     "src": "Phase_A §1, §3",
+     "mecanisme": {
+      "declencheur": "Une lésion saigne entre la bouche œsophagienne et l'angle de Treitz.",
+      "cascade": "Le sang reflue dans l'estomac, où l'acide le transforme en hématine noire s'il y stagne.",
+      "consequence_cible": "Le sang rouge traduit un débit actif, le marc de café un saignement plus lent ; la pression systolique ne chute qu'après une perte d'environ 30 % de la volémie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il en choc, encéphalopathe ou cirrhotique ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Index de choc · vigilance · Glasgow-Blatchford",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un index de choc supérieur à 1 impose la réanimation immédiate ; un score de Glasgow-Blatchford de 0 ou 1 autorise seul l'ambulatoire.",
+     "si": "Le pouls dépasse la pression systolique, la vigilance baisse ou le patient présente des stigmates de cirrhose.",
+     "geste": "Le médecin pose deux voies veineuses de gros calibre, transfuse selon le seuil restrictif de 70 g/L (80 g/L si coronaropathie), intube si la vigilance s'effondre et calcule le score de Glasgow-Blatchford.",
+     "src": "Phase_A §4, §7, §10",
+     "mecanisme": {
+      "declencheur": "L'hémorragie réduit le volume circulant.",
+      "cascade": "La tachycardie compense d'abord la perte, puis la pression chute ; dans la cirrhose, un remplissage excessif élève la pression portale.",
+      "consequence_cible": "L'index de choc détecte l'hypovolémie avant l'hypotension ; la transfusion restrictive évite de relancer le saignement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Origine du sang",
+   "question": "Le sang vient-il vraiment du tube digestif ?",
+   "noeuds": [
+    {
+     "id": "fausse",
+     "type": "profil",
+     "label": "Fausse hématémèse : épistaxis ou hémoptysie",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un sang spumeux à la toux ou un écoulement nasal postérieur oriente vers une source ORL ou pulmonaire.",
+     "si": "Le sang apparaît à la toux, mousseux et alcalin, ou coule dans le pharynx depuis le nez.",
+     "geste": "Le médecin examine les fosses nasales et le pharynx, tamponne une épistaxis et place le patient en décubitus latéral du côté qui saigne en cas d'hémoptysie abondante.",
+     "src": "Phase_A Tableau 4 ; DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Du sang nasal ou bronchique est dégluti.",
+      "cascade": "Le sang dégluti irrite l'estomac, provoque le vomissement et noircit sous l'acide.",
+      "consequence_cible": "Le vomissement mime une hématémèse ; dans l'hémoptysie, l'asphyxie menace avant l'anémie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 1 · Hémorragies cataclysmiques",
+   "question": "Une rupture variqueuse, artérielle ou transmurale impose-t-elle un geste dans l'heure ?",
+   "noeuds": [
+    {
+     "id": "varices",
+     "type": "rouge",
+     "label": "Rupture de varices œsophagiennes",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Toute hématémèse chez un cirrhotique reçoit d'emblée un vasoactif, la ceftriaxone et une endoscopie dans les 12 heures.",
+     "si": "L'hématémèse survient chez un patient porteur d'une cirrhose, d'une ascite ou d'un mésusage d'alcool.",
+     "geste": "Le médecin débute la terlipressine ou l'octréotide et la ceftriaxone dès la suspicion, remplit prudemment et organise la ligature élastique dans les 12 heures, puis discute un TIPS préemptif.",
+     "src": "Phase_A §10 ; DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La fibrose hépatique élève les résistances intrahépatiques et le flux splanchnique augmente.",
+      "cascade": "Le gradient veineux hépatique dépasse 12 mmHg et les collatérales œsophagiennes se dilatent.",
+      "consequence_cible": "La varice se rompt ; le vasoactif réduit le débit portal et la ligature obture le vaisseau."
+     }
+    },
+    {
+     "id": "dieulafoy",
+     "type": "rouge",
+     "label": "Ulcère de Dieulafoy",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une hématémèse massive sans aucune douleur préalable fait chercher une artère sous-muqueuse sous le cardia.",
+     "si": "Une hématémèse rouge massive avec méléna et choc survient sans douleur abdominale.",
+     "geste": "Le médecin réanime, puis l'endoscopiste examine en rétroflexion la région sous-cardiale et pose des clips ; l'embolisation prend le relais en cas d'échec.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une artère de 1 à 3 mm garde un calibre anormal jusqu'à la sous-muqueuse.",
+      "cascade": "Sa pulsatilité érode la muqueuse sus-jacente par une micro-ulcération.",
+      "consequence_cible": "L'artère saigne à haut débit à travers un défect minuscule ; le clip mécanique l'arrête dans plus de 90 % des cas."
+     }
+    },
+    {
+     "id": "fistule",
+     "type": "rouge",
+     "label": "Fistule aorto-entérique",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un saignement sentinelle chez un porteur de prothèse aortique impose l'angio-scanner immédiat.",
+     "si": "Un patient porteur d'une prothèse aortique présente un saignement digestif, même modéré et spontanément résolutif.",
+     "geste": "Le médecin maintient une hypotension permissive, demande l'angio-scanner sans contraste oral et alerte la chirurgie vasculaire pour une endoprothèse de sauvetage.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La prothèse aortique s'infecte et appuie sur le troisième duodénum.",
+      "cascade": "L'usure pulsatile et l'infection ouvrent une communication entre l'aorte et le duodénum.",
+      "consequence_cible": "Un saignement sentinelle précède souvent l'exsanguination ; seule la réparation vasculaire l'empêche."
+     }
+    },
+    {
+     "id": "boerhaave",
+     "type": "rouge",
+     "label": "Syndrome de Boerhaave",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une douleur thoracique transfixiante après des vomissements violents impose le scanner avec contraste hydrosoluble.",
+     "si": "Des vomissements violents précèdent une douleur thoracique basse, une dyspnée ou un emphysème sous-cutané cervical.",
+     "geste": "Le médecin impose le jeûne strict sans sonde gastrique aveugle, débute une antibiothérapie large et adresse immédiatement au chirurgien thoracique : la réparation doit intervenir dans les 24 heures suivant la rupture, car au-delà la mortalité dépasse 40 %.",
+     "src": "Phase_A §4 ; DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le sphincter cricopharyngien ne se relâche pas pendant un vomissement violent.",
+      "cascade": "La surpression rompt la paroi œsophagienne, qui ne possède pas de séreuse pour colmater la brèche.",
+      "consequence_cible": "Le contenu gastrique envahit le médiastin et provoque une médiastinite ; la réparation précoce conditionne la survie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 2 · Lésions acido-peptiques et mécaniques",
+   "question": "Une ulcération muqueuse explique-t-elle le saignement ?",
+   "noeuds": [
+    {
+     "id": "ulcere",
+     "type": "rouge",
+     "label": "Ulcère gastro-duodénal hémorragique",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un ulcère sous AINS ou Helicobacter pylori reçoit l'IPP IV et l'endoscopie dans les 24 heures.",
+     "si": "L'hématémèse survient chez un patient sous AINS, aspirine ou porteur d'Helicobacter pylori, avec ou sans épigastralgies.",
+     "geste": "Le médecin débute le pantoprazole 80 mg IV, administre l'érythromycine avant l'endoscopie, fait traiter les stigmates de Forrest Ia à IIa et éradique Helicobacter pylori.",
+     "src": "Phase_A §10 ; DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les AINS suppriment les prostaglandines protectrices ou Helicobacter pylori augmente la sécrétion acide.",
+      "cascade": "L'acide creuse la paroi au-delà de la musculaire muqueuse jusqu'à une artère.",
+      "consequence_cible": "L'artère érodée saigne ; un pH gastrique supérieur à 6 sous IPP stabilise le caillot."
+     }
+    },
+    {
+     "id": "erosive",
+     "type": "profil",
+     "label": "Gastrite ou duodénite érosive",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des érosions multiples sans cratère après AINS ou alcool guérissent à l'arrêt du facteur et sous IPP.",
+     "si": "Un saignement modéré suit une prise récente d'AINS ou d'alcool.",
+     "geste": "Le médecin arrête l'AINS et l'alcool, prescrit un IPP 2 à 4 semaines et recherche une autre lésion si l'hémoglobine chute de plus de 20 g/L.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les AINS inhibent la COX-1 par voie systémique.",
+      "cascade": "La barrière formée par le mucus, le bicarbonate et la microcirculation s'effondre.",
+      "consequence_cible": "Des érosions superficielles diffuses saignent en nappe sans atteindre une artère."
+     }
+    },
+    {
+     "id": "oesophagite",
+     "type": "profil",
+     "label": "Œsophagite peptique sévère",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des ulcérations confluentes de grade Los Angeles C ou D cicatrisent sous IPP à double dose.",
+     "si": "Un reflux ancien, une hernie hiatale ou un décubitus prolongé précèdent un saignement en marc de café.",
+     "geste": "Le médecin place le patient en proclive, arrête les AINS et les bisphosphonates, prescrit un IPP à double dose et contrôle la cicatrisation à 8–12 semaines.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1
+     ],
+     "mecanisme": {
+      "declencheur": "Un sphincter inférieur hypotonique s'associe à une hernie hiatale.",
+      "cascade": "L'acide reflue et stagne, car le décubitus abolit la clairance péristaltique et salivaire.",
+      "consequence_cible": "Les ulcérations confluentes saignent lentement ; la dysphagie aux solides fait rechercher une sténose ou un cancer."
+     }
+    },
+    {
+     "id": "mallory",
+     "type": "profil",
+     "label": "Syndrome de Mallory-Weiss",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des vomissements répétés avant le sang orientent vers une fissure longitudinale du cardia.",
+     "si": "Le sang apparaît après plusieurs vomissements initialement non sanglants.",
+     "geste": "Le médecin réhydrate, bloque les vomissements par un antiémétique et l'IPP, et ne fait traiter à l'endoscopie que les fissures qui saignent activement.",
+     "src": "Phase_A Tableau 4 ; DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un vomissement crée un gradient de pression brutal au cardia.",
+      "cascade": "La muqueuse se déchire longitudinalement, d'autant plus qu'une hernie hiatale concentre la contrainte.",
+      "consequence_cible": "La fissure saigne puis cicatrise spontanément dans 80 à 90 % des cas."
+     }
+    },
+    {
+     "id": "anastomose",
+     "type": "profil",
+     "label": "Ulcère anastomotique post-bariatrique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un saignement après bypass gastrique fait chercher un ulcère marginal sur l'anse jéjunale.",
+     "si": "Le patient a subi un bypass gastrique ou une gastrectomie, surtout s'il fume ou prend des AINS.",
+     "geste": "Le médecin administre la thiamine avant tout glucose, réanime, fait réaliser l'OGD et prescrit un IPP en forme dispersible ou en gélules ouvertes.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'anse jéjunale montée en Roux-en-Y ne reçoit plus le tampon alcalin bilio-pancréatique.",
+      "cascade": "L'acide de la poche gastrique attaque directement la muqueuse jéjunale.",
+      "consequence_cible": "Un ulcère marginal saigne ; une forme dispersible d'IPP reste nécessaire car les gélules entières se dissolvent mal."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 3 · Lésions vasculaires, tumorales et infectieuses",
+   "question": "Une lésion vasculaire, une tumeur ou une infection explique-t-elle un saignement plus lent ?",
+   "noeuds": [
+    {
+     "id": "portale",
+     "type": "profil",
+     "label": "Gastropathie d'hypertension portale",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une muqueuse fundique en mosaïque sans stigmate focal relève d'un bêtabloquant non cardiosélectif.",
+     "si": "Un cirrhotique présente un saignement chronique ou suintant sans varice rompue à l'endoscopie.",
+     "geste": "Le médecin transfuse selon le seuil restrictif, introduit un bêtabloquant non cardiosélectif dès la stabilisation et corrige la carence martiale.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1
+     ],
+     "mecanisme": {
+      "declencheur": "Le gradient portal dépasse 10 à 12 mmHg.",
+      "cascade": "Les shunts sous-muqueux engorgent les veinules et privent l'épithélium d'oxygène.",
+      "consequence_cible": "La muqueuse congestive suinte ; le bêtabloquant baisse la pression portale."
+     }
+    },
+    {
+     "id": "gave",
+     "type": "profil",
+     "label": "Angiodysplasies ou estomac pastèque",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une anémie ferriprive récidivante chez une personne âgée fait rechercher des angiodysplasies traitées par argon.",
+     "si": "Une personne âgée, porteuse d'une sténose aortique ou d'une insuffisance rénale, présente une anémie ferriprive avec saignement occulte ou modéré.",
+     "geste": "Le médecin transfuse lentement unité par unité et fait traiter les lésions par coagulation au plasma argon.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le cisaillement valvulaire d'une sténose aortique déroule le facteur von Willebrand.",
+      "cascade": "Le facteur clivé perd ses multimères de haut poids moléculaire.",
+      "consequence_cible": "Les ectasies vasculaires saignent faute d'hémostase primaire ; c'est le syndrome de Heyde."
+     }
+    },
+    {
+     "id": "cancer",
+     "type": "rouge",
+     "label": "Adénocarcinome ou lymphome gastrique",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un amaigrissement, une satiété précoce ou une anémie ferriprive imposent des biopsies multiples de l'ulcération.",
+     "si": "Le saignement s'accompagne d'amaigrissement, d'anorexie, de satiété précoce, de dysphagie ou de vomissements alimentaires tardifs.",
+     "geste": "Le médecin fait prélever 6 à 8 biopsies sur les berges de l'ulcération, puis adresse au colloque d'oncologie pour bilan d'extension.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Helicobacter pylori entretient une gastrite chronique.",
+      "cascade": "La séquence de Correa conduit de l'atrophie à la métaplasie intestinale, à la dysplasie, puis au carcinome.",
+      "consequence_cible": "La tumeur ulcérée saigne ; le lymphome du MALT localisé régresse souvent après éradication."
+     }
+    },
+    {
+     "id": "hemobilie",
+     "type": "rouge",
+     "label": "Hémobilie ou wirsungorragie",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur de l'hypochondre droit, un ictère et un saignement digestif après un geste hépatique imposent l'angio-scanner.",
+     "si": "Le saignement suit une biopsie hépatique, un drainage biliaire, un traumatisme ou une pancréatite, avec douleur et ictère.",
+     "geste": "Le médecin réanime et demande l'angio-scanner triphasique, puis le radiologue embolise le pseudo-anévrisme.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une artère hépatique ou pancréatique communique avec les voies biliaires ou le canal de Wirsung.",
+      "cascade": "Le gradient de pression pousse le sang dans la bile, où il forme des caillots tubulaires.",
+      "consequence_cible": "Les caillots obstruent la voie biliaire et miment une lithiase ; l'embolisation tarit la source."
+     }
+    },
+    {
+     "id": "infectieuse",
+     "type": "profil",
+     "label": "Œsophagite infectieuse ou médicamenteuse",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une odynophagie chez un immunodéprimé ou après un comprimé avalé à sec fait biopsier les ulcères œsophagiens.",
+     "si": "Une odynophagie ou une aphagie précède le saignement, chez un immunodéprimé ou après la prise de doxycycline, de fer ou de chlorure de potassium.",
+     "geste": "Le médecin fait biopsier les berges et le fond des ulcères, puis traite selon l'agent : fluconazole, aciclovir, ganciclovir ou arrêt du comprimé causal avec IPP.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un comprimé s'arrête au tiers moyen de l'œsophage ou un virus infecte une muqueuse immunodéprimée.",
+      "cascade": "La brûlure chimique ou la réplication virale ulcère la paroi.",
+      "consequence_cible": "L'ulcère saigne et rend la déglutition douloureuse ; le traitement dépend de l'agent identifié en biopsie."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "origine digestive confirmée"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "aucune urgence cataclysmique"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucune ulcération muqueuse"
+  },
+  {
+   "de": "varices",
+   "vers": "portale",
+   "type": "transverse",
+   "label": "cirrhose : même hypertension portale"
+  },
+  {
+   "de": "dieulafoy",
+   "vers": "fistule",
+   "type": "transverse",
+   "label": "saignement artériel : embolisation"
+  },
+  {
+   "de": "mallory",
+   "vers": "boerhaave",
+   "type": "retour",
+   "label": "douleur thoracique après vomissements"
+  },
+  {
+   "de": "ulcere",
+   "vers": "erosive",
+   "type": "transverse",
+   "label": "AINS : arrêt et IPP"
+  },
+  {
+   "de": "ulcere",
+   "vers": "cancer",
+   "type": "transverse",
+   "label": "ulcère gastrique : biopsier"
+  },
+  {
+   "de": "oesophagite",
+   "vers": "infectieuse",
+   "type": "transverse",
+   "label": "ulcère œsophagien : biopsier"
+  },
+  {
+   "de": "anastomose",
+   "vers": "ulcere",
+   "type": "transverse",
+   "label": "même agression acide"
+  },
+  {
+   "de": "gave",
+   "vers": "portale",
+   "type": "transverse",
+   "label": "mosaïque ou bandes antrales"
+  },
+  {
+   "de": "tri",
+   "vers": "varices",
+   "type": "retour",
+   "label": "cirrhose : vasoactif d'emblée"
+  }
+ ]
+}

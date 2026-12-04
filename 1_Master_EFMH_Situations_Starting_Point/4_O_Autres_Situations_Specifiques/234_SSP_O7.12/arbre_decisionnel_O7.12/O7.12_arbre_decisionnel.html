@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel O7.12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 234,
+  "code": "O7.12",
+  "titre": "Patient présentant une infection sexuellement transmissible",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/4_O_Autres_Situations_Specifiques/234_SSP_O7.12/json_O7.12_à_Auditer",
+  "regle_or": "Le médecin remet la première dose de prophylaxie post-exposition VIH sans attendre les résultats dans les 48 heures, exclut une maladie inflammatoire pelvienne sévère, une neurosyphilis et une primo-infection VIH grave, puis dépiste toujours ensemble VIH, syphilis, gonocoque et Chlamydia et traite les partenaires."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une exposition sexuelle à risque, un écoulement, un ulcère, une lésion génitale ou un dépistage.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O7.12 · Infection sexuellement transmissible",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une IST en cache souvent une autre ; le syndrome dominant oriente le traitement immédiat et le dépistage complet.",
+     "si": "Le patient décrit un rapport à risque, des brûlures mictionnelles, un écoulement, une plaie, des verrues ou une fièvre avec éruption.",
+     "geste": "Le médecin recueille l'anamnèse sexuelle complète, date la dernière exposition, examine les sites génitaux, anal et buccal, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un contact muqueux transmet bactéries, virus ou parasites.",
+      "cascade": "Les germes infectent les épithéliums génitaux, rectaux ou pharyngés et diffusent parfois dans le sang.",
+      "consequence_cible": "L'infection ascendante, systémique ou chronique menace la fertilité, les organes et l'entourage."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une exposition récente au VIH, une infection ascendante sévère ou une atteinte neurologique, oculaire ou systémique imposent-elles un traitement immédiat ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Délai d'exposition · fièvre · douleur pelvienne ou scrotale · signes neurologiques",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une exposition au VIH datant de moins de 48 heures impose la prophylaxie immédiate ; une fièvre avec douleur pelvienne, une atteinte visuelle ou auditive imposent l'hospitalisation.",
+     "si": "Le patient décrit un rapport à risque récent, une douleur pelvienne ou scrotale fébrile, une baisse visuelle, une surdité ou une fièvre avec éruption.",
+     "geste": "Le médecin date l'exposition en heures, mesure la température, palpe le pelvis ou le scrotum, examine les yeux et les nerfs crâniens et prélève le dépistage complet.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Un germe franchit la muqueuse et gagne les ganglions, le pelvis ou le système nerveux.",
+      "cascade": "La réplication ou l'inflammation progressent pendant les heures et les jours qui suivent.",
+      "consequence_cible": "La fenêtre d'action se ferme : l'infection s'établit ou détruit un organe."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une prophylaxie VIH, une infection pelvienne sévère, une primo-infection grave, une neurosyphilis, une ophtalmie néonatale ou une orchi-épididymite imposent-elles d'agir aujourd'hui ?",
+   "noeuds": [
+    {
+     "id": "pep",
+     "type": "rouge",
+     "label": "Prophylaxie post-exposition VIH",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une exposition à risque au VIH datant de moins de 48 heures impose la remise immédiate de la première dose de prophylaxie.",
+     "si": "Le patient décrit un rapport non protégé avec un partenaire séropositif ou de statut inconnu à risque, ou une agression sexuelle.",
+     "geste": "Le médecin remet la première dose sans attendre les résultats, prélève la sérologie VIH initiale, les hépatites et la créatinine et organise le suivi.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus traverse la muqueuse et infecte les cellules dendritiques.",
+      "cascade": "Il migre vers les ganglions et s'intègre dans les lymphocytes CD4.",
+      "consequence_cible": "Après l'intégration, l'infection devient définitive."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Prophylaxie post-exposition VIH (PEP) dans les 48 heures",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Schéma médicamenteux et spécialité suisse (AIPS)",
+       "Posologie exacte et modalités d'administration",
+       "Critères d'escalade, fenêtre horaire et durée",
+       "Adaptations (DFG, foie, grossesse) et suivi obligatoire"
+      ],
+      "lignes": [
+       [
+        "Stabilisation immédiate en urgence (uniquement si agression sexuelle traumatique ou hémorragie)",
+        "Voie veineuse périphérique (VVP) + Soluté Ringer-Lactate + O2 + Dafalgan (AIPS n° 46206) +/- Morphine HCl Sintetica (AIPS n° 42882) + Clexane (AIPS n° 49456)",
+        "Ringer-Lactate 500 mL IV en 15–30 min si PAS < 90 mmHg ; O2 titré pour SpO2 92–96 % ; paracétamol 1 g IV/PO q6h ; morphine 2–3 mg IV/5 min si EVA >= 7 ; énoxaparine 40 mg/j SC si hospitalisation/alitement sans hémorragie",
+        "Transfert chirurgical / gynécologique urgent ou soins aigus si saignement périnéal actif ou défaillance hémodynamique ; réévaluation dès H2–H6",
+        "Respecter l'incompatibilité ceftriaxone + Ringer-Lactate sur la même tubulure ; bilan médico-légal avant toilette si consenti"
+       ],
+       [
+        "1re ligne — PEP standard suisse (urgence absolue < 48 h, max 72 h)",
+        "Emtricitabine / Ténofovir disoproxil fumarate (Emtricitabin-Tenofovir-Mepha, AIPS n° 66181) + Dolutégravir (Tivicay, AIPS n° 63052)",
+        "FTC/TDF 200/245 mg 1 cp 1x/j PO + Dolutégravir 50 mg 1 cp 1x/j PO ; 1re dose prise IMMÉDIATEMENT aux urgences, durée totale 28 jours complets",
+        "Délivrer kit de démarrage 3–5 jours aux urgences puis reste jusqu'à 28 j en consultation PEP < 72 h ; arrêt si source testée négative ou charge virale I=I confirmée",
+        "Si DFG 30–59 mL/min, remplacer par TAF/FTC ou Biktarvy ; si DFG < 30 mL/min avis infectiologique pour doses dissociées ; compatible grossesse ; contrôle VIH à S6 et S12"
+       ],
+       [
+        "1re ligne bis / 2e ligne — Alternative comprimé unique à haute tolérance rénale",
+        "Bictégravir / Emtricitabine / Ténofovir alafénamide (Biktarvy, AIPS n° 66834)",
+        "50 mg / 200 mg / 25 mg : 1 comprimé unique une fois par jour par voie orale pendant 28 jours complets",
+        "Choix préférentiel si DFG entre 30 et 59 mL/min, intolérance digestive au TDF ou préférence pour comprimé unique ; passage immédiat sans délai",
+        "Valide si DFG >= 30 mL/min ; espacer d'au moins 2 h avant ou 6 h après fer/calcium/magnésium ; si grossesse préférer TDF/FTC + dolutégravir selon données suisses"
+       ],
+       [
+        "3e ligne — Interaction médicamenteuse ou intolérance aux schémas précédents",
+        "Emtricitabine/Ténofovir disoproxil (AIPS n° 66181) + Raltégravir (Isentress, AIPS Swissmedic) ou schéma adapté sur souche source résistante",
+        "FTC/TDF 200/245 mg 1x/j PO + Raltégravir 400 mg 2x/j PO (ou 1200 mg 1x/j selon présentation) pendant 28 jours",
+        "Escalade sur avis infectiologue senior en urgence si patient source porteur d'un VIH multi-résistant documenté aux anti-intégrases ou co-traitement inducteur",
+        "Adaptation selon génotype connu du partenaire source ; surveillance créatinine et transaminases à S2 si anomalie initiale"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "mip",
+     "type": "rouge",
+     "label": "Maladie inflammatoire pelvienne sévère ou abcès tubo-ovarien",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur pelvienne fébrile avec défense ou masse annexielle impose l'hospitalisation et l'antibiothérapie IV.",
+     "si": "La patiente présente une douleur pelvienne intense, une fièvre, une douleur à la mobilisation du col ou une masse annexielle.",
+     "geste": "Le médecin exclut une grossesse, demande une échographie pelvienne, débute la ceftriaxone avec doxycycline et métronidazole et adresse au gynécologue pour drainage si un abcès se forme.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des germes cervicaux montent dans l'utérus et les trompes, souvent pendant les règles.",
+      "cascade": "L'inflammation ferme le pavillon tubaire et crée une cavité close.",
+      "consequence_cible": "L'abcès peut se rompre et provoquer une péritonite ; la trompe cicatrise et la fertilité baisse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Maladie inflammatoire pelvienne sévère ou abcès tubo-ovarien",
+      "colonnes": [
+       "Ligne / Gravité clinique",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée, relais et mesures de réanimation",
+       "Surveillance et précautions critiques"
+      ],
+      "lignes": [
+       [
+        "1re ligne hospitalière IV — MIP sévère ou abcès tubo-ovarien non rompu",
+        "Ceftriaxone 2 g 1×/j IV (Rocephin, AIPS n° 44625) + Doxycycline 100 mg 2×/j IV ou PO (Doxycyclin-Mepha, AIPS n° 65952) + Métronidazole 500 mg 3×/j IV (Flagyl, AIPS n° 26313)",
+        "Initiation IV < 1 h dès prélèvements ; réanimation immédiate : VVP fiable, Ringer-Lactate 500 mL IV si PAS < 90 mmHg, O2 titré (SpO2 92–96 %), paracétamol 1 g IV q6h (AIPS n° 46206) + morphine 2–3 mg IV/5 min (AIPS n° 42882) si EVA >= 7.",
+        "Relais oral après 24–48 h d'apyrexie (doxycycline 100 mg 2×/j + métronidazole 500 mg 2–3×/j) pour 14 JOURS totaux ; énoxaparine 40 mg/j SC (Clexane, AIPS n° 49456) si alitement.",
+        "Monitorage continu PA/FC/SpO2/diurèse > 0,5 mL/kg/h ; bilan SI à H2–H6 (NFS, CRP, créatinine, lactates) ; réévaluation clinique et échographique impérative à 48–72 h."
+       ],
+       [
+        "2e ligne IV ou couverture Mycoplasma genitalium / grossesse / allergie bêta-lactamine",
+        "Allergie bêta-lactamine : Clindamycine 900 mg IV q8h + Gentamicine IV (dose charge 5 mg/kg/j puis selon DFG/taux) ; si M. genitalium : Moxifloxacine 400 mg/j PO/IV (Avalox, AIPS n° 55213) × 14 j",
+        "Allergie sévère aux céphalosporines, échec de réponse sous 1re ligne à 48–72 h malgré absence d'abcès drainable ou PCR M. genitalium positive.",
+        "14 jours totaux (relais oral clindamycine 450 mg 4×/j + doxycycline ou moxifloxacine) ; en grossesse, proscrire doxycycline et moxifloxacine.",
+        "Surveiller toxicité rénale et cochléo-vestibulaire sous gentamicine, risque Clostridioides difficile sous clindamycine et QTc sous moxifloxacine."
+       ],
+       [
+        "3e ligne médico-chirurgicale — Abcès > 4–5 cm, échec à 48–72 h ou rupture péritonéale",
+        "Drainage percutané ou transvaginal guidé par échographie/scanner sous antibiothérapie IV large (ou ceftriaxone/pipéracilline-tazobactam si péritonite) + Laparoscopie urgente de lavage/drainage",
+        "Abcès > 4–5 cm, fièvre persistante ou CRP ascendante à 48–72 h malgré IV, ou urgence absolue immédiate devant rupture d'abcès / péritonite / choc septique.",
+        "Poursuite antibiothérapie IV adaptée à l'antibiogramme du pus drainé puis relais oral 14–21 j ; retrait du DIU uniquement si échec persistant à 48–72 h ; traiter partenaire.",
+        "En cas de choc septique sur rupture : soins intensifs, noradrénaline si hypotension réfractaire au remplissage, contrôle chirurgical du foyer infectieux."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "primo",
+     "type": "rouge",
+     "label": "Primo-infection VIH sévère",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec éruption, angine et adénopathies après une exposition à risque impose la charge virale VIH et le traitement immédiat.",
+     "si": "Le patient présente quelques semaines après une exposition une fièvre, une éruption, une angine, des ulcères buccaux ou des signes neurologiques.",
+     "geste": "Le médecin demande la charge virale et le test combiné antigène-anticorps, recherche une méningite et débute la trithérapie sans délai.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus se réplique de façon explosive dans les jours qui suivent l'infection.",
+      "cascade": "Il détruit les lymphocytes CD4 de l'intestin et déclenche un orage de cytokines.",
+      "consequence_cible": "Une méningo-encéphalite ou une candidose œsophagienne peuvent survenir et le réservoir s'établit."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Syndrome rétroviral aigu sévère (primo-infection VIH)",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Schéma médicamenteux et spécialité suisse (AIPS)",
+       "Posologie exacte et modalités d'administration",
+       "Critères d'escalade et durée du traitement",
+       "Adaptations (DFG, foie, grossesse) et suivi obligatoire"
+      ],
+      "lignes": [
+       [
+        "Stabilisation immédiate en urgence (formes sévères / sepsis / méningo-encéphalite)",
+        "Voie veineuse périphérique (VVP) + Soluté Ringer-Lactate + O2 + Dafalgan (AIPS n° 46206) +/- Morphine HCl Sintetica (AIPS n° 42882) + Clexane (AIPS n° 49456)",
+        "Ringer-Lactate 500 mL IV en 15–30 min si PAS < 90 mmHg ; O2 titré pour SpO2 92–96 % ; paracétamol 1 g IV/PO q6h ; morphine 2–3 mg IV/5 min si EVA >= 7 ; énoxaparine 40 mg/j SC si alitement et plaquettes > 50 G/L",
+        "Escalade immédiate vers soins intermédiaires ou réanimation si GCS < 13, convulsions, état de choc réfractaire ou détresse respiratoire ; monitorage H2–H6",
+        "Éviter AINS en phase aiguë (néphrotoxicité avec ténofovir et risque hémorragique si thrombopénie) ; réévaluation clinique et biologique dès H2–H6"
+       ],
+       [
+        "1re ligne — Initiation antirétrovirale immédiate le jour même (Test-and-Treat)",
+        "Bictégravir / Emtricitabine / Ténofovir alafénamide (Biktarvy, AIPS n° 66834)",
+        "50 mg / 200 mg / 25 mg : 1 comprimé unique par voie orale 1 fois par jour (indifféremment des repas) dès le prélèvement du génotypage effectué",
+        "Traitement chronique continu à vie (remboursé LAMal) sans attendre le résultat du génotypage viral ; aucune fenêtre d'interruption thérapeutique",
+        "Valable si DFG >= 30 mL/min ; compatible avec co-infection VHB ; séparer d'au moins 2 h avant ou 6 h après cations divalents (fer, calcium, magnésium) ; contrôle ARN-VIH à S2–S4 et S8–S12"
+       ],
+       [
+        "2e ligne — Alternative immédiate (insuffisance rénale modérée, grossesse ou préférence séparée)",
+        "Dolutégravir (Tivicay, AIPS n° 63052) + Emtricitabine/Ténofovir disoproxil (Emtricitabin-Tenofovir-Mepha, AIPS n° 66181) ou TAF/FTC",
+        "Dolutégravir 50 mg 1x/j PO + FTC/TDF 200/245 mg 1x/j PO (doubler dolutégravir à 50 mg 2x/j si co-prescription rifampicine)",
+        "Passage en 2e ligne d'emblée si grossesse confirmée (bêta-hCG+), interaction inductrice hépatique ou nécessité d'ajuster séparément les composants nucléosidiques",
+        "Si DFG < 60 mL/min, préférer TAF/FTC ou adapter fréquence FTC selon clairance (< 30 mL/min avis infectiologique) ; contrôle créatinine, ALAT/ASAT et virémie à S2–S4"
+       ],
+       [
+        "3e ligne — Résistance majeure aux anti-intégrases ou intolérance sévère documentée",
+        "Darunavir / Cobicistat (Rezolsta, AIPS Swissmedic) ou Darunavir/Cobicistat/FTC/TAF (Symtuza, AIPS Swissmedic) + schéma adapté au génotypage",
+        "Darunavir 800 mg + cobicistat 150 mg 1x/j PO au cours d'un repas (avec deux INTI actifs choisis sur le génotypage initial)",
+        "Escalade ou switch guidé par infectiologue dès réception d'une mutation majeure aux inhibiteurs d'intégrase au génotypage ou d'un échec virologique à S4–S12",
+        "Vérifier impérativement les interactions CYP3A4 et P-gp sur Compendium.ch ; surveillance étroite du bilan hépatique et lipidique à S4 puis trimestrielle"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "neurosyph",
+     "type": "rouge",
+     "label": "Neurosyphilis ou syphilis oculaire ou otique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une baisse visuelle, une surdité ou une paralysie d'un nerf crânien chez un patient à risque imposent la ponction lombaire et la pénicilline IV.",
+     "si": "Le patient à risque présente une uvéite, une baisse visuelle, une surdité brusque, des céphalées ou une paralysie faciale.",
+     "geste": "Le médecin demande les sérologies de la syphilis, adresse en ophtalmologie, réalise la ponction lombaire et hospitalise pour pénicilline G IV.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Treponema pallidum envahit précocement le système nerveux.",
+      "cascade": "Il engaine les nerfs crâniens et oblitère les petites artères.",
+      "consequence_cible": "La cécité, la surdité ou un AVC du sujet jeune surviennent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Neurosyphilis aiguë ou syphilis oculaire/otique",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Schéma médicamenteux et spécialité suisse (AIPS)",
+       "Posologie exacte et modalités d'administration",
+       "Critères d'escalade, prévention Jarisch-Herxheimer et durée",
+       "Adaptations (DFG, foie, grossesse) et suivi obligatoire"
+      ],
+      "lignes": [
+       [
+        "Stabilisation immédiate en urgence (formes graves / AVC / réaction d'Herxheimer)",
+        "Voie veineuse périphérique (VVP) + Soluté Ringer-Lactate + O2 + Dafalgan (AIPS n° 46206) +/- Morphine HCl Sintetica (AIPS n° 42882) + Clexane (AIPS n° 49456)",
+        "Ringer-Lactate 500 mL IV en 15–30 min si PAS < 90 mmHg ; O2 titré pour SpO2 92–96 % ; paracétamol 1 g IV/PO q6h ; morphine 2–3 mg IV/5 min si céphalées sévères EVA >= 7 ; énoxaparine 40 mg/j SC si alitement (>= 12 h après PL et sans hémorragie)",
+        "Escalade vers soins continus / unité neurovasculaire si déficit focal évolutif, GCS < 13, hypertension intracrânienne ou hypotension sévère ; monitorage H2–H6",
+        "Contrôler hémogramme/hémostase avant PL et imagerie cérébrale si AVC avant antiagrégants ou anticoagulation ; vérifier créatinine à H2–H6 si instabilité"
+       ],
+       [
+        "1re ligne — Traitement curatif de référence en hospitalisation",
+        "Pénicilline G cristalline sodique/potassique (Penicillin Grünenthal, AIPS n° 56271)",
+        "18–24 Mio UI/j IV répartis en 3–4 Mio UI IV toutes les 4 heures (ou perfusion IV continue après dose de charge) pendant 10 à 14 jours complets",
+        "Compléter éventuellement par 1 injection IM de benzathine-pénicilline G 2,4 Mio UI (Extencilline, AIPS n° 69765) à la fin des 14 j si durée > 1 an ou inconnue selon IUSTI",
+        "Adapter impérativement si DFG < 30 mL/min (réduire dose/espacer à q6–8h pour éviter neurotoxicité épileptogène) ; autorisée et obligatoire en grossesse"
+       ],
+       [
+        "Adjuvant inflammatoire urgent (syphilis oculaire sévère / névrite optique / otosyphilis)",
+        "Prednisone orale (Prednison, AIPS Swissmedic) + collyres dexaméthasone et mydriatiques si uvéite antérieure",
+        "Prednisone 40–60 mg/j (ou 1 mg/kg/j) PO débutée juste avant ou conjointement à la 1re dose de pénicilline G IV pendant 3 jours puis décroissance progressive sur 2–6 semaines selon spécialiste",
+        "JAMAIS administrée sans antibiothérapie IV efficace ; escalade vers bolus IV de méthylprednisolone uniquement sur décision ophtalmologique/neurologique dans cécité menaçante sous pénicilline",
+        "Surveillance glycémique, tensionnelle et protection gastrique ; ajustement avec prudence si hépatite ou diabète ; contrôles lampe à fente/OCT à 48–72 h"
+       ],
+       [
+        "2e ligne — Allergie non anaphylactique ou impossibilité d'administrer pénicilline G q4h",
+        "Ceftriaxone IV (Rocephin, AIPS n° 44625) — ou désensibilisation pénicilline en soins intensifs si allergie IgE sévère / grossesse",
+        "Ceftriaxone 2 g 1 fois par jour en perfusion intraveineuse (30 min) pendant 10 à 14 jours",
+        "Privilégier la désensibilisation rapide à la pénicilline G en cas de grossesse, d'allergie croisée aux bêta-lactamines ou d'échec sous ceftriaxone",
+        "Ne jamais perfuser dans la même tubulure que le Ringer-Lactate (précipitation calcique) ; surveiller bilan hépatique/biliaire si > 10 j ; suivi LCR à 6 mois systématique"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "ophtalmie",
+     "type": "rouge",
+     "label": "Ophtalmie néonatale",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une conjonctivite purulente du nouveau-né dans les premières semaines impose le prélèvement et la ceftriaxone en urgence.",
+     "si": "Le nouveau-né présente des paupières gonflées et un écoulement purulent abondant.",
+     "geste": "Le médecin prélève l'écoulement pour culture et PCR, lave l'œil au sérum physiologique, débute la ceftriaxone et traite la mère et son partenaire.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'enfant se contamine au passage dans la filière génitale.",
+      "cascade": "Le gonocoque traverse l'épithélium cornéen intact.",
+      "consequence_cible": "La cornée s'ulcère et peut perforer en quelques jours."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Ophtalmie néonatale gonococcique ou à Chlamydia",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Schéma médicamenteux et spécialité suisse (AIPS)",
+       "Posologie exacte et modalités d'administration",
+       "Critères d'escalade, incompatibilités vitales et durée",
+       "Adaptations néonatales (bilirubine, calcium, DFG) et suivi obligatoire"
+      ],
+      "lignes": [
+       [
+        "Soins oculaires locaux universels immédiats + stabilisation si sepsis néonatal",
+        "Lavages stériles NaCl 0,9 % ; si sepsis : VVP + NaCl 0,9 % 10–20 mL/kg (JAMAIS Ringer-Lactate si ceftriaxone !) + O2 SpO2 92–96 % + Dafalgan pédiatrique (AIPS n° 46206)",
+        "Lavages doux des deux yeux toutes les heures initialement puis q2–4h au NaCl 0,9 % ; paracétamol 7,5–10 mg/kg/dose selon âge gestationnel (max 30–40 mg/kg/j la 1re semaine)",
+        "Escalade immédiate vers soins intensifs néonataux et bilan septique complet (hémocultures + PL) devant fièvre, hypothermie, refus de boire ou ulcère cornéen",
+        "Interdiction absolue de pansement occlusif oculaire et de tout collyre corticoïde ; monitorage continu H2–H6 si sepsis néonatal"
+       ],
+       [
+        "1re ligne — Ophtalmie gonococcique isolée (nouveau-né à terme, sans ictère ni calcium IV)",
+        "Ceftriaxone (Rocephin, AIPS n° 44625)",
+        "25 à 50 mg/kg en dose unique par voie IV ou IM (dose maximale absolue 125–250 mg selon poids/protocole)",
+        "Si atteinte systémique (sepsis, arthrite, méningite) : passage immédiat à schéma multi-jours (préférer céfotaxime IV pendant 7 à 14 jours)",
+        "CONTRE-INDICATION VITALE : JAMAIS avec soluté calcique ou Ringer-Lactate IV dans les 48 h (précipité mortel poumon/rein) ni si hyperbilirubinémie/ictère ou prématurité ! Examen ophtalmologique quotidien"
+       ],
+       [
+        "1re ligne bis / 2e ligne vitale — Ophtalmie gonococcique avec ictère, prématurité, calcium IV ou sepsis",
+        "Céfotaxime (Claforan selon Compendium.ch / AIPS Swissmedic)",
+        "100 mg/kg en dose unique IV ou IM (forme oculaire isolée) OU 25–50 mg/kg IV toutes les 12 h (< J7) puis toutes les 8 h (>= J7) pendant 7 jours (10–14 j si méningite)",
+        "Choix obligatoire de sécurité dès le moindre doute sur la bilirubine, un apport calcique IV concomitant ou une prématurité",
+        "Adapter l'intervalle si DFG néonatal altéré ou asphysie périnatale ; pas de compétition avec la bilirubine ni précipitation calcique"
+       ],
+       [
+        "1re ligne — Ophtalmie à Chlamydia trachomatis (traitement systémique oral obligatoire)",
+        "Érythromycine orale (Compendium.ch) OU Azithromycine suspension buvable (Zithromax, AIPS n° 53488)",
+        "Érythromycine base/éthylsuccinate 50 mg/kg/j PO en 4 prises pendant 14 jours OU Azithromycine 20 mg/kg/j PO en 1 prise par jour pendant 3 jours",
+        "2e cure de 14 j d'érythromycine ou switch azithromycine si récidive conjonctivale (échec ~15–20 % sous 1re cure érythromycine) ; couvrir aussi Chlamydia si PCR en attente",
+        "ALERTE PARENTS OBLIGATOIRE : surveiller tout vomissement en jet pour dépister une sténose hypertrophique du pylore durant les 4 semaines suivant le macrolide"
+       ]
+      ],
+      "fichier": "DX.17.json"
+     }
+    },
+    {
+     "id": "orchi",
+     "type": "rouge",
+     "label": "Orchi-épididymite purulente ou arthrite gonococcique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur scrotale fébrile progressive impose l'échographie Doppler ; une douleur brutale sans fièvre impose d'abord d'exclure la torsion.",
+     "si": "L'homme présente une douleur et une tuméfaction scrotales avec fièvre, ou une arthrite avec pustules cutanées.",
+     "geste": "Le médecin exclut une torsion testiculaire, prélève urètre et urine, débute ceftriaxone et doxycycline et ponctionne une articulation gonflée.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le germe remonte de l'urètre par le canal déférent ou diffuse dans le sang.",
+      "cascade": "Il enflamme l'épididyme ou la synoviale.",
+      "consequence_cible": "L'épididyme cicatrise et menace la fertilité ; l'articulation se détruit."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Orchi-épididymite aiguë purulente ou arthrite gonococcique",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Schéma médicamenteux et spécialité suisse (AIPS)",
+       "Posologie exacte et modalités d'administration",
+       "Critères d'escalade, geste local et durée",
+       "Adaptations (DFG, foie, allergie) et suivi obligatoire"
+      ],
+      "lignes": [
+       [
+        "Stabilisation immédiate en urgence (sepsis fébrile, douleur aiguë sévère ou choc)",
+        "Voie veineuse périphérique (VVP) + Soluté Ringer-Lactate + O2 + Dafalgan (AIPS n° 46206) +/- Morphine HCl Sintetica (AIPS n° 42882) + Clexane (AIPS n° 49456)",
+        "Ringer-Lactate 500 mL IV en 15–30 min si PAS < 90 mmHg ; O2 titré pour SpO2 92–96 % ; paracétamol 1 g IV/PO q6h ; morphine 2–3 mg IV/5 min si EVA >= 7 ; énoxaparine 40 mg/j SC si alitement hospitalier",
+        "Exploration urologique immédiate si doute torsion ; drainage chirurgical si abcès scrotal ; réévaluation dès H2–H6 si instabilité en soins aigus",
+        "Respecter l'incompatibilité ceftriaxone + Ringer-Lactate sur une même tubulure ; éviter AINS en cas de déshydratation ou sepsis"
+       ],
+       [
+        "1re ligne — Orchi-épididymite aiguë IST probable (< 35 ans ou partenaire multiple)",
+        "Ceftriaxone (Rocephin, AIPS n° 44625) + Doxycycline (Doxycyclin-Mepha, AIPS n° 65952) + mesures locales",
+        "Ceftriaxone 1 g IM (ou IV) en dose unique à J0 + Doxycycline 100 mg 2x/j PO pendant 10 à 14 jours ; repos au lit, suspensoir scrotal, froid local protégé",
+        "Hospitalisation et passage IV ou drainage chirurgical si absence d'amélioration à 48–72 h, fièvre élevée persistante, vomissements ou abcès échographique",
+        "Aucune adaptation rénale nécessaire pour doxycycline ni ceftriaxone dose unique ; réévaluation obligatoire à 48–72 h et traitement des partenaires"
+       ],
+       [
+        "1re ligne — Arthrite gonococcique septique / Infection gonococcique disséminée (DGI)",
+        "Ceftriaxone IV (Rocephin, AIPS n° 44625) +/- Doxycycline (AIPS n° 65952) + Drainage articulaire",
+        "Ceftriaxone 1 à 2 g IV 1x/j pendant 7 à 14 jours (+ doxycycline 100 mg 2x/j x 7 j si Chlamydia non exclue) + ponctions évacuatrices quotidiennes ou lavage arthroscopique",
+        "Lavage arthroscopique urgent si épanchement abondant du genou/hanche/épaule ou non-amélioration en 48 h ; relais oral céfixime possible uniquement après 24–48 h de franche amélioration si souche prouvée sensible",
+        "Surveillance hépatique et biliaire si ceftriaxone IV 14 jours ; suivi rhumatologique/infectiologique rapproché et mobilisation physiothérapeutique dès sédation"
+       ],
+       [
+        "2e ligne — Orchi-épididymite > 35 ans / entérobactéries ou allergie sévère pénicilline/céphalosporine",
+        "Lévofloxacine (Tavanic) ou Ciprofloxacine (Ciproxine, AIPS n° 47795) si E. coli ; Gentamicine + Azithromycine/Doxycycline si IST allergique",
+        "Entérobactérie (après ECBU) : lévofloxacine 500 mg 1x/j PO ou ciprofloxacine 500 mg 2x/j PO x 10–14 j (si doute gonocoque associer ceftriaxone d'abord !) ; Allergie sévère IST : gentamicine 240 mg IM + azithromycine 2 g PO puis doxycycline 100 mg 2x/j x 14 j",
+        "Passage ceftriaxone IV ou ertapénème sur avis infectiologique en cas d'arthrite gonococcique chez un patient allergique sévère aux céphalosporines",
+        "Adapter strictement lévofloxacine, ciprofloxacine et gentamicine au DFG ; éviter fluoroquinolone seule en 1re intention chez < 35 ans (résistance gonococcique > 50 %)"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Écoulement, urétrite et cervicite",
+   "question": "Un écoulement ou des brûlures relèvent-ils de Chlamydia, du gonocoque, de Mycoplasma genitalium ou de Trichomonas ?",
+   "noeuds": [
+    {
+     "id": "gono",
+     "type": "profil",
+     "label": "Gonorrhée",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un écoulement urétral purulent abondant chez l'homme signe souvent une gonorrhée et impose la ceftriaxone avec dépistage associé.",
+     "si": "L'homme présente un écoulement jaune abondant et des brûlures quelques jours après un rapport ; la femme reste souvent asymptomatique.",
+     "geste": "Le médecin prélève par PCR et culture avant traitement, administre la ceftriaxone, traite les partenaires et dépiste VIH et syphilis.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les pili du gonocoque s'attachent à l'épithélium et le traversent.",
+      "cascade": "Les polynucléaires affluent et forment le pus.",
+      "consequence_cible": "L'infection monte vers l'épididyme ou les trompes, ou diffuse aux articulations."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Infection à Neisseria gonorrhoeae (gonorrhée)",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée, relais et partenaires",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Gonorrhée urogénitale, rectale ou pharyngée non compliquée",
+        "Ceftriaxone 1 g IM (solvant lidocaïne 1 %) ou IV (sans lidocaïne) en dose unique (Rocephin, AIPS n° 44625) ; ajouter doxycycline 100 mg PO 2×/j × 7 j (AIPS n° 65952) si Chlamydia non exclue",
+        "Prélèvement impératif de culture + antibiogramme avant injection si symptomatique ; note examen : FI suisse cite 0,25 g mais standard actuel = 1 g.",
+        "Dose unique injectable ; traitement simultané des partenaires des 60 derniers jours et abstinence stricte de 7 jours.",
+        "Surveiller douleur locale IM ; ne jamais injecter la lidocaïne en IV ; test de contrôle à 2 semaines si localisation pharyngée."
+       ],
+       [
+        "2e ligne — Allergie grave aux céphalosporines ou refus d'injection",
+        "Allergie sévère bêta-lactamines : gentamicine 240 mg IM unique + azithromycine 2 g PO unique (AIPS n° 53488) ; si sensibilité prouvée à l'antibiogramme : ciprofloxacine 500 mg PO unique (Ciproxine, AIPS n° 47795)",
+        "Ciprofloxacine strictement interdite sans antibiogramme prouvant sensibilité ; céfixime 400 mg PO unique uniquement si refus absolu d'injection (faible efficacité pharyngée).",
+        "Dose unique ; azithromycine 2 g souvent fractionnée ou accompagnée d'antiémétique pour tolérance digestive.",
+        "Test de contrôle OBLIGATOIRE à 2 semaines après tout schéma alternatif sans ceftriaxone ; surveiller QTc sous fluoroquinolone/macrolide."
+       ],
+       [
+        "2e ligne — Femme enceinte ou allaitante",
+        "Ceftriaxone 1 g IM ou IV en dose unique (AIPS n° 44625) + azithromycine 1 g PO unique si Chlamydia non exclue",
+        "Traitement immédiat à tout trimestre pour prévenir rupture des membranes, chorioamniotite et ophtalmie néonatale.",
+        "Dose unique ; traiter impérativement le partenaire et contrôler à 2 semaines.",
+        "Doxycycline et ciprofloxacine contre-indiquées durant la grossesse ; déclaration obligatoire médecin + laboratoire."
+       ],
+       [
+        "3e ligne — Infection gonococcique disséminée (IGD), arthrite septique et ophtalmie néonatale",
+        "IGD / arthrite : ceftriaxone 1–2 g IV 1×/j + doxycycline 100 mg 2×/j × 7 j ; Ophtalmie néonatale : ceftriaxone 25–50 mg/kg IV/IM unique (max 125–250 mg) + lavages oculaires NaCl 0,9 %",
+        "Hospitalisation urgente devant fièvre, pustules, ténosynovite, arthrite purulente ou conjonctivite néonatale ; drainage articulaire si épanchement purulent.",
+        "IGD : 7–14 j (relais oral guidé par antibiogramme possible après 48 h d'amélioration) ; méningite : 10–14 j ; endocardite : 4 semaines.",
+        "Chez le nouveau-né sous ceftriaxone : interdiction absolue de perfusion calcique (Ringer-Lactate) et avis ophtalmologique urgent."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "chlam",
+     "type": "profil",
+     "label": "Infection à Chlamydia trachomatis",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une cervicite ou une urétrite discrète, souvent asymptomatique, relève de la PCR et de la doxycycline.",
+     "si": "La patiente présente des pertes, des saignements après les rapports ou aucun symptôme ; l'homme ressent une brûlure discrète.",
+     "geste": "Le médecin prélève par PCR sur urine ou frottis, prescrit la doxycycline, traite les partenaires et contrôle la guérison chez la femme enceinte.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Chlamydia vit à l'intérieur des cellules épithéliales et alterne deux formes.",
+      "cascade": "L'ectopie cervicale des jeunes femmes expose les cellules cibles.",
+      "consequence_cible": "L'infection silencieuse monte vers les trompes et menace la fertilité."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Infection génitale à Chlamydia trachomatis",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée, relais et partenaires",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Chlamydiose urogénitale, pharyngée ou rectale simple (hors grossesse)",
+        "Doxycycline 100 mg PO 2×/j (Doxycyclin-Mepha, AIPS n° 65952) ; antalgie par paracétamol 1 g PO q6h si dysurie ou douleur pelvienne modérée",
+        "Dès positivité TAAN ou traitement probabiliste ciblé si urétrite/cervicite franche ou partenaire positif ; exclure co-infection gonococcique.",
+        "7 jours stricts ; traitement simultané de tous les partenaires actuels et abstinence sexuelle de 7 jours.",
+        "Avaler debout/assis avec un grand verre d'eau ; protection solaire (photosensibilité) ; pas de TOC avant 4 semaines."
+       ],
+       [
+        "1re ligne grossesse et 2e ligne — Femme enceinte, allaitement ou mauvaise adhésion",
+        "Azithromycine 1 g PO dose unique (Zithromax, AIPS n° 53488) ; alternative en grossesse : amoxicilline 500 mg PO 3×/j (Compendium.ch)",
+        "Tétracyclines évitées durant la grossesse selon CFSS/AIPS ; azithromycine préférée en dose supervisée si risque de non-observance.",
+        "Dose unique (azithromycine) ou 7 jours (amoxicilline) ; traitement simultané et abstinence 7 jours du partenaire.",
+        "Test de contrôle (TOC) par TAAN OBLIGATOIRE à 4 semaines chez toute femme enceinte ; surveiller QTc si facteurs de risque."
+       ],
+       [
+        "2e ligne — Allergie double ou localisation rectale invasive LGV (sérovars L1–L3)",
+        "LGV rectale : doxycycline 100 mg PO 2×/j pendant 21 jours ; allergie tétracycline+macrolide : lévofloxacine 500 mg PO 1×/j × 7 j",
+        "Prolongation immédiate à 21 jours si génotypage rectal L1–L3 positif, proctite ulcéreuse ou bubons inguinaux.",
+        "21 jours (LGV) ou 7 jours (fluoroquinolone de recours) ; réévaluer partenaire et statut VIH/PrEP.",
+        "Surveiller tendinopathie et intervalle QTc sous lévofloxacine ; contrôle clinique à la fin des 3 semaines si LGV."
+       ],
+       [
+        "3e ligne — Complications ascendantes (PID, orchi-épididymite) et ophtalmie/pneumonie néonatale",
+        "PID/épididymite : ceftriaxone 1 g IM/IV unique (AIPS n° 44625) + doxycycline 100 mg 2×/j (+/- métronidazole 500 mg 2×/j si MIP) ; Nouveau-né : érythromycine 50 mg/kg/j en 4 prises ou azithromycine 20 mg/kg/j",
+        "Douleur pelvienne fébrile (cri du col), épididymite aiguë (< 35 ans) ou conjonctivite/pneumonie néonatale J5–J14.",
+        "10 à 14 jours (adulte) ; 14 jours érythromycine ou 3 jours azithromycine (nouveau-né) ; traiter mère et partenaire.",
+        "Hospitalisation si MIP sévère ; surveiller sténose hypertrophique du pylore chez le nourrisson traité par macrolide."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "mgen",
+     "type": "profil",
+     "label": "Infection à Mycoplasma genitalium",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une urétrite qui persiste après doxycycline fait rechercher Mycoplasma genitalium et ses mutations de résistance.",
+     "si": "Le patient garde des brûlures ou un écoulement malgré un traitement bien pris.",
+     "geste": "Le médecin demande la PCR avec recherche de résistance aux macrolides, débute la doxycycline puis choisit l'azithromycine ou la moxifloxacine selon la résistance.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Mycoplasma n'a pas de paroi et échappe aux bêtalactamines.",
+      "cascade": "Une seule mutation ribosomale le rend résistant aux macrolides.",
+      "consequence_cible": "L'urétrite persiste et l'infection peut monter vers le pelvis."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Infection à Mycoplasma genitalium résistante",
+      "colonnes": [
+       "Ligne / Statut de résistance",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée, relais séquentiel et partenaire",
+       "Surveillance et précautions critiques"
+      ],
+      "lignes": [
+       [
+        "Phase 1 systématique — Réduction initiale d'inoculum (avant résultat génotypique)",
+        "Doxycycline 100 mg PO 2×/j (Doxycyclin-Mepha, AIPS n° 65952) ; antalgie par paracétamol 1 g PO q6h (Dafalgan, AIPS n° 46206)",
+        "Débutée immédiatement devant toute urétrite/cervicite non gonococcique symptomatique pendant 7 jours en attendant PCR + génotypage 23S.",
+        "7 jours consécutifs ; ne jamais utiliser l'azithromycine 1 g unique en probabiliste initial ; abstinence sexuelle stricte.",
+        "Prendre avec grand verre d'eau assis/debout ; protection solaire ; grossesse et enfant < 8 ans contre-indiqués."
+       ],
+       [
+        "Phase 2 (1re ligne) — Souche SENSIBLE aux macrolides (absence de mutation 23S ARNr)",
+        "Azithromycine PO (Zithromax, AIPS n° 53488) : 1 g le jour 1 puis 500 mg 1×/j les jours 2 et 3 (ou J2–J4, total 2–2,5 g)",
+        "Enchaînée immédiatement dès J8 après les 7 jours de doxycycline si la PCR génotypique confirme l'absence de mutation de résistance macrolide.",
+        "3 à 4 jours (après les 7 j de doxycycline) ; traiter le partenaire sexuel actuel avec le même schéma ; abstinence jusqu'à fin complète.",
+        "Surveiller tolérance digestive et allongement QTc si facteurs de risque ; contrôle PCR à 3–4 semaines uniquement si symptômes persistants."
+       ],
+       [
+        "Phase 2 (2e ligne / Standard résistance) — Souche RÉSISTANTE aux macrolides (mutation 23S présente)",
+        "Moxifloxacine 400 mg PO 1×/j (Avalox, AIPS n° 55213) pendant 7 jours (urétrite/cervicite) ou 14 jours (MIP / épididymite)",
+        "Indiquée dès que la mutation 23S ARNr est détectée (40–75 % des cas en Suisse) ou après échec prouvé d'azithromycine ; proscrite en grossesse.",
+        "7 jours (non compliquée) ou 14 jours (atteinte pelvienne ou épididymaire) après les 7 j de doxycycline ; traiter partenaire actuel.",
+        "CONTRE-INDICATIONS : grossesse, allaitement, < 18 ans, tendinopathie antérieure, QT long ; alerter sur douleurs tendineuses achilléennes."
+       ],
+       [
+        "3e ligne spécialisée — Double résistance (échec moxifloxacine / mutation parC) ou grossesse symptomatique",
+        "Minocycline 100 mg PO 2×/j × 14 jours (Compendium.ch / AIPS) OU Pristinamycine 1 g PO 4×/j × 10 jours (importation spécialisée) ; Grossesse si sensible : azithromycine étendue",
+        "Uniquement après vérification de l'observance, exclusion de réexposition auprès du partenaire et avis infectiologique hospitalier suisse.",
+        "10 à 14 jours sous supervision spécialisée ; en grossesse avec souche résistante pauci-symptomatique, discuter report post-partum.",
+        "Minocycline : vertiges/photosensibilité et contre-indication grossesse ; test de guérison PCR obligatoire >= 3–4 semaines après 3e ligne."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "trich",
+     "type": "profil",
+     "label": "Trichomonase",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des pertes jaune-vert spumeuses et malodorantes avec irritation vulvaire évoquent une trichomonase.",
+     "si": "La patiente présente des pertes abondantes, verdâtres et mousseuses avec prurit et brûlures.",
+     "geste": "Le médecin confirme par PCR ou examen direct, prescrit le métronidazole, traite le partenaire et interdit l'alcool pendant le traitement.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Trichomonas réduit les lactobacilles et lèse la muqueuse par contact.",
+      "cascade": "Les polynucléaires affluent et les pertes deviennent purulentes.",
+      "consequence_cible": "Chez la femme enceinte, l'infection expose à l'accouchement prématuré."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Trichomonase urogénitale",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée, calendrier et partenaires",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Femme (hors allergie)",
+        "Métronidazole 500 mg PO 2×/j (Flagyl, AIPS n° 26313) ; ou alternative en prise supervisée : métronidazole 2 g PO dose unique (ou ornidazole 1,5 g / tinidazole 2 g dose unique)",
+        "Supériorité démontrée du schéma 7 jours chez la femme (taux d'échec presque divisé par 2 vs dose unique) ; traite aussi une vaginose associée.",
+        "7 jours (500 mg 2×/j) ; traitement SIMULTANÉ du partenaire (2 g dose unique ou 7 j) et abstinence jusqu'à fin des cures + 7 j.",
+        "ALCOOL STRICTEMENT INTERDIT pendant cure + 48 h (effet antabuse) ; retesting PCR à 3 mois chez la femme ; vérifier compatibilité grossesse/allaitement."
+       ],
+       [
+        "1re ligne — Homme ou grossesse symptomatique",
+        "Chez l'homme : métronidazole 2 g PO dose unique (4 cp de 500 mg) ; chez la femme enceinte : métronidazole 2 g PO dose unique OU 500 mg 2×/j × 5–7 j (Flagyl, AIPS n° 26313)",
+        "Traitement oral systématique y compris dès le 1er trimestre si femme enceinte symptomatique (prévention prématurité) ; topiques vaginaux inefficaces.",
+        "Prise unique ou 5–7 j ; traiter partenaire simultané ; si allaitement et dose 2 g, éventuel arrêt temporaire 12–24 h par prudence.",
+        "Vérifier absence d'interactions (antivitamines K, lithium) ; uriner et éviter l'alcool ; bilan complet des co-infections IST conjoint."
+       ],
+       [
+        "2e et 3e ligne — Échec prouvé hors réinfection ou hypersensibilité",
+        "2e ligne (si échec dose 2 g) : métronidazole 500 mg PO 2×/j × 7 j ; 3e ligne (résistance vraie sans réexposition) : métronidazole ou tinidazole 2 g PO 1×/j × 7 jours",
+        "Uniquement après avoir vérifié l'observance complète et exclu toute réexposition auprès d'un partenaire non traité ; escalade vers forte dose prolongée 7 j.",
+        "7 jours pleins ; traiter le partenaire au même schéma renforcé ; si échec répété -> avis infectiologue (désensibilisation si allergie vraie).",
+        "Surveillance tolérance neurologique et digestive sous fortes doses (goût métallique, nausées, rares neuropathies) ; contrôle PCR à 3–4 semaines si symptômes persistants."
+       ],
+       [
+        "3e ligne / Allergie IgE vraie ou néonatale — Désensibilisation ou traitement pédiatrique",
+        "Allergie IgE prouvée : protocole hospitalier de désensibilisation orale rapide au métronidazole (paliers progressifs sur 4–6 h) ; Nouveau-né symptomatique (> 1 sem) : métronidazole 15 mg/kg/j PO divisé en 2–3 prises × 5–7 j",
+        "Allergie anaphylactique vraie aux 5-nitro-imidazolés ou vaginite/infection urinaire néonatale confirmée par PCR après passage vaginal maternel.",
+        "Surveillance hospitalière continue en unité d'allergologie lors de la désensibilisation ; éviter acide borique intravaginal en grossesse (sauvetage topique hors grossesse uniquement).",
+        "Contrôle clinique et PCR à 3–4 semaines si forme résistante ; traiter systématiquement la mère et son partenaire en situation néonatale."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Ulcération anogénitale et rectite",
+   "question": "Un ulcère ou une rectite relèvent-ils de la syphilis, de l'herpès, du chancre mou ou de la lymphogranulomatose ?",
+   "noeuds": [
+    {
+     "id": "syphilis",
+     "type": "profil",
+     "label": "Syphilis",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un ulcère indolore et induré ou une éruption palmoplantaire imposent les sérologies et la benzathine pénicilline.",
+     "si": "Le patient présente un chancre indolore à fond propre, puis parfois une éruption des paumes et des plantes.",
+     "geste": "Le médecin demande TPPA et VDRL, administre la benzathine pénicilline selon le stade, dépiste le VIH et déclare le cas.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Treponema pallidum diffuse dans le sang avant même l'apparition du chancre.",
+      "cascade": "L'endartérite et l'infiltrat périvasculaire durcissent l'ulcère.",
+      "consequence_cible": "Sans traitement, la maladie évolue vers les stades tardifs et l'atteinte neurologique."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Syphilis (primaire, secondaire ou latente)",
+      "colonnes": [
+       "Ligne / Stade clinique",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée, partenaires et mesures associées",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Syphilis précoce (< 1 an : primaire, secondaire, latente précoce)",
+        "Benzathine benzylpénicilline G 2,4 millions UI IM profonde (Extencilline, AIPS n° 69765) ; paracétamol 1 g PO/IV q6h (max 4 g/j) si réaction de Jarisch-Herxheimer ; hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV si fièvre/asthénie marquée",
+        "Initiation < 24 h après vérification des contre-indications (allergies, grossesse, DFG si alternative) ; répartir 1,2 Mio UI dans chaque fesse.",
+        "Dose unique IM ; abstinence 14 jours et traitement épidémiologique simultané des partenaires des 3 derniers mois (6 mois si secondaire).",
+        "NE JAMAIS INJECTER EN IV ; prévenir de la réaction de Jarisch-Herxheimer ; contrôle quantitatif VDRL/RPR à 3, 6 et 12 mois (baisse >= 4×)."
+       ],
+       [
+        "1re ligne — Syphilis tardive (> 1 an), latente indéterminée ou tertiaire non neuro",
+        "Benzathine benzylpénicilline G 2,4 millions UI IM une fois par semaine aux jours 1, 8 et 15 (Extencilline, AIPS n° 69765)",
+        "Toute sérologie positive sans preuve d'acquisition < 1 an ; respecter intervalle strict de 7 jours (recommencer si > 9–10 j, surtout en grossesse).",
+        "3 semaines (3 injections) ; dépistage partenaires sur 12 mois ; déclaration obligatoire médecin + laboratoire.",
+        "Contrôle clinique et VDRL/RPR à 3, 6, 12 et 24 mois ; baisse parfois plus lente ou état sérofast à très bas titre."
+       ],
+       [
+        "2e ligne — Allergie prouvée aux pénicillines (HORS grossesse et HORS neurosyphilis)",
+        "Doxycycline 100 mg PO 2×/j (Doxycyclin-Mepha, AIPS n° 65952) ; ou ceftriaxone 1 g/j IM/IV × 10–14 j (AIPS n° 44625) si allergie non anaphylactique aux céphalosporines",
+        "Uniquement si allergie vraie documentée et absence d'atteinte neurologique, oculaire ou otique ; azithromycine 2 g proscrite (résistances 23S).",
+        "14 jours (syphilis précoce < 1 an) ; 28 jours (syphilis tardive ou indéterminée) ; réévaluation observance à 48–72 h.",
+        "Si allergie pénicilline chez la FEMME ENCEINTE : désensibilisation hospitalière obligatoire puis pénicilline G (seule efficace pour le fœtus)."
+       ],
+       [
+        "3e ligne et urgences — Neurosyphilis, syphilis oculaire, otique ou congénitale",
+        "Benzylpénicilline sodique cristalline IV 18–24 millions UI/j soit 3–4 Mio UI q4h (Penicillin Grünenthal, AIPS n° 56271) ; 2e ligne : ceftriaxone 2 g IV 1×/j × 10–14 j sur avis infectiologique",
+        "Hospitalisation urgente devant céphalées, baisse visuelle, uvéite, surdité ou déficit focal ; sécuriser constantes vitales et bilan créatinine/NFS/CRP/électrolytes à 24–72 h.",
+        "10 à 14 jours IV continus ; corticoïdes parfois associés dans uvéite/otite sévère sous couverture antibiotique.",
+        "Contrôle LCR à 6 mois si pléiocytose initiale et suivi ophtalmologique/audiométrique ; surveiller taux sérique en cas d'insuffisance rénale."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "herpes",
+     "type": "profil",
+     "label": "Herpès génital",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des vésicules douloureuses en bouquet puis des érosions évoquent un herpès génital et imposent la PCR et le valaciclovir.",
+     "si": "Le patient présente des vésicules douloureuses qui s'ouvrent en ulcérations, parfois avec fièvre et adénopathies.",
+     "geste": "Le médecin prélève la PCR sur une lésion, prescrit le valaciclovir, recherche une rétention urinaire et informe sur les récurrences.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus se réplique dans l'épithélium génital.",
+      "cascade": "Il remonte le long des nerfs jusqu'aux ganglions sacrés et s'y cache.",
+      "consequence_cible": "Il se réactive périodiquement et peut se transmettre au nouveau-né."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Herpès génital (HSV-1 / HSV-2)",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée, relais et prévention transmission",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Primo-infection herpétique génitale (immunocompétent)",
+        "Valaciclovir 500 mg PO 2×/j (Valtrex, AIPS n° 53116) ; ou aciclovir 400 mg PO 3×/j / 200 mg 5×/j (AIPS n° 53668) ; antalgie par paracétamol 1 g q6h et gel lidocaïne topique avant miction",
+        "Débuter immédiatement dans les 72 h après prélèvement PCR sans attendre le résultat ; bains de siège tièdes ; pas d'antibiotique ni crème aciclovir.",
+        "10 jours (prolonger jusqu'à cicatrisation complète si lésions encore actives) ; abstinence jusqu'à guérison complète.",
+        "Adapter impérativement la dose si DFGe < 30 mL/min ; rechercher rétention d'urine (Elsberg) et méningite si céphalées."
+       ],
+       [
+        "1re ligne — Poussée récurrente et traitement suppressif quotidien",
+        "Poussée : valaciclovir 500 mg PO 2×/j × 3–5 j (FI Valtrex = 5 j ; IUSTI 2024 = 3 j) ou famciclovir 1000 mg 2×/j × 1 j (Famvir, AIPS n° 52693) ; Suppressif : valaciclovir 500 mg PO 1×/j",
+        "Ordonnance de réserve pour auto-traitement dès prodromes (< 24 h) ; traitement suppressif indiqué dès >= 6 récurrences/an ou prévention partenaire séronégatif.",
+        "3–5 j (épisodique) ; 6–12 mois réévalués (suppressif, diminue récidives de 70–80 % et transmission de ~50 %).",
+        "Valaciclovir 1000 mg/j si > 10 poussées/an ou immunodépression ; hydratation orale maintenue ; usage du préservatif conseillé."
+       ],
+       [
+        "2e ligne — Formes sévères (rétention urinaire, méningite, immunodéprimé) et grossesse",
+        "Hospitalisation : aciclovir 5–10 mg/kg IV q8h (10 mg/kg si encéphalite/immunodépression) avec hyperhydratation IV ; Grossesse >= 36 SA (antécédent récurrent) : aciclovir 400 mg 3×/j ou valaciclovir 500 mg 2×/j PO",
+        "Escalade IV si vomissements, syndrome d'Elsberg avec sondage, méningite lymphocytaire ou lésions nécrotiques extensives ; césarienne si lésions/prodromes au travail ou primo-infection < 6 sem.",
+        "IV jusqu'à amélioration franche puis relais valaciclovir PO pour total 10–14 j (21 j si encéphalite) ; grossesse jusqu'à l'accouchement.",
+        "Surveiller créatinine sérique sous aciclovir IV (prévenir cristallurie tubulaire) et confusion neurotoxique si DFGe abaissé."
+       ],
+       [
+        "3e ligne — Souche résistante à l'aciclovir chez l'immunodéprimé sévère",
+        "Foscarnet sodique IV 40 mg/kg q8h ou 60 mg/kg q12h (Foscavir, ch.oddb.org) ou cidofovir IV sur avis infectiologique spécialisé (essais pritélivir PRIOH-1)",
+        "Absence de cicatrisation malgré 10 jours de valaciclovir plein bien absorbé ; confirmer mutation UL23 (thymidine kinase) / UL30 par génotypage.",
+        "10 à 21 jours jusqu'à réépithélialisation complète.",
+        "Monitoring étroit créatinine, calcémie, magnésémie et kaliémie sous foscarnet ; hydratation saline préalable obligatoire."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "chancre",
+     "type": "profil",
+     "label": "Chancre mou",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un ulcère douloureux, sale et saignant avec bubon inguinal fluctuant évoque un chancre mou après un séjour en zone d'endémie.",
+     "si": "Le patient présente un ulcère génital douloureux à bords irréguliers et un ganglion inguinal gonflé qui ramollit.",
+     "geste": "Le médecin prélève pour PCR, exclut la syphilis et l'herpès, prescrit l'azithromycine en dose unique supervisée et ponctionne le bubon fluctuant.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les toxines de Haemophilus ducreyi tuent les cellules épithéliales.",
+      "cascade": "Le derme néovascularisé saigne au moindre contact.",
+      "consequence_cible": "Le bubon peut se rompre et fistuliser."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Chancre mou (Haemophilus ducreyi)",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée, gestes locaux et partenaires",
+       "Surveillance et précautions critiques"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Chancre mou non compliqué (y compris grossesse et allaitement)",
+        "Azithromycine 1 g PO dose unique supervisée (Zithromax, AIPS n° 53488) OU Ceftriaxone 250 mg (ou 500 mg–1 g) IM dose unique (Rocephin, AIPS n° 44625)",
+        "Initiation dès les prélèvements si suspicion forte d'importation ; si syphilis non exclue cliniquement, associer benzathine-pénicilline G 2,4 Mio UI IM (Extencilline, AIPS n° 69765).",
+        "Prise unique ; antalgie par paracétamol 1 g q6h (Dafalgan, AIPS n° 46206) +/- lidocaïne gel 2 % ; traiter partenaires des 10–14 derniers jours ; abstinence jusqu'à cicatrisation complète.",
+        "Réévaluation clinique obligatoire à J7 : disparition douleur en 48 h, cicatrisation en 1–2 semaines ; contrôle VIH et syphilis à 6 semaines."
+       ],
+       [
+        "2e ligne — Allergie / intolérance aux schémas de 1re ligne ou échec ciblé",
+        "Hors grossesse : Ciprofloxacine 500 mg PO 2×/j (Ciproxine, AIPS n° 47795) ; Pendant grossesse si allergie double : Érythromycine base 500 mg PO 3–4×/j (Compendium.ch / AIPS Swissmedic)",
+        "Allergie prouvée aux macrolides et céphalosporines, ou persistance sans amélioration à J7 après exclusion d'une co-infection HSV/syphilis/VIH.",
+        "3 jours (ciprofloxacine) ou 7 jours (érythromycine) ; ne JAMAIS utiliser doxycycline ni cotrimoxazole (résistances plasmidiques).",
+        "Ciprofloxacine contre-indiquée en grossesse, allaitement et < 18 ans (risque tendinopathie) ; érythromycine souvent mal tolérée sur le plan gastrique."
+       ],
+       [
+        "3e ligne et complications — Bubon fluctuant, VIH sévère ou chancre phagédénique surinfecté",
+        "Bubon : ponction évacuatrice à l'aiguille 18G en peau saine (répétée si besoin) ; Surinfection anaérobie phagédénique : élargir par ceftriaxone 1–2 g/j IV + métronidazole 500 mg 3×/j (Flagyl, AIPS n° 26313)",
+        "Bubon tendu fluctuant menaçant rupture cutanée ; sujet VIH+ avec CD4 < 200/µL (surveillance très étroite voire cure de 3–7 j préférée à la dose unique) ; extension nécrotique.",
+        "JAMAIS d'incision ouverte au bistouri ni de méchage du bubon ; soins locaux stériles doux au sérum physiologique ; posthectomie différée à froid si phimosis cicatriciel.",
+        "En cas d'hospitalisation pour phagédénisme fébrile : constantes vitales, hydratation IV, culture de plaie et bilan VIH/CD4 complet."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "lgv",
+     "type": "profil",
+     "label": "Lymphogranulomatose vénérienne rectale",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rectite avec ténesme et écoulement chez un homme ayant des rapports avec des hommes impose la PCR Chlamydia avec génotypage.",
+     "si": "Le patient présente des douleurs rectales, un écoulement purulent ou sanglant et un ténesme.",
+     "geste": "Le médecin prélève une PCR rectale avec recherche de sérovar L, prescrit la doxycycline prolongée et dépiste VIH et syphilis.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les sérovars L de Chlamydia infiltrent les macrophages et les ganglions.",
+      "cascade": "Une inflammation granulomateuse traverse la paroi rectale.",
+      "consequence_cible": "Des fistules, des abcès et une sténose rectale peuvent mimer une maladie de Crohn."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Lymphogranulomatose vénérienne (LGV) rectale",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée, couverture associée et partenaires",
+       "Surveillance et précautions critiques"
+      ],
+      "lignes": [
+       [
+        "1re ligne — LGV rectale, pharyngée ou ganglionnaire confirmée ou proctite aiguë suspecte",
+        "Doxycycline 100 mg PO 2×/j (Doxycyclin-Mepha, AIPS n° 65952) ; antalgie par paracétamol 1 g PO q6h (Dafalgan, AIPS n° 46206) + laxatif doux (macrogol)",
+        "Débuter dès le prélèvement si rectite hémorragique/ulcérée typique ou dès confirmation génotypage L1–L3 ; ajouter ceftriaxone 1 g IM (Rocephin, AIPS n° 44625) si gonocoque non exclu.",
+        "21 JOURS IMPÉRATIFS (42 prises sans interruption) ; traiter partenaires des 60–90 derniers jours ; abstinence 21 j jusqu'à guérison.",
+        "Contrôle clinique à J21 ; éviter décubitus 30 min après prise ; protection solaire ; ne jamais arrêter à J7 même si douleur disparue."
+       ],
+       [
+        "2e ligne — Grossesse, allaitement ou allergie / intolérance sévère aux tétracyclines",
+        "Azithromycine 1 g PO 1×/semaine (Zithromax, AIPS n° 53488) aux jours 1, 8 et 15 OU Érythromycine base 500 mg PO 4×/j (Compendium.ch / AIPS Swissmedic)",
+        "Contre-indication absolue aux tétracyclines (grossesse, enfant < 8 ans, allergie vraie) ; l'azithromycine hebdomadaire offre une meilleure tolérance digestive.",
+        "3 semaines (azithromycine 3 doses hebdomadaires ou érythromycine 21 jours) ; traiter partenaires simultanément.",
+        "TEST DE CONTRÔLE PCR OBLIGATOIRE >= 4 semaines après la fin de la cure (efficacité légèrement moindre que la doxycycline) ; surveiller QTc."
+       ],
+       [
+        "3e ligne et complications — Allergie double, bubon fluctuant, VIH associé ou sténose/abcès",
+        "Allergie double : moxifloxacine 400 mg PO 1×/j × 21 j (Avalox, AIPS n° 55213) sur avis infectiologique ; co-infection VIH : Biktarvy (AIPS n° 66834) ; PrEP après guérison : TDF/FTC (AIPS n° 66181)",
+        "Bubon fluctuant : ponction évacuatrice à l'aiguille à travers peau saine (JAMAIS d'incision) ; abcès périrectal ou sténose : drainage chirurgical/endoscopique spécialisé.",
+        "21 jours ; si surinfection herpétique associée : ajouter valaciclovir 500 mg 2×/j × 7–10 j (Valtrex, AIPS n° 53116) ; bilan sérologique VIH/VHC/syphilis à M0 et M3.",
+        "Éviter corticoïdes ou anti-TNF avant éradication bactérienne complète ; contrôle proctologique si symptômes sténosants résiduels."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Infections virales chroniques et lésions prolifératives",
+   "question": "Une infection VIH, une hépatite B ou une infection à HPV relèvent-elles d'un dépistage, d'un suivi ou d'une prévention ?",
+   "noeuds": [
+    {
+     "id": "vih",
+     "type": "profil",
+     "label": "Infection à VIH",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un test VIH positif impose la confirmation, le bilan des CD4 et la trithérapie ; un risque élevé ouvre la discussion de la PrEP.",
+     "si": "Le patient découvre une séropositivité au dépistage ou présente une infection opportuniste, une perte de poids ou une candidose.",
+     "geste": "Le médecin confirme le test, dose CD4 et charge virale, adresse en infectiologie pour la trithérapie et propose la PrEP aux personnes exposées.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus s'intègre dans les lymphocytes CD4 mémoire.",
+      "cascade": "Il forme un réservoir latent et détruit progressivement les CD4.",
+      "consequence_cible": "L'immunodépression ouvre la voie aux infections opportunistes."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Infection à VIH et PrEP",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée, calendrier et mesures associées",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Trithérapie ou bithérapie antirétrovirale d'initiation",
+        "Bictégravir/FTC/TAF 50/200/25 mg 1 cp/j PO (Biktarvy, AIPS n° 66834) ; ou dolutégravir 50 mg 1 cp/j (Tivicay, AIPS n° 63052) + emtricitabine/TDF 200/245 mg 1 cp/j (AIPS n° 66181) ; ou bithérapie DTG/3TC (Dovato) si VIH-1 seul sans VHB et ARN < 500'000 copies/mL",
+        "Initiation rapide dès J0–J7 après bilan initial (sauf méningite TB/cryptocoque différée 2–6 sem) ; en forme aiguë fébrile sévère : sécuriser constantes vitales, paracétamol 1 g q6h (max 4 g/j), hydratation 1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV et traitement < 24 h.",
+        "Traitement quotidien continu À VIE sans interruption ; ajouter cotrimoxazole 800/160 mg 3×/sem si CD4 < 200/µL ; vérifier DFG, grossesse et allergies.",
+        "Contrôler ARN-VIH et tolérance à 1 mois, 3 mois puis tous les 6 mois ; CD4 annuel si stable ; créatinine, électrolytes, NFS et CRP à 24–72 h si admission aiguë."
+       ],
+       [
+        "2e ligne et maintien simplifié — Traitement injectable longue durée ou adaptation",
+        "Cabotégravir 600 mg IM + rilpivirine 900 mg IM fessières toutes les 8 semaines après phase d'induction ; ou darunavir/cobicistat/FTC/TAF (Symtuza) si résistance aux INI",
+        "Indiqué chez patient virologiquement supprimé (> 6 mois < 50 copies/mL) sans antécédent d'échec ou résistance aux INI/INNTI et sans VHB chronique actif (car absence de ténofovir).",
+        "Injections bimestrielles strictes en centre VIH ou cabinet agréé (tolérance de +/- 7 jours) ; relais oral transitoire si retard prévu.",
+        "Réactions locales au point d'injection ; vérifier couverture VHB (vaccination ou ajout nucléosidique si AgHBs+) ; contrôle régulier ARN-VIH."
+       ],
+       [
+        "3e ligne / Prévention PrEP — Prophylaxie pré-exposition (SwissPrEPared v4.0 / OPAS 12b)",
+        "Emtricitabine/ténofovir disoproxil 200/245 mg (AIPS n° 66181) : 1 cp/j continu (toutes personnes à risque) OU 2+1+1 à la demande (HSH rapports anaux uniquement) ; alternative TAF/FTC (Descovy) si DFG 30–60 mL/min ou ostéoporose",
+        "Test VIH 4e gén négatif < 7 jours, absence de syndrome viral aigu, DFG > 60 mL/min (TDF) ; remboursement LAMal art. 12b OPAS via programme SwissPrEPared.",
+        "Tant que dure l'exposition au risque ; en prise vaginale féminine : 7 jours continus requis avant protection et 7 jours après dernier rapport.",
+        "CONTRÔLE TRIMESTRIEL OBLIGATOIRE : VIH 4e gén + syphilis + PCR Chlamydia/gonocoque 3 sites tous les 3 mois ; créatinine annuelle ; prévenir risque de rebond VHB à l'arrêt."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "vhb",
+     "type": "profil",
+     "label": "Hépatite B sexuellement transmise",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un ictère ou des transaminases élevées après un rapport à risque imposent les sérologies de l'hépatite B ; un INR supérieur à 1,5 impose l'hospitalisation.",
+     "si": "Le patient présente une fatigue, un ictère, des urines foncées ou des transaminases élevées au dépistage.",
+     "geste": "Le médecin dose AgHBs, anticorps et transaminases, mesure l'INR, vaccine l'entourage et adresse en hépatologie pour la forme chronique.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus infecte les hépatocytes sans les détruire directement.",
+      "cascade": "Les lymphocytes T cytotoxiques attaquent les cellules infectées.",
+      "consequence_cible": "L'hépatite peut devenir fulminante ou chronique et mener à la cirrhose."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Hépatite B aiguë ou chronique sexuellement transmissible",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Molécules et posologies suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée, mesures associées et prévention contacts",
+       "Surveillance et précautions critiques"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Hépatite B aiguë non fulminante (INR < 1,5 et vigilance normale)",
+        "Traitement purement symptomatique : repos relatif, hydratation orale 1,5–2 L/j (ou NaCl 0,9 % 500–1000 mL IV si vomissements) ; éviction stricte de l'alcool, des AINS et du paracétamol en cas de cytolyse importante",
+        "Absence d'encéphalopathie et INR < 1,5 ; escalade immédiate vers antiviral oral et hospitalisation si INR >= 1,5, TP < 50 %, hypoglycémie ou ictère prolongé > 4 sem.",
+        "Contrôle clinique et INR/ALAT tous les 2–4 j en phase aiguë ; dépistage et vaccination (Engerix-B, AIPS n° 00534) + HBIG (AIPS n° 00488) < 48 h–7 j des contacts sexuels séronégatifs.",
+        "Contrôle AgHBs et anti-HBs à 3 et 6 mois pour vérifier guérison (> 90 %) ; double déclaration obligatoire OFSP médecin + laboratoire sous 7 j."
+       ],
+       [
+        "1re ligne — Hépatite B chronique active ou cirrhose compensée",
+        "Ténofovir alafénamide 25 mg 1×/j PO (Vemlidy, AIPS n° 66190) OU entécavir 0,5 mg 1×/j PO à jeun (Baraclude, AIPS n° 57435) OU ténofovir disoproxil 245 mg 1×/j PO",
+        "Initiation immédiate si cirrhose avec ADN-VHB détectable, ou ADN-VHB > 2'000 UI/mL + ALAT élevées et/ou fibrose >= F2 (ou âge > 30 ans avec virémie élevée prolongée).",
+        "Traitement quotidien au long cours sans interruption intempestive ; vaccination VHA (Havrix 1440, AIPS n° 00558) si anti-VHA IgG négatif ; sevrage alcoolique complet.",
+        "Privilégier TAF ou entécavir si DFG < 60 mL/min, ostéoporose ou âge > 60 ans ; contrôle semestriel ALAT, ADN-VHB et échographie hépatique (CHC)."
+       ],
+       [
+        "2e ligne — Grossesse (ADN-VHB > 200'000 UI/mL), co-infection VIH ou option immunomodulatrice",
+        "Grossesse : TDF 245 mg 1×/j PO de 24–28 SA jusqu'à 12 sem post-partum ; Nouveau-né à H0–H12 : HBIG (AIPS n° 00488) + vaccin VHB (2 cuisses) ; Co-infection VIH : Biktarvy (AIPS n° 66834) ; Option finie : peginterféron alfa-2a 180 µg/sem SC",
+        "TDF obligatoire au 3e trimestre si charge virale maternelle > 200'000 UI/mL ; peginterféron réservé aux patients jeunes non cirrhotiques motivés sans trouble psychiatrique.",
+        "Peginterféron : 48 semaines ; co-infection VIH : trithérapie contenant TDF/TAF + FTC à vie sans jamais interrompre ; allaitement autorisé après sérovaccination néonatale.",
+        "Contrôle des plaquettes, leucocytes, TSH et état dépressif sous peginterféron ; dépistage systématique du virus delta (anti-VHD)."
+       ],
+       [
+        "3e ligne et urgence vitale — Hépatite B aiguë sévère ou fulminante (INR >= 1,5 / encéphalopathie)",
+        "Entécavir 0,5–1 mg 1×/j PO (AIPS n° 57435) OU ténofovir (TDF/TAF, AIPS n° 66190) instauré < 24 h ; glucosé IV si glycémie basse ; lactulose/rifaximine selon encéphalopathie ; transfert urgent en centre de greffe",
+        "Tout patient présentant INR >= 1,5, taux de prothrombine < 50 %, astérixis ou altération de conscience : admission en soins intensifs et contact immédiat avec l'équipe suisse de transplantation hépatique.",
+        "Monitorage continu (PA, FC, SpO2, glycémie horaire, conscience, diurèse > 0,5 mL/kg/h) et réévaluation biologique SI (INR, facteur V, lactates, ammoniémie, créatinine, électrolytes) toutes les 6–12 h.",
+        "NE JAMAIS prescrire de paracétamol ni de sédatifs benzodiazépiniques en hépatite fulminante ; vérifier fonction rénale pour adapter la dose d'entécavir ou TDF."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "hpv",
+     "type": "profil",
+     "label": "Condylomes et infection à HPV",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Des verrues anogénitales indolores signent des condylomes ; une lésion indurée, ulcérée ou pigmentée impose la biopsie.",
+     "si": "Le patient découvre des excroissances indolores sur les organes génitaux ou autour de l'anus.",
+     "geste": "Le médecin examine les sites anogénitaux, propose l'imiquimod ou la cryothérapie, biopsie toute lésion atypique et rappelle la vaccination HPV.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus infecte les cellules basales de l'épithélium par une micro-abrasion.",
+      "cascade": "Les génotypes oncogènes bloquent les protéines suppresseurs de tumeur.",
+      "consequence_cible": "Les lésions récidivent et les génotypes oncogènes exposent au cancer."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet (1re, 2e et 3e ligne, posologies suisses AIPS, escalade, durée et suivi) : Condylomes acuminés et infection à HPV",
+      "colonnes": [
+       "Ligne / Situation clinique",
+       "Molécules, techniques et spécialités suisses (AIPS / Compendium.ch)",
+       "Critères d'initiation et d'escalade",
+       "Durée, calendrier et partenaires",
+       "Surveillance et précautions"
+      ],
+      "lignes": [
+       [
+        "1re ligne patient — Condylomes externes limités hors grossesse",
+        "Imiquimod crème 5 % (Aldara, AIPS n° 55070) 3×/sem le soir ; ou podophyllotoxine 0,15 % crème / 0,5 % solution 2×/j × 3 j/sem ; ou sinécatéchines 10 % pommade 3×/j (Veregen, AIPS n° 61895)",
+        "Auto-application sur peau sèche ou muqueuse externe (< 10 cm² pour podophyllotoxine) ; passer au traitement physique cabinet si échec après 4–6 semaines.",
+        "Podophyllotoxine : 1–4 semaines ; imiquimod / sinécatéchines : jusqu'à 16 semaines max ; partenaire examiné seulement si lésion.",
+        "STRICTEMENT ÉVITÉS EN GROSSESSE et sur muqueuses internes (vagin, col, urètre, canal anal) ; arrêt rasage pubien ; paracétamol 1 g si douleur locale."
+       ],
+       [
+        "1re ligne cabinet et grossesse — Lésions muqueuses internes ou femme enceinte",
+        "Cryothérapie à l'azote liquide (-196 °C) toutes les 1–2 semaines ; ou acide trichloroacétique (TCA) 80–90 % en application ponctuelle hebdomadaire",
+        "Options sûres à tout trimestre de grossesse et sur lésions vaginales, cervicales, méatiques ou périanales ; aucune absorption systémique.",
+        "4 à 8 séances hebdomadaires ou bimensuelles jusqu'à disparition complète ; bains de siège tièdes après séance.",
+        "Protéger la peau saine à la vaseline sous TCA ; neutraliser l'excès au bicarbonate ; césarienne uniquement si obstacle mécanique ou hémorragique majeur."
+       ],
+       [
+        "2e et 3e ligne — Lésions étendues, kératosiques, endo-anales ou résistantes",
+        "Vaporisation au laser CO2, électrocoagulation bipolaire ou excision tangentielle aux ciseaux sous anesthésie locale/générale (avec analyse histologique)",
+        "Escalade vers dermatologue, gynécologue ou proctologue après échec de 2–3 mois de traitement médical ou cryothérapie, ou d'emblée si tumeur volumineuse.",
+        "Séance unique ou séquentielle ; cicatrisation en 2 à 4 semaines avec antalgie adaptée (paracétamol 1 g q6h, max 4 g/j).",
+        "Biopsie obligatoire en cas d'induration, ulcération ou immunodépression (exclure carcinome épidermoïde / Buschke-Löwenstein)."
+       ],
+       [
+        "Prévention vaccinale suisse 2026 — Rattrapage et programmes cantonaux",
+        "Vaccin HPV 9-valent Gardasil 9 (AIPS n° 65387) 0,5 mL IM : 2 doses (0 et 6 mois) entre 11 et 14 ans ; 3 doses (0, 2 et 6 mois) entre 15 et 26 ans",
+        "Remboursé sans franchise en Suisse de 11 à 26 ans ; recommandé pour protéger contre les génotypes non encore contractés (aucun effet curatif sur verrues présentes).",
+        "Schéma complet en 6 mois ; maintien du dépistage cervical régulier même après vaccination.",
+        "Contre-indication si hypersensibilité grave ; reporter les doses en cas de grossesse tout en maintenant la sécurité pendant l'allaitement."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "écoulement"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "ulcère ou rectite"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "dépistage ou lésion"
+  },
+  {
+   "de": "chlam",
+   "vers": "mip",
+   "type": "retour",
+   "label": "douleur pelvienne fébrile"
+  },
+  {
+   "de": "gono",
+   "vers": "orchi",
+   "type": "retour",
+   "label": "douleur scrotale"
+  },
+  {
+   "de": "syphilis",
+   "vers": "neurosyph",
+   "type": "retour",
+   "label": "œil ou oreille"
+  },
+  {
+   "de": "primo",
+   "vers": "vih",
+   "type": "suite",
+   "label": "séroconversion"
+  },
+  {
+   "de": "pep",
+   "vers": "primo",
+   "type": "transverse",
+   "label": "fièvre après exposition"
+  },
+  {
+   "de": "chlam",
+   "vers": "lgv",
+   "type": "transverse",
+   "label": "rectite"
+  },
+  {
+   "de": "gono",
+   "vers": "chlam",
+   "type": "transverse",
+   "label": "co-infection"
+  },
+  {
+   "de": "chlam",
+   "vers": "mgen",
+   "type": "transverse",
+   "label": "urétrite persistante"
+  },
+  {
+   "de": "syphilis",
+   "vers": "herpes",
+   "type": "transverse",
+   "label": "ulcère douloureux"
+  },
+  {
+   "de": "herpes",
+   "vers": "chancre",
+   "type": "transverse",
+   "label": "bubon"
+  },
+  {
+   "de": "gono",
+   "vers": "ophtalmie",
+   "type": "transverse",
+   "label": "transmission néonatale"
+  },
+  {
+   "de": "vih",
+   "vers": "vhb",
+   "type": "transverse",
+   "label": "co-infection"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

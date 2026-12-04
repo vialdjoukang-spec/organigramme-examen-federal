@@ -1,0 +1,816 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 2,
+  "code": "G2",
+  "titre": "Tuméfaction, tumeur, adénopathie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/1_G_Symptomes_Generaux/2_SSP_G2_Aud_Neon1/json_G2_audité_1X_neon",
+  "regle_or": "Le médecin ferme d'abord le risque vital, puis les drapeaux néoplasiques, puis les causes infectieuses, et ne retient une masse bénigne qu'en l'absence de tout drapeau rouge."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une tuméfaction, une masse ou un ganglion.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "G2 · Tuméfaction, tumeur, adénopathie",
+     "court": "Le siège, la consistance, la vitesse de croissance et le contexte orientent toute la cascade.",
+     "si": "Le patient signale une masse, une tuméfaction ou un ganglion palpable.",
+     "geste": "Le médecin entre dans la cascade par l'évaluation vitale, quel que soit l'aspect rassurant de la masse.",
+     "src": "Phase_A §1, §10",
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Un tissu, un ganglion ou une structure herniée augmente de volume.",
+      "cascade": "Prolifération, inflammation, collection ou obstacle expliquent toute tuméfaction.",
+      "consequence_cible": "Le mécanisme dicte l'urgence : une rupture ou une compression d'abord, une prolifération maligne ensuite, une réaction bénigne en dernier."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La masse menace-t-elle la vie, les voies aériennes ou un organe ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · voies aériennes · masse battante, irréductible ou scrotale",
+     "court": "Le médecin mesure les constantes et recherche les quatre signes d'urgence avant toute imagerie.",
+     "si": "Une hypotension, une dyspnée, un stridor, une douleur brutale ou une masse battante accompagnent la tuméfaction.",
+     "geste": "Le médecin mesure les constantes, examine les voies aériennes, palpe l'abdomen, l'aine et les bourses, puis oriente vers la branche d'urgence correspondante.",
+     "src": "Phase_A §10",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "mecanisme": {
+      "declencheur": "La masse peut menacer un vaisseau, les voies aériennes ou un organe.",
+      "cascade": "Une rupture, une compression ou une strangulation compromet la perfusion ou la ventilation.",
+      "consequence_cible": "Les constantes et l'examen ciblé repèrent ces quatre urgences avant toute imagerie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales et voies aériennes",
+   "question": "Une rupture vasculaire ou une compression des voies aériennes est-elle en cours ?",
+   "noeuds": [
+    {
+     "id": "aaa",
+     "type": "rouge",
+     "label": "Anévrisme aortique rompu",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "court": "Une masse battante avec hypotension active la filière vasculaire sans examen ambulatoire.",
+     "si": "Une masse abdominale battante s'accompagne d'une hypotension ou d'une douleur dorsale aiguë.",
+     "geste": "Le médecin active immédiatement la filière chirurgicale vasculaire sans examen ambulatoire ; il pose deux voies veineuses de gros calibre, prépare la transfusion et maintient une hypotension permissive (PAS cible 70 à 90 mmHg) sans remplissage agressif.",
+     "src": "Phase_A §10 ; DX.17",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "mecanisme": {
+      "declencheur": "Les métalloprotéinases dégradent l'élastine et le collagène de la média aortique.",
+      "cascade": "La paroi affaiblie se dilate puis se rompt.",
+      "consequence_cible": "L'hémorragie rétropéritonéale provoque douleur et choc ; seule la chirurgie vasculaire ou l'endoprothèse sauve le patient."
+     }
+    },
+    {
+     "id": "scs",
+     "type": "rouge",
+     "label": "Syndrome cave supérieur",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "immédiat",
+     "court": "Un œdème en pèlerine impose position demi-assise et oxygène ; stridor ou œdème cérébral imposent endoprothèse cave et corticoïdes IV en urgence.",
+     "si": "Un œdème en pèlerine, une turgescence jugulaire et une dyspnée révèlent une masse médiastinale ; un stridor, une détresse respiratoire, une confusion par œdème cérébral ou une instabilité signent les grades 3–4 de Yu.",
+     "geste": "Le médecin installe le patient en position demi-assise, titre l'oxygène et pose une voie veineuse au membre inférieur. Aux grades 3–4 de Yu (stridor, détresse respiratoire, œdème cérébral, instabilité), il fait poser en urgence une endoprothèse cave supérieure par radiologie interventionnelle et donne simultanément des corticoïdes IV, par exemple dexaméthasone 8 à 16 mg IV, la biopsie suivant dès stabilisation. Aux grades 1–2 de Yu, il s'abstient de tout corticoïde avant la biopsie, demande le CT thoracique injecté immédiatement et obtient l'histologie dans les 24 heures.",
+     "src": "Phase_A §10 ; DX.18",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "mecanisme": {
+      "declencheur": "Des adénopathies médiastinales droites compriment la veine cave supérieure, à paroi mince et basse pression.",
+      "cascade": "Le retour veineux de la tête et des bras se bloque.",
+      "consequence_cible": "L'œdème en pèlerine et la dyspnée apparaissent ; la position demi-assise soulage ; la biopsie précède la corticothérapie aux grades 1–2 de Yu, mais la menace vitale des grades 3–4 impose endoprothèse et corticoïdes IV sans attendre."
+     }
+    },
+    {
+     "id": "abces",
+     "type": "rouge",
+     "label": "Abcès cervical profond",
+     "dx": [
+      "DX.20"
+     ],
+     "urgence": "urgent",
+     "court": "Un trismus fébrile ou un stridor fait sécuriser les voies aériennes avant le scanner.",
+     "si": "Une tuméfaction cervicale fébrile s'accompagne d'un trismus, d'un stridor ou d'une dysphagie.",
+     "geste": "Le médecin sécurise les voies aériennes, appelle l'oto-rhino-laryngologiste et demande ensuite la tomodensitométrie cervicale.",
+     "src": "Phase_A §10 ; DX.20 ; DX.1",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Une infection dentaire ou amygdalienne diffuse dans l'espace parapharyngé.",
+      "cascade": "L'inflammation atteint les muscles ptérygoïdiens et refoule le pharynx.",
+      "consequence_cible": "Trismus et stridor signent la profondeur ; la sécurisation des voies aériennes et le drainage priment."
+     }
+    },
+    {
+     "id": "phleg",
+     "type": "rouge",
+     "label": "Adénophlegmon avec cellulite",
+     "dx": [
+      "DX.21"
+     ],
+     "urgence": "urgent",
+     "court": "Un ganglion suppuré avec cellulite extensive impose drainage et antibiothérapie.",
+     "si": "Un ganglion devient rouge, chaud, fluctuant, et une cellulite s'étend autour de lui.",
+     "geste": "Le médecin oriente vers le drainage chirurgical et instaure l'antibiothérapie adaptée à la porte d'entrée.",
+     "src": "Phase_A §10 ; DX.21",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Des bactéries pyogènes atteignent un ganglion de drainage.",
+      "cascade": "Les enzymes détruisent le parenchyme, la capsule se rompt et l'infection diffuse.",
+      "consequence_cible": "Le ganglion devient fluctuant et la peau rouge ; le drainage et l'antibiothérapie arrêtent la diffusion."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Urgences chirurgicales et vasculaires",
+   "question": "Une masse douloureuse brutale, un membre tuméfié ou un enfant fébrile imposent-ils un geste rapide ?",
+   "noeuds": [
+    {
+     "id": "hern_e",
+     "type": "rouge",
+     "label": "Hernie étranglée",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "court": "Une hernie douloureuse et irréductible impose l'avis chirurgical sans réduction forcée.",
+     "si": "Une tuméfaction inguinale ou crurale devient brutalement douloureuse et irréductible avec nausées ou arrêt des gaz.",
+     "geste": "Le médecin demande l'avis chirurgical viscéral immédiat et ne tente aucune réduction forcée.",
+     "src": "Phase_A §10 ; DX.16",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "mecanisme": {
+      "declencheur": "Le collet herniaire comprime les veines du contenu hernié.",
+      "cascade": "L'œdème pariétal s'aggrave lui-même puis bloque le flux artériel.",
+      "consequence_cible": "L'intestin se nécrose ; l'opération urgente lève la striction avant la perforation."
+     }
+    },
+    {
+     "id": "torsion",
+     "type": "rouge",
+     "label": "Torsion du cordon",
+     "dx": [
+      "DX.19"
+     ],
+     "urgence": "urgent",
+     "court": "Une bourse brutalement douloureuse impose l'exploration chirurgicale en urgence, quel que soit le délai.",
+     "si": "Un adolescent ou un jeune homme consulte pour une tuméfaction scrotale douloureuse apparue brutalement ; le délai depuis le début de la douleur pèse sur le pronostic, jamais sur l'indication.",
+     "geste": "Le médecin fait explorer chirurgicalement la bourse en urgence, quel que soit le délai et sans attendre un Doppler qui retarderait le sauvetage testiculaire ; au-delà de 6 heures, l'urgence reste maximale.",
+     "src": "Phase_A §10 ; DX.19",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "mecanisme": {
+      "declencheur": "Un testicule en battant de cloche tourne sur son cordon.",
+      "cascade": "La torsion interrompt d'abord le retour veineux puis l'apport artériel.",
+      "consequence_cible": "La douleur scrotale est brutale ; le sauvetage testiculaire dépasse 90 % avant 6 heures, chute autour de 50 % entre 6 et 12 heures et tombe sous 10 % après 24 heures."
+     }
+    },
+    {
+     "id": "kawa",
+     "type": "rouge",
+     "label": "Maladie de Kawasaki (à confirmer : aucune fiche auditée)",
+     "urgence": "urgent",
+     "court": "Une fièvre de 5 jours avec 4 critères impose échocardiographie et immunoglobulines.",
+     "si": "Un enfant présente une fièvre depuis au moins 5 jours avec au moins 4 critères de Kawasaki, ou une forme incomplète avec CRP élevée.",
+     "geste": "Le médecin demande l'échocardiographie et fait administrer les immunoglobulines intraveineuses associées à l'acide acétylsalicylique avant le dixième jour.",
+     "src": "Phase_A §4, §10",
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Une vascularite des artères de moyen calibre touche l'enfant.",
+      "cascade": "L'inflammation de la paroi coronaire peut créer des anévrismes.",
+      "consequence_cible": "La fièvre persiste avec les signes cutanéo-muqueux ; les immunoglobulines et l'acide acétylsalicylique avant le dixième jour réduisent le risque coronaire."
+     },
+     "dx": [
+      "Phase_A §10"
+     ]
+    },
+    {
+     "id": "hemat",
+     "type": "rouge",
+     "label": "Hématome compressif sous anticoagulant",
+     "dx": [
+      "DX.23"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Le scanner multiphasique confirme l'hématome ; un choc impose l'antagonisation.",
+     "si": "Une tuméfaction douloureuse et tendue apparaît chez un patient sous anticoagulant.",
+     "geste": "Le médecin demande un scanner multiphasique ; en cas de choc, il arrête l'anticoagulant, remplit, transfuse et antagonise sans délai.",
+     "src": "DX.23",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F2 · Coagulation et thrombose",
+     "mecanisme": {
+      "declencheur": "L'anticoagulation empêche l'hémostase d'une petite rupture vasculaire.",
+      "cascade": "Le sang fuse dans les tissus mous, par exemple dans la gaine des droits sous la ligne arquée.",
+      "consequence_cible": "La masse comprime et peut entraîner un choc ; le scanner localise et l'antagonisation arrête le saignement."
+     }
+    },
+    {
+     "id": "tvp",
+     "type": "rouge",
+     "label": "Thrombose veineuse profonde",
+     "dx": [
+      "DX.22"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Un Wells < 2 avec D-dimères négatifs exclut la TVP.",
+     "si": "Un membre inférieur est tuméfié, douloureux et chaud.",
+     "geste": "Le médecin calcule le score de Wells, dose les D-dimères si la probabilité est faible et demande un écho-Doppler sinon.",
+     "src": "DX.22",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F2 · Coagulation et thrombose",
+     "mecanisme": {
+      "declencheur": "La stase, la lésion endothéliale et l'hypercoagulabilité réunissent la triade de Virchow.",
+      "cascade": "Un thrombus fibrino-cruorique obstrue une veine profonde.",
+      "consequence_cible": "Le membre gonfle et l'embolie pulmonaire menace ; l'anticoagulation empêche l'extension."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Drapeaux néoplasiques",
+   "question": "La masse porte-t-elle un signe de malignité ?",
+   "noeuds": [
+    {
+     "id": "lymph",
+     "type": "rouge",
+     "label": "Lymphome",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Un ganglion dur, fixé ou sus-claviculaire impose bilan et biopsie-exérèse sans corticoïde.",
+     "si": "Le patient présente une adénopathie sus-claviculaire, un ganglion dur, fixé ou confluent, des symptômes B ou une splénomégalie inexpliquée.",
+     "geste": "Le médecin prescrit sans délai formule sanguine, LDH, transaminases, imagerie thoraco-abdominale et biopsie-exérèse, sans aucun corticoïde préalable.",
+     "src": "Phase_A §10 ; DX.8",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "mecanisme": {
+      "declencheur": "Un clone lymphoïde bloque l'apoptose (BCL2) ou prolifère (MYC).",
+      "cascade": "Les cellules tumorales envahissent le ganglion et libèrent des cytokines.",
+      "consequence_cible": "Le ganglion devient dur et indolore avec symptômes B ; la biopsie-exérèse sans corticoïde préalable préserve le diagnostic."
+     }
+    },
+    {
+     "id": "meta",
+     "type": "rouge",
+     "label": "Métastase ganglionnaire",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Un ganglion dur chez un fumeur ou une patiente fait chercher le primitif.",
+     "si": "Un ganglion dur et indolore siège dans le territoire de drainage d'un organe à risque (sphère ORL, sein, poumon).",
+     "geste": "Le médecin fait réaliser une cytoponction ou une microbiopsie au trocart échoguidée et le bilan du primitif (examen ORL avec nasofibroscopie, panendoscopie si besoin) ; il proscrit la cervicotomie et la biopsie-exérèse ouverte en première intention, qui disséminent la tumeur.",
+     "src": "Phase_A §10 ; DX.9",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "mecanisme": {
+      "declencheur": "Des cellules carcinomateuses migrent par les lymphatiques afférents.",
+      "cascade": "Elles colonisent le sinus sous-capsulaire puis effacent le hile graisseux du ganglion.",
+      "consequence_cible": "Le ganglion devient dur et fixé ; la cytologie ou la microbiopsie échoguidée oriente vers le primitif sans essaimer la tumeur dans le cou."
+     }
+    },
+    {
+     "id": "sarc",
+     "type": "rouge",
+     "label": "Sarcome des tissus mous",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Une masse > 5 cm, profonde ou croissante impose IRM puis Sarcoma Board.",
+     "si": "Une masse des parties molles dépasse 5 cm, croît rapidement ou siège sous le fascia.",
+     "geste": "Le médecin demande l'IRM dédiée et adresse au Sarcoma Board avant toute biopsie.",
+     "src": "Phase_A §10 ; DX.12",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "mecanisme": {
+      "declencheur": "Une cellule mésenchymateuse acquiert une translocation spécifique ou une amplification MDM2/CDK4.",
+      "cascade": "La tumeur croît en profondeur sous le fascia.",
+      "consequence_cible": "La masse dépasse 5 cm ; l'IRM puis la biopsie en centre expert évitent une exérèse inadaptée."
+     }
+    },
+    {
+     "id": "parot",
+     "type": "profil",
+     "label": "Tumeur parotidienne",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "chronique",
+     "court": "IRM et cytoponction (système de Milan) précèdent la chirurgie.",
+     "si": "Une tuméfaction préauriculaire ferme et lentement croissante siège dans la parotide.",
+     "geste": "Le médecin écarte d'abord une parotidite ou une lithiase, puis demande une IRM et une cytoponction avant l'avis chirurgical.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "mecanisme": {
+      "declencheur": "Des cellules épithéliales et myoépithéliales prolifèrent dans la parotide (PLAG1, HMGA2).",
+      "cascade": "La tumeur grandit lentement entre les branches du nerf facial.",
+      "consequence_cible": "La tuméfaction préauriculaire reste mobile ; l'IRM et la cytoponction préparent une chirurgie qui protège le nerf facial."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Adénopathies infectieuses et inflammatoires",
+   "question": "Les ganglions s'inscrivent-ils dans un tableau infectieux, médicamenteux ou granulomateux ?",
+   "noeuds": [
+    {
+     "id": "mono",
+     "type": "profil",
+     "label": "Mononucléose",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Un syndrome mononucléosique fait demander formule sanguine et sérologies, et surveiller voies aériennes et rate.",
+     "si": "Les adénopathies cervicales s'associent à une angine, une fièvre et un syndrome mononucléosique.",
+     "geste": "Le médecin demande formule sanguine, test VIH de 4e génération et sérologies EBV, CMV et toxoplasmose. Il surveille le stridor et la dysphagie, et la douleur de l'hypocondre ou de l'épaule gauche avec pâleur, qui fait craindre une rupture splénique. Il proscrit l'amoxicilline et impose l'éviction des sports de contact pendant au moins 3 à 4 semaines.",
+     "src": "Phase_A §10 ; DX.7",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "L'EBV infecte les lymphocytes B amygdaliens par le récepteur CD21.",
+      "cascade": "Une réaction cytotoxique T CD8+ massive répond à l'infection.",
+      "consequence_cible": "Angine, adénopathies et lymphocytes activés apparaissent ; les sérologies confirment et l'évolution reste le plus souvent spontanément favorable."
+     }
+    },
+    {
+     "id": "vih",
+     "type": "rouge",
+     "label": "VIH, syphilis, tuberculose",
+     "urgence": "semi-urgent",
+     "court": "Des ganglions dans deux régions, un chancre ou un ganglion froid font dépister d'emblée.",
+     "si": "Les adénopathies touchent au moins deux régions non contiguës, ou s'accompagnent d'un chancre, d'une éruption palmo-plantaire ou d'un contage tuberculeux.",
+     "geste": "Le médecin demande un test VIH de 4e génération, une sérologie syphilis et, si le ganglion est froid ou fistulisé, une PCR et une culture mycobactériennes.",
+     "src": "SSP_016/DX.14",
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Un agent sexuellement transmissible ou une mycobactérie atteint les ganglions.",
+      "cascade": "La réponse immunitaire stimule plusieurs aires ganglionnaires.",
+      "consequence_cible": "Des adénopathies diffuses apparaissent ; le dépistage ciblé guide le traitement spécifique."
+     },
+     "dx": [
+      "SSP_016/DX.14"
+     ],
+     "lignes": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "id": "toxo",
+     "type": "profil",
+     "label": "Toxoplasmose",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "chronique",
+     "court": "Des IgM isolées ne datent pas l'infection ; l'immunocompétent ne reçoit pas de traitement.",
+     "si": "Des adénopathies cervicales peu douloureuses s'associent à une asthénie, sans autre point d'appel.",
+     "geste": "Le médecin interprète les IgM avec l'avidité des IgG et s'abstient de traiter l'immunocompétent non enceinte.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Les tachyzoïtes de Toxoplasma gondii se disséminent par voie lymphohématogène.",
+      "cascade": "L'immunité Th1 les transforme en kystes de bradyzoïtes.",
+      "consequence_cible": "Les adénopathies cervicales régressent spontanément ; seuls la grossesse et l'immunodépression imposent un traitement."
+     }
+    },
+    {
+     "id": "griffe",
+     "type": "profil",
+     "label": "Maladie des griffes du chat",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Un contact félin avec sérologie Bartonella positive confirme le diagnostic.",
+     "si": "Une adénopathie régionale apparaît quelques semaines après une griffure ou un contact avec un chat.",
+     "geste": "Le médecin confirme par sérologie ou PCR et traite par antalgie, ou par azithromycine si le ganglion est volumineux.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Bartonella henselae est inoculée par une griffure de chat.",
+      "cascade": "La bactérie draine vers le ganglion régional en une à trois semaines.",
+      "consequence_cible": "L'adénopathie régionale apparaît ; l'antalgie suffit souvent et l'azithromycine raccourcit les formes volumineuses."
+     }
+    },
+    {
+     "id": "kiku",
+     "type": "profil",
+     "label": "Maladie de Kikuchi",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "semi-urgent",
+     "court": "Seule la biopsie-exérèse confirme ; aucun corticoïde ne la précède.",
+     "si": "Une adénopathie cervicale douloureuse et fébrile touche une personne jeune sans cause infectieuse retrouvée.",
+     "geste": "Le médecin demande une biopsie-exérèse complète et proscrit toute corticothérapie avant son résultat.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Une lymphadénite nécrosante touche le ganglion cervical.",
+      "cascade": "Les lymphocytes T CD8+ meurent massivement par apoptose (Fas/FasL, perforine).",
+      "consequence_cible": "Le ganglion devient douloureux et fébrile ; seule la biopsie-exérèse distingue la maladie d'un lymphome."
+     }
+    },
+    {
+     "id": "sarco",
+     "type": "profil",
+     "label": "Sarcoïdose",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "court": "Un granulome non caséeux et l'exclusion des différentiels posent le diagnostic.",
+     "si": "Des adénopathies médiastinales bilatérales s'associent ou non à un érythème noueux.",
+     "geste": "Le médecin documente un granulome épithélioïde non caséeux ; devant un syndrome de Löfgren typique, il évite la biopsie et prescrit des AINS.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Une réponse Th1/Th17 s'active contre un antigène inconnu.",
+      "cascade": "Le TNF-alpha et l'IFN-gamma organisent des granulomes épithélioïdes non caséeux.",
+      "consequence_cible": "Des adénopathies hilaires apparaissent ; le syndrome de Löfgren typique se traite par AINS sans biopsie."
+     }
+    },
+    {
+     "id": "dress",
+     "type": "rouge",
+     "label": "Hypersensibilité médicamenteuse",
+     "urgence": "urgent",
+     "court": "Ganglions, fièvre et exanthème 2 à 8 semaines après un médicament à risque font arrêter ce médicament immédiatement.",
+     "si": "Des adénopathies avec fièvre et exanthème apparaissent 2 à 8 semaines après l'introduction de phénytoïne, de carbamazépine, d'allopurinol, de sulfamides ou de bêta-lactamines (DRESS).",
+     "geste": "Le médecin arrête immédiatement le médicament et surveille les fonctions hépatique et rénale.",
+     "src": "SSP_009/DX.17",
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Un médicament à risque (antiépileptique, allopurinol, sulfamide, bêta-lactamine) déclenche une hypersensibilité retardée.",
+      "cascade": "Les lymphocytes T activés infiltrent la peau, les ganglions et les organes.",
+      "consequence_cible": "Adénopathies, éruption et atteinte hépatique ou rénale apparaissent ; l'arrêt immédiat du médicament conditionne le pronostic."
+     },
+     "dx": [
+      "SSP_009/DX.17"
+     ],
+     "lignes": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titre": "Branche 5 · Masses bénignes localisées",
+   "question": "La masse a-t-elle les caractères typiques d'une lésion bénigne, sans drapeau rouge ?",
+   "noeuds": [
+    {
+     "id": "react",
+     "type": "profil",
+     "label": "Adénopathie réactionnelle",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "court": "Un ganglion souple, mobile, avec porte d'entrée, se réévalue à 3–4 semaines.",
+     "si": "L'adénopathie est localisée, souple, mobile et sensible, avec une porte d'entrée ORL, dentaire ou cutanée évidente.",
+     "geste": "Le médecin traite le foyer causal, rassure le patient et réévalue la taille du ganglion à 3 à 4 semaines.",
+     "src": "Phase_A §10 ; DX.1",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Un antigène pénètre par une porte d'entrée ORL, dentaire ou cutanée.",
+      "cascade": "Les cellules dendritiques migrent vers le ganglion de drainage et activent les zones T et B.",
+      "consequence_cible": "Le ganglion devient souple et sensible ; le traitement du foyer le fait régresser en trois à quatre semaines."
+     }
+    },
+    {
+     "id": "lipome",
+     "type": "profil",
+     "label": "Lipome",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "court": "Une masse molle, mobile, < 5 cm et lente suffit au diagnostic.",
+     "si": "La masse est superficielle, molle, mobile, indolore, mesure moins de 5 cm et grandit lentement.",
+     "geste": "Le médecin pose le diagnostic cliniquement et ne demande l'échographie qu'en cas de doute.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "mecanisme": {
+      "declencheur": "Des adipocytes matures prolifèrent de façon clonale bénigne (HMGA2).",
+      "cascade": "La masse grossit lentement dans le tissu sous-cutané.",
+      "consequence_cible": "Elle reste molle, mobile et indolore ; l'abstention ou l'exérèse simple suffit."
+     }
+    },
+    {
+     "id": "kyste",
+     "type": "profil",
+     "label": "Kyste épidermoïde",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "court": "Un nodule adhérent à la peau avec pertuis central suffit au diagnostic.",
+     "si": "Un nodule dermique ferme, bien limité, adhérent à la peau, présente un pertuis central.",
+     "geste": "Le médecin s'abstient si le kyste est froid, interdit de le presser et propose l'exérèse à froid si besoin.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "L'infundibulum folliculaire s'obstrue et piège un épithélium kératinisant.",
+      "cascade": "La kératine s'accumule dans une cavité dermique.",
+      "consequence_cible": "Un nodule à pertuis central apparaît ; l'exérèse à froid emporte la paroi et prévient la récidive."
+     }
+    },
+    {
+     "id": "hernie",
+     "type": "profil",
+     "label": "Hernie non compliquée",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "court": "Une tuméfaction de l'aine impulsive à la toux et réductible suffit au diagnostic.",
+     "si": "Une tuméfaction de l'aine est impulsive à la toux et se réduit facilement.",
+     "geste": "Le médecin pose le diagnostic cliniquement et oriente vers la cure chirurgicale programmée.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "mecanisme": {
+      "declencheur": "Le canal péritonéo-vaginal persiste, ou le fascia transversalis s'affaiblit.",
+      "cascade": "Le contenu abdominal s'engage dans l'orifice lors des efforts.",
+      "consequence_cible": "La tuméfaction est impulsive à la toux ; la cure programmée prévient l'étranglement."
+     }
+    },
+    {
+     "id": "thyro",
+     "type": "profil",
+     "label": "Goitre ou nodule thyroïdien",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "court": "TSH, échographie EU-TIRADS et cytologie Bethesda classent le nodule.",
+     "si": "La tuméfaction cervicale antérieure suit la déglutition.",
+     "geste": "Le médecin dose la TSH et classe le nodule par échographie EU-TIRADS ; si la TSH est basse, il demande une scintigraphie avant toute cytoponction, car un nodule chaud ne se ponctionne pas ; sinon, il fait ponctionner selon le score EU-TIRADS.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "Des follicules thyroïdiens prolifèrent de façon hétérogène.",
+      "cascade": "Prolifération, colloïde, hémorragies et fibrose forment des nodules.",
+      "consequence_cible": "La masse suit la déglutition ; la TSH, l'échographie EU-TIRADS et la cytologie trient les nodules à opérer."
+     }
+    },
+    {
+     "id": "sein",
+     "type": "profil",
+     "label": "Adénofibrome ou kyste mammaire",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "court": "Clinique, imagerie BI-RADS et microbiopsie doivent concorder.",
+     "si": "Une patiente palpe un nodule mammaire mobile et bien limité.",
+     "geste": "Le médecin demande l'imagerie mammaire et une microbiopsie échoguidée devant tout nodule solide nouveau dès 35–40 ans.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1
+     ],
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "mecanisme": {
+      "declencheur": "Le stroma et l'épithélium mammaires prolifèrent sous influence hormonale (MED12).",
+      "cascade": "Le nodule reste bien limité.",
+      "consequence_cible": "La patiente palpe un nodule mobile ; la concordance clinique, imagerie et biopsie exclut un cancer."
+     }
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "titre": "Réévaluation",
+   "question": "Le ganglion a-t-il régressé ?",
+   "noeuds": [
+    {
+     "id": "reeval",
+     "type": "conduite",
+     "label": "Contrôle à 3–4 semaines",
+     "court": "Un ganglion qui persiste au-delà de 4 à 6 semaines impose échographie et biopsie-exérèse.",
+     "si": "Le ganglion persiste ou grossit au-delà de 4 à 6 semaines, ou au-delà de 2 semaines sans cause identifiée selon les repères lausannois.",
+     "geste": "Le médecin interrompt la surveillance si le ganglion régresse ; sinon, il demande l'échographie et la biopsie-exérèse. Devant un ganglion cervical latéral chez un fumeur ou un patient à risque ORL, il fait d'abord réaliser une cytoponction ou une microbiopsie et le bilan ORL, avant toute exérèse ouverte.",
+     "src": "Phase_A §10",
+     "famille": "F5 · Immunité et inflammation",
+     "mecanisme": {
+      "declencheur": "Un ganglion réactionnel doit régresser quand l'antigène disparaît.",
+      "cascade": "La persistance signe une prolifération ou une infection chronique.",
+      "consequence_cible": "Au-delà de 4 à 6 semaines, l'échographie et la biopsie-exérèse s'imposent."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "branche 1 fermée"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "branche 2 fermée"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucun drapeau néoplasique"
+  },
+  {
+   "de": "@5",
+   "vers": "@6",
+   "type": "non",
+   "label": "aucun contexte infectieux"
+  },
+  {
+   "de": "react",
+   "vers": "reeval",
+   "type": "suite"
+  },
+  {
+   "de": "scs",
+   "vers": "lymph",
+   "type": "transverse",
+   "label": "pas de corticoïde avant biopsie, sauf grades 3–4 de Yu"
+  },
+  {
+   "de": "abces",
+   "vers": "phleg",
+   "type": "transverse",
+   "label": "voies aériennes d'abord"
+  },
+  {
+   "de": "hern_e",
+   "vers": "torsion",
+   "type": "transverse",
+   "label": "chirurgie sans imagerie"
+  },
+  {
+   "de": "lymph",
+   "vers": "sarc",
+   "type": "transverse",
+   "label": "biopsie après imagerie dédiée"
+  },
+  {
+   "de": "mono",
+   "vers": "vih",
+   "type": "transverse",
+   "label": "test VIH systématique"
+  },
+  {
+   "de": "kiku",
+   "vers": "sarco",
+   "type": "transverse",
+   "label": "granulome ou nécrose à l'histologie"
+  },
+  {
+   "de": "lipome",
+   "vers": "kyste",
+   "type": "transverse",
+   "label": "lésion superficielle bénigne"
+  },
+  {
+   "de": "hernie",
+   "vers": "hern_e",
+   "type": "retour",
+   "label": "douleur, irréductibilité : urgence"
+  },
+  {
+   "de": "reeval",
+   "vers": "@4",
+   "type": "retour",
+   "label": "persistance : biopsie"
+  },
+  {
+   "de": "lipome",
+   "vers": "sarc",
+   "type": "retour",
+   "label": "> 5 cm ou profonde : IRM"
+  }
+ ]
+}

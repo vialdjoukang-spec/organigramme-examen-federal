@@ -1,0 +1,553 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 125,
+  "code": "S9.9",
+  "titre": "Altération de l'état mental · confusion, delirium, comportement auto- ou hétéroagressif",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/125_SSP_S9.9/json_S9.9_à_Auditer",
+  "regle_or": "Le médecin mesure d'abord la glycémie capillaire, les constantes et la SpO2, recherche un déficit focal, une méningite, une intoxication et un hématome sous anticoagulant, puis applique PINCHME pour trouver la cause curable du delirium avant toute sédation."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une confusion, une désorientation ou un comportement agressif inhabituel.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.9 · État mental altéré",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une confusion aiguë traduit presque toujours une cause somatique curable, surtout chez la personne âgée.",
+     "si": "Le patient devient désorienté, inattentif, agité ou somnolent, avec des fluctuations au cours de la journée.",
+     "geste": "Le médecin recueille l'hétéro-anamnèse, précise le début, les médicaments, l'alcool, les chutes et l'état antérieur, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une infection, un trouble métabolique, un médicament ou une lésion cérébrale perturbent le cerveau.",
+      "cascade": "La neurotransmission cholinergique baisse et l'inflammation s'installe.",
+      "consequence_cible": "L'attention et la vigilance se dégradent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une hypoglycémie, un AVC, une méningite, une intoxication ou un hématome menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Glycémie · constantes · SpO2 · examen neurologique · purpura",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une glycémie basse, un déficit focal, une fièvre avec raideur ou purpura, une bradypnée ou une chute sous anticoagulant imposent une action immédiate.",
+     "si": "Le patient confus présente un déficit, une fièvre, un myosis, une bradypnée ou des signes de chute récente.",
+     "geste": "Le médecin mesure la glycémie capillaire, la SpO2 et les constantes, examine la neurologie et la peau, puis demande le scanner cérébral si un traumatisme ou un déficit existe.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Le cerveau manque de glucose, d'oxygène ou de sang, ou il s'enflamme.",
+      "cascade": "Les neurones cessent de fonctionner en quelques minutes.",
+      "consequence_cible": "Le coma et les séquelles surviennent si l'on tarde."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales",
+   "question": "Une hypoglycémie, un AVC, une méningite, une intoxication ou un hématome expliquent-ils la confusion ?",
+   "noeuds": [
+    {
+     "id": "hypogly",
+     "type": "rouge",
+     "label": "Hypoglycémie neuroglycopénique sévère",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une confusion, une agressivité ou un déficit focal avec glycémie basse imposent le glucose immédiat.",
+     "si": "Le patient diabétique devient confus, agressif ou hémiplégique, parfois sans sueurs.",
+     "geste": "Le médecin donne du sucre par voie orale si le patient avale, du glucose IV sinon, du glucagon sans voie veineuse et hospitalise une hypoglycémie sous sulfonylurée.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cerveau ne stocke pas de glycogène.",
+      "cascade": "L'ATP neuronal chute en quelques minutes.",
+      "consequence_cible": "Les neurones cessent de fonctionner et la neuropathie masque l'alarme."
+     }
+    },
+    {
+     "id": "avc",
+     "type": "rouge",
+     "label": "AVC ischémique ou hémorragie intracérébrale",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une confusion avec déficit focal brutal impose le 144 et l'imagerie cérébrale urgente.",
+     "si": "Le patient devient brutalement confus, aphasique ou hémiplégique.",
+     "geste": "Le médecin exclut l'hypoglycémie, alerte le 144, demande le scanner et oriente vers la thrombolyse, la thrombectomie ou la prise en charge de l'hémorragie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une artère cérébrale s'occlut ou se rompt.",
+      "cascade": "La pénombre reste viable quelques heures.",
+      "consequence_cible": "Le tissu cérébral meurt si l'on ne reperfuse pas."
+     }
+    },
+    {
+     "id": "meningite",
+     "type": "rouge",
+     "label": "Méningite ou méningo-encéphalite bactérienne ou herpétique",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une confusion fébrile avec céphalée, raideur ou purpura impose l'antibiothérapie et l'aciclovir sans délai.",
+     "si": "Le patient fébrile devient confus, se plaint de céphalées et présente une raideur de nuque ou un purpura.",
+     "geste": "Le médecin inspecte toute la peau, injecte la dexaméthasone avant ou avec l'antibiotique, ajoute l'aciclovir et couvre la Listeria après 50 ans.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les bactéries ou le virus envahissent les méninges et le cerveau.",
+      "cascade": "La lyse bactérienne amplifie l'inflammation.",
+      "consequence_cible": "L'œdème cérébral et l'hypertension intracrânienne menacent la vie."
+     }
+    },
+    {
+     "id": "intox",
+     "type": "rouge",
+     "label": "Intoxication médicamenteuse volontaire ou accidentelle",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une confusion avec myosis et bradypnée, ou mydriase et QRS élargi, signe un toxidrome.",
+     "si": "Le patient somnolent ou agité a accès à des opiacés, des benzodiazépines ou des tricycliques, ou plusieurs personnes du foyer sont malades.",
+     "geste": "Le médecin identifie le toxidrome, donne la naloxone dans l'intoxication opiacée, le bicarbonate devant un QRS élargi, dose le paracétamol et mesure le CO.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les opiacés dépriment le centre respiratoire.",
+      "cascade": "Les tricycliques bloquent les canaux sodiques cardiaques.",
+      "consequence_cible": "L'arrêt respiratoire ou cardiaque menace la vie."
+     }
+    },
+    {
+     "id": "hematome",
+     "type": "rouge",
+     "label": "Hématome intracrânien sous anticoagulant",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une confusion après une chute sous anticoagulant impose le scanner et l'antagonisation.",
+     "si": "Le patient âgé anticoagulé devient confus ou somnolent après une chute, parfois des jours plus tard.",
+     "geste": "Le médecin demande le scanner cérébral, dose INR ou activité anti-Xa selon la molécule et antagonise l'anticoagulant.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les veines ponts se rompent sous la dure-mère.",
+      "cascade": "L'anticoagulant empêche l'hémostase et l'hématome grossit.",
+      "consequence_cible": "La compression cérébrale menace la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Causes somatiques fréquentes (PINCHME)",
+   "question": "Une infection, un trouble métabolique, un médicament ou une rétention expliquent-ils le delirium ?",
+   "noeuds": [
+    {
+     "id": "infection",
+     "type": "profil",
+     "label": "Infection aiguë du sujet âgé révélée par un delirium",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une confusion chez une personne âgée fait rechercher d'abord une pneumonie, une infection urinaire ou cutanée.",
+     "si": "La personne âgée devient confuse, sans toujours de fièvre, avec une toux, des brûlures urinaires ou un érysipèle.",
+     "geste": "Le médecin recherche le foyer, prescrit l'antibiotique adapté et applique les mesures non médicamenteuses du delirium.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cytokines franchissent la barrière hémato-encéphalique.",
+      "cascade": "L'acétylcholine cérébrale baisse.",
+      "consequence_cible": "Le delirium apparaît."
+     }
+    },
+    {
+     "id": "metabolique",
+     "type": "profil",
+     "label": "Hyponatrémie, hypercalcémie ou déshydratation",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une confusion chez un patient sous thiazide ou déshydraté impose l'ionogramme et la calcémie.",
+     "si": "Le patient âgé sous diurétique devient confus, nauséeux, somnolent ou chute.",
+     "geste": "Le médecin dose sodium et calcium, corrige l'hyponatrémie sévère par NaCl 3 % sans dépasser la vitesse de correction et réhydrate l'hypercalcémie.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'eau entre dans les cellules cérébrales lors de l'hyponatrémie.",
+      "cascade": "Une correction trop rapide détruit la myéline.",
+      "consequence_cible": "L'œdème ou la démyélinisation osmotique menacent le cerveau."
+     }
+    },
+    {
+     "id": "iatrogene",
+     "type": "profil",
+     "label": "Iatrogénie confusiogène",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une confusion apparue après un anticholinergique, une benzodiazépine ou un opiacé relève d'une iatrogénie.",
+     "si": "La personne âgée reçoit oxybutynine, tricyclique, antihistaminique, benzodiazépine ou opiacé.",
+     "geste": "Le médecin arrête les molécules non indispensables, retire les patchs, adapte les doses à la fonction rénale et déprescrit selon STOPP/START.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les anticholinergiques bloquent l'acétylcholine centrale.",
+      "cascade": "Les benzodiazépines et les opiacés dépriment les circuits d'éveil.",
+      "consequence_cible": "La confusion apparaît, surtout chez l'insuffisant rénal."
+     }
+    },
+    {
+     "id": "retention",
+     "type": "profil",
+     "label": "Rétention aiguë d'urine ou fécalome",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une agitation nocturne chez une personne âgée impose la recherche d'un globe vésical et d'un fécalome.",
+     "si": "La personne âgée s'agite, se touche le ventre et n'urine plus ou ne va plus à selle.",
+     "geste": "Le médecin palpe ou scanne la vessie, sonde le globe, réalise le toucher rectal et évacue le fécalome.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La vessie ou le rectum se distendent.",
+      "cascade": "Les afférences douloureuses déclenchent une décharge sympathique.",
+      "consequence_cible": "L'agitation et la confusion apparaissent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Encéphalopathies toxiques et d'organe",
+   "question": "Un sevrage, une hypercapnie, une insuffisance hépatique ou rénale expliquent-ils la confusion ?",
+   "noeuds": [
+    {
+     "id": "sevrage",
+     "type": "profil",
+     "label": "Sevrage alcoolique ou aux benzodiazépines",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une confusion avec tremblements et sueurs entre J1 et J3 d'une hospitalisation signe un sevrage.",
+     "si": "Le patient hospitalisé devient agité, tremble, transpire et dort mal deux jours après son admission.",
+     "geste": "Le médecin donne la thiamine avant tout glucose, évalue le score CIWA-Ar et traite par benzodiazépine selon les symptômes.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'arrêt du dépresseur libère le glutamate.",
+      "cascade": "Le locus cœruleus décharge la noradrénaline.",
+      "consequence_cible": "L'agitation, les convulsions et le delirium tremens menacent."
+     }
+    },
+    {
+     "id": "hypercapnie",
+     "type": "profil",
+     "label": "Encéphalopathie hypercapnique sur BPCO",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une somnolence avec astérixis chez un BPCO impose la gazométrie et l'oxygène titré.",
+     "si": "Le patient BPCO devient somnolent, confus, transpire et présente une cyanose chaude.",
+     "geste": "Le médecin réalise la gazométrie, titre l'oxygène, débute la ventilation non invasive en acidose et intube en cas de coma.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le CO2 s'élève et diffuse dans le LCR.",
+      "cascade": "Le pH du LCR baisse et déprime l'éveil.",
+      "consequence_cible": "Le coma hypercapnique et l'arrêt respiratoire menacent."
+     }
+    },
+    {
+     "id": "hepatique",
+     "type": "profil",
+     "label": "Encéphalopathie hépatique ou urémique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une confusion avec astérixis chez un cirrhotique ou un insuffisant rénal fait rechercher une encéphalopathie d'organe.",
+     "si": "Le patient cirrhotique ou dialysé devient confus, inverse son sommeil et présente un astérixis.",
+     "geste": "Le médecin recherche le facteur déclenchant, prescrit le lactulose puis la rifaximine, et discute la dialyse dans l'urémie.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'ammoniac se transforme en glutamine dans les astrocytes.",
+      "cascade": "L'eau gonfle les astrocytes.",
+      "consequence_cible": "La neurotransmission se dérègle et la confusion apparaît."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Causes rares, transitoires et terrain démentiel",
+   "question": "Une encéphalopathie auto-immune, un ictus amnésique ou une démence expliquent-ils l'état mental ?",
+   "noeuds": [
+    {
+     "id": "sreat",
+     "type": "profil",
+     "label": "Encéphalopathie d'Hashimoto, vascularite cérébrale ou Creutzfeldt-Jakob",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un déclin cognitif subaigu avec myoclonies et bilan infectieux négatif fait rechercher une cause auto-immune ou prionique.",
+     "si": "Le patient décline en quelques semaines, présente des myoclonies, des troubles du comportement ou des AVC multiples.",
+     "geste": "Le médecin exclut d'abord une infection, dose les anticorps antithyroïdiens, réalise IRM et ponction lombaire et traite par corticoïdes la forme auto-immune.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une dysimmunité ou une vascularite atteignent le cerveau.",
+      "cascade": "Les infarctus multifocaux ou l'inflammation périvasculaire s'installent.",
+      "consequence_cible": "Les fonctions cognitives se dégradent."
+     }
+    },
+    {
+     "id": "aget",
+     "type": "profil",
+     "label": "Amnésie globale transitoire",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une amnésie antérograde brutale avec questions répétitives et identité conservée signe l'ictus amnésique.",
+     "si": "Le patient pose sans cesse les mêmes questions après un effort, un stress ou un bain froid, sans autre déficit.",
+     "geste": "Le médecin vérifie les critères de Hodges et Warlow avec un témoin, observe jusqu'à la récupération et explore les formes atypiques.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La région hippocampique CA1 dysfonctionne transitoirement.",
+      "cascade": "Une dépression corticale bloque la mémorisation.",
+      "consequence_cible": "La mémoire récupère en moins de 24 heures."
+     }
+    },
+    {
+     "id": "demence",
+     "type": "profil",
+     "label": "Démence décompensée et syndrome crépusculaire",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une agitation vespérale chez un patient dément signe un syndrome crépusculaire, après exclusion d'une cause somatique.",
+     "si": "Le patient dément s'agite le soir, déambule et ne reconnaît plus les lieux.",
+     "geste": "Le médecin exclut une cause somatique, réoriente sans confronter, rend lunettes et appareils auditifs et organise l'aide à domicile.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cerveau a perdu sa plasticité.",
+      "cascade": "Le noyau suprachiasmatique dégénère et la lumière baisse le soir.",
+      "consequence_cible": "La désorientation et l'agitation s'aggravent en fin de journée."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "glycémie et neurologie normales"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "PINCHME négatif"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "bilan d'organe normal"
+  },
+  {
+   "de": "hypogly",
+   "vers": "avc",
+   "type": "transverse",
+   "label": "glycémie"
+  },
+  {
+   "de": "hematome",
+   "vers": "avc",
+   "type": "transverse",
+   "label": "chute"
+  },
+  {
+   "de": "meningite",
+   "vers": "sreat",
+   "type": "transverse",
+   "label": "fièvre"
+  },
+  {
+   "de": "intox",
+   "vers": "iatrogene",
+   "type": "transverse",
+   "label": "dose et intention"
+  },
+  {
+   "de": "infection",
+   "vers": "meningite",
+   "type": "retour",
+   "label": "raideur ou purpura"
+  },
+  {
+   "de": "sevrage",
+   "vers": "hypogly",
+   "type": "retour",
+   "label": "glycémie basse"
+  },
+  {
+   "de": "metabolique",
+   "vers": "iatrogene",
+   "type": "transverse",
+   "label": "thiazide"
+  },
+  {
+   "de": "retention",
+   "vers": "demence",
+   "type": "transverse",
+   "label": "globe vésical"
+  },
+  {
+   "de": "hypercapnie",
+   "vers": "hepatique",
+   "type": "transverse",
+   "label": "astérixis"
+  },
+  {
+   "de": "aget",
+   "vers": "avc",
+   "type": "transverse",
+   "label": "déficit focal"
+  },
+  {
+   "de": "demence",
+   "vers": "infection",
+   "type": "retour",
+   "label": "aggravation brutale"
+  }
+ ]
+}

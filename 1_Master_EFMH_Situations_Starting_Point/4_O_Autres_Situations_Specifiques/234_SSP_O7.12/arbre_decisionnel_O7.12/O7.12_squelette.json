@@ -1,0 +1,609 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 234,
+  "code": "O7.12",
+  "titre": "Patient présentant une infection sexuellement transmissible",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/4_O_Autres_Situations_Specifiques/234_SSP_O7.12/json_O7.12_à_Auditer",
+  "regle_or": "Le médecin remet la première dose de prophylaxie post-exposition VIH sans attendre les résultats dans les 48 heures, exclut une maladie inflammatoire pelvienne sévère, une neurosyphilis et une primo-infection VIH grave, puis dépiste toujours ensemble VIH, syphilis, gonocoque et Chlamydia et traite les partenaires."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une exposition sexuelle à risque, un écoulement, un ulcère, une lésion génitale ou un dépistage.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O7.12 · Infection sexuellement transmissible",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une IST en cache souvent une autre ; le syndrome dominant oriente le traitement immédiat et le dépistage complet.",
+     "si": "Le patient décrit un rapport à risque, des brûlures mictionnelles, un écoulement, une plaie, des verrues ou une fièvre avec éruption.",
+     "geste": "Le médecin recueille l'anamnèse sexuelle complète, date la dernière exposition, examine les sites génitaux, anal et buccal, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un contact muqueux transmet bactéries, virus ou parasites.",
+      "cascade": "Les germes infectent les épithéliums génitaux, rectaux ou pharyngés et diffusent parfois dans le sang.",
+      "consequence_cible": "L'infection ascendante, systémique ou chronique menace la fertilité, les organes et l'entourage."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une exposition récente au VIH, une infection ascendante sévère ou une atteinte neurologique, oculaire ou systémique imposent-elles un traitement immédiat ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Délai d'exposition · fièvre · douleur pelvienne ou scrotale · signes neurologiques",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une exposition au VIH datant de moins de 48 heures impose la prophylaxie immédiate ; une fièvre avec douleur pelvienne, une atteinte visuelle ou auditive imposent l'hospitalisation.",
+     "si": "Le patient décrit un rapport à risque récent, une douleur pelvienne ou scrotale fébrile, une baisse visuelle, une surdité ou une fièvre avec éruption.",
+     "geste": "Le médecin date l'exposition en heures, mesure la température, palpe le pelvis ou le scrotum, examine les yeux et les nerfs crâniens et prélève le dépistage complet.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Un germe franchit la muqueuse et gagne les ganglions, le pelvis ou le système nerveux.",
+      "cascade": "La réplication ou l'inflammation progressent pendant les heures et les jours qui suivent.",
+      "consequence_cible": "La fenêtre d'action se ferme : l'infection s'établit ou détruit un organe."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une prophylaxie VIH, une infection pelvienne sévère, une primo-infection grave, une neurosyphilis, une ophtalmie néonatale ou une orchi-épididymite imposent-elles d'agir aujourd'hui ?",
+   "noeuds": [
+    {
+     "id": "pep",
+     "type": "rouge",
+     "label": "Prophylaxie post-exposition VIH",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une exposition à risque au VIH datant de moins de 48 heures impose la remise immédiate de la première dose de prophylaxie.",
+     "si": "Le patient décrit un rapport non protégé avec un partenaire séropositif ou de statut inconnu à risque, ou une agression sexuelle.",
+     "geste": "Le médecin remet la première dose sans attendre les résultats, prélève la sérologie VIH initiale, les hépatites et la créatinine et organise le suivi.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus traverse la muqueuse et infecte les cellules dendritiques.",
+      "cascade": "Il migre vers les ganglions et s'intègre dans les lymphocytes CD4.",
+      "consequence_cible": "Après l'intégration, l'infection devient définitive."
+     }
+    },
+    {
+     "id": "mip",
+     "type": "rouge",
+     "label": "Maladie inflammatoire pelvienne sévère ou abcès tubo-ovarien",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur pelvienne fébrile avec défense ou masse annexielle impose l'hospitalisation et l'antibiothérapie IV.",
+     "si": "La patiente présente une douleur pelvienne intense, une fièvre, une douleur à la mobilisation du col ou une masse annexielle.",
+     "geste": "Le médecin exclut une grossesse, demande une échographie pelvienne, débute la ceftriaxone avec doxycycline et métronidazole et adresse au gynécologue pour drainage si un abcès se forme.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des germes cervicaux montent dans l'utérus et les trompes, souvent pendant les règles.",
+      "cascade": "L'inflammation ferme le pavillon tubaire et crée une cavité close.",
+      "consequence_cible": "L'abcès peut se rompre et provoquer une péritonite ; la trompe cicatrise et la fertilité baisse."
+     }
+    },
+    {
+     "id": "primo",
+     "type": "rouge",
+     "label": "Primo-infection VIH sévère",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec éruption, angine et adénopathies après une exposition à risque impose la charge virale VIH et le traitement immédiat.",
+     "si": "Le patient présente quelques semaines après une exposition une fièvre, une éruption, une angine, des ulcères buccaux ou des signes neurologiques.",
+     "geste": "Le médecin demande la charge virale et le test combiné antigène-anticorps, recherche une méningite et débute la trithérapie sans délai.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus se réplique de façon explosive dans les jours qui suivent l'infection.",
+      "cascade": "Il détruit les lymphocytes CD4 de l'intestin et déclenche un orage de cytokines.",
+      "consequence_cible": "Une méningo-encéphalite ou une candidose œsophagienne peuvent survenir et le réservoir s'établit."
+     }
+    },
+    {
+     "id": "neurosyph",
+     "type": "rouge",
+     "label": "Neurosyphilis ou syphilis oculaire ou otique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une baisse visuelle, une surdité ou une paralysie d'un nerf crânien chez un patient à risque imposent la ponction lombaire et la pénicilline IV.",
+     "si": "Le patient à risque présente une uvéite, une baisse visuelle, une surdité brusque, des céphalées ou une paralysie faciale.",
+     "geste": "Le médecin demande les sérologies de la syphilis, adresse en ophtalmologie, réalise la ponction lombaire et hospitalise pour pénicilline G IV.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Treponema pallidum envahit précocement le système nerveux.",
+      "cascade": "Il engaine les nerfs crâniens et oblitère les petites artères.",
+      "consequence_cible": "La cécité, la surdité ou un AVC du sujet jeune surviennent."
+     }
+    },
+    {
+     "id": "ophtalmie",
+     "type": "rouge",
+     "label": "Ophtalmie néonatale",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une conjonctivite purulente du nouveau-né dans les premières semaines impose le prélèvement et la ceftriaxone en urgence.",
+     "si": "Le nouveau-né présente des paupières gonflées et un écoulement purulent abondant.",
+     "geste": "Le médecin prélève l'écoulement pour culture et PCR, lave l'œil au sérum physiologique, débute la ceftriaxone et traite la mère et son partenaire.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'enfant se contamine au passage dans la filière génitale.",
+      "cascade": "Le gonocoque traverse l'épithélium cornéen intact.",
+      "consequence_cible": "La cornée s'ulcère et peut perforer en quelques jours."
+     }
+    },
+    {
+     "id": "orchi",
+     "type": "rouge",
+     "label": "Orchi-épididymite purulente ou arthrite gonococcique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur scrotale fébrile progressive impose l'échographie Doppler ; une douleur brutale sans fièvre impose d'abord d'exclure la torsion.",
+     "si": "L'homme présente une douleur et une tuméfaction scrotales avec fièvre, ou une arthrite avec pustules cutanées.",
+     "geste": "Le médecin exclut une torsion testiculaire, prélève urètre et urine, débute ceftriaxone et doxycycline et ponctionne une articulation gonflée.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le germe remonte de l'urètre par le canal déférent ou diffuse dans le sang.",
+      "cascade": "Il enflamme l'épididyme ou la synoviale.",
+      "consequence_cible": "L'épididyme cicatrise et menace la fertilité ; l'articulation se détruit."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Écoulement, urétrite et cervicite",
+   "question": "Un écoulement ou des brûlures relèvent-ils de Chlamydia, du gonocoque, de Mycoplasma genitalium ou de Trichomonas ?",
+   "noeuds": [
+    {
+     "id": "gono",
+     "type": "profil",
+     "label": "Gonorrhée",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un écoulement urétral purulent abondant chez l'homme signe souvent une gonorrhée et impose la ceftriaxone avec dépistage associé.",
+     "si": "L'homme présente un écoulement jaune abondant et des brûlures quelques jours après un rapport ; la femme reste souvent asymptomatique.",
+     "geste": "Le médecin prélève par PCR et culture avant traitement, administre la ceftriaxone, traite les partenaires et dépiste VIH et syphilis.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les pili du gonocoque s'attachent à l'épithélium et le traversent.",
+      "cascade": "Les polynucléaires affluent et forment le pus.",
+      "consequence_cible": "L'infection monte vers l'épididyme ou les trompes, ou diffuse aux articulations."
+     }
+    },
+    {
+     "id": "chlam",
+     "type": "profil",
+     "label": "Infection à Chlamydia trachomatis",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une cervicite ou une urétrite discrète, souvent asymptomatique, relève de la PCR et de la doxycycline.",
+     "si": "La patiente présente des pertes, des saignements après les rapports ou aucun symptôme ; l'homme ressent une brûlure discrète.",
+     "geste": "Le médecin prélève par PCR sur urine ou frottis, prescrit la doxycycline, traite les partenaires et contrôle la guérison chez la femme enceinte.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Chlamydia vit à l'intérieur des cellules épithéliales et alterne deux formes.",
+      "cascade": "L'ectopie cervicale des jeunes femmes expose les cellules cibles.",
+      "consequence_cible": "L'infection silencieuse monte vers les trompes et menace la fertilité."
+     }
+    },
+    {
+     "id": "mgen",
+     "type": "profil",
+     "label": "Infection à Mycoplasma genitalium",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une urétrite qui persiste après doxycycline fait rechercher Mycoplasma genitalium et ses mutations de résistance.",
+     "si": "Le patient garde des brûlures ou un écoulement malgré un traitement bien pris.",
+     "geste": "Le médecin demande la PCR avec recherche de résistance aux macrolides, débute la doxycycline puis choisit l'azithromycine ou la moxifloxacine selon la résistance.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Mycoplasma n'a pas de paroi et échappe aux bêtalactamines.",
+      "cascade": "Une seule mutation ribosomale le rend résistant aux macrolides.",
+      "consequence_cible": "L'urétrite persiste et l'infection peut monter vers le pelvis."
+     }
+    },
+    {
+     "id": "trich",
+     "type": "profil",
+     "label": "Trichomonase",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des pertes jaune-vert spumeuses et malodorantes avec irritation vulvaire évoquent une trichomonase.",
+     "si": "La patiente présente des pertes abondantes, verdâtres et mousseuses avec prurit et brûlures.",
+     "geste": "Le médecin confirme par PCR ou examen direct, prescrit le métronidazole, traite le partenaire et interdit l'alcool pendant le traitement.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Trichomonas réduit les lactobacilles et lèse la muqueuse par contact.",
+      "cascade": "Les polynucléaires affluent et les pertes deviennent purulentes.",
+      "consequence_cible": "Chez la femme enceinte, l'infection expose à l'accouchement prématuré."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Ulcération anogénitale et rectite",
+   "question": "Un ulcère ou une rectite relèvent-ils de la syphilis, de l'herpès, du chancre mou ou de la lymphogranulomatose ?",
+   "noeuds": [
+    {
+     "id": "syphilis",
+     "type": "profil",
+     "label": "Syphilis",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un ulcère indolore et induré ou une éruption palmoplantaire imposent les sérologies et la benzathine pénicilline.",
+     "si": "Le patient présente un chancre indolore à fond propre, puis parfois une éruption des paumes et des plantes.",
+     "geste": "Le médecin demande TPPA et VDRL, administre la benzathine pénicilline selon le stade, dépiste le VIH et déclare le cas.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Treponema pallidum diffuse dans le sang avant même l'apparition du chancre.",
+      "cascade": "L'endartérite et l'infiltrat périvasculaire durcissent l'ulcère.",
+      "consequence_cible": "Sans traitement, la maladie évolue vers les stades tardifs et l'atteinte neurologique."
+     }
+    },
+    {
+     "id": "herpes",
+     "type": "profil",
+     "label": "Herpès génital",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des vésicules douloureuses en bouquet puis des érosions évoquent un herpès génital et imposent la PCR et le valaciclovir.",
+     "si": "Le patient présente des vésicules douloureuses qui s'ouvrent en ulcérations, parfois avec fièvre et adénopathies.",
+     "geste": "Le médecin prélève la PCR sur une lésion, prescrit le valaciclovir, recherche une rétention urinaire et informe sur les récurrences.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus se réplique dans l'épithélium génital.",
+      "cascade": "Il remonte le long des nerfs jusqu'aux ganglions sacrés et s'y cache.",
+      "consequence_cible": "Il se réactive périodiquement et peut se transmettre au nouveau-né."
+     }
+    },
+    {
+     "id": "chancre",
+     "type": "profil",
+     "label": "Chancre mou",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un ulcère douloureux, sale et saignant avec bubon inguinal fluctuant évoque un chancre mou après un séjour en zone d'endémie.",
+     "si": "Le patient présente un ulcère génital douloureux à bords irréguliers et un ganglion inguinal gonflé qui ramollit.",
+     "geste": "Le médecin prélève pour PCR, exclut la syphilis et l'herpès, prescrit l'azithromycine en dose unique supervisée et ponctionne le bubon fluctuant.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les toxines de Haemophilus ducreyi tuent les cellules épithéliales.",
+      "cascade": "Le derme néovascularisé saigne au moindre contact.",
+      "consequence_cible": "Le bubon peut se rompre et fistuliser."
+     }
+    },
+    {
+     "id": "lgv",
+     "type": "profil",
+     "label": "Lymphogranulomatose vénérienne rectale",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une rectite avec ténesme et écoulement chez un homme ayant des rapports avec des hommes impose la PCR Chlamydia avec génotypage.",
+     "si": "Le patient présente des douleurs rectales, un écoulement purulent ou sanglant et un ténesme.",
+     "geste": "Le médecin prélève une PCR rectale avec recherche de sérovar L, prescrit la doxycycline prolongée et dépiste VIH et syphilis.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les sérovars L de Chlamydia infiltrent les macrophages et les ganglions.",
+      "cascade": "Une inflammation granulomateuse traverse la paroi rectale.",
+      "consequence_cible": "Des fistules, des abcès et une sténose rectale peuvent mimer une maladie de Crohn."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Infections virales chroniques et lésions prolifératives",
+   "question": "Une infection VIH, une hépatite B ou une infection à HPV relèvent-elles d'un dépistage, d'un suivi ou d'une prévention ?",
+   "noeuds": [
+    {
+     "id": "vih",
+     "type": "profil",
+     "label": "Infection à VIH",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un test VIH positif impose la confirmation, le bilan des CD4 et la trithérapie ; un risque élevé ouvre la discussion de la PrEP.",
+     "si": "Le patient découvre une séropositivité au dépistage ou présente une infection opportuniste, une perte de poids ou une candidose.",
+     "geste": "Le médecin confirme le test, dose CD4 et charge virale, adresse en infectiologie pour la trithérapie et propose la PrEP aux personnes exposées.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus s'intègre dans les lymphocytes CD4 mémoire.",
+      "cascade": "Il forme un réservoir latent et détruit progressivement les CD4.",
+      "consequence_cible": "L'immunodépression ouvre la voie aux infections opportunistes."
+     }
+    },
+    {
+     "id": "vhb",
+     "type": "profil",
+     "label": "Hépatite B sexuellement transmise",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un ictère ou des transaminases élevées après un rapport à risque imposent les sérologies de l'hépatite B ; un INR supérieur à 1,5 impose l'hospitalisation.",
+     "si": "Le patient présente une fatigue, un ictère, des urines foncées ou des transaminases élevées au dépistage.",
+     "geste": "Le médecin dose AgHBs, anticorps et transaminases, mesure l'INR, vaccine l'entourage et adresse en hépatologie pour la forme chronique.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus infecte les hépatocytes sans les détruire directement.",
+      "cascade": "Les lymphocytes T cytotoxiques attaquent les cellules infectées.",
+      "consequence_cible": "L'hépatite peut devenir fulminante ou chronique et mener à la cirrhose."
+     }
+    },
+    {
+     "id": "hpv",
+     "type": "profil",
+     "label": "Condylomes et infection à HPV",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Des verrues anogénitales indolores signent des condylomes ; une lésion indurée, ulcérée ou pigmentée impose la biopsie.",
+     "si": "Le patient découvre des excroissances indolores sur les organes génitaux ou autour de l'anus.",
+     "geste": "Le médecin examine les sites anogénitaux, propose l'imiquimod ou la cryothérapie, biopsie toute lésion atypique et rappelle la vaccination HPV.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus infecte les cellules basales de l'épithélium par une micro-abrasion.",
+      "cascade": "Les génotypes oncogènes bloquent les protéines suppresseurs de tumeur.",
+      "consequence_cible": "Les lésions récidivent et les génotypes oncogènes exposent au cancer."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "écoulement"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "ulcère ou rectite"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "dépistage ou lésion"
+  },
+  {
+   "de": "chlam",
+   "vers": "mip",
+   "type": "retour",
+   "label": "douleur pelvienne fébrile"
+  },
+  {
+   "de": "gono",
+   "vers": "orchi",
+   "type": "retour",
+   "label": "douleur scrotale"
+  },
+  {
+   "de": "syphilis",
+   "vers": "neurosyph",
+   "type": "retour",
+   "label": "œil ou oreille"
+  },
+  {
+   "de": "primo",
+   "vers": "vih",
+   "type": "suite",
+   "label": "séroconversion"
+  },
+  {
+   "de": "pep",
+   "vers": "primo",
+   "type": "transverse",
+   "label": "fièvre après exposition"
+  },
+  {
+   "de": "chlam",
+   "vers": "lgv",
+   "type": "transverse",
+   "label": "rectite"
+  },
+  {
+   "de": "gono",
+   "vers": "chlam",
+   "type": "transverse",
+   "label": "co-infection"
+  },
+  {
+   "de": "chlam",
+   "vers": "mgen",
+   "type": "transverse",
+   "label": "urétrite persistante"
+  },
+  {
+   "de": "syphilis",
+   "vers": "herpes",
+   "type": "transverse",
+   "label": "ulcère douloureux"
+  },
+  {
+   "de": "herpes",
+   "vers": "chancre",
+   "type": "transverse",
+   "label": "bubon"
+  },
+  {
+   "de": "gono",
+   "vers": "ophtalmie",
+   "type": "transverse",
+   "label": "transmission néonatale"
+  },
+  {
+   "de": "vih",
+   "vers": "vhb",
+   "type": "transverse",
+   "label": "co-infection"
+  }
+ ]
+}

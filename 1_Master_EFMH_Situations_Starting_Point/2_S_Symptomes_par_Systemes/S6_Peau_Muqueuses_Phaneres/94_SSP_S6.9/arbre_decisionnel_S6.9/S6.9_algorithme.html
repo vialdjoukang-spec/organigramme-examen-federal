@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme S6.9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+.alerte-ssp{max-width:1200px;margin:0 auto 12px;background:#fff;border:2px solid var(--rouge);border-left-width:8px;border-radius:12px;padding:9px 14px;font-size:13px;color:#7a1d24}
+@media print{.alerte-ssp{border-color:#000!important;color:#000!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="alerte-ssp" id="alerteSSP" hidden></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 94, "code": "S6.9", "titre": "Rougeur cutanée localisée ou diffuse et-ou rougeur des muqueuses", "circuit": "MONOGRAPHIQUE", "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S6_Peau_Muqueuses_Phaneres/94_SSP_S6.9/json_S6.9_à_Auditer", "regle_or": "Le médecin traite d'abord l'anaphylaxie par adrénaline IM, le choc toxique et l'érythrodermie, recherche devant tout exanthème fièvre, œdème facial, douleur cutanée et atteinte muqueuse, puis classe la rougeur en urticarienne, exanthématique, infectieuse, inflammatoire ou chronique."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord l'anaphylaxie, le choc toxique et l'érythrodermie, qui tuent par collapsus, défaillance d'organe ou perte de la barrière cutanée.", "entree": "q_anaph"}, {"id": "E2", "n": "É2", "titre": "Classer la rougeur selon son étendue et sa forme", "but": "Le médecin sépare l'exanthème diffus, la rougeur du visage, les lésions figurées et l'éruption chronique du tronc ou des plis.", "entree": "q_exantheme"}, {"id": "E3A", "n": "É3A", "titre": "Exanthème diffus aigu", "but": "Le médecin cherche une fièvre éruptive contagieuse avant de conclure à un exanthème bénin.", "entree": "q_rougeole"}, {"id": "E3B", "n": "É3B", "titre": "Lésions figurées ou nodulaires", "but": "Le médecin lit la forme des lésions : cocarde, anneau, nouure ou plaque fugace.", "entree": "q_cocarde"}, {"id": "E3C", "n": "É3C", "titre": "Rougeur du visage", "but": "Le médecin écarte d'abord une infection proche de l'œil, puis une maladie de système, avant de conclure à une rosacée.", "entree": "q_face"}, {"id": "E3D", "n": "É3D", "titre": "Éruption du tronc ou des plis", "but": "Le médecin sépare le pityriasis rosé de l'intertrigo.", "entree": "q_medaillon"}], "passages": {"E1>E2": "Aucune urgence vitale ne se dessine : le médecin classe la rougeur selon son étendue et sa forme.", "E2>E3A": "L'éruption est diffuse et récente : le médecin cherche une fièvre éruptive.", "E2>E3B": "Les lésions dessinent des cocardes, des anneaux, des nouures ou des plaques mobiles : le médecin lit leur forme.", "E2>E3C": "La rougeur siège surtout au visage : le médecin cherche une infection, une maladie de système ou une rosacée.", "E2>E3D": "La rougeur touche le tronc ou les plis sans forme particulière : le médecin sépare pityriasis rosé et intertrigo."}, "q": {"q_anaph": {"e": "E1", "q": "L'urticaire ou la rougeur s'accompagne-t-elle de dyspnée, d'un gonflement de la langue ou de la gorge, ou d'une hypotension ?", "pourquoi": "La libération massive d'histamine dilate les vaisseaux, fait fuir le plasma et ferme les voies aériennes en quelques minutes.", "comment": "Le médecin écoute la voix et la respiration, mesure la pression et injecte l'adrénaline IM dans la cuisse sans attendre ; il appelle le 144.", "oui": "dx:anaphylaxie", "non": "q_choctox", "lo": "signes systémiques", "ln": "peau seule"}, "q_choctox": {"e": "E1", "q": "Une fièvre élevée s'accompagne-t-elle d'un érythème diffus et d'une hypotension ?", "pourquoi": "Une toxine staphylococcique ou streptococcique agit comme superantigène et provoque un choc avec défaillance de plusieurs organes.", "comment": "Le médecin mesure la pression, recherche un tampon, une plaie ou un corps étranger et l'enlève, puis prélève des hémocultures.", "oui": "dx:choctox", "non": "q_erythro", "lo": "choc fébrile", "ln": "pas de choc"}, "q_erythro": {"e": "E1", "q": "La rougeur squameuse couvre-t-elle presque tout le corps ?", "pourquoi": "Une peau entièrement enflammée perd chaleur, eau et protéines et laisse entrer les bactéries.", "comment": "Le médecin estime la surface atteinte, prend la température et recherche un psoriasis, un eczéma, un médicament ou un lymphome.", "oui": "dx:erythrodermie", "non": "q_exantheme", "lo": "érythrodermie", "ln": "rougeur partielle"}, "q_exantheme": {"e": "E2", "q": "La rougeur est-elle une éruption diffuse apparue en quelques jours ?", "pourquoi": "Un exanthème diffus et récent oriente vers un virus, une toxine bactérienne ou un médicament.", "comment": "Le médecin note le début, l'ordre d'extension, la fièvre et les médicaments récents.", "oui": "q_rougeole", "non": "q_visage", "lo": "exanthème", "ln": "rougeur limitée"}, "q_visage": {"e": "E2", "q": "La rougeur siège-t-elle surtout sur le visage ?", "pourquoi": "Le visage concentre l'érysipèle de la face, le lupus et la rosacée, qui exigent des conduites très différentes.", "comment": "Le médecin observe la répartition sur le front, les joues, le nez et les paupières.", "oui": "q_face", "non": "q_figure", "lo": "visage", "ln": "autre siège"}, "q_figure": {"e": "E2", "q": "Les lésions forment-elles des cocardes, des anneaux, des nodules ou des plaques en relief qui se déplacent ?", "pourquoi": "La forme des lésions reflète leur mécanisme : réaction immune en cible, infection qui s'étend, inflammation de l'hypoderme ou œdème du derme.", "comment": "Le médecin palpe les lésions, mesure leur diamètre et marque leur bord pour suivre l'évolution.", "oui": "q_cocarde", "non": "q_medaillon", "lo": "lésions figurées", "ln": "rougeur sans forme"}, "q_rougeole": {"e": "E3A", "q": "Une fièvre élevée avec toux, rhinite et conjonctivite précède-t-elle un exanthème qui descend depuis le visage ?", "pourquoi": "La rougeole est très contagieuse par voie aérienne et expose à la pneumonie et à l'encéphalite.", "comment": "Le médecin isole le patient, cherche le signe de Köplik, vérifie le statut vaccinal et déclare le cas au médecin cantonal.", "oui": "dx:rougeole", "non": "q_scarlatine", "lo": "catarrhe et fièvre", "ln": "pas de catarrhe"}, "q_scarlatine": {"e": "E3A", "q": "Une angine s'accompagne-t-elle d'un exanthème rugueux sans intervalle de peau saine et d'une langue framboisée ?", "pourquoi": "Une toxine du streptocoque A produit un exanthème typique et expose au rhumatisme articulaire aigu.", "comment": "Le médecin examine la gorge et la langue, fait un test rapide streptococcique et traite par amoxicilline.", "oui": "dx:scarlatine", "non": "q_mp", "lo": "angine + exanthème", "ln": "pas d'angine"}, "q_mp": {"e": "E3A", "q": "L'exanthème maculo-papuleux est-il apparu sans fièvre élevée, sans atteinte des muqueuses et sans douleur cutanée ?", "pourquoi": "Un exanthème viral ou médicamenteux sans signe de gravité guérit avec l'arrêt du produit suspect.", "comment": "Le médecin recherche œdème facial, fièvre, douleur cutanée, décollement et atteinte muqueuse, puis arrête le médicament suspect.", "oui": "dx:exantheme", "non": "imp:gravite", "lo": "exanthème simple", "ln": "signe de gravité"}, "q_cocarde": {"e": "E3B", "q": "Des cocardes à trois zones siègent-elles aux extrémités, avec des érosions des muqueuses, après un herpès ?", "pourquoi": "Une réaction immune au virus herpès dessine des cibles typiques et peut atteindre la bouche et les yeux.", "comment": "Le médecin compte les zones de la cocarde, examine la bouche et les yeux et recherche un herpès récent.", "oui": "dx:ep", "non": "q_migrant", "lo": "cocardes", "ln": "pas de cocarde"}, "q_migrant": {"e": "E3B", "q": "Un anneau rouge de plus de 5 cm s'étend-il lentement après une piqûre de tique ?", "pourquoi": "Borrelia diffuse dans la peau à partir de la piqûre et dessine un anneau qui s'agrandit.", "comment": "Le médecin mesure l'anneau, retrouve la piqûre et traite par doxycycline sans attendre la sérologie.", "oui": "dx:lyme", "non": "q_nouures", "lo": "anneau migrant", "ln": "pas d'anneau"}, "q_nouures": {"e": "E3B", "q": "Des nodules rouges, chauds et douloureux siègent-ils sur les deux faces antérieures des jambes ?", "pourquoi": "Une inflammation de l'hypoderme répond à une infection, une sarcoïdose ou une MICI.", "comment": "Le médecin palpe les nouures et demande un frottis de gorge, une radiographie du thorax et recherche une MICI.", "oui": "dx:noueux", "non": "q_fugace", "lo": "nouures", "ln": "pas de nouure"}, "q_fugace": {"e": "E3B", "q": "Les plaques en relief démangent-elles et disparaissent-elles en moins de 24 heures pour réapparaître ailleurs ?", "pourquoi": "Les mastocytes libèrent de l'histamine, qui crée un œdème du derme fugace et migrateur.", "comment": "Le médecin entoure une plaque au feutre et vérifie le lendemain qu'elle a disparu.", "oui": "dx:urticaire", "non": "imp:figure", "lo": "plaques fugaces", "ln": "lésions fixes"}, "q_face": {"e": "E3C", "q": "Un placard rouge, chaud et fébrile siège-t-il sur le visage, près de l'œil ?", "pourquoi": "Une infection de la face peut gagner l'orbite et le sinus caverneux.", "comment": "Le médecin teste les mouvements oculaires, l'acuité visuelle et la douleur à la mobilisation de l'œil.", "oui": "dx:visage", "non": "q_papillon", "lo": "placard fébrile", "ln": "pas de fièvre"}, "q_papillon": {"e": "E3C", "q": "Un érythème des pommettes épargne-t-il les sillons nasogéniens, ou un érythème périunguéal s'accompagne-t-il de faiblesse musculaire ?", "pourquoi": "Le lupus et la dermatomyosite donnent des rougeurs photosensibles qui révèlent une maladie de système.", "comment": "Le médecin teste la force des racines des membres et dose anticorps antinucléaires et CK.", "oui": "dx:lupus", "non": "q_rosacee", "lo": "érythème systémique", "ln": "pas de signe"}, "q_rosacee": {"e": "E3C", "q": "La rougeur centrale du visage s'accompagne-t-elle de bouffées, de télangiectasies et de papules sans comédons ?", "pourquoi": "Une instabilité vasomotrice et une inflammation du follicule entretiennent la rougeur du centre du visage.", "comment": "Le médecin recherche les déclencheurs (chaleur, alcool, épices) et vérifie l'absence de comédons.", "oui": "dx:rosacee", "non": "imp:visage", "lo": "flushes", "ln": "aucun profil"}, "q_medaillon": {"e": "E3D", "q": "Un médaillon isolé a-t-il précédé de petites plaques ovales disposées sur le tronc en sapin ?", "pourquoi": "Une réaction probablement virale donne une éruption typique qui guérit seule en quelques semaines.", "comment": "Le médecin recherche le médaillon initial et examine les paumes, les plantes et la bouche pour exclure une syphilis.", "oui": "dx:rose", "non": "q_plis", "lo": "médaillon", "ln": "pas de médaillon"}, "q_plis": {"e": "E3D", "q": "La rougeur vernissée des plis s'accompagne-t-elle de petites pustules satellites ?", "pourquoi": "L'humidité et la macération favorisent Candida, qui donne une rougeur luisante avec des pustules en périphérie.", "comment": "Le médecin examine les plis, recherche un diabète et prélève pour examen mycologique.", "oui": "dx:intertrigo", "non": "imp:figure", "lo": "pustules satellites", "ln": "aucun profil"}}, "impasses": {"gravite": {"titre": "L'exanthème présente un signe de gravité", "texte": "Le médecin arrête tout médicament suspect, dose hémogramme, éosinophiles et transaminases et adresse le patient en urgence au dermatologue pour exclure un DRESS ou une nécrolyse."}, "figure": {"titre": "La rougeur reste inexpliquée", "texte": "Le médecin biopsie une lésion persistante et demande une sérologie syphilis et un bilan inflammatoire."}, "visage": {"titre": "Aucune cause de rougeur faciale ne se confirme", "texte": "Le médecin recherche une dermite de contact ou séborrhéique et adresse au dermatologue si la rougeur persiste."}}, "sorties": {"urticaire": [{"q": "Une gêne respiratoire, un gonflement de la gorge ou un malaise apparaissent-ils ?", "vers": "q_anaph", "pourquoi": "Une urticaire peut évoluer vers une anaphylaxie."}], "exantheme": [{"q": "Une fièvre, un œdème du visage, une douleur cutanée ou une atteinte muqueuse apparaissent-ils ?", "vers": "imp:gravite", "pourquoi": "Un exanthème bénin peut annoncer un DRESS ou une nécrolyse."}], "rose": [{"q": "Les paumes et les plantes sont-elles atteintes ?", "vers": "imp:figure", "pourquoi": "Une atteinte palmo-plantaire impose d'exclure une syphilis secondaire."}], "rosacee": [{"q": "La rougeur épargne-t-elle les sillons et augmente-t-elle au soleil avec des douleurs articulaires ?", "vers": "q_papillon", "pourquoi": "Un lupus peut imiter une rosacée."}], "scarlatine": [{"q": "Une hypotension apparaît-elle ?", "vers": "q_choctox", "pourquoi": "Un streptocoque toxinogène peut provoquer un choc toxique."}]}, "dx": {"anaphylaxie": {"id": "anaphylaxie", "type": "rouge", "label": "Anaphylaxie", "dx": ["DX.11"], "urgence": "immédiat", "famille": "F5 · Immunité et inflammation", "court": "Une urticaire avec dyspnée, œdème laryngé ou hypotension impose l'adrénaline IM dans la cuisse.", "si": "Quelques minutes après un aliment, une piqûre ou un médicament, le patient présente urticaire, dyspnée, œdème de la langue ou malaise.", "geste": "Le médecin injecte l'adrénaline IM, répète toutes les 5 minutes, remplit, puis prescrit deux auto-injecteurs à la sortie.", "src": "Phase_A §10 ; DX.11", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les mastocytes et basophiles dégranulent massivement.", "cascade": "L'histamine, les leucotriènes et le PAF dilatent les vaisseaux et contractent les bronches.", "consequence_cible": "Le choc distributif et l'asphyxie s'installent."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, SwissPedDose, Escalade et Durée", "colonnes": ["Situation clinique et âge", "1re ligne vitale chiffrée Compendium suisse / SwissPedDose", "Escalade et 2e ligne adjuvante", "Surveillance et ordonnance de sortie"], "lignes": [["Anaphylaxie aiguë adulte (≥ 50 kg)", "Adrénaline 0,5 mg IM immédiate (face antéro-externe cuisse), à répéter toutes les 5–10 minutes si besoin", "Décubitus jambes surélevées, O2 10–15 L/min, remplissage NaCl 0,9 % 500–1000 mL IV ; puis clémastine 2 mg IV + méthylprednisolone 125 mg IV", "Surveillance hospitalière minimum 6–12 h ; sortie avec 2 auto-injecteurs 0,3 mg."], ["Anaphylaxie aiguë enfant (SwissPedDose)", "Adrénaline 0,01 mg/kg IM immédiate (0,15 mg si 15–30 kg ; 0,3 mg si ≥ 30 kg) face antéro-externe cuisse, répéter à 5–10 min", "O2 haut débit, remplissage NaCl 0,9 % 20 mL/kg IV ; salbutamol 2,5–5 mg nébulisé si bronchospasme ; cétirizine + prednisone en 2e ligne", "Surveillance minimum 6–12 h ; sortie avec 2 auto-injecteurs pédiatriques + plan écrit école."], ["Choc anaphylactique réfractaire ou sous bêta-bloquants", "Répéter adrénaline IM toutes les 5 min puis perfusion IV titrée d'adrénaline en soins intensifs", "Si bêta-bloquants : glucagon 1–2 mg IV lent (répétable) + remplissage cristalloïde massif et vasopresseurs", "Admission soins intensifs ≥ 24 h ; recherche tryptase basale et bilan cardiaque."], ["Sortie et prévention secondaire à long terme", "Prescription de 2 auto-injecteurs d'adrénaline (EpiPen ou Jext) à porter en permanence", "Éviction allergène causal, bracelet ou passeport d'allergie et immunothérapie venins si hyménoptère", "Plan d'action écrit remis + bilan allergologique programmé à 4–6 semaines."]], "fichier": "DX.11.json"}}, "choctox": {"id": "choctox", "type": "rouge", "label": "Choc toxique", "dx": ["DX.12"], "urgence": "immédiat", "famille": "F5 · Immunité et inflammation", "court": "Une fièvre avec érythème diffus et hypotension impose le retrait de tout corps étranger et la clindamycine.", "si": "Le patient fébrile présente un érythème diffus, une hypotension, des vomissements et une diarrhée, parfois avec tampon ou plaie.", "geste": "Le médecin retire le tampon, remplit, introduit la noradrénaline et associe une antibiothérapie anti-staphylococcique ou anti-streptococcique avec clindamycine.", "src": "Phase_A §10 ; DX.12", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les superantigènes lient le CMH II et le TCR sans présentation.", "cascade": "Un orage cytokinique libère TNF, IL-1 et IL-6.", "consequence_cible": "La vasoplégie et la fuite capillaire provoquent le choc."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Situation clinique", "1re ligne vitale chiffrée Compendium suisse", "Escalade et adjuvants spécifiques", "Sécurité, hémostase et prévention"], "lignes": [["Réanimation choc toxique et suppression source", "Retrait immédiat tampon/mèche + Ringer-Lactate 500 mL IV répétés + noradrénaline IV pour PAM ≥ 65 mmHg + O2 (cible SpO2 92–96 %)", "Débridement chirurgical urgent au bloc si fasciite ; intubation si SDRA ; paracétamol 1 g IV/6 h (adapté si cytolyse) + morphine 2–3 mg IV si EVA ≥ 7", "Proscrire formellement AINS ; monitorage continu diurèse > 0,5 mL/kg/h et lactates H2–H6."], ["Choc toxique staphylococcique (Staphylococcus aureus)", "Vancomycine IV (charge 25–30 mg/kg puis 15–20 mg/kg/8–12 h) + clindamycine IV 600–900 mg toutes les 8 heures", "Relais flucloxacilline IV 2 g/4 h + clindamycine dès confirmation MSSA sur prélèvement tampon ou hémoculture", "Durée totale 10–14 jours ; contre-indication définitive à vie des tampons vaginaux et coupes."], ["Choc toxique streptococcique (Streptococcus pyogenes)", "Pénicilline G IV 4 MUI/4 h (ou ceftriaxone 2 g/j IV) + clindamycine IV 600–900 mg toutes les 8 heures", "Immunoglobulines intraveineuses (IgIV) 1 g/kg J1 puis 0,5 g/kg J2–J3 pour neutraliser les superantigènes circulants", "Exploration chirurgicale large de toute douleur tissulaire suspecte de fasciite nécrosante."], ["Prophylaxie thromboembolique en soins intensifs", "Énoxaparine 40 mg/j SC uniquement après vérification d'absence de CIVD, de saignement et de thrombopénie active", "Différer impérativement l'énoxaparine si CIVD ou plaquettes basses ; utiliser bas de compression mécanique en attendant", "Adapter l'énoxaparine si DFG < 30 mL/min après normalisation de l'hémostase."]], "fichier": "DX.12.json"}}, "erythrodermie": {"id": "erythrodermie", "type": "rouge", "label": "Érythrodermie", "dx": ["DX.8"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Une rougeur squameuse de plus de 90 % du corps impose l'hospitalisation et le réchauffement.", "si": "Presque toute la peau devient rouge et squameuse, avec frissons, œdèmes et fatigue.", "geste": "Le médecin hospitalise, réchauffe, réhydrate, recherche un sepsis, un DRESS ou un lymphome et traite la cause.", "src": "DX.8", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La vasodilatation cutanée touche plus de 90 % du corps.", "cascade": "Le débit cardiaque se détourne vers la peau et la chaleur se perd.", "consequence_cible": "L'hypothermie, l'insuffisance cardiaque et le sepsis menacent."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Phase et situation clinique", "Traitement de 1re ligne et posologie suisse", "Escalade 2e ligne et étiologies spécifiques", "Sécurité et durée"], "lignes": [["Réanimation initiale et soins cutanés universels (0–24 h)", "Hospitalisation urgente + réchauffement actif + réhydratation (1,5–2 L/j PO ou NaCl 0,9 % 500–1000 mL IV adaptée) + paracétamol (AIPS 46206) 1 g PO/IV toutes les 6 h (max 4 g/j)", "Émollients massifs 100–200 g/j + dermocorticoïdes forts (bétaméthasone ou mométasone 0,1 %) + arrêt de tout médicament suspect + énoxaparine (AIPS 50546) 40 mg/j SC si alitement", "Vérifier DFG, allergies, grossesse et corriger l'hypernatrémie lentement (< 10 mmol/L/24 h)."], ["Sepsis ou bactériémie à Staphylococcus aureus documentée", "Hémocultures préalables puis flucloxacilline IV 2 g toutes les 6 h (ou céfazoline 2 g IV/8 h selon antibiogramme)", "Si allergie bêta-lactamines, toxidermie aux pénicillines ou SARM : vancomycine IV adaptée aux taux résiduels ou daptomycine", "Relais oral ou ajustement à 48–72 h selon évolution clinique et microbiologique."], ["Psoriasis érythrodermique (après stabilisation)", "Méthotrexate 10–20 mg/sem PO/SC (+ acide folique) ou ciclosporine 3–5 mg/kg/j PO si contrôle rapide requis", "Biothérapies anti-IL-17, anti-IL-23 ou anti-TNF selon avis dermatologique spécialisé", "Proscription stricte des corticoïdes systémiques (risque de rebond pustuleux grave)."], ["Toxidermie (DRESS) ou syndrome de Sézary", "Toxidermie/DRESS grave sans sepsis : prednisone (AIPS 37466) 0,5–1 mg/kg/j ; arrêt définitif molécule causale", "Syndrome de Sézary : photophérèse extracorporelle, bexarotène, interféron alpha ou mogamulizumab en centre universitaire", "Éducation aux drapeaux rouges et prévention des récidives (passeport allergie Swissmedic)."]], "fichier": "DX.8.json"}}, "visage": {"id": "visage", "type": "rouge", "label": "Érysipèle de la face", "dx": ["DX.13"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Un placard rouge fébrile du visage proche de l'œil impose d'exclure une cellulite orbitaire.", "si": "Le patient fébrile présente un placard rouge, chaud et douloureux du visage, parfois autour de l'œil.", "geste": "Le médecin prescrit l'amoxicilline-clavulanate, sans AINS, et demande le scanner en cas de baisse visuelle, d'ophtalmoplégie ou de protrusion de l'œil.", "src": "DX.13", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les bactéries entrent par une perlèche ou une rhinite.", "cascade": "Une lymphangite dermique s'étend.", "consequence_cible": "L'infection peut gagner l'orbite ou le sinus caverneux."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Présentation clinique", "Traitement de 1re ligne et posologie suisse", "Escalade et durée totale", "Contre-indications et vigilance"], "lignes": [["Érysipèle facial limité ambulatoire (adulte stable)", "Amoxicilline-acide clavulanique (Augmentin, AIPS 45674) 875 mg/125 mg PO 2–3×/j pendant 7–10 jours", "Allergie pénicilline : clindamycine 300–600 mg PO 3×/j × 7–10 j.", "Contrôle obligatoire à 24–48 h avec tracé au feutre ; zéro AINS ni dermocorticoïde."], ["Érysipèle facial fébrile proche œil ou terrain fragile", "Augmentin IV 1000 mg/200 mg toutes les 8 h + paracétamol (AIPS 46206) 1 g/6 h max 4 g/j + hydratation", "Relais PO dès apyrexie et régression nette à 48–72 h (total 7–10 j) ; clindamycine 600 mg IV/8 h si allergie.", "Adapter au DFG si < 30 mL/min ; hospitalisation systématique chez l'enfant (doses SwissPedDose)."], ["Cellulite orbitaire ou thrombose du sinus caverneux", "Antibiothérapie IV urgente large spectre (Augmentin IV ou ceftriaxone 2 g/12–24 h + métronidazole + vancomycine si SARM/sinus caverneux)", "Drainage chirurgical ORL/ophtalmo immédiat si abcès orbitaire ou sinusite collectée ; durée 2–4 sem selon évolution.", "TDM injecté urgent préalable ; discussion pluridisciplinaire anticoagulation si thrombose sinus caverneux."], ["Traitement de la porte d'entrée faciale", "Mupirocine nasale (Bactroban nasal) 2–3×/j × 5 j si vestibulite croûteuse ; antifongique imidazolé si perlèche", "Soin dentaire ou ORL programmé après maîtrise de la poussée aiguë.", "Ne jamais manipuler ni inciser un furoncle centro-facial avant contrôle antibiotique."]], "fichier": "DX.13.json"}}, "ep": {"id": "ep", "type": "rouge", "label": "Érythème polymorphe majeur", "dx": ["DX.14"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Des cocardes acrales typiques avec érosions muqueuses après un herpès signent l'érythème polymorphe majeur.", "si": "Après un herpès labial ou une infection à Mycoplasma, le patient présente des cocardes des mains et des érosions buccales.", "geste": "Le médecin hydrate, soulage, traite Mycoplasma par azithromycine, propose la prophylaxie par valaciclovir et demande l'avis ophtalmologique.", "src": "DX.14", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Des fragments d'ADN d'HSV atteignent la peau.", "cascade": "Les lymphocytes T cytotoxiques attaquent les kératinocytes porteurs.", "consequence_cible": "La cocarde à trois zones se forme ; les muqueuses s'érodent."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Situation clinique", "Traitement de 1re ligne et posologie suisse", "Escalade et prophylaxie des récidives", "Contre-indications et vigilance"], "lignes": [["Stomatite sévère et aphagie (soins de support)", "Hospitalisation : NaCl 0,9 % ou Ringer-Lactate IV ; paracétamol (AIPS 46206) 1 g/6 h max 4 g/j + lidocaïne visqueuse avant repas", "Bains de bouche bicarbonate ou chlorhexidine sans alcool ; morphine IV titrée si douleur réfractaire.", "Adapter paracétamol selon SwissPedDose chez l'enfant ; surveiller diurèse et créatinine."], ["Atteinte à Mycoplasma pneumoniae confirmée ou suspectée", "Azithromycine 500 mg J1 puis 250 mg/j J2–J5 (enfant 10 mg/kg/j) OU Doxycycline 100 mg 2×/j PO × 7–10 jours", "Si forme très inflammatoire sans infection non traitée : prednisone 0,5–1 mg/kg/j × 5–7 j après avis dermatologique.", "Doxycycline contre-indiquée < 8 ans et grossesse ; bêta-lactamines totalement inactives sur Mycoplasma."], ["Érythème polymorphe récidivant post-herpétique", "Valaciclovir (Valtrex AIPS 52897) 500 mg 1×/j PO en prophylaxie continue pendant 6 à 12 mois", "Escalade à 500 mg 2×/j si percée ; 2e ligne dermatologique (dapsone, azathioprine ou mycophénolate) si résistance.", "Adapter impérativement valaciclovir au DFG (< 50 mL/min) et assurer hydratation orale."], ["Atteinte oculaire aiguë", "Avis ophtalmologique urgent : lavages sérum physiologique + larmes artificielles sans conservateur toutes les heures", "Collyre antibiotique ou corticoïde ophtalmique uniquement sous contrôle lampe à fente.", "Ne jamais prescrire de collyre corticoïde à l'aveugle sans avoir exclu ulcère ou kératite herpétique."]], "fichier": "DX.14.json"}}, "rougeole": {"id": "rougeole", "type": "rouge", "label": "Rougeole", "dx": ["DX.15"], "urgence": "urgent", "famille": "F5 · Immunité et inflammation", "court": "Une fièvre élevée avec catarrhe et exanthème descendant chez un non-vacciné impose l'isolement aérien et la déclaration.", "si": "Un enfant ou un adulte non vacciné présente toux, conjonctivite, rhinite et fièvre, puis une éruption qui descend du visage.", "geste": "Le médecin isole, déclare, administre la vitamine A chez l'enfant et vaccine les contacts dans les 72 heures.", "src": "DX.15", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le virus se multiplie dans les lymphocytes.", "cascade": "Il atteint l'épithélium respiratoire et l'endothélium.", "consequence_cible": "L'exanthème traduit la réponse T contre les capillaires infectés."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Axe de prise en charge", "Protocole et posologie chiffrée suisse", "Escalade en cas de complication", "Règles de sécurité et contre-indications"], "lignes": [["Mesures sanitaires et soins de support aigus", "Isolement air immédiat (FFP2 soignants) jusqu'à J4 post-rash ; hydratation abondante ; paracétamol (AIPS 46206) 15 mg/kg/6 h enfant (max 60 mg/kg/j) ou 1 g/6 h adulte", "Hospitalisation avec NaCl 0,9 % IV et O2 titré si hypoxémie, déshydratation ou aphagie.", "Ne jamais administrer d'aspirine chez l'enfant (syndrome de Reye) ; pas de paracétamol 1 g adulte chez le petit enfant."], ["Supplémentation en vitamine A (OMS / OFSP)", "Enfant hospitalisé ou carencé : 200 000 UI PO J1 et J2 (>= 12 mois) ; 100 000 UI (6–11 mois) ; 50 000 UI (< 6 mois)", "Répéter une 3e dose à 2–4 semaines si signes oculaires de xérophtalmie.", "Réduit fortement mortalité, pneumopathies graves et lésions cornéennes."], ["Surinfections bactériennes ou complications neurologiques", "Si otite purulente ou pneumopathie bactérienne prouvée : amoxicilline ou Augmentin adaptés SwissPedDose/DFG", "Si encéphalite aiguë : réanimation, contrôle des convulsions, soins neuro-intensifs.", "Aucune antibioprophylaxie systématique dans la rougeole non compliquée."], ["Prophylaxie contacts et prévention ROR", "Vaccin ROR (Priorix AIPS 54596 / M-M-RVaxPro 57557) < 72 h si >= 6 mois ; Immunoglobulines polyvalentes < 6 jours si vulnérable", "Schéma vaccinal de routine à 2 doses : 9 mois et 12 mois selon l'OFSP.", "Contre-indication absolue du vaccin ROR durant la grossesse et l'immunodépression sévère."]], "fichier": "DX.15.json"}}, "scarlatine": {"id": "scarlatine", "type": "profil", "label": "Scarlatine", "dx": ["DX.9"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Un exanthème rugueux sans intervalle de peau saine avec angine et langue framboisée relève de l'amoxicilline.", "si": "Un enfant présente fièvre, angine, langue framboisée et éruption rugueuse des plis.", "geste": "Le médecin confirme par test rapide et prescrit amoxicilline ou pénicilline 10 jours.", "src": "DX.9", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les exotoxines streptococciques agissent comme superantigènes.", "cascade": "La vasodilatation dermique devient diffuse.", "consequence_cible": "L'éruption rugueuse puis la desquamation apparaissent."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, SwissPedDose, Escalade et Durée", "colonnes": ["Situation clinique pédiatrique", "1re ligne chiffrée SwissPedDose / Compendium suisse", "Alternative allergie ou escalade hospitalière", "Durée, éviction et sécurité"], "lignes": [["Scarlatine bénigne enfant 3–10 ans (TDR positif)", "Amoxicilline suspension PO 50 mg/kg/j en 2 prises (max 2 g/j) ou pénicilline V 50 000–100 000 UI/kg/j en 2–3 prises", "Allergie non sévère : céfuroxime axétil 20–30 mg/kg/j en 2 prises ; allergie immédiate : clarithromycine 15 mg/kg/j en 2 prises ou clindamycine", "Durée 6–10 jours ; éviction scolaire 24–48 h après début traitement ; contrôle si fièvre > 48 h."], ["Fièvre et odynophagie chez l'enfant 3–10 ans", "Paracétamol pédiatrique 15 mg/kg/dose PO toutes les 6 h (max 60 mg/kg/j) en sirop ou comprimés orodispersibles", "Aucun dosage adulte de 1 g ; fractionnement oral de l'hydratation fraîche", "Éviter les AINS (ibuprofène) sur infection streptococcique pour prévenir les complications nécrosantes."], ["Intolérance orale complète ou phlegmon amygdalien", "Hospitalisation pédiatrique brève, réhydratation IV adaptée au poids et amoxicilline-clavulanate IV ou ceftriaxone", "Avis ORL urgent si trismus ou asymétrie amygdalienne pour drainage ; relais oral dès reprise alimentaire", "Surveillance diurèse et apyrexie avant sortie ; poursuivre 10 jours au total."], ["Choc toxique streptococcique (drapeau rouge vital)", "Réanimation pédiatrique (appel 144), remplissage Ringer-Lactate 10–20 mL/kg, noradrénaline, pénicilline G ou ceftriaxone IV + clindamycine IV 30–40 mg/kg/j", "Immunoglobulines intraveineuses (IgIV) en adjuvant antitoxinique et débridement chirurgical si porte d'entrée cutanée", "Monitorage continu en soins intensifs pédiatriques ; suivi néphrologique et cardiologique."]], "fichier": "DX.9.json"}}, "exantheme": {"id": "exantheme", "type": "profil", "label": "Exanthème viral ou médicamenteux bénin", "dx": ["DX.2"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Un exanthème maculo-papuleux sans signe de gravité relève de l'arrêt du médicament suspect et des soins de peau.", "si": "Une éruption maculo-papuleuse diffuse apparaît pendant une virose ou quelques jours après un nouveau médicament.", "geste": "Le médecin arrête le médicament non indispensable, prescrit émollients et anti-H1, et oriente vers l'allergologue.", "src": "DX.2", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les lymphocytes T réagissent au virus ou au médicament.", "cascade": "Les capillaires se dilatent sans nécrose épidermique.", "consequence_cible": "L'éruption s'efface sans séquelle."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium suisse, Escalade et Durée", "colonnes": ["Situation clinique", "Conduite de 1re ligne et posologie suisse", "Escalade ou alternative si échec ou gravité", "Règles de sécurité et durées"], "lignes": [["Exanthème maculo-papuleux bénin peu prurigineux", "Arrêt médicament imputable non indispensable + émollients neutres 2×/j + cétirizine 10 mg/j PO (adulte) ou dose SwissPedDose (enfant)", "Si prurit gênant : cétirizine jusqu'à 20 mg/j PO ou bilastine 20 mg/j à jeun ou desloratadine 5 mg/j", "Durée 7 à 14 jours ; proscrire amoxicilline et AINS ; paracétamol max 4 g/j si fièvre."], ["Exanthème bénin avec plaques très inflammatoires", "Anti-H1 PO + émollients + dermocorticoïde modéré à fort (mométasone 0,1 % ou bétaméthasone crème 1×/j × 7–10 j puis décroissance)", "Éviter corticoïde puissant sur le visage ou les plis ; ajouter photoprotection SPF 50+ sur zones exposées", "Uniquement après exclusion formelle de DRESS, SJS/Lyell et d'une infection bactérienne ou mycosique."], ["Suspicion de toxidermie grave (DRESS / SJS / Lyell)", "Hospitalisation immédiate + arrêt de tous médicaments suspects + bilan FSC, transaminases, créatinine, électrolytes", "Prise en charge en dermatologie ou centre des brûlés (hydratation, soins oculaires et muqueux, corticothérapie systémique si DRESS)", "Déclaration obligatoire de pharmacovigilance à Swissmedic (ElViS) ; contre-indication définitive du médicament."], ["Convalescence après exanthème sur bêtalactamine", "Remise d'une attestation provisoire d'éviction et orientation vers l'allergologue à 4–6 semaines", "Tests cutanés (prick, IDR lecture tardive, patch-tests) et test de provocation orale encadré si bilan négatif", "Délivrance d'un passeport suisse d'allergie uniquement si allergie prouvée pour éviter le faux étiquetage à vie."]], "fichier": "DX.2.json"}}, "lyme": {"id": "lyme", "type": "profil", "label": "Érythème migrant", "dx": ["DX.6"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Un érythème annulaire de plus de 5 cm qui s'étend après une piqûre de tique relève de la doxycycline sans sérologie.", "si": "Une rougeur s'étend en anneau autour d'une piqûre de tique, plusieurs jours après.", "geste": "Le médecin prescrit la doxycycline, ou l'amoxicilline chez la femme enceinte et l'enfant, sans attendre de sérologie.", "src": "DX.6", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Borrelia burgdorferi migre de la tique vers le derme.", "cascade": "Elle progresse de façon centrifuge.", "consequence_cible": "L'anneau s'étend lentement autour du point de piqûre."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Situation clinique", "Traitement de 1re ligne et posologie suisse", "Alternatives et escalade spécialisée", "Précautions et durée"], "lignes": [["Adulte non enceinte et enfant >= 8 ans avec érythème migrant", "Doxycycline (Vibramycine / génériques, Compendium suisse) 100 mg 2×/j PO pendant 10–14 jours", "Si intolérance : amoxicilline 500 mg 3×/j PO 14 j ou céfuroxime axétil 500 mg 2×/j PO 14 j", "Avaler avec grand verre d'eau assis, photoprotection SPF 50+, zéro sérologie préalable."], ["Grossesse, allaitement ou enfant < 8 ans", "Amoxicilline (Clamoxyl / génériques, Compendium suisse) 500 mg 3×/j PO pendant 14 jours (ou 50 mg/kg/j en 3 prises selon SwissPedDose)", "Si allergie non grave aux pénicillines : céfuroxime axétil 500 mg 2×/j (30 mg/kg/j enfant) 14 j", "Doxycycline formellement contre-indiquée (< 8 ans et 2e–3e trimestres de grossesse)."], ["Neuroborréliose précoce (paralysie faciale, méningoradiculite)", "Ceftriaxone (Rocephine, AIPS 45201) 2 g 1×/j IV ou doxycycline 200 mg/j PO selon avis infectiologique et neurologique", "Adaptation sur résultat ponction lombaire et bilan clinique neurologique complet", "Durée 14 à 21 jours selon atteinte centrale ou périphérique."], ["Cardite de Lyme (bloc auriculo-ventriculaire)", "Hospitalisation avec monitorage rythmique + ceftriaxone 2 g IV/j pendant 14–21 jours jusqu'à résolution du BAV de haut degré", "Relais oral par doxycycline 100 mg 2×/j PO après stabilisation rythmique", "Stimulation cardiaque temporaire exceptionnellement requise en cas de BAV complet symptomatique."]], "fichier": "DX.6.json"}}, "urticaire": {"id": "urticaire", "type": "profil", "label": "Urticaire", "dx": ["DX.1"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Des plaques fugaces et migratrices qui disparaissent en moins de 24 heures signent l'urticaire.", "si": "Le patient présente des plaques rouges en relief, prurigineuses, qui changent de place d'heure en heure.", "geste": "Le médecin prescrit un anti-H1 de 2e génération, l'augmente jusqu'à 4 fois en cas de forme chronique, puis l'omalizumab.", "src": "DX.1", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les mastocytes libèrent de l'histamine.", "cascade": "L'œdème dermique superficiel apparaît sans lésion épidermique.", "consequence_cible": "Chaque plaque disparaît en moins de 24 heures."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium suisse, Escalade et Durée", "colonnes": ["Palier clinique", "Molécule suisse 1re intention et posologie", "Escalade si résistance ou urgence", "Durée, sécurité et règles d'éviction"], "lignes": [["Palier 1 — Urticaire aiguë ou chronique spontanée", "Anti-H1 2e génération non sédatif PO : cétirizine 10 mg/j (10–20 mg/j si aiguë), bilastine 20 mg/j à jeun, fexofénadine 180 mg/j ou desloratadine 5 mg/j", "Cure courte orale optionnelle de prednisone 0,5 mg/kg/j sur 3–5 j uniquement si poussée aiguë très sévère", "Prise quotidienne continue ; éviter anti-H1 1re génération sédatifs et éviter les dermocorticoïdes topiques."], ["Palier 2 — Urticaire chronique résistante à 2–4 semaines", "Augmentation du même anti-H1 de 2e génération jusqu'à 4 fois la dose standard (bilastine jusqu'à 80 mg/j ou cétirizine jusqu'à 40 mg/j)", "Évaluer la réponse à 2–4 semaines par le score d'activité UAS7 (0 à 42) et le contrôle UCT", "Ne pas associer plusieurs anti-H1 différents ; adapter la cétirizine si insuffisance rénale."], ["Palier 3 — Échec de l'anti-H1 quadruple dose", "Omalizumab (Xolair, anti-IgE) 300 mg par voie sous-cutanée toutes les 4 semaines", "En 4e ligne spécialiste si échec après 6 mois : ciclosporine 3–5 mg/kg/j sous surveillance TA et créatinine", "Prescription dermatologue ou allergologue avec demande de prise en charge LAMal ; proscrire corticoïdes au long cours."], ["Urgence vitale — Anaphylaxie associée", "Adrénaline IM immédiate 0,5 mg (adulte) ou 0,01 mg/kg (enfant SwissPedDose) face antéro-externe de la cuisse", "Répéter toutes les 5–10 minutes si persistance ; remplissage NaCl 0,9 % et oxygène ; anti-H1 et corticoïde en adjuvant secondaire", "Surveillance hospitalière 6–12 h ; ordonnance de 2 auto-injecteurs EpiPen/Jext et plan d'urgence écrit."]], "fichier": "DX.1.json"}}, "lupus": {"id": "lupus", "type": "profil", "label": "Lupus ou dermatomyosite", "dx": ["DX.7"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Un érythème des pommettes épargnant les sillons ou un érythème périunguéal avec faiblesse oriente vers une maladie de système.", "si": "Le patient présente un érythème des pommettes photosensible, ou des papules des articulations des doigts avec faiblesse musculaire.", "geste": "Le médecin dose AAN et CK, prescrit photoprotection et hydroxychloroquine, et recherche un cancer associé à une dermatomyosite.", "src": "DX.7", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les UV exposent les antigènes nucléaires par apoptose.", "cascade": "Les complexes immuns se déposent à la jonction dermo-épidermique.", "consequence_cible": "L'érythème photosensible apparaît."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Situation clinique", "Traitement de 1re ligne et posologie suisse", "Escalade 2e/3e ligne et sécurité", "Durée et surveillance"], "lignes": [["Mesures cutanées universelles et lupus cutané/articulaire modéré", "Photoprotection stricte SPF 50+ quotidienne + hydroxychloroquine (Plaquenil, AIPS 31618) <= 5 mg/kg poids réel/j (200–400 mg/j PO) + arrêt tabac", "Dermatocorticoïde adapté à la zone (mométasone 0,1 % ou bétaméthasone crème 1×/j × 7–14 j puis décroissance) ou tacrolimus 0,1 % visage + émollients quotidiens", "Traitement de fond au long cours ; bilan ophtalmique initial et suivi régulier (SD-OCT, champ visuel)."], ["Dermatomyosite avec faiblesse musculaire proximale", "Prednisone (AIPS 37466) 0,5–1 mg/kg/j PO le matin + vitamine D/calcium + photoprotection SPF 50+ + hydroxychloroquine si atteinte cutanée", "Épargne cortisonique précoce : méthotrexate 10–25 mg/sem PO/SC + acide folique ou azathioprine 1–2,5 mg/kg/j ; immunoglobulines IV si dysphagie sévère", "Décroissance lente guidée par clinique et CK ; dépistage et traitement curatif si néoplasie."], ["Poussée viscérale sévère (néphrite lupique, sérite, pneumopathie interstitielle)", "Hospitalisation + méthylprednisolone IV 500–1000 mg/j × 3 j puis relais prednisone PO + mycophénolate mofétil 2–3 g/j (ou cyclophosphamide)", "Ajout bélimumab ou rituximab si réponse insuffisante ; éviction absolue des AINS si atteinte rénale", "Prophylaxie Pneumocystis si trithérapie ou anti-MDA5 ; suivi néphrologique et pneumologique rapproché."], ["Projet de grossesse ou grossesse avérée", "Poursuite stricte hydroxychloroquine 200–400 mg/j PO + relais préconceptionnel vers azathioprine 1–2 mg/kg/j si immunosuppresseur requis", "Proscription absolue mycophénolate mofétil et méthotrexate (arrêt >= 6 sem à 3 mois avant conception)", "Suivi conjoint rhumato-obstétrical en centre tertiaire suisse (dépistage prééclampsie et anti-SSA)."]], "fichier": "DX.7.json"}}, "noueux": {"id": "noueux", "type": "profil", "label": "Érythème noueux", "dx": ["DX.5"], "urgence": "semi-urgent", "famille": "F5 · Immunité et inflammation", "court": "Des nouures bilatérales prétibiales douloureuses font rechercher streptocoque, sarcoïdose et MICI.", "si": "Le patient présente des nodules rouges, chauds et douloureux des deux jambes, qui deviennent bleutés.", "geste": "Le médecin recherche streptocoque, sarcoïdose, tuberculose et MICI et prescrit repos et AINS.", "src": "DX.5", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Une hypersensibilité retardée se produit.", "cascade": "Les complexes immuns se déposent dans les septums de la graisse.", "consequence_cible": "Une panniculite septale guérit sans ulcère."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Situation clinique", "Traitement de 1re ligne et posologie suisse", "Escalade 2e ligne et cas particuliers", "Durée, surveillance et sécurité"], "lignes": [["Forme aiguë simple sans contre-indication", "Repos jambes surélevées + contention veineuse douce + paracétamol (Dafalgan, AIPS 46206) 1 g PO toutes les 6–8 h (max 3–4 g/j)", "Ajout AINS si douleur persistante : ibuprofène (Brufen, AIPS 37690) 400–600 mg 3×/j ou naproxène 500 mg 2×/j PO avec IPP si risque gastrique", "Durée 5–14 jours ; éviter toute antibiothérapie sans infection prouvée (Smarter Medicine Suisse)."], ["Forme réfractaire aux AINS ou récidivante", "Iodure de potassium 300 mg 3×/j PO (vérifier TSH normale préalable) ou colchicine (AIPS Compendium suisse) 0,5–1 mg/j PO", "En 3e ligne après exclusion formelle de tuberculose et infection : prednisone (AIPS 37466) 20–40 mg/j PO sur 7–14 j avec décroissance", "Iodure contre-indiqué si grossesse ou hyperthyroïdie ; attention aux interactions CYP3A4 sous colchicine."], ["Grossesse ou maladie inflammatoire intestinale active", "Repos strict jambes surélevées + contention douce + paracétamol 1 g max 3 g/j PO", "Avis obstétrical ou gastroentérologique pour traitement de fond de la MICI ; proscription des AINS", "AINS formellement proscrits après 20 SA (canal artériel) et déconseillés si MICI active."], ["Traitement étiologique ciblé", "Si streptocoque A confirmé : amoxicilline 1 g 2–3×/j ou pénicilline V 10 jours ; si pilule ou médicament : arrêt immédiat", "Si syndrome de Löfgren simple : traitement symptomatique seul et contrôle radiographique ; si tuberculose : quadrithérapie dédiée", "Réévaluation clinique programmée à 2–6 semaines avec contrôle de la tolérance et de l'observance."]], "fichier": "DX.5.json"}}, "rosacee": {"id": "rosacee", "type": "profil", "label": "Rosacée", "dx": ["DX.3"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Une rougeur centrofaciale avec flushes, télangiectasies et papules sans comédons signe la rosacée.", "si": "Le patient présente des bouffées de rougeur du visage, des vaisseaux visibles et des papules sans points noirs.", "geste": "Le médecin conseille l'éviction des déclencheurs et la photoprotection, prescrit l'ivermectine ou le métronidazole topique, puis la doxycycline.", "src": "DX.3", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Les nerfs et vaisseaux du visage réagissent trop.", "cascade": "Demodex et la cathélicidine activent l'immunité innée.", "consequence_cible": "Les flushes et l'inflammation papulo-pustuleuse s'installent."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium suisse, Escalade et Durée", "colonnes": ["Palier clinique", "Traitement de 1re ligne et posologie suisse", "Escalade ou association validée", "Règles de sécurité et durées"], "lignes": [["Socle quotidien universel (tous phénotypes)", "Éviction déclencheurs (chaleur, alcool, épices, soleil, stress) + photoprotection SPF 50+ quotidienne + nettoyant et hydratant doux", "Maquillage correcteur médical teinté vert neutre non comédogène", "Poursuite continue toute l'année ; proscription absolue des dermocorticoïdes sur le visage."], ["Palier 1 — Rosacée papulo-pustuleuse légère à modérée", "Ivermectine crème 10 mg/g 1×/j le soir (Soolantra) ou métronidazole 0,75 % 1–2×/j ou acide azélaïque 15–20 % 1–2×/j", "Évaluation clinique à 8–12 semaines ; relayer ou maintenir en entretien 2–3×/semaine", "Acide azélaïque ou métronidazole préférés si grossesse ; éviter topiques anti-acné irritants."], ["Palier 2 — Forme modérée à sévère ou rosacée oculaire", "Association ivermectine (ou acide azélaïque) topique + doxycycline 40 mg/j à libération modifiée PO (Oracea) pendant 8–16 semaines", "Si échec documenté ou forme sévère nodulaire : avis dermatologue pour isotrétinoïne faible dose sous contraception stricte", "Prendre la doxycycline le matin avec un grand verre d'eau sans s'allonger ; contre-indiquée si grossesse."], ["Palier 3 — Télangiectasies et complications oculaires/phymateuses", "Laser vasculaire (2–4 séances espacées de 4–6 semaines en automne/hiver) pour couperose ; chirurgie/laser CO2 pour rhinophyma", "Si kératite rosacée : prise en charge ophtalmologique urgente (collyres adaptés, ciclosporine ophtalmique, doxycycline 40 mg/j)", "Photoprotection stricte SPF 50+ avant et après laser ; surveillance ophtalmologique régulière si atteinte oculaire."]], "fichier": "DX.3.json"}}, "intertrigo": {"id": "intertrigo", "type": "profil", "label": "Intertrigo", "dx": ["DX.4"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Une rougeur vernissée des plis avec pustules satellites signe un intertrigo candidosique.", "si": "Le patient présente une rougeur suintante des plis, souvent obèse ou diabétique.", "geste": "Le médecin prescrit des soins asséchants et un imidazolé topique, puis un antifongique oral après prélèvement si l'atteinte est étendue.", "src": "DX.4", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La chaleur et l'humidité altèrent la couche cornée.", "cascade": "Candida forme des filaments et attire les neutrophiles.", "consequence_cible": "Le fond du pli devient rouge vernissé avec pustules satellites."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium suisse, Escalade et Durée", "colonnes": ["Situation clinique", "Traitement de 1re ligne et posologie suisse", "Escalade ou alternative si résistance", "Règles de sécurité et durées"], "lignes": [["Soins asséchants de base (indispensables dans tous les cas)", "Toilette douce au syndet pH neutre 2×/j + séchage soigneux + compresses de coton séparant le pli + pâte à l'eau si suintement aigu", "Poursuivre le maintien au sec quotidien et le port de sous-vêtements coton amples après guérison", "Proscrire savons alcalins, antiseptiques alcoolisés et pommades grasses occlusives."], ["Intertrigo candidosique ou dermatophytique non compliqué", "Imidazolé topique (éconazole 1 % ou clotrimazole 1 % crème légère, lait ou poudre) ou ciclopirox 1 % 2×/j pendant 2 à 3 semaines", "Traiter simultanément un éventuel foyer des orteils ; poursuivre 7 jours après disparition clinique des lésions", "Éviter absolument mométasone, bétaméthasone ou associations corticoïde-antifongique dans les plis."], ["Forme étendue, résistante ou tinea incognito confirmé", "Prélèvement mycologique préalable puis antifongique oral : terbinafine 250 mg/j PO (2–4 sem) si dermatophyte, ou fluconazole 50–100 mg/j (ou 150 mg/sem) si Candida", "Vérifier bilan hépatique et interactions médicamenteuses (CYP2D6, QT) avant instauration orale", "Évaluer réponse à 2–3 semaines ; contrôler glycémie à jeun et HbA1c si récidive."], ["Surinfection bactérienne (érythrasma ou cellulite sur fissure)", "Érythrasma (lampe de Wood rouge corail) : érythromycine ou acide fusidique topique 2×/j × 7–14 j", "Cellulite bactérienne fébrile extensive sur fissure : antibiothérapie systémique et prise en charge hospitalisée si gravité", "Ne pas confondre érythrasma bactérien et mycose résistante aux antifongiques."]], "fichier": "DX.4.json"}}, "rose": {"id": "rose", "type": "profil", "label": "Pityriasis rosé de Gibert", "dx": ["DX.10"], "urgence": "chronique", "famille": "F5 · Immunité et inflammation", "court": "Un médaillon initial suivi de plaques ovales du tronc en sapin relève de la réassurance, après exclusion d'une syphilis.", "si": "Une grande plaque ovale apparaît sur le tronc, suivie quelques jours plus tard de petites plaques en sapin de Noël.", "geste": "Le médecin rassure, prescrit un émollient et un anti-H1, et réalise une sérologie syphilitique en cas d'atteinte palmo-plantaire.", "src": "DX.10", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "HHV-6 et HHV-7 se réactivent.", "cascade": "Une réaction T cutanée provoque spongiose et parakératose.", "consequence_cible": "Les plaques ovales à collerette apparaissent et guérissent en 4 à 8 semaines."}, "traitement": {"titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée", "colonnes": ["Présentation clinique", "Conduite de 1re ligne conforme Compendium suisse", "Escalade symptomatique si prurit gênant", "Éléments proscrits et sécurité"], "lignes": [["Pityriasis rosé typique non prurigineux", "Réassurance claire (bénin, non contagieux, résolution spontanée 4–8 sem) et soins lavants doux sans savon", "Application quotidienne d'émollient neutre non parfumée 1 à 2 fois par jour après douche tiède", "Zéro antibiotique, zéro antifongique et zéro paracétamol superflu (Smarter Medicine Suisse)."], ["Pityriasis rosé avec prurit léger à modéré", "Émollient hydratant + antihistaminique H1 non sédatif : cétirizine 10 mg/j PO ou bilastine 20 mg/j PO", "Desloratadine 5 mg/j PO ou fexofénadine 180 mg/j PO le temps de la phase active (2–4 semaines)", "Adapter cétirizine à 5 mg/j si DFG < 30 mL/min ; éviter sédatifs diurnes."], ["Plaques localisées très inflammatoires et prurigineuses", "Dermocorticoïde de classe I ou II (hydrocortisone 1 % ou prédnicarbate crème) 1×/j pendant 5 à 7 jours", "Relais immédiat par émollient simple dès apaisement du prurit", "Éviter corticoïdes oraux systémiques (risque rebond) et éviter application prolongée."], ["Forme atypique avec doute ou atteinte palmoplantaire", "Sérologie syphilis TPPA et VDRL immédiate (plus VIH si contexte) avant toute thérapeutique empirique", "Si syphilis confirmée : benzathine-pénicilline G 2,4 MUI IM dose unique + prise en charge partenaires", "Ne jamais prescrire d'antibiotique aveugle avant le prélèvement sérologique."]], "fichier": "DX.10.json"}}}, "versions": ["D"], "alerte": "Fiches de ce SSP non encore auditées : questions, seuils et traitements restent provisoires."};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+if (D.alerte) { const a = $("#alerteSSP"); a.textContent = D.alerte; a.hidden = false; }
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>

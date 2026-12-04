@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S3.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 52,
+  "code": "S3.1",
+  "titre": "Douleur abdominale",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S3_Abdomen_Digestif/52_SSP_S3.1_Aud_Neon1/json_S3.1_audité_1X_neon",
+  "regle_or": "Le médecin mesure d'abord les signes vitaux et cherche le choc, la contracture, une douleur disproportionnée par rapport à l'examen, la fièvre avec ictère et l'arrêt des matières et des gaz, qui imposent la stabilisation, l'avis du chirurgien de garde et le 144 ; il fait une bêta-hCG chez toute femme en âge de procréer avant toute imagerie irradiante et un ECG devant une douleur épigastrique ou après 50 ans, soulage la douleur sans attendre, puis raisonne par siège et par évolution avant de retenir une cause fonctionnelle selon Rome IV.",
+  "passation": "Orcha_2 → Orcha_1, faits tirés des fiches auditées (la fiche fait foi)"
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour : Douleur abdominale.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S3.1 · Douleur abdominale",
+     "src": "Phase_A",
+     "faits_fiche_auditee": {
+      "cim": "R10.4",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Le choc, la contracture et une douleur disproportionnée par rapport à l'examen imposent une prise en charge immédiate.",
+       "La fièvre avec ictère et douleur de l'hypochondre droit révèle une angiocholite.",
+       "Le sujet âgé, l'immunodéprimé et la femme enceinte sont des terrains à haut risque.",
+       "Le patient instable reçoit deux voies veineuses, un groupe sanguin et un avis chirurgical immédiat."
+      ],
+      "diagnostic": [
+       "La douleur est rattachée à un syndrome avant de rechercher la cause précise.",
+       "Une colique qui persiste plus de six heures avec fièvre ou défense indique une complication.",
+       "Une douleur brutale avec choc et douleur scapulaire révèle une hémorragie intra-abdominale."
+      ],
+      "conduite_aigue": [
+       "Le patient en choc reçoit oxygène, deux voies veineuses, remplissage et surveillance du lactate.",
+       "Les morphiniques titrés ne masquent pas le diagnostic et ne retardent pas la décision chirurgicale.",
+       "Le jeûne est maintenu tant qu'une chirurgie reste possible.",
+       "Une douleur non spécifique justifie une réévaluation à 12 à 24 heures chez le médecin de famille."
+      ],
+      "protocole_lignes": [
+       "Douleur modérée, EN 4 à 6 | Paracétamol 1 g IV ou PO toutes les 6 heures, maximum 4 g par jour | Ajout de métamizole 1 g IV toutes les 6 à 8 heures, maximum 4 g par jour | Morphine titrée si EN supérieure ou égale à 7 | Réévaluation EN toutes les 30 minutes ; paracétamol maximum 2 à 3 g par jour si …",
+       "Douleur sévère, EN 7 à 10 | Morphine 2 à 3 mg IV toutes les 5 minutes jusqu'à EN inférieure ou égale à 3 | Fentanyl 0,5 à 1 µg/kg IV si instabilité ou insuffisance rénale | Analgésie multimodale avec anesthésiste | Naloxone disponible ; surveillance de la sédation et de la fréquence respiratoire ; …",
+       "Colique d'un organe creux | Butylscopolamine 20 mg IV et AINS si DFGe supérieur à 60 | Métamizole 1 g IV | Morphine titrée | AINS contre-indiqués au troisième trimestre de grossesse et si DFGe inférieur à 30",
+       "Nausées et vomissements | Ondansétron 4 mg IV | Métoclopramide 10 mg IV hors occlusion | Sonde nasogastrique si occlusion | ECG si QT allongé ; métoclopramide contre-indiqué en cas d'occlusion mécanique"
+      ],
+      "pkpd": [
+       "Paracétamol (Dafalgan et génériques) — 1 g PO ou IV toutes les 6 heures, maximum 4 g par jour ; 2 à 3 g par jour si hépatopathie, alcoolisme, dénutrition ou poids inférieur à 50 kg ; intervalle de 6 …",
+       "Métamizole sodique (Novalgin et génériques) — 500 mg à 1 g PO ou IV lente toutes les 6 à 8 heures, maximum 4 g par jour ; dose réduite si DFGe inférieur à 30 ; grossesse : à éviter au premier et au …",
+       "Chlorhydrate de morphine — Titration de 2 à 3 mg IV toutes les 5 minutes jusqu'à EN inférieure ou égale à 3 ; sujet âgé : bolus de 1 mg ; DFGe inférieur à 30 : préférer le fentanyl ou espacer les …",
+       "Butylbromure de scopolamine (Buscopan) — 20 mg IV lente ou IM, à répéter si besoin, maximum 100 mg par jour ; 10 à 20 mg PO 3 fois par jour ; aucune adaptation rénale établie ; grossesse : prudence",
+       "Ondansétron (Zofran et génériques) — 4 mg IV lente, à répéter une fois si besoin ; maximum 8 mg par dose IV chez l'adulte de plus de 75 ans ; aucune adaptation rénale ; grossesse : prudence au …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Dafalgan (n° 47503), Novalgin (n° 16951), morphine, Buscopan, ondansétron",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antalgiques, antispasmodiques et antiémétiques",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes Top 5 des sociétés de discipline, dont la médecine interne générale et la médecine d'urgence",
+       "Office fédéral de la santé publique et Département fédéral de l'intérieur : Ordonnance sur les prestations de l'assurance des soins (OPAS), articles 5, 7, 9b …"
+      ]
+     },
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur abdominale se trie d'abord par les signes vitaux et les drapeaux rouges, puis par le siège, le mode de début et le type colique ou continu, avant toute étiquette fonctionnelle.",
+     "si": "Le patient ressent une douleur entre le rebord costal et le pli inguinal ; le médecin précise le siège initial et actuel, le début brutal, rapide ou progressif, le type colique ou continu, l'irradiation, les vomissements, le transit, les dernières règles, le terrain et les médicaments.",
+     "geste": "Le médecin mesure les signes vitaux, examine l'abdomen, les orifices herniaires et les pouls fémoraux, fait une bêta-hCG chez toute femme en âge de procréer avant toute imagerie irradiante, demande la formule sanguine, la CRP, la lipase, le bilan hépatique, la créatinine, les électrolytes, la bandelette urinaire et un ECG après 50 ans ou devant une douleur épigastrique, choisit l'échographie pour les voies biliaires, l'appareil urinaire et le pelvis féminin et le scanner injecté pour l'abdomen aigu de l'adulte ; il soulage sans attendre par le paracétamol 1 g IV, le métamizole 1 g IV ou la morphine 2 à 3 mg IV toutes les 5 minutes, car l'antalgie ne masque pas le diagnostic.",
+     "mecanisme": {
+      "declencheur": "Une distension, une contraction forcée, une ischémie ou une inflammation d'un organe creux ou d'une capsule, ou une irritation du péritoine pariétal, stimule les afférences viscérales ou somatiques.",
+      "cascade": "La douleur viscérale reste sourde et médiane selon l'origine embryologique de l'organe, puis devient vive et localisée quand l'inflammation atteint le péritoine pariétal, ou se projette à distance.",
+      "consequence_cible": "La plupart des douleurs restent bénignes, mais une hémorragie, une perforation, une ischémie ou un sepsis abdominal tuent en quelques heures si le tri les manque."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une urgence vitale est-elle présente ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Choc · contracture · douleur disproportionnée par rapport à l'examen · fièvre avec ictère · arrêt des matières et des gaz · bêta-hCG positive avec douleur · terrain à haut risque",
+     "src": "Phase_A",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un choc, une contracture, une douleur disproportionnée par rapport à un abdomen souple, une fièvre avec ictère ou un arrêt des matières et des gaz imposent une prise en charge immédiate, l'avis du chirurgien de garde et le 144 hors de l'hôpital.",
+     "si": "Le patient présente une hypotension, une tachycardie, des marbrures, une confusion ou un lactate élevé, une contracture abdominale, une douleur intense avec un abdomen presque normal, une triade de Charcot, un arrêt des matières et des gaz avec vomissements, une douleur brutale avec douleur scapulaire, une bêta-hCG positive avec douleur pelvienne, ou appartient à un terrain à haut risque : sujet âgé, immunodéprimé, patient sous corticoïdes, diabétique, dialysé ou femme enceinte. Les formes graves d'une cause moins urgente relèvent aussi de ce tri immédiat : une colique néphrétique fébrile ou anurique, une porphyrie avec faiblesse ascendante ou hyponatrémie sévère, une diverticulite avec défense généralisée, une pancréatite avec défaillance d'organe.",
+     "geste": "Le médecin donne l'oxygène, pose deux voies veineuses de bon calibre, prélève le bilan sanguin avec le groupe sanguin et le test de compatibilité, remplit par des cristalloïdes équilibrés, prudemment et avec une hypotension permissive jusqu'au contrôle chirurgical en cas d'hémorragie, surveille le pouls, la pression, la diurèse et le lactate, réalise une échographie au lit et appelle immédiatement le chirurgien de garde ; en cas de choc septique, il prélève les hémocultures puis donne dans l'heure la pipéracilline-tazobactam 4,5 g IV, un remplissage de 30 mL/kg et la noradrénaline si la PAM reste inférieure à 65 mmHg ; il maintient le jeûne, pose une sonde nasogastrique en cas d'occlusion avec vomissements et proscrit le métoclopramide en cas d'occlusion mécanique ; hors de l'hôpital, il compose sans délai le 144.",
+     "mecanisme": {
+      "declencheur": "Une hémorragie, une perforation, une ischémie digestive ou une infection abdominale dépasse les capacités de compensation de l'organisme.",
+      "cascade": "L'hypovolémie, la séquestration de liquide dans le troisième secteur ou le sepsis effondrent la perfusion des organes, et le lactate monte.",
+      "consequence_cible": "Le choc et la défaillance multiviscérale tuent en quelques heures ; seule la stabilisation immédiate suivie du contrôle chirurgical, endoscopique ou radiologique de la source les prévient."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Drapeaux rouges (du plus grave au moins grave)",
+   "noeuds": [
+    {
+     "id": "dx11",
+     "type": "rouge",
+     "label": "Rupture d'anévrisme de l'aorte abdominale (AAA)",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur abdominale ou lombaire brutale avec choc et masse battante signe une rupture d'anévrisme de l'aorte abdominale jusqu'à preuve du contraire, et l'instabilité impose le bloc sans scanner.",
+     "si": "Le patient, souvent un homme âgé et fumeur, ressent une douleur brutale et intense, abdominale ou lombaire, irradiant vers le flanc, l'aine ou les bourses, avec une syncope ou une lipothymie inaugurale, une hypotension et une masse battante ; une amélioration transitoire après le malaise ne rassure jamais face à un hématome rétropéritonéal.",
+     "geste": "Le médecin pose 2 VVP de gros calibre, commande d'emblée le protocole de transfusion massive 1:1:1 et réalise une échographie POCUS ; il maintient une hypotension permissive, avec une PAS cible de 70–90 mmHg tant que le patient reste conscient, sans cristalloïdes massifs ; si le patient est instable avec un AAA confirmé au POCUS, il le transfère au bloc opératoire sans aucune autre imagerie ; s'il reste stable et conscient, il demande une angio-TDM aortique ultra-rapide pour évaluer une EVAR ; il soulage par le fentanyl 25–50 µg IV ou la morphine titrée 2–3 mg IV toutes les 5 min avec le paracétamol 1 g IV, antagonise immédiatement un anticoagulant en cours et donne la céfazoline 2 g IV avant l'incision.",
+     "mecanisme": {
+      "declencheur": "La paroi d'un anévrisme de l'aorte abdominale, fragilisée par l'athérome et le tabac, se rompt dans le rétropéritoine.",
+      "cascade": "L'hématome rétropéritonéal se tamponne d'abord, puis l'hémorragie reprend et provoque un choc hémorragique.",
+      "consequence_cible": "La rupture libre dans le péritoine tue en quelques minutes ; l'hypotension permissive puis le clampage ou l'endoprothèse immédiats seuls sauvent le patient."
+     },
+     "src": "DX.11",
+     "faits_fiche_auditee": {
+      "cim": "I71.3",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "La douleur est brutale, intense, abdominale ou lombaire avec irradiation classique vers le flanc, l'aine ou les bourses.",
+       "Une syncope ou lipothymie inaugurale au domicile accompagnant la douleur lombaire est hautement évocatrice de rupture d'AAA.",
+       "L'anamnèse rapide vérifie les antécédents connus d'AAA, le tabagisme et la prise d'anticoagulants ou antiagrégants.",
+       "Une amélioration transitoire après le malaise initial ne doit jamais rassurer faussement face à un hématome rétropéritonéal."
+      ],
+      "diagnostic": [
+       "L'association d'un choc hémorragique et d'une masse abdominale battante signe un AAA rompu jusqu'à preuve du contraire.",
+       "Un patient hémodynamiquement instable avec AAA confirmé au POCUS est transféré directement au bloc opératoire sans passer par le scanner.",
+       "L'angio-TDM en urgence est réalisée uniquement chez le patient stable pour confirmer la rupture et planifier une éventuelle endoprothèse EVAR."
+      ],
+      "conduite_aigue": [
+       "Lorsque le patient est instable avec un AAA confirmé au POCUS, le passage au bloc opératoire s'impose immédiatement sans passer par la tomodensitométrie.",
+       "Lorsque le patient reste stable (PAS 70–90 mmHg et conscient), une angio-TDM aortique ultra-rapide évalue la faisabilité d'une EVAR.",
+       "La réanimation maintient strictement l'hypotension permissive (PAS cible 70–90 mmHg) avant clampage et déclenche la transfusion massive 1:1:1.",
+       "L'anticoagulation en cours est antagonisée immédiatement avant l'incision ou la ponction fémorale."
+      ],
+      "protocole_lignes": [
+       "Conditionnement et hypotension permissive (H0) | 2 VVP gros calibre (14–16 G), O2 titré (SpO2 >= 94 %), normothermie active ; hypotension permissive : PAS cible 70–90 mmHg tant que patient conscient (pas de cristalloïdes massifs). | Si PAS < 70 mmHg ou altération conscience : protocole transfusion …",
+       "Antalgie IV titrée d'urgence | Fentanyl 25–50 µg IV ou Morphine titrée 2–3 mg IV toutes les 5 min (Compendium CH) + Paracétamol 1 g IV (Dafalgan, AIPS 47503) pour éviter la décharge adrénergique douloureuse. | En cas de poussée hypertensive sévère (> 160 mmHg) avec douleur persistante avant bloc : …",
+       "Réparation vasculaire urgente et suites post-opératoires | EVAR (endoprothèse aortique couverte en urgence) si anatomie du collet et des artères iliaques favorable + Céfazoline (Kefzol, Compendium CH) 2 g IV dose unique pré-incision. | Si anatomie défavorable ou instabilité extrême nécessitant …"
+      ],
+      "pkpd": [
+       "Acide tranexamique — Dose de charge de 1 g IV perfusée en 10 minutes dans les 3 premières heures suivant le début de l'hémorragie, suivie de 1 g IV en perfusion continue sur 8 heures.",
+       "Fentanyl — Titration IV prudente par bolus de 25 à 50 µg (0,5 à 1 µg/kg) toutes les 5 à 10 minutes sous monitorage cardiorespiratoire continu.",
+       "Paracétamol — Adulte > 50 kg : 1 g IV en perfusion de 15 minutes toutes les 6 heures (maximum 4 g/j ; réduire à 2–3 g/j si foie de choc ischémique).",
+       "Céfazoline — Dose de 2 g IV avant l'incision ou la ponction fémorale (3 g si poids >= 120 kg), avec réinjection peropératoire de 1 g toutes les 4 heures si intervention ouverte prolongée ou …"
+      ],
+      "sources_suisses": [
+       "Swissmedic / Refdata (Compendium suisse des médicaments) : Informations professionnelles suisses (AIPS) : Dafalgan (47503), Fentanyl, Morphine, Cyklokapron …",
+       "European Society for Vascular Surgery (ESVS) : ESVS 2024 Clinical Practice Guidelines on the Management of Abdominal Aorto-iliac Artery Aneurysms",
+       "Revue Médicale Suisse / Société suisse de chirurgie vasculaire (SSCV / CHUV / HUG) : Rupture d'anévrisme de l'aorte abdominale : filière d'urgence, stratégie …",
+       "IMPROVE Trial Investigators / BMJ & European Heart Journal : Endovascular or open repair strategy for ruptured abdominal aortic aneurysm: 30-day and 3-year …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.11",
+      "colonnes": [
+       "Phase d'urgence",
+       "1re ligne immédiate (Suisse / ESVS 2024)",
+       "2e ligne / Escalade hémodynamique et antalgie",
+       "3e ligne / Geste opératoire et soins intensifs",
+       "Durée, surveillance et seuils d'arrêt"
+      ],
+      "lignes": [
+       [
+        "Conditionnement et hypotension permissive (H0)",
+        "2 VVP gros calibre (14–16 G), O2 titré (SpO2 >= 94 %), normothermie active ; hypotension permissive : PAS cible 70–90 mmHg tant que patient conscient (pas de cristalloïdes massifs).",
+        "Si PAS < 70 mmHg ou altération conscience : protocole transfusion massive 1:1:1 (CGR O- puis isogroupe : PFC : plaquettes) + Fibrinogène 2–4 g IV + Acide tranexamique (Cyklokapron, Compendium CH) 1 g IV en 10 min puis 1 g/8 h.",
+        "Antagonisation immédiate d'AVK (CCP + vitamine K 10 mg IV) ou d'AOD (idarucizumab/andexanet) dès connaissance du traitement.",
+        "Arrêt de l'hypotension permissive dès clampage aortique ou déploiement du ballon/endoprothèse."
+       ],
+       [
+        "Antalgie IV titrée d'urgence",
+        "Fentanyl 25–50 µg IV ou Morphine titrée 2–3 mg IV toutes les 5 min (Compendium CH) + Paracétamol 1 g IV (Dafalgan, AIPS 47503) pour éviter la décharge adrénergique douloureuse.",
+        "En cas de poussée hypertensive sévère (> 160 mmHg) avec douleur persistante avant bloc : Esmolol ou Urapidil IV titré sous monitorage invasif en milieu hospitalier.",
+        "Induction anesthésique en séquence rapide préparée au bloc opératoire juste avant l'incision (évite l'effondrement tensionnel pré-clampage).",
+        "Monitorage continu PA sanglante, FC, SpO2, diurèse horaire (> 0,5 mL/kg/h) et état neurologique."
+       ],
+       [
+        "Réparation vasculaire urgente et suites post-opératoires",
+        "EVAR (endoprothèse aortique couverte en urgence) si anatomie du collet et des artères iliaques favorable + Céfazoline (Kefzol, Compendium CH) 2 g IV dose unique pré-incision.",
+        "Si anatomie défavorable ou instabilité extrême nécessitant clampage direct : laparotomie médiane avec clampage sus/sous-rénal et prothèse Dacron/PTFE.",
+        "Soins intensifs : si syndrome du compartiment abdominal (PIA > 20 mmHg + défaillance) -> laparostomie décompressive urgente ; si ischémie colique gauche -> colectomie segmentaire.",
+        "Surveillance lactates, créatinine, diurèse, pression intra-abdominale ; puis prévention secondaire à vie (statine, aspirine 100 mg/j, contrôle HTA, suivi EVAR)."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "dissection",
+     "type": "rouge",
+     "label": "Dissection aortique aiguë thoracique (Stanford A / B)",
+     "dx": [
+      "SSP_044/DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur déchirante, maximale d'emblée et migratrice vers le dos, les lombes ou l'abdomen fait suspecter une dissection aortique, qu'il faut exclure avant tout antithrombotique.",
+     "si": "Le patient décrit une douleur brutale, très intense et déchirante, qui migre vers le dos, les lombes ou l'abdomen ; le médecin retrouve un déficit de pouls, une différence de pression systolique supérieure à 20 mmHg entre les bras, un souffle diastolique, un déficit neurologique ou une malperfusion.",
+     "geste": "Le médecin admet le patient en salle de déchocage avec deux voies veineuses de gros calibre, une ligne artérielle et un monitorage continu, titre la morphine IV par bolus de 2 à 3 mg toutes les 5 minutes, contrôle d'abord la fréquence cardiaque par l'esmolol IV en bolus de 500 µg/kg puis 50 à 200 µg/kg/min ou par le labétalol IV 20 mg puis 20 à 80 mg toutes les 10 minutes, jusqu'à 300 mg, vers une fréquence inférieure à 60/min et une pression systolique de 100 à 120 mmHg, n'ajoute l'urapidil ou la nicardipine qu'après ce contrôle, suspend les antiagrégants et les anticoagulants, confirme le diagnostic par l'angio-CT et transfère sans délai par le 144 ou la REGA vers la chirurgie cardiaque pour un type A, tandis qu'un type B compliqué relève d'un TEVAR.",
+     "mecanisme": {
+      "declencheur": "Une déchirure de l'intima laisse le sang cliver la média de l'aorte et créer un faux chenal.",
+      "cascade": "Le faux chenal progresse vers l'aval, comprime les branches viscérales, rénales et médullaires, et peut atteindre l'aorte abdominale.",
+      "consequence_cible": "La rupture, la tamponnade et la malperfusion tuent vite ; un antithrombotique donné à tort aggrave l'hémorragie, et le contrôle de la fréquence puis la chirurgie ou le TEVAR sauvent le patient."
+     },
+     "src": "SSP_044/DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche SSP_044/DX.12",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Douleur aiguë cotée 7 ou plus sur l'échelle numérique",
+        "Morphine IV 2 à 3 mg toutes les 5 minutes jusqu'à une douleur de 3 ou moins",
+        "Fentanyl IV 25 à 50 µg en bolus si instabilité",
+        "Analgésie par l'anesthésiste au bloc opératoire",
+        "Réduire de moitié la dose chez le sujet âgé ; DFGe inférieur à 30 : préférer le fentanyl ; grossesse : morphine possible"
+       ],
+       [
+        "Contrôle de la fréquence cardiaque",
+        "Esmolol IV bolus 500 µg/kg puis 50 à 200 µg/kg/min",
+        "Labétalol IV 20 mg puis 20 à 80 mg toutes les 10 minutes, maximum 300 mg",
+        "Diltiazem IV si contre-indication aux bêtabloquants",
+        "Cible inférieure à 60/min ; grossesse : labétalol de première intention ; aucune adaptation rénale de l'esmolol"
+       ],
+       [
+        "Pression systolique restant supérieure à 120 mmHg",
+        "Urapidil IV 10 à 25 mg puis 5 à 30 mg/h après le bêtabloquant",
+        "Nicardipine IV 5 à 15 mg/h",
+        "Nitroprussiate dans un centre spécialisé",
+        "Cible 100 à 120 mmHg ; sujet âgé : titration lente ; DFGe inférieur à 30 : éviter le nitroprussiate prolongé"
+       ],
+       [
+        "Type A confirmé",
+        "Chirurgie cardiaque immédiate avec remplacement de l'aorte ascendante",
+        "Remplacement de la racine ou de la crosse selon l'extension",
+        "Technique de trompe d'éléphant gelée",
+        "Transfert par 144 ou REGA ; imagerie à 1, 6 et 12 mois puis annuelle"
+       ],
+       [
+        "Type B compliqué ou à haut risque",
+        "Traitement médical intensif en soins intensifs",
+        "TEVAR en urgence si malperfusion, rupture ou douleur réfractaire",
+        "Chirurgie ouverte ou fenestration si échec",
+        "Bêtabloquant oral au long cours ; cible inférieure à 130/80 mmHg ; IRM chez le sujet jeune"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "dx13",
+     "type": "rouge",
+     "label": "Grossesse extra-utérine (GEU) rompue",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur pelvienne avec bêta-hCG positive, vacuité utérine et hémopéritoine signe une grossesse extra-utérine rompue, et le choc hémorragique impose le bloc sans imagerie de confirmation.",
+     "si": "La patiente en âge de procréer, même sous contraception déclarée, présente une douleur pelvienne, des métrorragies, une syncope ou une scapulalgie ; la bêta-hCG est positive, et l'échographie montre une vacuité utérine au-delà du seuil de discrimination de 1500 à 3500 UI/L et un épanchement, parfois dans l'espace de Morison.",
+     "geste": "Le médecin pose deux voies veineuses de gros calibre, prélève le bilan transfusionnel, titre l'oxygène pour une saturation entre 92 et 96 %, limite le remplissage à des bolus de Ringer-lactate de 500 mL si la pression systolique est inférieure à 90 mmHg avec une hypotension permissive, transfuse des concentrés O négatif et déclenche la transfusion massive en cas de choc, et prévient le gynécologue, l'anesthésiste et le bloc ; il soulage par le paracétamol 1 g IV et la morphine 2 à 3 mg IV toutes les cinq minutes, évite les AINS, fait réaliser une salpingectomie si la trompe controlatérale est normale, réserve le méthotrexate aux grossesses non rompues chez une patiente stable et fiable avec une bêta-hCG inférieure à 5000 UI/L, et donne les immunoglobulines anti-D dans les 72 heures à la patiente Rhésus négatif non immunisée.",
+     "mecanisme": {
+      "declencheur": "Un œuf implanté hors de la cavité utérine, le plus souvent dans la trompe, grossit dans une paroi qui ne peut pas se distendre.",
+      "cascade": "La trompe se rompt et saigne dans le péritoine, et le sang irrite le diaphragme, ce qui provoque une scapulalgie.",
+      "consequence_cible": "L'hémopéritoine provoque un choc hémorragique qui peut tuer la jeune femme ; seule l'hémostase chirurgicale immédiate l'arrête."
+     },
+     "src": "DX.13",
+     "faits_fiche_auditee": {
+      "cim": "O00.1",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Le choc hémorragique impose le 144 et le bloc opératoire sans aucune imagerie de confirmation.",
+       "Une syncope, une scapulalgie ou un liquide dans l'espace de Morison traduisent un hémopéritoine abondant.",
+       "Une grossesse interstitielle ou sur cicatrice de césarienne provoque une hémorragie massive.",
+       "Un lactate supérieur à 4 mmol/L et une coagulopathie signalent un choc sévère."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur un test de grossesse positif, une vacuité utérine et un hémopéritoine.",
+       "Une vacuité utérine au-delà du seuil de discrimination de 1500 à 3500 UI/L est très suspecte.",
+       "Un pseudo-sac gestationnel sans vésicule vitelline n'exclut jamais une grossesse extra-utérine."
+      ],
+      "conduite_aigue": [
+       "Deux voies veineuses de gros calibre, le bilan transfusionnel et le bloc opératoire sont organisés immédiatement.",
+       "Le remplissage se limite à des bolus de Ringer-lactate de 500 mL avec une hypotension permissive.",
+       "La salpingectomie est recommandée si la trompe controlatérale est normale.",
+       "Le méthotrexate est réservé aux grossesses non rompues chez une patiente stable et fiable."
+      ],
+      "protocole_lignes": [
+       "Rupture avec choc hémorragique | Deux voies veineuses de gros calibre, Ringer-lactate 500 mL IV si PAS inférieure à 90 mmHg, O2 titré pour SpO2 92 à 96 % | Concentrés érythrocytaires O négatif, protocole de transfusion massive avec plasma et plaquettes | Laparotomie d'hémostase immédiate et …",
+       "Rupture avec patiente stabilisée | Paracétamol 1 g IV et titration de morphine 2 à 3 mg IV toutes les cinq minutes | Laparoscopie en urgence avec salpingectomie si trompe controlatérale normale | Salpingotomie si trompe controlatérale lésée et désir de grossesse | Bêta-hCG hebdomadaire après …",
+       "Grossesse extra-utérine non rompue, critères favorables | Méthotrexate 50 mg/m² IM en dose unique si bêta-hCG inférieure à 5000 UI/L et masse inférieure à 3,5 cm | Deuxième dose si baisse de la bêta-hCG inférieure à 15 % entre le quatrième et le septième jour | Laparoscopie si échec, douleur …",
+       "Patiente Rhésus négatif non immunisée | Immunoglobulines anti-D 300 microgrammes IV ou IM dans les 72 heures | Contrôle de la recherche d'agglutinines irrégulières lors de la grossesse suivante | Avis du centre de transfusion si immunisation préexistante | Prévention unique pour cet épisode"
+      ],
+      "pkpd": [
+       "Méthotrexate (solution injectable) — 50 mg/m² IM en dose unique ; deuxième dose si baisse de la bêta-hCG inférieure à 15 % entre le quatrième et le septième jour ; contre-indiqué si DFGe inférieur à …",
+       "Immunoglobuline humaine anti-D (Rhophylac) — 300 microgrammes IV ou IM dans les 72 heures ; aucune adaptation rénale ; compatible avec la grossesse et l'allaitement",
+       "Morphine chlorhydrate (solution injectable) — Titration de 2 à 3 mg IV toutes les cinq minutes jusqu'au soulagement ; réduire la dose et espacer si DFGe inférieur à 30 ; doses réduites chez le sujet …",
+       "Solution de Ringer-lactate — Bolus de 500 mL IV si PAS inférieure à 90 mmHg, renouvelé selon la réponse ; hypotension permissive jusqu'à l'hémostase ; prudence si DFGe inférieur à 30 et chez le sujet …",
+       "Énoxaparine sodique (Clexane) — 40 mg SC une fois par jour après hémostase confirmée ; 20 mg SC par jour si DFGe inférieur à 30 ; utilisable pendant la grossesse ; durée selon la mobilisation"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles du méthotrexate, de Rhophylac, de la morphine, du Ringer-lactate et de Clexane",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antifoliques, des immunoglobulines anti-D, des opioïdes et des héparines de bas poids …",
+       "Société suisse de gynécologie et d'obstétrique (gynécologie suisse SSGO) : Avis d'experts sur la prophylaxie anti-D et la prise en charge des urgences du …",
+       "Office fédéral de la santé publique et Département fédéral de l'intérieur : Ordonnance sur les prestations de l'assurance des soins (OPAS), article 11b"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.13",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Rupture avec choc hémorragique",
+        "Deux voies veineuses de gros calibre, Ringer-lactate 500 mL IV si PAS inférieure à 90 mmHg, O2 titré pour SpO2 92 à 96 %",
+        "Concentrés érythrocytaires O négatif, protocole de transfusion massive avec plasma et plaquettes",
+        "Laparotomie d'hémostase immédiate et salpingectomie",
+        "Surveillance en soins continus ; énoxaparine 40 mg SC par jour après hémostase"
+       ],
+       [
+        "Rupture avec patiente stabilisée",
+        "Paracétamol 1 g IV et titration de morphine 2 à 3 mg IV toutes les cinq minutes",
+        "Laparoscopie en urgence avec salpingectomie si trompe controlatérale normale",
+        "Salpingotomie si trompe controlatérale lésée et désir de grossesse",
+        "Bêta-hCG hebdomadaire après salpingotomie ; sortie à un à trois jours"
+       ],
+       [
+        "Grossesse extra-utérine non rompue, critères favorables",
+        "Méthotrexate 50 mg/m² IM en dose unique si bêta-hCG inférieure à 5000 UI/L et masse inférieure à 3,5 cm",
+        "Deuxième dose si baisse de la bêta-hCG inférieure à 15 % entre le quatrième et le septième jour",
+        "Laparoscopie si échec, douleur croissante ou rupture",
+        "Contre-indiqué si DFGe inférieur à 30, allaitement, hépatopathie ou cytopénie ; grossesse déconseillée trois mois"
+       ],
+       [
+        "Patiente Rhésus négatif non immunisée",
+        "Immunoglobulines anti-D 300 microgrammes IV ou IM dans les 72 heures",
+        "Contrôle de la recherche d'agglutinines irrégulières lors de la grossesse suivante",
+        "Avis du centre de transfusion si immunisation préexistante",
+        "Prévention unique pour cet épisode"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "preec",
+     "type": "rouge",
+     "label": "Pré-éclampsie sévère avec œdèmes massifs et HTA (syndrome HELLP)",
+     "dx": [
+      "SSP_012/DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Chez la femme enceinte, une barre épigastrique ou une douleur de l'hypochondre droit avec hypertension annonce souvent un syndrome HELLP, forme grave de pré-éclampsie qui impose l'hospitalisation obstétricale urgente.",
+     "si": "La patiente enceinte présente une barre épigastrique de Chaussier, une TA supérieure ou égale à 160/110 mmHg, des céphalées en casque, des phosphènes, des œdèmes du visage ou des réflexes vifs avec clonus.",
+     "geste": "Le médecin hospitalise la patiente en urgence dans une maternité adaptée, pose une voie veineuse et une sonde urinaire, limite les apports à environ 80 mL par heure, donne le sulfate de magnésium 4 g IV en 15 à 20 minutes puis 1 g par heure, abaisse la TA sous 160/110 mmHg par le labétalol 20 mg IV répété toutes les 10 minutes ou par la nicardipine ou l'urapidil IV, donne la bétaméthasone 12 mg IM deux fois à 24 heures d'intervalle si l'accouchement est probable avant 34 SA, et fait délivrer immédiatement la patiente en cas d'éclampsie, d'HTA non contrôlée, d'œdème pulmonaire, d'HELLP sévère ou d'hématome rétroplacentaire.",
+     "mecanisme": {
+      "declencheur": "Une placentation anormale libère des facteurs antiangiogéniques dans la circulation maternelle.",
+      "cascade": "La dysfonction endothéliale diffuse élève la pression, fait fuir les liquides et distend la capsule du foie, d'où la barre épigastrique.",
+      "consequence_cible": "L'éclampsie, l'AVC et l'hématome rétroplacentaire menacent la mère et l'enfant ; le magnésium, l'antihypertenseur et la délivrance les préviennent."
+     },
+     "src": "SSP_012/DX.17",
+     "lignes": [
+      0,
+      1,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche SSP_012/DX.17",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Prévention et traitement de l'éclampsie",
+        "Sulfate de magnésium 4 g IV en 15 à 20 minutes puis 1 g par heure",
+        "Bolus supplémentaire de 2 g IV en cas de crise sous traitement",
+        "Benzodiazépine IV et intubation si crise réfractaire",
+        "24 heures après la délivrance ; DFGe inférieur à 30 ou oligurie : entretien réduit et magnésémie"
+       ],
+       [
+        "TA supérieure ou égale à 160/110 mmHg",
+        "Labétalol 20 mg IV en 2 minutes, à répéter toutes les 10 minutes jusqu'à 300 mg",
+        "Nicardipine IV 1 à 6 mg par heure ou urapidil IV",
+        "Soins intensifs et délivrance si HTA non contrôlée",
+        "Cible inférieure à 160/110 mmHg ; asthme : éviter le labétalol"
+       ],
+       [
+        "Accouchement probable avant 34 SA",
+        "Bétaméthasone 12 mg IM deux fois à 24 heures d'intervalle",
+        "Sulfate de magnésium neuroprotecteur avant 32 SA",
+        "Transfert in utero vers un centre de niveau III",
+        "Délivrance différée de 48 heures si la mère est stable"
+       ]
+      ],
+      "fichier": "DX.17.json"
+     }
+    },
+    {
+     "id": "sca",
+     "type": "rouge",
+     "label": "Infarctus du myocarde inférieur (présentation vagale pseudo-digestive)",
+     "dx": [
+      "SSP_061/DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une pesanteur épigastrique brutale avec sueurs froides et nausées, chez un patient à risque vasculaire, fait rechercher un infarctus inférieur par un ECG avant toute endoscopie.",
+     "si": "Le patient, souvent diabétique, fumeur ou hypertendu, décrit une pesanteur épigastrique brutale, des sueurs froides et des nausées non soulagées par les vomissements, parfois une bradycardie ou une hypotension ; l'ECG montre un sus-décalage du segment ST d'au moins un millimètre dans deux dérivations parmi DII, DIII et aVF, avec un miroir en DI et aVL.",
+     "geste": "Le médecin active immédiatement le 144 pour un transfert direct en centre d'angioplastie primaire, installe le patient sous monitorage avec un défibrillateur prêt, pose une voie veineuse au membre supérieur gauche, réserve l'oxygène à une saturation inférieure à 90 pour cent, donne l'atropine 0,5 mg IV jusqu'à 3 mg devant une bradycardie vagale symptomatique et un remplissage prudent par chlorure de sodium isotonique 250 à 500 mL devant une hypotension avec extension au ventricule droit, proscrit les dérivés nitrés et les diurétiques, puis donne l'aspirine, un inhibiteur P2Y12 et l'héparine non fractionnée après avoir écarté une dissection aortique et une hémorragie active ; il titre la morphine 2 à 3 mg IV toutes les 5 min seulement si la douleur résiste.",
+     "mecanisme": {
+      "declencheur": "La rupture d'une plaque d'athérome thrombose l'artère qui irrigue la paroi inférieure du cœur.",
+      "cascade": "L'ischémie de la paroi inférieure stimule les afférences vagales, d'où la douleur épigastrique, les nausées, la bradycardie et l'hypotension.",
+      "consequence_cible": "La nécrose s'étend, et le bloc auriculo-ventriculaire, le choc du ventricule droit ou la fibrillation ventriculaire tuent ; l'angioplastie primaire rapide sauve le myocarde."
+     },
+     "src": "SSP_061/DX.14",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche SSP_061/DX.14",
+      "colonnes": [
+       "Phase et palier thérapeutique",
+       "Molécules suisses et posologies chiffrées (AIPS)",
+       "Contre-indications et précautions",
+       "Escalade et durée du traitement"
+      ],
+      "lignes": [
+       [
+        "1re ligne urgence pré-angioplastie : double antiagrégation et héparine",
+        "Aspirine 250 à 300 mg PO ou 150 à 250 mg IV plus ticagrélor Brilique AIPS 61557 180 mg PO ou prasugrel Efient AIPS 59195 60 mg PO plus HNF Liquemin AIPS 10726 70 à 100 UI/kg IV max 5000 UI",
+        "Exclure dissection aortique et hémorragie active ; éviter prasugrel si antécédent d'AVC ou âge au moins 75 ans ou poids inférieur à 60 kg",
+        "Coronarographie et angioplastie primaire en moins de 60 à 90 minutes ; morphine titrée 2 à 3 mg IV/5 min si douleur et O2 uniquement si SpO2 inférieure à 90 pour cent"
+       ],
+       [
+        "Gestion hémodynamique et rythmique aiguë du territoire inférieur",
+        "Atropine 0,5 à 1 mg IV directe max 3 mg si bradycardie vagale ; NaCl 0,9 pour cent 250 à 500 mL prudent si choc du ventricule droit",
+        "Contre-indication absolue aux dérivés nitrés et diurétiques en cas d'infarctus du ventricule droit",
+        "Escalade par dobutamine si choc droit réfractaire ou sonde d'entraînement électrosystolique temporaire si BAV complet résistant"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "dx12",
+     "type": "rouge",
+     "label": "Ischémie mésentérique aiguë",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur intense et disproportionnée par rapport à un abdomen souple, chez un patient âgé en fibrillation auriculaire ou athéromateux, signe une ischémie mésentérique aiguë jusqu'à preuve du contraire, et un lactate normal ne l'exclut pas.",
+     "si": "Le patient, souvent âgé, en fibrillation auriculaire ou athéromateux, souffre beaucoup alors que la palpation reste presque normale ; des lactates supérieurs à 2 mmol/L en hausse signent souvent une nécrose, une défense ou une contracture imposent une laparotomie, et la pneumatose et l'aéroportie à l'angio-CT signent une nécrose avancée.",
+     "geste": "Le médecin demande sans délai un angio-CT biphasique, pose deux voies veineuses, une sonde urinaire et une sonde gastrique, donne le Ringer-Lactate 500 mL IV si la pression systolique est inférieure à 90 mmHg, titre l'oxygène pour une SpO2 de 92 à 96 %, maintient la diurèse au-dessus de 0,5 mL/kg/h et ajoute la noradrénaline à faible dose si le choc persiste ; il débute dès la suspicion l'héparine non fractionnée IV 80 UI/kg puis 18 UI/kg/h et la pipéracilline-tazobactam 4,5 g IV toutes les 8 heures, titre la morphine IV 2 à 3 mg toutes les 5 minutes sans retarder l'imagerie ni la chirurgie, transfère le patient par le 144 ou la REGA vers un centre de chirurgie vasculaire et viscérale, fait revasculariser avant de réséquer et prévoit un second look à 24 à 48 heures.",
+     "mecanisme": {
+      "declencheur": "Une embolie d'origine cardiaque, une thrombose sur athérome, un bas débit ou une thrombose veineuse interrompt la perfusion mésentérique.",
+      "cascade": "La muqueuse s'ischémie d'abord, ce qui explique la douleur intense sans signe péritonéal, puis la nécrose devient transmurale et les bactéries transloquent.",
+      "consequence_cible": "La nécrose intestinale, la péritonite et le choc septique tuent souvent ; la revascularisation précoce sauve les anses encore viables."
+     },
+     "src": "DX.12",
+     "faits_fiche_auditee": {
+      "cim": "K55.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Des lactates supérieurs à 2 mmol/L en hausse signent souvent une nécrose, mais leur normalité n'exclut rien.",
+       "Une défense ou une contracture impose une laparotomie en urgence avec revascularisation.",
+       "Le choc impose noradrénaline à faible dose, remplissage et chirurgie immédiate.",
+       "La pneumatose et l'aéroportie à l'angio-CT signent une nécrose avancée."
+      ],
+      "diagnostic": [
+       "L'angio-CT biphasique montre l'occlusion, le défaut de rehaussement et la pneumatose avec une sensibilité supérieure à 90 %.",
+       "Lactates, D-dimères et leucocytose peuvent être normaux au début et ne doivent pas retarder l'imagerie.",
+       "L'angiographie numérisée permet thrombo-aspiration, stenting et injection de vasodilatateurs."
+      ],
+      "conduite_aigue": [
+       "Réanimation, sonde urinaire et diurèse supérieure à 0,5 mL/kg/h précèdent le transfert vers un centre vasculaire.",
+       "La morphine titrée relève du palier 3 et ne retarde jamais l'imagerie ni la chirurgie.",
+       "Héparine IV 80 UI/kg puis perfusion et pipéracilline-tazobactam débutent dès la suspicion.",
+       "La revascularisation précède la résection ; un second look est réalisé à 24 à 48 heures."
+      ],
+      "protocole_lignes": [
+       "Douleur cotée 7 ou plus | Morphine IV 2 à 3 mg toutes les 5 minutes | Fentanyl IV 25 à 50 µg | Analgésie péridurale après chirurgie | Sujet âgé : demi-dose ; DFGe inférieur à 30 : fentanyl ; grossesse : morphine possible",
+       "Suspicion d'ischémie | Héparine non fractionnée IV 80 UI/kg puis 18 UI/kg/h | Adaptation au temps de céphaline activée | Argatroban si thrombopénie induite | Durée jusqu'au relais oral ; DFGe inférieur à 30 : héparine non fractionnée privilégiée",
+       "Translocation bactérienne | Pipéracilline-tazobactam 4,5 g IV toutes les 8 heures | Méropénème 1 g IV toutes les 8 heures si choc | Antifongique si perforation persistante | 5 à 7 jours après contrôle de la source ; DFGe inférieur à 30 : réduction de dose",
+       "Embolie ou thrombose artérielle | Thrombo-aspiration ou stenting endovasculaire | Embolectomie ou pontage chirurgical | Résection et second look | Second look à 24 à 48 heures ; anticoagulation ou antiagrégation au long cours"
+      ],
+      "pkpd": [
+       "Héparine sodique (Liquemine et génériques) — Bolus IV de 80 UI/kg puis 18 UI/kg/h adapté au temps de céphaline activée ; aucune adaptation si DFGe inférieur à 30 ; grossesse : utilisable ; sujet âgé …",
+       "Pipéracilline-tazobactam (Tazobac et génériques) — 4,5 g IV toutes les 8 heures ou en perfusion prolongée ; DFGe inférieur à 30 : 4,5 g toutes les 12 heures ; grossesse : utilisable ; sujet âgé : …",
+       "Morphine chlorhydrate (Morphin HCl Sintetica et autres) — Titration IV de 2 à 3 mg toutes les 5 minutes ; sujet âgé : 1 mg ; DFGe inférieur à 30 : préférer le fentanyl ; grossesse : courte durée …",
+       "Apixaban (Eliquis) — 5 mg deux fois par jour ; 2,5 mg deux fois par jour si deux critères parmi âge de 80 ans ou plus, poids de 60 kg ou moins, créatinine de 133 µmol/L ou plus ; DFGe inférieur à 15 …",
+       "Noradrénaline (Noradrenalin Sintetica et autres) — 0,05 à 0,5 µg/kg/min par voie veineuse centrale ; aucune adaptation si DFGe inférieur à 30 ; grossesse : selon le bénéfice ; sujet âgé : titration …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : héparine, pipéracilline-tazobactam, morphine, apixaban, noradrénaline",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des anticoagulants, antibiotiques et vasopresseurs",
+       "Société suisse de nutrition clinique GESKES : Recommandations sur la nutrition parentérale à domicile et le syndrome du grêle court",
+       "Smarter Medicine Suisse : Recommandations sur l'usage raisonné des opioïdes et des examens"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.12",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Douleur cotée 7 ou plus",
+        "Morphine IV 2 à 3 mg toutes les 5 minutes",
+        "Fentanyl IV 25 à 50 µg",
+        "Analgésie péridurale après chirurgie",
+        "Sujet âgé : demi-dose ; DFGe inférieur à 30 : fentanyl ; grossesse : morphine possible"
+       ],
+       [
+        "Suspicion d'ischémie",
+        "Héparine non fractionnée IV 80 UI/kg puis 18 UI/kg/h",
+        "Adaptation au temps de céphaline activée",
+        "Argatroban si thrombopénie induite",
+        "Durée jusqu'au relais oral ; DFGe inférieur à 30 : héparine non fractionnée privilégiée"
+       ],
+       [
+        "Translocation bactérienne",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 8 heures",
+        "Méropénème 1 g IV toutes les 8 heures si choc",
+        "Antifongique si perforation persistante",
+        "5 à 7 jours après contrôle de la source ; DFGe inférieur à 30 : réduction de dose"
+       ],
+       [
+        "Embolie ou thrombose artérielle",
+        "Thrombo-aspiration ou stenting endovasculaire",
+        "Embolectomie ou pontage chirurgical",
+        "Résection et second look",
+        "Second look à 24 à 48 heures ; anticoagulation ou antiagrégation au long cours"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "dx14",
+     "type": "rouge",
+     "label": "Péritonite aiguë généralisée sur perforation d'organe creux",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une contracture abdominale généralisée et un pneumopéritoine signent une péritonite par perforation d'organe creux, qui impose la réanimation, l'antibiothérapie et le contrôle chirurgical de la source le plus tôt possible.",
+     "si": "Le patient, immobile et craignant le moindre mouvement, présente une douleur brutale puis diffuse avec une contracture invincible ; le scanner injecté détecte le pneumopéritoine, alors qu'une radiographie du thorax normale n'exclut jamais une perforation, et un besoin de vasopresseurs avec un lactate supérieur à 2 mmol/L signe le choc septique.",
+     "geste": "Le médecin impose le jeûne, pose une sonde nasogastrique en aspiration, deux voies veineuses de gros calibre et une sonde urinaire, titre l'oxygène pour une saturation de 92 à 96 %, donne des bolus de Ringer-lactate de 500 mL IV si la pression systolique est inférieure à 90 mmHg et 30 mL/kg dans les trois premières heures en cas d'hypotension ou de lactate d'au moins 4 mmol/L, puis la noradrénaline si la pression artérielle moyenne reste inférieure à 65 mmHg ; il administre l'antibiotique dans l'heure en cas de choc, la ceftriaxone 2 g IV une fois par jour avec le métronidazole 500 mg IV trois fois par jour dans la péritonite communautaire sans choc ou la pipéracilline-tazobactam 4,5 g IV toutes les six heures en cas de choc, donne le pantoprazole 80 mg IV puis 40 mg IV deux fois par jour dans l'ulcère perforé, évite les AINS et fait contrôler la source chirurgicalement le plus tôt possible, idéalement dans les six heures.",
+     "mecanisme": {
+      "declencheur": "Un ulcère, un diverticule ou un appendice se perfore et déverse le contenu digestif dans la cavité péritonéale.",
+      "cascade": "Le péritoine s'enflamme, séquestre du liquide dans le troisième secteur et laisse passer les bactéries et leurs toxines dans le sang.",
+      "consequence_cible": "Le choc septique et la défaillance multiviscérale tuent, et un délai de plus de 24 heures avant la chirurgie augmente fortement la mortalité."
+     },
+     "src": "DX.14",
+     "faits_fiche_auditee": {
+      "cim": "K65.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Le choc septique associe un besoin de vasopresseurs et un lactate supérieur à 2 mmol/L malgré le remplissage.",
+       "Le score SOFA quantifie la défaillance multiviscérale et oriente l'admission en soins intensifs.",
+       "Un délai de plus de 24 heures avant la chirurgie augmente fortement la mortalité.",
+       "Un lactate supérieur à 4 mmol/L impose un remplissage immédiat."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur la contracture et sur le pneumopéritoine radiologique.",
+       "Le scanner avec injection détecte le pneumopéritoine avec une sensibilité supérieure à 95 %.",
+       "Une radiographie du thorax normale n'exclut jamais une perforation."
+      ],
+      "conduite_aigue": [
+       "Le jeûne, la sonde nasogastrique et deux voies veineuses de gros calibre sont mis en place immédiatement.",
+       "Un volume de 30 mL/kg de cristalloïdes est administré en trois heures si le lactate atteint 4 mmol/L.",
+       "L'antibiothérapie IV couvre entérobactéries et anaérobies et débute dans l'heure en cas de choc.",
+       "Le contrôle chirurgical de la source est réalisé le plus tôt possible, idéalement dans les six heures."
+      ],
+      "protocole_lignes": [
+       "Péritonite communautaire sans choc | Ceftriaxone 2 g IV une fois par jour et métronidazole 500 mg IV trois fois par jour | Pipéracilline-tazobactam 4,5 g IV toutes les six heures si gravité | Méropénem 1 g IV toutes les huit heures si BLSE | Quatre jours après contrôle de la source ; …",
+       "Choc septique | Antibiotique dans l'heure ; Ringer-lactate 30 mL/kg en trois heures | Noradrénaline pour une pression artérielle moyenne d'au moins 65 mmHg | Hydrocortisone 200 mg par jour si choc réfractaire ; chirurgie de contrôle des dommages | Soins intensifs ; lactate contrôlé à deux à six …",
+       "Ulcère gastroduodénal perforé | Pantoprazole 80 mg IV puis 40 mg IV deux fois par jour ; suture et épiplooplastie | Gastrectomie partielle si ulcère géant ou suspicion tumorale | Traitement conservateur sélectionné si perforation couverte chez un patient stable | IPP huit semaines ; éradication …",
+       "Diverticulite perforée Hinchey III ou IV | Antibiothérapie couvrant entérobactéries et anaérobies | Résection sigmoïdienne avec anastomose protégée chez le patient stable | Intervention de Hartmann chez le patient instable ou âgé | Rétablissement à trois à six mois ; coloscopie préalable"
+      ],
+      "pkpd": [
+       "Pipéracilline et tazobactam — 4,5 g IV toutes les six heures en perfusion prolongée ; 4,5 g toutes les huit heures si DFGe de 20 à 40 et toutes les douze heures si DFGe inférieur à 20 ; utilisable …",
+       "Ceftriaxone (Rocephin et génériques) — 2 g IV une fois par jour ; aucune adaptation si DFGe inférieur à 30 isolé ; maximum 2 g par jour en cas d'insuffisance rénale et hépatique associées ; …",
+       "Métronidazole (solution pour perfusion) — 500 mg IV toutes les huit heures ; relais oral possible à la même dose ; pas d'adaptation si DFGe inférieur à 30 ; réduction de dose si hépatopathie sévère ; …",
+       "Noradrénaline (tartrate) — Perfusion continue IV débutée à 0,05 à 0,1 µg/kg/min, titrée pour une pression artérielle moyenne d'au moins 65 mmHg ; voie veineuse périphérique possible au début puis …",
+       "Pantoprazole (Pantozol et génériques) — 80 mg IV puis 40 mg IV deux fois par jour en phase aiguë, puis 40 mg PO par jour pendant huit semaines ; pas d'adaptation rénale ; maximum 20 mg par jour si …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles de la pipéracilline-tazobactam, de la ceftriaxone, du métronidazole, de la noradrénaline …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des bêta-lactamines, des nitro-imidazolés, des catécholamines et des IPP",
+       "Société suisse d'infectiologie (SSI) : Recommandations suisses d'antibiothérapie",
+       "Office fédéral de la santé publique et Département fédéral de l'intérieur : Ordonnance sur les prestations de l'assurance des soins (OPAS), articles 5, 7, 9b …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.14",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Péritonite communautaire sans choc",
+        "Ceftriaxone 2 g IV une fois par jour et métronidazole 500 mg IV trois fois par jour",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les six heures si gravité",
+        "Méropénem 1 g IV toutes les huit heures si BLSE",
+        "Quatre jours après contrôle de la source ; pipéracilline-tazobactam 4,5 g toutes les huit heures si DFGe de 20 à 40 et toutes les douze heures si DFGe inférieur à 20 ; ceftriaxone sans adaptation rénale"
+       ],
+       [
+        "Choc septique",
+        "Antibiotique dans l'heure ; Ringer-lactate 30 mL/kg en trois heures",
+        "Noradrénaline pour une pression artérielle moyenne d'au moins 65 mmHg",
+        "Hydrocortisone 200 mg par jour si choc réfractaire ; chirurgie de contrôle des dommages",
+        "Soins intensifs ; lactate contrôlé à deux à six heures ; prudence volémique chez le sujet âgé"
+       ],
+       [
+        "Ulcère gastroduodénal perforé",
+        "Pantoprazole 80 mg IV puis 40 mg IV deux fois par jour ; suture et épiplooplastie",
+        "Gastrectomie partielle si ulcère géant ou suspicion tumorale",
+        "Traitement conservateur sélectionné si perforation couverte chez un patient stable",
+        "IPP huit semaines ; éradication d'Helicobacter pylori ; grossesse : IPP utilisables"
+       ],
+       [
+        "Diverticulite perforée Hinchey III ou IV",
+        "Antibiothérapie couvrant entérobactéries et anaérobies",
+        "Résection sigmoïdienne avec anastomose protégée chez le patient stable",
+        "Intervention de Hartmann chez le patient instable ou âgé",
+        "Rétablissement à trois à six mois ; coloscopie préalable"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "dx15",
+     "type": "rouge",
+     "label": "Occlusion intestinale aiguë sur strangulation (bride ou hernie étranglée)",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un arrêt des matières et des gaz avec vomissements et distension signe une occlusion, et une douleur continue avec défense, fièvre, tachycardie ou hernie irréductible signe une strangulation qui impose la chirurgie immédiate.",
+     "si": "Le patient, souvent opéré de l'abdomen ou porteur d'une hernie inguinale, crurale ou ombilicale, présente des coliques puis une douleur continue intense non soulagée par les vomissements, une défense, une fièvre, une tachycardie persistante ou une hernie douloureuse et irréductible ; le scanner montre une dilatation grêlique en amont d'une zone de transition, et le défaut de rehaussement pariétal signe la strangulation.",
+     "geste": "Le médecin impose la mise à jeun stricte, pose une voie veineuse périphérique fiable et une sonde naso-gastrique en aspiration douce, donne des bolus de Ringer-Lactate de 500 mL IV si la PAS est inférieure à 90 mmHg et titre l'oxygène pour une SpO2 de 92 à 96 pour cent ; il soulage par le paracétamol 1 g IV toutes les 6 heures et, si l'EVA atteint 7 sur 10, par la morphine titrée 2 à 3 mg IV toutes les 5 minutes, proscrit le métoclopramide et toute réduction forcée d'une hernie irréductible, et fait opérer immédiatement le patient devant tout signe de strangulation, sous co-amoxicilline 2,2 g IV toutes les 8 h ou ceftriaxone 2 g et métronidazole 500 mg ; il réserve la Gastrografine 100 mL par la SNG à la bride simple sans signe de strangulation, et transfère par le 144, à jeun et sous perfusion, tout patient vu hors d'un plateau chirurgical.",
+     "mecanisme": {
+      "declencheur": "Une bride postopératoire ou un collet herniaire étrangle une anse grêle et son méso.",
+      "cascade": "L'anse se distend en amont, le liquide se séquestre dans le troisième secteur, puis la compression veineuse et artérielle du méso rend l'anse ischémique.",
+      "consequence_cible": "La nécrose de l'anse, la perforation et la péritonite tuent ; la décompression, le remplissage et la chirurgie précoce sauvent l'intestin."
+     },
+     "src": "DX.15",
+     "faits_fiche_auditee": {
+      "cim": "K56.5",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une douleur abdominale continue intense non soulagée par les vomissements et une défense pariétale signent une strangulation urgente.",
+       "La fièvre, la tachycardie persistante, l'hypotension et l'hyperlactatémie constituent des drapeaux rouges imposant la chirurgie immédiate.",
+       "Une hernie inguinale, crurale ou ombilicale douloureuse et irréductible contre-indique toute réduction forcée et impose l'intervention urgente.",
+       "Une lactatémie normale n'écarte jamais à elle seule une strangulation débutante si la clinique ou le scanner reste inquiétant."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif repose sur une dilatation grêlique supérieure à vingt-cinq à trente millimètres en amont d'une zone de transition vers un grêle distal plat.",
+       "Les signes de zone de transition incluent le beak sign, le fat notch sign et le small bowel feces sign au scanner.",
+       "Le défaut de rehaussement pariétal, le tourbillon mésentérique, la pneumatose pariétale et l'épanchement libre signent la strangulation ischémique."
+      ],
+      "conduite_aigue": [
+       "La séquence immédiate associe mise à jeun stricte, voie veineuse périphérique fiable, sonde naso-gastrique aspirative et monitorage continu.",
+       "Les cristalloïdes Ringer-Lactate corrigent rapidement le troisième secteur avec bolus de cinq cents millilitres si la pression systolique est inférieure à quatre-vingt-dix millimètres de mercure.",
+       "L'antalgie titrée associant paracétamol un gramme intraveineux et morphine deux à trois milligrammes toutes les cinq minutes si douleur sévère ne doit jamais être retardée et ne masque pas la strangulation.",
+       "Les prokinétiques comme le métoclopramide Paspertin sont formellement contre-indiqués devant tout obstacle mécanique intestinal."
+      ],
+      "protocole_lignes": [
+       "1re ligne stabilisation immédiate et décompression | Mise à jeun stricte, voie veineuse périphérique fiable, sonde naso-gastrique en aspiration douce ; Ringer-Lactate bolus 500 mL IV si PAS inférieure à 90 mmHg et oxygène SpO2 92 à 96 pour cent | Métoclopramide Paspertin AIPS 32733 formellement …",
+       "Analgésie multimodale urgente sans retard | Paracétamol 1 g IV toutes les 6 heures et si EVA supérieure ou égale à 7 sur 10 morphine titrée 2 à 3 mg IV toutes les 5 minutes | Surveiller la fréquence respiratoire et la vigilance ; réévaluation abdominale régulière toutes les 4 à 6 heures | Relais …",
+       "2e ligne protocole conservateur Gastrografine (bride simple) | Après vidange gastrique par SNG, administration de 100 mL de Gastrografine hydrosoluble dans la SNG puis clampage 1 à 2 heures avec contrôle ASP à H8 et H24 | Formellement contre-indiqué en cas de hernie étranglée, de signe de …",
+       "3e ligne chirurgie urgente et prophylaxie périopératoire | Laparoscopie ou laparotomie pour section de bride ou résection segmentaire si anse nécrosée ; antibiothérapie IV co-amoxicilline 2,2 g toutes les 8 h ou ceftriaxone 2 g plus métronidazole 500 mg ; énoxaparine 40 mg/j SC | Adaptation …"
+      ],
+      "pkpd": [
+       "Amidotrizoate de sodium et de méglumine — Cent millilitres par la sonde naso-gastrique après aspiration gastrique préalable suivis d'un clampage de une à deux heures",
+       "Solution de lactate de sodium, chlorure de sodium, potassium et calcium — Bolus de cinq cents millilitres intraveineux si pression systolique inférieure à quatre-vingt-dix millimètres de mercure puis …",
+       "Chlorhydrate de morphine — Titration intraveineuse de deux à trois milligrammes toutes les cinq minutes si l'échelle visuelle analogique est supérieure ou égale à sept sur dix en complément du …",
+       "Énoxaparine sodique — Quarante milligrammes par jour par voie sous-cutanée en prophylaxie chirurgicale ou d'alitement dès exclusion d'un saignement actif"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Gastrografine, métoclopramide, morphine, énoxaparine",
+       "Compendium suisse des médicaments : Monographies des cristalloïdes, des opioïdes et des héparines de bas poids moléculaire",
+       "Smarter Medicine Suisse : Recommandations de sobriété diagnostique et thérapeutique",
+       "Confédération suisse — Fedlex : Code civil suisse article 379 sur les soins médicaux d'urgence, et ordonnance sur les prestations de l'assurance des soins …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.15",
+      "colonnes": [
+       "Palier thérapeutique et indication",
+       "Protocole et posologies chiffrées suisses",
+       "Contre-indications et précautions",
+       "Escalade et durée maximale de surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne stabilisation immédiate et décompression",
+        "Mise à jeun stricte, voie veineuse périphérique fiable, sonde naso-gastrique en aspiration douce ; Ringer-Lactate bolus 500 mL IV si PAS inférieure à 90 mmHg et oxygène SpO2 92 à 96 pour cent",
+        "Métoclopramide Paspertin AIPS 32733 formellement contre-indiqué devant tout obstacle mécanique digestif",
+        "Compensation volume pour volume des pertes SNG et contrôle biologique ionogramme et lactates à H2 à H6"
+       ],
+       [
+        "Analgésie multimodale urgente sans retard",
+        "Paracétamol 1 g IV toutes les 6 heures et si EVA supérieure ou égale à 7 sur 10 morphine titrée 2 à 3 mg IV toutes les 5 minutes",
+        "Surveiller la fréquence respiratoire et la vigilance ; réévaluation abdominale régulière toutes les 4 à 6 heures",
+        "Relais oral progressif après reprise du transit gazeux et tolérance alimentaire"
+       ],
+       [
+        "2e ligne protocole conservateur Gastrografine (bride simple)",
+        "Après vidange gastrique par SNG, administration de 100 mL de Gastrografine hydrosoluble dans la SNG puis clampage 1 à 2 heures avec contrôle ASP à H8 et H24",
+        "Formellement contre-indiqué en cas de hernie étranglée, de signe de strangulation ou de suspicion de perforation ; zéro baryte",
+        "Durée maximale du traitement médical 48 à 72 heures ; chirurgie immédiate si non-passage colique à H24 ou aggravation"
+       ],
+       [
+        "3e ligne chirurgie urgente et prophylaxie périopératoire",
+        "Laparoscopie ou laparotomie pour section de bride ou résection segmentaire si anse nécrosée ; antibiothérapie IV co-amoxicilline 2,2 g toutes les 8 h ou ceftriaxone 2 g plus métronidazole 500 mg ; énoxaparine 40 mg/j SC",
+        "Adaptation posologique au débit de filtration glomérulaire DFG et au bilan hépatique selon Compendium.ch",
+        "Reprise alimentaire dès émission des gaz et réhabilitation précoce postopératoire"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "dx16",
+     "type": "rouge",
+     "label": "Angiocholite aiguë (triade de Charcot / pentade de Reynolds)",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec ictère et douleur de l'hypochondre droit forme la triade de Charcot de l'angiocholite, qui impose une double urgence : antibiothérapie immédiate et drainage biliaire.",
+     "si": "Le patient, souvent lithiasique ou porteur d'une prothèse biliaire, présente fièvre, frissons, ictère et douleur de l'hypochondre droit ; la confusion et l'hypotension complètent la pentade de Reynolds, et une défaillance d'organe définit une angiocholite grave de grade III.",
+     "geste": "Le médecin prélève les hémocultures, administre l'antibiotique dans l'heure en cas de sepsis, pose une voie veineuse périphérique fiable, donne le Ringer-Lactate 500 mL IV si la pression systolique est inférieure à 90 mmHg, titre l'oxygène pour une SpO2 de 92 à 96 % et la morphine 2 à 3 mg IV toutes les 5 minutes si l'EVA atteint 7 ; il prescrit la ceftriaxone 2 g IV par jour et le métronidazole 500 mg IV toutes les 8 heures dans le grade I communautaire, la pipéracilline-tazobactam 4,5 g IV toutes les 6 heures dans le grade III ou le choc septique, et fait drainer la voie biliaire par CPRE avec sphinctérotomie en urgence dès stabilisation dans le grade III, dans les 24 à 48 heures dans le grade II, ou en l'absence de réponse en 24 heures dans le grade I ; il donne la vitamine K si l'INR est allongé.",
+     "mecanisme": {
+      "declencheur": "Un calcul du cholédoque ou une sténose obstrue la voie biliaire principale.",
+      "cascade": "La bile stagnante s'infecte, la pression intrabiliaire monte et les bactéries passent dans le sang.",
+      "consequence_cible": "Le choc septique et la défaillance d'organes tuent sans drainage ; l'antibiotique seul ne suffit pas, car la source reste sous pression."
+     },
+     "src": "DX.16",
+     "faits_fiche_auditee": {
+      "cim": "K83.0",
+      "urgence_fiche": "immediate",
+      "drapeaux_rouges": [
+       "Une défaillance d'organe définit une angiocholite grave de grade III.",
+       "Le grade II nécessite un drainage dans les 24 à 48 heures.",
+       "Une non-réponse aux antibiotiques en 24 heures impose un drainage.",
+       "Le choc impose réanimation et drainage dès que possible."
+      ],
+      "diagnostic": [
+       "Le diagnostic certain associe inflammation, cholestase et anomalie à l'imagerie.",
+       "Les critères de Tokyo sont plus sensibles que la triade de Charcot.",
+       "Une cytolyse précoce et marquée est fréquente."
+      ],
+      "conduite_aigue": [
+       "La double urgence associe antibiotiques immédiats et drainage biliaire.",
+       "Ceftriaxone et métronidazole conviennent aux formes communautaires.",
+       "La pipéracilline-tazobactam est préférée dans les formes graves.",
+       "La CPRE avec sphinctérotomie est le drainage de référence."
+      ],
+      "protocole_lignes": [
+       "Grade I communautaire | Ceftriaxone 2 g IV par jour et métronidazole 500 mg IV toutes les 8 heures | Drainage par CPRE si absence de réponse en 24 heures | Pipéracilline-tazobactam si échec | 4 à 7 jours après drainage ; grossesse : ceftriaxone utilisable, métronidazole après le premier trimestre",
+       "Grade II | Ceftriaxone et métronidazole ou pipéracilline-tazobactam 4,5 g IV toutes les 6 à 8 heures | CPRE dans les 24 à 48 heures | Drainage percutané si CPRE impossible | Sujet âgé : surveillance rénale ; DFGe inférieur à 30 : pipéracilline-tazobactam 4,5 g toutes les 12 heures",
+       "Grade III ou choc septique | Pipéracilline-tazobactam 4,5 g IV toutes les 6 heures, remplissage de 30 mL/kg | Méropénème 1 g IV toutes les 8 heures si BLSE ; noradrénaline | CPRE en urgence dès stabilisation, soins intensifs | DFGe de 26 à 50 : méropénème 1 g toutes les 12 heures",
+       "Angiocholite sur prothèse ou associée aux soins | Pipéracilline-tazobactam 4,5 g IV toutes les 6 heures | Ajout de vancomycine si Enterococcus faecium suspecté | Changement de prothèse par CPRE | Durée selon l'antibiogramme ; bactériémie à entérocoque : 2 semaines"
+      ],
+      "pkpd": [
+       "Ceftriaxone (Rocephin et génériques) — 2 g IV une fois par jour ; aucune adaptation si DFGe inférieur à 30 isolé ; maximum 2 g par jour si insuffisance rénale et hépatique associées ; grossesse : …",
+       "Métronidazole IV (Flagyl et génériques) — 500 mg IV ou PO toutes les 8 heures ; aucune adaptation si DFGe inférieur à 30 ; insuffisance hépatique sévère : réduire de moitié ; grossesse : éviter au …",
+       "Pipéracilline-tazobactam (Tazobac et génériques) — 4,5 g IV toutes les 6 à 8 heures ; DFGe de 20 à 40 : 4,5 g toutes les 8 heures ; DFGe inférieur à 20 : 4,5 g toutes les 12 heures ; grossesse : …",
+       "Méropénème (Meronem et génériques) — 1 g IV toutes les 8 heures ; DFGe de 26 à 50 : 1 g toutes les 12 heures ; DFGe de 10 à 25 : 500 mg toutes les 12 heures ; grossesse : utilisable si nécessaire",
+       "Métamizole (Novalgin, n° 16951) — 500 mg à 1 g PO ou IV lente toutes les 6 à 8 heures, maximum 4 g par jour ; DFGe inférieur à 30 : éviter les doses répétées ; grossesse : éviter au troisième …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : ceftriaxone, métronidazole, pipéracilline-tazobactam, méropénème, Novalgin (n° 16951)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des bêta-lactamines, nitro-imidazolés et analgésiques",
+       "Société suisse d'infectiologie (SSI) : Recommandations de traitement des infections intra-abdominales",
+       "European Society of Gastrointestinal Endoscopy (ESGE) : Endoscopic management of common bile duct stones: ESGE guideline"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.16",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Grade I communautaire",
+        "Ceftriaxone 2 g IV par jour et métronidazole 500 mg IV toutes les 8 heures",
+        "Drainage par CPRE si absence de réponse en 24 heures",
+        "Pipéracilline-tazobactam si échec",
+        "4 à 7 jours après drainage ; grossesse : ceftriaxone utilisable, métronidazole après le premier trimestre"
+       ],
+       [
+        "Grade II",
+        "Ceftriaxone et métronidazole ou pipéracilline-tazobactam 4,5 g IV toutes les 6 à 8 heures",
+        "CPRE dans les 24 à 48 heures",
+        "Drainage percutané si CPRE impossible",
+        "Sujet âgé : surveillance rénale ; DFGe inférieur à 30 : pipéracilline-tazobactam 4,5 g toutes les 12 heures"
+       ],
+       [
+        "Grade III ou choc septique",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6 heures, remplissage de 30 mL/kg",
+        "Méropénème 1 g IV toutes les 8 heures si BLSE ; noradrénaline",
+        "CPRE en urgence dès stabilisation, soins intensifs",
+        "DFGe de 26 à 50 : méropénème 1 g toutes les 12 heures"
+       ],
+       [
+        "Angiocholite sur prothèse ou associée aux soins",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6 heures",
+        "Ajout de vancomycine si Enterococcus faecium suspecté",
+        "Changement de prothèse par CPRE",
+        "Durée selon l'antibiogramme ; bactériémie à entérocoque : 2 semaines"
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "acido",
+     "type": "rouge",
+     "label": "Acidocétose diabétique inaugurale ou décompensée",
+     "dx": [
+      "SSP_063/DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une douleur abdominale diffuse avec polyurie, déshydratation, polypnée et glycémie élevée oriente vers une acidocétose diabétique, dont la douleur pseudo-chirurgicale cède sous réhydratation et insuline.",
+     "si": "Le patient, souvent diabétique de type 1, après un arrêt de l'insuline, une infection ou sous inhibiteur SGLT2, décrit une polyurie et une soif intenses sur quelques jours, puis des vomissements et des douleurs abdominales ; la cétonémie dépasse 3 mmol/L et le pH est inférieur à 7,30, même avec une glycémie inférieure à 11 mmol/L sous inhibiteur SGLT2.",
+     "geste": "Le médecin pose deux voies veineuses périphériques et perfuse d'abord le NaCl 0,9 % 1000 mL IV sur la 1re heure, vérifie la kaliémie avant toute insuline, diffère l'insuline et perfuse le KCl 20–30 mmol/h IV si le K+ est inférieur à 3,3 mmol/L, puis débute l'insuline rapide IVSE à 0,1 U/kg/h sans bolus, ajoute le glucose 5 % ou 10 % dès que la glycémie descend à 11–14 mmol/L pour la maintenir à 8–12 mmol/L, proscrit le bicarbonate en routine, traite le facteur déclenchant et injecte l'insuline basale sous-cutanée 1 à 2 heures avant d'arrêter la seringue d'insuline IV.",
+     "mecanisme": {
+      "declencheur": "Une carence en insuline, absolue ou relative, laisse le glucagon activer la lipolyse et la cétogenèse hépatique.",
+      "cascade": "Les corps cétoniques provoquent une acidose métabolique, et l'hyperglycémie entraîne une diurèse osmotique qui déshydrate et déplète le potassium.",
+      "consequence_cible": "Le choc hypovolémique, l'hypokaliémie et l'œdème cérébral menacent la vie ; la réhydratation d'abord, le potassium ensuite et l'insuline enfin les corrigent dans cet ordre."
+     },
+     "src": "SSP_063/DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche SSP_063/DX.13",
+      "colonnes": [
+       "Étape chronologique",
+       "Mesures immédiates et posologies chiffrées (Compendium AIPS)",
+       "Contre-indications et surveillance (escalade)"
+      ],
+      "lignes": [
+       [
+        "Étape 1 (H0–H1) : Réhydratation intraveineuse immédiate",
+        "Adulte : NaCl 0,9 % 1000 mL IV sur la 1re heure (puis 250–500 mL/h selon volémie ; relais NaCl 0,45 % si Na+ corrigé > 145–150 mmol/L). Enfant (SwissPedDose) : bolus 10–20 mL/kg sur 1 h uniquement si choc, puis réhydratation lente calculée sur 48 h.",
+        "Ne jamais débuter l'insuline avant d'avoir lancé la réhydratation IV et connu la kaliémie. Éviter les apports excessifs rapides en pédiatrie (risque œdème cérébral)."
+       ],
+       [
+        "Étape 2 (H0–H2) : Contrôle et supplémentation du potassium",
+        "Si K+ < 3,3 mmol/L : DIFFÉRER l'insuline et perfuser KCl 20–30 mmol/h IV sur voie fiable jusqu'à K+ >= 3,3–3,5 mmol/L. Si K+ 3,3–5,2 mmol/L : ajouter systématiquement 20–30 mmol KCl par litre de perfusion (cible K+ 4,0–5,0 mmol/L). Si K+ > 5,3 mmol/L : attendre 2 h sans KCl puis débuter dès K+ <= 5,2 mmol/L et diurèse présente.",
+        "Danger mortel absolu d'arrêt cardiaque hypokaliémique si insuline administrée lorsque K+ < 3,3 mmol/L. Contrôle kaliémie toutes les 2 à 4 heures."
+       ],
+       [
+        "Étape 3 (H1 jusqu'à résolution) : Insulinothérapie IVSE continue et relais glucose",
+        "Insuline rapide IVSE 0,1 U/kg/h (sans bolus initial). Dès que glycémie <= 11–14 mmol/L (ou d'emblée si acidocétose euglycémique sous iSGLT2) : ajouter perfusion parallèle de Glucose 5 % ou 10 % pour maintenir glycémie 8–12 mmol/L tout en poursuivant l'insuline IVSE jusqu'à pH > 7,30, HCO3- >= 15–18 mmol/L, trou anionique <= 12 et cétonémie < 0,6 mmol/L.",
+        "Glycémie capillaire toutes les heures ; cétonémie et gazométrie toutes les 2–4 heures. Bicarbonate IV proscrit en routine (uniquement si pH < 6,90 menaçant la vie aux soins intensifs). Énoxaparine 40 mg/j SC si adulte alité."
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "dx7",
+     "type": "rouge",
+     "label": "Appendicite aiguë simple (non perforée)",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur qui migre de l'épigastre vers la fosse iliaque droite, avec défense au point de McBurney, oriente vers une appendicite aiguë, dont l'appendicectomie laparoscopique dans les 24 heures reste le traitement de référence.",
+     "si": "Le patient, souvent jeune, décrit une douleur périombilicale puis de la fosse iliaque droite, avec nausées et fébricule ; un score d'Alvarado de 7 ou plus rend l'appendicite très probable, l'échographie est la première imagerie chez l'enfant, la femme jeune et la femme enceinte, et une contracture avec fièvre élevée et tachycardie révèle une péritonite généralisée.",
+     "geste": "Le médecin impose le jeûne, hydrate par cristalloïdes équilibrés et soulage dès l'arrivée par le paracétamol 1 g IV, le métamizole 1 g IV et la morphine titrée par bolus de 2 à 3 mg IV, qui ne masquent pas les signes ; il fait réaliser l'appendicectomie laparoscopique dans les 24 heures, avec une antibioprophylaxie unique par l'amoxicilline-acide clavulanique 2,2 g IV dans l'heure avant l'incision et sans antibiotique postopératoire dans la forme simple ; il ne discute l'antibiothérapie seule que chez l'adulte sans stercolithe, sans abcès et sans perforation, et fait opérer par laparoscopie la femme enceinte à tout trimestre.",
+     "mecanisme": {
+      "declencheur": "Un stercolithe ou une hyperplasie lymphoïde obstrue la lumière de l'appendice.",
+      "cascade": "La pression monte dans l'appendice, la paroi s'ischémie et les bactéries l'envahissent ; l'inflammation gagne le péritoine pariétal et fixe la douleur en fosse iliaque droite.",
+      "consequence_cible": "L'appendice se perfore et provoque un abcès ou une péritonite ; l'appendicectomie précoce prévient cette évolution."
+     },
+     "src": "DX.7",
+     "faits_fiche_auditee": {
+      "cim": "K35.8",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Une contracture avec fièvre élevée et tachycardie révèle une péritonite généralisée.",
+       "Un plastron ou un abcès appendiculaire relève d'abord des antibiotiques et du drainage.",
+       "Le choc septique impose hémocultures, antibiotiques dans l'heure et contrôle chirurgical de la source.",
+       "Un stercolithe augmente le risque de perforation et d'échec de l'antibiothérapie seule."
+      ],
+      "diagnostic": [
+       "Le score d'Alvarado inférieur à 4 indique une appendicite peu probable, et un score de 7 ou plus une appendicite très probable.",
+       "L'échographie est la première imagerie chez l'enfant, la femme jeune et la femme enceinte.",
+       "Le scanner injecté a une sensibilité et une spécificité supérieures à 95 % chez l'adulte."
+      ],
+      "conduite_aigue": [
+       "L'antalgie précoce par morphine titrée ne masque pas les signes cliniques.",
+       "L'appendicectomie laparoscopique dans les 24 heures est le traitement de référence.",
+       "Une antibioprophylaxie unique suffit dans l'appendicite simple, sans antibiotique postopératoire.",
+       "L'antibiothérapie seule entraîne un échec chez environ un tiers des patients dans l'année."
+      ],
+      "protocole_lignes": [
+       "Antalgie préopératoire | Paracétamol 1 g IV toutes les 6 heures, maximum 4 g par jour, et métamizole 1 g IV toutes les 6 à 8 heures | Morphine titrée 2 à 3 mg IV toutes les 5 minutes | Analgésie multimodale avec l'anesthésiste | Sujet âgé : morphine par bolus de 1 mg ; DFGe inférieur à 30 : …",
+       "Appendicite simple opérée | Amoxicilline-acide clavulanique 2,2 g IV en dose unique dans l'heure avant l'incision | Céfuroxime 1,5 g IV et métronidazole 500 mg IV si allergie non sévère à la pénicilline | Clindamycine 900 mg IV et gentamicine 5 mg/kg IV si allergie sévère | Aucune antibiothérapie …",
+       "Appendicite simple traitée sans chirurgie, adulte sélectionné | Amoxicilline-acide clavulanique 2,2 g IV toutes les 8 heures pendant 1 à 3 jours | Relais par amoxicilline-acide clavulanique 1 g PO 2 à 3 fois par jour | Appendicectomie en cas d'aggravation ou d'échec à 48 heures | Durée totale 7 à …",
+       "Appendicite compliquée perforée | Amoxicilline-acide clavulanique 2,2 g IV toutes les 8 heures et appendicectomie avec lavage | Pipéracilline-tazobactam 4,5 g IV toutes les 8 heures si sepsis | Méropénème 1 g IV toutes les 8 heures si BLSE ou choc | 3 à 5 jours après le contrôle de la source ; …"
+      ],
+      "pkpd": [
+       "Amoxicilline et acide clavulanique (Co-Amoxi, Augmentin et génériques) — Prophylaxie : 2,2 g IV en dose unique avant l'incision ; traitement : 2,2 g IV toutes les 8 heures, puis 1 g PO 2 à 3 fois par …",
+       "Céfuroxime (Zinacef et génériques) — 1,5 g IV en dose unique avant l'incision, toujours associée au métronidazole pour les anaérobies ; DFGe 10 à 20 : 750 mg toutes les 12 heures en traitement ; …",
+       "Métronidazole (Flagyl et génériques) — 500 mg IV en dose unique avec la céfuroxime ; traitement : 500 mg IV ou PO toutes les 8 heures ; aucune adaptation rénale ; insuffisance hépatique sévère : …",
+       "Ertapénème (Invanz) — 1 g IV une fois par jour ; DFGe inférieur à 30 : 500 mg par jour ; grossesse : seulement si nécessaire",
+       "Paracétamol (Dafalgan et génériques) — Adulte : 1 g IV ou PO toutes les 6 heures, maximum 4 g par jour ; enfant : 15 mg/kg toutes les 6 heures, maximum 60 mg/kg par jour ; poids inférieur à 50 kg ou …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : amoxicilline-acide clavulanique, céfuroxime, métronidazole, ertapénème, Dafalgan (n° …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des bêta-lactamines, nitro-imidazolés et antalgiques",
+       "Swissnoso : Recommandations pour la prévention des infections du site chirurgical et l'antibioprophylaxie périopératoire",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes Top 5 de la chirurgie et de la pédiatrie"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.7",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Antalgie préopératoire",
+        "Paracétamol 1 g IV toutes les 6 heures, maximum 4 g par jour, et métamizole 1 g IV toutes les 6 à 8 heures",
+        "Morphine titrée 2 à 3 mg IV toutes les 5 minutes",
+        "Analgésie multimodale avec l'anesthésiste",
+        "Sujet âgé : morphine par bolus de 1 mg ; DFGe inférieur à 30 : métamizole réduit, AINS contre-indiqués ; grossesse : paracétamol en 1re intention"
+       ],
+       [
+        "Appendicite simple opérée",
+        "Amoxicilline-acide clavulanique 2,2 g IV en dose unique dans l'heure avant l'incision",
+        "Céfuroxime 1,5 g IV et métronidazole 500 mg IV si allergie non sévère à la pénicilline",
+        "Clindamycine 900 mg IV et gentamicine 5 mg/kg IV si allergie sévère",
+        "Aucune antibiothérapie postopératoire ; grossesse : amoxicilline-acide clavulanique ou céfuroxime possibles"
+       ],
+       [
+        "Appendicite simple traitée sans chirurgie, adulte sélectionné",
+        "Amoxicilline-acide clavulanique 2,2 g IV toutes les 8 heures pendant 1 à 3 jours",
+        "Relais par amoxicilline-acide clavulanique 1 g PO 2 à 3 fois par jour",
+        "Appendicectomie en cas d'aggravation ou d'échec à 48 heures",
+        "Durée totale 7 à 10 jours ; contre-indiquée si stercolithe ; DFGe inférieur à 30 : 1,2 g IV toutes les 12 heures"
+       ],
+       [
+        "Appendicite compliquée perforée",
+        "Amoxicilline-acide clavulanique 2,2 g IV toutes les 8 heures et appendicectomie avec lavage",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 8 heures si sepsis",
+        "Méropénème 1 g IV toutes les 8 heures si BLSE ou choc",
+        "3 à 5 jours après le contrôle de la source ; adaptation au DFGe"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "dx6",
+     "type": "rouge",
+     "label": "Diverticulite sigmoïdienne aiguë non compliquée",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur de la fosse iliaque gauche avec fièvre et syndrome inflammatoire oriente vers une diverticulite sigmoïdienne, dont la forme non compliquée de l'immunocompétent se traite sans antibiotique systématique.",
+     "si": "Le patient, souvent âgé, présente une douleur de la fosse iliaque gauche, une fièvre et une CRP élevée ; le scanner injecté confirme le diagnostic et recherche un abcès ou une perforation, tandis qu'une défense généralisée ou un pneumopéritoine imposent un avis chirurgical immédiat.",
+     "geste": "Le médecin traite la forme non compliquée de l'immunocompétent en ambulatoire par le paracétamol 1 g PO toutes les 6 heures, au maximum 4 g par jour, complété au besoin par le métamizole 500 mg à 1 g, sans antibiotique ni AINS, et revoit le patient à 48 à 72 heures ; il prescrit l'amoxicilline-clavulanate 1 g PO 3 fois par jour pendant 4 à 7 jours en cas d'immunosuppression, de sepsis, de comorbidités sévères ou de grossesse, hospitalise un abcès sous amoxicilline-clavulanate 2,2 g IV toutes les 8 heures, fait drainer par voie percutanée un abcès de plus de 3 à 4 cm, et fait opérer en urgence une péritonite stercorale par une intervention de Hartmann.",
+     "mecanisme": {
+      "declencheur": "Un diverticule du sigmoïde s'obstrue et subit une microperforation.",
+      "cascade": "L'inflammation reste péricolique dans la forme non compliquée, puis peut former un abcès ou se perforer dans le péritoine.",
+      "consequence_cible": "L'abcès et la péritonite purulente ou stercorale menacent la vie, alors que la forme simple guérit sans antibiotique chez l'immunocompétent."
+     },
+     "src": "DX.6",
+     "faits_fiche_auditee": {
+      "cim": "K57.3",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Une défense généralisée ou un pneumopéritoine imposent un avis chirurgical immédiat.",
+       "Le choc septique impose antibiotique IV, remplissage et contrôle de la source.",
+       "L'immunodépression justifie toujours une antibiothérapie.",
+       "Un abcès de plus de 3 à 4 cm nécessite un drainage percutané."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe douleur de la fosse iliaque gauche, syndrome inflammatoire et imagerie.",
+       "Le scanner injecté dépasse 95 % de sensibilité et de spécificité.",
+       "L'échographie par un opérateur expérimenté constitue une alternative de 1re intention."
+      ],
+      "conduite_aigue": [
+       "La diverticulite non compliquée de l'immunocompétent se traite sans antibiotique systématique.",
+       "L'antibiotique s'impose en cas d'immunosuppression, de sepsis ou de comorbidités sévères.",
+       "Un abcès de plus de 3 à 4 cm nécessite un drainage percutané.",
+       "La péritonite stercorale impose une intervention de Hartmann en urgence."
+      ],
+      "protocole_lignes": [
+       "Diverticulite non compliquée de l'immunocompétent | Paracétamol 1 g PO toutes les 6 heures, maximum 4 g par jour, sans antibiotique | Métamizole 500 mg à 1 g PO jusqu'à 4 fois par jour | Amoxicilline-clavulanate 1 g PO 3 fois par jour si échec à 48 à 72 heures | Contrôle clinique et CRP à 48 à 72 …",
+       "Non compliquée avec indication d'antibiotique | Amoxicilline-clavulanate 1 g PO 3 fois par jour | Ciprofloxacine 500 mg PO 2 fois par jour et métronidazole 500 mg PO 3 fois par jour si allergie | Hospitalisation et traitement IV si intolérance orale | 4 à 7 jours ; DFGe inférieur à 30 : …",
+       "Abcès de moins de 3 à 4 cm | Amoxicilline-clavulanate 2,2 g IV toutes les 8 heures | Ceftriaxone 2 g IV par jour et métronidazole 500 mg IV toutes les 8 heures | Drainage percutané si absence d'amélioration à 72 heures | Relais oral dès l'amélioration ; 7 jours au total ; DFGe inférieur à 30 : …",
+       "Abcès de plus de 3 à 4 cm | Drainage percutané guidé par le scanner et antibiothérapie IV | Pipéracilline-tazobactam 4,5 g IV toutes les 8 heures si sepsis | Chirurgie si drainage impossible ou échec | 4 jours après un drainage efficace ; culture du pus ; DFGe inférieur à 30 : …"
+      ],
+      "pkpd": [
+       "Amoxicilline et acide clavulanique (Augmentin et génériques) — 1 g PO 3 fois par jour ; 2,2 g IV toutes les 8 heures à l'hôpital ; DFGe 10 à 30 : 500 mg PO 2 fois par jour ou 1,2 g IV toutes les 12 …",
+       "Ceftriaxone (Rocephin et génériques) — 2 g IV une fois par jour ; DFGe inférieur à 30 : aucune adaptation isolée ; grossesse : utilisable ; sujet âgé : aucune adaptation",
+       "Métronidazole (Flagyl et génériques) — 500 mg PO ou IV toutes les 8 heures ; DFGe inférieur à 30 : aucune adaptation habituelle ; insuffisance hépatique sévère : réduction de dose ; grossesse : à …",
+       "Paracétamol (Dafalgan) — 1 g PO toutes les 6 heures, maximum 4 g par jour ; 2 à 3 g par jour si hépatopathie, alcoolisme ou poids inférieur à 50 kg ; DFGe inférieur à 30 : intervalle d'au moins 6 …",
+       "Métamizole sodique (Novalgin) — 500 mg à 1 g PO ou IV lente jusqu'à 4 fois par jour, maximum 4 g par jour ; DFGe inférieur à 30 : éviter les doses élevées répétées ; grossesse : contre-indiqué au 3e …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : amoxicilline-clavulanate, ceftriaxone, métronidazole, Dafalgan (n° 47503), Novalgin (n° …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des antibiotiques des infections intra-abdominales et des antalgiques",
+       "Société suisse d'infectiologie (SSI) : Recommandations suisses : infections intra-abdominales et diverticulite",
+       "Smarter Medicine — Choosing Wisely Switzerland : Recommandations de la Société suisse de gastroentérologie et de la médecine interne générale"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.6",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Diverticulite non compliquée de l'immunocompétent",
+        "Paracétamol 1 g PO toutes les 6 heures, maximum 4 g par jour, sans antibiotique",
+        "Métamizole 500 mg à 1 g PO jusqu'à 4 fois par jour",
+        "Amoxicilline-clavulanate 1 g PO 3 fois par jour si échec à 48 à 72 heures",
+        "Contrôle clinique et CRP à 48 à 72 heures ; sujet âgé : paracétamol 3 g par jour ; grossesse : antibiotique d'emblée ; AINS évités"
+       ],
+       [
+        "Non compliquée avec indication d'antibiotique",
+        "Amoxicilline-clavulanate 1 g PO 3 fois par jour",
+        "Ciprofloxacine 500 mg PO 2 fois par jour et métronidazole 500 mg PO 3 fois par jour si allergie",
+        "Hospitalisation et traitement IV si intolérance orale",
+        "4 à 7 jours ; DFGe inférieur à 30 : amoxicilline-clavulanate 500 mg 2 fois par jour ; grossesse : amoxicilline-clavulanate, ciprofloxacine évitée"
+       ],
+       [
+        "Abcès de moins de 3 à 4 cm",
+        "Amoxicilline-clavulanate 2,2 g IV toutes les 8 heures",
+        "Ceftriaxone 2 g IV par jour et métronidazole 500 mg IV toutes les 8 heures",
+        "Drainage percutané si absence d'amélioration à 72 heures",
+        "Relais oral dès l'amélioration ; 7 jours au total ; DFGe inférieur à 30 : ceftriaxone sans adaptation"
+       ],
+       [
+        "Abcès de plus de 3 à 4 cm",
+        "Drainage percutané guidé par le scanner et antibiothérapie IV",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 8 heures si sepsis",
+        "Chirurgie si drainage impossible ou échec",
+        "4 jours après un drainage efficace ; culture du pus ; DFGe inférieur à 30 : pipéracilline-tazobactam toutes les 12 heures"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "dx4",
+     "type": "rouge",
+     "label": "Colique néphrétique simple (urolithiase)",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une douleur lombaire brutale en colique, irradiant vers l'aine, chez un patient agité avec hématurie, oriente vers une colique néphrétique, mais après 60 ans une rupture d'anévrisme aortique doit d'abord être exclue.",
+     "si": "Le patient se tord de douleur, sans position antalgique, avec une irradiation vers l'aine ou les bourses et une hématurie à la bandelette, dont l'absence n'exclut pas le diagnostic ; une fièvre signe une pyélonéphrite obstructive, et l'anurie, le rein unique ou la transplantation rénale imposent un drainage immédiat.",
+     "geste": "Le médecin donne en 1re intention le diclofénac 75 mg IM ou IV lente, contre-indiqué si le DFGe est inférieur à 30 ou dès 20 SA, avec le paracétamol 1 g IV, ajoute le métamizole 1 g en perfusion lente de 15 minutes si la douleur persiste, puis titre la morphine par bolus de 2 à 3 mg IV si la douleur reste supérieure à 6, sans hydratation forcée ; devant une colique fébrile, il prélève, débute l'antibiotique et fait drainer en urgence par sonde JJ ou néphrostomie ; au retour à domicile, il prescrit l'ibuprofène 400 à 600 mg PO 3 fois par jour pendant 3 à 7 jours, un tamis urinaire et un contrôle clinique à 48 à 72 heures.",
+     "mecanisme": {
+      "declencheur": "Un calcul migre dans l'uretère et l'obstrue.",
+      "cascade": "La pression intrapyélique monte, et les prostaglandines entretiennent la distension des voies excrétrices, d'où la colique.",
+      "consequence_cible": "Un calcul de moins de 5 mm s'expulse souvent seul, mais l'infection en amont d'un obstacle provoque une pyélonéphrite obstructive et un sepsis, qui imposent le drainage."
+     },
+     "src": "DX.4",
+     "faits_fiche_auditee": {
+      "cim": "N20.0",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Une colique fébrile signe une pyélonéphrite obstructive : prélèvements, antibiotique et drainage urgent par sonde JJ ou néphrostomie.",
+       "L'anurie, le rein unique et la transplantation rénale imposent un drainage immédiat en raison du risque d'insuffisance rénale aiguë.",
+       "Après 60 ans, une douleur lombaire brutale impose d'exclure une rupture d'anévrisme aortique avant de retenir une colique néphrétique.",
+       "Une douleur réfractaire ou une grossesse justifient un avis urologique rapide et adaptent l'imagerie comme les antalgiques."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe une douleur typique, une hématurie à la bandelette et un calcul visualisé au CT low-dose sans injection.",
+       "L'absence d'hématurie n'exclut pas une colique néphrétique, notamment en cas d'obstruction complète de l'uretère.",
+       "Un calcul de moins de 5 mm s'expulse seul dans 70 à 80 % des cas ; au-delà de 10 mm, une intervention est souvent nécessaire."
+      ],
+      "conduite_aigue": [
+       "Les AINS sont le traitement de 1re intention : diclofénac 75 mg IM ou IV lente, contre-indiqué si DFGe inférieur à 30 ou grossesse dès 20 SA.",
+       "Paracétamol 1 g toutes les 6 heures ou métamizole 1 g en perfusion lente complètent l'antalgie multimodale de palier 1.",
+       "La morphine se titre par bolus de 2 à 3 mg IV si la douleur reste supérieure à 6 ; l'hydratation forcée n'est pas recommandée.",
+       "Les opioïdes de sortie restent exceptionnels et courts ; la fièvre, les vomissements et l'oligurie imposent une reconsultation."
+      ],
+      "protocole_lignes": [
+       "Crise aiguë aux urgences, EN supérieure à 7 | Diclofénac 75 mg IM ou IV lente, dose unique, plus paracétamol 1 g IV | Métamizole 1 g IV en perfusion lente de 15 minutes si douleur persistante | Morphine 2 à 3 mg IV toutes les 5 à 10 minutes, titration jusqu'à EN inférieure à 4 | Réévaluation toutes …",
+       "Retour à domicile, forme simple | Ibuprofène 400 à 600 mg PO 3 fois par jour pendant 3 à 7 jours | Paracétamol 1 g PO 4 fois par jour, max 4 g par jour, ou métamizole 500 mg à 1 g | Opioïde exceptionnel, quelques comprimés pour moins de 3 jours | Tamis urinaire ; contrôle clinique à 48 à 72 heures",
+       "Calcul distal de 5 à 10 mm | Tamsulosine 0,4 mg PO 1 fois par jour, hors étiquette | Urétéroscopie si échec à 4 semaines | LEC selon position et densité | Imagerie de contrôle à 2 à 4 semaines",
+       "Grossesse | Paracétamol 1 g PO ou IV toutes les 6 heures | Opioïde de courte durée, morphine titrée | Sonde JJ ou néphrostomie si fièvre ou douleur réfractaire | AINS contre-indiqués dès 20 SA ; échographie puis IRM"
+      ],
+      "pkpd": [
+       "Diclofénac (Voltaren et génériques) — 75 mg IM profonde ou en perfusion IV lente, une à deux fois par jour, max 150 mg par jour ; relais PO 50 mg 3 fois par jour pendant quelques jours",
+       "Métamizole (Novalgin) — 1 g IV en perfusion lente d'au moins 15 minutes ou 500 mg à 1 g PO jusqu'à 4 fois par jour, max 4 g par jour",
+       "Paracétamol (Dafalgan) — 1 g PO ou IV toutes les 6 heures, max 4 g par jour ; max 3 g par jour si moins de 50 kg, hépatopathie ou alcoolisme",
+       "Morphine chlorhydrate (spécialités suisses injectables et orales) — 2 à 3 mg IV toutes les 5 à 10 minutes jusqu'à EN inférieure à 4 ; dose réduite chez le sujet âgé ou insuffisant rénal",
+       "Tamsulosine (Pradif et génériques) — 0,4 mg PO une fois par jour jusqu'à l'expulsion, habituellement 4 semaines au maximum"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : diclofénac, Novalgin (n° 16951), Dafalgan (n° 47503), morphine, tamsulosine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des AINS, du métamizole, des opioïdes et des alpha-bloquants",
+       "Société suisse d'urologie (SGU-SSU) : Recommandations de prise en charge de la lithiase urinaire, adossées aux guidelines européennes",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes de recommandations contre les examens et traitements inutiles"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.4",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Durée et adaptations"
+      ],
+      "lignes": [
+       [
+        "Crise aiguë aux urgences, EN supérieure à 7",
+        "Diclofénac 75 mg IM ou IV lente, dose unique, plus paracétamol 1 g IV",
+        "Métamizole 1 g IV en perfusion lente de 15 minutes si douleur persistante",
+        "Morphine 2 à 3 mg IV toutes les 5 à 10 minutes, titration jusqu'à EN inférieure à 4",
+        "Réévaluation toutes les 15 à 30 minutes ; antiémétique si vomissements"
+       ],
+       [
+        "Retour à domicile, forme simple",
+        "Ibuprofène 400 à 600 mg PO 3 fois par jour pendant 3 à 7 jours",
+        "Paracétamol 1 g PO 4 fois par jour, max 4 g par jour, ou métamizole 500 mg à 1 g",
+        "Opioïde exceptionnel, quelques comprimés pour moins de 3 jours",
+        "Tamis urinaire ; contrôle clinique à 48 à 72 heures"
+       ],
+       [
+        "Calcul distal de 5 à 10 mm",
+        "Tamsulosine 0,4 mg PO 1 fois par jour, hors étiquette",
+        "Urétéroscopie si échec à 4 semaines",
+        "LEC selon position et densité",
+        "Imagerie de contrôle à 2 à 4 semaines"
+       ],
+       [
+        "Grossesse",
+        "Paracétamol 1 g PO ou IV toutes les 6 heures",
+        "Opioïde de courte durée, morphine titrée",
+        "Sonde JJ ou néphrostomie si fièvre ou douleur réfractaire",
+        "AINS contre-indiqués dès 20 SA ; échographie puis IRM"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "pancreatite",
+     "type": "rouge",
+     "label": "Pancréatite aiguë",
+     "dx": [
+      "SSP_047/DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur épigastrique continue, en barre, irradiant dans le dos, avec une lipase supérieure à trois fois la normale, signe une pancréatite aiguë, dont le traitement repose sur une réhydratation modérée et une antalgie efficace.",
+     "si": "Le patient, souvent lithiasique ou consommateur d'alcool, décrit une douleur épigastrique continue en barre, soulagée en chien de fusil, avec des vomissements qui ne la soulagent pas ; l'abdomen reste sensible sans vraie contracture, la tachycardie, l'hypotension ou l'oligurie signalent une forme grave, et un ictère fébrile signale une angiocholite associée.",
+     "geste": "Le médecin exclut d'abord un syndrome coronarien inférieur par l'ECG et la troponine, réhydrate par Ringer lactate 1,5 mL/kg par heure, précédé d'un bolus de 10 mL/kg seulement en cas d'hypovolémie, soulage par le paracétamol 1 g IV toutes les 6 heures et le métamizole 1 g IV toutes les 6 à 8 heures puis par la morphine titrée par bolus de 2 à 3 mg, réalimente par voie orale pauvre en graisses dans les 24 à 48 heures, ne donne ni antibiotique prophylactique ni IPP, fait une cholangio-pancréatographie rétrograde dans les 24 heures en cas d'angiocholite associée et transfère en soins intensifs une défaillance d'organe.",
+     "mecanisme": {
+      "declencheur": "Un calcul enclavé dans l'ampoule, l'alcool ou une hypertriglycéridémie active prématurément les enzymes pancréatiques.",
+      "cascade": "L'autodigestion du pancréas déclenche une inflammation locale puis systémique qui fait fuir les liquides dans le troisième secteur.",
+      "consequence_cible": "Le syndrome inflammatoire systémique, la défaillance d'organes et la nécrose infectée font la gravité ; la réhydratation modérée et l'alimentation précoce en améliorent l'évolution."
+     },
+     "src": "SSP_047/DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche SSP_047/DX.14",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Réhydratation",
+        "Ringer lactate 1,5 mL/kg par heure, précédé d'un bolus de 10 mL/kg si hypovolémie",
+        "Bolus supplémentaires de 10 mL/kg si diurèse inférieure à 0,5 mL/kg par heure ou tachycardie persistante",
+        "Soins intensifs avec évaluation échographique de la volémie et noradrénaline si choc",
+        "Réévaluation à 12, 24, 48 et 72 heures ; insuffisance cardiaque ou DFGe inférieur à 30 : bolus fractionnés et surveillance rapprochée ; grossesse : même stratégie"
+       ],
+       [
+        "Antalgie",
+        "Paracétamol 1 g IV toutes les 6 heures et métamizole 1 g IV toutes les 6 à 8 heures",
+        "Morphine IV titrée par bolus de 2 à 3 mg ou hydromorphone",
+        "Analgésie péridurale thoracique en soins intensifs",
+        "Sujet âgé : réduire les doses d'opioïdes ; DFGe inférieur à 30 : préférer l'hydromorphone ; grossesse : éviter le métamizole au troisième trimestre"
+       ],
+       [
+        "Nutrition",
+        "Alimentation orale pauvre en graisses dès tolérance, en général dans les 24 à 48 heures",
+        "Nutrition entérale par sonde nasogastrique ou naso-jéjunale après 3 à 5 jours d'intolérance",
+        "Nutrition parentérale seulement si la voie entérale est impossible",
+        "Poids et apports contrôlés chaque jour ; diététicienne ASDD"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "cholecystite",
+     "type": "rouge",
+     "label": "Cholécystite aiguë lithiasique",
+     "dx": [
+      "SSP_006/DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur de l'hypochondre droit qui persiste plus de six heures, avec fièvre et signe de Murphy, signe une cholécystite aiguë lithiasique, dont la cholécystectomie laparoscopique précoce reste le traitement de référence.",
+     "si": "Le patient, souvent lithiasique connu, décrit une douleur de l'hypochondre droit irradiant à l'omoplate droite, qui persiste au-delà de la colique, avec une fièvre et un signe de Murphy, qui manque souvent chez le sujet âgé ; un ictère fait rechercher une angiocholite, et une défense généralisée une perforation.",
+     "geste": "Le médecin laisse le patient à jeun, l'hydrate par voie IV, le soulage par le paracétamol 1 g IV toutes les 6 heures et le métamizole 1 g IV jusqu'à 4 fois par jour ou un AINS, prélève les hémocultures, prescrit dans le grade I ou II communautaire la ceftriaxone 2 g IV par jour avec le métronidazole 500 mg toutes les 8 heures, et dans le grade III la pipéracilline-tazobactam 4,5 g IV toutes les 6 à 8 heures avec une réanimation ; il fait réaliser une cholécystectomie laparoscopique dans les 72 heures, ou une cholécystostomie percutanée chez le patient à très haut risque opératoire, et arrête l'antibiotique dans les 24 heures après une chirurgie qui contrôle la source.",
+     "mecanisme": {
+      "declencheur": "Un calcul s'enclave dans le canal cystique et bloque la vidange de la vésicule.",
+      "cascade": "La vésicule se distend, sa paroi s'inflamme puis s'infecte, et l'inflammation irrite le péritoine de l'hypochondre droit.",
+      "consequence_cible": "La gangrène, la perforation et le sepsis menacent surtout le sujet âgé ou diabétique ; l'antibiothérapie et la cholécystectomie précoce les préviennent."
+     },
+     "src": "SSP_006/DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche SSP_006/DX.9",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Grade I communautaire",
+        "Ceftriaxone 2 g IV par jour et métronidazole 500 mg toutes les 8 heures, cholécystectomie laparoscopique dans les 72 heures",
+        "Amoxicilline-clavulanate 2,2 g IV toutes les 8 heures",
+        "Avis chirurgical si évolution défavorable",
+        "Arrêt dans les 24 heures après la chirurgie ; ceftriaxone sans adaptation si DFGe inférieur à 30 ; grossesse : ceftriaxone et métronidazole utilisables après le 1er trimestre"
+       ],
+       [
+        "Grade II",
+        "Même antibiothérapie, hémocultures, cholécystectomie précoce par équipe expérimentée",
+        "Cholécystostomie percutanée si risque opératoire élevé",
+        "Cholécystectomie subtotale si dissection dangereuse",
+        "4 à 7 jours après contrôle de la source si gangrène ou bactériémie ; sujet âgé : évaluation gériatrique"
+       ],
+       [
+        "Grade III ou nosocomial",
+        "Pipéracilline-tazobactam 4,5 g IV toutes les 6 à 8 heures, réanimation",
+        "Méropénème 1 g IV toutes les 8 heures si BLSE",
+        "Drainage percutané urgent, chirurgie différée",
+        "Pipéracilline-tazobactam 4,5 g toutes les 12 heures si DFGe inférieur à 20 ; adaptation à l'antibiogramme"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "dx10",
+     "type": "rouge",
+     "label": "Porphyrie aiguë intermittente",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur abdominale intense sans signe péritonéal, avec hyponatrémie, troubles neurologiques et urines foncées chez une femme jeune, oriente vers une crise de porphyrie aiguë intermittente, que l'hémine traite en urgence.",
+     "si": "La patiente, souvent jeune, après un médicament porphyrinogène, un jeûne, des règles ou une infection, présente une douleur abdominale intense avec un examen pauvre, des vomissements, une tachycardie, une hyponatrémie, des urines foncées et parfois une faiblesse proximale ascendante qui mime un Guillain-Barré ; le PBG urinaire dépasse habituellement 10 fois la normale pendant la crise.",
+     "geste": "Le médecin arrête tout médicament porphyrinogène vérifié dans la base NAPOS, traite le déclencheur et hospitalise la patiente ; il débute l'hémine humaine 3 mg/kg par jour IV pendant 4 jours, idéalement dans les 24 heures, dans toute crise sévère, et prescrit le glucose IV 300 à 400 g par jour dans une solution sodée pour une crise légère ou en attendant l'hémine ; il soulage par la morphine titrée et le paracétamol 1 g jusqu'à 4 fois par jour, au maximum 4 g, contrôle la natrémie chaque jour sans la corriger de plus de 8 à 10 mmol/L par 24 heures, admet en soins intensifs une capacité vitale inférieure à 20 mL/kg ou en baisse rapide, et proscrit phénytoïne, carbamazépine, valproate et barbituriques.",
+     "mecanisme": {
+      "declencheur": "Un déficit en porphobilinogène désaminase, révélé par un inducteur de l'ALAS1 hépatique, fait s'accumuler l'ALA et le PBG.",
+      "cascade": "Ces précurseurs neurotoxiques atteignent le système nerveux autonome, périphérique et central, d'où la douleur abdominale, la tachycardie, la neuropathie et l'hyponatrémie.",
+      "consequence_cible": "La paralysie respiratoire et les convulsions hyponatrémiques menacent la vie ; l'hémine précoce restaure le rétrocontrôle de l'hème et stoppe la progression."
+     },
+     "src": "DX.10",
+     "faits_fiche_auditee": {
+      "cim": "E80.2",
+      "urgence_fiche": "urgent",
+      "drapeaux_rouges": [
+       "Une faiblesse proximale ascendante mime un Guillain-Barré et impose l'hémine en urgence pour stopper la progression.",
+       "Une capacité vitale inférieure à 20 mL/kg ou en baisse rapide impose une admission en soins intensifs.",
+       "Une natrémie inférieure à 125 mmol/L expose aux convulsions ; la correction ne dépasse pas 8 à 10 mmol/L par 24 heures.",
+       "Phénytoïne, carbamazépine, valproate et barbituriques sont contre-indiqués ; le lévétiracétam est plus sûr."
+      ],
+      "diagnostic": [
+       "Le PBG urinaire sur échantillon frais protégé de la lumière dépasse habituellement 10 fois la normale pendant la crise.",
+       "Le PBG est prélevé avant l'hémine, mais le traitement d'une crise sévère n'attend pas le résultat.",
+       "Les porphyrines fécales et la fluorescence plasmatique à 626 nm distinguent la porphyrie variegata et la coproporphyrie."
+      ],
+      "conduite_aigue": [
+       "La crise impose l'arrêt de tout médicament porphyrinogène vérifié dans la base NAPOS, le traitement du déclencheur et une hospitalisation.",
+       "L'hémine humaine 3 mg/kg par jour IV pendant 4 jours est débutée idéalement dans les 24 heures dans toute crise sévère.",
+       "Le glucose IV 300 à 400 g par jour dans une solution sodée est indiqué pour les crises légères ou en attendant l'hémine.",
+       "Morphine, paracétamol, ondansétron, propranolol et laxatifs osmotiques sont des traitements symptomatiques sûrs."
+      ],
+      "protocole_lignes": [
+       "Crise légère sans signe neurologique | Arrêt des déclencheurs, glucose IV 300 à 400 g par jour dans une solution sodée | Hémine 3 mg/kg par jour IV si absence d'amélioration en 24 à 48 heures | Avis du centre de référence | Natrémie quotidienne",
+       "Crise sévère : vomissements, hyponatrémie ou faiblesse | Hémine 3 mg/kg par jour IV pendant 4 jours | Prolongation selon l'évolution | Soins intensifs si capacité vitale en baisse | Voie veineuse de gros calibre",
+       "Douleur | Morphine IV titrée, paracétamol 1 g jusqu'à 4 fois par jour, max 4 g | Opioïde fort en perfusion continue | Réduction progressive après la crise | Prévention de la dépendance",
+       "Crises récurrentes, au moins 4 par an | Givosiran 2,5 mg/kg SC une fois par mois | Hémine prophylactique hebdomadaire | Analogue de la GnRH si crises cataméniales ; transplantation hépatique | Créatinine, transaminases et homocystéine"
+      ],
+      "pkpd": [
+       "Hémine humaine (Normosang) — 3 mg/kg par jour IV en 15 minutes au moins, pendant 4 jours, max 250 mg par jour, par une veine de gros calibre",
+       "Glucose 10 % (solutions suisses pour perfusion) — 300 à 400 g de glucose par jour IV, dans une solution contenant du sodium ; reprise orale dès que possible",
+       "Givosiran (Givlaari) — 2,5 mg/kg SC une fois par mois",
+       "Morphine chlorhydrate (spécialités suisses injectables) — 2 à 3 mg IV toutes les 5 à 10 minutes jusqu'à EN inférieure à 4, puis perfusion continue si nécessaire",
+       "Propranolol (Inderal et génériques) — 10 à 40 mg PO 3 à 4 fois par jour selon la fréquence cardiaque et la pression"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : hémine humaine, givosiran, morphine, propranolol, Dafalgan (n° 47503)",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des traitements des porphyries et des solutés",
+       "Centre suisse de référence des porphyries, Stadtspital Zürich : Diagnostic, traitement et conseil pour les porphyries",
+       "European Porphyria Network : Base de données NAPOS des médicaments sûrs et porphyrinogènes"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.10",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie",
+       "2e ligne et escalade",
+       "3e ligne ou recours",
+       "Durée et adaptations"
+      ],
+      "lignes": [
+       [
+        "Crise légère sans signe neurologique",
+        "Arrêt des déclencheurs, glucose IV 300 à 400 g par jour dans une solution sodée",
+        "Hémine 3 mg/kg par jour IV si absence d'amélioration en 24 à 48 heures",
+        "Avis du centre de référence",
+        "Natrémie quotidienne"
+       ],
+       [
+        "Crise sévère : vomissements, hyponatrémie ou faiblesse",
+        "Hémine 3 mg/kg par jour IV pendant 4 jours",
+        "Prolongation selon l'évolution",
+        "Soins intensifs si capacité vitale en baisse",
+        "Voie veineuse de gros calibre"
+       ],
+       [
+        "Douleur",
+        "Morphine IV titrée, paracétamol 1 g jusqu'à 4 fois par jour, max 4 g",
+        "Opioïde fort en perfusion continue",
+        "Réduction progressive après la crise",
+        "Prévention de la dépendance"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Profils",
+   "noeuds": [
+    {
+     "id": "dx1",
+     "type": "profil",
+     "label": "Gastro-entérite aiguë infectieuse",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une diarrhée aqueuse aiguë avec nausées, vomissements initiaux et crampes, dans un contexte de contage, oriente vers une gastro-entérite infectieuse, dont le diagnostic reste clinique et le traitement repose sur la réhydratation orale.",
+     "si": "Le patient présente un début brutal de selles aqueuses non sanglantes, des nausées, des vomissements initiaux et des crampes diffuses, souvent avec un contage familial ; une durée de plus de cinq à sept jours, une fièvre au-delà de 38,5 degrés, du sang ou des glaires, une déshydratation sévère, un voyage tropical ou un terrain fragile sont des drapeaux rouges.",
+     "geste": "Le médecin écarte d'abord un choc, une défense abdominale, du sang dans les selles et un terrain fragile, évalue la capacité à boire, débute aussitôt la réhydratation orale par un soluté hypoosmolal OMS chez l'enfant et le sujet âgé, peut donner une dose unique d'ondansétron oral si les vomissements gênent la réhydratation, suspend la metformine, les AINS et les inhibiteurs du SGLT2 pendant l'hypovolémie, proscrit toute antibiothérapie empirique, reprend l'alimentation après les quatre premières heures de réhydratation et remet des consignes écrites de reconsultation ; il pose une voie veineuse et perfuse des cristalloïdes isotoniques en cas d'échec de la voie orale ou d'hypotension persistante.",
+     "mecanisme": {
+      "declencheur": "Un virus, plus rarement une bactérie ou un parasite, infecte l'épithélium intestinal ou y libère une toxine.",
+      "cascade": "La sécrétion d'eau et d'électrolytes augmente et l'absorption diminue, d'où la diarrhée aqueuse et les crampes.",
+      "consequence_cible": "La déshydratation menace surtout le nourrisson et le sujet âgé, mais la maladie guérit en trois à cinq jours avec une réhydratation adaptée."
+     },
+     "src": "DX.1",
+     "faits_fiche_auditee": {
+      "cim": "A09.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Le début brutal avec selles aqueuses non sanglantes, nausées, vomissements initiaux et contage familial caractérise la gastro-entérite virale.",
+       "La tolérance des liquides per os et le délai depuis la dernière miction évaluent immédiatement le risque de déshydratation.",
+       "Les drapeaux rouges incluent durée supérieure à cinq à sept jours, fièvre au-delà de 38,5 degrés Celsius, sang ou glaires, déshydratation sévère, voyage tropical et terrain fragile.",
+       "L'âge supérieur à septante-cinq ans et le nourrisson de moins de six mois abaissent nettement le seuil de consultation physique et d'hospitalisation."
+      ],
+      "diagnostic": [
+       "Le diagnostic positif reste exclusivement clinique devant une diarrhée aiguë aqueuse résolutive en trois à cinq jours sans signe d'alarme.",
+       "L'absence de sang, de fièvre élevée persistante et de défense abdominale confirme l'orientation bénigne.",
+       "En épidémie collective, le test virologique d'un ou deux patients index suffit pour caractériser le foyer."
+      ],
+      "conduite_aigue": [
+       "La réhydratation orale débute immédiatement après exclusion d'un choc ou d'une urgence abdominale.",
+       "L'allaitement maternel se poursuit sans interruption et la réalimentation normale reprend précocement après les quatre premières heures de réhydratation.",
+       "Les médicaments à risque rénal ou métabolique comme la metformine et les anti-inflammatoires non stéroïdiens sont suspendus durant l'hypovolémie aiguë.",
+       "Aucune antibiothérapie empirique ne doit être prescrite dans la gastro-entérite aiguë bénigne."
+      ],
+      "protocole_lignes": [
+       "1re ligne — Réhydratation orale et réalimentation précoce | L'équipe administre d'emblée un soluté de réhydratation orale hypoosmolal OMS (Oralpädon autorisation Swissmedic 53205 ou Elotrans 44644) à cinquante à cent millilitres par kilogramme sur quatre heures chez l'enfant par fractions de cinq à …",
+       "2e ligne — Traitement symptomatique encadré et antiémétique ponctuel | Chez l'adulte sans fièvre ni sang dans les selles, le lopéramide (Imodium 40363) peut être prescrit à quatre milligrammes puis deux milligrammes après chaque selle liquide (maximum seize milligrammes par jour sur quarante-huit …",
+       "3e ligne — Escalade hospitalière et réhydratation intraveineuse | En cas d'échec de la voie orale, d'intolérance alimentaire totale, d'hypotension persistante ou de perte pondérale supérieure ou égale à dix pour cent, le médecin pose une voie veineuse et perfuse des cristalloïdes isotoniques …"
+      ],
+      "pkpd": [
+       "Chlorure de sodium, glucose, citrate de sodium et chlorure de potassium (formule OMS hypoosmolaire) — Chez l'enfant, administrer cinquante à cent millilitres par kilogramme en quatre heures par …",
+       "Chlorhydrate de lopéramide — Débuter à quatre milligrammes par voie orale puis poursuivre à deux milligrammes après chaque selle liquide jusqu'à un maximum de seize milligrammes par jour pendant …",
+       "Souche humaine atténuée de rotavirus RIX4414 — Deux doses de 1,5 mL par voie orale, espacées d'au moins 4 semaines, la première dès 6 semaines de vie et la série achevée avant 24 semaines.",
+       "Chlorhydrate d'ondansétron — Une dose orale unique de 0,15 milligramme par kilogramme (maximum huit milligrammes) peut être administrée aux urgences en cas de vomissements bloquant la réhydratation …"
+      ],
+      "sources_suisses": [
+       "Compendium suisse des médicaments (AIPS / Swissmedic) : Monographies officielles Oralpädon (53205), Elotrans (44644), Imodium (40363 / 52975) et Rotarix (60150)",
+       "Smarter Medicine Suisse / SSMIG : Recommandations pour les médecins de premier recours : pertinence des coprocultures et des antibiotiques dans les diarrhées …",
+       "Pédiatrie Suisse (SSP) / SwissPedDose / OFSP : Prise en charge de la gastro-entérite aiguë pédiatrique, évaluation de la déshydratation et plan de vaccination …",
+       "Revue Médicale Suisse / HUG / CHUV : Gastro-entérites aiguës communautaires de l'adulte et syndrome de l'intestin irritable post-infectieux"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.1",
+      "colonnes": [
+       "Palier thérapeutique",
+       "Protocole et posologies suisses (Compendium AIPS / SwissPedDose)",
+       "Critères d'escalade, contre-indications et suivi"
+      ],
+      "lignes": [
+       [
+        "1re ligne — Réhydratation orale et réalimentation précoce",
+        "L'équipe administre d'emblée un soluté de réhydratation orale hypoosmolal OMS (Oralpädon autorisation Swissmedic 53205 ou Elotrans 44644) à cinquante à cent millilitres par kilogramme sur quatre heures chez l'enfant par fractions de cinq à dix millilitres toutes les cinq minutes, ou bouillons salés et boissons sucrées chez l'adulte, avec réalimentation précoce.",
+        "L'allaitement maternel continue sans pause et aucun antibiotique n'est prescrit ; en cas de fièvre inconfortable, le paracétamol (1 gramme chez l'adulte, maximum trois à quatre grammes par jour, ou quinze milligrammes par kilogramme chez l'enfant) remplace les anti-inflammatoires non stéroïdiens."
+       ],
+       [
+        "2e ligne — Traitement symptomatique encadré et antiémétique ponctuel",
+        "Chez l'adulte sans fièvre ni sang dans les selles, le lopéramide (Imodium 40363) peut être prescrit à quatre milligrammes puis deux milligrammes après chaque selle liquide (maximum seize milligrammes par jour sur quarante-huit heures) ; en Europe, le racécadotril est cité comme antisécrétoire mais n'est pas commercialisé sous Tiorfan sur le marché suisse.",
+        "Le lopéramide reste formellement contre-indiqué chez l'enfant de moins de deux ans, en présence de fièvre élevée ou de syndrome dysentérique ; une dose unique d'ondansétron oral facilite la tolérance du soluté si des vomissements répétés bloquent la voie orale."
+       ],
+       [
+        "3e ligne — Escalade hospitalière et réhydratation intraveineuse",
+        "En cas d'échec de la voie orale, d'intolérance alimentaire totale, d'hypotension persistante ou de perte pondérale supérieure ou égale à dix pour cent, le médecin pose une voie veineuse et perfuse des cristalloïdes isotoniques équilibrés par bolus de vingt millilitres par kilogramme chez l'enfant ou cinq cents millilitres chez l'adulte.",
+        "Le suivi hospitalier contrôle le poids quotidien, la diurèse, l'ionogramme et la créatininémie puis organise le relais oral dès l'arrêt des vomissements avec consigne de retour si réapparition de sang dans les selles."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "dx2",
+     "type": "profil",
+     "label": "Syndrome de l'intestin irritable (SII)",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une douleur abdominale récurrente liée à la défécation, depuis au moins trois mois et sans drapeau rouge, définit un syndrome de l'intestin irritable, qui relève d'un diagnostic positif selon Rome IV.",
+     "si": "Le patient souffre au moins un jour par semaine depuis trois mois, avec un début au moins six mois avant, d'une douleur associée à deux critères parmi la défécation, la fréquence et la forme des selles ; le bilan minimal (NFS, CRP, calprotectine fécale et sérologie cœliaque avec IgA totales) reste normal, alors qu'un début après 50 ans, des rectorragies, un amaigrissement ou un réveil nocturne imposent d'exclure une cause organique.",
+     "geste": "Le médecin annonce le diagnostic de façon positive, explique l'hypersensibilité viscérale, rassure et évite les antibiotiques et les examens superflus ; il soulage la poussée par le paracétamol 1 g et un antispasmodique comme la mébévérine 200 mg deux fois par jour avant les repas, prescrit le macrogol 1 à 2 sachets par jour en cas de constipation et le lopéramide 2 mg après chaque selle liquide en cas de diarrhée, propose le psyllium et le régime pauvre en FODMAP, évite les opioïdes et réévalue le patient à 24 à 48 heures.",
+     "mecanisme": {
+      "declencheur": "Une hypersensibilité viscérale et une dysrégulation de l'axe intestin-cerveau abaissent le seuil de perception des stimuli digestifs.",
+      "cascade": "Les distensions et contractions normales de l'intestin deviennent douloureuses, et la motricité se dérègle vers la diarrhée, la constipation ou l'alternance.",
+      "consequence_cible": "Le pronostic vital reste excellent, mais la qualité de vie baisse ; la psychoéducation et le traitement par sous-type évitent les examens et les chirurgies inutiles."
+     },
+     "src": "DX.2",
+     "faits_fiche_auditee": {
+      "cim": "K58.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Un début après 50 ans, des rectorragies, un amaigrissement ou un réveil nocturne exigent d'exclure une cause organique.",
+       "Une anémie, une CRP élevée ou une calprotectine supérieure à 150 µg/g orientent vers une MICI ou une tumeur.",
+       "Une douleur aiguë avec choc, contracture, arrêt des gaz ou fièvre avec ictère exclut un SII.",
+       "Un antécédent familial de cancer colorectal ou de maladie cœliaque justifie un bilan élargi."
+      ],
+      "diagnostic": [
+       "Rome IV exige une douleur au moins un jour par semaine depuis trois mois, avec un début au moins six mois avant.",
+       "La douleur s'associe à deux critères parmi la défécation, la fréquence et la forme des selles.",
+       "Le bilan minimal comprend NFS, CRP, calprotectine fécale inférieure à 50 µg/g et sérologie cœliaque avec IgA totales."
+      ],
+      "conduite_aigue": [
+       "En poussée, le médecin rassure, exclut un drapeau rouge et évite les antibiotiques et les examens superflus.",
+       "Le paracétamol 1 g et un antispasmodique comme la mébévérine soulagent les crampes sans aggraver le transit.",
+       "Les opioïdes sont à éviter, car ils aggravent la constipation et peuvent provoquer un syndrome de l'intestin narcotique.",
+       "Le macrogol traite la constipation, le lopéramide à la demande traite la diarrhée, le lactulose et le son de blé sont à éviter."
+      ],
+      "protocole_lignes": [
+       "1re ligne commune : hygiène de vie et fibres solubles | Psyllium (Metamucil, Laxiplant), conseils diététiques, activité physique | Psyllium 1 à 3 sachets par jour avec au moins 250 mL d'eau, titrés lentement ; activité de 30 à 45 minutes, 3 à 5 fois par semaine | Éviter le son de blé insoluble ; …",
+       "1re ligne si constipation (SII-C, SII-M) | Macrogol 3350 ou 4000 (Transipeg Forte, Movicol, Macrogol-Mepha) | 1 à 2 sachets par jour dissous dans 125 mL d'eau, au long cours, titrés vers Bristol 3-4 | Éviter le lactulose et le son de blé ; réduire la dose en cas de diarrhée ; DFGe inférieur à 30 : …",
+       "1re ligne si diarrhée (SII-D, SII-M) | Lopéramide (Imodium) à la demande | 2 mg après chaque selle liquide, ou 2 mg avant un repas ou un déplacement, maximum 16 mg par jour selon la notice | Contre-indiqué en cas de diarrhée sanglante ou fébrile ; arrêt si ballonnement ou constipation ; grossesse : …",
+       "Antispasmodique de la douleur (tous les sous-types) | Mébévérine (Duspatalin retard), pinavérium (Dicetel), huile de menthe poivrée (Colpermin) | Duspatalin retard 200 mg 2 fois par jour 20 minutes avant les repas ; Dicetel 50 mg 3 fois par jour au repas ; Colpermin 1 à 2 capsules 3 fois par jour | …"
+      ],
+      "pkpd": [
+       "Fibres solubles visqueuses de Plantago ovata — Adulte : débuter à 1 sachet ou cuillère à café (environ 3,4 à 5 g) par jour avec >= 250 mL d'eau pendant 7 jours, puis augmenter progressivement à 2–3 …",
+       "Polyéthylène glycol 3350 ou 4000 — 1 à 2 sachets de Transipeg Forte ou 1 à 2 sachets de Movicol / Macrogol-Mepha par jour dissous dans 125 mL d'eau, titrés vers une selle souple type Bristol 3–4.",
+       "Linaclotide (peptide agoniste de 14 acides aminés) — Traitement symptomatique du syndrome de l'intestin irritable avec constipation modéré à sévère chez l'adulte : 290 µg (1 gélule) une fois par jour …",
+       "Chlorhydrate de mébévérine — Adulte et adolescent dès 10 ans : 1 capsule retard de 200 mg deux fois par jour (matin et soir), à avaler entière avec un verre d'eau environ 20 minutes avant les repas.",
+       "Chlorhydrate de lopéramide (capsules 2 mg) — 2 mg après chaque selle liquide, ou 2 mg avant un repas ou un déplacement, au maximum 16 mg par jour selon la notice ; dose minimale efficace en usage …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : Duspatalin retard, Constella, Imodium, Saroten, Movicol, Transipeg",
+       "Compendium suisse des médicaments : Monographies des antispasmodiques, laxatifs, antidiarrhéiques et du linaclotide",
+       "Smarter Medicine Suisse : Recommandations de sobriété diagnostique et thérapeutique",
+       "Confédération suisse — Fedlex : Ordonnance sur les prestations de l'assurance des soins (OPAS), articles 5, 9b et 11b"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.2",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Intervention / Molécule suisse (Compendium / AIPS)",
+       "Posologie chiffrée et mode d'administration",
+       "Escalade, contre-indications, adaptations et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne commune : hygiène de vie et fibres solubles",
+        "Psyllium (Metamucil, Laxiplant), conseils diététiques, activité physique",
+        "Psyllium 1 à 3 sachets par jour avec au moins 250 mL d'eau, titrés lentement ; activité de 30 à 45 minutes, 3 à 5 fois par semaine",
+        "Éviter le son de blé insoluble ; réévaluation à 2 à 6 semaines ; grossesse : fibres et macrogol possibles, linaclotide et amitriptyline à éviter"
+       ],
+       [
+        "1re ligne si constipation (SII-C, SII-M)",
+        "Macrogol 3350 ou 4000 (Transipeg Forte, Movicol, Macrogol-Mepha)",
+        "1 à 2 sachets par jour dissous dans 125 mL d'eau, au long cours, titrés vers Bristol 3-4",
+        "Éviter le lactulose et le son de blé ; réduire la dose en cas de diarrhée ; DFGe inférieur à 30 : surveiller l'hydratation et l'ionogramme"
+       ],
+       [
+        "1re ligne si diarrhée (SII-D, SII-M)",
+        "Lopéramide (Imodium) à la demande",
+        "2 mg après chaque selle liquide, ou 2 mg avant un repas ou un déplacement, maximum 16 mg par jour selon la notice",
+        "Contre-indiqué en cas de diarrhée sanglante ou fébrile ; arrêt si ballonnement ou constipation ; grossesse : éviter au premier trimestre"
+       ],
+       [
+        "Antispasmodique de la douleur (tous les sous-types)",
+        "Mébévérine (Duspatalin retard), pinavérium (Dicetel), huile de menthe poivrée (Colpermin)",
+        "Duspatalin retard 200 mg 2 fois par jour 20 minutes avant les repas ; Dicetel 50 mg 3 fois par jour au repas ; Colpermin 1 à 2 capsules 3 fois par jour",
+        "Ne pas s'allonger 30 minutes après Dicetel ; Colpermin à éviter en cas de reflux sévère ; butylscopolamine limitée aux crises brèves, car constipante"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "dx3",
+     "type": "profil",
+     "label": "Colique hépatique simple (lithiase vésiculaire symptomatique)",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur épigastrique ou de l'hypochondre droit de moins de 6 heures, après un repas, avec des calculs à l'échographie et sans inflammation, signe une colique hépatique simple, que l'AINS soulage.",
+     "si": "Le patient décrit une douleur intense de l'épigastre ou de l'hypochondre droit, irradiant vers l'omoplate droite, qui cède en moins de 6 heures ; l'échographie montre des calculs et une paroi vésiculaire de moins de 3 millimètres sans épanchement, alors qu'une douleur de plus de 6 heures avec fièvre et signe de Murphy révèle une cholécystite aiguë.",
+     "geste": "Le médecin donne le diclofénac 75 mg IM ou 50 mg PO, au maximum 150 mg par jour, contre-indiqué si le DFGe est inférieur à 30 et au troisième trimestre de grossesse, ou le métamizole 1 g IV ou PO, au maximum 4 g par jour, avec le paracétamol 1 g, ajoute au besoin la butylscopolamine 20 mg IV et réserve les opioïdes aux douleurs réfractaires ; il laisse le patient à jeun pendant la crise, ne prescrit aucun antibiotique, le renvoie à domicile quand la douleur a disparu et que le bilan est normal, avec des consignes de reconsultation urgente en cas de fièvre, d'ictère ou de douleur de plus de 6 heures, et organise une cholécystectomie laparoscopique programmée.",
+     "mecanisme": {
+      "declencheur": "Un calcul obstrue transitoirement le canal cystique après un repas qui fait contracter la vésicule.",
+      "cascade": "La vésicule se contracte contre l'obstacle et distend sa paroi, d'où une douleur viscérale épigastrique irradiée à l'omoplate.",
+      "consequence_cible": "Le calcul retombe et la douleur cède, mais la récidive expose à la cholécystite, à l'angiocholite et à la pancréatite biliaire, que la cholécystectomie prévient."
+     },
+     "src": "DX.3",
+     "faits_fiche_auditee": {
+      "cim": "K80.2",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "Une douleur de plus de 6 heures avec fièvre et signe de Murphy révèle une cholécystite aiguë.",
+       "Un ictère avec fièvre et douleur constitue la triade de Charcot de l'angiocholite.",
+       "Une douleur transfixiante avec lipase supérieure à trois fois la normale révèle une pancréatite biliaire.",
+       "Chez la femme enceinte, une douleur de l'hypochondre droit impose d'exclure un syndrome HELLP."
+      ],
+      "diagnostic": [
+       "Le diagnostic associe une douleur biliaire de moins de 6 heures, des calculs à l'échographie et l'absence d'inflammation.",
+       "Une paroi vésiculaire de moins de 3 millimètres sans épanchement exclut une cholécystite.",
+       "Une voie biliaire principale de plus de 6 millimètres oriente vers un calcul du cholédoque."
+      ],
+      "conduite_aigue": [
+       "Le diclofénac est le traitement de première intention et réduit le risque d'évolution vers une cholécystite.",
+       "Le métamizole et le paracétamol remplacent l'AINS en cas de contre-indication ou de grossesse.",
+       "Aucune antibiothérapie n'est indiquée dans la colique hépatique simple.",
+       "Une fièvre, un ictère ou une douleur de plus de 6 heures imposent une nouvelle consultation urgente."
+      ],
+      "protocole_lignes": [
+       "Crise douloureuse sans contre-indication aux AINS | Diclofénac 75 mg IM ou 50 mg PO, maximum 150 mg par jour | Ajout de métamizole 1 g IV ou de butylscopolamine 20 mg IV | Morphine titrée 2 à 3 mg IV | Traitement limité à la crise ; DFGe inférieur à 30 : AINS contre-indiqués",
+       "Contre-indication aux AINS ou sujet âgé | Métamizole 1 g IV ou PO toutes les 6 à 8 heures, maximum 4 g par jour | Paracétamol 1 g IV associé | Morphine titrée par bolus de 1 mg chez le sujet âgé | Sujet âgé : surveillance de la sédation ; DFGe inférieur à 30 : métamizole à dose réduite",
+       "Grossesse | Paracétamol 1 g PO ou IV toutes les 6 heures, maximum 4 g par jour | Butylscopolamine 20 mg IV avec prudence | Opioïde titré et avis obstétrical | AINS contre-indiqués au troisième trimestre ; cholécystectomie de préférence au deuxième trimestre",
+       "Récidives en attente de chirurgie | Diclofénac 50 mg PO en réserve, maximum 150 mg par jour | Métamizole 500 mg à 1 g PO en réserve | Avancement de la date opératoire | Cholécystectomie laparoscopique programmée dans les semaines suivantes"
+      ],
+      "pkpd": [
+       "Diclofénac sodique (Voltaren et génériques) — 75 mg IM une fois, ou 50 mg PO 2 à 3 fois par jour, maximum 150 mg par jour ; contre-indiqué si DFGe inférieur à 30 ; grossesse : contre-indiqué au …",
+       "Métamizole sodique (Novalgin et génériques) — 1 g IV lente ou PO toutes les 6 à 8 heures, maximum 4 g par jour ; DFGe inférieur à 30 : dose réduite et intervalles allongés ; grossesse : à éviter au …",
+       "Butylbromure de scopolamine (Buscopan) — 20 mg IV lente ou IM, maximum 100 mg par jour ; forme orale peu absorbée ; aucune adaptation rénale établie ; grossesse : prudence",
+       "Paracétamol (Dafalgan et génériques) — 1 g PO ou IV toutes les 6 heures, maximum 4 g par jour ; 3 g par jour chez le sujet âgé fragile ; 2 g par jour en cas d'hépatopathie ou de poids inférieur à 50 …",
+       "Acide ursodésoxycholique (Ursofalk et génériques) — 10 à 15 mg/kg par jour en une prise le soir pendant 6 à 24 mois ; prévention après chirurgie bariatrique : 500 à 600 mg par jour pendant 6 mois ; …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : diclofénac, Novalgin (n° 16951), Buscopan, Dafalgan (n° 47503), acide ursodésoxycholique",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des AINS, antispasmodiques et acides biliaires",
+       "Société suisse de gastroentérologie (SSG) : Recommandations et informations professionnelles sur la lithiase biliaire et la CPRE",
+       "Smarter Medicine — Choosing Wisely Switzerland : Listes Top 5 de la médecine interne générale et de la chirurgie"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.3",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Crise douloureuse sans contre-indication aux AINS",
+        "Diclofénac 75 mg IM ou 50 mg PO, maximum 150 mg par jour",
+        "Ajout de métamizole 1 g IV ou de butylscopolamine 20 mg IV",
+        "Morphine titrée 2 à 3 mg IV",
+        "Traitement limité à la crise ; DFGe inférieur à 30 : AINS contre-indiqués"
+       ],
+       [
+        "Contre-indication aux AINS ou sujet âgé",
+        "Métamizole 1 g IV ou PO toutes les 6 à 8 heures, maximum 4 g par jour",
+        "Paracétamol 1 g IV associé",
+        "Morphine titrée par bolus de 1 mg chez le sujet âgé",
+        "Sujet âgé : surveillance de la sédation ; DFGe inférieur à 30 : métamizole à dose réduite"
+       ],
+       [
+        "Grossesse",
+        "Paracétamol 1 g PO ou IV toutes les 6 heures, maximum 4 g par jour",
+        "Butylscopolamine 20 mg IV avec prudence",
+        "Opioïde titré et avis obstétrical",
+        "AINS contre-indiqués au troisième trimestre ; cholécystectomie de préférence au deuxième trimestre"
+       ],
+       [
+        "Récidives en attente de chirurgie",
+        "Diclofénac 50 mg PO en réserve, maximum 150 mg par jour",
+        "Métamizole 500 mg à 1 g PO en réserve",
+        "Avancement de la date opératoire",
+        "Cholécystectomie laparoscopique programmée dans les semaines suivantes"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "dx5",
+     "type": "profil",
+     "label": "Ulcère gastro-duodénal non compliqué",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur épigastrique rythmée par les repas, chez un patient sous AINS ou infecté par Helicobacter pylori, oriente vers un ulcère gastro-duodénal, que confirment l'endoscopie et les biopsies.",
+     "si": "Le patient décrit une brûlure ou une crampe épigastrique rythmée par les repas, souvent sous AINS, aspirine ou corticoïdes ; une douleur en coup de poignard avec contracture révèle une perforation, un méléna ou une hématémèse une hémorragie, et des vomissements avec clapotage à jeun une sténose pyloroduodénale.",
+     "geste": "Le médecin arrête les AINS, prescrit le pantoprazole 40 mg ou l'ésoméprazole 40 mg une fois par jour avant le petit-déjeuner pendant 4 semaines pour l'ulcère duodénal et 8 semaines pour l'ulcère gastrique, fait biopsier tout ulcère gastrique pour exclure un cancer, éradique Helicobacter pylori par la quadrithérapie bismuthée, poursuit l'aspirine de prévention secondaire avec l'IPP, remplace les AINS par le paracétamol ou le métamizole et recommande le sevrage tabagique.",
+     "mecanisme": {
+      "declencheur": "Helicobacter pylori ou les AINS rompent l'équilibre entre l'acide gastrique et les défenses de la muqueuse.",
+      "cascade": "L'acide creuse la muqueuse jusqu'à la musculeuse, d'où la douleur épigastrique rythmée par les repas.",
+      "consequence_cible": "L'hémorragie, la perforation et la sténose compliquent l'ulcère ; l'IPP, l'éradication et l'arrêt des AINS assurent la cicatrisation et préviennent la récidive."
+     },
+     "src": "DX.5",
+     "faits_fiche_auditee": {
+      "cim": "K25.9",
+      "urgence_fiche": "semi-urgent",
+      "drapeaux_rouges": [
+       "L'hémorragie, la complication la plus fréquente, impose un IPP IV et une endoscopie dans les 24 heures.",
+       "Une douleur en coup de poignard avec contracture révèle une perforation et contre-indique l'endoscopie.",
+       "Des vomissements répétés avec clapotage à jeun révèlent une sténose pyloroduodénale.",
+       "Un ulcère gastrique qui ne cicatrise pas est suspect de cancer jusqu'à preuve du contraire."
+      ],
+      "diagnostic": [
+       "L'œsogastroduodénoscopie confirme l'ulcère et permet les biopsies.",
+       "Des biopsies antrales et fundiques recherchent Helicobacter pylori selon le protocole de Sydney.",
+       "Tout ulcère gastrique impose des biopsies multiples des berges pour exclure un cancer."
+      ],
+      "conduite_aigue": [
+       "L'IPP à pleine dose et l'arrêt des AINS sont les deux mesures initiales.",
+       "L'IPP dure 4 semaines pour l'ulcère duodénal et 8 semaines pour l'ulcère gastrique.",
+       "L'aspirine de prévention secondaire est poursuivie avec un IPP dans l'ulcère non compliqué.",
+       "Aucun régime alimentaire n'est nécessaire, mais le sevrage tabagique est recommandé."
+      ],
+      "protocole_lignes": [
+       "Ulcère sans H. pylori, lié aux AINS | Pantoprazole 40 mg PO une fois par jour avant le petit-déjeuner et arrêt des AINS | Ésoméprazole 40 mg deux fois par jour si cicatrisation lente | Recherche de gastrinome ou de cause rare | 4 semaines si duodénal, 8 semaines si gastrique ; aucune adaptation …",
+       "Ulcère avec H. pylori, première ligne | Quadrithérapie bismuthée : 3 gélules de sous-citrate de bismuth, métronidazole et tétracycline 4 fois par jour, avec oméprazole 20 mg 2 fois par jour | Quadrithérapie concomitante : IPP, amoxicilline 1 g, clarithromycine 500 mg et métronidazole 500 mg, 2 fois …",
+       "Échec après quadrithérapie bismuthée | IPP 2 fois par jour, amoxicilline 1 g 2 fois par jour et lévofloxacine 500 mg une fois par jour | Quadrithérapie concomitante si clarithromycine jamais reçue | Endoscopie avec culture et antibiogramme | 14 jours ; lévofloxacine : réduire la dose si DFGe …",
+       "Allergie à la pénicilline | Quadrithérapie bismuthée de 10 jours | Traitement guidé par l'antibiogramme | Avis gastro-entérologique et allergologique | Éviter tout schéma contenant de l'amoxicilline ; contrôle à 4 semaines"
+      ],
+      "pkpd": [
+       "Pantoprazole (Pantozol et génériques) — 40 mg PO une fois par jour 30 minutes avant le petit-déjeuner pendant 4 semaines pour l'ulcère duodénal et 8 semaines pour l'ulcère gastrique ; 40 mg deux fois …",
+       "Sous-citrate de bismuth potassique 140 mg, métronidazole 125 mg et tétracycline 125 mg par gélule (Pylera) — 3 gélules 4 fois par jour, après les repas et au coucher, pendant 10 jours avec oméprazole …",
+       "Amoxicilline (Clamoxyl et génériques) — 1 g PO deux fois par jour pendant 14 jours dans les schémas concomitant ou à la lévofloxacine ; DFGe 10 à 30 : 500 mg deux fois par jour ; grossesse : …",
+       "Clarithromycine (Klacid et génériques) — 500 mg PO deux fois par jour pendant 14 jours dans la quadrithérapie concomitante ; DFGe inférieur à 30 : réduire de moitié ; grossesse : à éviter sauf …",
+       "Lévofloxacine (Tavanic et génériques) — 500 mg PO une fois par jour ou 250 mg deux fois par jour pendant 14 jours avec IPP et amoxicilline ; DFGe 20 à 50 : 250 mg par jour après la première dose ; …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles : pantoprazole, Pylera, amoxicilline, clarithromycine, lévofloxacine",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des inhibiteurs de la pompe à protons et des traitements d'éradication de H. pylori",
+       "Société suisse de gastroentérologie (SSG) : Recommandations et informations professionnelles sur Helicobacter pylori et l'endoscopie digestive haute",
+       "Smarter Medicine — Choosing Wisely Switzerland : Liste Top 5 de la médecine interne générale ambulatoire, dont la réévaluation des IPP au long cours"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.5",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Ulcère sans H. pylori, lié aux AINS",
+        "Pantoprazole 40 mg PO une fois par jour avant le petit-déjeuner et arrêt des AINS",
+        "Ésoméprazole 40 mg deux fois par jour si cicatrisation lente",
+        "Recherche de gastrinome ou de cause rare",
+        "4 semaines si duodénal, 8 semaines si gastrique ; aucune adaptation rénale ; sujet âgé : réévaluer l'IPP au long cours"
+       ],
+       [
+        "Ulcère avec H. pylori, première ligne",
+        "Quadrithérapie bismuthée : 3 gélules de sous-citrate de bismuth, métronidazole et tétracycline 4 fois par jour, avec oméprazole 20 mg 2 fois par jour",
+        "Quadrithérapie concomitante : IPP, amoxicilline 1 g, clarithromycine 500 mg et métronidazole 500 mg, 2 fois par jour",
+        "Traitement guidé par l'antibiogramme",
+        "10 jours pour la bismuthée, 14 jours pour la concomitante ; contrôle à 4 semaines ; grossesse : tétracycline contre-indiquée"
+       ],
+       [
+        "Échec après quadrithérapie bismuthée",
+        "IPP 2 fois par jour, amoxicilline 1 g 2 fois par jour et lévofloxacine 500 mg une fois par jour",
+        "Quadrithérapie concomitante si clarithromycine jamais reçue",
+        "Endoscopie avec culture et antibiogramme",
+        "14 jours ; lévofloxacine : réduire la dose si DFGe inférieur à 50 ; risque tendineux chez le sujet âgé"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "dx8",
+     "type": "profil",
+     "label": "Endométriose pelvi-abdominale",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une douleur pelvienne cyclique avec dysménorrhée intense, dyspareunie profonde ou troubles digestifs pendant les règles oriente vers une endométriose, dont le diagnostic repose sur la clinique et une imagerie experte.",
+     "si": "La patiente en âge de procréer souffre d'une dysménorrhée qui résiste aux antalgiques, d'une dyspareunie profonde, de douleurs à la défécation ou à la miction pendant les règles ou d'une infertilité ; l'échographie endovaginale experte ou l'IRM montrent un endométriome ou un nodule profond, et la rupture d'un endométriome ou une torsion d'annexe miment une urgence chirurgicale.",
+     "geste": "Le médecin exclut d'abord une urgence par les paramètres vitaux, la bêta-hCG, la formule sanguine, la CRP et la bandelette urinaire, et transfère par le 144 une patiente enceinte ou instable ; hors gravité, il traite la crise par l'ibuprofène 400 à 600 mg PO trois fois par jour, au maximum 2400 mg par jour, débuté un à deux jours avant les règles, avec le paracétamol 1 g jusqu'à quatre fois par jour, évite les opioïdes et les antibiotiques sans argument infectieux, propose un traitement hormonal de fond comme le diénogest 2 mg PO une fois par jour en continu, et oriente vers un centre d'endométriose en cas d'échec.",
+     "mecanisme": {
+      "declencheur": "Du tissu endométrial implanté hors de l'utérus répond aux hormones ovariennes à chaque cycle.",
+      "cascade": "Ces implants saignent et produisent des prostaglandines, ce qui entretient une inflammation chronique, des adhérences et une sensibilisation à la douleur.",
+      "consequence_cible": "La douleur chronique, l'infertilité et l'atteinte urétérale ou digestive font la gravité ; la suppression hormonale et la chirurgie experte les contrôlent."
+     },
+     "src": "DX.8",
+     "faits_fiche_auditee": {
+      "cim": "N80.9",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "La rupture d'un endométriome provoque une péritonite chimique qui mime une grossesse extra-utérine rompue.",
+       "La torsion d'annexe reste un diagnostic clinique, et un Doppler normal n'exclut pas la torsion.",
+       "L'hydronéphrose par atteinte urétérale est silencieuse et justifie une échographie rénale systématique en cas d'atteinte profonde.",
+       "Un arrêt des matières et des gaz pendant les règles traduit une sténose digestive cataméniale."
+      ],
+      "diagnostic": [
+       "Le diagnostic repose sur une clinique évocatrice et une imagerie experte, sans laparoscopie obligatoire selon l'ESHRE 2022.",
+       "L'endométriome est en verre dépoli en échographie et en hypersignal T1 persistant en IRM.",
+       "Le nodule profond est hypoéchogène, irrégulier, et un signe du glissement négatif indique une oblitération du Douglas."
+      ],
+      "conduite_aigue": [
+       "Une crise intense avec défense, fièvre, choc ou grossesse impose une évaluation hospitalière en urgence.",
+       "Les AINS sont le traitement de choix de la crise, idéalement débutés un à deux jours avant les règles.",
+       "Le paracétamol complète l'antalgie, et les opioïdes sont évités dans la douleur chronique.",
+       "Aucun antibiotique n'est justifié sans argument infectieux, selon les principes de Smarter Medicine."
+      ],
+      "protocole_lignes": [
+       "Crise de dysménorrhée sans signe de gravité | Ibuprofène 400 à 600 mg PO trois fois par jour, maximum 2400 mg par jour, débuté un à deux jours avant les règles | Acide méfénamique 500 mg PO trois fois par jour ou paracétamol 1 g PO jusqu'à quatre fois par jour | Métamizole 500 à 1000 mg PO jusqu'à …",
+       "Endométriose douloureuse sans désir de grossesse | Diénogest 2 mg PO une fois par jour en continu ou pilule œstroprogestative en continu | DIU au lévonorgestrel 52 mg, hors indication officielle pour l'endométriose | Agoniste de la GnRH, par exemple leuproréline 3,75 mg SC ou IM par mois avec …",
+       "Échec de deux lignes médicales ou atteinte d'organe | Imagerie experte et discussion en colloque interdisciplinaire | Laparoscopie d'exérèse complète en centre expert | Résection digestive, urétérolyse ou réimplantation urétérale | Traitement hormonal postopératoire pour réduire la récidive ; …",
+       "Infertilité associée | Arrêt du traitement hormonal et bilan de fertilité avec hormone anti-müllérienne | Chirurgie des lésions minimes ou stimulation avec insémination | Fécondation in vitro en centre de médecine de la reproduction | Préservation ovocytaire avant chirurgie ovarienne bilatérale ; …"
+      ],
+      "pkpd": [
+       "Diénogest (Visanne 2 mg) — 2 mg PO une fois par jour en continu, à heure fixe, sans interruption ; aucune adaptation rénale nécessaire ; contre-indiqué pendant la grossesse ; à éviter si hépatopathie …",
+       "Ibuprofène (Brufen, n° 45031) — 400 à 600 mg PO trois fois par jour pendant les règles, maximum 2400 mg par jour ; contre-indiqué si DFGe inférieur à 30 ; contre-indiqué au troisième trimestre et …",
+       "Acide méfénamique (Ponstan) — 500 mg PO trois fois par jour pendant les règles, durée courte ; contre-indiqué si DFGe inférieur à 30 ; contre-indiqué au troisième trimestre ; prudence chez le sujet …",
+       "Acétate de leuproréline (forme dépôt) — 3,75 mg SC ou IM toutes les quatre semaines, ou forme trimestrielle de 11,25 mg ; add-back therapy par œstradiol et noréthistérone dès le début ; durée …",
+       "Lévonorgestrel 52 mg en dispositif intra-utérin (Mirena) — Un dispositif posé dans la cavité utérine, libération initiale d'environ 20 microgrammes par jour ; durée d'efficacité contraceptive jusqu'à …"
+      ],
+      "sources_suisses": [
+       "Swissmedic — Information professionnelle suisse : Notices officielles du diénogest, de l'ibuprofène (Brufen, n° 45031), de l'acide méfénamique, de la …",
+       "HCI Solutions — Compendium suisse des médicaments : Monographies des progestatifs, des analogues de la GnRH et des AINS",
+       "Société suisse de gynécologie et d'obstétrique (gynécologie suisse SSGO) : Avis d'experts et documents de recommandations en gynécologie",
+       "Office fédéral de la santé publique et Département fédéral de l'intérieur : Ordonnance sur les prestations de l'assurance des soins (OPAS), articles 5 et 11b"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.8",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Durée, suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Crise de dysménorrhée sans signe de gravité",
+        "Ibuprofène 400 à 600 mg PO trois fois par jour, maximum 2400 mg par jour, débuté un à deux jours avant les règles",
+        "Acide méfénamique 500 mg PO trois fois par jour ou paracétamol 1 g PO jusqu'à quatre fois par jour",
+        "Métamizole 500 à 1000 mg PO jusqu'à quatre fois par jour ; tramadol réservé à une crise isolée",
+        "Durée des règles ; AINS contre-indiqués si DFGe inférieur à 30 et au troisième trimestre ; paracétamol maximum 2 g par jour si hépatopathie"
+       ],
+       [
+        "Endométriose douloureuse sans désir de grossesse",
+        "Diénogest 2 mg PO une fois par jour en continu ou pilule œstroprogestative en continu",
+        "DIU au lévonorgestrel 52 mg, hors indication officielle pour l'endométriose",
+        "Agoniste de la GnRH, par exemple leuproréline 3,75 mg SC ou IM par mois avec add-back therapy",
+        "Réévaluation à deux à six mois ; densitométrie si GnRH au-delà de douze mois ; arrêt pendant la grossesse"
+       ],
+       [
+        "Échec de deux lignes médicales ou atteinte d'organe",
+        "Imagerie experte et discussion en colloque interdisciplinaire",
+        "Laparoscopie d'exérèse complète en centre expert",
+        "Résection digestive, urétérolyse ou réimplantation urétérale",
+        "Traitement hormonal postopératoire pour réduire la récidive ; échographie rénale annuelle"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "dx9",
+     "type": "profil",
+     "label": "Maladie cœliaque de l'adulte",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une diarrhée chronique, des douleurs abdominales, un amaigrissement ou une carence martiale inexpliquée font rechercher une maladie cœliaque par les anticorps anti-transglutaminase IgA avec les IgA totales, puis par les biopsies duodénales.",
+     "si": "Le patient présente des ballonnements, une diarrhée chronique, une fatigue, une anémie ferriprive résistante ou une perte de poids ; la sérologie anti-transglutaminase IgA est positive avec des IgA totales dosées, et la gastroscopie exige au moins 4 biopsies du duodénum distal et 1 à 2 du bulbe.",
+     "geste": "Le médecin annonce le diagnostic, prescrit un régime strict sans gluten à vie avec l'aide d'une diététicienne, corrige la carence martiale par le fer oral 80 à 100 mg de fer élément un jour sur deux ou par le carboxymaltose ferrique IV en cas d'échec ou d'anémie sévère, corrige la carence en folates par l'acide folique 5 mg par jour pendant 4 mois après vérification de la B12, supplée la vitamine D et le calcium selon les dosages, hospitalise une crise cœliaque pour réhydratation et correction électrolytique, et recommande la vaccination antipneumococcique en cas d'hyposplénisme.",
+     "mecanisme": {
+      "declencheur": "Chez un sujet porteur des haplotypes HLA-DQ2 ou DQ8, le gluten déclenche une réponse immunitaire contre la muqueuse de l'intestin grêle.",
+      "cascade": "Les lymphocytes T activés détruisent les villosités, ce qui réduit l'absorption du fer, des folates, du calcium et de la vitamine D.",
+      "consequence_cible": "La malabsorption, l'ostéoporose et, rarement, le lymphome T associé à l'entéropathie font la gravité ; le régime sans gluten strict restaure la muqueuse."
+     },
+     "src": "DX.9",
+     "faits_fiche_auditee": {
+      "cim": "K90.0",
+      "urgence_fiche": "chronique",
+      "drapeaux_rouges": [
+       "Une diarrhée persistante malgré un régime strict vérifié doit faire évoquer une maladie réfractaire.",
+       "Le lymphome T associé à l'entéropathie se manifeste par fièvre, douleurs et perte de poids.",
+       "La crise cœliaque impose une hospitalisation pour réhydratation et correction électrolytique.",
+       "Une fièvre élevée chez un patient hyposplénique impose une antibiothérapie rapide."
+      ],
+      "diagnostic": [
+       "La sérologie anti-transglutaminase IgA doit toujours être associée au dosage des IgA totales.",
+       "Le déficit en IgA impose des tests de classe IgG.",
+       "La gastroscopie exige au moins 4 biopsies du duodénum distal et 1 à 2 du bulbe."
+      ],
+      "conduite_aigue": [
+       "La maladie cœliaque ne constitue une urgence qu'en cas de crise cœliaque.",
+       "Le fer oral un jour sur deux est le premier choix, et le fer IV est indiqué en cas d'échec ou d'anémie sévère.",
+       "La vitamine D et le calcium doivent être supplémentés selon les dosages.",
+       "La vaccination antipneumococcique est recommandée en cas d'hyposplénisme."
+      ],
+      "protocole_lignes": [
+       "Maladie cœliaque confirmée | Régime strict sans gluten à vie, moins de 20 mg de gluten par kg pour les produits étiquetés | Révision diététique approfondie si anticorps persistants à 12 mois | Recherche de peptides du gluten dans les selles, biopsie de contrôle | Anti-transglutaminase à 6 et 12 …",
+       "Carence martiale | Fer oral 80 à 100 mg de fer élément un jour sur deux | Carboxymaltose ferrique IV 500 à 1 000 mg par perfusion, maximum 20 mg/kg, si échec à 4 à 8 semaines ou anémie sévère | Exploration digestive basse chez l'homme et la femme ménopausée | Hémoglobine à 4 semaines, ferritine à 3 …",
+       "Carences en folates, vitamine D et calcium | Acide folique 5 mg/j pendant 4 mois après vérification de la B12 ; cholécalciférol 1 000 à 2 000 UI/j | Dose de charge de cholécalciférol de 20 000 à 50 000 UI par semaine si 25-hydroxyvitamine D inférieure à 25 nmol/L ; calcium 500 à 1 000 mg/j si …",
+       "Maladie réfractaire de type 1 | Budésonide 9 mg/j | Prednisone 0,5 mg/kg/j puis décroissance | Azathioprine 2 à 2,5 mg/kg/j après dosage de la TPMT, centre spécialisé | Biopsie de contrôle à 6 à 12 mois"
+      ],
+      "pkpd": [
+       "Hydroxyde de fer(III)-polymaltose (Maltofer) — 100 mg de fer élément par jour ou un jour sur deux pendant 3 mois après normalisation de l'hémoglobine",
+       "Carboxymaltose ferrique (Ferinject) — 500 à 1 000 mg par perfusion, maximum 20 mg/kg et 1 000 mg par semaine ; dose totale selon le poids et l'hémoglobine",
+       "Acide folique (Acidum folicum Streuli) — 5 mg/j PO pendant 4 mois en cas de carence ; 0,4 mg/j en prévention avant et pendant la grossesse",
+       "Cholécalciférol (Vi-De 3) — 1 000 à 2 000 UI/j en entretien ; dose de charge de 20 000 à 50 000 UI par semaine pendant 8 à 12 semaines si carence sévère",
+       "Carbonate de calcium et cholécalciférol (Calcimagon-D3) — 500 à 1 000 mg de calcium élément par jour en 1 à 2 prises, complétant l'apport alimentaire jusqu'à 1 000 à 1 200 mg/j"
+      ],
+      "sources_suisses": [
+       "Swissmedic, information professionnelle suisse : Notices officielles : Maltofer (n° 30124), Ferinject (n° 57851), Acidum folicum Streuli (n° 36752) et notices …",
+       "HCI Solutions, Compendium suisse des médicaments : Monographies des préparations martiales, vitaminiques et calciques",
+       "Association romande de la cœliakie : Informations aux patients, listes de produits sans gluten et soutien diététique",
+       "Office fédéral de la sécurité alimentaire et des affaires vétérinaires : Ordonnance du DFI concernant l'information sur les denrées alimentaires et …"
+      ]
+     },
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.9",
+      "colonnes": [
+       "Situation",
+       "1re ligne et posologie exacte",
+       "2e ligne et escalade",
+       "3e ligne ou recours spécialisé",
+       "Suivi et adaptations"
+      ],
+      "lignes": [
+       [
+        "Maladie cœliaque confirmée",
+        "Régime strict sans gluten à vie, moins de 20 mg de gluten par kg pour les produits étiquetés",
+        "Révision diététique approfondie si anticorps persistants à 12 mois",
+        "Recherche de peptides du gluten dans les selles, biopsie de contrôle",
+        "Anti-transglutaminase à 6 et 12 mois puis annuellement"
+       ],
+       [
+        "Carence martiale",
+        "Fer oral 80 à 100 mg de fer élément un jour sur deux",
+        "Carboxymaltose ferrique IV 500 à 1 000 mg par perfusion, maximum 20 mg/kg, si échec à 4 à 8 semaines ou anémie sévère",
+        "Exploration digestive basse chez l'homme et la femme ménopausée",
+        "Hémoglobine à 4 semaines, ferritine à 3 mois"
+       ],
+       [
+        "Carences en folates, vitamine D et calcium",
+        "Acide folique 5 mg/j pendant 4 mois après vérification de la B12 ; cholécalciférol 1 000 à 2 000 UI/j",
+        "Dose de charge de cholécalciférol de 20 000 à 50 000 UI par semaine si 25-hydroxyvitamine D inférieure à 25 nmol/L ; calcium 500 à 1 000 mg/j si apport insuffisant",
+        "Bisphosphonate si ostéoporose persistante après 1 à 2 ans",
+        "25-hydroxyvitamine D à 3 mois, densitométrie à 1 à 2 ans"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucun drapeau rouge"
+  },
+  {
+   "de": "dissection",
+   "vers": "dx11",
+   "type": "transverse",
+   "label": "douleur lombaire migratrice"
+  },
+  {
+   "de": "sca",
+   "vers": "dissection",
+   "type": "transverse",
+   "label": "exclure la dissection avant l'antithrombotique"
+  },
+  {
+   "de": "dx12",
+   "vers": "dx15",
+   "type": "transverse",
+   "label": "anse ischémique"
+  },
+  {
+   "de": "dx13",
+   "vers": "preec",
+   "type": "transverse",
+   "label": "grossesse et douleur abdominale"
+  },
+  {
+   "de": "acido",
+   "vers": "dx10",
+   "type": "transverse",
+   "label": "douleur intense sans signe péritonéal"
+  },
+  {
+   "de": "dx3",
+   "vers": "cholecystite",
+   "type": "transverse",
+   "label": "douleur de plus de 6 heures avec fièvre"
+  },
+  {
+   "de": "cholecystite",
+   "vers": "pancreatite",
+   "type": "transverse",
+   "label": "lipase supérieure à trois fois la normale"
+  },
+  {
+   "de": "dx2",
+   "vers": "dx9",
+   "type": "transverse",
+   "label": "sérologie cœliaque positive"
+  },
+  {
+   "de": "dx4",
+   "vers": "dx11",
+   "type": "retour",
+   "label": "première douleur lombaire après 60 ans ou hypotension"
+  },
+  {
+   "de": "dx3",
+   "vers": "dx16",
+   "type": "retour",
+   "label": "fièvre avec ictère"
+  },
+  {
+   "de": "cholecystite",
+   "vers": "dx16",
+   "type": "retour",
+   "label": "ictère fébrile"
+  },
+  {
+   "de": "pancreatite",
+   "vers": "sca",
+   "type": "retour",
+   "label": "douleur épigastrique : ECG d'abord"
+  },
+  {
+   "de": "dx5",
+   "vers": "dx14",
+   "type": "retour",
+   "label": "douleur en coup de poignard avec contracture"
+  },
+  {
+   "de": "dx6",
+   "vers": "dx14",
+   "type": "retour",
+   "label": "défense généralisée ou pneumopéritoine"
+  },
+  {
+   "de": "dx7",
+   "vers": "dx14",
+   "type": "retour",
+   "label": "contracture avec fièvre et tachycardie"
+  },
+  {
+   "de": "dx8",
+   "vers": "dx13",
+   "type": "retour",
+   "label": "bêta-hCG positive ou douleur brutale"
+  },
+  {
+   "de": "dx1",
+   "vers": "dx12",
+   "type": "retour",
+   "label": "douleur disproportionnée du sujet âgé"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

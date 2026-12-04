@@ -1,0 +1,543 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 197,
+  "code": "O3.3",
+  "titre": "Malnutrition et sarcopénie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/4_O_Autres_Situations_Specifiques/197_SSP_O3.3/json_O3.3_à_Auditer",
+  "regle_or": "Le médecin mesure la glycémie capillaire et injecte la thiamine avant tout glucose chez le sujet dénutri confus, renourrit progressivement sous contrôle du phosphore, puis recherche une cause organique avant d'attribuer la perte de poids ou la faiblesse au seul vieillissement."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente-t-il une perte de poids, une dénutrition ou une perte de force musculaire ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O3.3 · Malnutrition et sarcopénie",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une dénutrition ou une sarcopénie traduisent un défaut d'apport, une maladie catabolique, une malabsorption, un trouble hormonal ou le vieillissement.",
+     "si": "Le patient âgé perd du poids, mange moins, se fatigue, tombe ou peine à se lever d'une chaise.",
+     "geste": "Le médecin applique les critères GLIM et EWGSOP2, mesure poids, force de préhension et lever de chaise, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les apports, l'absorption, l'inflammation et les hormones règlent la masse musculaire.",
+      "cascade": "Le catabolisme dépasse l'anabolisme.",
+      "consequence_cible": "La perte musculaire entraîne chutes, infections et dépendance."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une hypoglycémie, une carence en thiamine, un syndrome de renutrition ou une complication aiguë menacent-ils le patient ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Glycémie · thiamine · phosphore · constantes",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une confusion chez un sujet dénutri impose la glycémie capillaire et la thiamine IV avant toute perfusion glucosée.",
+     "si": "Le patient dénutri devient confus, ataxique, somnolent, fébrile ou reste au sol après une chute.",
+     "geste": "Le médecin mesure la glycémie, injecte la thiamine, dose phosphore, potassium, magnésium et CK et recherche une inhalation.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Les réserves de glycogène, de thiamine et de phosphate sont épuisées.",
+      "cascade": "Le moindre apport de glucose consomme les dernières réserves.",
+      "consequence_cible": "Le cerveau et le cœur défaillent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une encéphalopathie de Wernicke, une hypoglycémie, une renutrition, une crise surrénalienne, une rhabdomyolyse ou une inhalation expliquent-elles le tableau ?",
+   "noeuds": [
+    {
+     "id": "wernicke",
+     "type": "rouge",
+     "label": "Encéphalopathie de Gayet-Wernicke",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une confusion avec ophtalmoplégie et ataxie chez un dénutri ou un buveur impose la thiamine IV à forte dose.",
+     "si": "Le patient dénutri, alcoolique ou qui vomit devient confus, présente un nystagmus et titube.",
+     "geste": "Le médecin injecte la thiamine IV avant ou avec le glucose, corrige le magnésium et hospitalise.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "La thiamine manque à la pyruvate déshydrogénase.",
+      "cascade": "Le glucose sans thiamine épuise les réserves.",
+      "consequence_cible": "Les corps mamillaires se nécrosent et le Korsakoff menace."
+     }
+    },
+    {
+     "id": "hypoglycemie",
+     "type": "rouge",
+     "label": "Hypoglycémie sévère sur dénutrition",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une neuroglycopénie chez un dénutri impose le glucose IV, seul traitement efficace quand le glycogène manque.",
+     "si": "Le patient âgé dénutri, souvent sous sulfonylurée, devient confus, convulse ou entre dans le coma.",
+     "geste": "Le médecin injecte le glucose IV puis une perfusion continue et désintensifie le traitement antidiabétique.",
+     "src": "DX.14, Phase_A §10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le glycogène est épuisé et les substrats néoglucogéniques manquent.",
+      "cascade": "Le foie ne produit plus de glucose.",
+      "consequence_cible": "Le cerveau manque de glucose et se lèse."
+     }
+    },
+    {
+     "id": "refeeding",
+     "type": "rouge",
+     "label": "Syndrome de renutrition inappropriée",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une chute du phosphore dans les premiers jours de renutrition impose de freiner les calories et de supplémenter.",
+     "si": "Le patient renourri présente œdèmes, dyspnée, faiblesse ou arythmie dans les 5 à 7 premiers jours.",
+     "geste": "Le médecin donne la thiamine avant la renutrition, freine les calories et supplémente phosphore, potassium et magnésium.",
+     "src": "DX.11, Phase_A §10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le glucose relance l'insuline.",
+      "cascade": "Le phosphore entre dans les cellules.",
+      "consequence_cible": "Le manque d'ATP paralyse le myocarde et le diaphragme."
+     }
+    },
+    {
+     "id": "addison",
+     "type": "rouge",
+     "label": "Insuffisance surrénalienne chronique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un amaigrissement avec hypotension, hyponatrémie et mélanodermie impose de doser le cortisol ; un choc impose l'hydrocortisone IV.",
+     "si": "Le patient s'amaigrit, se fatigue, a des vertiges en se levant et parfois des douleurs abdominales.",
+     "geste": "Le médecin dose cortisol et ACTH, administre l'hydrocortisone en cas de crise et substitue glucocorticoïde et minéralocorticoïde.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cortisol et l'aldostérone manquent.",
+      "cascade": "Le rein perd du sel et la glycémie baisse.",
+      "consequence_cible": "L'anorexie, l'hypotension et la crise aiguë menacent."
+     }
+    },
+    {
+     "id": "rhabdo",
+     "type": "rouge",
+     "label": "Rhabdomyolyse après chute",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Un senior resté longtemps au sol impose le dosage des CK, du potassium et de la créatinine.",
+     "si": "Le patient fragile est retrouvé au sol après plusieurs heures avec des urines foncées.",
+     "geste": "Le médecin hydrate par voie IV, traite l'hyperkaliémie, recherche un syndrome des loges et prévient les chutes.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La compression prolongée nécrose les muscles.",
+      "cascade": "La myoglobine et le potassium passent dans le sang.",
+      "consequence_cible": "Le rein s'obstrue et le cœur risque l'arythmie."
+     }
+    },
+    {
+     "id": "inhalation",
+     "type": "rouge",
+     "label": "Pneumopathie d'inhalation",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une fièvre avec foyer déclive chez un patient dysphagique signe une pneumopathie d'inhalation.",
+     "si": "Le patient sarcopénique tousse en mangeant puis devient fébrile et dyspnéique.",
+     "geste": "Le médecin mesure la saturation, débute l'antibiothérapie et adapte ensuite les textures.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les muscles pharyngés faibles protègent mal les voies aériennes.",
+      "cascade": "La flore buccale passe dans les poumons.",
+      "consequence_cible": "La pneumonie peut évoluer vers l'abcès ou le sepsis."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Dénutrition secondaire",
+   "question": "Une maladie inflammatoire, une hyperthyroïdie, une malabsorption, une dysphagie ou un problème buccal expliquent-ils la dénutrition ?",
+   "noeuds": [
+    {
+     "id": "cachexie",
+     "type": "profil",
+     "label": "Cachexie néoplasique ou inflammatoire",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une perte de poids involontaire chez un sujet âgé impose toujours la recherche d'une néoplasie ou d'une inflammation.",
+     "si": "Le patient maigrit sans le vouloir, avec fatigue, douleurs ou nausées.",
+     "geste": "Le médecin recherche la cause, dose la CRP, traite les symptômes qui limitent les ingesta et prescrit des CNO.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cytokines inflammatoires activent la protéolyse.",
+      "cascade": "La voie anabolique est bloquée.",
+      "consequence_cible": "Le muscle fond malgré les apports."
+     }
+    },
+    {
+     "id": "hyperthyroidie",
+     "type": "profil",
+     "label": "Hyperthyroïdie apathique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un amaigrissement avec apathie et fibrillation auriculaire chez un sujet âgé fait doser la TSH.",
+     "si": "Le patient âgé maigrit, s'affaiblit et présente une FA, sans agitation.",
+     "geste": "Le médecin dose TSH et T4 libre, contrôle la fréquence cardiaque et adresse en endocrinologie.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les hormones thyroïdiennes sont en excès.",
+      "cascade": "Le métabolisme et le catabolisme musculaire s'accélèrent.",
+      "consequence_cible": "Le muscle fond et le cœur s'emballe."
+     }
+    },
+    {
+     "id": "malabsorption",
+     "type": "profil",
+     "label": "Malabsorption intestinale",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une perte de poids malgré un appétit conservé avec diarrhée graisseuse fait rechercher une malabsorption.",
+     "si": "Le patient mange mais maigrit, avec des selles grasses ou une anémie.",
+     "geste": "Le médecin dose anticorps anti-transglutaminase et élastase fécale et exclut un cancer colorectal devant une anémie ou des rectorragies.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'atrophie villositaire ou le manque de lipase réduisent l'absorption.",
+      "cascade": "Les nutriments passent dans les selles.",
+      "consequence_cible": "La dénutrition s'installe malgré des apports suffisants."
+     }
+    },
+    {
+     "id": "dysphagie",
+     "type": "profil",
+     "label": "Dysphagie oropharyngée ou presbyphagie",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une toux pendant les repas chez un sujet âgé impose l'évaluation de la déglutition.",
+     "si": "Le patient tousse en mangeant, mange lentement et maigrit.",
+     "geste": "Le médecin adapte les textures, adresse en logopédie et discute la nutrition entérale si la dysphagie persiste.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les nerfs crâniens et les muscles coordonnent mal la déglutition.",
+      "cascade": "La protection des voies aériennes échoue.",
+      "consequence_cible": "Le patient réduit ses apports et s'expose aux inhalations."
+     }
+    },
+    {
+     "id": "buccal",
+     "type": "profil",
+     "label": "Déficits bucco-dentaires et xérostomie",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une prothèse instable ou une bouche sèche sous anticholinergiques limitent l'alimentation.",
+     "si": "Le patient mâche mal, a la bouche sèche et évite les aliments durs.",
+     "geste": "Le médecin examine la bouche, revoit les médicaments anticholinergiques et adresse au dentiste ; il fait biopsier toute ulcération qui persiste.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les dents manquent ou les médicaments bloquent la salivation.",
+      "cascade": "La mastication et la déglutition deviennent difficiles.",
+      "consequence_cible": "Le patient réduit les protéines et maigrit."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Sarcopénie et dénutrition primaire",
+   "question": "Une myopathie médicamenteuse, une obésité sarcopénique, une sarcopénie liée à l'âge ou une dénutrition par isolement expliquent-elles le tableau ?",
+   "noeuds": [
+    {
+     "id": "cortisonique",
+     "type": "profil",
+     "label": "Myopathie cortisonique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une faiblesse proximale indolore sous corticothérapie prolongée évoque une myopathie cortisonique.",
+     "si": "Le patient sous prednisone peine à se lever et à monter les escaliers sans douleur musculaire.",
+     "geste": "Le médecin réduit la dose de corticoïde si possible, prescrit l'exercice en résistance et ne l'interrompt jamais brutalement.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les glucocorticoïdes bloquent la synthèse protéique.",
+      "cascade": "Ils activent la protéolyse musculaire.",
+      "consequence_cible": "Les fibres rapides proximales s'atrophient."
+     }
+    },
+    {
+     "id": "obesite_sarco",
+     "type": "profil",
+     "label": "Obésité sarcopénique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une obésité avec faiblesse et chutes répétées traduit une obésité sarcopénique.",
+     "si": "Le patient obèse tombe souvent et peine à se relever du sol.",
+     "geste": "Le médecin prescrit l'exercice en résistance et une perte de poids prudente qui préserve les protéines.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La graisse infiltre le muscle.",
+      "cascade": "L'inflammation locale active la protéolyse.",
+      "consequence_cible": "La force baisse malgré le poids élevé."
+     }
+    },
+    {
+     "id": "sarcopenie",
+     "type": "profil",
+     "label": "Sarcopénie primaire liée à l'âge",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une perte de force et de masse musculaire chez un sujet âgé, sans autre cause, définit une sarcopénie primaire.",
+     "si": "Le patient âgé peine à se lever d'une chaise, marche lentement et tombe.",
+     "geste": "Le médecin écarte les causes secondaires et prescrit l'exercice en résistance encadré avec des apports protéiques suffisants.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le muscle âgé résiste à l'anabolisme.",
+      "cascade": "Les fibres rapides de type II s'atrophient.",
+      "consequence_cible": "La force de lever et de marche diminue."
+     }
+    },
+    {
+     "id": "primaire",
+     "type": "profil",
+     "label": "Dénutrition primaire liée à l'âge et à l'isolement",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une dénutrition chez un sujet âgé isolé ne se retient qu'après exclusion d'une cause organique.",
+     "si": "Le patient âgé vit seul, mange peu, a peu de moyens ou des problèmes dentaires.",
+     "geste": "Le médecin enrichit l'alimentation, prescrit des CNO, organise l'aide à domicile et renourrit prudemment les formes sévères.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'âge réduit le goût, l'odorat et l'appétit.",
+      "cascade": "L'isolement et le manque de moyens réduisent les apports.",
+      "consequence_cible": "Le poids et le muscle baissent."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "patient stable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de cause organique"
+  },
+  {
+   "de": "wernicke",
+   "vers": "hypoglycemie",
+   "type": "transverse",
+   "label": "glycémie"
+  },
+  {
+   "de": "refeeding",
+   "vers": "wernicke",
+   "type": "transverse",
+   "label": "thiamine"
+  },
+  {
+   "de": "addison",
+   "vers": "hypoglycemie",
+   "type": "transverse",
+   "label": "natrémie"
+  },
+  {
+   "de": "rhabdo",
+   "vers": "sarcopenie",
+   "type": "suite",
+   "label": "chute"
+  },
+  {
+   "de": "inhalation",
+   "vers": "dysphagie",
+   "type": "transverse",
+   "label": "fausse route"
+  },
+  {
+   "de": "dysphagie",
+   "vers": "inhalation",
+   "type": "retour",
+   "label": "fièvre"
+  },
+  {
+   "de": "cachexie",
+   "vers": "malabsorption",
+   "type": "transverse",
+   "label": "appétit conservé"
+  },
+  {
+   "de": "hyperthyroidie",
+   "vers": "malabsorption",
+   "type": "transverse",
+   "label": "TSH"
+  },
+  {
+   "de": "cortisonique",
+   "vers": "addison",
+   "type": "retour",
+   "label": "arrêt brutal"
+  },
+  {
+   "de": "primaire",
+   "vers": "refeeding",
+   "type": "retour",
+   "label": "renutrition"
+  },
+  {
+   "de": "obesite_sarco",
+   "vers": "sarcopenie",
+   "type": "transverse",
+   "label": "masse grasse"
+  },
+  {
+   "de": "buccal",
+   "vers": "primaire",
+   "type": "transverse",
+   "label": "examen buccal"
+  }
+ ]
+}

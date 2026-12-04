@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel F2.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 153,
+  "code": "F2.5",
+  "titre": "Numération leucocytaire anormale",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/3_F_Constatations_Cliniques_Paracliniques/153_SSP_F2.5/json_F2.5_à_Auditer",
+  "regle_or": "Le médecin traite toute fièvre avec neutrophiles effondrés comme une neutropénie fébrile et administre l'antibiotique IV dans l'heure, appelle l'hématologue devant des blastes avec hypoxie ou troubles neurologiques, et pense au HLH devant une fièvre réfractaire avec cytopénies et ferritine très élevée."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "La formule sanguine montre des leucocytes trop hauts, trop bas ou une lignée anormale.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F2.5 · Leucocytes anormaux",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une anomalie des leucocytes traduit une réaction à une agression, un médicament, une carence ou une maladie de la moelle.",
+     "si": "La formule montre une hyperleucocytose, une leucopénie, une neutropénie, une lymphocytose, une éosinophilie ou des blastes.",
+     "geste": "Le médecin lit la formule complète et le frottis, cherche la fièvre, les médicaments récents, les adénopathies et la rate, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une infection, un médicament, un stress, une parasitose ou un clone malin modifient la production ou la répartition des leucocytes.",
+      "cascade": "La moelle augmente, freine ou dérègle la production d'une lignée.",
+      "consequence_cible": "La lignée touchée et la présence de blastes orientent vers la cause."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient présente-t-il une neutropénie fébrile, un sepsis, une leucostase ou un HLH ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Fièvre · neutrophiles · blastes · hémodynamique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec neutrophiles effondrés, une hypoperfusion ou des blastes avec hypoxie imposent une prise en charge immédiate.",
+     "si": "Le patient présente une fièvre, des frissons, une confusion, une hypotension, une dyspnée ou des troubles visuels avec une formule anormale.",
+     "geste": "Le médecin prend les constantes, calcule le qSOFA, lit le nombre de neutrophiles et cherche des blastes sur le frottis, prélève les hémocultures et débute l'antibiotique IV dans l'heure si la fièvre accompagne une neutropénie.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une infection sans défense neutrophile, un choc ou une masse de blastes menacent la vie en quelques heures.",
+      "cascade": "Sans neutrophiles, la bactérie diffuse sans pus ; les blastes en excès obstruent les capillaires.",
+      "consequence_cible": "La fièvre reste parfois le seul signe d'une infection grave chez le neutropénique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une neutropénie fébrile, un sepsis, une leucostase, un HLH, une agranulocytose ou une leucémie aiguë expliquent-ils la formule ?",
+   "noeuds": [
+    {
+     "id": "nf",
+     "type": "rouge",
+     "label": "Neutropénie fébrile post-chimiothérapie",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre au nadir d'une chimiothérapie impose les hémocultures puis l'antibiotique IV dans l'heure.",
+     "si": "Le patient reçoit une chimiothérapie et présente une fièvre entre le 7e et le 14e jour, parfois sans autre signe.",
+     "geste": "Le médecin prélève les hémocultures, administre la pipéracilline-tazobactam ou le céfépime IV dans l'heure et élargit selon la gravité.",
+     "src": "DX.13, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "La chimiothérapie détruit la moelle et la muqueuse digestive.",
+      "cascade": "Les bactéries de l'intestin traversent la muqueuse lésée.",
+      "consequence_cible": "L'infection diffuse sans pus et évolue vite vers le choc."
+     }
+    },
+    {
+     "id": "sepsis",
+     "type": "rouge",
+     "label": "Sepsis sévère ou choc septique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une hypoperfusion avec leucocytose ou leucopénie impose le remplissage et l'antibiothérapie immédiate.",
+     "si": "Le patient présente une hypotension, des marbrures, un temps de recoloration allongé ou une confusion, parfois une hypothermie chez le sujet âgé.",
+     "geste": "Le médecin alerte le 144 si nécessaire, prélève les hémocultures, remplit, administre l'antibiotique et cherche le foyer.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "Une infection déclenche une réponse inflammatoire dérégulée.",
+      "cascade": "Les vaisseaux se dilatent et fuient, et la moelle s'épuise parfois.",
+      "consequence_cible": "Les organes manquent de perfusion et défaillent."
+     }
+    },
+    {
+     "id": "leucostase",
+     "type": "rouge",
+     "label": "Leucostase sur leucémie aiguë hyperleucocytaire",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Des blastes très nombreux avec hypoxie ou troubles neurologiques imposent le centre d'hématologie sans transfusion de globules rouges.",
+     "si": "Le patient présente une dyspnée aiguë, une confusion, des troubles visuels ou des hémorragies rétiniennes avec une hyperleucocytose blastique.",
+     "geste": "Le médecin appelle le centre d'hématologie, évite la transfusion de globules rouges et les diurétiques, prévient le syndrome de lyse et organise hydroxyurée ou leucaphérèse.",
+     "src": "DX.15, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Les blastes rigides s'accumulent dans le sang.",
+      "cascade": "Ils obstruent les capillaires du poumon et du cerveau.",
+      "consequence_cible": "L'hypoxie et l'hémorragie cérébrale menacent la vie."
+     }
+    },
+    {
+     "id": "hlh",
+     "type": "rouge",
+     "label": "Syndrome d'activation macrophagique (HLH)",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre réfractaire avec cytopénies et ferritine très élevée fait évoquer un HLH.",
+     "si": "Le patient garde une fièvre élevée malgré les antibiotiques, avec hépatosplénomégalie, cytopénies, parfois ictère ou confusion.",
+     "geste": "Le médecin dose la ferritine, les triglycérides et le fibrinogène, et adresse en soins intensifs et en hématologie.",
+     "src": "DX.18",
+     "mecanisme": {
+      "declencheur": "Les lymphocytes T et les macrophages s'activent sans frein.",
+      "cascade": "Une tempête de cytokines s'installe.",
+      "consequence_cible": "Les macrophages dévorent les cellules du sang et les organes défaillent."
+     }
+    },
+    {
+     "id": "agranulo",
+     "type": "rouge",
+     "label": "Agranulocytose aiguë médicamenteuse",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une fièvre avec angine ulcéreuse sous métamizole, carbimazole ou clozapine signe une agranulocytose.",
+     "si": "Le patient présente une fièvre brutale et une angine ulcéro-nécrotique sans pus après la prise d'un médicament à risque.",
+     "geste": "Le médecin arrête définitivement le médicament, traite comme une neutropénie fébrile et déclare le cas à Swissmedic.",
+     "src": "DX.16, Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Un médicament détruit les neutrophiles ou leurs précurseurs.",
+      "cascade": "Les neutrophiles disparaissent du sang.",
+      "consequence_cible": "Les muqueuses s'infectent sans former de pus."
+     }
+    },
+    {
+     "id": "la",
+     "type": "rouge",
+     "label": "Leucémie aiguë myéloblastique ou lymphoblastique",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Des blastes sur le frottis avec insuffisance médullaire imposent l'avis hématologique urgent.",
+     "si": "Le patient présente pâleur, infections et saignements rapides, parfois des douleurs osseuses, une hypertrophie gingivale ou des adénopathies.",
+     "geste": "Le médecin fait lire le frottis, adresse en hématologie le jour même et recherche une CIVD et un syndrome de lyse.",
+     "src": "DX.17",
+     "mecanisme": {
+      "declencheur": "Un précurseur médullaire acquiert des mutations et se bloque.",
+      "cascade": "Les blastes envahissent la moelle.",
+      "consequence_cible": "Les lignées normales disparaissent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Réactions et infections",
+   "question": "Une infection, un stress, des corticoïdes, une allergie ou une parasitose expliquent-ils la formule ?",
+   "noeuds": [
+    {
+     "id": "bacterie",
+     "type": "profil",
+     "label": "Infection bactérienne aiguë",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une hyperleucocytose à neutrophiles avec fièvre et frissons fait chercher un foyer bactérien.",
+     "si": "Le patient présente une fièvre aiguë, des frissons et un foyer pulmonaire, urinaire, abdominal, cutané ou ORL.",
+     "geste": "Le médecin calcule le qSOFA, prélève les hémocultures avant l'antibiotique et cherche le foyer.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "Les bactéries libèrent des signaux qui stimulent la moelle.",
+      "cascade": "La moelle libère des neutrophiles et des formes jeunes.",
+      "consequence_cible": "La formule montre une neutrophilie avec déviation à gauche."
+     }
+    },
+    {
+     "id": "virus",
+     "type": "profil",
+     "label": "Infection virale aiguë",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une lymphocytose ou une leucopénie transitoire dans un tableau viral se corrige seule.",
+     "si": "Le patient présente rhinorrhée, pharyngite, toux sèche et myalgies, avec un examen rassurant.",
+     "geste": "Le médecin élimine une neutropénie médicamenteuse et une primo-infection VIH, puis contrôle la formule à distance.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "Le virus active les lymphocytes ou freine la moelle.",
+      "cascade": "Les leucocytes se redistribuent transitoirement.",
+      "consequence_cible": "La formule se normalise après la guérison."
+     }
+    },
+    {
+     "id": "mono",
+     "type": "profil",
+     "label": "Mononucléose infectieuse à EBV",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une angine pseudomembraneuse avec adénopathies et syndrome mononucléosique signe une mononucléose.",
+     "si": "Le patient jeune présente une asthénie marquée, une fièvre prolongée, une odynophagie et des adénopathies cervicales postérieures.",
+     "geste": "Le médecin demande le test rapide ou la sérologie EBV, vérifie l'hydratation et interdit le sport de contact pour protéger la rate.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "Le virus EBV infecte les lymphocytes B.",
+      "cascade": "Les lymphocytes T cytotoxiques prolifèrent pour le contrôler.",
+      "consequence_cible": "Le frottis montre des lymphocytes activés et la rate grossit."
+     }
+    },
+    {
+     "id": "reactionnelle",
+     "type": "profil",
+     "label": "Leucocytose sous corticothérapie ou stress",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une neutrophilie isolée sous corticoïdes, au tabac ou après un effort se révèle bénigne.",
+     "si": "Le patient reçoit des corticoïdes, a eu une infiltration récente, fume, est enceinte ou sort d'un effort, sans foyer.",
+     "geste": "Le médecin recherche toutes les formes de corticoïdes, vérifie l'absence de foyer et de splénomégalie, puis contrôle la formule.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "Les corticoïdes et l'adrénaline décrochent les neutrophiles des parois vasculaires.",
+      "cascade": "Les neutrophiles marginés passent dans le sang circulant.",
+      "consequence_cible": "Le compte monte sans infection."
+     }
+    },
+    {
+     "id": "eosino",
+     "type": "profil",
+     "label": "Hyperéosinophilie allergique ou médicamenteuse",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une éosinophilie avec fièvre, éruption et œdème facial après un médicament impose d'écarter un DRESS.",
+     "si": "Le patient présente prurit, asthme, éruption ou atopie, ou a débuté un médicament dans les 2 à 8 semaines.",
+     "geste": "Le médecin revoit les médicaments récents, dose les transaminases et la créatinine, et arrête l'agent imputable.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Une réaction allergique libère de l'interleukine 5.",
+      "cascade": "La moelle produit davantage d'éosinophiles.",
+      "consequence_cible": "Les éosinophiles infiltrent la peau, le poumon ou le foie."
+     }
+    },
+    {
+     "id": "helminthe",
+     "type": "profil",
+     "label": "Helminthiase ou parasitose tissulaire",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une éosinophilie chez un voyageur ou un migrant fait chercher une parasitose, surtout un strongyloïde avant les corticoïdes.",
+     "si": "Le patient revient d'un pays tropical, a baigné en eau douce, a marché pieds nus ou présente toux et éruption migrante.",
+     "geste": "Le médecin demande les sérologies ciblées et les examens de selles, et traite un strongyloïde avant toute corticothérapie.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "Les larves migrent dans les tissus.",
+      "cascade": "Elles déclenchent une réponse immunitaire riche en éosinophiles.",
+      "consequence_cible": "Sous corticoïdes, le strongyloïde prolifère et provoque un choc septique."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Hémopathies, médicaments et déficits",
+   "question": "Une hémopathie chronique, un médicament ou un déficit immunitaire expliquent-ils l'anomalie persistante ?",
+   "noeuds": [
+    {
+     "id": "neutropenie_med",
+     "type": "profil",
+     "label": "Neutropénie médicamenteuse modérée",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une neutropénie modérée sous métamizole ou un autre médicament à risque impose l'arrêt du médicament et la surveillance.",
+     "si": "Le patient prend un médicament à risque, souvent du métamizole en réserve, et ne présente pas de fièvre.",
+     "geste": "Le médecin arrête le médicament, examine la bouche, la peau et la région périanale, et contrôle la formule.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "Le médicament freine ou détruit les précurseurs des neutrophiles.",
+      "cascade": "Le compte de neutrophiles baisse.",
+      "consequence_cible": "Le risque d'agranulocytose et d'infection augmente."
+     }
+    },
+    {
+     "id": "lmc",
+     "type": "profil",
+     "label": "Leucémie myéloïde chronique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une hyperleucocytose avec myélémie et grosse rate signe une LMC jusqu'à preuve du contraire.",
+     "si": "Le patient présente une asthénie, une pesanteur de l'hypocondre gauche, une satiété précoce ou des sueurs, ou l'anomalie se découvre par hasard.",
+     "geste": "Le médecin palpe la rate, fait lire le frottis et adresse en hématologie pour la recherche de BCR-ABL.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "La translocation t(9;22) crée la protéine BCR-ABL.",
+      "cascade": "Cette kinase active pousse la moelle à produire sans frein.",
+      "consequence_cible": "Les granuleux de tous âges envahissent le sang et la rate grossit."
+     }
+    },
+    {
+     "id": "llc",
+     "type": "profil",
+     "label": "Leucémie lymphoïde chronique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une lymphocytose persistante chez le sujet âgé fait réaliser l'immunophénotypage.",
+     "si": "Le patient âgé présente une lymphocytose découverte par hasard, parfois des adénopathies ou une splénomégalie.",
+     "geste": "Le médecin demande l'immunophénotypage, surveille et adresse en hématologie devant des symptômes B ou un ganglion qui grossit vite.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "Les lymphocytes B clonaux échappent à l'apoptose.",
+      "cascade": "Ils s'accumulent dans le sang, les ganglions et la moelle.",
+      "consequence_cible": "Les cytopénies et les infections apparaissent tard."
+     }
+    },
+    {
+     "id": "lymphome",
+     "type": "profil",
+     "label": "Lymphome hodgkinien ou non hodgkinien",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Des adénopathies fermes et indolores avec symptômes B et lymphopénie imposent la biopsie ganglionnaire.",
+     "si": "Le patient présente fièvre, sueurs nocturnes, amaigrissement et adénopathies caoutchouteuses, parfois des signes compressifs.",
+     "geste": "Le médecin recherche des signes compressifs, demande l'imagerie et la biopsie ganglionnaire.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "Un clone lymphoïde prolifère dans les ganglions.",
+      "cascade": "Il perturbe l'immunité et la répartition des lymphocytes.",
+      "consequence_cible": "Les ganglions grossissent et les lymphocytes sanguins baissent."
+     }
+    },
+    {
+     "id": "smd",
+     "type": "profil",
+     "label": "Syndrome myélodysplasique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Des cytopénies inexpliquées du sujet âgé sans organomégalie font évoquer un SMD après exclusion des carences.",
+     "si": "Le patient âgé présente asthénie, infections ou saignements, sans adénopathies ni splénomégalie.",
+     "geste": "Le médecin exclut l'alcool et les carences en B12, folates et cuivre, puis adresse pour le myélogramme.",
+     "src": "DX.10",
+     "mecanisme": {
+      "declencheur": "Une cellule souche acquiert des mutations.",
+      "cascade": "Elle produit des cellules qui meurent dans la moelle.",
+      "consequence_cible": "Les cytopénies s'installent et peuvent évoluer vers une leucémie aiguë."
+     }
+    },
+    {
+     "id": "dip",
+     "type": "profil",
+     "label": "Déficit immunitaire primaire",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des infections récidivantes, une gingivite ou des aphtes tous les 21 jours font chercher un déficit immunitaire primaire.",
+     "si": "Le patient souffre depuis l'enfance d'infections répétées, de parodontite précoce ou de fièvres périodiques avec aphtes.",
+     "geste": "Le médecin répète la formule sur plusieurs semaines, oriente selon les germes et adresse en immunologie.",
+     "src": "DX.12",
+     "mecanisme": {
+      "declencheur": "Un défaut génétique touche les neutrophiles ou les lymphocytes.",
+      "cascade": "La production ou la fonction des leucocytes défaille.",
+      "consequence_cible": "Les infections récidivent selon le type de défense manquante."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "anomalie persistante"
+  },
+  {
+   "de": "nf",
+   "vers": "sepsis",
+   "type": "transverse",
+   "label": "hypoperfusion"
+  },
+  {
+   "de": "leucostase",
+   "vers": "la",
+   "type": "transverse",
+   "label": "blastes"
+  },
+  {
+   "de": "agranulo",
+   "vers": "neutropenie_med",
+   "type": "transverse",
+   "label": "fièvre"
+  },
+  {
+   "de": "hlh",
+   "vers": "sepsis",
+   "type": "transverse",
+   "label": "fièvre réfractaire"
+  },
+  {
+   "de": "bacterie",
+   "vers": "sepsis",
+   "type": "retour",
+   "label": "qSOFA positif"
+  },
+  {
+   "de": "mono",
+   "vers": "virus",
+   "type": "transverse",
+   "label": "angine et adénopathies"
+  },
+  {
+   "de": "eosino",
+   "vers": "helminthe",
+   "type": "transverse",
+   "label": "voyage"
+  },
+  {
+   "de": "lmc",
+   "vers": "leucostase",
+   "type": "retour",
+   "label": "leucocytes très élevés"
+  },
+  {
+   "de": "llc",
+   "vers": "lymphome",
+   "type": "transverse",
+   "label": "ganglions"
+  },
+  {
+   "de": "smd",
+   "vers": "la",
+   "type": "transverse",
+   "label": "blastes"
+  },
+  {
+   "de": "neutropenie_med",
+   "vers": "agranulo",
+   "type": "retour",
+   "label": "fièvre"
+  },
+  {
+   "de": "reactionnelle",
+   "vers": "bacterie",
+   "type": "transverse",
+   "label": "foyer"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

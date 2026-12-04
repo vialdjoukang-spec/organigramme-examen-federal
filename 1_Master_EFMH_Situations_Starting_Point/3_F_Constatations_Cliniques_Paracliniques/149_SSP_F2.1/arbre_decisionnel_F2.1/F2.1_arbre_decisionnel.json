@@ -1,0 +1,631 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 149,
+  "code": "F2.1",
+  "titre": "Gaz du sang anormaux",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/3_F_Constatations_Cliniques_Paracliniques/149_SSP_F2.1/json_F2.1_à_Auditer",
+  "regle_or": "Le médecin lit la gazométrie en cinq étapes, calcule le trou anionique et la PaCO2 attendue, traite d'abord un choc, une acidocétose, une intoxication ou une hypercapnie décompensée, et n'attribue jamais une alcalose respiratoire hypoxémique à l'angoisse avant d'avoir exclu une embolie pulmonaire."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "La gazométrie artérielle du patient est anormale.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F2.1 · Gaz du sang",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Le pH dépend du rapport entre bicarbonates rénaux et PaCO2 ventilatoire ; l'oxygénation dépend des échanges alvéolo-capillaires.",
+     "si": "Le patient présente une acidose, une alcalose, une hypoxémie ou une hypercapnie sur la gazométrie.",
+     "geste": "Le médecin lit le pH, identifie le trouble primaire, vérifie la compensation, calcule le trou anionique et le gradient alvéolo-artériel, puis entre par le tri.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une production d'acide, une perte de bicarbonates, une hypoventilation ou un trouble des échanges dérèglent l'équilibre.",
+      "cascade": "Les tampons, le poumon puis le rein compensent partiellement.",
+      "consequence_cible": "Un trouble mixte peut masquer la gravité derrière un pH normal."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le trouble traduit-il un choc, une acidocétose, une intoxication, une hypercapnie décompensée ou une hypoxémie grave ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "pH · lactates · glycémie · PaCO2 · SpO2",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une acidose sévère avec dyspnée de Kussmaul, une hypercapnie avec somnolence ou une hypoxémie réfractaire imposent une réanimation immédiate.",
+     "si": "Le patient présente une respiration ample, des marbrures, une somnolence avec astérixis, une cyanose ou une SpO2 discordante.",
+     "geste": "Le médecin mesure lactates, glycémie, cétonémie, osmolalité et carboxyhémoglobine, ajuste l'oxygène et évalue la ventilation.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un choc, une cétogenèse, un toxique ou un épuisement respiratoire produisent un trouble grave.",
+      "cascade": "Les tampons s'épuisent et la compensation échoue.",
+      "consequence_cible": "Le pH extrême perturbe le cœur et le cerveau."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un choc, une acidocétose, un alcool toxique, une hypercapnie aiguë, un SDRA, un CO ou une embolie expliquent-ils la gazométrie ?",
+   "noeuds": [
+    {
+     "id": "lactique_a",
+     "type": "rouge",
+     "label": "Acidose lactique par hypoperfusion",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une acidose lactique avec marbrures et temps de recoloration allongé impose la recherche du choc et de sa cause.",
+     "si": "Le patient présente une hypotension, des marbrures des genoux, une douleur abdominale atroce ou une fièvre.",
+     "geste": "Le médecin remplit, administre les vasopresseurs, recherche sepsis, ischémie mésentérique ou rupture d'anévrisme et traite la cause.",
+     "src": "DX.3",
+     "mecanisme": {
+      "declencheur": "L'hypoperfusion prive les cellules d'oxygène.",
+      "cascade": "La glycolyse anaérobie produit du lactate.",
+      "consequence_cible": "L'acidose traduit la souffrance tissulaire."
+     }
+    },
+    {
+     "id": "acidocetose",
+     "type": "rouge",
+     "label": "Acidocétose diabétique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une acidose à trou anionique élevé avec hyperglycémie et cétonémie impose la réhydratation, le potassium et l'insuline IV.",
+     "si": "Le patient diabétique ou jeune présente polyurie, vomissements, douleur abdominale et respiration de Kussmaul.",
+     "geste": "Le médecin réhydrate par NaCl 0,9 %, corrige le potassium, débute l'insuline IV continue puis relaie par voie sous-cutanée.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le manque d'insuline active la cétogenèse hépatique.",
+      "cascade": "Les corps cétoniques consomment les bicarbonates.",
+      "consequence_cible": "La diurèse osmotique déshydrate et vide le potassium."
+     },
+     "traitement": {
+      "titre": "Tableau 4 — Protocole pharmacologique aigu et relais sous-cutané (Suisse)",
+      "colonnes": [
+       "Phase et molécule",
+       "Posologie et voie d'administration",
+       "Objectif thérapeutique",
+       "Précautions et contre-indications"
+      ],
+      "lignes": [
+       [
+        "NaCl 0,9 % IV (réhydratation)",
+        "1000 mL sur 1 h, puis 500 mL/h (2–4 h), puis 250 mL/h selon clinique",
+        "Restaurer volémie, débit de filtration glomérulaire et perfusion rénale",
+        "Réduire débit si insuffisance cardiaque ou rénale sévère ; ajouter G5 % dès glycémie < 14 mmol/L."
+       ],
+       [
+        "Chlorure de potassium (KCl) IV",
+        "20–40 mmol/h si K+ < 3,3 ; 20–30 mmol/L de perfusion si K+ 3,3–5,2",
+        "Maintenir K+ entre 4,0 et 5,0 mmol/L sous insulinothérapie",
+        "Ne jamais injecter en bolus IV direct (risque d'arrêt cardiaque) ; vérifier diurèse si K+ > 5,2."
+       ],
+       [
+        "Insuline rapide / asparte IVSE",
+        "0,1 UI/kg/h en perfusion continue IV (sans bolus adulte)",
+        "Supprimer lipolyse et cétogenèse (baisse cétones ≥ 0,5 mmol/L/h)",
+        "Contre-indiquée tant que K+ < 3,3 mmol/L ; chevauchement 1–2 h lors du relais SC."
+       ],
+       [
+        "Relais insuline basale + rapide SC",
+        "Schéma basal-bolus habituel ou adapté (glargine/dégludec + asparte)",
+        "Prévenir le rebond cétonique à l'arrêt de l'insuline IVSE",
+        "Exiger cétonémie < 0,6, pH > 7,30, HCO3- > 15–18 et alimentation reprise."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "alcools",
+     "type": "rouge",
+     "label": "Intoxication au méthanol ou à l'éthylène glycol",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une acidose à trou anionique élevé avec trou osmolaire impose le fomépizole et l'avis toxicologique.",
+     "si": "Le patient a ingéré un antigel ou un alcool frelaté et présente des troubles visuels ou une confusion.",
+     "geste": "Le médecin bloque l'alcool déshydrogénase par fomépizole ou éthanol, administre les cofacteurs, alcalinise et discute la dialyse.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'alcool déshydrogénase transforme le toxique en acides.",
+      "cascade": "L'acide formique ou glycolique bloque la respiration mitochondriale.",
+      "consequence_cible": "La rétine, le cerveau ou le rein se lèsent."
+     },
+     "traitement": {
+      "titre": "Protocole pharmacologique d'urgence suisse (Compendium.ch / Tox Info)",
+      "colonnes": [
+       "Intervention",
+       "Agent et posologie initiale",
+       "Ajustement en hémodialyse",
+       "Précaution majeure"
+      ],
+      "lignes": [
+       [
+        "Blocage ADH (1re ligne)",
+        "Fomépizole IV : 15 mg/kg sur 30 min, puis 10 mg/kg/12 h",
+        "Rapprocher à 10 mg/kg toutes les 4 h pendant la dialyse",
+        "Bien toléré ; éviter l'ébriété et l'hypoglycémie de l'éthanol"
+       ],
+       [
+        "Blocage ADH (secours)",
+        "Éthanol 10 % IV (cible 1,0–1,5 g/L = 22–33 mmol/L)",
+        "Doubler environ le débit d'entretien sous dialyse",
+        "Surveiller glycémie, dépression respiratoire et éthanolémie / 2 h"
+       ],
+       [
+        "Cofacteurs détoxifiants",
+        "Méthanol : Acide folinique 50 mg IV/6 h ; Éthylène glycol : B1 100–300 mg + B6 50–100 mg IV/6 h",
+        "Réadministrer dose après séance si besoin",
+        "Administrer la thiamine AVANT tout glucosé"
+       ],
+       [
+        "Alcalinisation adjuvante",
+        "Bicarbonate de sodium IV si pH < 7,25–7,30",
+        "Relais assuré par le bain bicarbonaté de dialyse",
+        "Surveiller kaliémie et calcémie ionisée"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "hypercapnie",
+     "type": "rouge",
+     "label": "Acidose respiratoire aiguë décompensée",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une hypercapnie avec pH bas et somnolence impose la ventilation non invasive ou l'intubation.",
+     "si": "Le patient s'épuise, devient somnolent, présente un astérixis et des sueurs.",
+     "geste": "Le médecin vise une saturation modérée chez le BPCO, débute la ventilation non invasive et intube si la conscience baisse.",
+     "src": "DX.13",
+     "mecanisme": {
+      "declencheur": "La ventilation alvéolaire chute.",
+      "cascade": "Le CO2 s'accumule plus vite que le rein ne compense.",
+      "consequence_cible": "L'acidose aiguë déprime la conscience."
+     }
+    },
+    {
+     "id": "sdra",
+     "type": "rouge",
+     "label": "Syndrome de détresse respiratoire aiguë",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une hypoxémie réfractaire avec infiltrats bilatéraux impose la ventilation protectrice en soins intensifs.",
+     "si": "Le patient septique ou polytraumatisé présente une détresse respiratoire avec hypoxémie sévère.",
+     "geste": "Le médecin élimine un OAP par échocardiographie et organise la ventilation protectrice en soins intensifs.",
+     "src": "DX.14",
+     "mecanisme": {
+      "declencheur": "La membrane alvéolo-capillaire se rompt.",
+      "cascade": "Les alvéoles se remplissent d'exsudat et perdent leur surfactant.",
+      "consequence_cible": "Le shunt vrai rend l'hypoxémie réfractaire à l'oxygène."
+     }
+    },
+    {
+     "id": "co",
+     "type": "rouge",
+     "label": "Intoxication au monoxyde de carbone",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une SpO2 normale avec céphalées et acidose lactique dans un lieu clos impose la mesure de la carboxyhémoglobine et l'oxygène à 100 %.",
+     "si": "Plusieurs personnes d'un même foyer présentent céphalées, nausées et malaise.",
+     "geste": "Le médecin administre l'oxygène à 100 %, mesure la carboxyhémoglobine et discute l'oxygénothérapie hyperbare.",
+     "src": "DX.15",
+     "mecanisme": {
+      "declencheur": "Le CO se fixe fortement à l'hémoglobine.",
+      "cascade": "Il bloque la cytochrome c oxydase.",
+      "consequence_cible": "Le cerveau et le cœur s'asphyxient malgré une saturation trompeuse."
+     }
+    },
+    {
+     "id": "ep",
+     "type": "rouge",
+     "label": "Embolie pulmonaire",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une hypoxémie avec hypocapnie et gradient alvéolo-artériel élevé impose la recherche d'une embolie pulmonaire.",
+     "si": "Le patient présente une dyspnée brutale, une tachycardie et une auscultation normale.",
+     "geste": "Le médecin calcule la probabilité clinique, demande D-dimères ou angio-scanner et anticoagule.",
+     "src": "DX.16",
+     "mecanisme": {
+      "declencheur": "Un caillot crée un espace mort et un shunt.",
+      "cascade": "L'hypoxémie stimule l'hyperventilation.",
+      "consequence_cible": "L'hypoxémie s'associe à une hypocapnie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Acidoses métaboliques",
+   "question": "Un salicylé, un lactate non hypoxique, une urémie ou une perte de bicarbonates expliquent-ils l'acidose ?",
+   "noeuds": [
+    {
+     "id": "salicyles",
+     "type": "profil",
+     "label": "Intoxication aux salicylés",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une alcalose respiratoire associée à une acidose métabolique avec PaCO2 inférieure à la valeur de Winter évoque une intoxication salicylée.",
+     "si": "Le patient a ingéré de l'aspirine et présente acouphènes, vomissements et polypnée.",
+     "geste": "Le médecin administre le charbon activé, alcalinise par bicarbonate, corrige le potassium et le glucose et discute la dialyse.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le salicylé stimule le centre respiratoire.",
+      "cascade": "Il découple la phosphorylation oxydative.",
+      "consequence_cible": "Le trouble acido-basique devient mixte."
+     },
+     "traitement": {
+      "titre": "Tableau 4 — Protocole thérapeutique pharmacologique aigu (Suisse / Compendium.ch)",
+      "colonnes": [
+       "Médicament",
+       "Indication",
+       "Posologie / préparation pratique",
+       "Surveillance et contre-indication"
+      ],
+      "lignes": [
+       [
+        "Charbon activé PO",
+        "Ingestion < 1–2 h (ou retardée si forme gastrorésistante)",
+        "50 g PO chez l'adulte (1 g/kg enfant) en suspension aqueuse",
+        "Contre-indiqué si troubles de conscience sans intubation (risque inhalation)."
+       ],
+       [
+        "Bicarbonate de sodium IV",
+        "Salicylémie > 300–350 mg/L ou patient symptomatique",
+        "Bolus 1–2 mmol/kg IV puis 150 mmol NaHCO3 dans 850 mL G5 % à 150–250 mL/h",
+        "Stopper/ralentir si pH sanguin > 7,55 ou surcharge pulmonaire (OAP)."
+       ],
+       [
+        "Chlorure de potassium (KCl) IV",
+        "Systématique dès K+ < 4,5 mmol/L et diurèse conservée",
+        "20–40 mmol de KCl par litre de perfusion alcalinisante",
+        "Ne jamais injecter en bolus direct ; indispensable pour alcaliniser les urines."
+       ],
+       [
+        "Glucose IV (G5 % / G10 %) & Lorazépam",
+        "Troubles neurologiques (neuroglycopénie) ou convulsions",
+        "G5 % en continu (+/- bolus G10–20 %) ; Lorazépam 2–4 mg IV si crise convulsive",
+        "Éviter toute sédation respiratoire hors contrôle convulsif."
+       ]
+      ],
+      "fichier": "DX.17.json"
+     }
+    },
+    {
+     "id": "lactique_b",
+     "type": "profil",
+     "label": "Acidose lactique sans hypoperfusion",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une acidose lactique sous metformine avec insuffisance rénale ou chez un insuffisant hépatique relève d'une cause de type B.",
+     "si": "Le patient diabétique sous metformine, déshydraté ou insuffisant rénal, présente vomissements et polypnée.",
+     "geste": "Le médecin élimine une cause occulte de type A, arrête la metformine et discute l'épuration extrarénale.",
+     "src": "DX.9",
+     "mecanisme": {
+      "declencheur": "La metformine accumulée bloque le complexe I mitochondrial.",
+      "cascade": "Le foie défaillant ne recycle plus le lactate.",
+      "consequence_cible": "Le lactate s'accumule sans choc."
+     }
+    },
+    {
+     "id": "uremique",
+     "type": "profil",
+     "label": "Acidose urémique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une acidose à trou anionique élevé chez un insuffisant rénal sévère relève d'une cause urémique après exclusion des autres.",
+     "si": "Le patient insuffisant rénal présente fatigue, nausées et polypnée.",
+     "geste": "Le médecin exclut lactates, cétones et toxiques, administre le bicarbonate et discute la dialyse.",
+     "src": "DX.8",
+     "mecanisme": {
+      "declencheur": "Le rein produit moins d'ammonium.",
+      "cascade": "Les acides fixes s'accumulent quand le débit de filtration chute.",
+      "consequence_cible": "Le trou anionique augmente."
+     }
+    },
+    {
+     "id": "hyperchlorique",
+     "type": "profil",
+     "label": "Acidose hyperchlorémique à trou anionique normal",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une acidose à trou anionique normal fait rechercher une diarrhée ou une acidose tubulaire.",
+     "si": "Le patient présente une diarrhée abondante ou une anomalie rénale tubulaire.",
+     "geste": "Le médecin calcule le trou anionique urinaire, corrige les pertes et administre le bicarbonate selon la cause.",
+     "src": "DX.7",
+     "mecanisme": {
+      "declencheur": "Les bicarbonates se perdent par l'intestin ou le rein.",
+      "cascade": "Le chlore les remplace pour garder l'électroneutralité.",
+      "consequence_cible": "Le trou anionique reste normal."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Hypoxémies et hypercapnie chronique",
+   "question": "Une pneumonie, une méthémoglobinémie ou une BPCO expliquent-elles l'anomalie de l'oxygénation ou du CO2 ?",
+   "noeuds": [
+    {
+     "id": "pneumonie",
+     "type": "profil",
+     "label": "Hypoxémie sur pneumonie",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une hypoxémie normocapnique avec fièvre et foyer auscultatoire signe une pneumonie.",
+     "si": "Le patient fébrile tousse, présente des crépitants localisés et une saturation basse.",
+     "geste": "Le médecin demande la radiographie, oxygène, débute l'antibiothérapie et évalue la gravité.",
+     "src": "DX.6",
+     "mecanisme": {
+      "declencheur": "L'exsudat comble les alvéoles.",
+      "cascade": "Le sang traverse des alvéoles non ventilées.",
+      "consequence_cible": "L'hypoxémie de shunt répond mal aux faibles débits d'oxygène."
+     }
+    },
+    {
+     "id": "methemoglobine",
+     "type": "profil",
+     "label": "Méthémoglobinémie acquise",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une cyanose ardoisée avec SpO2 basse réfractaire à l'oxygène et PaO2 normale impose la mesure de la méthémoglobine.",
+     "si": "Le patient présente une cyanose après un anesthésique local, la dapsone ou des nitrites.",
+     "geste": "Le médecin mesure la méthémoglobine, arrête l'agent oxydant et administre le bleu de méthylène.",
+     "src": "DX.11",
+     "mecanisme": {
+      "declencheur": "Le fer de l'hémoglobine passe à l'état ferrique.",
+      "cascade": "Il ne fixe plus l'oxygène et retient celui qu'il porte.",
+      "consequence_cible": "Les tissus souffrent d'hypoxie malgré une PaO2 normale."
+     }
+    },
+    {
+     "id": "bpco",
+     "type": "profil",
+     "label": "Acidose respiratoire chronique compensée",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une hypercapnie avec bicarbonates élevés et pH presque normal signe une BPCO compensée.",
+     "si": "Le patient BPCO présente des céphalées matinales, une somnolence diurne et un thorax distendu.",
+     "geste": "Le médecin vise une saturation modérée, arrête les sédatifs et discute la ventilation non invasive nocturne.",
+     "src": "DX.1",
+     "mecanisme": {
+      "declencheur": "La ventilation alvéolaire baisse chroniquement.",
+      "cascade": "Le rein retient les bicarbonates.",
+      "consequence_cible": "Le pH se normalise presque malgré l'hypercapnie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Alcaloses",
+   "question": "Une perte digestive, un diurétique ou une hyperventilation expliquent-ils l'alcalose ?",
+   "noeuds": [
+    {
+     "id": "digestive",
+     "type": "profil",
+     "label": "Alcalose métabolique par pertes digestives hautes",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une alcalose hypochlorémique avec hypokaliémie fait rechercher des vomissements ou une aspiration gastrique.",
+     "si": "Le patient vomit de façon répétée, porte une sonde gastrique ou présente des signes de boulimie.",
+     "geste": "Le médecin réhydrate par NaCl 0,9 % avec potassium et traite la cause des vomissements.",
+     "src": "DX.4",
+     "mecanisme": {
+      "declencheur": "Les vomissements font perdre de l'acide chlorhydrique.",
+      "cascade": "L'hypovolémie pousse le rein à retenir les bicarbonates.",
+      "consequence_cible": "L'hypokaliémie entretient l'alcalose."
+     }
+    },
+    {
+     "id": "diuretiques",
+     "type": "profil",
+     "label": "Alcalose métabolique sous diurétiques",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une alcalose avec hypokaliémie sous thiazide ou diurétique de l'anse relève d'un ajustement du traitement.",
+     "si": "Le patient traité par diurétique présente crampes, faiblesse ou toxicité digitalique.",
+     "geste": "Le médecin évalue la volémie, réduit le diurétique et corrige le potassium.",
+     "src": "DX.5",
+     "mecanisme": {
+      "declencheur": "Le diurétique contracte le volume extracellulaire.",
+      "cascade": "L'aldostérone stimule la sécrétion d'ions H+ et de potassium.",
+      "consequence_cible": "L'alcalose et l'hypokaliémie s'entretiennent."
+     }
+    },
+    {
+     "id": "psychogene",
+     "type": "profil",
+     "label": "Alcalose respiratoire par hyperventilation psychogène",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une alcalose respiratoire avec SpO2 normale, auscultation claire et contexte de stress relève d'une hyperventilation après exclusion d'une embolie.",
+     "si": "Le patient au repos ressent une soif d'air, des paresthésies péribuccales et une anxiété.",
+     "geste": "Le médecin exclut embolie, acidose et salicylés, explique l'hypocapnie et propose une prise en charge de l'anxiété.",
+     "src": "DX.2",
+     "mecanisme": {
+      "declencheur": "L'anxiété accélère la respiration.",
+      "cascade": "Le CO2 baisse et le pH monte.",
+      "consequence_cible": "Le calcium ionisé baisse et les paresthésies apparaissent."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "patient stable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas d'acidose métabolique"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "oxygénation normale"
+  },
+  {
+   "de": "lactique_a",
+   "vers": "lactique_b",
+   "type": "transverse",
+   "label": "perfusion conservée"
+  },
+  {
+   "de": "acidocetose",
+   "vers": "alcools",
+   "type": "transverse",
+   "label": "trou osmolaire"
+  },
+  {
+   "de": "salicyles",
+   "vers": "alcools",
+   "type": "transverse",
+   "label": "acouphènes"
+  },
+  {
+   "de": "bpco",
+   "vers": "hypercapnie",
+   "type": "retour",
+   "label": "pH bas"
+  },
+  {
+   "de": "sdra",
+   "vers": "pneumonie",
+   "type": "transverse",
+   "label": "infiltrats bilatéraux"
+  },
+  {
+   "de": "co",
+   "vers": "methemoglobine",
+   "type": "transverse",
+   "label": "couleur du sang"
+  },
+  {
+   "de": "psychogene",
+   "vers": "ep",
+   "type": "retour",
+   "label": "gradient élevé"
+  },
+  {
+   "de": "psychogene",
+   "vers": "salicyles",
+   "type": "transverse",
+   "label": "trouble mixte"
+  },
+  {
+   "de": "uremique",
+   "vers": "hyperchlorique",
+   "type": "transverse",
+   "label": "trou anionique"
+  },
+  {
+   "de": "digestive",
+   "vers": "diuretiques",
+   "type": "transverse",
+   "label": "chlore urinaire"
+  },
+  {
+   "de": "lactique_b",
+   "vers": "uremique",
+   "type": "transverse",
+   "label": "metformine"
+  }
+ ]
+}

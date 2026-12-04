@@ -1,0 +1,554 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 129,
+  "code": "S9.13",
+  "titre": "Usage non médical de substances, addictions",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/129_SSP_S9.13/json_S9.13_à_Auditer",
+  "regle_or": "Le médecin libère d'abord les voies aériennes, titre la naloxone dans l'overdose opioïde, donne la thiamine avant tout glucose chez l'alcoolique, écarte la dissection aortique sous cocaïne et l'alcool frelaté, puis évalue l'addiction sans jugement et propose sevrage, substitution et prévention de la rechute."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consomme une substance ou pratique un jeu de façon problématique.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.13 · Addictions",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un usage problématique traduit une intoxication aiguë, un sevrage, une dépendance chronique ou une addiction comportementale.",
+     "si": "Le patient, l'entourage ou les secours signalent une consommation de tabac, d'alcool, de drogues, de médicaments, de jeux ou de stéroïdes.",
+     "geste": "Le médecin précise le produit, la voie, la dose, l'heure de la dernière prise, les complications et la motivation, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "La substance ou le jeu active le circuit dopaminergique de la récompense.",
+      "cascade": "La tolérance et la dépendance s'installent.",
+      "consequence_cible": "L'intoxication, le sevrage et les complications menacent la santé."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une intoxication ou un sevrage menacent-ils la vie maintenant ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Voies aériennes · glycémie · pupilles · ECG · trou osmolaire",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un coma avec bradypnée, des convulsions, une douleur thoracique sous cocaïne ou une acidose inexpliquée imposent la réanimation immédiate.",
+     "si": "Le patient est inconscient, respire lentement, convulse, a mal au thorax ou présente des troubles visuels après une boisson suspecte.",
+     "geste": "Le médecin libère les voies aériennes, mesure la glycémie, examine les pupilles, réalise l'ECG et calcule le trou osmolaire et le trou anionique.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Le produit déprime la respiration, excite le cœur ou empoisonne les mitochondries.",
+      "cascade": "L'hypoxie, l'arythmie ou l'acidose s'installent.",
+      "consequence_cible": "Le décès survient en quelques minutes à quelques heures."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences toxiques",
+   "question": "Une overdose opioïde, un delirium tremens, un coma au GHB, une complication de la cocaïne ou un alcool frelaté menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "overdose",
+     "type": "rouge",
+     "label": "Overdose aiguë aux opioïdes",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un coma calme avec myosis serré et bradypnée signe l'overdose opioïde et impose la naloxone titrée.",
+     "si": "Le patient est retrouvé inconscient, respire lentement, a les pupilles en pointe d'épingle.",
+     "geste": "Le médecin ventile au masque avec oxygène, mesure la glycémie, titre la naloxone et surveille au moins quatre à six heures pour la re-morphinisation.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les opioïdes activent les récepteurs mu du complexe pré-Bötzinger.",
+      "cascade": "La réponse ventilatoire au CO2 disparaît.",
+      "consequence_cible": "L'apnée et l'arrêt cardiaque surviennent."
+     }
+    },
+    {
+     "id": "dt",
+     "type": "rouge",
+     "label": "Delirium tremens et convulsions de sevrage alcoolique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une confusion avec tremblements, hallucinations et fièvre après l'arrêt de l'alcool signe un delirium tremens.",
+     "si": "Le patient alcoolique, deux à trois jours après l'arrêt, tremble, transpire, voit des insectes et convulse.",
+     "geste": "Le médecin donne la thiamine IV avant tout glucose, titre le diazépam IV jusqu'au calme et corrige l'hydratation et les électrolytes.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'arrêt de l'alcool libère une tempête glutamatergique et noradrénergique.",
+      "cascade": "Le cortex devient hyperexcitable.",
+      "consequence_cible": "Les convulsions et le delirium menacent la vie."
+     }
+    },
+    {
+     "id": "ghb",
+     "type": "rouge",
+     "label": "Coma brutal au GHB ou GBL",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un coma brutal en milieu festif avec bradycardie et réveil rapide évoque le GHB et fait rechercher une soumission chimique.",
+     "si": "Le patient s'effondre lors d'une fête, devient comateux, puis se réveille brusquement agité quelques heures plus tard.",
+     "geste": "Le médecin mesure la glycémie, place en PLS, protège les voies aériennes, intube si nécessaire et teste la naloxone si une co-intoxication opioïde est suspecte.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le GHB active massivement les récepteurs GABA-B.",
+      "cascade": "Le GBL se transforme en GHB en quelques minutes.",
+      "consequence_cible": "Le coma et l'inhalation menacent la vie ; aucun antidote n'existe."
+     }
+    },
+    {
+     "id": "cocaine_cv",
+     "type": "rouge",
+     "label": "Infarctus ou dissection aortique sous cocaïne",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur thoracique après cocaïne impose d'écarter une dissection aortique avant tout antithrombotique.",
+     "si": "Le patient ressent une douleur thoracique oppressante ou déchirante après une prise de cocaïne, avec hypertension et tachycardie.",
+     "geste": "Le médecin donne les benzodiazépines IV et la trinitrine, évite les bêtabloquants purs, demande l'angio-CT si une dissection est possible et traite le SCA confirmé.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La cocaïne provoque un vasospasme alpha-1 et augmente les besoins en oxygène.",
+      "cascade": "Les pics hypertensifs déchirent l'intima de l'aorte.",
+      "consequence_cible": "L'infarctus ou la dissection menacent la vie."
+     }
+    },
+    {
+     "id": "methanol",
+     "type": "rouge",
+     "label": "Intoxication au méthanol ou à l'éthylène glycol",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un trou osmolaire élevé avec acidose à trou anionique élevé impose le fomépizole sans attendre le dosage.",
+     "si": "Le patient a bu un alcool frelaté ou un antigel et présente troubles visuels, acidose ou insuffisance rénale.",
+     "geste": "Le médecin calcule trou osmolaire et trou anionique, débute le fomépizole IV immédiatement et organise l'hémodialyse selon les critères.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le méthanol se transforme en acide formique et l'éthylène glycol en oxalate.",
+      "cascade": "L'acide formique bloque les mitochondries du nerf optique.",
+      "consequence_cible": "La cécité, l'insuffisance rénale et la mort menacent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Usages à risque aigu",
+   "question": "Les opioïdes, les gaz et solvants ou les stimulants exposent-ils à des complications urgentes ?",
+   "noeuds": [
+    {
+     "id": "opioides",
+     "type": "profil",
+     "label": "Trouble de l'usage des opioïdes",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dépendance à l'héroïne, au fentanyl ou aux opioïdes prescrits impose un traitement de substitution.",
+     "si": "Le patient consomme quotidiennement des opioïdes et présente un sevrage avec mydriase, bâillements et diarrhée entre les prises.",
+     "geste": "Le médecin précise l'heure de la dernière prise, induit la buprénorphine-naloxone quand le score COWS l'autorise ou débute la méthadone sous supervision, et remet de la naloxone.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les récepteurs mu se raréfient et l'AMP cyclique augmente.",
+      "cascade": "L'arrêt libère une hyperactivité noradrénergique du locus cœruleus.",
+      "consequence_cible": "Le sevrage pousse à reconsommer."
+     }
+    },
+    {
+     "id": "gaz",
+     "type": "profil",
+     "label": "Abus de protoxyde d'azote, de solvants ou de GHB",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une ataxie avec paresthésies chez un jeune consommateur de gaz hilarant évoque une myélopathie par carence en B12.",
+     "si": "Le patient jeune inhale du protoxyde d'azote ou des solvants et présente des fourmillements et une marche instable.",
+     "geste": "Le médecin fait arrêter le produit, administre la vitamine B12, recherche une thrombose et surveille le sevrage du GHB.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le protoxyde d'azote oxyde le cobalt de la vitamine B12.",
+      "cascade": "La méthionine synthétase se bloque et la myéline se dégrade.",
+      "consequence_cible": "La myéloneuropathie s'installe."
+     }
+    },
+    {
+     "id": "stimulants",
+     "type": "profil",
+     "label": "Trouble de l'usage de la cocaïne et des stimulants",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une consommation régulière de cocaïne ou d'amphétamines avec agitation, douleur thoracique ou crash dysphorique relève d'un usage à risque.",
+     "si": "Le patient passe de prises festives à des prises régulières, dépense beaucoup et présente palpitations ou épisodes paranoïaques.",
+     "geste": "Le médecin calme l'agitation par benzodiazépines, traite un QRS élargi par bicarbonate et accompagne le crash par le repos et la réhydratation.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La cocaïne bloque la recapture des monoamines.",
+      "cascade": "La stimulation alpha-1 et bêta-1 crée un vasospasme et une tachycardie.",
+      "consequence_cible": "L'ischémie, l'arythmie et la psychose surviennent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Dépendances chroniques aux substances",
+   "question": "Le tabac, l'alcool, le cannabis ou les benzodiazépines entretiennent-ils une dépendance ?",
+   "noeuds": [
+    {
+     "id": "alcool",
+     "type": "profil",
+     "label": "Trouble de l'usage de l'alcool",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un score AUDIT-C positif ou des signes biologiques d'alcool font rechercher une consommation à risque ou une dépendance.",
+     "si": "Le patient boit chaque jour, a perdu le contrôle, présente des GGT ou un VGM élevés ou tremble le matin.",
+     "geste": "Le médecin dépiste par AUDIT-C, prévient le Gayet-Wernicke par la thiamine, traite le sevrage selon le CIWA-Ar et maintient l'abstinence par acamprosate.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'éthanol potentialise le GABA-A et inhibe les récepteurs NMDA.",
+      "cascade": "La tolérance s'installe.",
+      "consequence_cible": "L'arrêt brutal libère une hyperexcitabilité glutamatergique."
+     }
+    },
+    {
+     "id": "tabac",
+     "type": "profil",
+     "label": "Tabagisme et dépendance à la nicotine",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un fumeur avec un score de Fagerström élevé bénéficie d'une substitution combinée ou de la varénicline.",
+     "si": "Le patient fume chaque jour, allume sa première cigarette au réveil et échoue à arrêter seul.",
+     "geste": "Le médecin calcule les paquets-années, propose patch et forme orale combinés, la varénicline ou le bupropion, et pose un patch dès l'hospitalisation.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La nicotine active les récepteurs alpha4-bêta2 en quelques secondes.",
+      "cascade": "Le noyau accumbens libère la dopamine.",
+      "consequence_cible": "Les récepteurs se multiplient et la dépendance s'installe."
+     }
+    },
+    {
+     "id": "cannabis",
+     "type": "profil",
+     "label": "Trouble de l'usage du cannabis",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une consommation quotidienne avec apathie, baisse scolaire ou vomissements cycliques signe un trouble de l'usage du cannabis.",
+     "si": "L'adolescent fume dès le matin, décroche à l'école ou consulte pour des vomissements soulagés par les douches chaudes.",
+     "geste": "Le médecin réhydrate l'hyperémèse, rassure l'attaque de panique, hospitalise une psychose induite et accompagne le sevrage.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le THC active les récepteurs CB1 de l'hippocampe et du cortex.",
+      "cascade": "La mémoire et la motivation s'altèrent.",
+      "consequence_cible": "La maturation cérébrale de l'adolescent souffre."
+     }
+    },
+    {
+     "id": "bzd",
+     "type": "profil",
+     "label": "Dépendance aux benzodiazépines et Z-drugs",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des renouvellements automatiques de benzodiazépines pendant des années signent une dépendance.",
+     "si": "Le patient âgé prend chaque soir un somnifère depuis des années et panique à l'idée d'arrêter.",
+     "geste": "Le médecin calcule l'équivalent diazépam, remplace une molécule courte par le diazépam et décroît par paliers lents, et réintroduit la dose en cas de sevrage accidentel.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les benzodiazépines potentialisent le GABA-A.",
+      "cascade": "Les récepteurs se désensibilisent avec le temps.",
+      "consequence_cible": "L'arrêt brutal provoque anxiété, insomnie et convulsions."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Addictions comportementales et mésusages à visée corporelle",
+   "question": "Le jeu, les stéroïdes, les laxatifs, les diurétiques ou les hormones thyroïdiennes entretiennent-ils le problème ?",
+   "noeuds": [
+    {
+     "id": "jeu",
+     "type": "profil",
+     "label": "Trouble du jeu d'argent ou du jeu vidéo",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des pertes croissantes, le désir de se refaire et des mensonges signent un trouble du jeu.",
+     "si": "Le patient joue en ligne ou au casino, cache ses dettes ou passe ses nuits sur des jeux vidéo.",
+     "geste": "Le médecin évalue le risque suicidaire, active l'exclusion volontaire selon la LJAr, oriente vers le désendettement et recherche un agoniste dopaminergique.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les récompenses intermittentes activent fortement la dopamine.",
+      "cascade": "Les quasi-gains activent la récompense presque autant qu'une victoire.",
+      "consequence_cible": "Le joueur poursuit malgré les pertes."
+     }
+    },
+    {
+     "id": "steroides",
+     "type": "profil",
+     "label": "Mésusage de stéroïdes anabolisants",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une prise de masse rapide avec acné, gynécomastie et atrophie testiculaire évoque des stéroïdes anabolisants.",
+     "si": "Le sportif gagne vite du muscle, présente une acné, une irritabilité, une gynécomastie ou une infertilité.",
+     "geste": "Le médecin questionne sans juger, fait arrêter les stéroïdes, contrôle l'hématocrite et surveille l'hypogonadisme après l'arrêt.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les androgènes freinent massivement LH et FSH.",
+      "cascade": "L'aromatisation produit de l'œstradiol.",
+      "consequence_cible": "L'atrophie testiculaire, la gynécomastie et la polyglobulie apparaissent."
+     }
+    },
+    {
+     "id": "laxatifs",
+     "type": "profil",
+     "label": "Mésusage de laxatifs, de diurétiques ou d'hormones thyroïdiennes",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hypokaliémie avec alcalose normotensive fait rechercher un mésusage caché de diurétiques ou de laxatifs.",
+     "si": "Le patient, souvent atteint d'un trouble alimentaire, présente une faiblesse, des œdèmes de rebond ou une tachycardie inexpliquée.",
+     "geste": "Le médecin corrige l'hypokaliémie sévère sous scope, dose le chlore urinaire et les diurétiques urinaires, et encadre l'arrêt progressif.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les diurétiques font perdre chlore et potassium.",
+      "cascade": "L'arrêt brutal entretient un hyperaldostéronisme.",
+      "consequence_cible": "Les œdèmes de rebond poussent à reprendre le produit."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "constantes stables"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de complication aiguë"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucune substance psychoactive"
+  },
+  {
+   "de": "overdose",
+   "vers": "ghb",
+   "type": "transverse",
+   "label": "myosis ou réveil brutal"
+  },
+  {
+   "de": "dt",
+   "vers": "methanol",
+   "type": "transverse",
+   "label": "trou osmolaire"
+  },
+  {
+   "de": "cocaine_cv",
+   "vers": "stimulants",
+   "type": "transverse",
+   "label": "douleur thoracique"
+  },
+  {
+   "de": "opioides",
+   "vers": "overdose",
+   "type": "retour",
+   "label": "bradypnée"
+  },
+  {
+   "de": "alcool",
+   "vers": "dt",
+   "type": "retour",
+   "label": "sevrage sévère"
+  },
+  {
+   "de": "gaz",
+   "vers": "ghb",
+   "type": "transverse",
+   "label": "GHB"
+  },
+  {
+   "de": "bzd",
+   "vers": "overdose",
+   "type": "transverse",
+   "label": "co-intoxication"
+  },
+  {
+   "de": "cannabis",
+   "vers": "stimulants",
+   "type": "transverse",
+   "label": "psychose induite"
+  },
+  {
+   "de": "tabac",
+   "vers": "alcool",
+   "type": "transverse",
+   "label": "co-dépendance"
+  },
+  {
+   "de": "jeu",
+   "vers": "bzd",
+   "type": "transverse",
+   "label": "agoniste dopaminergique"
+  },
+  {
+   "de": "laxatifs",
+   "vers": "steroides",
+   "type": "transverse",
+   "label": "image corporelle"
+  }
+ ]
+}

@@ -1,0 +1,638 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 132,
+  "code": "F1.3",
+  "titre": "Anomalies à l'auscultation",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/3_F_Constatations_Cliniques_Paracliniques/132_SSP_F1.3/json_F1.3_à_Auditer",
+  "regle_or": "Le médecin reconnaît d'abord à l'oreille le pneumothorax compressif, la tamponnade, l'œdème pulmonaire, l'asthme aigu grave silencieux et le silence abdominal de l'ischémie mésentérique, cherche une endocardite devant tout souffle fébrile nouveau, puis rattache chaque bruit à son organe avant de le dire fonctionnel."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le médecin entend un bruit anormal ou un silence inattendu au stéthoscope.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "F1.3 · Anomalies auscultatoires",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un bruit anormal traduit une urgence vitale, une atteinte pulmonaire, une valvulopathie, une sténose vasculaire, un iléus ou un souffle fonctionnel.",
+     "si": "Le médecin entend des crépitants, des sibilances, un souffle, des bruits assourdis ou un silence au thorax, au cou ou à l'abdomen.",
+     "geste": "Le médecin localise le bruit, précise son temps, son caractère et le contexte, mesure SpO2 et pression, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un flux turbulent, une sécrétion, un épanchement ou une immobilité modifient la transmission sonore.",
+      "cascade": "Le bruit naît du passage de l'air ou du sang à travers un obstacle.",
+      "consequence_cible": "Le bruit oriente vers l'organe atteint."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le bruit ou le silence signalent-ils une détresse vitale ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "SpO2 · pression · jugulaires · silence unilatéral · douleur disproportionnée",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un silence unilatéral avec choc, des bruits du cœur assourdis avec jugulaires turgescentes, un silence thoracique de l'asthmatique ou une douleur abdominale atroce avec silence imposent l'urgence.",
+     "si": "Le patient est en détresse respiratoire, hypotendu, présente des jugulaires turgescentes ou une douleur abdominale violente avec un ventre souple.",
+     "geste": "Le médecin mesure SpO2, pression et fréquence, regarde les jugulaires, compare les deux hémithorax, réalise l'échographie au lit et agit avant l'imagerie lourde.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Un épanchement compressif, un bronchospasme extrême ou une ischémie bloquent la fonction de l'organe.",
+      "cascade": "Le bruit normal disparaît ou change brutalement.",
+      "consequence_cible": "Le choc obstructif, l'asphyxie ou la nécrose menacent la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales",
+   "question": "Un pneumothorax compressif, une tamponnade, un œdème pulmonaire, un asthme aigu grave ou une ischémie mésentérique menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "pnothorax",
+     "type": "rouge",
+     "label": "Pneumothorax compressif",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un silence unilatéral avec choc impose l'exsufflation immédiate sans attendre la radiographie.",
+     "si": "Le patient présente une détresse respiratoire, un hémithorax silencieux et tympanique, une hypotension et des jugulaires turgescentes.",
+     "geste": "Le médecin donne l'oxygène à haut débit, exsuffle immédiatement à l'aiguille, puis pose un drain thoracique.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'air entre dans la plèvre sans pouvoir ressortir.",
+      "cascade": "La pression pleurale plicature les veines caves.",
+      "consequence_cible": "Le retour veineux s'effondre et le choc obstructif survient."
+     }
+    },
+    {
+     "id": "tamponnade",
+     "type": "rouge",
+     "label": "Tamponnade péricardique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des bruits du cœur assourdis avec jugulaires turgescentes et hypotension imposent la péricardiocentèse.",
+     "si": "Le patient hypotendu présente des jugulaires gonflées, des bruits du cœur lointains et un pouls paradoxal.",
+     "geste": "Le médecin confirme à l'échographie, réalise la péricardiocentèse échoguidée, transfère au bloc un hémopéricarde sur dissection et arrête l'anticoagulant.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le liquide péricardique égalise les pressions diastoliques.",
+      "cascade": "Le septum bombe vers le ventricule gauche à l'inspiration.",
+      "consequence_cible": "Le remplissage cardiaque s'effondre."
+     }
+    },
+    {
+     "id": "oap",
+     "type": "rouge",
+     "label": "Œdème aigu du poumon cardiogénique",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des crépitants bilatéraux ascendants avec orthopnée signent un œdème pulmonaire cardiogénique.",
+     "si": "Le patient étouffe en position couchée, transpire, présente des crépitants jusqu'aux sommets et parfois des sibilances.",
+     "geste": "Le médecin assoit le patient, débute la VNI, donne le furosémide IV et la trinitrine si la pression le permet, et admet en soins intensifs en cas de choc.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La pression capillaire pulmonaire dépasse la pression oncotique.",
+      "cascade": "Le plasma passe dans l'interstitium puis les alvéoles.",
+      "consequence_cible": "Les échanges gazeux s'effondrent."
+     }
+    },
+    {
+     "id": "aag",
+     "type": "rouge",
+     "label": "Asthme aigu grave avec silence auscultatoire",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un silence auscultatoire chez un asthmatique en détresse signale l'épuisement et non l'amélioration.",
+     "si": "L'asthmatique ne peut plus parler, présente un tirage, une tachycardie et un thorax qui ne siffle plus.",
+     "geste": "Le médecin nébulise salbutamol et ipratropium, donne les corticoïdes, ajoute le magnésium IV et prépare l'intubation si la PaCO2 remonte.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le bronchospasme, l'œdème et les bouchons muqueux ferment les bronches.",
+      "cascade": "Le débit d'air devient trop faible pour produire un son.",
+      "consequence_cible": "L'hypercapnie et l'arrêt respiratoire menacent."
+     }
+    },
+    {
+     "id": "mesenterique",
+     "type": "rouge",
+     "label": "Ischémie mésentérique aiguë",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur abdominale atroce avec ventre souple et silence auscultatoire chez un patient en fibrillation auriculaire impose l'angio-CT.",
+     "si": "Le patient âgé en fibrillation auriculaire hurle de douleur alors que son ventre reste souple et silencieux.",
+     "geste": "Le médecin demande l'angio-CT en urgence, anticoagule, adresse pour revascularisation et opère une nécrose.",
+     "src": "DX.18",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un embole occlut l'artère mésentérique supérieure.",
+      "cascade": "L'intestin devient ischémique et cesse de se contracter.",
+      "consequence_cible": "La nécrose, la péritonite et le choc surviennent tardivement."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Bruits pulmonaires",
+   "question": "Des crépitants, des sibilances, des ronchi ou un murmure diminué traduisent-ils une atteinte pulmonaire ?",
+   "noeuds": [
+    {
+     "id": "pneumonie",
+     "type": "profil",
+     "label": "Pneumonie communautaire",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un foyer de crépitants fins avec souffle tubaire chez un patient fébrile signe une pneumonie.",
+     "si": "Le patient présente fièvre, frissons, toux purulente, douleur pleurale et un foyer de crépitants.",
+     "geste": "Le médecin calcule le CRB-65, traite par amoxicilline en ambulatoire ou hospitalise et élargit l'antibiothérapie selon la gravité.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'exsudat inflammatoire remplit les alvéoles.",
+      "cascade": "La condensation transmet mieux les bruits bronchiques.",
+      "consequence_cible": "Les crépitants fins et le souffle tubaire apparaissent."
+     }
+    },
+    {
+     "id": "asthme",
+     "type": "profil",
+     "label": "Asthme bronchique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des sibilances expiratoires paroxystiques réversibles signent l'asthme.",
+     "si": "Le patient jeune ou atopique présente des crises de dyspnée sifflante, une toux nocturne ou à l'effort.",
+     "geste": "Le médecin confirme par spirométrie et adapte le traitement par paliers GINA avec budésonide-formotérol.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'inflammation éosinophilique rétrécit les bronches.",
+      "cascade": "L'air turbulent produit des sifflements à l'expiration.",
+      "consequence_cible": "Les crises alternent avec des périodes normales."
+     }
+    },
+    {
+     "id": "bpco",
+     "type": "profil",
+     "label": "BPCO",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un murmure vésiculaire diminué avec expiration prolongée chez un fumeur évoque une BPCO.",
+     "si": "Le fumeur présente une dyspnée progressive, une toux matinale et un thorax distendu.",
+     "geste": "Le médecin confirme par spirométrie, fait arrêter le tabac, prescrit les bronchodilatateurs de longue durée et traite l'exacerbation.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cloisons alvéolaires se détruisent.",
+      "cascade": "L'hyperinflation amortit la transmission sonore.",
+      "consequence_cible": "Le murmure diminue et l'expiration s'allonge."
+     }
+    },
+    {
+     "id": "fibrose",
+     "type": "profil",
+     "label": "Fibrose pulmonaire et pneumopathies interstitielles",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des crépitants secs télé-inspiratoires de type velcro aux bases signent une pneumopathie interstitielle fibrosante.",
+     "si": "Le patient âgé présente une dyspnée d'effort progressive, une toux sèche et un hippocratisme digital.",
+     "geste": "Le médecin demande le scanner haute résolution, discute en réunion multidisciplinaire et débute un antifibrosant dans la fibrose idiopathique.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'épithélium alvéolaire se répare de façon fibrotique.",
+      "cascade": "Les alvéoles collées se rouvrent brutalement en fin d'inspiration.",
+      "consequence_cible": "Les crépitants velcro apparaissent."
+     }
+    },
+    {
+     "id": "bronchite",
+     "type": "profil",
+     "label": "Bronchite aiguë",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des ronchi modifiés par la toux, sans foyer, chez un patient en bon état signent une bronchite aiguë.",
+     "si": "Le patient tousse depuis moins de trois semaines après un rhume, sans dyspnée ni fièvre prolongée.",
+     "geste": "Le médecin ne prescrit pas d'antibiotique, conseille l'hydratation et l'arrêt du tabac et réévalue si la fièvre dépasse quatre jours.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le virus provoque un œdème muqueux et une hypersécrétion.",
+      "cascade": "L'air bouscule les sécrétions mobiles.",
+      "consequence_cible": "Les ronchi changent après la toux."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Souffles cardiaques organiques",
+   "question": "Un souffle traduit-il une valvulopathie, une endocardite ou un shunt ?",
+   "noeuds": [
+    {
+     "id": "endocardite",
+     "type": "profil",
+     "label": "Endocardite infectieuse",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un souffle de régurgitation nouveau chez un patient fébrile impose trois paires d'hémocultures et l'échocardiographie.",
+     "si": "Le patient fébrile présente un souffle nouveau, des pétéchies, des faux panaris ou, s'il s'injecte des drogues, un souffle tricuspidien.",
+     "geste": "Le médecin prélève trois paires d'hémocultures avant l'antibiotique, réalise l'ETT puis l'ETO et adresse en chirurgie devant une insuffisance cardiaque ou un abcès.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les bactéries colonisent une valve.",
+      "cascade": "Les végétations détruisent la valve et emboliseent.",
+      "consequence_cible": "L'insuffisance valvulaire et les emboles menacent."
+     }
+    },
+    {
+     "id": "ra",
+     "type": "profil",
+     "label": "Rétrécissement aortique calcifié",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un souffle systolique éjectionnel rude irradiant aux carotides avec B2 diminué signe un rétrécissement aortique.",
+     "si": "Le patient âgé présente une dyspnée, un angor ou une syncope à l'effort.",
+     "geste": "Le médecin confirme par échocardiographie et adresse pour TAVI ou remplacement valvulaire dès l'apparition des symptômes.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La valve calcifiée rétrécit l'orifice aortique.",
+      "cascade": "Le ventricule gauche s'épaissit pour vaincre l'obstacle.",
+      "consequence_cible": "L'angor, la syncope et l'insuffisance cardiaque apparaissent."
+     }
+    },
+    {
+     "id": "im",
+     "type": "profil",
+     "label": "Insuffisance mitrale",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un souffle holosystolique apexien irradiant à l'aisselle signe une insuffisance mitrale.",
+     "si": "Le patient présente une dyspnée d'effort, une fatigue et des palpitations sur fibrillation auriculaire.",
+     "geste": "Le médecin confirme par échocardiographie, adresse pour réparation une IM primaire sévère, optimise le traitement de l'IC dans l'IM secondaire et anticoagule la FA.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La valve mitrale fuit en systole.",
+      "cascade": "L'oreillette et le ventricule gauches se dilatent.",
+      "consequence_cible": "Une FEVG à 60 % signale déjà une dysfonction."
+     }
+    },
+    {
+     "id": "ia",
+     "type": "profil",
+     "label": "Insuffisance aortique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un souffle diastolique aspiratif au bord sternal gauche avec pression différentielle élargie signe une insuffisance aortique.",
+     "si": "Le patient reste longtemps asymptomatique puis présente une dyspnée, ou une IA aiguë survient sur endocardite ou dissection.",
+     "geste": "Le médecin opère en urgence l'IA aiguë, opère l'IA chronique sévère symptomatique ou avec dysfonction et contrôle la pression dans le syndrome de Marfan.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le sang reflue de l'aorte vers le ventricule en diastole.",
+      "cascade": "Le ventricule gauche se dilate.",
+      "consequence_cible": "Le ventricule finit par défaillir."
+     }
+    },
+    {
+     "id": "canal",
+     "type": "profil",
+     "label": "Persistance du canal artériel",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un souffle continu en tunnel sous-claviculaire gauche signe une persistance du canal artériel.",
+     "si": "Le patient présente un souffle continu, une pression différentielle large et parfois une dyspnée.",
+     "geste": "Le médecin adresse pour fermeture percutanée, traite l'insuffisance cardiaque et l'endartérite et recherche une HTAP.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le canal artériel reste ouvert après la naissance.",
+      "cascade": "Le sang passe de l'aorte vers l'artère pulmonaire en systole et en diastole.",
+      "consequence_cible": "La surcharge pulmonaire et l'HTAP s'installent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Souffles vasculaires, silence abdominal et souffles fonctionnels",
+   "question": "Un souffle carotidien, un iléus ou un débit cardiaque augmenté expliquent-ils le bruit ?",
+   "noeuds": [
+    {
+     "id": "carotide",
+     "type": "profil",
+     "label": "Sténose carotidienne athéroscléreuse",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un souffle cervical chez un patient vasculaire fait rechercher une sténose carotidienne par écho-Doppler.",
+     "si": "Le patient athéroscléreux présente un souffle cervical, parfois après un AIT ou un AVC mineur.",
+     "geste": "Le médecin réalise l'écho-Doppler, prescrit antiagrégant et statine et adresse pour endartériectomie une sténose symptomatique serrée.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La plaque rétrécit la carotide.",
+      "cascade": "Le flux accéléré devient turbulent.",
+      "consequence_cible": "Les emboles provoquent AIT et AVC."
+     }
+    },
+    {
+     "id": "ileus",
+     "type": "profil",
+     "label": "Iléus paralytique postopératoire ou métabolique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un silence abdominal avec distension après une chirurgie ou sous opioïdes signe un iléus paralytique.",
+     "si": "Le patient opéré n'émet plus de gaz ni de selles, son ventre se distend et il vomit.",
+     "geste": "Le médecin corrige les électrolytes, pose une sonde gastrique si besoin, réduit les opioïdes et exclut un obstacle mécanique.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le système sympathique et l'inflammation inhibent l'intestin.",
+      "cascade": "Les opioïdes bloquent l'acétylcholine entérique.",
+      "consequence_cible": "Le péristaltisme s'arrête et l'abdomen devient silencieux."
+     }
+    },
+    {
+     "id": "innocent",
+     "type": "profil",
+     "label": "Souffle fonctionnel ou innocent",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un souffle systolique doux, bref, inférieur à 3/6, sans symptôme, chez un enfant, une femme enceinte ou un patient anémique ou fébrile, reste fonctionnel.",
+     "si": "Le médecin entend un souffle systolique doux chez un enfant, une femme enceinte ou un patient fébrile, anémique ou hyperthyroïdien.",
+     "geste": "Le médecin rassure, traite l'anémie, l'hyperthyroïdie ou la fièvre et demande l'échocardiographie si le souffle est diastolique, holosystolique ou intense.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le débit cardiaque augmente ou la viscosité sanguine baisse.",
+      "cascade": "Le flux devient turbulent sans lésion valvulaire.",
+      "consequence_cible": "Le souffle disparaît avec la cause."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "constantes stables"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "poumons normaux"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "échocardiographie normale"
+  },
+  {
+   "de": "pnothorax",
+   "vers": "tamponnade",
+   "type": "transverse",
+   "label": "silence unilatéral"
+  },
+  {
+   "de": "oap",
+   "vers": "aag",
+   "type": "transverse",
+   "label": "asthme cardiaque"
+  },
+  {
+   "de": "asthme",
+   "vers": "aag",
+   "type": "retour",
+   "label": "silence auscultatoire"
+  },
+  {
+   "de": "bpco",
+   "vers": "asthme",
+   "type": "transverse",
+   "label": "réversibilité"
+  },
+  {
+   "de": "pneumonie",
+   "vers": "oap",
+   "type": "transverse",
+   "label": "crépitants bilatéraux"
+  },
+  {
+   "de": "fibrose",
+   "vers": "oap",
+   "type": "transverse",
+   "label": "crépitants secs"
+  },
+  {
+   "de": "bronchite",
+   "vers": "pneumonie",
+   "type": "transverse",
+   "label": "foyer fixe"
+  },
+  {
+   "de": "endocardite",
+   "vers": "ia",
+   "type": "transverse",
+   "label": "fièvre"
+  },
+  {
+   "de": "ra",
+   "vers": "carotide",
+   "type": "transverse",
+   "label": "irradiation cervicale"
+  },
+  {
+   "de": "im",
+   "vers": "oap",
+   "type": "retour",
+   "label": "rupture de cordage"
+  },
+  {
+   "de": "innocent",
+   "vers": "endocardite",
+   "type": "retour",
+   "label": "souffle fébrile nouveau"
+  },
+  {
+   "de": "ileus",
+   "vers": "mesenterique",
+   "type": "retour",
+   "label": "douleur disproportionnée"
+  }
+ ]
+}

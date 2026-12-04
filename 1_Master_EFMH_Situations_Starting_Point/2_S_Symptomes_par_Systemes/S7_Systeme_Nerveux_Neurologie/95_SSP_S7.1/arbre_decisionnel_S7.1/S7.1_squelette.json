@@ -1,0 +1,546 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 95,
+  "code": "S7.1",
+  "titre": "Troubles de l'équilibre, chutes",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S7_Systeme_Nerveux_Neurologie/95_SSP_S7.1/json_S7.1_à_Auditer",
+  "regle_or": "Le médecin sépare d'abord la chute mécanique de la syncope, recherche l'hématome sous-dural chez l'anticoagulé, l'AVC de la fosse postérieure et l'encéphalopathie de Wernicke, traite la fracture et la rhabdomyolyse d'un séjour au sol, puis corrige chaque facteur de chute."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient chute ou se plaint d'un trouble de l'équilibre.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S7.1 · Équilibre et chutes",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "L'équilibre repose sur la vision, la proprioception, le vestibule, le cervelet, la commande motrice et une perfusion cérébrale stable.",
+     "si": "Le patient tombe, se sent instable à la marche ou titube, de façon aiguë ou progressive.",
+     "geste": "Le médecin interroge un témoin sur la perte de connaissance, le temps passé au sol, les médicaments et les anticoagulants, examine la marche et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une entrée sensorielle, l'intégration cérébelleuse, la commande motrice ou la perfusion cérébrale défaillent.",
+      "cascade": "La compensation par les autres entrées s'épuise avec l'âge.",
+      "consequence_cible": "La chute survient quand plusieurs systèmes faiblissent ensemble."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La chute s'accompagne-t-elle d'une perte de connaissance, d'un traumatisme crânien sous anticoagulant, d'un séjour prolongé au sol ou d'un déficit aigu ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Témoin · ECG · anticoagulants · temps au sol",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une syncope sans prodrome, un traumatisme crânien sous anticoagulant ou un séjour au sol de plus d'une heure imposent une démarche urgente.",
+     "si": "Le patient est tombé sans prodrome, s'est cogné la tête sous anticoagulant, est resté longtemps au sol ou présente vertige intense, vomissements et impossibilité de tenir assis.",
+     "geste": "Le médecin réalise l'ECG, la glycémie et les orthostatiques, demande le scanner cérébral chez l'anticoagulé, dose CK et créatinine après un long séjour au sol et administre la thiamine en cas de confusion avec ataxie.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une cause cardiaque, hémorragique, ischémique ou carentielle peut provoquer la chute.",
+      "cascade": "Le séjour au sol détruit le muscle et refroidit le patient.",
+      "consequence_cible": "La chute devient un marqueur d'une maladie grave ou crée sa propre complication."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une syncope cardiaque, un AVC de la fosse postérieure, un hématome sous-dural, une fracture ou une encéphalopathie expliquent-ils la chute ?",
+   "noeuds": [
+    {
+     "id": "cardiaque",
+     "type": "rouge",
+     "label": "Syncope cardiaque",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une chute brutale sans prodrome avec plaie du menton, à l'effort ou couché, impose le monitoring et l'ECG.",
+     "si": "Le patient tombe brutalement sans prodrome, parfois à l'effort ou en position couchée, et se blesse au visage.",
+     "geste": "Le médecin réalise l'ECG, monitore le rythme, traite une bradycardie extrême par atropine ou stimulation et une torsade de pointes par magnésium.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un trouble du rythme ou un obstacle à l'éjection arrête la perfusion cérébrale.",
+      "cascade": "Six à huit secondes sans perfusion suffisent.",
+      "consequence_cible": "La perte de connaissance et la chute surviennent sans prodrome."
+     }
+    },
+    {
+     "id": "avc",
+     "type": "rouge",
+     "label": "AVC du cervelet ou du tronc",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un vertige brutal avec vomissements, céphalée occipitale et impossibilité de tenir assis impose l'imagerie et la filière AVC.",
+     "si": "Le patient ressent brutalement un vertige intense, vomit, a mal à la nuque et ne tient plus assis.",
+     "geste": "Le médecin appelle la filière AVC, organise la thrombolyse dans les 4 h 30 ou contrôle la pression en cas d'hémorragie, et surveille l'œdème cérébelleux.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une artère vertébro-basilaire s'occlut ou saigne.",
+      "cascade": "L'œdème cérébelleux grossit dans une fosse postérieure étroite.",
+      "consequence_cible": "Le quatrième ventricule se comprime et l'engagement menace."
+     }
+    },
+    {
+     "id": "hsd",
+     "type": "rouge",
+     "label": "Hématome sous-dural",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une confusion ou des chutes répétées après un traumatisme crânien minime chez un anticoagulé imposent le scanner et l'antagonisation.",
+     "si": "Une personne âgée anticoagulée se cogne la tête, puis devient confuse, somnolente ou chute à répétition dans les semaines suivantes.",
+     "geste": "Le médecin demande le scanner, antagonise l'anticoagulant selon la molécule et adresse en neurochirurgie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'atrophie cérébrale tend les veines ponts.",
+      "cascade": "Une accélération minime les rompt.",
+      "consequence_cible": "Le sang s'accumule, et une néomembrane entretient le saignement dans la forme chronique."
+     }
+    },
+    {
+     "id": "fracture",
+     "type": "rouge",
+     "label": "Fracture du col fémoral ou du bassin",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une impossibilité d'appui après une chute avec membre raccourci en rotation externe impose la radiographie et la chirurgie en moins de 48 heures.",
+     "si": "Après une chute, la personne âgée ne peut plus se relever ni appuyer, avec jambe raccourcie et tournée en dehors.",
+     "geste": "Le médecin réalise un bloc ilio-fascial, demande la radiographie, adresse pour chirurgie précoce et recherche la cause de la chute.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La fracture cervicale rompt les vaisseaux circonflexes.",
+      "cascade": "La fracture pertrochantérienne saigne dans les tissus mous.",
+      "consequence_cible": "La tête fémorale se nécrose et l'immobilisation favorise thromboses et confusion."
+     }
+    },
+    {
+     "id": "wernicke",
+     "type": "rouge",
+     "label": "Encéphalopathie de Wernicke",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une ataxie avec confusion et troubles oculomoteurs chez un alcoolique ou un dénutri impose la thiamine IV avant tout glucose.",
+     "si": "Un patient alcoolique, dénutri ou opéré d'obésité devient confus, titube et présente une diplopie ou un nystagmus.",
+     "geste": "Le médecin administre la thiamine 500 mg IV trois fois par jour avant tout apport glucosé et corrige le magnésium.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La thiamine manque à la pyruvate déshydrogénase.",
+      "cascade": "L'ATP s'effondre dans les corps mamillaires et le tronc.",
+      "consequence_cible": "L'excitotoxicité lèse ces structures ; sans thiamine, l'amnésie de Korsakoff devient définitive."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Causes neurologiques",
+   "question": "Une ataxie, un syndrome parkinsonien, une hydrocéphalie ou un déficit vestibulaire expliquent-ils l'instabilité ?",
+   "noeuds": [
+    {
+     "id": "cerebelleuse",
+     "type": "profil",
+     "label": "Ataxie cérébelleuse",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une démarche ébrieuse à large base avec dysmétrie oriente vers une atteinte cérébelleuse.",
+     "si": "Le patient titube comme ivre, écarte les pieds et devient maladroit des mains, de façon progressive.",
+     "geste": "Le médecin demande l'IRM, administre la thiamine en cas d'alcool, traite une poussée de SEP et revoit les médicaments.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les cellules de Purkinje ne modulent plus les noyaux profonds.",
+      "cascade": "Le tonus et la synergie des mouvements se dérèglent.",
+      "consequence_cible": "La marche devient ébrieuse, l'atteinte du vermis touchant surtout le tronc."
+     }
+    },
+    {
+     "id": "proprio",
+     "type": "profil",
+     "label": "Ataxie proprioceptive",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une instabilité aggravée les yeux fermés et dans le noir oriente vers une ataxie proprioceptive.",
+     "si": "Le patient se sent marcher sur du coton et tombe dans le noir ou sous la douche les yeux fermés.",
+     "geste": "Le médecin dose vitamine B12 et glycémie, traite une carence en B12 en urgence et prescrit la rééducation de l'équilibre.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les grosses fibres myélinisées ou les cordons postérieurs sont lésés.",
+      "cascade": "La position des pieds n'atteint plus le cerveau.",
+      "consequence_cible": "La vue compense le jour ; le signe de Romberg devient positif."
+     }
+    },
+    {
+     "id": "parkinson",
+     "type": "profil",
+     "label": "Maladie de Parkinson",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des chutes au demi-tour avec freezing chez un parkinsonien imposent l'ajustement de la lévodopa et la rééducation.",
+     "si": "Le patient parkinsonien chute au demi-tour, se fige au passage des portes ou présente une instabilité posturale.",
+     "geste": "Le médecin fractionne la lévodopa, prescrit la rééducation motrice et traite l'hypotension orthostatique associée.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La dopamine striatale manque.",
+      "cascade": "Les lésions cholinergiques non dopaminergiques effacent les réflexes de rattrapage.",
+      "consequence_cible": "L'instabilité posturale résiste à la lévodopa et provoque les chutes."
+     }
+    },
+    {
+     "id": "hpn",
+     "type": "profil",
+     "label": "Hydrocéphalie à pression normale",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une marche à petits pas aimantée au sol avec troubles urinaires et cognitifs impose l'IRM et le test de soustraction.",
+     "si": "Une personne âgée marche à petits pas, les pieds collés au sol, avec urgences mictionnelles et ralentissement mental.",
+     "geste": "Le médecin demande l'IRM et adresse pour test de soustraction de LCR, puis dérivation ventriculo-péritonéale si le test est positif.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La résorption du LCR s'altère.",
+      "cascade": "Les ventricules se dilatent et étirent les fibres périventriculaires.",
+      "consequence_cible": "La marche, la continence et la cognition se dégradent."
+     }
+    },
+    {
+     "id": "bilateral",
+     "type": "profil",
+     "label": "Déficit vestibulaire bilatéral",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une instabilité permanente à la marche avec oscillopsie sans vertige évoque un déficit vestibulaire bilatéral, souvent après aminosides.",
+     "si": "Le patient se sent instable en marchant, voit le paysage sauter et ne présente pas de vertige rotatoire.",
+     "geste": "Le médecin arrête tout aminoside, prescrit la physiothérapie vestibulaire et évite les sédatifs.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les deux vestibules cessent de fonctionner.",
+      "cascade": "Le réflexe vestibulo-oculaire ne stabilise plus le regard.",
+      "consequence_cible": "L'absence d'asymétrie explique l'absence de vertige."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Causes vestibulaires et hémodynamiques",
+   "question": "Un vertige positionnel, une hypotension orthostatique ou un malaise vagal expliquent-ils la chute ?",
+   "noeuds": [
+    {
+     "id": "vppb",
+     "type": "profil",
+     "label": "Vertige positionnel paroxystique bénin",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un vertige rotatoire bref au lever ou en se tournant au lit relève de la manœuvre d'Epley.",
+     "si": "Le patient ressent un vertige rotatoire de moins d'une minute en se couchant, en se levant ou en se retournant.",
+     "geste": "Le médecin confirme par la manœuvre de Dix-Hallpike et réalise la manœuvre d'Epley ou de Sémont, sans médicament.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des otoconies migrent dans un canal semi-circulaire.",
+      "cascade": "Elles glissent avec la gravité lors des changements de position.",
+      "consequence_cible": "Le canal envoie un faux signal de rotation après une brève latence."
+     }
+    },
+    {
+     "id": "orthostatique",
+     "type": "profil",
+     "label": "Hypotension orthostatique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un étourdissement quelques secondes après le lever avec chute de pression oriente vers une hypotension orthostatique.",
+     "si": "Le patient se sent étourdi ou chute peu après le passage debout.",
+     "geste": "Le médecin mesure la pression couché puis debout, revoit les antihypertenseurs, conseille hydratation et lever progressif, puis la midodrine.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le passage debout déplace 500 à 800 mL de sang vers le bas.",
+      "cascade": "La vasoconstriction réflexe manque par médicament ou dysautonomie.",
+      "consequence_cible": "La pression chute et le cerveau se perfuse mal."
+     }
+    },
+    {
+     "id": "vagal",
+     "type": "profil",
+     "label": "Malaise vasovagal",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un malaise précédé de sueurs, nausées et vision trouble dans un contexte déclenchant relève de la réassurance et des manœuvres de contre-pression.",
+     "si": "Le patient se sent mal debout, dans la chaleur ou à la vue du sang, avec sueurs, bâillements et nausées avant de tomber.",
+     "geste": "Le médecin allonge le patient jambes surélevées, rassure, conseille hydratation et manœuvres de contre-pression.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le ventricule peu rempli se contracte fortement.",
+      "cascade": "Les mécanorécepteurs déclenchent une inhibition sympathique et une hypertonie vagale.",
+      "consequence_cible": "La pression et le pouls chutent ; la récupération est rapide couché."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Terrains",
+   "question": "La chute relève-t-elle de la fragilité du sujet âgé ou d'une ataxie de l'enfant ?",
+   "noeuds": [
+    {
+     "id": "multifacto",
+     "type": "profil",
+     "label": "Chutes multifactorielles du sujet âgé",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des chutes répétées chez un sujet âgé fragile imposent une évaluation multifactorielle : médicaments, vision, force, domicile.",
+     "si": "Une personne âgée chute à répétition, souvent en se levant ou en se retournant, avec peur de remarcher.",
+     "geste": "Le médecin révise les psychotropes et antihypertenseurs, corrige la vitamine D, prescrit le renforcement musculaire et adapte le domicile.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La sarcopénie, la presbyvestibulie et la baisse visuelle s'additionnent.",
+      "cascade": "Les fibres musculaires rapides diminuent.",
+      "consequence_cible": "Le pas de rattrapage manque et la chute survient."
+     }
+    },
+    {
+     "id": "cerebellite",
+     "type": "profil",
+     "label": "Cérébellite post-varicelle",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une ataxie aiguë chez un enfant 5 à 15 jours après une varicelle relève de l'observation, après imagerie si l'évolution est atypique.",
+     "si": "Un enfant devient brutalement instable et titube quelques jours après une varicelle.",
+     "geste": "Le médecin hospitalise pour observation, sécurise contre les chutes et demande l'IRM si l'enfant somnole ou présente des signes focaux.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une réaction auto-immune transitoire vise les cellules du cervelet.",
+      "cascade": "Elle survient avec le délai de l'immunité adaptative.",
+      "consequence_cible": "L'ataxie guérit en quelques semaines."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "examen neurologique normal"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "aucune cause unique"
+  },
+  {
+   "de": "cardiaque",
+   "vers": "vagal",
+   "type": "transverse",
+   "label": "prodromes ou non"
+  },
+  {
+   "de": "avc",
+   "vers": "vppb",
+   "type": "transverse",
+   "label": "HINTS : central ou périphérique"
+  },
+  {
+   "de": "hsd",
+   "vers": "multifacto",
+   "type": "transverse",
+   "label": "anticoagulé chuteur"
+  },
+  {
+   "de": "fracture",
+   "vers": "multifacto",
+   "type": "transverse",
+   "label": "rechercher la cause"
+  },
+  {
+   "de": "wernicke",
+   "vers": "cerebelleuse",
+   "type": "transverse",
+   "label": "alcool"
+  },
+  {
+   "de": "proprio",
+   "vers": "bilateral",
+   "type": "transverse",
+   "label": "signe de Romberg"
+  },
+  {
+   "de": "parkinson",
+   "vers": "orthostatique",
+   "type": "transverse",
+   "label": "dysautonomie"
+  },
+  {
+   "de": "hpn",
+   "vers": "parkinson",
+   "type": "transverse",
+   "label": "marche à petits pas"
+  },
+  {
+   "de": "orthostatique",
+   "vers": "multifacto",
+   "type": "transverse",
+   "label": "antihypertenseurs"
+  },
+  {
+   "de": "cerebellite",
+   "vers": "avc",
+   "type": "retour",
+   "label": "signes focaux"
+  }
+ ]
+}

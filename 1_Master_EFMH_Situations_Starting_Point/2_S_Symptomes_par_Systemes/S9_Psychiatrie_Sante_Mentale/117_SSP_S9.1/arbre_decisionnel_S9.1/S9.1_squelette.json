@@ -1,0 +1,577 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 117,
+  "code": "S9.1",
+  "titre": "Anxiété et panique",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/117_SSP_S9.1/json_S9.1_à_Auditer",
+  "regle_or": "Le médecin écarte d'abord une urgence somatique, toxique ou suicidaire derrière toute angoisse aiguë, recherche une cause organique ou une substance, puis pose un diagnostic psychiatrique positif sur des critères précis."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une angoisse, une crise de panique, des palpitations ou une agitation anxieuse.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.1 · Anxiété et panique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une angoisse peut venir d'un trouble anxieux, d'une maladie du corps, d'une substance ou d'une crise suicidaire.",
+     "si": "Le patient se sent oppressé, a peur de mourir ou s'inquiète sans cesse.",
+     "geste": "Le médecin mesure les signes vitaux et la glycémie, enregistre un ECG, interroge sur les substances et le suicide, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une menace réelle ou perçue active le système d'alarme.",
+      "cascade": "Les catécholamines accélèrent le cœur et la respiration.",
+      "consequence_cible": "Les symptômes du corps renforcent la peur."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "L'angoisse cache-t-elle une urgence vitale ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Signes vitaux · glycémie · ECG · question du suicide",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une douleur thoracique, une dyspnée, une hypoglycémie, une confusion fébrile ou une intention suicidaire imposent la prise en charge immédiate.",
+     "si": "Le patient angoissé souffre du thorax, s'essouffle, transpire avec une glycémie basse, tremble et délire, ou parle de mourir.",
+     "geste": "Le médecin enregistre un ECG, mesure la saturation et la glycémie, interroge directement sur le suicide et appelle le 144 si une urgence se confirme.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une maladie aiguë ou un sevrage libèrent des catécholamines.",
+      "cascade": "Le tableau imite une crise d'angoisse.",
+      "consequence_cible": "Le diagnostic manqué tue."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un syndrome coronarien, une embolie pulmonaire, une hypoglycémie, un delirium tremens ou un risque suicidaire imminent se cachent-ils derrière l'angoisse ?",
+   "noeuds": [
+    {
+     "id": "sca",
+     "type": "rouge",
+     "label": "Syndrome coronarien aigu",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une oppression thoracique avec angoisse chez un patient à risque impose l'ECG en dix minutes.",
+     "si": "Le patient décrit une oppression avec sueurs et peur de mourir.",
+     "geste": "Le médecin enregistre un ECG, dose la troponine et appelle le 144 si l'ECG montre une ischémie.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une plaque se rompt dans une coronaire.",
+      "cascade": "Le muscle cardiaque manque d'oxygène.",
+      "consequence_cible": "L'infarctus et l'arythmie menacent la vie."
+     }
+    },
+    {
+     "id": "ep",
+     "type": "rouge",
+     "label": "Embolie pulmonaire aiguë",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une dyspnée brutale avec tachycardie et angoisse impose de calculer le score de Wells ou de Genève.",
+     "si": "Le patient s'essouffle soudain, a le cœur rapide et un facteur de risque de thrombose.",
+     "geste": "Le médecin calcule le score de probabilité, dose les D-dimères si la probabilité est faible et demande un angioscanner si elle est élevée.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un caillot migre des veines vers l'artère pulmonaire.",
+      "cascade": "Le cœur droit se dilate et l'oxygénation chute.",
+      "consequence_cible": "Le choc obstructif peut survenir."
+     }
+    },
+    {
+     "id": "hypo",
+     "type": "rouge",
+     "label": "Hypoglycémie sévère",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des sueurs, un tremblement et une confusion chez un diabétique traité imposent la glycémie capillaire.",
+     "si": "Le patient diabétique transpire, tremble et devient confus.",
+     "geste": "Le médecin mesure la glycémie capillaire et resucre selon la fiche.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'insuline ou un sulfamide abaissent trop la glycémie.",
+      "cascade": "Le cerveau manque de glucose et les catécholamines montent.",
+      "consequence_cible": "Le coma et les convulsions suivent."
+     }
+    },
+    {
+     "id": "dt",
+     "type": "rouge",
+     "label": "Delirium tremens",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une confusion avec tremblement, fièvre et hallucinations quelques jours après l'arrêt de l'alcool signe un delirium tremens.",
+     "si": "Le patient buveur s'agite, tremble, transpire et voit des animaux deux à quatre jours après son dernier verre.",
+     "geste": "Le médecin hospitalise en soins continus, donne une benzodiazépine selon la fiche et de la thiamine avant tout glucose.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'arrêt de l'alcool libère l'excitation glutamatergique.",
+      "cascade": "Le système nerveux s'emballe.",
+      "consequence_cible": "Les convulsions et l'arythmie menacent la vie."
+     }
+    },
+    {
+     "id": "suicide",
+     "type": "rouge",
+     "label": "Crise d'angoisse avec risque suicidaire imminent",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un plan suicidaire précis avec accès aux moyens impose la protection immédiate.",
+     "si": "Le patient angoissé dit qu'il veut mourir et décrit comment il le ferait.",
+     "geste": "Le médecin interroge directement sur les idées, le plan et les moyens, ne laisse pas le patient seul et organise une hospitalisation.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'angoisse intense rétrécit les solutions perçues.",
+      "cascade": "Le désespoir et l'impulsivité s'additionnent.",
+      "consequence_cible": "Le passage à l'acte peut survenir à tout moment."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Causes organiques et toxiques",
+   "question": "Une substance, un sevrage, une arythmie, un asthme, un phéochromocytome ou une hyperthyroïdie expliquent-ils l'angoisse ?",
+   "noeuds": [
+    {
+     "id": "stimulants",
+     "type": "profil",
+     "label": "Intoxication par stimulants",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une mydriase avec tachycardie et sueurs après une prise de cocaïne ou d'amphétamines signe un syndrome sympathomimétique.",
+     "si": "Le patient agité a les pupilles dilatées, le cœur rapide et transpire après une soirée.",
+     "geste": "Le médecin interroge sur les substances, enregistre un ECG, mesure la température et calme par une benzodiazépine.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les stimulants libèrent et bloquent la recapture des catécholamines.",
+      "cascade": "Le cœur et la température s'emballent.",
+      "consequence_cible": "L'infarctus, l'AVC et l'hyperthermie menacent."
+     }
+    },
+    {
+     "id": "serotonine",
+     "type": "profil",
+     "label": "Syndrome sérotoninergique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une agitation avec myoclonies et hyperréflexie après l'ajout d'un médicament sérotoninergique signe un syndrome sérotoninergique.",
+     "si": "Le patient sous antidépresseur s'agite, transpire et présente des secousses après un nouveau traitement.",
+     "geste": "Le médecin recherche les co-prescriptions, arrête les agents en cause, mesure la température et hospitalise.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'association de médicaments accumule la sérotonine dans les synapses.",
+      "cascade": "Les récepteurs sérotoninergiques s'activent à l'excès.",
+      "consequence_cible": "L'hyperthermie et la rigidité peuvent tuer."
+     }
+    },
+    {
+     "id": "sevrage",
+     "type": "profil",
+     "label": "Syndrome de sevrage léger à modéré",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un tremblement, des sueurs et une angoisse quelques heures après l'arrêt d'une substance signent un sevrage.",
+     "si": "Le patient tremble et s'angoisse le matin ou après l'arrêt d'une benzodiazépine.",
+     "geste": "Le médecin précise la substance, la dose et l'heure de la dernière prise, évalue la gravité par un score et traite selon la fiche.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'arrêt d'un dépresseur laisse le cerveau en hyperexcitabilité.",
+      "cascade": "Les catécholamines augmentent.",
+      "consequence_cible": "Le sevrage peut évoluer vers les convulsions."
+     }
+    },
+    {
+     "id": "tsv",
+     "type": "profil",
+     "label": "Tachycardie supraventriculaire paroxystique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des palpitations qui commencent et s'arrêtent d'un coup signent une tachycardie paroxystique.",
+     "si": "Le patient décrit un cœur qui s'emballe soudain et s'arrête aussi brutalement.",
+     "geste": "Le médecin fait mimer la cadence, enregistre un ECG pendant la crise et essaie une manœuvre vagale.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un circuit de réentrée tourne dans le nœud ou par une voie accessoire.",
+      "cascade": "Le cœur bat très vite et régulièrement.",
+      "consequence_cible": "Le débit baisse et l'angoisse augmente."
+     }
+    },
+    {
+     "id": "asthme",
+     "type": "profil",
+     "label": "Asthme aigu mimant une crise d'angoisse",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Des sibilants avec un débit expiratoire bas signent un bronchospasme et non une panique.",
+     "si": "Le patient atopique s'essouffle et siffle après une exposition.",
+     "geste": "Le médecin ausculte, mesure le débit expiratoire de pointe et la saturation et donne un bronchodilatateur.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les bronches se contractent et s'enflamment.",
+      "cascade": "L'air reste piégé et le travail respiratoire augmente.",
+      "consequence_cible": "L'hypoxie peut s'installer."
+     }
+    },
+    {
+     "id": "pheo",
+     "type": "profil",
+     "label": "Phéochromocytome",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des crises de céphalées, sueurs et palpitations avec hypertension signent peut-être un phéochromocytome.",
+     "si": "Le patient fait des crises de palpitations, de sueurs et de maux de tête avec une pression très élevée.",
+     "geste": "Le médecin mesure la pression pendant la crise et dose les métanéphrines avant toute imagerie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une tumeur surrénalienne libère des catécholamines par bouffées.",
+      "cascade": "La pression et le cœur s'emballent par crises.",
+      "consequence_cible": "Une crise hypertensive peut léser le cœur et le cerveau."
+     }
+    },
+    {
+     "id": "thyroide",
+     "type": "profil",
+     "label": "Hyperthyroïdie",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une nervosité avec perte de poids, tremblement et intolérance à la chaleur fait doser la TSH.",
+     "si": "Le patient maigrit malgré l'appétit, tremble, transpire et dort mal.",
+     "geste": "Le médecin palpe la thyroïde, recherche une exophtalmie et dose la TSH et la T4 libre.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La thyroïde produit trop d'hormones.",
+      "cascade": "Le métabolisme et la sensibilité aux catécholamines augmentent.",
+      "consequence_cible": "L'arythmie et l'amaigrissement suivent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Troubles psychiques",
+   "question": "Un trouble panique, une dépression anxieuse, un trouble de l'adaptation ou un trouble anxieux généralisé expliquent-ils l'angoisse ?",
+   "noeuds": [
+    {
+     "id": "panique",
+     "type": "profil",
+     "label": "Trouble panique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des attaques soudaines qui culminent en quelques minutes, avec peur d'en refaire, signent un trouble panique.",
+     "si": "Le patient fait des crises brutales de palpitations, d'étouffement et de peur de mourir, puis redoute la prochaine.",
+     "geste": "Le médecin vérifie que le bilan somatique est normal, explique le mécanisme et propose une thérapie cognitivo-comportementale.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le système d'alarme se déclenche sans danger réel.",
+      "cascade": "Les sensations du corps sont interprétées comme une catastrophe.",
+      "consequence_cible": "L'évitement et l'anxiété anticipatoire s'installent."
+     }
+    },
+    {
+     "id": "depression",
+     "type": "profil",
+     "label": "Épisode dépressif avec anxiété",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une tristesse ou une perte de plaisir depuis au moins deux semaines avec anxiété signe un épisode dépressif.",
+     "si": "Le patient anxieux a perdu le plaisir, se réveille tôt et se sent sans valeur.",
+     "geste": "Le médecin recherche les critères de l'épisode dépressif et le risque suicidaire et propose un traitement.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les systèmes de la sérotonine et du stress se dérèglent.",
+      "cascade": "L'humeur baisse et l'anxiété s'y ajoute.",
+      "consequence_cible": "Le risque suicidaire augmente."
+     }
+    },
+    {
+     "id": "adaptation",
+     "type": "profil",
+     "label": "Trouble de l'adaptation avec anxiété",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une anxiété qui suit un stresseur identifié depuis moins de trois mois signe un trouble de l'adaptation.",
+     "si": "Le patient s'angoisse depuis une séparation, un licenciement ou un deuil.",
+     "geste": "Le médecin établit le lien avec l'événement, soutient le patient et l'aide à résoudre le problème.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un événement dépasse les capacités d'adaptation du patient.",
+      "cascade": "Le stress persiste au-delà de l'attendu.",
+      "consequence_cible": "Le trouble peut évoluer vers une dépression."
+     }
+    },
+    {
+     "id": "tag",
+     "type": "profil",
+     "label": "Trouble anxieux généralisé",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des inquiétudes sur plusieurs domaines, difficiles à contrôler depuis au moins six mois, signent un trouble anxieux généralisé.",
+     "si": "Le patient s'inquiète de tout, est tendu, fatigable et dort mal depuis des mois.",
+     "geste": "Le médecin vérifie les critères, écarte une cause somatique et propose une thérapie cognitivo-comportementale et un traitement selon la fiche.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'attention se fixe sur les menaces possibles.",
+      "cascade": "L'inquiétude entretient la tension musculaire et l'insomnie.",
+      "consequence_cible": "Le fonctionnement quotidien se dégrade."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence vitale"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "bilan somatique normal"
+  },
+  {
+   "de": "sca",
+   "vers": "panique",
+   "type": "transverse",
+   "label": "ECG et troponine"
+  },
+  {
+   "de": "ep",
+   "vers": "panique",
+   "type": "transverse",
+   "label": "score de probabilité"
+  },
+  {
+   "de": "hypo",
+   "vers": "sevrage",
+   "type": "transverse",
+   "label": "glycémie"
+  },
+  {
+   "de": "dt",
+   "vers": "sevrage",
+   "type": "transverse",
+   "label": "confusion et fièvre"
+  },
+  {
+   "de": "suicide",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "plan suicidaire"
+  },
+  {
+   "de": "stimulants",
+   "vers": "serotonine",
+   "type": "transverse",
+   "label": "myoclonies"
+  },
+  {
+   "de": "tsv",
+   "vers": "panique",
+   "type": "transverse",
+   "label": "début et fin brusques"
+  },
+  {
+   "de": "asthme",
+   "vers": "panique",
+   "type": "transverse",
+   "label": "sibilants"
+  },
+  {
+   "de": "pheo",
+   "vers": "panique",
+   "type": "transverse",
+   "label": "hypertension en crise"
+  },
+  {
+   "de": "thyroide",
+   "vers": "tag",
+   "type": "transverse",
+   "label": "TSH"
+  },
+  {
+   "de": "sevrage",
+   "vers": "dt",
+   "type": "retour",
+   "label": "confusion"
+  },
+  {
+   "de": "depression",
+   "vers": "suicide",
+   "type": "retour",
+   "label": "idées suicidaires"
+  },
+  {
+   "de": "adaptation",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "durée et intensité"
+  }
+ ]
+}

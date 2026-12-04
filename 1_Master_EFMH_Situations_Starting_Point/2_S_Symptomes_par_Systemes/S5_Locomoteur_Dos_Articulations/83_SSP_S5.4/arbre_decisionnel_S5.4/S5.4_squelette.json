@@ -1,0 +1,535 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 83,
+  "code": "S5.4",
+  "titre": "Myalgies",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S5_Locomoteur_Dos_Articulations/83_SSP_S5.4/json_S5.4_à_Auditer",
+  "regle_or": "Le médecin sépare d'abord les trois urgences : syndrome des loges, rhabdomyolyse et fasciite nécrosante, puis la maladie de Horton et l'hyperthermie médicamenteuse, et dose les CK avant de retenir une cause virale, d'effort ou fonctionnelle."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient se plaint de douleurs musculaires.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S5.4 · Myalgies",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Les myalgies traduisent une agression du muscle, de sa perfusion, de son métabolisme ou de la perception centrale de la douleur.",
+     "si": "Le patient ressent des douleurs musculaires diffuses ou localisées, avec ou sans faiblesse.",
+     "geste": "Le médecin précise le contexte infectieux, l'effort, les médicaments, la faiblesse et la couleur des urines, dose les CK et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une inflammation, une ischémie, une toxine, un trouble métabolique ou une sensibilisation centrale touchent le muscle.",
+      "cascade": "Les CK s'élèvent lorsque le sarcolemme se rompt.",
+      "consequence_cible": "Le dosage des CK sépare les myalgies sans lésion des myopathies destructrices."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient présente-t-il une urgence musculaire, vasculaire ou métabolique ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "CK · urines · constantes · céphalées",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une douleur disproportionnée, des urines foncées, une hyperkaliémie, une fièvre avec rigidité ou des signes visuels imposent l'urgence.",
+     "si": "Les myalgies s'accompagnent de douleur à l'étirement passif, d'urines foncées, d'oligurie, de fièvre élevée avec rigidité, ou de céphalées et troubles visuels.",
+     "geste": "Le médecin dose CK, kaliémie et créatinine, réalise l'ECG, recherche une claudication de la mâchoire et oriente vers la filière adaptée.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "La destruction musculaire libère potassium et myoglobine.",
+      "cascade": "La myoglobine obstrue les tubules et le potassium menace le cœur.",
+      "consequence_cible": "Le tri précoce prévient l'arrêt cardiaque, l'insuffisance rénale et la cécité."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une rhabdomyolyse, une infection nécrosante, une artérite ou une hyperthermie imposent-elles un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "rhabdo",
+     "type": "rouge",
+     "label": "Rhabdomyolyse",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des urines foncées avec CK très élevées imposent l'hydratation massive et la correction de la kaliémie.",
+     "si": "Après un effort extrême, un traumatisme, une immobilisation, un toxique ou un médicament, les muscles font mal et les urines deviennent brunes.",
+     "geste": "Le médecin traite l'hyperkaliémie, perfuse du NaCl 0,9 % sans potassium à fort débit et fait réaliser la fasciotomie en cas de syndrome des loges.",
+     "src": "Phase_A §10 ; DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'ATP s'effondre et le calcium envahit la fibre.",
+      "cascade": "Les enzymes cytolytiques détruisent la cellule.",
+      "consequence_cible": "Potassium et myoglobine sont libérés et le muscle séquestre l'eau."
+     }
+    },
+    {
+     "id": "fasciite",
+     "type": "rouge",
+     "label": "Fasciite nécrosante",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur disproportionnée avec hypoesthésie et sepsis impose le débridement chirurgical immédiat.",
+     "si": "Une douleur intense d'un membre, sans rapport avec l'aspect cutané, s'accompagne de fièvre, de crépitation ou de bulles.",
+     "geste": "Le médecin réanime, débute pipéracilline-tazobactam et clindamycine et adresse pour débridement extensif d'extrême urgence.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les vaisseaux perforants thrombosent.",
+      "cascade": "La nécrose fasciale précède les lésions cutanées.",
+      "consequence_cible": "Les nerfs ischémiés rendent la zone hypoesthésique ; le débridement seul arrête la progression."
+     }
+    },
+    {
+     "id": "horton",
+     "type": "rouge",
+     "label": "Maladie de Horton",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des douleurs des ceintures avec céphalées, claudication de la mâchoire ou troubles visuels imposent la corticothérapie immédiate.",
+     "si": "Une personne de plus de 50 ans présente des douleurs des épaules, des céphalées temporales, une claudication de la mâchoire ou une baisse visuelle.",
+     "geste": "Le médecin débute la prednisone sans attendre la biopsie, administre la méthylprednisolone IV en cas d'atteinte visuelle et organise l'échographie temporale.",
+     "src": "Phase_A §10 ; DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les voies Th1 et Th17 activent les macrophages dans la paroi artérielle.",
+      "cascade": "L'intima s'épaissit de façon concentrique.",
+      "consequence_cible": "La lumière se ferme et l'artère ophtalmique peut s'occlure."
+     }
+    },
+    {
+     "id": "smn",
+     "type": "rouge",
+     "label": "Syndrome malin ou sérotoninergique",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une fièvre avec rigidité ou clonus sous psychotrope impose l'arrêt du médicament et le refroidissement.",
+     "si": "Un patient sous neuroleptique ou sérotoninergique présente fièvre, rigidité ou clonus, confusion et sueurs.",
+     "geste": "Le médecin arrête le médicament, refroidit, hydrate, administre une benzodiazépine, puis le dantrolène dans le SMN ou la cyproheptadine dans le syndrome sérotoninergique.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le blocage dopaminergique ou l'excès sérotoninergique dérèglent l'hypothalamus.",
+      "cascade": "La contraction musculaire soutenue produit de la chaleur.",
+      "consequence_cible": "L'hyperthermie et la rhabdomyolyse menacent la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Myopathies organiques",
+   "question": "Une inflammation, une infection, une iatrogénie ou une ischémie musculaires expliquent-elles les douleurs ?",
+   "noeuds": [
+    {
+     "id": "myosite",
+     "type": "rouge",
+     "label": "Myopathie inflammatoire",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une faiblesse proximale avec CK élevées et éruption héliotrope oriente vers une dermatomyosite.",
+     "si": "Le patient présente une faiblesse des ceintures, des CK élevées, parfois une éruption, une dysphagie ou une dyspnée.",
+     "geste": "Le médecin hospitalise devant une atteinte respiratoire ou bulbaire, débute la corticothérapie et recherche un cancer associé.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une microangiopathie dans la dermatomyosite ou des lymphocytes T CD8 dans la polymyosite attaquent le muscle.",
+      "cascade": "Les fibres meurent par ischémie ou cytotoxicité.",
+      "consequence_cible": "La faiblesse proximale s'installe avec élévation des CK."
+     }
+    },
+    {
+     "id": "statine",
+     "type": "profil",
+     "label": "Myalgies sous statine",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des myalgies sous statine avec CK au-delà de 5 fois la normale imposent l'arrêt.",
+     "si": "Le patient sous statine ressent des douleurs ou une faiblesse musculaires symétriques.",
+     "geste": "Le médecin dose CK et TSH, arrête la statine si les CK dépassent 5 fois la normale, puis reprend une autre statine ou l'ézétimibe.",
+     "src": "Phase_A §10 ; DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La statine bloque la voie du mévalonate.",
+      "cascade": "Le coenzyme Q10 et la prénylation des protéines diminuent.",
+      "consequence_cible": "La fibre souffre de façon dose-dépendante ; une forme auto-immune persiste après l'arrêt."
+     }
+    },
+    {
+     "id": "endocardite",
+     "type": "rouge",
+     "label": "Endocardite à présentation myalgique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des myalgies fébriles prolongées avec souffle imposent trois paires d'hémocultures.",
+     "si": "Le patient présente fièvre prolongée, myalgies, fatigue et un souffle cardiaque nouveau.",
+     "geste": "Le médecin prélève trois paires d'hémocultures, demande l'échocardiographie et débute l'antibiothérapie adaptée.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un flux turbulent lèse l'endothélium valvulaire.",
+      "cascade": "Un thrombus se forme puis se colonise lors d'une bactériémie.",
+      "consequence_cible": "La végétation détruit la valve et envoie des emboles."
+     }
+    },
+    {
+     "id": "pyomyosite",
+     "type": "rouge",
+     "label": "Pyomyosite",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur musculaire focale fébrile chez un immunodéprimé impose l'imagerie et le drainage.",
+     "si": "Un patient immunodéprimé ou revenant des tropiques présente une douleur musculaire focale avec fièvre.",
+     "geste": "Le médecin prélève les hémocultures, débute un antistaphylococcique IV et fait drainer l'abcès.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une bactériémie transitoire se fixe sur un muscle traumatisé.",
+      "cascade": "L'infection évolue du stade ligneux au stade suppuré.",
+      "consequence_cible": "L'abcès musculaire se forme puis le sepsis s'installe."
+     }
+    },
+    {
+     "id": "trichinellose",
+     "type": "profil",
+     "label": "Trichinellose",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des myalgies avec œdème du visage et éosinophilie après une viande mal cuite évoquent une trichinellose.",
+     "si": "Des myalgies, un œdème des paupières et de la fièvre surviennent après une viande de porc ou de sanglier peu cuite.",
+     "geste": "Le médecin dose les éosinophiles et la sérologie, prescrit l'albendazole avec prednisone.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les larves sont libérées dans l'intestin grêle.",
+      "cascade": "Elles gagnent le sang puis les muscles striés.",
+      "consequence_cible": "Elles s'enkystent dans les fibres, d'où myalgies et éosinophilie."
+     }
+    },
+    {
+     "id": "aomi",
+     "type": "profil",
+     "label": "Claudication artérielle",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur du mollet à la marche cédant en quelques minutes à l'arrêt oriente vers une AOMI.",
+     "si": "Un fumeur ou un diabétique ressent une crampe du mollet à la marche qui cède à l'arrêt.",
+     "geste": "Le médecin mesure l'index de pression systolique, prescrit aspirine ou clopidogrel, une statine et la marche supervisée.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une sténose artérielle limite l'apport d'oxygène.",
+      "cascade": "Le muscle passe en métabolisme anaérobie à l'effort.",
+      "consequence_cible": "Les lactates s'accumulent et la douleur oblige à s'arrêter."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Myalgies bénignes et fonctionnelles",
+   "question": "Une cause virale, d'effort, métabolique, inflammatoire bénigne ou centrale explique-t-elle les douleurs ?",
+   "noeuds": [
+    {
+     "id": "ppr",
+     "type": "profil",
+     "label": "Pseudopolyarthrite rhizomélique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des douleurs des épaules et des hanches avec raideur matinale et CRP élevée après 50 ans relèvent de la prednisone.",
+     "si": "Une personne de plus de 50 ans présente des douleurs et une raideur matinale des épaules et des hanches, avec CRP élevée.",
+     "geste": "Le médecin recherche des signes de Horton, débute la prednisone à faible dose et protège l'os.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'IL-6 enflamme les bourses et les gaines tendineuses des ceintures.",
+      "cascade": "Le foie produit CRP et protéines inflammatoires.",
+      "consequence_cible": "Les CK restent normales et la raideur cède sous corticoïdes."
+     }
+    },
+    {
+     "id": "virale",
+     "type": "profil",
+     "label": "Myalgies virales",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des myalgies fébriles diffuses avec CK normales en période d'épidémie relèvent du paracétamol.",
+     "si": "Le patient présente fièvre, courbatures diffuses et symptômes respiratoires ou digestifs.",
+     "geste": "Le médecin prescrit paracétamol et hydratation et réserve l'oseltamivir aux patients à haut risque.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les cytokines IL-6 et interférons sensibilisent les nocicepteurs musculaires.",
+      "cascade": "Le sarcolemme reste intact.",
+      "consequence_cible": "Les courbatures cèdent avec l'infection, sans élévation des CK."
+     }
+    },
+    {
+     "id": "doms",
+     "type": "profil",
+     "label": "Courbatures post-effort",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des douleurs musculaires 24 à 72 heures après un effort excentrique inhabituel sont des courbatures.",
+     "si": "Le patient ressent des douleurs musculaires un à trois jours après un effort inhabituel, surtout en descente.",
+     "geste": "Le médecin rassure, conseille la mobilisation douce et la progression de l'entraînement.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les contractions excentriques rompent les stries Z.",
+      "cascade": "Une inflammation locale suit la lésion.",
+      "consequence_cible": "Les douleurs culminent à 24 à 72 heures ; l'acide lactique n'y joue aucun rôle."
+     }
+    },
+    {
+     "id": "hypothyro",
+     "type": "profil",
+     "label": "Hypothyroïdie ou carence en vitamine D",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des myalgies avec réflexes lents et CK élevées font doser la TSH avant de conclure à une myosite.",
+     "si": "Le patient présente fatigue, crampes, frilosité ou douleurs osseuses diffuses.",
+     "geste": "Le médecin dose TSH et 25-OH vitamine D, prescrit la lévothyroxine ou le cholécalciférol.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypothyroïdie ralentit le métabolisme mitochondrial et le recaptage du calcium.",
+      "cascade": "La relaxation musculaire se ralentit.",
+      "consequence_cible": "Les réflexes se décontractent lentement et les CK montent sans myosite."
+     }
+    },
+    {
+     "id": "fibromyalgie",
+     "type": "profil",
+     "label": "Fibromyalgie",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des douleurs diffuses chroniques avec fatigue et sommeil non réparateur, après bilan normal, orientent vers la fibromyalgie.",
+     "si": "Le patient souffre de douleurs diffuses depuis plus de trois mois avec fatigue et sommeil non réparateur, bilan biologique normal.",
+     "geste": "Le médecin valide la douleur, éduque, prescrit l'activité physique progressive, puis la duloxétine ou l'amitriptyline à faible dose.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La moelle et le cerveau amplifient les signaux nociceptifs.",
+      "cascade": "Les voies descendantes inhibitrices filtrent moins.",
+      "consequence_cible": "La douleur se généralise sans lésion musculaire."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "CK normales, pas de faiblesse"
+  },
+  {
+   "de": "rhabdo",
+   "vers": "smn",
+   "type": "transverse",
+   "label": "hyperthermie musculaire"
+  },
+  {
+   "de": "fasciite",
+   "vers": "pyomyosite",
+   "type": "transverse",
+   "label": "infection musculaire profonde"
+  },
+  {
+   "de": "horton",
+   "vers": "ppr",
+   "type": "transverse",
+   "label": "ceintures : rechercher Horton"
+  },
+  {
+   "de": "statine",
+   "vers": "rhabdo",
+   "type": "suite",
+   "label": "CK très élevées"
+  },
+  {
+   "de": "statine",
+   "vers": "hypothyro",
+   "type": "transverse",
+   "label": "TSH avant de conclure"
+  },
+  {
+   "de": "myosite",
+   "vers": "hypothyro",
+   "type": "transverse",
+   "label": "CK élevées"
+  },
+  {
+   "de": "doms",
+   "vers": "rhabdo",
+   "type": "retour",
+   "label": "urines foncées"
+  },
+  {
+   "de": "virale",
+   "vers": "endocardite",
+   "type": "retour",
+   "label": "fièvre prolongée"
+  },
+  {
+   "de": "fibromyalgie",
+   "vers": "hypothyro",
+   "type": "retour",
+   "label": "exclure une cause métabolique"
+  },
+  {
+   "de": "aomi",
+   "vers": "doms",
+   "type": "transverse",
+   "label": "douleur d'effort"
+  }
+ ]
+}

@@ -1,0 +1,547 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 64,
+  "code": "S4.3",
+  "titre": "Dysurie, pyurie, hématurie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S4_Pelvis_Urogenital_Reproduction/64_SSP_S4.3/json_S4.3_à_Auditer",
+  "regle_or": "Le médecin draine d'abord toute infection urinaire obstruée, réanime le sepsis et lève le caillotage, puis considère toute hématurie macroscopique indolore de l'adulte comme un cancer urothélial jusqu'à preuve du contraire."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une dysurie, du pus ou du sang dans les urines.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S4.3 · Dysurie, pyurie, hématurie",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "La dysurie, la pyurie et l'hématurie traduisent une infection, un obstacle, une tumeur ou une atteinte glomérulaire.",
+     "si": "Le patient urine avec difficulté ou brûlure, ou ses urines contiennent du pus ou du sang.",
+     "geste": "Le médecin réalise la bandelette, l'ECBU et le sédiment, recherche fièvre, douleur lombaire et contexte sexuel, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une lésion siège entre le glomérule et le méat urétral.",
+      "cascade": "Les polynucléaires affluent dans l'infection ; les hématies passent par une muqueuse lésée ou un glomérule.",
+      "consequence_cible": "Des hématies dysmorphiques et des cylindres désignent le glomérule, une hématurie avec caillots la voie excrétrice."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient est-il septique, obstrué ou en rétention de caillots ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Fièvre · choc · échographie · BladderScan",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une pyélonéphrite fébrile impose l'échographie immédiate pour exclure un obstacle.",
+     "si": "Le patient présente fièvre, frissons, douleur lombaire, hypotension ou une rétention douloureuse avec caillots.",
+     "geste": "Le médecin prélève hémocultures et ECBU, débute l'antibiothérapie dans l'heure, demande l'échographie rénale et pose une sonde à 3 voies en cas de caillotage.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Une infection se développe dans une voie urinaire sous pression.",
+      "cascade": "Les bactéries passent dans le sang par reflux pyélo-veineux.",
+      "consequence_cible": "Le choc septique s'installe ; seule la dérivation et l'antibiothérapie précoce l'arrêtent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une infection obstruée, un sepsis, un caillotage ou un traumatisme imposent-ils un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "pnobs",
+     "type": "rouge",
+     "label": "Pyélonéphrite obstructive",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une pyélonéphrite sur calcul impose la dérivation urinaire urgente sans attendre l'antibiotique.",
+     "si": "La fièvre s'associe à une colique néphrétique ou à une dilatation des cavités rénales.",
+     "geste": "Le médecin réanime, débute la ceftriaxone IV et fait poser une sonde JJ ou une néphrostomie dans les heures qui suivent.",
+     "src": "Phase_A §10 ; DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un calcul bloque une urine infectée dans le bassinet.",
+      "cascade": "La pression pousse bactéries et endotoxines dans les veines et les lymphatiques.",
+      "consequence_cible": "Le sepsis devient foudroyant ; la décompression supprime la source."
+     }
+    },
+    {
+     "id": "pnsepsis",
+     "type": "rouge",
+     "label": "Pyélonéphrite avec choc septique",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une pyélonéphrite avec hypotension relève du bundle sepsis et de la noradrénaline.",
+     "si": "La fièvre et la douleur lombaire s'accompagnent d'hypotension, de marbrures ou de confusion.",
+     "geste": "Le médecin applique le bundle sepsis d'une heure, perfuse le Ringer lactate, débute la ceftriaxone et introduit la noradrénaline si le choc persiste.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des entérobactéries passent dans le sang.",
+      "cascade": "Le lipopolysaccharide active TLR4 et déclenche l'orage inflammatoire.",
+      "consequence_cible": "La vasoplégie et la fuite capillaire provoquent le choc."
+     }
+    },
+    {
+     "id": "caillotage",
+     "type": "rouge",
+     "label": "Hématurie massive avec caillotage",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une rétention de caillots impose une sonde à 3 voies de gros calibre et un décaillotage.",
+     "si": "Le patient émet du sang en abondance puis n'urine plus, avec un globe douloureux.",
+     "geste": "Le médecin pose une sonde à 3 voies, décaillote à la seringue, lave en continu, transfuse si besoin et renverse les anticoagulants.",
+     "src": "Phase_A §10 ; DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le saignement dépasse la fibrinolyse urinaire.",
+      "cascade": "Les caillots obstruent la vessie et la distension entretient le saignement.",
+      "consequence_cible": "La rétention s'installe ; la vidange de la vessie permet au détrusor de se rétracter."
+     }
+    },
+    {
+     "id": "trauma",
+     "type": "rouge",
+     "label": "Rupture vésicale ou urétrale",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une urétrorragie après traumatisme du bassin interdit le sondage avant l'urétrographie.",
+     "si": "Un traumatisé du bassin présente du sang au méat, un hématome périnéal ou une hématurie.",
+     "geste": "Le médecin pose la ceinture pelvienne, réanime, demande l'urétrographie rétrograde avant tout sondage et un cathéter sus-pubien en cas de rupture urétrale.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La disjonction pelvienne cisaille l'urètre membraneux ou un choc éclate la vessie pleine.",
+      "cascade": "L'urine s'épanche dans le péritoine ou les tissus pelviens.",
+      "consequence_cible": "Une rupture intrapéritonéale impose la suture ; un sondage aveugle aggrave la lésion urétrale."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Infections et inflammations",
+   "question": "Une infection ou une inflammation basse expliquent-elles la dysurie ?",
+   "noeuds": [
+    {
+     "id": "prostatite",
+     "type": "rouge",
+     "label": "Prostatite aiguë",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un homme fébrile avec pyurie sans douleur lombaire présente une prostatite jusqu'à preuve du contraire.",
+     "si": "Un homme présente fièvre, brûlures mictionnelles, dysurie et douleur périnéale.",
+     "geste": "Le médecin prescrit une fluoroquinolone ou la ceftriaxone selon la gravité et pose un cathéter sus-pubien en cas de rétention.",
+     "src": "Phase_A §10 ; DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'urine infectée reflue dans les canaux prostatiques.",
+      "cascade": "Le parenchyme prostatique s'enflamme et gonfle.",
+      "consequence_cible": "L'œdème comprime l'urètre et provoque la rétention ; le sondage urétral est contre-indiqué."
+     }
+    },
+    {
+     "id": "cystite",
+     "type": "profil",
+     "label": "Cystite aiguë",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une dysurie avec pollakiurie, sans prurit ni pertes vaginales, signe la cystite.",
+     "si": "Une femme présente des brûlures mictionnelles et des envies fréquentes, sans fièvre ni pertes vaginales.",
+     "geste": "Le médecin prescrit fosfomycine ou nitrofurantoïne et propose l'estriol vaginal aux femmes ménopausées récidivantes.",
+     "src": "Phase_A §4 ; DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une bactérie colonise l'urothélium vésical.",
+      "cascade": "Les polynucléaires affluent et l'urothélium enflammé expose les fibres sensitives.",
+      "consequence_cible": "La brûlure et l'urgence mictionnelle apparaissent."
+     }
+    },
+    {
+     "id": "uretrite",
+     "type": "profil",
+     "label": "Urétrite à IST",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une leucocyturie sans nitrites chez un adulte jeune sexuellement actif oriente vers une urétrite.",
+     "si": "Un adulte sexuellement actif présente un écoulement urétral, des brûlures ou une leucocyturie sans nitrites.",
+     "geste": "Le médecin prélève les PCR, traite par ceftriaxone et doxycycline en cas d'écoulement purulent et dépiste et traite les partenaires.",
+     "src": "Phase_A §4 ; DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Neisseria gonorrhoeae ou Chlamydia trachomatis envahissent la muqueuse urétrale.",
+      "cascade": "Le gonocoque incube 2 à 5 jours, le chlamydia 1 à 3 semaines.",
+      "consequence_cible": "L'urétrite purulente ou discrète apparaît ; les partenaires doivent être traités."
+     }
+    },
+    {
+     "id": "tbc",
+     "type": "profil",
+     "label": "Tuberculose urogénitale",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une pyurie stérile persistante fait rechercher Mycobacterium tuberculosis dans trois urines du matin.",
+     "si": "La pyurie persiste avec des cultures stériles, sans antibiothérapie préalable ni IST.",
+     "geste": "Le médecin demande trois cultures matinales pour mycobactéries, puis prescrit la quadrithérapie pendant deux mois et la bithérapie quatre mois.",
+     "src": "Phase_A §4 ; DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les granulomes caséeux corticaux s'ouvrent dans les calices.",
+      "cascade": "Les bacilles descendent dans toute la voie excrétrice.",
+      "consequence_cible": "La fibrose sténose calices et uretères ; une sténose obstructive impose une dérivation."
+     }
+    },
+    {
+     "id": "bilharziose",
+     "type": "profil",
+     "label": "Bilharziose urinaire",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une hématurie terminale après une baignade en eau douce africaine fait rechercher les œufs de schistosome.",
+     "si": "Un voyageur ou un migrant ayant baigné en eau douce présente une hématurie terminale.",
+     "geste": "Le médecin recherche les œufs dans les urines de midi et prescrit le praziquantel ; un patient âgé ou porteur d'une masse fait l'objet d'une cystoscopie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les vers adultes pondent dans les veines vésicales.",
+      "cascade": "Les œufs à éperon terminal restent piégés dans la paroi.",
+      "consequence_cible": "Les granulomes saignent et fibrosent la vessie ; le cancer épidermoïde peut survenir."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Hématuries organiques",
+   "question": "Une tumeur, un calcul ou un obstacle prostatique expliquent-ils l'hématurie ou la dysurie ?",
+   "noeuds": [
+    {
+     "id": "vessie",
+     "type": "rouge",
+     "label": "Carcinome urothélial de la vessie",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Toute hématurie macroscopique indolore de l'adulte impose une cystoscopie et un uro-scanner.",
+     "si": "Un adulte, souvent fumeur, présente une hématurie macroscopique sans douleur.",
+     "geste": "Le médecin demande la cystoscopie et l'uro-scanner, puis l'urologue réalise la résection transurétrale.",
+     "src": "Phase_A §4 ; DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les carcinogènes du tabac stagnent au contact de l'urothélium vésical.",
+      "cascade": "Une tumeur papillaire très vascularisée se développe.",
+      "consequence_cible": "Elle saigne de façon intermittente et indolore."
+     }
+    },
+    {
+     "id": "rein",
+     "type": "rouge",
+     "label": "Cancer du rein",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une hématurie totale avec masse rénale au scanner fait évoquer un carcinome à cellules claires.",
+     "si": "L'hématurie s'accompagne d'une douleur lombaire, d'une masse ou d'une découverte fortuite au scanner.",
+     "geste": "Le médecin demande le scanner thoraco-abdominal et adresse pour néphrectomie partielle ou élargie.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le gène VHL s'inactive.",
+      "cascade": "Le facteur HIF et le VEGF rendent la tumeur très vascularisée.",
+      "consequence_cible": "La tumeur envahit les calices et saigne."
+     }
+    },
+    {
+     "id": "lithiase",
+     "type": "profil",
+     "label": "Lithiase urinaire",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une colique néphrétique avec hématurie relève des AINS ; chez le sujet âgé, il faut écarter un anévrisme.",
+     "si": "Une douleur lombaire brutale irradiant vers les organes génitaux s'accompagne d'une hématurie.",
+     "geste": "Le médecin soulage par AINS et paracétamol, prescrit la tamsulosine et dérive en urgence en cas de fièvre ou de rein unique.",
+     "src": "Phase_A §4 ; DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'urine se sursature et le citrate inhibiteur baisse.",
+      "cascade": "Les cristaux grossissent en calcul, qui migre dans l'uretère.",
+      "consequence_cible": "Le calcul blesse la muqueuse et distend les cavités."
+     }
+    },
+    {
+     "id": "hbp",
+     "type": "profil",
+     "label": "Hyperplasie bénigne de la prostate",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une dysurie obstructive chez l'homme âgé oriente vers l'HBP après exclusion du cancer.",
+     "si": "Un homme âgé pousse pour uriner et présente un jet faible et des gouttes retardataires.",
+     "geste": "Le médecin prescrit un alpha-bloquant, ajoute un inhibiteur de la 5-alpha-réductase pour une prostate de plus de 40 mL et sonde en cas de rétention.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La dihydrotestostérone fait croître l'adénome.",
+      "cascade": "La composante statique et la contraction du muscle prostatique augmentent la résistance urétrale.",
+      "consequence_cible": "La dysurie s'installe et la vessie lutte contre l'obstacle."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Hématuries glomérulaires",
+   "question": "Des hématies dysmorphiques ou une protéinurie désignent-elles une atteinte glomérulaire ?",
+   "noeuds": [
+    {
+     "id": "berger",
+     "type": "profil",
+     "label": "Néphropathie à IgA",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une hématurie macroscopique pendant une angine avec C3 normal signe la maladie de Berger.",
+     "si": "Un adulte jeune présente une hématurie macroscopique 24 à 48 heures après le début d'une infection ORL.",
+     "geste": "Le médecin évite les AINS, prescrit un IEC ou un ARA2 si la protéinurie dépasse 0,5 g par jour et surveille la fonction rénale.",
+     "src": "Phase_A §4 ; DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des IgA1 mal glycosylées forment des complexes immuns.",
+      "cascade": "Les complexes se déposent dans le mésangium.",
+      "consequence_cible": "L'inflammation mésangiale fait saigner le glomérule au moment de l'infection."
+     }
+    },
+    {
+     "id": "gna",
+     "type": "rouge",
+     "label": "Glomérulonéphrite aiguë",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un syndrome néphritique 10 à 21 jours après une angine avec C3 bas oriente vers une glomérulonéphrite post-infectieuse.",
+     "si": "Le patient présente œdèmes, hypertension, urines foncées et oligurie quelques semaines après une infection, ou un lupus connu.",
+     "geste": "Le médecin restreint eau et sel, prescrit le furosémide, contrôle l'hypertension et traite une néphrite lupique sévère par bolus de méthylprednisolone et mycophénolate.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des complexes immuns se déposent dans les glomérules.",
+      "cascade": "Le complément s'active et le C3 chute ; les cellules endocapillaires prolifèrent.",
+      "consequence_cible": "La filtration chute brutalement, d'où œdèmes et hypertension."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "ni sepsis ni obstacle"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "ECBU négatif ou traité"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "hématies dysmorphiques"
+  },
+  {
+   "de": "pnobs",
+   "vers": "lithiase",
+   "type": "transverse",
+   "label": "calcul fébrile : dériver"
+  },
+  {
+   "de": "pnobs",
+   "vers": "pnsepsis",
+   "type": "transverse",
+   "label": "échographie : obstacle ou non"
+  },
+  {
+   "de": "caillotage",
+   "vers": "vessie",
+   "type": "transverse",
+   "label": "hématurie massive : cystoscopie"
+  },
+  {
+   "de": "prostatite",
+   "vers": "hbp",
+   "type": "transverse",
+   "label": "rétention : cathéter sus-pubien"
+  },
+  {
+   "de": "cystite",
+   "vers": "uretrite",
+   "type": "transverse",
+   "label": "leucocyturie sans nitrites"
+  },
+  {
+   "de": "uretrite",
+   "vers": "tbc",
+   "type": "transverse",
+   "label": "pyurie stérile"
+  },
+  {
+   "de": "bilharziose",
+   "vers": "vessie",
+   "type": "retour",
+   "label": "masse vésicale : cancer"
+  },
+  {
+   "de": "berger",
+   "vers": "gna",
+   "type": "transverse",
+   "label": "C3 normal ou bas"
+  },
+  {
+   "de": "vessie",
+   "vers": "rein",
+   "type": "transverse",
+   "label": "uro-scanner"
+  },
+  {
+   "de": "trauma",
+   "vers": "caillotage",
+   "type": "transverse",
+   "label": "hématurie traumatique"
+  }
+ ]
+}

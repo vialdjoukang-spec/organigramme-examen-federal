@@ -1,0 +1,523 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 67,
+  "code": "S4.6",
+  "titre": "Masse pelvienne",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S4_Pelvis_Urogenital_Reproduction/67_SSP_S4.6/json_S4.6_à_Auditer",
+  "regle_or": "Le médecin dose d'abord la bêta-hCG et vide la vessie, traite la torsion, l'hémorragie et l'abcès sans attendre, puis considère toute masse évolutive après la ménopause comme maligne jusqu'à preuve du contraire."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Une masse est palpée ou découverte dans le pelvis.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S4.6 · Masse pelvienne",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une masse pelvienne peut naître de l'utérus, de l'ovaire, de la trompe, de la vessie ou du côlon.",
+     "si": "Le médecin palpe une masse pelvienne ou l'imagerie en découvre une, avec ou sans douleur.",
+     "geste": "Le médecin précise l'âge, le statut ménopausique, la douleur et la fièvre, puis entre par la bêta-hCG et la vidange vésicale.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un organe pelvien augmente de volume.",
+      "cascade": "La croissance peut être physiologique, kystique, inflammatoire ou tumorale.",
+      "consequence_cible": "L'organe d'origine et la vitesse de croissance orientent la décision."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La masse disparaît-elle après vidange vésicale et la bêta-hCG est-elle positive ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Bêta-hCG · sondage · constantes",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "La disparition de la masse après vidange vésicale confirme un globe ; une bêta-hCG positive oriente vers une grossesse.",
+     "si": "La patiente présente une douleur aiguë, une fièvre, une instabilité ou une rétention urinaire.",
+     "geste": "Le médecin dose la bêta-hCG, vide la vessie, stabilise l'hémodynamique et demande l'échographie pelvienne.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une grossesse, un globe ou une complication aiguë modifient la masse.",
+      "cascade": "La torsion, la rupture ou l'infection peuvent compliquer une masse jusque-là silencieuse.",
+      "consequence_cible": "Le tri précoce sauve la trompe, l'ovaire ou la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une torsion, une hémorragie ou un abcès imposent-ils un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "geu",
+     "type": "rouge",
+     "label": "Grossesse extra-utérine rompue",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur pelvienne avec bêta-hCG positive et utérus vide impose la laparoscopie urgente.",
+     "si": "Une femme en âge de procréer présente douleur pelvienne, saignement et malaise avec bêta-hCG positive.",
+     "geste": "Le médecin réanime, transfuse si besoin et adresse pour salpingectomie laparoscopique ; l'anti-D protège la patiente Rh négative.",
+     "src": "Phase_A §4 ; DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le trophoblaste s'implante dans la trompe.",
+      "cascade": "Sans décidue épaisse, il érode les vaisseaux tubaires.",
+      "consequence_cible": "La trompe se rompt et l'hémopéritoine provoque le choc."
+     }
+    },
+    {
+     "id": "torsion",
+     "type": "rouge",
+     "label": "Torsion d'annexe",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur brutale avec vomissements sur masse ovarienne impose la détorsion cœlioscopique.",
+     "si": "Une douleur pelvienne brutale s'accompagne de nausées et de vomissements, souvent sur un kyste connu.",
+     "geste": "Le médecin met à jeun, soulage et adresse pour cœlioscopie de détorsion, même si le Doppler reste perméable.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'annexe tourne sur son pédicule.",
+      "cascade": "Les veines se bloquent d'abord, l'œdème monte, puis l'artère s'occlut.",
+      "consequence_cible": "L'ovaire s'infarcit ; la détorsion précoce le conserve."
+     }
+    },
+    {
+     "id": "corpsjaune",
+     "type": "rouge",
+     "label": "Rupture de kyste du corps jaune",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une douleur pelvienne brutale avec hémopéritoine et bêta-hCG négative signe la rupture lutéale.",
+     "si": "Une douleur brutale survient en seconde partie de cycle, parfois après un rapport, sous anticoagulant.",
+     "geste": "Le médecin surveille et soulage en cas de stabilité, transfuse et renverse l'anticoagulant en cas de choc, puis propose une contraception combinée.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le corps jaune se vascularise abondamment sous le VEGF.",
+      "cascade": "Ses néocapillaires fragiles cèdent à une hyperpression.",
+      "consequence_cible": "Le kyste saigne dans le péritoine."
+     }
+    },
+    {
+     "id": "abces",
+     "type": "rouge",
+     "label": "Abcès tubo-ovarien",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une masse annexielle fébrile impose antibiothérapie IV et drainage en cas d'échec.",
+     "si": "Une femme présente fièvre, douleur pelvienne et masse annexielle, souvent après une salpingite.",
+     "geste": "Le médecin hospitalise, prescrit ceftriaxone, doxycycline et métronidazole et fait drainer si la fièvre persiste à 72 heures.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une infection pelvienne ascendante ou digestive se cloisonne.",
+      "cascade": "La flore polymicrobienne forme une collection.",
+      "consequence_cible": "L'abcès peut se rompre et provoquer une péritonite."
+     }
+    },
+    {
+     "id": "appendice",
+     "type": "rouge",
+     "label": "Abcès appendiculaire du Douglas",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une masse pelvienne fébrile avec ténesme fait rechercher un abcès appendiculaire.",
+     "si": "Une fièvre s'accompagne de douleur pelvienne, de diarrhée et de ténesme après une douleur de la fosse iliaque droite.",
+     "geste": "Le médecin demande la TDM injectée, fait drainer l'abcès et programme l'appendicectomie à froid.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'appendice perfore et le pus s'accumule dans le Douglas.",
+      "cascade": "La collection irrite la paroi rectale.",
+      "consequence_cible": "La diarrhée et le ténesme apparaissent ; le drainage éteint le sepsis."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Masses malignes",
+   "question": "Une tumeur maligne explique-t-elle la masse ?",
+   "noeuds": [
+    {
+     "id": "ovaire",
+     "type": "rouge",
+     "label": "Cancer épithélial de l'ovaire",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une masse ovarienne avec ascite après la ménopause impose le CA-125 et l'adressage oncologique.",
+     "si": "Une femme ménopausée présente une masse, un ballonnement, une ascite ou une satiété précoce.",
+     "geste": "Le médecin dose le CA-125, demande le scanner et adresse sans délai en centre d'oncologie gynécologique.",
+     "src": "Phase_A §4, §10 ; DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'épithélium ovarien ou tubaire se transforme.",
+      "cascade": "Les cellules suivent le flux péritonéal et le VEGF augmente la perméabilité vasculaire.",
+      "consequence_cible": "La carcinose et l'ascite apparaissent tôt."
+     }
+    },
+    {
+     "id": "sarcome",
+     "type": "rouge",
+     "label": "Sarcome utérin",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un fibrome qui grossit après la ménopause fait suspecter un léiomyosarcome.",
+     "si": "Une masse utérine augmente rapidement, surtout après la ménopause.",
+     "geste": "Le médecin demande l'IRM et adresse en centre oncologique ; il évite tout morcellement.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des cellules musculaires prolifèrent de façon maligne.",
+      "cascade": "La croissance rapide dépasse l'apport sanguin.",
+      "consequence_cible": "Une nécrose hémorragique centrale apparaît à l'IRM."
+     }
+    },
+    {
+     "id": "sigmoide",
+     "type": "rouge",
+     "label": "Masse sigmoïdienne",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une masse sigmoïdienne inflammatoire ne permet jamais d'exclure un cancer sans coloscopie.",
+     "si": "La masse s'accompagne de troubles du transit, de fièvre ou de sang dans les selles.",
+     "geste": "Le médecin traite la diverticulite par antibiotiques et programme la coloscopie à distance ; un cancer relève de la chirurgie et du CAPOX.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une diverticulite épaissit la paroi ou une tumeur pousse dans la lumière.",
+      "cascade": "Le sigmoïde, étroit, se sténose vite.",
+      "consequence_cible": "La subocclusion apparaît dans les deux cas."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Masses bénignes",
+   "question": "Une masse bénigne ou physiologique explique-t-elle la découverte ?",
+   "noeuds": [
+    {
+     "id": "grossesse",
+     "type": "profil",
+     "label": "Grossesse intra-utérine",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une bêta-hCG positive avec sac intra-utérin explique l'augmentation de volume pelvien.",
+     "si": "Une femme en âge de procréer présente une masse médiane avec retard de règles.",
+     "geste": "Le médecin confirme par échographie, prescrit l'acide folique et organise le suivi de grossesse.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'embryon se développe et le myomètre s'hypertrophie.",
+      "cascade": "La bêta-hCG maintient le corps jaune gravidique.",
+      "consequence_cible": "L'utérus grossit de façon physiologique."
+     }
+    },
+    {
+     "id": "globe",
+     "type": "profil",
+     "label": "Globe vésical chronique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une matité médiane convexe qui disparaît après sondage signe le globe.",
+     "si": "Un homme âgé ou un patient neurologique présente une masse médiane indolore et une incontinence par regorgement.",
+     "geste": "Le médecin sonde la vessie, dose la créatinine et prescrit la tamsulosine en cas d'HBP.",
+     "src": "Phase_A §4 ; DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La vessie perd sa sensibilité à la distension.",
+      "cascade": "Des volumes croissants s'accumulent sans douleur.",
+      "consequence_cible": "La pression bloque l'écoulement urétéral et réduit la filtration rénale."
+     }
+    },
+    {
+     "id": "fibrome",
+     "type": "profil",
+     "label": "Fibromes utérins",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un utérus augmenté et bosselé chez une femme non ménopausée oriente vers des fibromes.",
+     "si": "La patiente présente un utérus volumineux, des règles abondantes ou une pesanteur pelvienne.",
+     "geste": "Le médecin traite la nécrobiose par antalgiques, propose le DIU au lévonorgestrel ou le relugolix, puis la chirurgie ou l'embolisation.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une cellule musculaire lisse prolifère de façon monoclonale.",
+      "cascade": "Les œstrogènes et la progestérone stimulent sa croissance.",
+      "consequence_cible": "Le fibrome grossit pendant la vie génitale et régresse après la ménopause."
+     }
+    },
+    {
+     "id": "kyste",
+     "type": "profil",
+     "label": "Kyste ovarien fonctionnel",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un kyste simple chez la femme jeune régresse spontanément en quelques cycles.",
+     "si": "Une femme jeune présente un kyste ovarien simple, parfois douloureux.",
+     "geste": "Le médecin propose une abstention vigilante, une échographie de contrôle après 2 à 3 cycles et une contraception en cas de récidive.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le follicule ne se rompt pas ou le corps jaune saigne.",
+      "cascade": "Le liquide s'accumule dans une paroi fine.",
+      "consequence_cible": "Le kyste régresse spontanément ; une persistance au-delà de 8 à 12 semaines oriente vers un kyste organique."
+     }
+    },
+    {
+     "id": "endometriome",
+     "type": "profil",
+     "label": "Endométriome",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un kyste persistant à contenu homogène en verre dépoli chez une femme dysménorrhéique oriente vers un endométriome.",
+     "si": "Une femme dysménorrhéique présente un kyste ovarien persistant.",
+     "geste": "Le médecin prescrit diénogest ou relugolix, dose l'AMH et discute la préservation ovocytaire avant toute chirurgie.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Du tissu endométrial saigne dans l'ovaire à chaque cycle.",
+      "cascade": "Le sang piégé forme un contenu chocolat et un stress oxydatif.",
+      "consequence_cible": "La réserve folliculaire diminue autour du kyste."
+     }
+    },
+    {
+     "id": "dermoide",
+     "type": "profil",
+     "label": "Tératome mature",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Un kyste ovarien avec graisse en IRM signe le tératome mature, opéré pour éviter la torsion.",
+     "si": "Une femme jeune présente un kyste ovarien découvert à l'échographie, parfois avec calcifications.",
+     "geste": "Le médecin confirme par IRM et programme une kystectomie cœlioscopique avec préservation ovarienne.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un ovocyte se développe seul par parthénogenèse.",
+      "cascade": "Il produit des tissus des trois feuillets embryonnaires.",
+      "consequence_cible": "Le kyste contient sébum, cheveux et dents ; son poids favorise la torsion."
+     }
+    },
+    {
+     "id": "hydrosalpinx",
+     "type": "profil",
+     "label": "Hydrosalpinx ou kyste paratubaire",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une masse liquidienne tubulaire avec ovaire distinct oriente vers un hydrosalpinx.",
+     "si": "Une femme aux antécédents d'infection pelvienne présente une masse liquidienne allongée à côté d'un ovaire normal.",
+     "geste": "Le médecin s'abstient en l'absence de symptômes et propose la salpingectomie avant une FIV.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des adhérences post-infectieuses obstruent la trompe.",
+      "cascade": "Le liquide séreux s'accumule dans la lumière tubaire.",
+      "consequence_cible": "Le reflux de ce liquide dans l'utérus gêne l'implantation embryonnaire."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "stable, apyrétique"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "aucun signe de malignité"
+  },
+  {
+   "de": "geu",
+   "vers": "corpsjaune",
+   "type": "transverse",
+   "label": "bêta-hCG sépare"
+  },
+  {
+   "de": "torsion",
+   "vers": "dermoide",
+   "type": "transverse",
+   "label": "masse lourde : torsion"
+  },
+  {
+   "de": "abces",
+   "vers": "appendice",
+   "type": "transverse",
+   "label": "TDM injectée"
+  },
+  {
+   "de": "ovaire",
+   "vers": "endometriome",
+   "type": "transverse",
+   "label": "kyste complexe"
+  },
+  {
+   "de": "sarcome",
+   "vers": "fibrome",
+   "type": "transverse",
+   "label": "croissance après ménopause"
+  },
+  {
+   "de": "sigmoide",
+   "vers": "abces",
+   "type": "transverse",
+   "label": "masse fébrile"
+  },
+  {
+   "de": "tri",
+   "vers": "globe",
+   "type": "retour",
+   "label": "disparaît après sondage"
+  },
+  {
+   "de": "tri",
+   "vers": "grossesse",
+   "type": "retour",
+   "label": "bêta-hCG positive"
+  },
+  {
+   "de": "kyste",
+   "vers": "torsion",
+   "type": "retour",
+   "label": "douleur brutale"
+  },
+  {
+   "de": "hydrosalpinx",
+   "vers": "abces",
+   "type": "transverse",
+   "label": "infection pelvienne ancienne"
+  }
+ ]
+}

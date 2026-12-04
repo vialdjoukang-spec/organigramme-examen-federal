@@ -1,0 +1,557 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 113,
+  "code": "S8.9",
+  "titre": "Lacération, plaie fermée ou ouverte, perte de sang",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/113_SSP_S8.9/json_S8.9_à_Auditer",
+  "regle_or": "Le médecin arrête d'abord le saignement par compression ou garrot, laisse en place tout objet pénétrant, recherche un déficit vasculaire, nerveux ou tendineux en aval de la plaie et vérifie la vaccination antitétanique."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente une plaie, une lacération ou une perte de sang après un traumatisme.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S8.9 · Lacération, plaie et perte de sang",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une plaie peut léser la peau, les vaisseaux, les nerfs, les tendons et les articulations, et elle peut s'infecter.",
+     "si": "Le patient s'est coupé, a été mordu, piqué ou écrasé, et il saigne ou présente une collection.",
+     "geste": "Le médecin précise le mécanisme, l'heure et l'agent, contrôle la circulation, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'agent vulnérant ouvre la peau ou écrase les tissus.",
+      "cascade": "Le saignement, la contamination et la dévitalisation suivent la lésion.",
+      "consequence_cible": "La perte de sang et l'infection décident de l'urgence."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le saignement ou l'objet menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Compression · garrot · objet laissé en place · tétanos",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un saignement pulsatile, un état de choc ou un objet pénétrant retenu imposent l'appel au 144 et le contrôle de l'hémorragie.",
+     "si": "Le patient saigne en jet, pâlit, a le pouls rapide ou garde un objet planté dans le corps.",
+     "geste": "Le médecin comprime la plaie, pose un garrot sur un membre si la compression échoue, laisse l'objet en place et appelle le 144.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une brèche artérielle ou un saignement massif vident le volume circulant.",
+      "cascade": "La pression baisse et l'oxygène manque aux organes.",
+      "consequence_cible": "L'arrêt cardiaque survient si le saignement continue."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un choc hémorragique, une plaie artérielle, un objet retenu, une gangrène gazeuse ou un tétanos menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "choc",
+     "type": "rouge",
+     "label": "Choc hémorragique traumatique",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Tout état de choc chez un traumatisé est hémorragique jusqu'à preuve du contraire.",
+     "si": "Le patient blessé pâlit, a le pouls rapide, la pression basse et les extrémités froides.",
+     "geste": "Le médecin contrôle le saignement, pose deux voies veineuses, réchauffe le patient, transfuse selon le protocole et appelle le 144.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La perte de sang massive réduit le volume circulant.",
+      "cascade": "L'hypothermie, l'acidose et la coagulopathie s'aggravent mutuellement.",
+      "consequence_cible": "La triade létale conduit à l'arrêt cardiaque."
+     }
+    },
+    {
+     "id": "arterielle",
+     "type": "rouge",
+     "label": "Hémorragie artérielle externe active d'un membre",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un saignement pulsatile, un hématome qui grossit ou un membre ischémique imposent la compression puis le garrot.",
+     "si": "Le patient saigne en jet d'une plaie du bras ou de la jambe.",
+     "geste": "Le médecin comprime directement la plaie, pose un garrot au-dessus si la compression échoue, note l'heure et adresse au chirurgien vasculaire.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La haute pression artérielle empêche la formation d'un caillot stable.",
+      "cascade": "Une plaie latérale de l'artère reste béante et saigne plus longtemps qu'une section complète.",
+      "consequence_cible": "L'exsanguination survient en quelques minutes."
+     }
+    },
+    {
+     "id": "penetrant",
+     "type": "rouge",
+     "label": "Corps étranger pénétrant retenu in situ",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un objet planté dans le corps reste en place jusqu'au bloc opératoire.",
+     "si": "Le patient garde un couteau ou un objet d'empalement planté dans le thorax, l'abdomen ou un membre.",
+     "geste": "Le médecin stabilise l'objet par un pansement, ne le retire pas, surveille la circulation et la respiration et fait transférer le patient au bloc.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'objet tamponne provisoirement la brèche vasculaire ou cardiaque.",
+      "cascade": "Tout mouvement de l'objet agit comme un levier sur sa pointe.",
+      "consequence_cible": "Le retrait prématuré provoque une hémorragie massive."
+     }
+    },
+    {
+     "id": "gangrene",
+     "type": "rouge",
+     "label": "Gangrène gazeuse clostridienne",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur musculaire atroce qui résiste à la morphine quelques heures après une plaie souillée impose le débridement urgent.",
+     "si": "Le patient souffre d'une douleur extrême autour d'une plaie profonde et souillée, avec une peau bronze et une crépitation.",
+     "geste": "Le médecin débute l'antibiothérapie, réanime le patient et l'adresse au bloc pour un débridement large.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Clostridium perfringens se multiplie dans les tissus privés d'oxygène.",
+      "cascade": "Sa toxine détruit les membranes cellulaires et produit du gaz.",
+      "consequence_cible": "La myonécrose s'étend et le choc toxique survient."
+     }
+    },
+    {
+     "id": "tetanos",
+     "type": "rouge",
+     "label": "Tétanos généralisé post-traumatique",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un trismus qui apparaît après une plaie chez un patient mal vacciné signe un tétanos.",
+     "si": "Le patient mal vacciné ne parvient plus à ouvrir la bouche, puis ses muscles se contractent en spasmes.",
+     "geste": "Le médecin place le patient au calme, protège les voies aériennes, donne les immunoglobulines, nettoie la plaie et l'adresse aux soins intensifs.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La toxine tétanique bloque la libération des neurotransmetteurs inhibiteurs.",
+      "cascade": "Les motoneurones des nerfs crâniens, plus courts, sont atteints en premier.",
+      "consequence_cible": "Les spasmes laryngés et respiratoires menacent la vie."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Plaies à risque fonctionnel ou infectieux",
+   "question": "Une lésion du tendon, du nerf ou de l'articulation, une infection de gaine, une morsure ou une envenimation compliquent-elles la plaie ?",
+   "noeuds": [
+    {
+     "id": "tendon",
+     "type": "profil",
+     "label": "Plaie de la main avec section tendineuse",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une plaie de la main avec perte d'une flexion ou d'une extension signe une section tendineuse.",
+     "si": "Le patient s'est coupé la main et ne parvient plus à fléchir ou à étendre un doigt.",
+     "geste": "Le médecin teste chaque tendon séparément, vérifie la perfusion du doigt et adresse au chirurgien de la main.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La lame sectionne le tendon dans sa gaine.",
+      "cascade": "Les bouts du tendon se rétractent et la vascularisation reste précaire.",
+      "consequence_cible": "La fonction du doigt se perd si la suture tarde."
+     }
+    },
+    {
+     "id": "nerf",
+     "type": "profil",
+     "label": "Plaie avec section d'un nerf périphérique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une perte de sensibilité ou de force en aval d'une plaie signe une section nerveuse.",
+     "si": "Le patient s'est coupé au poignet ou au doigt et ne sent plus la pulpe d'un doigt.",
+     "geste": "Le médecin teste la sensibilité de chaque territoire avant l'anesthésie, vérifie les pouls et adresse au chirurgien de la main.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La section interrompt les axones du nerf.",
+      "cascade": "Le segment distal dégénère et l'axone repousse lentement.",
+      "consequence_cible": "Un déficit durable s'installe sans suture précoce."
+     }
+    },
+    {
+     "id": "articulaire",
+     "type": "profil",
+     "label": "Plaie pénétrante d'une articulation",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une plaie proche d'une articulation peut l'ouvrir et l'infecter.",
+     "si": "Le patient présente une plaie près du genou, du coude ou d'une articulation des doigts.",
+     "geste": "Le médecin explore la plaie, demande une radiographie et adresse au chirurgien pour lavage articulaire.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les germes pénètrent directement dans la cavité articulaire.",
+      "cascade": "Les enzymes de l'inflammation détruisent le cartilage.",
+      "consequence_cible": "Une arthrite septique détruit l'articulation."
+     }
+    },
+    {
+     "id": "phlegmon",
+     "type": "profil",
+     "label": "Phlegmon des gaines des fléchisseurs",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur à l'extension passive d'un doigt enflé après une piqûre signe un phlegmon de gaine.",
+     "si": "Le patient présente un doigt gonflé, tenu en crochet, très douloureux à l'extension après une piqûre.",
+     "geste": "Le médecin recherche les signes de Kanavel, débute l'antibiotique et adresse au chirurgien de la main en urgence.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le pus s'accumule dans la gaine inextensible du tendon.",
+      "cascade": "La pression comprime les vaisseaux qui nourrissent le tendon.",
+      "consequence_cible": "Le tendon se nécrose et le doigt perd sa fonction."
+     }
+    },
+    {
+     "id": "morsure",
+     "type": "profil",
+     "label": "Plaie par morsure animale ou humaine",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Toute morsure, surtout à la main, expose à une infection rapide.",
+     "si": "Le patient a été mordu par un chien, un chat ou une personne.",
+     "geste": "Le médecin lave abondamment la plaie, évite de la fermer à la main, vérifie le tétanos et la rage et prescrit l'antibioprophylaxie selon la fiche.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les dents inoculent une flore mixte en profondeur.",
+      "cascade": "Pasteurella provoque une cellulite douloureuse en moins d'un jour.",
+      "consequence_cible": "Un phlegmon ou une arthrite septique menacent la main."
+     }
+    },
+    {
+     "id": "vipere",
+     "type": "profil",
+     "label": "Morsure de vipère autochtone",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un œdème qui s'étend au-delà du point de morsure signe une envenimation vraie.",
+     "si": "Le patient a été mordu par un serpent en montagne ou en campagne.",
+     "geste": "Le médecin immobilise le membre, marque les limites de l'œdème, appelle le Tox Info Suisse et hospitalise pour surveillance.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le venin contient des enzymes qui détruisent les vaisseaux et les tissus.",
+      "cascade": "Les kinines provoquent une vasodilatation et une hypotension.",
+      "consequence_cible": "L'œdème extensif et les troubles de la coagulation signent une envenimation grave."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Plaies et collections simples",
+   "question": "Une lacération, un décollement, une anémie, un hématome ou une coupure simple expliquent-ils le tableau ?",
+   "noeuds": [
+    {
+     "id": "laceration",
+     "type": "profil",
+     "label": "Lacération contuse et plaie délabrante",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une plaie contuse aux bords déchiquetés demande un parage avant la fermeture.",
+     "si": "Le patient présente une plaie aux bords irréguliers après un choc, parfois du cuir chevelu, qui saigne beaucoup.",
+     "geste": "Le médecin comprime, nettoie, excise les tissus morts, suture sans tension et vérifie le tétanos.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'écrasement dévitalise les berges de la plaie.",
+      "cascade": "Les tissus morts favorisent l'infection.",
+      "consequence_cible": "La cicatrisation se fait mal sans parage."
+     }
+    },
+    {
+     "id": "degantage",
+     "type": "profil",
+     "label": "Avulsion cutanée et décollement de Morel-Lavallée",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une poche fluctuante après un cisaillement signe un décollement fermé.",
+     "si": "Le patient présente une zone molle et fluctuante de la cuisse ou de la hanche après un écrasement tangentiel.",
+     "geste": "Le médecin palpe la poche, demande une échographie et adresse au chirurgien pour drainage.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le cisaillement détache la peau du fascia et rompt les vaisseaux perforants.",
+      "cascade": "La lymphe et le sang remplissent la cavité.",
+      "consequence_cible": "La peau décollée peut se nécroser ou s'infecter."
+     }
+    },
+    {
+     "id": "anemie",
+     "type": "profil",
+     "label": "Anémie aiguë post-hémorragique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un saignement contrôlé peut laisser une anémie que l'hémoglobine initiale sous-estime.",
+     "si": "Le patient a saigné, puis devient essoufflé, pâle et tachycarde au repos.",
+     "geste": "Le médecin répète l'hémoglobine, évalue la tolérance et transfuse selon la clinique et le seuil de la fiche.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La perte de sang total maintient d'abord l'hémoglobine normale.",
+      "cascade": "Le transfert de liquide vers les vaisseaux dilue ensuite le sang.",
+      "consequence_cible": "L'anémie apparaît avec retard et mal tolérée chez le patient fragile."
+     }
+    },
+    {
+     "id": "hematome",
+     "type": "profil",
+     "label": "Hématome fermé post-traumatique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un hématome fermé sans expansion se résorbe seul, sauf sous tension sur une peau fragile.",
+     "si": "Le patient présente une tuméfaction bleutée après un choc, parfois tendue sur la jambe d'un sujet âgé.",
+     "geste": "Le médecin marque les limites, surveille l'expansion et fait évacuer un hématome sous tension qui menace la peau.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un vaisseau rompu saigne dans l'hypoderme ou le muscle.",
+      "cascade": "La collection s'étend puis se résorbe lentement.",
+      "consequence_cible": "Un hématome sous tension nécrose la peau qui le recouvre."
+     }
+    },
+    {
+     "id": "simple",
+     "type": "profil",
+     "label": "Plaie cutanée franche superficielle",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une coupure nette sans atteinte profonde relève d'un nettoyage et d'une fermeture simple.",
+     "si": "Le patient s'est coupé avec un objet tranchant propre.",
+     "geste": "Le médecin teste la sensibilité, la motricité et les pouls en aval, nettoie, ferme la plaie et vérifie le tétanos.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une lame nette ouvre la peau sans écraser les tissus.",
+      "cascade": "La cicatrisation passe par l'hémostase, la prolifération puis le remodelage.",
+      "consequence_cible": "La plaie se ferme en quelques jours si elle reste propre."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "hémorragie contrôlée"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "aucune structure lésée"
+  },
+  {
+   "de": "choc",
+   "vers": "anemie",
+   "type": "transverse",
+   "label": "saignement contrôlé"
+  },
+  {
+   "de": "arterielle",
+   "vers": "choc",
+   "type": "retour",
+   "label": "pression qui chute"
+  },
+  {
+   "de": "penetrant",
+   "vers": "arterielle",
+   "type": "transverse",
+   "label": "objet en place"
+  },
+  {
+   "de": "gangrene",
+   "vers": "laceration",
+   "type": "transverse",
+   "label": "plaie souillée"
+  },
+  {
+   "de": "tetanos",
+   "vers": "simple",
+   "type": "retour",
+   "label": "vaccin non à jour"
+  },
+  {
+   "de": "tendon",
+   "vers": "nerf",
+   "type": "transverse",
+   "label": "déficit sensitif"
+  },
+  {
+   "de": "phlegmon",
+   "vers": "morsure",
+   "type": "transverse",
+   "label": "agent piquant ou mordeur"
+  },
+  {
+   "de": "morsure",
+   "vers": "articulaire",
+   "type": "transverse",
+   "label": "dent au contact de l'os"
+  },
+  {
+   "de": "degantage",
+   "vers": "hematome",
+   "type": "transverse",
+   "label": "poche mobile"
+  },
+  {
+   "de": "laceration",
+   "vers": "simple",
+   "type": "transverse",
+   "label": "berges contuses"
+  },
+  {
+   "de": "hematome",
+   "vers": "degantage",
+   "type": "transverse",
+   "label": "cisaillement"
+  }
+ ]
+}

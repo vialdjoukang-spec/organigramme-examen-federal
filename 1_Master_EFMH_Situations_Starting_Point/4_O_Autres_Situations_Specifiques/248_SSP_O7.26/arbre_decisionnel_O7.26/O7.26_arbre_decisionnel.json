@@ -1,0 +1,1130 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 248,
+  "code": "O7.26",
+  "titre": "Intoxication, empoisonnement",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/4_O_Autres_Situations_Specifiques/248_SSP_O7.26/json_O7.26_à_Auditer",
+  "regle_or": "Le médecin sécurise d'abord les voies aériennes, la respiration et la circulation, mesure la glycémie capillaire, reconnaît le toxidrome, appelle Tox Info Suisse au 145, dose systématiquement le paracétamol et donne l'antidote spécifique sans attendre la confirmation biologique."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient a ingéré, inhalé ou reçu un toxique, ou présente un trouble de conscience inexpliqué.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O7.26 · Intoxication",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un toxique agit selon sa dose, son délai et sa cible ; le toxidrome oriente avant tout dosage.",
+     "si": "Le patient ou l'entourage rapporte une ingestion, une exposition, ou le patient présente un coma, une agitation ou des troubles digestifs inexpliqués.",
+     "geste": "Le médecin précise le produit, la quantité, l'heure et la voie, cherche les emballages et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un médicament, une drogue, un produit domestique ou un gaz pénètre dans l'organisme.",
+      "cascade": "Le toxique agit sur un récepteur, une enzyme ou un tissu cible.",
+      "consequence_cible": "La conscience, la respiration, le rythme cardiaque ou le foie se dégradent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le patient présente-t-il une défaillance respiratoire, circulatoire ou neurologique qui impose un geste ou un antidote immédiat ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "ABCDE · glycémie · ECG · paracétamolémie · Tox Info 145",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une bradypnée, un coma, une convulsion, un QRS élargi ou une acidose imposent la réanimation et l'antidote immédiat.",
+     "si": "Le patient respire lentement, convulse, présente un pouls irrégulier, un myosis, une mydriase ou une hypersécrétion.",
+     "geste": "Le médecin libère les voies aériennes, mesure la glycémie capillaire, enregistre un ECG, dose paracétamol, éthanol, gaz du sang et trou anionique, et appelle Tox Info Suisse au 145.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Le toxique déprime ou excite le système nerveux et perturbe le cœur.",
+      "cascade": "Les défaillances respiratoire, cardiaque et métabolique s'enchaînent.",
+      "consequence_cible": "Le patient meurt d'hypoxie, d'arythmie ou de défaillance d'organe sans geste immédiat."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Défaillances vitales",
+   "question": "Un arrêt respiratoire, un coma oxycarboné, une arythmie, une crise cholinergique, une acidose toxique, une brûlure caustique ou une hépatite fulminante menacent-ils la vie ?",
+   "noeuds": [
+    {
+     "id": "arret_opio",
+     "type": "rouge",
+     "label": "Arrêt respiratoire sur opioïdes",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une bradypnée extrême avec myosis et coma impose la ventilation au ballon puis la naloxone titrée.",
+     "si": "Le patient ne respire presque plus, reste inconscient et présente des pupilles en tête d'épingle.",
+     "geste": "Le médecin ventile au ballon-masque, injecte la naloxone par paliers et surveille la récidive, car la naloxone agit moins longtemps que l'opioïde.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'opioïde se fixe sur les récepteurs mu du tronc cérébral.",
+      "cascade": "Il supprime la réponse respiratoire au CO2.",
+      "consequence_cible": "L'hypoxie provoque l'arrêt cardiaque."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Arrêt respiratoire ou coma profond sur surdosage d'opioïdes (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'arrêt respiratoire sur surdosage d'opioïdes) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'arrêt respiratoire sur surdosage d'opioïdes.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'arrêt respiratoire sur surdosage d'opioïdes."
+       ],
+       [
+        "2e ligne (l'arrêt respiratoire sur surdosage d'opioïdes) : Antidote",
+        "Administration de la ventilation assistée au ballon-masque immédiate suivie de naloxone (AIPS 56952) titrée ou en perfusion continue après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'arrêt respiratoire sur surdosage d'opioïdes."
+       ],
+       [
+        "3e ligne (l'arrêt respiratoire sur surdosage d'opioïdes) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'arrêt respiratoire sur surdosage d'opioïdes.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'arrêt respiratoire sur surdosage d'opioïdes."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "co_coma",
+     "type": "rouge",
+     "label": "Coma oxycarboné",
+     "dx": [
+      "DX.18"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un coma, une convulsion ou une atteinte cardiaque après exposition au CO imposent l'oxygène à 100 % et la discussion du caisson hyperbare.",
+     "si": "Le patient découvert dans un local chauffé est inconscient, confus ou convulse.",
+     "geste": "Le médecin administre l'oxygène à 100 % au masque à haute concentration, mesure la carboxyhémoglobine et la troponine et contacte le centre hyperbare.",
+     "src": "DX.18",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le CO se fixe sur l'hémoglobine bien plus fort que l'oxygène.",
+      "cascade": "Il bloque aussi la respiration mitochondriale.",
+      "consequence_cible": "Le cerveau et le cœur souffrent et des séquelles neurologiques tardives peuvent survenir."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Encéphalopathie aiguë ou coma oxycarboné nécessitant oxygénothérapie hyperbare (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'encéphalopathie ou coma oxycarboné) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'encéphalopathie ou coma oxycarboné.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'encéphalopathie ou coma oxycarboné."
+       ],
+       [
+        "2e ligne (l'encéphalopathie ou coma oxycarboné) : Antidote",
+        "Administration de l'oxygénothérapie hyperbare en caisson à 2.5 ATA dans les 6 heures suivant l'exposition après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'encéphalopathie ou coma oxycarboné."
+       ],
+       [
+        "3e ligne (l'encéphalopathie ou coma oxycarboné) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'encéphalopathie ou coma oxycarboné.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'encéphalopathie ou coma oxycarboné."
+       ]
+      ],
+      "fichier": "DX.18.json"
+     }
+    },
+    {
+     "id": "tca_arythmie",
+     "type": "rouge",
+     "label": "Arythmie ou état de mal sur antidépresseurs tricycliques",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un QRS élargi, une arythmie ventriculaire ou une convulsion après ingestion de tricycliques imposent le bicarbonate de sodium IV.",
+     "si": "Le patient intoxiqué aux tricycliques présente une tachycardie, une hypotension, un coma ou des convulsions.",
+     "geste": "Le médecin enregistre l'ECG, administre le bicarbonate de sodium 8,4 % IV, traite les convulsions par benzodiazépine et appelle le 145.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les tricycliques bloquent les canaux sodiques cardiaques.",
+      "cascade": "La conduction ventriculaire ralentit et le QRS s'élargit.",
+      "consequence_cible": "Les arythmies ventriculaires et les convulsions tuent rapidement."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de État de mal convulsif ou arythmie ventriculaire sur antidépresseurs tricycliques (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'état de mal ou arythmie sur tricycliques) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'état de mal ou arythmie sur tricycliques.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'état de mal ou arythmie sur tricycliques."
+       ],
+       [
+        "Décontamination (l'état de mal ou arythmie sur tricycliques)",
+        "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'état de mal ou arythmie sur tricycliques.",
+        "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'état de mal ou arythmie sur tricycliques."
+       ],
+       [
+        "2e ligne (l'état de mal ou arythmie sur tricycliques) : Antidote",
+        "Administration de le bicarbonate de sodium 8.4 % (AIPS 52710) visant un pH artériel entre 7.50 et 7.55 et les benzodiazépines IV après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'état de mal ou arythmie sur tricycliques."
+       ],
+       [
+        "3e ligne (l'état de mal ou arythmie sur tricycliques) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'état de mal ou arythmie sur tricycliques.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'état de mal ou arythmie sur tricycliques."
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "cholinergique",
+     "type": "rouge",
+     "label": "Crise cholinergique aux organophosphorés",
+     "dx": [
+      "DX.17"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un myosis avec hypersécrétion bronchique, bradycardie et fasciculations impose l'atropine titrée jusqu'à l'assèchement bronchique.",
+     "si": "Le patient exposé à un pesticide salive, transpire, a des bronches encombrées, des pupilles serrées et des fasciculations.",
+     "geste": "Le médecin décontamine la peau en se protégeant, administre l'atropine IV en doublant les doses jusqu'à assèchement et appelle le 145.",
+     "src": "DX.17",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'organophosphoré bloque l'acétylcholinestérase.",
+      "cascade": "L'acétylcholine s'accumule aux synapses muscariniques et nicotiniques.",
+      "consequence_cible": "La détresse respiratoire et la paralysie musculaire menacent la vie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Syndrome cholinergique aigu avec détresse respiratoire (organophosphorés) (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (le syndrome cholinergique aigu sur organophosphorés) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour le syndrome cholinergique aigu sur organophosphorés.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans le syndrome cholinergique aigu sur organophosphorés."
+       ],
+       [
+        "2e ligne (le syndrome cholinergique aigu sur organophosphorés) : Antidote",
+        "Administration de l'atropine intraveineuse titrée par doublement des doses toutes les 5 minutes et la pralidoxime précoce après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour le syndrome cholinergique aigu sur organophosphorés."
+       ],
+       [
+        "3e ligne (le syndrome cholinergique aigu sur organophosphorés) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour le syndrome cholinergique aigu sur organophosphorés.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans le syndrome cholinergique aigu sur organophosphorés."
+       ]
+      ],
+      "fichier": "DX.17.json"
+     }
+    },
+    {
+     "id": "acidose",
+     "type": "rouge",
+     "label": "Acidose sur méthanol ou éthylène glycol",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une acidose métabolique à trou anionique et à trou osmolaire élevés impose le fomépizole et l'hémodialyse.",
+     "si": "Le patient présente une ivresse, puis des troubles visuels, une respiration rapide ou une insuffisance rénale.",
+     "geste": "Le médecin dose gaz du sang, trou anionique et osmolalité, administre le fomépizole et organise l'hémodialyse selon les critères EXTRIP.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'alcool déshydrogénase transforme le méthanol ou l'éthylène glycol en acides toxiques.",
+      "cascade": "Les acides formique ou oxalique s'accumulent.",
+      "consequence_cible": "La cécité, l'insuffisance rénale et le décès surviennent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Acidose métabolique sévère à trou anionique élevé sur méthanol ou éthylène glycol (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'acidose sévère sur méthanol ou éthylène glycol) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'acidose sévère sur méthanol ou éthylène glycol.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'acidose sévère sur méthanol ou éthylène glycol."
+       ],
+       [
+        "2e ligne (l'acidose sévère sur méthanol ou éthylène glycol) : Antidote",
+        "Administration de le fomépizole intraveineux en dose de charge puis d'entretien associé à une hémodialyse d'urgence après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'acidose sévère sur méthanol ou éthylène glycol."
+       ],
+       [
+        "3e ligne (l'acidose sévère sur méthanol ou éthylène glycol) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'acidose sévère sur méthanol ou éthylène glycol.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'acidose sévère sur méthanol ou éthylène glycol."
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "caustique",
+     "type": "rouge",
+     "label": "Brûlure caustique œsophagogastrique",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une ingestion d'acide ou de base impose le jeûne strict, l'interdiction de faire vomir et l'endoscopie précoce.",
+     "si": "Le patient a avalé un produit ménager corrosif et présente une hypersialorrhée, une dysphagie, une douleur thoracique ou une dyspnée.",
+     "geste": "Le médecin interdit vomissements, charbon et neutralisation, laisse à jeun, soulage la douleur et organise l'endoscopie dans les premières heures.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'acide coagule et la base liquéfie la muqueuse.",
+      "cascade": "La nécrose peut traverser la paroi de l'œsophage ou de l'estomac.",
+      "consequence_cible": "La perforation menace la vie et la sténose cicatricielle suit."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Brûlure caustique œsophagogastrique aiguë par ingestion d'acide ou de base (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (la brûlure caustique œsophagogastrique aiguë) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour la brûlure caustique œsophagogastrique aiguë.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans la brûlure caustique œsophagogastrique aiguë."
+       ],
+       [
+        "2e ligne (la brûlure caustique œsophagogastrique aiguë) : Antidote",
+        "Administration de le jeûne strict, l'analgésie morphinique, l'inhibiteur de la pompe à protons IV et l'endoscopie digestive haute entre H6 et H24 après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour la brûlure caustique œsophagogastrique aiguë."
+       ],
+       [
+        "3e ligne (la brûlure caustique œsophagogastrique aiguë) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour la brûlure caustique œsophagogastrique aiguë.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans la brûlure caustique œsophagogastrique aiguë."
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "hepatite",
+     "type": "rouge",
+     "label": "Hépatite fulminante au paracétamol",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une encéphalopathie, une acidose ou un INR qui s'élève après surdosage de paracétamol imposent la N-acétylcystéine continue et l'avis d'un centre de transplantation.",
+     "si": "Le patient présente quelques jours après l'ingestion un ictère, une confusion et des saignements.",
+     "geste": "Le médecin poursuit la N-acétylcystéine IV, dose INR, lactates, créatinine et phosphate et contacte le centre de transplantation hépatique.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le métabolite toxique NAPQI épuise le glutathion du foie.",
+      "cascade": "Il détruit les hépatocytes du centre des lobules.",
+      "consequence_cible": "L'insuffisance hépatique aiguë provoque encéphalopathie et coagulopathie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Hépatite fulminante au paracétamol (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'hépatite fulminante au paracétamol) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'hépatite fulminante au paracétamol.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'hépatite fulminante au paracétamol."
+       ],
+       [
+        "Décontamination (l'hépatite fulminante au paracétamol)",
+        "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'hépatite fulminante au paracétamol.",
+        "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'hépatite fulminante au paracétamol."
+       ],
+       [
+        "2e ligne (l'hépatite fulminante au paracétamol) : Antidote",
+        "Administration de la N-acétylcystéine intraveineuse poursuivie en continu et le transfert immédiat vers un centre de transplantation hépatique après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'hépatite fulminante au paracétamol."
+       ],
+       [
+        "3e ligne (l'hépatite fulminante au paracétamol) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'hépatite fulminante au paracétamol.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'hépatite fulminante au paracétamol."
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Toxidromes dépresseurs et stimulants",
+   "question": "Le toxidrome oriente-t-il vers un opioïde, une benzodiazépine, l'alcool, un stimulant ou un antidépresseur ?",
+   "noeuds": [
+    {
+     "id": "opioides",
+     "type": "profil",
+     "label": "Intoxication aux opioïdes",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un myosis serré avec somnolence et respiration lente signe le toxidrome opioïde.",
+     "si": "Le patient somnolent respire lentement et présente des pupilles punctiformes, parfois avec des traces d'injection.",
+     "geste": "Le médecin surveille la fréquence respiratoire et la saturation, titre la naloxone et prolonge la surveillance pour la méthadone.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'opioïde stimule les récepteurs mu.",
+      "cascade": "Il déprime la vigilance et la respiration.",
+      "consequence_cible": "La bradypnée évolue vers l'arrêt respiratoire."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication aux opioïdes (héroïne, méthadone, morphine, fentanyl) (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'intoxication aux opioïdes) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication aux opioïdes.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication aux opioïdes."
+       ],
+       [
+        "Décontamination (l'intoxication aux opioïdes)",
+        "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'intoxication aux opioïdes.",
+        "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'intoxication aux opioïdes."
+       ],
+       [
+        "2e ligne (l'intoxication aux opioïdes) : Antidote",
+        "Administration de la naloxone (AIPS 56952) titrée par paliers de 0.04 à 0.4 mg IV afin de restaurer une ventilation spontanée efficace après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication aux opioïdes."
+       ],
+       [
+        "3e ligne (l'intoxication aux opioïdes) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication aux opioïdes.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication aux opioïdes."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "benzo",
+     "type": "profil",
+     "label": "Intoxication aux benzodiazépines ou Z-drugs",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une somnolence avec respiration conservée après ingestion de benzodiazépines relève de la surveillance ; le flumazénil reste réservé à des cas choisis.",
+     "si": "Le patient somnole, parle de façon pâteuse et respire normalement après une prise volontaire.",
+     "geste": "Le médecin surveille la vigilance et la respiration, recherche une co-ingestion, dose le paracétamol et évalue le risque suicidaire.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La benzodiazépine renforce l'effet du GABA.",
+      "cascade": "Elle déprime la vigilance mais peu la respiration seule.",
+      "consequence_cible": "Une co-ingestion d'alcool ou d'opioïdes rend la dépression respiratoire dangereuse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication médicamenteuse volontaire aux benzodiazépines ou Z-drugs (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'intoxication aux benzodiazépines ou Z-drugs) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication aux benzodiazépines ou Z-drugs.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication aux benzodiazépines ou Z-drugs."
+       ],
+       [
+        "Décontamination (l'intoxication aux benzodiazépines ou Z-drugs)",
+        "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'intoxication aux benzodiazépines ou Z-drugs.",
+        "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'intoxication aux benzodiazépines ou Z-drugs."
+       ],
+       [
+        "2e ligne (l'intoxication aux benzodiazépines ou Z-drugs) : Antidote",
+        "Administration de le flumazénil titré prudemment uniquement en cas de dépression respiratoire sévère sans co-ingestion proconvulsivante après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication aux benzodiazépines ou Z-drugs."
+       ],
+       [
+        "3e ligne (l'intoxication aux benzodiazépines ou Z-drugs) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication aux benzodiazépines ou Z-drugs.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication aux benzodiazépines ou Z-drugs."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "ethanol",
+     "type": "profil",
+     "label": "Intoxication éthylique aiguë",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une ivresse avec haleine alcoolisée impose la glycémie et la recherche d'un traumatisme crânien ou d'une co-ingestion.",
+     "si": "Le patient présente une ivresse, une somnolence ou des vomissements après consommation d'alcool.",
+     "geste": "Le médecin mesure la glycémie, protège les voies aériennes, examine le crâne, administre la thiamine et surveille jusqu'au réveil.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'éthanol renforce le GABA et bloque le glutamate.",
+      "cascade": "Il déprime le système nerveux et inhibe la néoglucogenèse.",
+      "consequence_cible": "Le coma, l'inhalation et l'hypoglycémie menacent le patient."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication éthylique aiguë (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'intoxication éthylique aiguë) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication éthylique aiguë.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication éthylique aiguë."
+       ],
+       [
+        "2e ligne (l'intoxication éthylique aiguë) : Antidote",
+        "Administration de la thiamine 100 à 300 mg par voie intraveineuse administrée impérativement avant tout apport glucosé après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication éthylique aiguë."
+       ],
+       [
+        "3e ligne (l'intoxication éthylique aiguë) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication éthylique aiguë.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication éthylique aiguë."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "stimulants",
+     "type": "profil",
+     "label": "Intoxication aux stimulants",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une agitation avec mydriase, tachycardie, hypertension et hyperthermie signe le toxidrome sympathomimétique.",
+     "si": "Le patient agité transpire, présente des pupilles dilatées, une douleur thoracique ou une fièvre après une prise de drogue.",
+     "geste": "Le médecin sédate par benzodiazépines IV, refroidit le patient, enregistre un ECG et recherche un syndrome coronarien ou une rhabdomyolyse.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les stimulants libèrent massivement noradrénaline, dopamine et sérotonine.",
+      "cascade": "Le cœur s'accélère, les vaisseaux se contractent et la température monte.",
+      "consequence_cible": "L'infarctus, l'AVC, l'hyperthermie et la rhabdomyolyse menacent la vie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication aux drogues stimulantes (cocaïne, amphétamines, MDMA, GHB) (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'intoxication aux drogues stimulantes) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication aux drogues stimulantes.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication aux drogues stimulantes."
+       ],
+       [
+        "Décontamination (l'intoxication aux drogues stimulantes)",
+        "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'intoxication aux drogues stimulantes.",
+        "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'intoxication aux drogues stimulantes."
+       ],
+       [
+        "2e ligne (l'intoxication aux drogues stimulantes) : Antidote",
+        "Administration de les benzodiazépines intraveineuses à fortes doses titrées et le refroidissement externe agressif sans bêtabloquant pur après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication aux drogues stimulantes."
+       ],
+       [
+        "3e ligne (l'intoxication aux drogues stimulantes) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication aux drogues stimulantes.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication aux drogues stimulantes."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "antidep",
+     "type": "profil",
+     "label": "Intoxication aux antidépresseurs ou au lithium",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une intoxication aux antidépresseurs impose l'ECG répété ; un tremblement avec confusion sous lithium impose la lithémie.",
+     "si": "Le patient présente après une prise volontaire une somnolence, une tachycardie, des myoclonies ou une confusion.",
+     "geste": "Le médecin enregistre l'ECG à la recherche d'un QRS ou d'un QT allongé, dose la lithémie, cherche un syndrome sérotoninergique et appelle le 145.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les antidépresseurs bloquent la recapture et parfois les canaux sodiques ; le lithium s'accumule dans le cerveau.",
+      "cascade": "La conduction cardiaque ralentit ou la sérotonine s'accumule.",
+      "consequence_cible": "Les arythmies, les convulsions ou une encéphalopathie surviennent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication aux antidépresseurs (tricycliques, ISRS) ou lithium (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'intoxication aux antidépresseurs ou au lithium) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication aux antidépresseurs ou au lithium.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication aux antidépresseurs ou au lithium."
+       ],
+       [
+        "Décontamination (l'intoxication aux antidépresseurs ou au lithium)",
+        "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'intoxication aux antidépresseurs ou au lithium.",
+        "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'intoxication aux antidépresseurs ou au lithium."
+       ],
+       [
+        "2e ligne (l'intoxication aux antidépresseurs ou au lithium) : Antidote",
+        "Administration de le bicarbonate de sodium 8.4 % (AIPS 52710) en bolus intraveineux répétés dès que le QRS dépasse 100 ms après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication aux antidépresseurs ou au lithium."
+       ],
+       [
+        "3e ligne (l'intoxication aux antidépresseurs ou au lithium) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication aux antidépresseurs ou au lithium.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication aux antidépresseurs ou au lithium."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Toxiques à latence",
+   "question": "Un toxique encore silencieux, paracétamol, champignon ou alcool toxique, prépare-t-il une défaillance différée ?",
+   "noeuds": [
+    {
+     "id": "paracetamol",
+     "type": "profil",
+     "label": "Intoxication au paracétamol",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Toute intoxication volontaire impose une paracétamolémie ; une valeur au-dessus de la ligne de traitement impose la N-acétylcystéine.",
+     "si": "Le patient a pris des comprimés de paracétamol et reste souvent sans symptôme pendant les premières heures.",
+     "geste": "Le médecin note l'heure de prise, dose la paracétamolémie à partir de la quatrième heure, la reporte sur le nomogramme et débute la N-acétylcystéine.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le paracétamol en excès sature ses voies normales.",
+      "cascade": "Le métabolite NAPQI s'accumule quand le glutathion manque.",
+      "consequence_cible": "Le foie se nécrose deux à trois jours plus tard."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication au paracétamol (volontaire ou surdosage thérapeutique) (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'intoxication au paracétamol) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication au paracétamol.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication au paracétamol."
+       ],
+       [
+        "Décontamination (l'intoxication au paracétamol)",
+        "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'intoxication au paracétamol.",
+        "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'intoxication au paracétamol."
+       ],
+       [
+        "2e ligne (l'intoxication au paracétamol) : Antidote",
+        "Administration de la N-acétylcystéine (Fluimucil, AIPS 46894) selon le protocole intraveineux de Prescott sur 21 heures après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication au paracétamol."
+       ],
+       [
+        "3e ligne (l'intoxication au paracétamol) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication au paracétamol.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication au paracétamol."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "champignons",
+     "type": "profil",
+     "label": "Intoxication aux champignons phalloïdiens",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des troubles digestifs survenant six heures ou plus après un repas de champignons cueillis font suspecter une amanite phalloïde.",
+     "si": "Le patient présente une diarrhée profuse et des vomissements apparus tardivement après un repas de cueillette.",
+     "geste": "Le médecin conserve les restes, dose transaminases et INR, débute la silibinine et la N-acétylcystéine et appelle le 145.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les amatoxines bloquent l'ARN polymérase des hépatocytes.",
+      "cascade": "Les cellules du foie et des reins cessent de produire leurs protéines.",
+      "consequence_cible": "L'hépatite fulminante survient après une fausse accalmie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication aux champignons vénéneux (Amanite phalloïde) ou plantes toxiques (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'intoxication aux champignons phalloïdiens) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication aux champignons phalloïdiens.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication aux champignons phalloïdiens."
+       ],
+       [
+        "Décontamination (l'intoxication aux champignons phalloïdiens)",
+        "Charbon activé 50 g per os dans l'heure suivant l'ingestion si le patient est conscient dans l'intoxication aux champignons phalloïdiens.",
+        "Contre-indiqué si caustiques, hydrocarbures ou troubles de conscience dans l'intoxication aux champignons phalloïdiens."
+       ],
+       [
+        "2e ligne (l'intoxication aux champignons phalloïdiens) : Antidote",
+        "Administration de la silibinine intraveineuse en urgence associée à la N-acétylcystéine et au charbon activé multidose après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication aux champignons phalloïdiens."
+       ],
+       [
+        "3e ligne (l'intoxication aux champignons phalloïdiens) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication aux champignons phalloïdiens.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication aux champignons phalloïdiens."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "toxalcools",
+     "type": "profil",
+     "label": "Intoxication aux organophosphorés ou aux alcools toxiques",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une exposition à un pesticide ou l'ingestion d'antigel ou d'alcool frelaté impose l'appel au 145 et les dosages ciblés.",
+     "si": "Le patient a manipulé un pesticide ou bu un liquide d'antigel, de lave-glace ou un alcool artisanal.",
+     "geste": "Le médecin décontamine si nécessaire, dose la cholinestérase, le trou anionique et l'osmolalité et prépare l'atropine ou le fomépizole.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le toxique inhibe une enzyme ou se transforme en métabolite toxique.",
+      "cascade": "Les signes apparaissent avec un délai variable.",
+      "consequence_cible": "La crise cholinergique ou l'acidose sévère s'installent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication aux pesticides organophosphorés ou méthanol/éthylène glycol (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'intoxication aux organophosphorés ou alcools toxiques) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication aux organophosphorés ou alcools toxiques.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication aux organophosphorés ou alcools toxiques."
+       ],
+       [
+        "2e ligne (l'intoxication aux organophosphorés ou alcools toxiques) : Antidote",
+        "Administration de l'atropine à fortes doses titrées jusqu'à assèchement bronchique et la pralidoxime, ou le fomépizole pour les alcools toxiques après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication aux organophosphorés ou alcools toxiques."
+       ],
+       [
+        "3e ligne (l'intoxication aux organophosphorés ou alcools toxiques) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication aux organophosphorés ou alcools toxiques.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication aux organophosphorés ou alcools toxiques."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Expositions domestiques, environnementales et alimentaires",
+   "question": "Une exposition accidentelle de l'enfant, un gaz domestique ou un aliment contaminé expliquent-ils les symptômes ?",
+   "noeuds": [
+    {
+     "id": "enfant",
+     "type": "profil",
+     "label": "Intoxication domestique de l'enfant",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un enfant qui a avalé un produit ménager ou une pile bouton impose l'appel au 145 et la radiographie en cas de pile.",
+     "si": "Le jeune enfant est trouvé avec un produit ménager, un médicament ou une pile bouton, parfois sans symptôme.",
+     "geste": "Le médecin identifie le produit et la quantité, appelle Tox Info Suisse au 145, demande une radiographie pour une pile et organise l'extraction endoscopique d'une pile œsophagienne.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'enfant explore avec la bouche et avale ce qu'il trouve.",
+      "cascade": "Une pile bouton génère un courant qui brûle la muqueuse.",
+      "consequence_cible": "Une pile bloquée dans l'œsophage le perfore en quelques heures."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication domestique accidentelle de l'enfant (produits ménagers, piles boutons) (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'intoxication domestique de l'enfant) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication domestique de l'enfant.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication domestique de l'enfant."
+       ],
+       [
+        "2e ligne (l'intoxication domestique de l'enfant) : Antidote",
+        "Administration de une extraction endoscopique en extrême urgence en moins de 2 heures pour toute pile bouton bloquée dans l'œsophage après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication domestique de l'enfant."
+       ],
+       [
+        "3e ligne (l'intoxication domestique de l'enfant) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication domestique de l'enfant.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication domestique de l'enfant."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "co",
+     "type": "profil",
+     "label": "Intoxication au monoxyde de carbone",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Des céphalées et des nausées chez plusieurs occupants d'un logement chauffé imposent l'oxygène à 100 % et la mesure du CO.",
+     "si": "Plusieurs personnes d'un même lieu souffrent de céphalées, de vertiges et de nausées.",
+     "geste": "Le médecin fait évacuer le lieu, administre l'oxygène à 100 % et mesure la carboxyhémoglobine par gaz du sang ou CO-oxymètre.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le CO se fixe sur l'hémoglobine et la rend incapable de transporter l'oxygène.",
+      "cascade": "L'oxymètre de pouls reste faussement normal.",
+      "consequence_cible": "Le cerveau et le cœur manquent d'oxygène."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication au monoxyde de carbone (CO) (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'intoxication au monoxyde de carbone) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication au monoxyde de carbone.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication au monoxyde de carbone."
+       ],
+       [
+        "2e ligne (l'intoxication au monoxyde de carbone) : Antidote",
+        "Administration de l'oxygénothérapie normobare à 100 % au masque à haute concentration ou l'oxygénothérapie hyperbare selon critères après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication au monoxyde de carbone."
+       ],
+       [
+        "3e ligne (l'intoxication au monoxyde de carbone) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication au monoxyde de carbone.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication au monoxyde de carbone."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "alimentaire",
+     "type": "profil",
+     "label": "Intoxication alimentaire toxinique",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des vomissements brutaux quelques heures après un repas partagé, chez plusieurs convives, évoquent une toxine bactérienne.",
+     "si": "Plusieurs personnes ayant partagé un repas vomissent et ont la diarrhée dans les heures qui suivent.",
+     "geste": "Le médecin évalue la déshydratation, réhydrate par voie orale ou IV et déclare les cas groupés au médecin cantonal.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une bactérie produit une toxine dans un aliment mal conservé.",
+      "cascade": "La toxine préformée stimule le vomissement et la sécrétion intestinale.",
+      "consequence_cible": "La déshydratation menace surtout l'enfant et le sujet âgé."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Complet de Intoxication alimentaire bactérienne ou par toxines (S. aureus, B. cereus) (1re / 2e / 3e ligne & Antidotes)",
+      "colonnes": [
+       "Ligne / Phase",
+       "Intervention & Posologie Suisse (AIPS)",
+       "Critères & Escalade"
+      ],
+      "lignes": [
+       [
+        "1re ligne (l'intoxication alimentaire toxique) : ABCDE",
+        "Libération des voies aériennes, oxygénothérapie titrée et monitoring continu pour l'intoxication alimentaire toxique.",
+        "Intubation orotrachéale si score de Glasgow inférieur ou égal à 8 dans l'intoxication alimentaire toxique."
+       ],
+       [
+        "2e ligne (l'intoxication alimentaire toxique) : Antidote",
+        "Administration de la réhydratation hydroélectrolytique orale ou intraveineuse et les antiémétiques sans antibiothérapie systématique après avis de Tox Info Suisse (145).",
+        "Surveillance rapprochée de la réponse clinique et biologique pour l'intoxication alimentaire toxique."
+       ],
+       [
+        "3e ligne (l'intoxication alimentaire toxique) : Soins intensifs",
+        "Support vasopresseur, alcalinisation (Bicarbonate 8.4 % AIPS 52710) ou hémodialyse selon critères EXTRIP pour l'intoxication alimentaire toxique.",
+        "Transfert en réanimation si défaillance d'organe ou acidose réfractaire dans l'intoxication alimentaire toxique."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "toxidrome identifiable"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "toxique silencieux"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "exposition accidentelle"
+  },
+  {
+   "de": "opioides",
+   "vers": "arret_opio",
+   "type": "retour",
+   "label": "bradypnée extrême"
+  },
+  {
+   "de": "antidep",
+   "vers": "tca_arythmie",
+   "type": "retour",
+   "label": "QRS élargi"
+  },
+  {
+   "de": "paracetamol",
+   "vers": "hepatite",
+   "type": "retour",
+   "label": "INR qui monte"
+  },
+  {
+   "de": "toxalcools",
+   "vers": "acidose",
+   "type": "retour",
+   "label": "trou anionique"
+  },
+  {
+   "de": "toxalcools",
+   "vers": "cholinergique",
+   "type": "retour",
+   "label": "myosis et sécrétions"
+  },
+  {
+   "de": "co",
+   "vers": "co_coma",
+   "type": "retour",
+   "label": "coma"
+  },
+  {
+   "de": "enfant",
+   "vers": "caustique",
+   "type": "retour",
+   "label": "hypersialorrhée"
+  },
+  {
+   "de": "champignons",
+   "vers": "alimentaire",
+   "type": "transverse",
+   "label": "délai des symptômes"
+  },
+  {
+   "de": "benzo",
+   "vers": "opioides",
+   "type": "transverse",
+   "label": "myosis"
+  },
+  {
+   "de": "ethanol",
+   "vers": "benzo",
+   "type": "transverse",
+   "label": "co-ingestion"
+  },
+  {
+   "de": "stimulants",
+   "vers": "antidep",
+   "type": "transverse",
+   "label": "syndrome sérotoninergique"
+  }
+ ]
+}

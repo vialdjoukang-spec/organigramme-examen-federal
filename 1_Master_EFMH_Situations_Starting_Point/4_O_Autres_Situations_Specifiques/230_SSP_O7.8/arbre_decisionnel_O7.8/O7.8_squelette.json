@@ -1,0 +1,550 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 230,
+  "code": "O7.8",
+  "titre": "Symptômes médicalement inexpliqués",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/4_O_Autres_Situations_Specifiques/230_SSP_O7.8/json_O7.8_à_Auditer",
+  "regle_or": "Le médecin exclut d'abord une urgence organique vitale, une intoxication au monoxyde de carbone et une crise suicidaire, refuse le biais d'ancrage devant tout symptôme nouveau, puis pose un diagnostic positif de trouble fonctionnel et le traite dans une alliance contenante."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente-t-il des symptômes que les examens n'expliquent pas ?",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "O7.8 · Symptômes inexpliqués",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des symptômes inexpliqués traduisent un trouble fonctionnel, une maladie psychiatrique masquée, une maladie rare ou une urgence méconnue.",
+     "si": "Le patient consulte souvent pour douleurs, fatigue, troubles digestifs ou neurologiques avec des examens normaux.",
+     "geste": "Le médecin reprend l'anamnèse complète, réexamine le patient, cherche tout symptôme nouveau et entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le cerveau, l'intestin, l'axe du stress ou une maladie organique produisent les symptômes.",
+      "cascade": "L'amplification somatosensorielle et l'hypervigilance augmentent la perception.",
+      "consequence_cible": "Un étiquetage hâtif peut masquer une maladie grave."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une urgence organique, une intoxication ou un risque suicidaire menacent-ils le patient ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · symptôme nouveau · CO · suicide",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une dyspnée, une douleur thoracique, des cas groupés au domicile ou des idées suicidaires imposent une évaluation immédiate.",
+     "si": "Le patient présente un symptôme différent de l'habitude, des malaises collectifs, ou exprime un désespoir face à l'errance médicale.",
+     "geste": "Le médecin mesure les constantes et la saturation, réalise l'ECG, demande la carboxyhémoglobine si besoin et évalue le risque suicidaire.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une embolie, un syndrome coronarien, un toxique ou une crise suicidaire se cachent sous une étiquette fonctionnelle.",
+      "cascade": "Le biais d'ancrage réduit la vigilance du médecin.",
+      "consequence_cible": "L'erreur expose au décès évitable."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une maladie vitale méconnue, une crise suicidaire, une intoxication ou une crise neuro-métabolique expliquent-elles le tableau ?",
+   "noeuds": [
+    {
+     "id": "organique",
+     "type": "rouge",
+     "label": "Pathologie vitale étiquetée fonctionnelle",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un symptôme nouveau chez un patient étiqueté anxieux impose d'exclure embolie, syndrome coronarien, dissection et méningite.",
+     "si": "Le patient connu pour des plaintes fonctionnelles présente une dyspnée, une douleur thoracique ou une céphalée inhabituelles.",
+     "geste": "Le médecin réalise l'examen complet, l'ECG, les D-dimères ou l'imagerie, et évite les anxiolytiques avant d'avoir exclu la cause organique.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une embolie ou un infarctus déclenchent une angoisse physiologique.",
+      "cascade": "Le médecin attribue l'angoisse à un trouble psychique.",
+      "consequence_cible": "La maladie vitale progresse sans traitement."
+     }
+    },
+    {
+     "id": "suicide",
+     "type": "rouge",
+     "label": "Crise suicidaire sur errance médicale",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un patient qui ne se sent pas cru et exprime un désespoir impose l'évaluation du risque suicidaire et la mise en sécurité.",
+     "si": "Le patient dit être un fardeau, ne plus avoir d'espoir et avoir consulté partout.",
+     "geste": "Le médecin évalue l'intention, recherche une surdose déjà prise, met en sécurité et hospitalise si nécessaire.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'invalidation répétée et la perte d'espoir s'accumulent.",
+      "cascade": "Le sentiment d'être un fardeau isole le patient.",
+      "consequence_cible": "Le passage à l'acte devient possible."
+     }
+    },
+    {
+     "id": "co",
+     "type": "rouge",
+     "label": "Intoxication aiguë au monoxyde de carbone",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Des céphalées et nausées chez plusieurs occupants d'un logement chauffé imposent l'oxygène à 100 % et la mesure du CO.",
+     "si": "Plusieurs membres du foyer présentent céphalées, nausées et vertiges, souvent en hiver.",
+     "geste": "Le médecin fait évacuer, administre l'oxygène normobare à 100 %, alerte le 144 et discute l'oxygénothérapie hyperbare.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le CO se fixe sur l'hémoglobine bien plus fort que l'oxygène.",
+      "cascade": "Il bloque aussi la cytochrome c oxydase.",
+      "consequence_cible": "Le cerveau et le cœur s'asphyxient malgré une saturation trompeuse."
+     }
+    },
+    {
+     "id": "porphyrie",
+     "type": "rouge",
+     "label": "Crise de porphyrie ou crise myasthénique",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur abdominale avec neuropathie ou une faiblesse respiratoire fluctuante imposent l'exclusion d'une crise porphyrique ou myasthénique.",
+     "si": "Le patient présente des douleurs abdominales intenses sans signe chirurgical, des urines foncées ou une faiblesse qui s'aggrave.",
+     "geste": "Le médecin exclut un abdomen chirurgical, arrête les porphyrogènes, perfuse du glucose et mesure la capacité vitale.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'ALA-synthase s'induit brutalement ou des anticorps bloquent la jonction neuromusculaire.",
+      "cascade": "L'ALA neurotoxique s'accumule ou la transmission échoue.",
+      "consequence_cible": "La neuropathie et la défaillance respiratoire menacent."
+     }
+    },
+    {
+     "id": "cnep",
+     "type": "rouge",
+     "label": "Crise non épileptique psychogène",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Devant le moindre doute, le médecin traite la crise comme épileptique avant de retenir une CNEP.",
+     "si": "Le patient présente des mouvements prolongés avec yeux fermés et résistance à l'ouverture.",
+     "geste": "Le médecin sécurise, traite comme une crise en cas de doute et confirme par vidéo-EEG avant de sevrer les antiépileptiques inutiles.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une hyperactivation limbique découple les aires exécutives.",
+      "cascade": "La crise survient sans décharge électrique corticale.",
+      "consequence_cible": "Le patient reçoit à tort des antiépileptiques."
+     }
+    },
+    {
+     "id": "intox_chronique",
+     "type": "rouge",
+     "label": "Intoxication chronique méconnue",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une grippe sans fièvre chez plusieurs occupants ou une exposition professionnelle fait rechercher un toxique chronique.",
+     "si": "Le patient présente une fatigue, des céphalées ou des troubles cognitifs avec une exposition domestique, professionnelle ou médicamenteuse.",
+     "geste": "Le médecin recherche CO, métaux et médicaments, supprime la source et contacte Tox Info Suisse au 145.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un toxique s'accumule lentement.",
+      "cascade": "Il provoque hypoxie tissulaire ou atteinte cellulaire.",
+      "consequence_cible": "Les symptômes persistent tant que l'exposition dure."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Maladies masquées",
+   "question": "Une maladie rare, une dépression, une fatigue post-virale ou un trouble neurologique fonctionnel expliquent-ils les symptômes ?",
+   "noeuds": [
+    {
+     "id": "rare",
+     "type": "profil",
+     "label": "Activation mastocytaire ou maladie systémique rare",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Un flush avec crampes digestives ou une faiblesse fluctuante fait rechercher une maladie systémique rare.",
+     "si": "Le patient présente des flushs, des troubles digestifs, une faiblesse fatigable ou des signes de lupus.",
+     "geste": "Le médecin écarte carcinoïde, phéochromocytome et allergie IgE, puis dose les marqueurs ciblés.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des mastocytes, des auto-anticorps ou un déficit enzymatique agissent.",
+      "cascade": "Ils produisent des symptômes multisystémiques.",
+      "consequence_cible": "Le tableau trompe et passe pour fonctionnel."
+     }
+    },
+    {
+     "id": "depression",
+     "type": "profil",
+     "label": "Dépression masquée",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des douleurs et une fatigue avec perte d'intérêt et troubles du sommeil évoquent une dépression à présentation somatique.",
+     "si": "Le patient se plaint surtout de douleurs et de fatigue, perd l'élan et dort mal.",
+     "geste": "Le médecin recherche l'humeur, évalue le risque suicidaire, écarte une néoplasie devant un amaigrissement et prescrit duloxétine ou ISRS.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les voies sérotoninergiques et noradrénergiques règlent humeur et douleur.",
+      "cascade": "Leur déficit réduit le filtrage de la douleur.",
+      "consequence_cible": "Les douleurs augmentent avec la dépression."
+     }
+    },
+    {
+     "id": "emsfc",
+     "type": "profil",
+     "label": "Encéphalomyélite myalgique ou syndrome post-viral",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une fatigue extrême aggravée après l'effort suite à une infection évoque une EM/SFC.",
+     "si": "Le patient s'épuise après le moindre effort et présente un brouillard cognitif debout.",
+     "geste": "Le médecin exclut anémie et endocrinopathie, recherche un POTS et enseigne la gestion de l'énergie.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une dysautonomie et une neuro-inflammation suivent l'infection.",
+      "cascade": "Le cerveau se perfuse mal en position debout.",
+      "consequence_cible": "Le malaise post-effort et le brouillard cognitif apparaissent."
+     }
+    },
+    {
+     "id": "tnf",
+     "type": "profil",
+     "label": "Trouble neurologique fonctionnel",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un déficit moteur avec signe de Hoover positif ou un tremblement qui s'entraîne signe un trouble neurologique fonctionnel.",
+     "si": "Le patient présente une faiblesse, un trouble de la marche ou un tremblement après un événement déclenchant.",
+     "geste": "Le médecin exclut AVC et compression médullaire, explique le diagnostic positif et adresse en physiothérapie spécialisée.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les réseaux attentionnels et d'agentivité dysfonctionnent.",
+      "cascade": "Le mouvement volontaire se perd sans lésion.",
+      "consequence_cible": "Les signes positifs varient avec l'attention."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Syndromes fonctionnels",
+   "question": "Un syndrome fonctionnel digestif, douloureux, respiratoire ou anxieux explique-t-il les plaintes ?",
+   "noeuds": [
+    {
+     "id": "sii",
+     "type": "profil",
+     "label": "Troubles fonctionnels gastro-intestinaux",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Des douleurs abdominales liées au transit sans signe d'alarme signent un syndrome de l'intestin irritable.",
+     "si": "Le patient présente douleurs, ballonnements et transit alterné depuis des mois.",
+     "geste": "Le médecin écarte maladie cœliaque et MICI, prescrit psyllium et antispasmodique, puis un neuromodulateur.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'axe intestin-cerveau se dérègle.",
+      "cascade": "L'intestin devient hypersensible.",
+      "consequence_cible": "Les distensions normales deviennent douloureuses."
+     }
+    },
+    {
+     "id": "fibromyalgie",
+     "type": "profil",
+     "label": "Fibromyalgie",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des douleurs diffuses avec fatigue et sommeil non réparateur évoquent une fibromyalgie.",
+     "si": "Le patient souffre partout, dort mal et se fatigue vite.",
+     "geste": "Le médecin écarte les rhumatismes inflammatoires, prescrit un programme d'exercice progressif puis la duloxétine.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les contrôles inhibiteurs descendants de la douleur faiblissent.",
+      "cascade": "La moelle amplifie les messages douloureux.",
+      "consequence_cible": "Le patient ressent la douleur de façon diffuse."
+     }
+    },
+    {
+     "id": "hyperventilation",
+     "type": "profil",
+     "label": "Syndrome d'hyperventilation",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une dyspnée avec paresthésies et soupirs fréquents évoque une hyperventilation, après exclusion d'une embolie.",
+     "si": "Le patient soupire, manque d'air et ressent des fourmillements des mains et de la bouche.",
+     "geste": "Le médecin exclut embolie, asthme et arythmie, puis enseigne la respiration abdominale lente.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le patient respire trop.",
+      "cascade": "L'hypocapnie crée une alcalose qui baisse le calcium ionisé.",
+      "consequence_cible": "Les nerfs deviennent excitables et les paresthésies apparaissent."
+     }
+    },
+    {
+     "id": "hypocondrie",
+     "type": "profil",
+     "label": "Anxiété liée à la santé",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une peur persistante d'être malade malgré des examens rassurants définit une anxiété liée à la santé.",
+     "si": "Le patient surveille son corps, recherche des informations et redoute une maladie grave.",
+     "geste": "Le médecin examine chaque symptôme nouveau, programme des consultations régulières et propose la TCC puis un ISRS.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'attention se focalise sur les sensations corporelles.",
+      "cascade": "L'interprétation catastrophiste active le système sympathique.",
+      "consequence_cible": "Les symptômes produits renforcent la peur."
+     }
+    },
+    {
+     "id": "somatique",
+     "type": "profil",
+     "label": "Trouble à symptomatologie somatique",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des plaintes multiples et durables avec pensées et comportements excessifs définissent un trouble à symptomatologie somatique.",
+     "si": "Le patient présente de nombreux symptômes et consulte souvent, avec une grande détresse.",
+     "geste": "Le médecin écarte une maladie systémique débutante, propose un modèle cerveau-corps partagé et des rendez-vous programmés.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des facteurs prédisposants, précipitants et entretenants s'additionnent.",
+      "cascade": "L'hypervigilance intéroceptive amplifie les sensations.",
+      "consequence_cible": "Les symptômes se pérennisent et invalident."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas d'urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "examens normaux"
+  },
+  {
+   "de": "organique",
+   "vers": "hyperventilation",
+   "type": "transverse",
+   "label": "D-dimères"
+  },
+  {
+   "de": "co",
+   "vers": "intox_chronique",
+   "type": "transverse",
+   "label": "exposition durable"
+  },
+  {
+   "de": "cnep",
+   "vers": "tnf",
+   "type": "transverse",
+   "label": "vidéo-EEG"
+  },
+  {
+   "de": "porphyrie",
+   "vers": "rare",
+   "type": "transverse",
+   "label": "crise aiguë"
+  },
+  {
+   "de": "depression",
+   "vers": "suicide",
+   "type": "retour",
+   "label": "désespoir"
+  },
+  {
+   "de": "somatique",
+   "vers": "suicide",
+   "type": "retour",
+   "label": "ne pas être cru"
+  },
+  {
+   "de": "emsfc",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "malaise post-effort"
+  },
+  {
+   "de": "rare",
+   "vers": "porphyrie",
+   "type": "retour",
+   "label": "faiblesse respiratoire"
+  },
+  {
+   "de": "fibromyalgie",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "humeur"
+  },
+  {
+   "de": "hypocondrie",
+   "vers": "somatique",
+   "type": "transverse",
+   "label": "peur ou symptôme"
+  },
+  {
+   "de": "hyperventilation",
+   "vers": "organique",
+   "type": "retour",
+   "label": "symptôme nouveau"
+  },
+  {
+   "de": "sii",
+   "vers": "rare",
+   "type": "transverse",
+   "label": "flush"
+  }
+ ]
+}

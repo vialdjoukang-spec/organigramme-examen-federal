@@ -1,0 +1,1096 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 120,
+  "code": "S9.4",
+  "titre": "Modification du comportement alimentaire",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/120_SSP_S9.4/json_S9.4_à_Auditer",
+  "regle_or": "Le médecin mesure d'abord la glycémie capillaire, les constantes et l'ECG, écarte la dénutrition extrême, le syndrome de renutrition, l'hypokaliémie maligne, la rupture œsophagienne et la crise addisonienne, puis cherche une cause organique avant de retenir un trouble des conduites alimentaires."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient mange beaucoup moins, beaucoup plus ou autrement qu'avant.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.4 · Comportement alimentaire",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une modification de l'alimentation traduit un trouble psychique, une maladie endocrinienne, une néoplasie ou une complication de la dénutrition.",
+     "si": "Le patient ou son entourage signale une restriction, des crises de boulimie, des vomissements, un amaigrissement ou une polyphagie.",
+     "geste": "Le médecin précise le poids, la vitesse de perte, la peur de grossir, les purges, les signes généraux et l'humeur, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'hypothalamus, les axes hormonaux, le circuit de la récompense ou une maladie organique dérèglent la faim.",
+      "cascade": "La faim, la satiété et le contrôle cognitif se désaccordent.",
+      "consequence_cible": "Le poids, les électrolytes et le cœur subissent les conséquences."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une complication vitale de la dénutrition, des purges ou d'une crise hormonale menace-t-elle le patient ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Glycémie · constantes · ECG · ionogramme",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une bradycardie extrême, un QTc allongé, une hypokaliémie profonde, une hypoglycémie ou une hypotension imposent l'hospitalisation immédiate.",
+     "si": "Le patient se présente très amaigri, hypotendu, bradycarde, confus, ou il vomit de façon répétée.",
+     "geste": "Le médecin mesure la glycémie capillaire, les constantes et l'ECG avant toute consultation, puis dose kaliémie, magnésémie, phosphorémie et natrémie.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "La dénutrition, les purges ou un déficit hormonal épuisent les réserves.",
+      "cascade": "Les électrolytes chutent et le myocarde s'atrophie.",
+      "consequence_cible": "Une arythmie, un collapsus ou une hypoglycémie peuvent tuer."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences vitales",
+   "question": "Une dénutrition gravissime, une renutrition mal conduite, une hypokaliémie, une rupture œsophagienne ou une crise addisonienne menacent-elles la vie ?",
+   "noeuds": [
+    {
+     "id": "denut",
+     "type": "rouge",
+     "label": "Dénutrition gravissime sur anorexie mentale",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Un QTc allongé, une hypokaliémie sévère, une hypoglycémie ou une bradycardie extrême chez une anorexique imposent l'hospitalisation immédiate.",
+     "si": "La patiente anorexique présente une maigreur extrême, une bradycardie, une hypotension ou des troubles électrolytiques.",
+     "geste": "Le médecin hospitalise en médecine interne ou aux soins intensifs, corrige doucement les électrolytes par voie IV et démarre une renutrition basse et progressive.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La dénutrition détruit la masse maigre et le myocarde.",
+      "cascade": "Le cœur atrophié tolère mal le remplissage et les électrolytes s'épuisent.",
+      "consequence_cible": "La mort subite par arythmie menace la patiente."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique d'urgence vitale, correction IV douce et renutrition progressive (AIPS)",
+      "colonnes": [
+       "Phase et objectif clinique",
+       "Prescription de 1re intention (posologies suisses AIPS)",
+       "Escalade et précautions vitales",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Sécurisation vitale immédiate (H0-H2)",
+        "Hospitalisation immédiate en médecine interne ou soins intensifs (PAFA si refus vital) ; scope ECG continu ; O2 titré (cible SpO2 92-96 %) si hypoxémie ; Ringer-Lactate 250-500 mL IV prudent si PAS < 90 mmHg.",
+        "En cas d'hypoglycémie < 2,5 mmol/L : vitamine B1 (thiamine) 200 mg IV immédiate puis glucose 20 % ou 5 % IV sous contrôle glycémique horaire.",
+        "JAMAIS de remplissage massif rapide (cœur atrophique -> OAP) ; JAMAIS de glucose IV sans thiamine ; réchauffement doux si T° < 35,5 °C."
+       ],
+       [
+        "Correction IV douce des électrolytes et thiamine",
+        "KCl IV max 10-20 mmol/h sur voie périphérique (dilué en NaCl 0,9 %) + sulfate de magnésium 1-2 g IV lent + phosphate IV (10-20 mmol sur 4-6 h) + thiamine 200-300 mg/j IV pendant 3-5 jours.",
+        "Si K+ < 2,0 mmol/L avec arythmies : voie centrale en soins intensifs jusqu'à 40 mmol/h sous scope continu et contrôle kaliémie toutes les 2-4 h.",
+        "PROSCRIRE tout médicament allongeant le QTc (halopéridol, ondansétron, citalopram) ; adapter phosphate et K+ si insuffisance rénale."
+       ],
+       [
+        "Renutrition progressive et prévention MTEV",
+        "Démarrer bas à 10-15 kcal/kg/j (5-10 kcal/kg/j si IMC < 12) par repas fractionnés ou sonde nasogastrique continue, avec supplémentation quotidienne systématique en phosphore, thiamine et potassium.",
+        "Augmenter lentement (+ 200 kcal ou + 5 kcal/kg tous les 2-3 jours) ; si alitement et plaquettes normales : énoxaparine 20-40 mg/j SC adaptée au poids/DFG.",
+        "Contrôle quotidien pendant 7 jours : phosphore, potassium, magnésium et glycémie ; ralentir les calories si phosphore < 0,8 mmol/L."
+       ],
+       [
+        "Antalgie adaptée si douleur associée",
+        "Paracétamol 1 g IV/PO toutes les 6 h si poids normal, mais réduire IMPÉRATIVEMENT à max 2 g/j si poids < 40-50 kg ou cytolyse hépatique.",
+        "Morphine titrée très prudemment (1-2 mg IV/5 min) uniquement si douleur aiguë sévère et sous monitorage respiratoire continu.",
+        "Contre-indication stricte du paracétamol à pleine dose si cytolyse hépatique > 10N ; éviter AINS (néphrotoxicité sur hypovolémie)."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "refeeding",
+     "type": "rouge",
+     "label": "Syndrome de renutrition inappropriée",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une chute du phosphore avec insuffisance cardiaque ou détresse respiratoire après la reprise alimentaire signe le refeeding syndrome.",
+     "si": "Le patient dénutri développe dans les premiers jours de renutrition des œdèmes, une dyspnée, une faiblesse ou une confusion.",
+     "geste": "Le médecin ralentit ou stoppe l'apport calorique, corrige phosphore, potassium et magnésium, et administre la thiamine avant toute calorie.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le pic d'insuline fait entrer phosphore, potassium et magnésium dans les cellules.",
+      "cascade": "L'ATP s'effondre dans le cœur, le diaphragme et le cerveau.",
+      "consequence_cible": "L'insuffisance cardiaque, la détresse respiratoire ou l'encéphalopathie surviennent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique d'urgence, supplémentation IV et reprise calorique graduée (AIPS)",
+      "colonnes": [
+       "Situation clinique",
+       "Prescription de 1re intention (posologies suisses AIPS)",
+       "Escalade thérapeutique et reprise",
+       "Précautions et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Syndrome de renutrition constitué aigu",
+        "Ralentir de 50 % ou stopper transitoirement l'apport calorique ; phosphore IV 15-30 mmol sur 6 h (0,3-0,5 mmol/kg) + KCl IV 10-20 mmol/h + MgSO4 2 g (8 mmol) IV sur 1-2 h + thiamine 200-300 mg/j IV.",
+        "Si OAP ou détresse respiratoire : soins intensifs, O2/VNI, restriction hydrosodée, furosémide IV prudent à faible dose.",
+        "NE JAMAIS mélanger calcium et phosphore dans la même perfusion ; adapter P et K si DFG < 30 mL/min ou oligurie."
+       ],
+       [
+        "Suspicion de Gayet-Wernicke associée",
+        "Thiamine (Benerva / Streuli) 100 à 300 mg IV toutes les 8 heures pendant 3 à 5 jours puis relais 100-300 mg/j PO.",
+        "Ajouter multivitamines IV et folates après exclusion d'une carence isolée en B12.",
+        "Perfuser sur 15-30 minutes dans NaCl 0,9 % ; ne jamais administrer de glucosé avant la thiamine."
+       ],
+       [
+        "Reprise nutritionnelle progressive post-crise",
+        "Dès stabilisation ECG et ionique : reprise basse à 5-10 kcal/kg/j puis augmentation lente (+ 5 kcal/kg/j tous les 2-3 jours) sous monitorage.",
+        "Privilégier nutrition entérale continue à faible débit ou repas fractionnés pauvres en sucres simples (40-50 % glucides initiaux).",
+        "Contrôle ionogramme + P + Mg toutes les 12-24 h ; freiner à nouveau la progression si P chute sous 0,8 mmol/L."
+       ],
+       [
+        "Prophylaxie standard (prévention à 100 %)",
+        "Avant toute calorie chez sujet à risque : thiamine 200-300 mg/j + phosphore/K/Mg prophylactiques + démarrage à 10 kcal/kg/j.",
+        "Relais oral par sels de phosphate, KCl retard et magnésium pendant 10-15 jours dès tolérance digestive.",
+        "Vérifier absence de perfusions glucosées cachées prescrites en garde de nuit."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "hypok",
+     "type": "rouge",
+     "label": "Hypokaliémie maligne par purges",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une hypokaliémie profonde avec troubles du rythme chez un patient qui vomit ou abuse de laxatifs ou de diurétiques impose le scope et la correction IV.",
+     "si": "Le patient qui se purge présente faiblesse musculaire, palpitations ou malaise, avec un QT allongé.",
+     "geste": "Le médecin place le scope, prépare le défibrillateur, corrige le magnésium en même temps que le potassium et dose le chlore urinaire.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les vomissements créent une alcalose et un hyperaldostéronisme secondaire.",
+      "cascade": "Le rein perd le potassium et la repolarisation se prolonge.",
+      "consequence_cible": "Des torsades de pointes peuvent survenir."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué de l'hypokaliémie maligne et relais médicamenteux en Suisse (Compendium)",
+      "colonnes": [
+       "Stade de gravité et situation",
+       "1re ligne thérapeutique chiffrée et soluté vecteur",
+       "2e ligne / escalade et relais médicamenteux",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Torsades de pointes ou salves ventriculaires sur QTc > 500 ms",
+        "Défibrillateur prêt + MgSO4 2 g (8 mmol) IV sur 5–15 min immédiatement + KCl sur voie centrale 20–40 mmol/h dans NaCl 0,9 % sous télémétrie",
+        "En cas de pause-dépendance ou bradycardie réfractaire : isoprénaline titrée ou entraînement électrosystolique temporaire aux soins intensifs",
+        "Proscrire formellement G5 %, bolus IV direct de KCl et médicaments QT+ (ondansétron, dompéridone, citalopram) ; K+ toutes les 2–4 h"
+       ],
+       [
+        "Hypokaliémie maligne K+ < 2,5 mmol/L sans arythmie instable",
+        "Scope ECG continu + KCl IV dilué dans NaCl 0,9 % à 10–20 mmol/h max sur voie périphérique (concentration max 40 mmol/L) + MgSO4 2 g IV sur 30 min puis 2–4 g/24 h",
+        "Réhydratation NaCl 0,9 % (500–1000 mL sur 2 h puis 1,5–2,5 L/24 h) + thiamine 200–300 mg/j IV si dénutrition concomitante ; pantoprazole 40 mg/j si œsophagite",
+        "Contrôle du point veineux (risque de phlébite) ; diurèse horaire >= 0,5 mL/kg/h ; kaliémie et magnésémie toutes les 4–6 h jusqu'à K+ >= 3,5 mmol/L"
+       ],
+       [
+        "Hypokaliémie modérée K+ 2,5–2,9 mmol/L avec vomissements ou sevrage laxatifs",
+        "Voie veineuse NaCl 0,9 % + KCl 10 mmol/h tant que voie orale intolérante ; dès tolérance orale : KCl-retard 1000 mg (13,4 mmol) 2–3 fois/j",
+        "Sevrage progressif des laxatifs stimulants avec relais transitoire par macrogol 3350/4000 (Movicol 1–2 sachets/j) pour éviter le rebond œdémateux",
+        "Ne jamais prescrire de diurétiques ni laisser rentrer avec vomissements actifs ; contrôle ECG à 12 h et ionogramme toutes les 6–12 h"
+       ],
+       [
+        "Relais chronique après stabilisation K+ >= 3,5 mmol/L et ECG normalisé",
+        "Arrêt de la perfusion IV ; poursuite éventuelle KCl oral court terme si apports insuffisants + initiation TCC-E de 1re intention",
+        "Dans la boulimie nerveuse : fluoxétine titrée depuis 20 mg/j jusqu'à 60 mg/j PO le matin en soutien de la TCC-E",
+        "Contre-indication absolue à vie au bupropion dans les TCA (risque épileptogène) ; contrôle K+ à 48–72 h puis hebdomadaire"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "boerhaave",
+     "type": "rouge",
+     "label": "Rupture spontanée de l'œsophage (Boerhaave)",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F9 · Hépato-digestif et métabolisme",
+     "court": "Une douleur thoracique brutale après des vomissements violents impose le scanner thoracique et la chirurgie urgente.",
+     "si": "Le patient ressent une douleur thoracique ou épigastrique violente après un effort de vomissement, parfois avec emphysème sous-cutané.",
+     "geste": "Le médecin met à jeun strict, pose deux voies veineuses, débute l'antibiothérapie et l'antifongique IV et adresse en chirurgie thoracique.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'œsophage subit une surpression brutale contre un sphincter fermé.",
+      "cascade": "La paroi postéro-latérale gauche se déchire.",
+      "consequence_cible": "La médiastinite et le choc septique menacent la vie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique suisse chiffré du syndrome de Boerhaave (réanimation, antibiothérapie, chirurgie et escalade)",
+      "colonnes": [
+       "Phase et situation clinique",
+       "1re ligne thérapeutique chiffrée (Compendium / urgence CH)",
+       "2e ligne et escalade médico-chirurgicale",
+       "Surveillance et contre-indications absolues"
+      ],
+      "lignes": [
+       [
+        "Accueil immédiat aux urgences (H0)",
+        "Jeûne absolu strict + 2 VVP fiables + Ringer-Lactate 500 mL IV si PAS < 90 mmHg + O2 titré (cible SpO2 92–96 %) + paracétamol 1 g IV + morphine 2–3 mg IV/5 min si EVA >= 7",
+        "Noradrénaline IV en perfusion continue en médecine intensive si choc septique persistant malgré remplissage ; correction KCl + MgSO4 si hypokaliémie de purge associée",
+        "Proscrire toute prise orale et toute sonde nasogastrique posée à l'aveugle ; monitorage continu (PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h) et réévaluation biologique H2–H6"
+       ],
+       [
+        "Couverture anti-infectieuse et protection gastrique (< 1 h)",
+        "Pipéracilline-tazobactam 4,5 g IV/6 h + fluconazole 400–800 mg IV charge puis 400 mg/j + pantoprazole 40 mg IV/12 h (durée 7–14 j adaptée aux cultures)",
+        "En cas d'allergie sévère ou choc grave : méropénème 1 g IV/8 h + caspofungine 70 mg IV J1 puis 50 mg/j en escalade antifongique",
+        "Prélèvement préalable de 2 paires d'hémocultures et adaptation au DFG et bilan hépatique selon Compendium ; ne jamais retarder pour attendre le scanner"
+       ],
+       [
+        "Intervention spécifique (< 12–24 h vs > 24 h)",
+        "Chirurgie thoracique urgente (< 12–24 h) : débridement médiastinal, suture primaire renforcée par lambeau pleural/musculaire, drainage thoracique large et jéjunostomie",
+        "Si présentation tardive > 24 h avec nécrose ou patient fragile : stent œsophagien métallique couvert endoscopique + drainage pleuro-médiastinal ou exclusion bipolaire en ultime sauvetage",
+        "Mortalité < 15 % si traitée < 12–24 h contre > 50 % au-delà ; vérifier absence d'anticoagulation pré-opératoire abusive"
+       ],
+       [
+        "Phase postopératoire et cicatrisation",
+        "Nutrition entérale jéjunale exclusive jusqu'à contrôle d'étanchéité aux hydrosolubles à J7–J10 ; prévention thromboembolique par énoxaparine 40 mg/j SC si alitement et hémostase acquise",
+        "Reprise orale progressive très fractionnée après validation radiologique ; dilatation endoscopique différée si sténose cicatricielle secondaire",
+        "Surveillance température, CRP, leucocytes et débit/aspect des drains thoraciques ; adaptation énoxaparine si DFG < 30 mL/min"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "crise_add",
+     "type": "rouge",
+     "label": "Crise addisonienne mimant un trouble alimentaire",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des vomissements avec hypotension, hyponatrémie et hyperkaliémie imposent l'hydrocortisone IV avant les résultats.",
+     "si": "Le patient amaigri vomit, s'effondre en pression, présente des douleurs abdominales et une peau pigmentée.",
+     "geste": "Le médecin prélève cortisol et ACTH, injecte l'hydrocortisone 100 mg IV sans attendre et remplit par voie veineuse.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les surrénales cessent de produire cortisol et aldostérone.",
+      "cascade": "Le rein perd le sodium et les vaisseaux ne répondent plus aux catécholamines.",
+      "consequence_cible": "Le collapsus réfractaire menace la vie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique suisse chiffré de la crise addisonienne et substitution chronique (Compendium)",
+      "colonnes": [
+       "Phase clinique et objectif",
+       "1re ligne thérapeutique chiffrée (Compendium / AIPS)",
+       "2e ligne et escalade en soins intensifs / pré-crise",
+       "Surveillance obligatoire et pièges à éviter"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë vitale (H0 à H24) en déchocage / soins intensifs",
+        "Prélever cortisol/ACTH puis hydrocortisone 100 mg IV bolus immédiat + 200 mg/24 h IV continu (ou 50 mg IV/6 h) + NaCl 0,9 % 1000 mL sur 1 h puis 2–3 L/24 h",
+        "Si hypoglycémie < 3,5 mmol/L : bolus G20 %/G40 % puis perfusion G5 % + NaCl 0,9 % ; si choc réfractaire : noradrénaline IV ; si K+ > 6 mmol/L avec anomalies ECG : gluconate de calcium 10 % 10 mL IV lent",
+        "Ne jamais attendre les résultats du laboratoire pour injecter l'hydrocortisone ; aucune fludrocortisone requise tant que hydrocortisone >= 50 mg/24 h"
+       ],
+       [
+        "Décroissance précoce (J2 à J3) après amélioration spectaculaire",
+        "Réduction progressive de l'hydrocortisone vers 100 mg/j (J2) puis 50 mg/j (J3) en relais oral dès tolérance digestive parfaite et normalisation tensionnelle",
+        "Traitement étiologique du facteur déclenchant (antibiothérapie IV si sepsis bactérien identifié, réhydratation de gastro-entérite)",
+        "Contrôle strict TA couchée/debout, glycémie et natrémie toutes les 4–6 h pour éviter une remontée sodée > 8–10 mmol/L par 24 h"
+       ],
+       [
+        "Substitution chronique de croisière (Addison primaire)",
+        "Hydrocortisone 15 à 25 mg/j PO fractionnée (ex. 10 mg au réveil, 5 mg midi, 2,5–5 mg à 16 h) + fludrocortisone (Florinef) 0,05 à 0,2 mg/j PO le matin",
+        "Adaptation posologique selon poids, effort physique intense ou chaleur estivale ; dans l'insuffisance corticotrope secondaire, hydrocortisone seule sans fludrocortisone",
+        "Proscrire les prises d'hydrocortisone tardives le soir (insomnie) ; surveiller TA couchée/debout, K+, Na+, poids et rénine couchée annuelle"
+       ],
+       [
+        "Escalade préventive au domicile (règle des jours de maladie)",
+        "Fièvre > 38 °C, infection ou traumatisme mineur : doubler voire tripler la dose orale d'hydrocortisone pendant 2 à 3 jours ; alimentation normalement salée",
+        "Vomissements ou diarrhées empêchant la prise orale : auto-injection IM ou SC immédiate d'une ampoule d'urgence de 100 mg d'hydrocortisone (Solu-Cortef) et appel du 144",
+        "Port permanent de la carte d'urgence surrénalienne ; ne jamais arrêter brutalement la substitution ni administrer de lévothyroxine avant correction cortisolique"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Causes organiques",
+   "question": "Une maladie endocrinienne, une néoplasie ou une malabsorption expliquent-elles le changement d'appétit ?",
+   "noeuds": [
+    {
+     "id": "dt1",
+     "type": "profil",
+     "label": "Diabète de type 1 inaugural",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une polyphagie avec amaigrissement rapide impose la glycémie capillaire et la recherche de cétose.",
+     "si": "Le patient mange plus, maigrit vite, boit beaucoup et urine souvent.",
+     "geste": "Le médecin mesure la glycémie et la cétonémie, réhydrate, contrôle le potassium avant l'insuline et adresse en urgence.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'insuline manque et le glucose n'entre plus dans les cellules.",
+      "cascade": "La lipolyse et la cétogenèse s'emballent.",
+      "consequence_cible": "L'acidocétose s'installe si l'on tarde."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique d'urgence de l'acidocétose et schéma basal-bolus inaugural",
+      "colonnes": [
+       "Étape thérapeutique",
+       "Prescription 1re ligne (adulte et SwissPedDose)",
+       "Escalade, relais et gestion des seuils critiques",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re étape : Réhydratation IV immédiate",
+        "Adulte : NaCl 0,9 % 1000 mL sur 1 heure puis 500 mL/h ; Enfant : 10 mL/kg sur 30-60 minutes seulement si choc, puis correction lente sur 48 heures.",
+        "Si choc persistant chez l'enfant, répéter 10 mL/kg prudemment sous surveillance neurologique stricte ; dès glycémie <= 14-15 mmol/L, ajouter G5 %.",
+        "Ne jamais perfuser de volumes excessifs rapides chez l'enfant (risque mortel d'œdème cérébral) ni bicarbonates systématiques si pH >= 6,90."
+       ],
+       [
+        "2e étape : Gestion du potassium avant et pendant insuline",
+        "Si K+ < 3,3 mmol/L : différer l'insuline et perfuser KCl 20-40 mmol/L ; dès K+ entre 3,3 et 5,2 mmol/L et diurèse présente, ajouter KCl 20-40 mmol/L.",
+        "Si K+ > 5,2 mmol/L initial, différer KCl mais recontrôler à H1-H2 pour supplémenter dès normalisation sous 5,0 mmol/L.",
+        "CONTRE-INDICATION ABSOLUE à l'insuline IV tant que la kaliémie reste < 3,3 mmol/L (risque d'arrêt cardiaque par fibrillation ventriculaire)."
+       ],
+       [
+        "3e étape : Insulinothérapie IV continue puis relais SC",
+        "Insuline rapide IV continue 0,1 UI/kg/h chez l'adulte (0,05-0,1 UI/kg/h chez l'enfant débutée 1 heure après début du remplissage sans bolus IV).",
+        "Si cétonémie baisse < 0,5 mmol/L/h ou glycémie baisse < 3 mmol/L/h, vérifier perméabilité IV et majorer prudemment ; relais basal-bolus dès pH > 7,30 et cétonémie < 0,6 mmol/L.",
+        "Maintenir insuline IV 30-60 minutes après première injection SC basale-rapide ; surveiller glycémie chaque heure et kaliémie toutes les 2 heures."
+       ],
+       [
+        "4e étape : Schéma basal-bolus chronique et secours",
+        "Dose totale 0,4-0,6 UI/kg/j (glargine/dégludec 40-50 % + asparte/lispro prandial 50-60 %) ; glucagon intranasal 3 mg (>= 4 ans) ou 1 mg IM si urgence.",
+        "Passage vers pompe à insuline / boucle fermée hybride AID et capteur CGM selon LiMA ; ajustement prudent en phase lune de miel.",
+        "Éviter toute omission d'insuline basale les jours de maladie ; contrôler cétonémie si glycémie > 14 mmol/L."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "addison",
+     "type": "profil",
+     "label": "Maladie d'Addison avec anorexie",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une anorexie avec épuisement, appétence pour le sel et pigmentation, sans peur de grossir, oriente vers l'Addison.",
+     "si": "Le patient perd l'appétit et du poids, se sent épuisé, recherche le sel et présente une peau bronzée.",
+     "geste": "Le médecin dose cortisol et ACTH, substitue par hydrocortisone et fludrocortisone et enseigne les règles des jours de maladie.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cortisol manque et l'ACTH s'élève.",
+      "cascade": "L'aldostérone manque et le sodium fuit par le rein.",
+      "consequence_cible": "L'hypovolémie, l'hyponatrémie et la mélanodermie apparaissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique aigu, substitution chronique à vie et posologies suisses AIPS",
+      "colonnes": [
+       "Situation thérapeutique",
+       "Prescription de 1re intention (posologies suisses AIPS)",
+       "Escalade et règles d'ajustement en stress",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "Décompensation aiguë / crise addisonienne",
+        "Hydrocortisone (Solu-Cortef) 100 mg IV en bolus immédiat puis 200 mg/24 heures en perfusion continue IV (ou 50 mg IV toutes les 6 heures) + NaCl 0,9 % IV 1000 mL en 1 heure puis 2-4 L/24 heures.",
+        "Si hypoglycémie : ajouter glucose 5 % IV ou bolus G20 % ; si hyperkaliémie toxique à l'ECG : gluconate de calcium 10 % IV ; traiter le foyer infectieux.",
+        "Ne jamais attendre les résultats hormonaux avant d'injecter ; pas de fludrocortisone tant que hydrocortisone >= 50 mg/j."
+       ],
+       [
+        "Substitution glucocorticoïde chronique à vie",
+        "Hydrocortisone PO (Hydrocortone / Hydrocortison-Galepharm) 15 à 25 mg/j répartis en 2 ou 3 prises (exemple 10 mg au réveil, 5 mg à midi, 2,5-5 mg vers 16 heures).",
+        "Si fatigue matinale sévère ou échec schéma standard : hydrocortisone à libération modifiée (Plenadren 15-25 mg 1 fois le matin).",
+        "Éviter prise tardive après 17 heures (insomnie) et surdosage > 30 mg/j (ostéoporose, HTA, obésité) ; adapter si prise d'inducteurs CYP3A4."
+       ],
+       [
+        "Substitution minéralocorticoïde chronique",
+        "Fludrocortisone PO (Florinef) 0,05 à 0,2 mg/j en 1 prise matinale (posologie usuelle 0,1 mg/j) avec apports sodés normaux libres.",
+        "Augmenter légèrement en été lors de fortes chaleurs ou sudation intense selon rénine plasmatique et TA orthostatique.",
+        "Surveiller TA couchée/debout, œdèmes et kaliémie ; éviter spironolactone, diurétiques et AINS ; proscrire régime sans sel."
+       ],
+       [
+        "Règles des jours de maladie (Sick-day rules)",
+        "Fièvre > 38 °C ou infection : doubler la dose d'hydrocortisone PO ; fièvre > 39 °C ou chirurgie mineure : tripler la dose orale pendant 2 à 3 jours.",
+        "Si vomissements ou diarrhées : injection immédiate du kit d'urgence hydrocortisone 100 mg IM puis transfert hospitalier urgent.",
+        "Port permanent obligatoire de la carte d'urgence stéroïdienne et renouvellement régulier du kit Solu-Cortef avant péremption."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "hyperthyr",
+     "type": "profil",
+     "label": "Hyperthyroïdie avec hyperphagie",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une faim accrue avec perte de poids, palpitations et thermophobie impose le dosage de la TSH.",
+     "si": "Le patient mange davantage mais maigrit, se sent nerveux, a chaud et va souvent à selle.",
+     "geste": "Le médecin dose TSH et T4 libre, contrôle les symptômes par propranolol et débute un antithyroïdien de synthèse.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La T3 accélère le métabolisme de base.",
+      "cascade": "La thermogenèse et le catabolisme dépassent l'apport alimentaire.",
+      "consequence_cible": "Le poids baisse malgré l'hyperphagie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué de l'hyperthyroïdie, crise thyréotoxique et traitements radicaux",
+      "colonnes": [
+       "Situation clinique",
+       "Prescription 1re ligne (posologies suisses AIPS)",
+       "Escalade, relais et traitement radical",
+       "Contre-indications et vigilance critique"
+      ],
+      "lignes": [
+       [
+        "Contrôle adrénergique symptomatique immédiat",
+        "Propranolol 40-80 mg PO toutes les 6 h (ou 10-40 mg 3-4 fois/j selon tolérance ; 1-2 mg IV lent si crise thyréotoxique).",
+        "Si asthme ou BPCO spastique : métoprolol prudent ou esmolol IV ; si CI absolue bêtabloquant : diltiazem.",
+        "Contre-indiqué si asthme sévère, choc cardiogénique ou bloc AV II-III ; arrêter après euthyroïdie."
+       ],
+       [
+        "Blocage antithyroïdien de synthèse (hors crise)",
+        "Carbimazole 40-60 mg/j PO (20-30 mg/j si modérée) en 1re ligne ; décroissance progressive à 10-30 mg/j sur 12-18 mois dans le Basedow.",
+        "Propylthiouracile 100-200 mg PO/8 h réservé au 1er trimestre de grossesse puis relais carbimazole au 2e trimestre.",
+        "Arrêt immédiat + NFS urgente si fièvre, angine ou aphtes (agranulocytose 0,2-0,5 %) ; surveiller transaminases."
+       ],
+       [
+        "Crise thyréotoxique (tempête thyroïdienne en soins intensifs)",
+        "Propylthiouracile 200 mg PO/SNG toutes les 4 h + propranolol IV/PO + hydrocortisone 100 mg IV toutes les 8 h.",
+        "Solution d'iode (Lugol) administrée IMPÉRATIVEMENT 1 heure APRÈS l'antithyroïdien de synthèse pour bloquer la libération.",
+        "Ne JAMAIS donner d'iode avant l'antithyroïdien ; proscrire aspirine qui augmente T4 libre."
+       ],
+       [
+        "Traitement radical (récidive Basedow ou nodule toxique)",
+        "Iode radioactif I-131 en médecine nucléaire ou thyroïdectomie totale après préparation jusqu'à euthyroïdie (+ Lugol 7-10 j avant chirurgie).",
+        "Substitution à vie par lévothyroxine après hypothyroïdie post-ablation ou dès J1 post-thyroïdectomie.",
+        "I-131 formellement contre-indiqué pendant grossesse/allaitement et prudent si orbitopathie active."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "neo",
+     "type": "profil",
+     "label": "Néoplasie occulte ou maladie cœliaque",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une perte d'appétit avec regret de maigrir, sueurs nocturnes ou carences impose la recherche d'une néoplasie ou d'une malabsorption.",
+     "si": "Le patient perd l'appétit sans le vouloir, ressent une satiété précoce, un dégoût des viandes ou présente une anémie.",
+     "geste": "Le médecin réalise le bilan carentiel, les sérologies cœliaques et le bilan néoplasique, prévient la renutrition et traite la cause.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les cytokines tumorales ou la malabsorption épuisent l'organisme.",
+      "cascade": "La protéolyse musculaire et les carences s'installent.",
+      "consequence_cible": "La cachexie ne se corrige pas par la seule réalimentation."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué : nutrition précoce, correction martiale, maladie cœliaque et oncologie",
+      "colonnes": [
+       "Situation clinique",
+       "Prescription de 1re ligne (posologies suisses AIPS)",
+       "Escalade et gestion des risques spécifiques",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Dénutrition sévère à risque de renutrition",
+        "Prévention immédiate : thiamine (vitamine B1) 200-300 mg/j IV ou PO pendant 3-5 j + correction K+, PO4, Mg + reprise calorique progressive (10-15 kcal/kg/j).",
+        "Majoration très lente (+ 5 kcal/kg/j) selon tolérance ; compléments nutritionnels oraux fractionnés ou nutrition entérale si besoin.",
+        "Surveiller phosphore, potassium et magnésium chaque jour durant 7 jours ; éviter surcharge calorique initiale."
+       ],
+       [
+        "Anémie ferriprive et malabsorption cœliaque",
+        "Carboxymaltose ferrique IV 500-1000 mg en perfusion lente (si malabsorption duodénale ou intolérance orale) ; sinon fer oral après cicatrisation.",
+        "Transfusion de culots érythrocytaires si hémoglobine < 70-80 g/L ou angor/dyspnée ; vitamine D3 800-2000 UI/j + B12 + folates.",
+        "Respecter précautions d'hypersensibilité du fer IV et vérifier phosphorémie après cures répétées de carboxymaltose."
+       ],
+       [
+        "Maladie cœliaque confirmée (traitement étiologique)",
+        "Régime sans gluten strict à vie (exclusion blé, seigle, orge, épeautre) + vaccination antipneumococcique conjuguée OFSP (PCV13/PCV20).",
+        "Si non-réponse à 6-12 mois : traquer gluten caché avec diététicienne ASDD puis bilan de sprue réfractaire ou lymphome.",
+        "Éviter toute reprise du gluten ; surveiller décroissance anti-tTG IgA à 6 et 12 mois puis annuellement."
+       ],
+       [
+        "Néoplasie occulte et anorexie-cachexie tumorale",
+        "Paracétamol 1 g PO/IV toutes les 6 h (limiter à 2-3 g/j si poids < 50 kg) ; morphiniques titrés si douleur sévère ; bilan et décision en tumor board.",
+        "En cachexie/anorexie avancée palliative : dexaméthasone 4-8 mg/j PO (cure courte 1-3 sem) ou olanzapine 2,5-5 mg/j le soir.",
+        "PROSCRIRE les AINS devant toute lésion digestive ulcérée ou saignement occulte ; vérifier DFG avant toute chimiothérapie."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Troubles des conduites alimentaires",
+   "question": "Une peur de grossir, des crises ou une restriction sélective expliquent-elles le comportement ?",
+   "noeuds": [
+    {
+     "id": "anorexie",
+     "type": "profil",
+     "label": "Anorexie mentale",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une restriction volontaire avec peur intense de grossir et distorsion de l'image corporelle signe l'anorexie mentale.",
+     "si": "La patiente jeune restreint son alimentation, maigrit, pratique parfois des purges et présente une aménorrhée.",
+     "geste": "Le médecin évalue la gravité somatique, prévient la renutrition par thiamine et électrolytes et organise une prise en charge spécialisée.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La restriction abaisse la leptine.",
+      "cascade": "L'axe gonadotrope se bloque et le cortisol s'élève.",
+      "consequence_cible": "L'aménorrhée, la bradycardie et l'ostéoporose s'installent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré, prévention du SRI et escalade spécialisée (AIPS)",
+      "colonnes": [
+       "Phase clinique",
+       "Protocole de 1re ligne (posologies suisses AIPS)",
+       "Escalade et gestion des formes sévères ou réfractaires",
+       "Contre-indications et surveillance rapprochée à 24-72 h"
+      ],
+      "lignes": [
+       [
+        "Prévention du syndrome de renutrition inappropriée (SRI)",
+        "Thiamine (vitamine B1) 100 à 200 mg/j PO ou IV dès H0 pendant 5-10 jours + multivitamines ; débuter apports à 10-15 kcal/kg/j si IMC < 14.",
+        "Supplémentation phosphore PO/IV (exemples glycérophosphate de sodium ou phosphate potassique), KCl et sulfate de Mg si baisse < 0,65 mmol/L.",
+        "Ne jamais perfuser de glucosé pur avant la thiamine ; réévaluation ionogramme, PO4, Mg et ECG toutes les 24-72 h."
+       ],
+       [
+        "Réhydratation et correction ionique aiguë",
+        "Apports hydriques fractionnés PO 1,5 L/j ou perfusion IV lente et prudente (NaCl 0,9 % 500 mL sur 6-8 h si hypotension) adaptée à la tolérance.",
+        "En cas d'hypokaliémie < 2,5 mmol/L ou QTc prolongé : KCl IV sous monitorage scopé continu (max 10-20 mmol/h sur voie périphérique).",
+        "Éviter tout remplissage massif rapide (risque d'OAP sur atrophie myocardique) ; proscrire l'arrêt non surveillé de diurétiques sans bilan."
+       ],
+       [
+        "Renutrition progressive et relais nutritionnel",
+        "Fractionnement en 5-6 petits repas/compléments nutritionnels oraux ; progression par paliers de 200-300 kcal tous les 2-3 jours.",
+        "En cas d'échec oral ou refus vital : nutrition entérale continue sur sonde nasogastrique (débit progressif) pour atteindre +0,5 à 1 kg/semaine.",
+        "Surveiller œdèmes de renutrition, glycémie post-prandiale (risque d'hypoglycémie réactionnelle) et gastroparésie."
+       ],
+       [
+        "Pharmacothérapie adjuvante ciblée et antalgie",
+        "Antalgie prudente si nécessaire : paracétamol réduit à 500 mg-1 g PO/6 h (max 2-3 g/j si poids < 50 kg ou cytolyse ; 15 mg/kg chez l'enfant) après vérification DFG, grossesse et allergies.",
+        "En 2e ligne spécialisée si anxiété obsédante sévère freinant la renutrition : olanzapine 2,5 à 5 mg/j PO ; ISRS (sertraline 50 mg/j ou fluoxétine 20 mg/j) uniquement après reprise de poids (IMC > 16-17).",
+        "Contre-indiquer psychotropes allongeant fortement le QTc si hypokaliémie/bradycardie ; éviter lévothyroxine sur basse T3 et pilule seule pour l'os."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "boulimie",
+     "type": "profil",
+     "label": "Boulimie nerveuse",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Des crises de boulimie suivies de vomissements ou de laxatifs, avec un poids souvent normal, signent la boulimie.",
+     "si": "Le patient décrit des crises de perte de contrôle suivies de vomissements provoqués, de laxatifs ou de jeûne.",
+     "geste": "Le médecin dose la kaliémie, corrige l'hypokaliémie, prescrit la fluoxétine et la psychothérapie et encadre le sevrage des laxatifs.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La restriction diurne favorise la perte de contrôle.",
+      "cascade": "Les vomissements créent une alcalose hypochlorémique.",
+      "consequence_cible": "Le rein perd le potassium."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré, gestion des urgences ioniques et escalade (AIPS)",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement de 1re ligne (posologies suisses AIPS)",
+       "Escalade et gestion des formes résistantes",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Traitement de fond pharmacologique de la boulimie nerveuse",
+        "Fluoxétine : débuter à 20 mg/j PO le matin puis titrer progressivement sur 1-2 semaines à 60 mg/j PO le matin en 1 prise (dose cible spécifique validée).",
+        "Si réponse insuffisante après 8-12 semaines ou intolérance : relais vers un autre ISRS (sertraline 100-150 mg/j) ou avis psychiatrique pour topiramate hors indication (75-200 mg/j).",
+        "CONTRE-INDICATION ABSOLUE du bupropion (risque convulsif) ; éviter IMAO et pimozide avec fluoxétine ; vérifier test de grossesse avant topiramate."
+       ],
+       [
+        "Hypokaliémie modérée (2,8-3,4 mmol/L) sans signe ECG",
+        "Chlorure de potassium (KCl) 40 à 80 mmol/j PO en prises fractionnées aux repas + réhydratation orale abondante.",
+        "Si hypokaliémie persistante : doser magnésium sérique et supplémenter en magnésium PO (10-15 mmol/j) pour corriger la fuite rénale.",
+        "Contrôler ionogramme et créatinine sous 48-72 h ; ne jamais prescrire de KCl à jeun si vomissements actifs."
+       ],
+       [
+        "Hypokaliémie sévère (< 2,5-2,8 mmol/L) ou QTc > 460 ms",
+        "Hospitalisation sous scope ECG continu : KCl 10-20 mmol/h IV dilués dans NaCl 0,9 % + réhydratation isotonique pour lever l'hyperaldostéronisme.",
+        "Si hypomagnésémie < 0,6 mmol/L ou torsades de pointes : sulfate de magnésium 2 g (8 mmol) IV sur 15-30 minutes en urgence.",
+        "Ne jamais injecter de KCl en bolus direct ni perfuser de glucosé pur initialement ; surveiller kaliémie toutes les 4-6 heures."
+       ],
+       [
+        "Sevrage des laxatifs stimulants et protection œso-gastrique",
+        "Arrêt encadré du séné ou bisacodyl ; relais par macrogol 1 à 2 sachets/j PO ; si pyrosis : oméprazole 20 mg/j ou pantoprazole 40 mg/j PO.",
+        "Si hématémèse (Mallory-Weiss) ou douleur thoracique (Boerhaave) : jeûne strict, IPP IV (pantoprazole 80 mg IV puis 8 mg/h), scanner thoracique hydrosoluble ou endoscopie urgente.",
+        "Ne jamais réaliser d'endoscopie avant exclusion scanographique d'une rupture de Boerhaave si emphysème sous-cutané."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "arfid",
+     "type": "profil",
+     "label": "Trouble de restriction ou d'évitement alimentaire (ARFID)",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une alimentation limitée à quelques aliments, sans peur de grossir, signe l'ARFID.",
+     "si": "L'enfant ou l'adulte refuse les aliments nouveaux, mange peu par dégoût sensoriel ou par peur d'étouffer.",
+     "geste": "Le médecin corrige les carences, enrichit les aliments acceptés et hospitalise si la dénutrition devient critique.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypersensibilité sensorielle active les circuits du dégoût.",
+      "cascade": "La peur conditionnée renforce l'évitement.",
+      "consequence_cible": "Les carences et la dénutrition s'installent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué de l'ARFID : correction des carences, nutrition et adjuvants",
+      "colonnes": [
+       "Phase clinique",
+       "Prescription 1re ligne (posologies SwissPedDose / AIPS)",
+       "Escalade et gestion des formes résistantes",
+       "Contre-indications et pièges à éviter"
+      ],
+      "lignes": [
+       [
+        "Correction carentielle et confort ponctuel",
+        "Supplémentation adaptée à la biologie en forme liquide/gouttes : fer 3-6 mg/kg/j enfant (80-100 mg/j adulte), vitamine C 100-300 mg/j, vitamine D3 400-800 UI/j, B12, zinc ; si douleur ponctuelle : paracétamol 15 mg/kg/6 h enfant (max 60 mg/kg/j) ou 1 g/6 h adulte.",
+        "Carboxymaltose ferrique IV 15 mg/kg (ou 500-1000 mg adulte) si anémie sévère ou refus oral absolu des préparations martiales.",
+        "Éviter toute antibiothérapie ou médication injustifiée (Smarter Medicine) ; adapter les doses de vitamine A sans excès."
+       ],
+       [
+        "Enrichissement alimentaire et compléments oraux",
+        "Enrichissement discret des 5-10 aliments acceptés (huile, beurre, crème, poudre protéique neutre) + CNO hypercaloriques de texture/arôme tolérés proposés après les repas solides.",
+        "Si œsophagite à éosinophiles associée confirmée : oméprazole/ésoméprazole 1-2 mg/kg/j ou budésonide topique dégluti.",
+        "Ne JAMAIS retirer les aliments sûrs ni affamer l'enfant pour le forcer à goûter de nouveaux plats."
+       ],
+       [
+        "Hospitalisation et nutrition entérale temporaire",
+        "Si dénutrition critique (IMC < 5e percentile sévère), bradycardie < 45/min ou déshydratation : hospitalisation + thiamine B1 (100-300 mg/j) + K/P/Mg + nutrition entérale SNG progressive.",
+        "Augmentation calorique lente (+ 5 kcal/kg/j) puis protocole structuré de sevrage de sonde dès reprise d'alimentation orale sûre.",
+        "Prévenir impérativement le syndrome de renutrition inappropriée par contrôle quotidien P, K, Mg."
+       ],
+       [
+        "Pharmacothérapie adjuvante (uniquement 2e-3e ligne tertiaire)",
+        "Aucune molécule en 1re intention ; si anxiété ou inappétence majeure réfractaire : mirtazapine faible dose (7,5-15 mg/j le soir) ou cyproheptadine pédiatrique spécialisée (hors-étiquette).",
+        "Si trouble anxieux sévère, émétophobie invalidante ou TOC comorbide : ISRS (sertraline ou fluoxétine selon SwissPedDose) ou olanzapine 2,5 mg/j en centre tertiaire.",
+        "Informer clairement sur l'usage hors-étiquette (off-label), surveiller sédation, prise de poids et QTc."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Causes réactionnelles et périodiques",
+   "question": "Une dépression, une hyperphagie émotionnelle ou un trouble du sommeil expliquent-ils le changement ?",
+   "noeuds": [
+    {
+     "id": "depression",
+     "type": "profil",
+     "label": "Anorexie réactionnelle à une dépression ou un stress",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une perte d'appétit avec tristesse, anhédonie et insomnie oriente vers une dépression ou un stress aigu.",
+     "si": "Le patient mange peu depuis un deuil, un stress ou une humeur dépressive, sans peur de grossir.",
+     "geste": "Le médecin évalue le risque suicidaire, prescrit la mirtazapine ou un ISRS et soutient la nutrition.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le stress libère le CRF hypothalamique.",
+      "cascade": "Le CRF coupe l'appétit et l'anhédonie abolit le plaisir de manger.",
+      "consequence_cible": "Le poids baisse avec l'humeur."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique chiffré : antidépresseurs adaptés à l'âge, nutrition et sécurité (AIPS)",
+      "colonnes": [
+       "Situation clinique",
+       "Prescription de 1re ligne (posologies suisses AIPS)",
+       "Escalade spécialisée et situations aiguës",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Dépression avec anorexie et insomnie prédominantes",
+        "Mirtazapine : débuter à 15 mg/j PO le soir au coucher pendant 4-7 jours puis augmenter si besoin à 30 mg/j (max 45 mg/j) pour stimuler appétit et sommeil.",
+        "Si réponse partielle après 4-6 semaines : avis psychiatrique pour optimisation posologique, association ciblée ou relais.",
+        "Surveiller somnolence matinale, chutes nocturnes chez le sujet âgé, poids et glycémie ; éviter association IMAO."
+       ],
+       [
+        "Alternative ISRS de 1re ligne (profil anxieux ou intolérance sédative)",
+        "Sertraline 50 à 150 mg/j PO le matin (débuter à 25 mg/j chez le sujet âgé) OU escitalopram 10 à 20 mg/j PO le matin (PLAFOND MAXIMAL 10 mg/j après 65 ans).",
+        "Réévaluation du risque suicidaire à J7-J14 (levée d'inhibition) puis efficacité à 4-6 semaines ; maintien >= 6-12 mois après rémission.",
+        "CONTRE-INDICATION escitalopram > 10 mg/j après 65 ans ou QTc prolongé ; contrôler natrémie à S2-S4 chez le sujet âgé (SIADH)."
+       ],
+       [
+        "Soutien nutritionnel aigu et prévention du SRI",
+        "Fractionnement en 5-6 petits repas enrichis + compléments nutritionnels oraux (CNO hypercaloriques/hyperprotéinés, 1-2 flacons/j à distance des repas).",
+        "Si dénutrition gériatrique sévère avec jeûne > 5-10 jours : vitamine B1 100 mg/j, réhydratation prudente et contrôle phosphore/K+/Mg ; nutrition entérale si refus mélancolique.",
+        "Ne jamais prescrire de CNO seuls sans traiter la dépression sous-jacente ; vérifier déglutition chez le sujet âgé."
+       ],
+       [
+        "Agitation aiguë sévère ou mélancolie psychotique (usage ponctuel/spécialisé)",
+        "En crise d'agitation sévère uniquement : lorazépam 1 à 2,5 mg PO/IM (RÉDUIRE à 0,5-1 mg chez le sujet âgé fragile) pour durée la plus brève possible.",
+        "Si dépression psychotique délirante ou agitation réfractaire (après ECG/QTc) : avis psychiatrique pour olanzapine 5-10 mg ou quétiapine 150-300 mg/j ou rispéridone 0,5-2 mg/j.",
+        "Proscrire antipsychotiques et benzodiazépines au long cours hors indication psychotique en gériatrie (risque QTc, chutes, surmortalité)."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "bed",
+     "type": "profil",
+     "label": "Trouble d'accès hyperphagiques",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des crises de perte de contrôle sans comportement compensatoire signent le trouble d'accès hyperphagiques.",
+     "si": "Le patient mange de grandes quantités en peu de temps, avec honte, sans se faire vomir.",
+     "geste": "Le médecin évite tout régime drastique, propose une TCC et ajoute un ISRS en cas de comorbidité.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La crise soulage rapidement une émotion par la dopamine.",
+      "cascade": "La répétition affaiblit le contrôle préfrontal.",
+      "consequence_cible": "Le poids augmente et le cycle se renforce."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, sécurité médicamenteuse et gestion métabolique (AIPS)",
+      "colonnes": [
+       "Niveau de prise en charge",
+       "Stratégie de 1re ligne (posologies suisses AIPS)",
+       "Escalade pharmacologique spécialisée (2e ligne)",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "Mesures initiales et soulagement symptomatique",
+        "Éviter tout régime restrictif drastique ; instaurer 3 repas + 2 collations régulières ; rassurer le patient ; si RGO post-crise : oméprazole 20 mg/j PO 4 sem ; si douleur ponctuelle hors urgence : paracétamol max 3-4 g/j seulement si besoin sans examen superflu (Smarter Medicine).",
+        "Traitement ciblé immédiat des complications somatiques avérées : HTA, diabète de type 2 (metformine 500-2000 mg/j PO selon DFG) ou appareillage CPAP si SAOS.",
+        "Proscrire antibiothérapie ou bilans hormonaux superflus ; ne jamais prescrire de diètes hypocaloriques extrêmes."
+       ],
+       [
+        "Pharmacothérapie adjuvante ISRS (comorbidité / 2e ligne)",
+        "En complément de la TCC si dépression/anxiété comorbide ou réponse partielle : sertraline 50-150 mg/j PO le matin, escitalopram 10-20 mg/j PO ou fluoxétine 20-60 mg/j PO.",
+        "Réévaluation clinique à 2-6 semaines (tolérance, observance, fréquence des crises) puis maintien >= 6-12 mois en cas de rémission.",
+        "Surveiller QTc (escitalopram > 10 mg chez sujet âgé), risque d'agitation ou d'idées suicidaires à J7-J14 et éviter mirtazapine orexigène."
+       ],
+       [
+        "Options spécialisées hors indication et métaboliques",
+        "Si TDAH comorbide ou résistance en centre spécialisé : lisdexamfétamine 30-70 mg/j PO le matin (statut Swissmedic : autorisée en Suisse uniquement pour TDAH, donc hors indication pour BED seul).",
+        "Si diabète de type 2 ou obésité sévère éligible OFSP : agoniste GLP-1 (sémaglutide jusqu'à 2,4 mg SC/sem ou liraglutide) ; topiramate 75-200 mg/j hors indication uniquement si contraception sûre.",
+        "CONTRE-INDICATIONS lisdexamfétamine : IMAO, HTA non contrôlée, cardiopathie, glaucome, abus de stimulants ; topiramate tératogène majeur."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "kleine",
+     "type": "profil",
+     "label": "Syndrome de Kleine-Levin",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des épisodes d'hypersomnie avec hyperphagie chez un adolescent évoquent le Kleine-Levin après exclusion d'une encéphalite.",
+     "si": "L'adolescent dort presque toute la journée pendant des jours, mange de façon compulsive et paraît confus.",
+     "geste": "Le médecin hospitalise au premier épisode pour exclure une encéphalite, puis surveille à domicile et discute le lithium si les accès sont fréquents.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le thalamus et l'hypothalamus deviennent transitoirement hypoperfusés.",
+      "cascade": "La veille et la satiété se dérèglent par épisodes.",
+      "consequence_cible": "Les accès cessent puis reviennent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique aigu, prophylaxie par lithium et posologies suisses AIPS",
+      "colonnes": [
+       "Situation clinique",
+       "Prescription de 1re intention (posologies suisses AIPS)",
+       "Escalade thérapeutique et alternatives",
+       "Contre-indications et surveillance obligatoire"
+      ],
+      "lignes": [
+       [
+        "Épisode aigu typique connu sans complication",
+        "Maintien sécurisé à domicile dans une chambre calme avec surveillance parentale, hydratation et repas encadrés ; paracétamol 1 g toutes les 6 heures PO si céphalées (max 3-4 g/j adulte ; 15 mg/kg/prise SwissPedDose).",
+        "Si agitation dangereuse ou panique aiguë : brève sédation ponctuelle par lorazépam 0,5 à 1 mg PO sous avis médical.",
+        "Éviter modafinil et méthylphénidate (aggravent confusion et irritabilité) ; aucune antibiothérapie ni examen superflu (Smarter Medicine Suisse)."
+       ],
+       [
+        "Premier épisode ou crise avec drapeaux rouges",
+        "Hospitalisation immédiate pour bilan d'exclusion complet ; traitement empirique anti-infectieux (aciclovir IV 10 mg/kg toutes les 8 heures) uniquement tant qu'une encéphalite herpétique n'est pas écartée.",
+        "Arrêt rapide des anti-infectieux dès négativité de la PCR HSV sur ponction lombaire et normalité de l'IRM cérébrale.",
+        "Ne jamais attribuer un premier épisode fébrile ou déficitaire au syndrome de Kleine-Levin sans exclusion formelle."
+       ],
+       [
+        "Prophylaxie des accès fréquents ou invalidants (>= 2-3/an)",
+        "Lithium (carbonate de lithium Quilonorm Retard 450 mg ou citrate de lithium Litarex 564 mg) instauré progressivement jusqu'à lithiémie cible de 0,6 à 0,8 mmol/L à J5-J7 (contrôle 12 heures post-prise).",
+        "En cas d'échec ou intolérance au lithium : acide valproïque (garçon uniquement, 15-20 mg/kg/j) ou essai d'amantadine dès les prodromes.",
+        "CI lithium : DFG < 30 mL/min, hyponatrémie, grossesse 1er trimestre ; proscrire AINS et diurétiques thiazidiques ; doser lithiémie, créatinine et TSH tous les 3-6 mois."
+       ],
+       [
+        "Prévention hygiéno-diététique continue",
+        "Régularité stricte des horaires de lever et coucher, éviction complète de l'alcool et prévention des privations de sommeil nocturne.",
+        "Adaptation thérapeutique à dose minimale efficace en coordination avec le neurologue du sommeil.",
+        "Suspension absolue de la conduite automobile pendant les crises et durant les 14 jours suivant la résolution."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "constantes stables"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "bilan organique normal"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "pas de peur de grossir"
+  },
+  {
+   "de": "crise_add",
+   "vers": "addison",
+   "type": "transverse",
+   "label": "décompensation aiguë"
+  },
+  {
+   "de": "crise_add",
+   "vers": "hypok",
+   "type": "transverse",
+   "label": "kaliémie haute ou basse"
+  },
+  {
+   "de": "denut",
+   "vers": "refeeding",
+   "type": "suite",
+   "label": "renutrition"
+  },
+  {
+   "de": "boulimie",
+   "vers": "hypok",
+   "type": "retour",
+   "label": "vomissements répétés"
+  },
+  {
+   "de": "boulimie",
+   "vers": "boerhaave",
+   "type": "retour",
+   "label": "douleur thoracique"
+  },
+  {
+   "de": "anorexie",
+   "vers": "denut",
+   "type": "retour",
+   "label": "QTc allongé"
+  },
+  {
+   "de": "anorexie",
+   "vers": "addison",
+   "type": "transverse",
+   "label": "peur de grossir"
+  },
+  {
+   "de": "dt1",
+   "vers": "hyperthyr",
+   "type": "transverse",
+   "label": "polyphagie amaigrissante"
+  },
+  {
+   "de": "neo",
+   "vers": "depression",
+   "type": "transverse",
+   "label": "signes généraux"
+  },
+  {
+   "de": "boulimie",
+   "vers": "bed",
+   "type": "transverse",
+   "label": "purges"
+  },
+  {
+   "de": "arfid",
+   "vers": "anorexie",
+   "type": "transverse",
+   "label": "image corporelle"
+  },
+  {
+   "de": "bed",
+   "vers": "kleine",
+   "type": "transverse",
+   "label": "hypersomnie"
+  }
+ ]
+}

@@ -1,0 +1,1034 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 123,
+  "code": "S9.7",
+  "titre": "Peur irrationnelle, peur de la maladie",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S9_Psychiatrie_Sante_Mentale/123_SSP_S9.7/json_S9.7_à_Auditer",
+  "regle_or": "Le médecin contrôle d'abord constantes, SpO2, glycémie et ECG pour exclure une urgence somatique sous une crise d'angoisse, sécurise le patient délirant ou sidéré, puis distingue la peur avec critique conservée d'une conviction délirante avant de proposer la TCC."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient éprouve une peur intense, disproportionnée ou centrée sur la maladie.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S9.7 · Peur irrationnelle",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une peur intense traduit une crise d'angoisse, une phobie, une anxiété de santé, un délire ou une urgence somatique méconnue.",
+     "si": "Le patient décrit une peur brutale, une terreur d'une situation, d'un objet, ou une crainte persistante d'être malade.",
+     "geste": "Le médecin précise le déclencheur, la durée, l'évitement, la critique du patient envers sa peur et les signes somatiques, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "L'amygdale déclenche l'alarme de peur.",
+      "cascade": "Le système sympathique libère les catécholamines.",
+      "consequence_cible": "Les palpitations, les sueurs et l'évitement apparaissent."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Une urgence somatique, un délire ou une sidération se cachent-ils sous la peur ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Constantes · SpO2 · glycémie · ECG · critique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur thoracique, une dyspnée, une SpO2 basse ou un ECG anormal imposent d'écarter une urgence somatique avant de parler d'angoisse.",
+     "si": "Le patient angoissé présente une douleur thoracique, une dyspnée, une urticaire, une confusion ou un délire.",
+     "geste": "Le médecin contrôle constantes, SpO2, auscultation, glycémie capillaire et ECG, puis vérifie si le patient garde une critique de sa peur.",
+     "src": "Phase_A §10",
+     "mecanisme": {
+      "declencheur": "Une maladie grave ou un délire déclenchent une décharge de catécholamines.",
+      "cascade": "Cette décharge produit les mêmes signes qu'une panique.",
+      "consequence_cible": "Une étiquette d'angoisse posée trop vite masque une urgence mortelle."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une maladie somatique, un délire, une panique sévère, une sidération ou un refus de soins vitaux menacent-ils le patient ?",
+   "noeuds": [
+    {
+     "id": "somatique",
+     "type": "rouge",
+     "label": "Angoisse aiguë sur pathologie somatique grave méconnue",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une crise d'angoisse avec dyspnée, douleur thoracique, sibilances ou urticaire impose d'exclure anaphylaxie, SCA, embolie et asthme grave.",
+     "si": "Le patient terrorisé présente une détresse respiratoire, une douleur thoracique ou une éruption brutale.",
+     "geste": "Le médecin alerte le 144, injecte l'adrénaline IM dans l'anaphylaxie et traite le SCA, l'asthme grave ou l'embolie selon la cause.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypoxémie, la chute du débit ou la dégranulation mastocytaire activent l'amygdale.",
+      "cascade": "Les catécholamines produisent sueurs, tremblements et terreur.",
+      "consequence_cible": "La cause somatique tue si l'on retient la panique."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique d'urgence suisse devant une angoisse révélant une pathologie vitale (Compendium)",
+      "colonnes": [
+       "Pathologie somatique révélée",
+       "1re ligne thérapeutique chiffrée immédiate (Compendium)",
+       "2e ligne et escalade en médecine intensive",
+       "Surveillance obligatoire et contre-indications critiques"
+      ],
+      "lignes": [
+       [
+        "Choc anaphylactique / grade II–IV (stridor, bronchospasme, hypotension)",
+        "Adrénaline 0,3–0,5 mg IM immédiate dans la face antéro-latérale de la cuisse (enfant 0,01 mg/kg : 0,15 ou 0,3 mg SwissPedDose), renouvelable toutes les 5–15 min + position allongée jambes surélevées",
+        "Si choc persistant après 2 doses IM : adrénaline IV continue titrée en soins intensifs + NaCl 0,9 % 500–1000 mL bolus + O2 haut débit ; adjuvants clémastine 2 mg IV + méthylprednisolone 125 mg IV",
+        "NE JAMAIS retarder l'adrénaline pour corticoïdes/antihistaminiques ; NE JAMAIS asseoir ou lever le patient ; surveillance 6–24 h (réaction biphasique)"
+       ],
+       [
+        "Syndrome coronarien aigu (SCA / STEMI)",
+        "Acide acétylsalicylique 250–500 mg IV ou PO immédiat + inhibiteur P2Y12 (ticagrélor 180 mg ou prasugrel 60 mg) + héparine/énoxaparine + activation directe coronarographie urgente",
+        "Antalgie titrée morphine 2–3 mg IV/5 min si EVA >= 7 ; O2 titré uniquement si SpO2 < 90 % ; dérivés nitrés si douleur persistante sans hypotension ni SCA VD",
+        "Vérifier absence d'infarctus du ventricule droit ou de dissection aortique avant nitrés/anticoagulation ; monitoring ECG continu en USIC"
+       ],
+       [
+        "Asthme aigu grave / état de mal asthmatique",
+        "O2 titré (cible SpO2 93–95 %) + nébulisation salbutamol 5 mg + ipratropium 0,5 mg toutes les 20 min + méthylprednisolone 40–80 mg IV ou prednisone 50 mg PO",
+        "Si réponse insuffisante : sulfate de magnésium 2 g IV sur 20 min ; ventilation non invasive ou intubation en médecine intensive si hypercapnie croissante ou épuisement",
+        "CONTRE-INDICATION ABSOLUE aux benzodiazépines sédatives et aux bêtabloquants ; redouter le silence auscultatoire pré-asphyxique"
+       ],
+       [
+        "Embolie pulmonaire massive, dissection aortique ou tamponnade",
+        "EP : anticoagulation curative immédiate (HNF IV ou énoxaparine 1 mg/kg/12 h SC adaptée DFG) ; Dissection : contrôle strict PA/FC (bêtabloquant IV titré labétalol/esmolol puis chirurgie)",
+        "EP avec choc obstructif : thrombolyse systémique (altéplase) ; Tamponnade : remplissage prudent + drainage péricardique échoguidé urgent",
+        "Ne jamais anticoaguler tant qu'une dissection aortique n'est pas exclue devant une douleur dorsale déchirante ; monitorage continu USI"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "persecution",
+     "type": "rouge",
+     "label": "Délire aigu de persécution avec terreur et fuite",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une terreur avec conviction d'être poursuivi et fuite dangereuse impose la sécurisation et la recherche d'une cause organique.",
+     "si": "Le patient croit qu'on veut le tuer, fuit, se cache ou se défend avec violence.",
+     "geste": "Le médecin exclut hypoglycémie, hypoxie et toxiques, pratique la désescalade, propose lorazépam et antipsychotique, puis la voie IM si le danger persiste.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La dopamine mésolimbique attribue une menace vitale à des stimuli neutres.",
+      "cascade": "Le cortex construit une interprétation paranoïde.",
+      "consequence_cible": "La fuite ou la défense expose le patient et autrui."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique suisse chiffré du délire aigu de persécution et escalade (Compendium)",
+      "colonnes": [
+       "Phase clinique et sévérité",
+       "1re ligne thérapeutique chiffrée (Compendium / AIPS)",
+       "2e ligne et escalade en cas de danger imminent",
+       "Contre-indications critiques et surveillance"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë coopérante (voie orale acceptée)",
+        "Désescalade calme non menaçante + lorazépam (Temesta Expidet) 1–2,5 mg PO + olanzapine 5–10 mg PO (ou rispéridone 2 mg PO ; réduire doses chez sujet âgé)",
+        "Si agitation liée aux stimulants (cocaïne, amphétamines) : privilégier d'abord benzodiazépine titrée + refroidissement + hydratation NaCl 0,9 % avant antipsychotique",
+        "Proscrire toute confrontation du délire ; vérifier glycémie capillaire, SpO2 et température dès que possible ; pas d'antidépresseur seul"
+       ],
+       [
+        "Agitation sévère et refus oral avec danger physique immédiat",
+        "Lorazépam 1–2,5 mg IM +/- halopéridol 2,5–5 mg IM (avec bipéridène 2,5–5 mg IM/IV prêt si dystonie aiguë), OU olanzapine 5–10 mg IM seule",
+        "Hospitalisation sécurisée en psychiatrie aiguë (PAFA CC article 426 si refus obstiné face au danger grave) ; si hyperthermie toxique grave : transfert en médecine intensive",
+        "INTERDICTION ABSOLUE d'injecter olanzapine IM + benzodiazépine IM ensemble (< 1 h) ; proscrire le décubitus ventral ; surveiller constantes /15 min"
+       ],
+       [
+        "Relais de consolidation hospitalier et ambulatoire",
+        "Antipsychotique atypique oral à dose minimale efficace : rispéridone 2–6 mg/j, quétiapine 300–600 mg/j, olanzapine 5–15 mg/j ou aripiprazole 10–15 mg/j",
+        "Décroissance rapide de la benzodiazépine sur quelques jours ; maintien antipsychotique >= 6–12 mois selon diagnostic final (bref vs trouble psychotique chronique)",
+        "Surveiller QTc (ECG), poids, glycémie, lipides, symptômes extrapyramidaux et risque suicidaire ; éviter le bupropion ou stimulants"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "panique",
+     "type": "rouge",
+     "label": "Attaque de panique sévère avec hyperventilation et tétanie",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une panique avec paresthésies et contractures des mains signe une hyperventilation après exclusion d'une cause organique.",
+     "si": "Le patient respire très vite, ressent des fourmillements autour de la bouche et ses mains se contractent.",
+     "geste": "Le médecin isole le patient dans un box calme, explique les symptômes, guide une respiration abdominale lente et donne le lorazépam si la respiration échoue après 15 minutes.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'hyperventilation fait chuter le CO2.",
+      "cascade": "L'alcalose fixe le calcium sur l'albumine et le calcium ionisé baisse.",
+      "consequence_cible": "La tétanie et les paresthésies apparaissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué de la crise aiguë et traitement de fond AIPS",
+      "colonnes": [
+       "Phase et situation clinique",
+       "Intervention de 1re ligne (posologies suisses AIPS)",
+       "Escalade, relais et durée",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë aux urgences ou cabinet (1er palier)",
+        "Isolement dans un box calme, réassurance ferme et bienveillante, explication brève et guidage d'une respiration abdominale lente à 6 cycles par minute",
+        "Poursuivre le guidage respiratoire synchrone pendant 10 à 15 minutes jusqu'à résolution complète en 20 à 45 minutes",
+        "PROSCRIRE le sac en papier (risque d'hypoxie mortelle si erreur diagnostique) et ne jamais injecter de calcium IV."
+       ],
+       [
+        "Échec respiratoire après 15 min ou tétanie très douloureuse",
+        "Lorazépam 1 mg en dose unique par voie orale ou sublinguale (0,5 mg si sujet âgé ou faible poids)",
+        "Observation de la normalisation de la fréquence respiratoire et de la fréquence cardiaque avant sortie accompagnée",
+        "Ne jamais prescrire de benzodiazépine au long cours à la sortie ; avertir sur l'interdiction immédiate de conduire."
+       ],
+       [
+        "Trouble panique récurrent constitué (traitement de fond)",
+        "TCC spécifique du trouble panique en première intention ; si sévère ou échec : sertraline 25 mg/j 7 jours puis 50 à 150 mg/j PO le matin (ou escitalopram 5 mg/j puis 10 à 20 mg/j)",
+        "En 2e ligne si intolérance ou échec : venlafaxine LP 75 à 225 mg/j ; maintien 6 à 12 mois après rémission complète",
+        "Toujours débuter l'ISRS à demi-dose pour éviter une recrudescence anxieuse initiale ; contrôler ECG QTc avant escitalopram."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "terreur",
+     "type": "rouge",
+     "label": "Crise de terreur ou état de stress aigu post-traumatique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une sidération, un mutisme ou une désorientation après un traumatisme imposent d'exclure une lésion somatique puis d'apaiser sans débriefing forcé.",
+     "si": "Le patient, après un accident, une agression ou une catastrophe, reste figé, muet ou désorienté.",
+     "geste": "Le médecin exclut hémorragie et traumatisme crânien, pratique un defusing bienveillant, réalise le constat médico-légal après une agression sexuelle et réévalue à une semaine et un mois.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'amygdale s'active massivement.",
+      "cascade": "Le cortex préfrontal et l'aire de Broca se sidèrent.",
+      "consequence_cible": "Le mutisme et la désorientation s'installent ; un TSPT peut suivre."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué en phase aiguë (< 72 h) et prévention du TSPT",
+      "colonnes": [
+       "Phase et situation clinique",
+       "Intervention de 1re ligne (recommandations suisses)",
+       "Escalade, posologies AIPS et durée",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "Accueil immédiat post-traumatique (< 72 h)",
+        "Sécurisation des constantes vitales, examen somatique complet (exclure hémorragie interne) puis installation en lieu calme, defusing doux, boisson chaude et présence calme",
+        "Laisser le patient s'exprimer spontanément à son rythme et assurer une sortie accompagnée par un proche fiable si état stabilisé",
+        "PROSCRIRE tout débriefing psychologique forcé immédiat ; vérifier allergies, grossesse et blessures occultes masquées par la dissociation."
+       ],
+       [
+        "Agitation extrême ou insomnie aiguë sévère résistante",
+        "Renforcer l'ancrage calme et sécurisant ; si échec avec agitation dangereuse ou insomnie critique : hydroxyzine 25 à 50 mg PO après vérification contre-indications",
+        "En ultime recours ponctuel si agitation extrême : lorazépam 1 mg PO ou sublingual (0,5 mg si sujet âgé), limité à 1 à 3 jours maximum",
+        "Éviter absolument les benzodiazépines systématiques ou prolongées (freinent récupération et favorisent TSPT) et proscrire ISRS préventifs à chaud."
+       ],
+       [
+        "Agression sexuelle récente (< 48 à 72 h)",
+        "Constat médico-légal minutieux avant toilette avec consentement, prélèvements toxicologiques (soumission chimique) et soutien LAVI immédiat",
+        "Prophylaxie post-exposition VIH 28 jours (ténofovir + emtricitabine + raltégravir ou dolutégravir selon OFSP) + couverture IST + contraception d'urgence",
+        "Vérifier impérativement créatinine, transaminases, sérologies de base et test de grossesse ; ne jamais dépasser la fenêtre de 72 h pour le VIH."
+       ],
+       [
+        "Suivi J7-J30 et évolution vers TSPT (> 1 mois)",
+        "Réévaluation programmée à 1 semaine et 1 mois (PCL-5 / IES-R) : si amélioration spontanée en quelques jours, maintien du soutien simple",
+        "Si symptômes persistants à 2-4 semaines ou TSPT constitué (20-30 % des cas) : TCC centrée sur le trauma ou EMDR +/- sertraline ou paroxétine",
+        "Dépister activement risque suicidaire retardé, abus d'alcool ou sédatifs et désinsertion socioprofessionnelle."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "refus",
+     "type": "rouge",
+     "label": "Peur irrationnelle avec refus de soins vitaux",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une terreur des aiguilles ou de l'hôpital qui fait refuser un soin vital impose une approche apaisante et l'évaluation du discernement.",
+     "si": "Le patient qui a besoin d'un soin urgent refuse la piqûre, la perfusion ou l'hospitalisation par panique.",
+     "geste": "Le médecin réalise d'abord les gestes non invasifs, cache le matériel, donne le lorazépam sublingual et documente collégialement une incapacité de discernement si l'urgence vitale l'impose.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le matériel médical déclenche une réaction de fuite.",
+      "cascade": "La panique inhibe le cortex préfrontal.",
+      "consequence_cible": "La capacité de discernement disparaît temporairement."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué suisse devant un refus phobique aigu de soins vitaux (Compendium)",
+      "colonnes": [
+       "Palier clinique et contexte",
+       "1re ligne thérapeutique chiffrée et gestes pratiques",
+       "2e ligne et escalade en cas d'urgence vitale",
+       "Contre-indications et surveillance obligatoire"
+      ],
+      "lignes": [
+       [
+        "Approche non pharmacologique et anesthésie locale (tout patient, délai >= 30 min)",
+        "Box calme, aiguilles hors de vue, proche présent, position allongée + technique d'Öst ; patch EMLA (lidocaïne 25 mg/g + prilocaïne 25 mg/g) 30–45 min avant ponction unique regroupée",
+        "Inhalation de gaz MEOPA (oxygène-protoxyde d'azote 50/50) si délai court ou anxiété persistante ; prélèvement unique sur micro-ailette ou cathéter",
+        "Vérifier absence d'allergie aux anesthésiques locaux amides et de déficit G6PD pour prilocaïne ; respecter le délai d'action minimal de 30 min du patch EMLA"
+       ],
+       [
+        "Prémédication anxiolytique orale convenue (accord du patient)",
+        "Lorazépam (Temesta Expidet sublingual sans eau) 1 mg (0,5 mg si > 65 ans, max 2 mg) 20–30 min avant ponction veineuse ou IRM/scanner",
+        "Alternative rapide : midazolam PO/intranasal (5–7,5 mg adulte ; 0,2–0,5 mg/kg PO SwissPedDose enfant, max 10–15 mg) avec consentement",
+        "Contre-indiqué si myasthénie ou insuffisance respiratoire décompensée ; surveiller SpO2, vigilance et prévenir le risque de chute au lever"
+       ],
+       [
+        "Urgence vitale immédiate + perte de discernement par panique (CC article 16 / 379)",
+        "Documentation collégiale de l'incapacité de discernement ; sédation rapide titrée par midazolam 1–2 mg IV ou 2,5–5 mg IM/IN pour réaliser les soins vitaux proportionnés",
+        "Traitement simultané de l'urgence somatique (SCA, sepsis, GEU, anaphylaxie) adapté au DFG et aux allergies selon Compendium ; psychiatrie de liaison",
+        "Proscrire la contention violente non accompagnée et éviter l'halopéridol hors agitation psychotique ; monitorage continu SpO2/TA/ECG et flumazénil prêt"
+       ],
+       [
+        "Relais ambulatoire post-crise et comorbidités anxieuses",
+        "Orientation vers TCC d'exposition graduée (aucun antidépresseur en routine pour phobie spécifique isolée)",
+        "Si trouble panique ou agoraphobie comorbide sévère résistant à la TCC : sertraline 50–150 mg/j ou escitalopram 10–20 mg/j PO le matin",
+        "Éviter toute benzodiazépine au long cours ; surveiller le risque suicidaire à J7–J14 et le QTc en cas d'ISRS"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Peur ou conviction d'être malade",
+   "question": "La peur porte-t-elle sur une maladie, sur le corps ou sur l'apparence ?",
+   "noeuds": [
+    {
+     "id": "hypocondrie",
+     "type": "profil",
+     "label": "Anxiété liée à la maladie (hypocondrie)",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une peur persistante d'avoir une maladie grave malgré des examens normaux, avec critique accessible, signe l'hypocondrie.",
+     "si": "Le patient consulte souvent, cherche sur internet et ne se rassure pas après des bilans normaux.",
+     "geste": "Le médecin valide la souffrance, explique le biais d'attention aux sensations, limite les examens et propose la TCC puis un ISRS si la forme est sévère.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'attention aux sensations corporelles abaisse leur seuil de perception.",
+      "cascade": "L'interprétation catastrophiste active le système sympathique.",
+      "consequence_cible": "Les symptômes végétatifs confirment la peur."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué de l'anxiété liée à la maladie et bon usage médicamenteux suisse",
+      "colonnes": [
+       "Niveau de sévérité clinique",
+       "Traitement de 1re ligne validé (posologies suisses AIPS)",
+       "Escalade ou relais en cas de réponse insuffisante",
+       "Prescriptions proscrites et surveillance"
+      ],
+      "lignes": [
+       [
+        "Forme légère à modérée (sans dépression sévère)",
+        "Aucun psychotrope systématique : validation empathique, explication du biais intéroceptif, consultations brèves programmées avec médecin référent unique + TCC ciblée",
+        "En cas de persistance handicapante à 8–12 semaines de TCC bien suivie : discuter ajout d'un ISRS à faible dose initiale",
+        "PROSCRIRE prescriptions somatiques de complaisance (antibiothérapie ou antalgiques sans cible) et examens itératifs (Smarter Medicine)."
+       ],
+       [
+        "Forme sévère ou compliquée d'épisode dépressif caractérisé",
+        "ISRS 1re ligne (AIPS) : sertraline 25 mg/j 7 jours puis 50–150 mg/j PO le matin (max 200 mg/j) OU escitalopram 5 mg/j 7 jours puis 10–20 mg/j PO (max 10 mg/j si > 65 ans)",
+        "Alternative validée : fluoxétine 10–20 mg/j jusqu'à 40–60 mg/j PO ; si échec de 2 ISRS à 8–12 semaines, relais vers venlafaxine LP 75–225 mg/j sous avis psychiatrique",
+        "Réévaluation à 2–6 semaines (tolérance, observance, risque suicidaire J7–J14, QTc sous escitalopram si âge avancé ou facteur de risque)."
+       ],
+       [
+        "Crise d'angoisse aiguë ou idées suicidaires (patient se croyant incurable)",
+        "Validation de la souffrance sans confrontation, vérification rapide d'absence de signe vital nouveau, entretien de sécurité suicidaire immédiat",
+        "Orientation psychiatrique urgente voire hospitalisation si scénario suicidaire actif ou dépression mélancolique sévère",
+        "ÉVITER benzodiazépines chroniques (dépendance sans correction cognitive) et éviter toute imagerie d'apaisement injustifiée."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "nosophobie",
+     "type": "profil",
+     "label": "Nosophobie spécifique (cancer, cœur, VIH)",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une peur ciblée d'une maladie précise avec vérifications répétées signe une nosophobie.",
+     "si": "Le patient contrôle sans cesse son pouls, se palpe à la recherche d'une tumeur ou multiplie les tests VIH.",
+     "geste": "Le médecin réalise un bilan objectif unique commenté pour clore le doute, explique le cercle de la peur et ajoute un ISRS si elle bloque la vie.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un déclencheur fixe la peur sur une maladie précise.",
+      "cascade": "Les vérifications soulagent puis entretiennent l'angoisse.",
+      "consequence_cible": "Le doute revient sans cesse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, posologies suisses AIPS et exclusion des neuroleptiques",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Stratégie clinique et posologies suisses AIPS",
+       "Escalade et gestion des formes sévères",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne systématique non pharmacologique",
+        "Bilan objectif unique commenté clairement pour clore le doute + explication pédagogique du résultat normal + TCC brève d'exposition aux pensées de maladie",
+        "Accompagnement progressif vers les dépistages réels indiqués chez les patients évitants avec restitution directe au cabinet ; aucun examen répété pour réassurance",
+        "PROSCRIRE formellement halopéridol et olanzapine IM (réservés aux psychoses aiguës, sans place dans la nosophobie anxieuse)."
+       ],
+       [
+        "2e ligne : ISRS uniquement si blocage sévère ou dépression secondaire",
+        "Sertraline 25 mg/j 7 jours puis 50 à 150 mg/j PO le matin, ou escitalopram 5 mg/j 7 jours puis 10 à 20 mg/j PO le matin",
+        "Paroxétine 10 mg/j puis 20 à 40 mg/j PO ou fluoxétine 10 puis 20 à 40 mg/j PO si réponse insuffisante ; maintien >= 6 à 12 mois après rémission",
+        "Plafond escitalopram à 10 mg/j si > 65 ans ; vérifier QTc normal avant escitalopram ; éviter benzodiazépines chroniques."
+       ],
+       [
+        "Recours ponctuel ultra-ciblé en crise aiguë",
+        "Respiration abdominale guidée à 6 cycles/min ; propranolol 10 à 20 mg PO ponctuel uniquement si tachycardie gênante en exposition sans asthme ni bradycardie",
+        "Lorazépam 0,5 à 1 mg PO exceptionnellement sur crise extrême isolée sans jamais reconduire l'ordonnance au-delà de 7 à 14 jours",
+        "Surveiller risque dépressif suicidaire à J7-J14 après introduction d'ISRS et prévenir des effets bénins des premiers jours."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "somatisation",
+     "type": "profil",
+     "label": "Trouble à symptomatologie somatique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des plaintes somatiques multiples et persistantes malgré des bilans négatifs, avec anxiété de santé, signent un trouble à symptomatologie somatique.",
+     "si": "Le patient souffre de douleurs diffuses, de fatigue et de troubles digestifs depuis longtemps malgré de nombreux examens.",
+     "geste": "Le médecin désigne un médecin référent unique, planifie des consultations brèves régulières, évite les examens redondants et propose TCC et sertraline.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'attention et l'inquiétude amplifient les signaux corporels.",
+      "cascade": "La vérification et l'évitement entretiennent les symptômes.",
+      "consequence_cible": "Les plaintes persistent et invalident le patient."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, posologies suisses AIPS et prévention iatrogène",
+      "colonnes": [
+       "Palier thérapeutique",
+       "Stratégie et posologies suisses AIPS",
+       "Escalade et gestion des comorbidités",
+       "Contre-indications absolues et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne systématique non médicamenteuse",
+        "Désignation d'un médecin référent unique avec consultations brèves régulières programmées toutes les 2 à 4 semaines + validation explicite de la réalité de la douleur",
+        "Arrêt contractuel des bilans complémentaires répétitifs après un bilan somatique ciblé unique normal (Smarter Medicine Suisse) et mise en route de la TCC",
+        "Ne jamais prononcer la phrase c'est dans votre tête ; éviter toute investigation invasive de complaisance et tout arrêt de travail prolongé non structuré."
+       ],
+       [
+        "2e ligne : psychothérapie et modulation antidépressive (si anxiété ou dépression)",
+        "TCC structurée + sertraline 25 mg/j pendant 7 jours puis 50 à 150 mg/j PO le matin (ou escitalopram 5 puis 10 à 20 mg/j PO, max 10 mg/j si > 65 ans)",
+        "Si douleurs chroniques diffuses prédominantes : duloxétine 30 mg/j pendant 7 à 14 jours puis 60 mg/j PO le matin (ou venlafaxine LP 37,5 puis 75 à 150 mg/j)",
+        "Prévenir le patient des effets bénins transitoires des 10 premiers jours ; surveiller QTc sous escitalopram et pression artérielle sous IRSN."
+       ],
+       [
+        "3e ligne et formes résistantes",
+        "Amitriptyline à faible dose 10 à 25 mg/j PO le soir pour modulation nociceptive et sommeil (jusqu'à 50 mg/j), ou mirtazapine 15 à 30 mg/j PO le soir si insomnie et anorexie",
+        "Programme ambulatoire intensif ou de jour en médecine psychosomatique multidisciplinaire si handicap sévère persistant malgré le suivi de cabinet",
+        "BANNIR opioïdes forts (tramadol, oxycodone, morphine : hyperalgésie et dépendance), benzodiazépines chroniques, antipsychotiques injectables et antibiotiques sans infection."
+       ],
+       [
+        "Surveillance et durée du suivi pharmacologique",
+        "Réévaluation clinique programmée à J14-J28 pour vérifier tolérance, observance, hyponatrémie éventuelle et absence de levée d'inhibition suicidaire",
+        "Poursuivre l'antidépresseur efficace au minimum 6 à 12 mois après amélioration fonctionnelle stable avant décroissance très progressive",
+        "Surveiller le sodium sérique chez le sujet âgé sous ISRS, le bilan hépatique sous duloxétine et éviter tout sevrage brutal d'IRSN."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "ekbom",
+     "type": "profil",
+     "label": "Trouble délirant somatique (syndrome d'Ekbom)",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une conviction inébranlable d'être infesté par des parasites, sans critique possible, signe un trouble délirant somatique.",
+     "si": "Le patient apporte des échantillons de peau ou de poussière et se gratte jusqu'à s'abîmer la peau.",
+     "geste": "Le médecin exclut une vraie parasitose, la cocaïne et les amphétamines, prescrit la rispéridone à faible dose et soigne la peau.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La dopamine striatale attribue une salience aberrante aux sensations cutanées.",
+      "cascade": "Les stimulants aggravent ce blocage dopaminergique.",
+      "consequence_cible": "La conviction délirante s'installe sans doute possible."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, antipsychotiques atypiques AIPS et gestion d'urgence",
+      "colonnes": [
+       "Situation et palier clinique",
+       "Prescription de 1re ligne (posologies suisses AIPS)",
+       "Escalade, alternatives et durée",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "Forme ambulatoire standard (adulte d'âge moyen)",
+        "Rispéridone 0,5 à 1 mg/j PO le soir puis titration progressive à 2 à 4 mg/j (plage 2 à 6 mg/j) avec alliance patiente",
+        "En cas d'intolérance extrapyramidale ou prise de poids : relais par aripiprazole 5 à 15 mg/j le matin ou olanzapine 5 à 15 mg/j le soir",
+        "Bannir les ISRS en 1re ligne et proscrire tout antiparasitaire d'épreuve ; maintenir >= 6 à 12 mois après rémission."
+       ],
+       [
+        "Sujet âgé (> 65 ans) ou vulnérable neurologiquement",
+        "Rispéridone à faible dose 0,5 mg/j PO le soir (cible 1 à 2 mg/j) ou quétiapine 25 à 50 mg/j puis titration prudente si besoin jusqu'à 300 mg/j",
+        "Olanzapine 2,5 à 5 mg/j le soir uniquement si insomnie majeure et absence de trouble cognitif sévère ou diabète déséquilibré",
+        "Surveiller hypotension orthostatique, chutes, syndrome extrapyramidal et sédation ; exclure démence par IRM avant titration."
+       ],
+       [
+        "Agitation sévère, agressivité ou danger aigu aux urgences",
+        "Sécurisation immédiate, évaluation suicidaire et PAFA si péril aigu ; lorazépam 1 à 2,5 mg PO ou IM pour apaisement rapide",
+        "Associer olanzapine 5 à 10 mg PO ou IM ou halopéridol 2,5 à 5 mg PO ou IM si agitation psychotique persistante",
+        "Vérifier impérativement l'intervalle QTc avant halopéridol ; ne jamais administrer olanzapine IM simultanément avec benzodiazépine IM."
+       ],
+       [
+        "Soins cutanés associés et toxicité locale",
+        "Émollients neutres non parfumés biquotidiens et arrêt strict des produits caustiques, javel ou pesticides topiques",
+        "Si eczématisation inflammatoire : dermocorticoïde modéré 5 à 7 jours ; si surinfection purulente : antibiothérapie antistaphylococcique ciblée",
+        "Éviter les grattages par ongles courts et pansements protecteurs ; appeler Tox Info Suisse 145 en cas d'intoxication par insecticides."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "bdd",
+     "type": "profil",
+     "label": "Dysmorphophobie",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une préoccupation obsédante pour un défaut physique minime ou imaginaire signe la dysmorphophobie.",
+     "si": "Le patient se regarde sans cesse dans le miroir, cache une partie du corps ou multiplie les demandes de chirurgie esthétique.",
+     "geste": "Le médecin propose une TCC spécifique, ajoute un ISRS à forte dose si l'insight est faible et hospitalise en cas de crise suicidaire.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le traitement visuel privilégie les détails locaux.",
+      "cascade": "Les boucles fronto-striato-thalamo-corticales entretiennent l'obsession.",
+      "consequence_cible": "La honte et l'isolement s'installent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, ISRS à forte dose AIPS et gestion du risque suicidaire",
+      "colonnes": [
+       "Situation et sévérité clinique",
+       "Prescription de 1re ligne (posologies suisses AIPS)",
+       "Escalade, alternatives et durée",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "BDD léger à modéré sans comorbidité majeure",
+        "TCC spécifique du BDD en première intention ; si réponse insuffisante ou préférence patient : fluoxétine 20 mg/j puis titration à 40 à 60 mg/j PO le matin",
+        "Maintenir la dose cible pendant au moins 12 à 16 semaines avant évaluation ; poursuivre >= 12 mois après rémission",
+        "CONTRE-INDIQUER toute chirurgie ou acte esthétique ; surveiller risque suicidaire et levée d'inhibition à J7-J14."
+       ],
+       [
+        "BDD modéré à sévère ou insight faible",
+        "Association d'emblée TCC spécifique + ISRS à forte dose : fluoxétine 40 à 80 mg/j, sertraline 150 à 200 mg/j ou escitalopram 20 mg/j PO le matin",
+        "Si échec à 12-16 semaines : relai vers un second ISRS (fluvoxamine 150-300 mg/j) ou clomipramine ; ajout prudent d'aripiprazole 5-10 mg/j si résistance",
+        "Contrôler intervalle QTc à l'ECG avant escitalopram ou clomipramine ; vérifier interactions CYP1A2 sous fluvoxamine et natrémie."
+       ],
+       [
+        "Crise suicidaire aiguë ou automutilation esthétique",
+        "Hospitalisation psychiatrique sécurisée immédiate (PAFA si danger grave avec refus de soins), mise à l'abri des moyens létaux et soutien rapproché",
+        "Initiation rapide d'ISRS sous surveillance hospitalière ; anxiolyse ponctuelle par lorazépam 1 mg PO si détresse extrême brève",
+        "Ne jamais laisser sortir sans évaluation suicidaire formelle ; vérifier les lésions d'auto-chirurgie et prévenir toute récidive."
+       ],
+       [
+        "Triturage cutané compulsif ou dysmorphie musculaire",
+        "Soins émollients neutres et protection des excoriations (sans traitement esthétique abrasif) + arrêt impératif des stéroïdes anabolisants",
+        "Associer thérapie comportementale par renversement d'habitude à l'ISRS à forte dose",
+        "Surveiller fonction hépatique, hématocrite et pression artérielle en cas d'usage antérieur d'anabolisants."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Phobies et anxiétés situationnelles",
+   "question": "Une situation, un objet, le regard d'autrui, la séparation ou la contamination déclenchent-ils la peur ?",
+   "noeuds": [
+    {
+     "id": "phobie",
+     "type": "profil",
+     "label": "Phobie spécifique",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une peur immédiate et disproportionnée d'un objet ou d'une situation précise, avec évitement, signe une phobie spécifique.",
+     "si": "Le patient a peur des araignées, des hauteurs, de l'avion, du sang ou des piqûres et évite ces situations.",
+     "geste": "Le médecin propose l'exposition graduée sans médicament et enseigne la tension musculaire appliquée dans la phobie du sang.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'amygdale conditionne une peur immédiate.",
+      "cascade": "L'évitement soulage et renforce la phobie.",
+      "consequence_cible": "La phobie du sang provoque un malaise vagal après la tachycardie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué de la phobie spécifique et gestion des situations aiguës",
+      "colonnes": [
+       "Situation clinique",
+       "Intervention de première ligne validée",
+       "Escalade ou recours exceptionnel encadré",
+       "Traitements proscrits et surveillance"
+      ],
+      "lignes": [
+       [
+        "Phobie du sang, des aiguilles et des soins médicaux (phase aiguë)",
+        "Technique de tension musculaire appliquée de Öst (contractions isométriques 10–15 secondes) + prélèvement en décubitus dorsal + crème lidocaïne-prilocaïne 1 heure avant chez l'enfant ou le sujet très algophobe",
+        "En cas de malaise vagal installé : arrêt du geste non vital, décubitus strict à plat, surélévation des jambes à 30° et réhydratation orale dès récupération",
+        "PROSCRIRE la relaxation profonde avant une ponction veineuse (aggrave l'hypotension vagale) et proscrire la prise de sang en position assise."
+       ],
+       [
+        "Phobie spécifique isolée (traitement de fond chronique)",
+        "Aucun médicament en routine : psychothérapie d'exposition graduée in vivo ou en réalité virtuelle (efficacité > 80 %)",
+        "Si comorbidité dépressive majeure ou trouble panique associé confirmé : introduction d'un ISRS type sertraline 50–100 mg/j ou escitalopram 10 mg/j PO",
+        "PAS d'antidépresseur en routine pour une phobie spécifique isolée ; éviter toute benzodiazépine chronique qui bloque l'extinction."
+       ],
+       [
+        "Acte urgent indispensable unique ou IRM vitale avant début de TCC",
+        "Préparation environnementale apaisante, visite préalable de l'IRM, tunnel large et accompagnement verbal continu",
+        "Recours strictement unique à lorazépam 0,5 à 1 mg PO 60 minutes avant l'examen indispensable si refus bloquant sans alternative",
+        "Interdire la conduite automobile après benzodiazépine ; ne jamais reconduire cette ordonnance pour les expositions de TCC."
+       ],
+       [
+        "Refus de soins vitaux par terreur phobique aux urgences",
+        "Désescalade empathique immédiate, proposition de voies non invasives temporaires et présence d'un proche rassurant",
+        "Évaluation stricte de la capacité de discernement selon l'article 16 du Code civil suisse en cas de pronostic vital engagé",
+        "Jamais de contrainte physique pour un geste non urgent ; traçabilité écrite rigoureuse au dossier médical."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "agoraphobie",
+     "type": "profil",
+     "label": "Agoraphobie",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une peur des lieux d'où il serait difficile de s'échapper, avec évitement des transports et des foules, signe l'agoraphobie.",
+     "si": "Le patient évite les trains, tunnels et supermarchés ou ne sort qu'accompagné.",
+     "geste": "Le médecin propose la TCC avec exposition graduée et un ISRS initié à demi-dose, sans anxiolytique régulier.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La crainte de la panique conditionne l'évitement.",
+      "cascade": "Le patient interprète des sensations mineures comme une perte de contrôle.",
+      "consequence_cible": "Le périmètre de sortie se rétrécit."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué de l'agoraphobie (posologies suisses AIPS et bon usage)",
+      "colonnes": [
+       "Phase clinique",
+       "Traitement de 1re ligne validé (Swissmedic / AIPS)",
+       "Escalade et gestion des situations particulières",
+       "Traitements proscrits et surveillance"
+      ],
+      "lignes": [
+       [
+        "Prise en charge aiguë et crise panique en consultation",
+        "Sécurisation immédiate, réassurance calme, régulation respiratoire lente contre l'hyperventilation et évaluation formelle du risque suicidaire",
+        "Si danger suicidaire aigu avec refus de soins : hospitalisation protégée ou PAFA (CC article 426) ; si sevrage alcool/BZD associé : protocole médicalisé de sevrage",
+        "ÉVITER benzodiazépines chroniques (entretiennent l'évitement) et PROSCRIRE halopéridol/olanzapine IM hors psychose avec danger violent."
+       ],
+       [
+        "Traitement de fond chronique (1re ligne)",
+        "TCC avec exposition in vivo graduée + ISRS (initier à demi-dose 7 jours) : sertraline 25 mg/j puis 50–150 mg/j PO le matin OU escitalopram 5 mg/j puis 10–20 mg/j PO (max 10 mg/j si >= 65 ans) OU paroxétine 10 mg/j puis 20–40 mg/j PO",
+        "Si échec ou intolérance après 8–12 semaines à dose optimale : relais vers un autre ISRS ou venlafaxine LP 37,5 mg/j puis 75–225 mg/j PO ; visite à domicile ou téléconsultation si claustration",
+        "Réévaluation obligatoire à J7–J14 (risque suicidaire par levée d'inhibition, tolérance initiale), puis maintien >= 6 à 12 mois après rémission."
+       ],
+       [
+        "Recours ponctuel exceptionnel initial",
+        "Aucun anxiolytique régulier : soutenir la tolérance initiale par psychoéducation et contact rapproché",
+        "En cas de détresse majeure invalidante les 7 premiers jours avant effet de l'ISRS : lorazépam 0,5 mg ponctuel strictement limité <= 7–14 jours avec arrêt planifié",
+        "Ne jamais prescrire rispéridone ou quétiapine hors psychose ; décroissance très lente de l'ISRS à l'arrêt sur 4–8 semaines."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "sociale",
+     "type": "profil",
+     "label": "Anxiété sociale",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une peur intense du jugement d'autrui avec rougissement, tremblement ou blocage verbal signe l'anxiété sociale.",
+     "si": "Le patient redoute de parler en réunion, de manger devant les autres ou de rougir.",
+     "geste": "Le médecin propose la TCC sociale avec un ISRS, le propranolol ponctuel pour une prestation isolée et recherche un usage d'alcool.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'amygdale réagit fort aux signaux d'évaluation sociale.",
+      "cascade": "L'auto-focalisation sur les symptômes les amplifie.",
+      "consequence_cible": "L'évitement social s'installe."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué de l'anxiété sociale (posologies suisses AIPS)",
+      "colonnes": [
+       "Présentation clinique",
+       "Traitement de 1re ligne (posologies suisses Swissmedic)",
+       "Escalade et 2e ligne validée",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "Anxiété de performance isolée (exposé, concert, examen)",
+        "Propranolol ponctuel 20 à 40 mg PO en prise unique 1 heure avant la prestation (après test préalable à 10–20 mg un jour neutre)",
+        "Associer exercices de simulation d'exposé et restructuration cognitive ; ne pas escalader vers des antidépresseurs si performance pure",
+        "CONTRE-INDIQUÉ si asthme, BPCO sévère, bradycardie < 50/min, BAV II–III ou hypotension ; jamais en traitement continu de forme généralisée."
+       ],
+       [
+        "Anxiété sociale généralisée (1re ligne chronique)",
+        "TCC sociale + ISRS initié à demi-dose 7 jours : sertraline 25 mg/j puis 50–150 mg/j PO (max 200) OU escitalopram 5 mg/j puis 10–20 mg/j (max 10 mg/j si >= 65 ans) OU paroxétine 10 mg/j puis 20–40 mg/j",
+        "Évaluer la réponse pleine à 8–12 semaines ; si échec ou intolérance d'un premier ISRS, relais vers un autre ISRS ou venlafaxine LP 37,5 mg/j puis 75–225 mg/j PO",
+        "Réévaluation J7–J14 (tolérance, risque suicidaire) ; ECG si escitalopram avec facteur de risque QTc ; TA sous venlafaxine >= 150 mg/j ; maintien >= 6–12 mois."
+       ],
+       [
+        "Comorbidité alcoolique (lubrifiant social) ou dépression sévère",
+        "Sevrage programmé ou arrêt de l'alcool avant les expositions sociales + introduction ISRS + prise en charge addictologique coordonnée",
+        "Si dépression sévère avec risque suicidaire aigu : évaluation psychiatrique urgente et soutien intensif",
+        "PROSCRIRE les benzodiazépines chroniques (risque majeur de dépendance croisée avec l'alcool et blocage de la TCC)."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "separation",
+     "type": "profil",
+     "label": "Anxiété de séparation",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des plaintes physiques les jours d'école qui disparaissent le week-end orientent vers une anxiété de séparation.",
+     "si": "L'enfant refuse d'aller à l'école, se plaint de maux de ventre le matin et ne dort pas seul.",
+     "geste": "Le médecin organise un retour scolaire rapide et accompagné, propose une TCC familiale et recherche un harcèlement.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La peur de perdre la figure d'attachement s'active.",
+      "cascade": "Le corps exprime l'angoisse par des douleurs.",
+      "consequence_cible": "L'évitement scolaire s'installe."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, urgence scolaire et posologies pédiatriques SwissPedDose",
+      "colonnes": [
+       "Palier thérapeutique",
+       "Conduite clinique et posologies SwissPedDose / AIPS",
+       "Escalade en cas de refus scolaire résistant",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne urgente et systématique",
+        "Retour scolaire rapide et accompagné sans attendre la disparition complète de l'angoisse + adieux brefs devant l'école + exclusion somatique brève sans examens répétés",
+        "Plan progressif court sur 1 à 2 semaines négocié avec l'école si déscolarisation prolongée déjà installée (urgence scolaire)",
+        "BANNIR certificats d'exemption prolongée, paracétamol systématique et antibiothérapie empirique."
+       ],
+       [
+        "2e ligne : psychothérapie structurée",
+        "TCC familiale et individuelle + guidance parentale (12 à 16 séances) supprimant l'accommodation familiale de l'évitement matinal et nocturne",
+        "Admission en hôpital de jour pédopsychiatrique avec classe thérapeutique si déscolarisation totale persistante ou dépression associée",
+        "Maintenir le lien triadique parents, école et pédiatre sous accord écrit (CP article 321 et CC article 16)."
+       ],
+       [
+        "3e ligne pharmacologique UNIQUEMENT si refus scolaire résistant",
+        "Enfant/adolescent (SwissPedDose) : sertraline 12,5-25 mg/j puis 50-100 mg/j PO le matin (max 200 mg/j ado), ou fluoxétine >= 8 ans : 10 mg/j puis 20 mg/j PO",
+        "Chez l'adulte résistant à la TCC : sertraline 50-150 mg/j ou escitalopram 10-20 mg/j PO ; maintien >= 6-12 mois après rémission",
+        "PROSCRIRE paroxétine < 18 ans et benzodiazépines ; surveiller activation comportementale et idées suicidaires chaque semaine le 1er mois."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "toc",
+     "type": "profil",
+     "label": "TOC à thème de contamination ou de maladie",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des obsessions de contamination avec rituels de lavage de plus d'une heure par jour signent un TOC.",
+     "si": "Le patient se lave les mains de façon répétée, désinfecte tout et présente une peau abîmée.",
+     "geste": "Le médecin pose des questions directes et déculpabilisantes, propose la TCC avec exposition et prévention de la réponse, un ISRS à forte dose et des soins cutanés.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une obsession de contamination déclenche l'angoisse.",
+      "cascade": "Le rituel soulage brièvement et renforce l'obsession.",
+      "consequence_cible": "Les rituels envahissent la journée."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole thérapeutique gradué, posologies ISRS forte dose (10-12 sem) et escalade",
+      "colonnes": [
+       "Palier thérapeutique",
+       "Posologies suisses AIPS et durée minimale",
+       "Escalade en cas de réponse insuffisante",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re ligne combinée (modéré à sévère)",
+        "TCC avec EPR + ISRS titré vers forte dose sur 10 à 12 semaines : sertraline 150-200 mg/j, fluoxétine 40-80 mg/j ou fluvoxamine 150-300 mg/j PO",
+        "Escitalopram 20 mg/j (après ECG) ou changement vers un 2e ISRS à forte dose pendant 10-12 semaines ; maintien >= 1 à 2 ans après réponse",
+        "Éviter le sous-dosage et l'arrêt prématuré < 12 semaines ; proscrire paracétamol/antibiothérapie et réassurance répétitive."
+       ],
+       [
+        "2e ligne : clomipramine ou potentialisation",
+        "Clomipramine 150 à 250 mg/j PO après échec de deux ISRS, ou ajout à l'ISRS d'aripiprazole 5-10 mg/j ou rispéridone 0,5-2 mg/j PO",
+        "Programme intensif d'EPR en clinique spécialisée ou Spitex psychiatrique à domicile ; neuromodulation universitaire si réfractaire",
+        "ECG obligatoire avant clomipramine/antipsychotique (QTc) ; surveiller poids, glycémie, effets anticholinergiques et seuil épileptique."
+       ],
+       [
+        "Soins cutanés associés de la dermite irritative",
+        "Émollients neutres riches sans parfum pluriquotidiens + gants en coton la nuit + dermocorticoïde classe moyenne 5-7 jours si fissures aiguës",
+        "Prélèvement ciblé uniquement si signes objectifs d'impétiginisation bactérienne purulente ou suintante",
+        "Arrêter solutions hydroalcooliques irritantes, eau bouillante et javel ; ne pas traiter les fissures par antibiotiques oraux systématiques."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "constantes normales"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "peur situationnelle"
+  },
+  {
+   "de": "panique",
+   "vers": "somatique",
+   "type": "retour",
+   "label": "ECG ou SpO2 anormal"
+  },
+  {
+   "de": "terreur",
+   "vers": "somatique",
+   "type": "retour",
+   "label": "lésion traumatique"
+  },
+  {
+   "de": "persecution",
+   "vers": "ekbom",
+   "type": "transverse",
+   "label": "délire systématisé"
+  },
+  {
+   "de": "refus",
+   "vers": "phobie",
+   "type": "transverse",
+   "label": "soin vital"
+  },
+  {
+   "de": "hypocondrie",
+   "vers": "ekbom",
+   "type": "transverse",
+   "label": "critique conservée"
+  },
+  {
+   "de": "hypocondrie",
+   "vers": "nosophobie",
+   "type": "transverse",
+   "label": "maladie précise"
+  },
+  {
+   "de": "hypocondrie",
+   "vers": "somatisation",
+   "type": "transverse",
+   "label": "plaintes multiples"
+  },
+  {
+   "de": "bdd",
+   "vers": "toc",
+   "type": "transverse",
+   "label": "apparence"
+  },
+  {
+   "de": "agoraphobie",
+   "vers": "panique",
+   "type": "transverse",
+   "label": "crainte de la crise"
+  },
+  {
+   "de": "sociale",
+   "vers": "agoraphobie",
+   "type": "transverse",
+   "label": "regard d'autrui"
+  },
+  {
+   "de": "toc",
+   "vers": "nosophobie",
+   "type": "transverse",
+   "label": "rituels"
+  },
+  {
+   "de": "separation",
+   "vers": "agoraphobie",
+   "type": "transverse",
+   "label": "figure d'attachement"
+  }
+ ]
+}

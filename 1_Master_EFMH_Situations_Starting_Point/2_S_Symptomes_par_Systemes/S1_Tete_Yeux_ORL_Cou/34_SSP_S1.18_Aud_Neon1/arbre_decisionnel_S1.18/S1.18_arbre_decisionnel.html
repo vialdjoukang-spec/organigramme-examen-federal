@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S1.18</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 34,
+  "code": "S1.18",
+  "titre": "Ronflement",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S1_Tete_Yeux_ORL_Cou/34_SSP_S1.18_Aud_Neon1/json_S1.18_audité_1X_neon",
+  "regle_or": "Le médecin protège d'abord les voies aériennes, cherche ensuite un signe focal ORL ou endocrinien, puis mesure la somnolence et le risque routier, et ne retient un ronflement simple qu'en l'absence de tout signe d'apnée."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient, ou son partenaire, consulte pour un ronflement.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S1.18 · Ronflement",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Le ronflement signale un pharynx qui se rétrécit pendant le sommeil.",
+     "si": "Le partenaire décrit un ronflement, parfois avec des pauses respiratoires.",
+     "geste": "Le médecin entre par l'évaluation des voies aériennes, puis interroge le patient et son partenaire.",
+     "mecanisme": {
+      "declencheur": "Les muscles dilatateurs du pharynx se relâchent pendant le sommeil.",
+      "cascade": "L'air turbulent fait vibrer le voile, la luette et les parois d'un pharynx rétréci.",
+      "consequence_cible": "Le ronflement apparaît ; le médecin cherche ce qui rétrécit le pharynx et si la ventilation s'interrompt."
+     },
+     "src": "Phase_A §10 ; DX.1"
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Les voies aériennes ou la ventilation sont-elles menacées ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Voies aériennes · respiration · circulation · conscience",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Stridor, hématome cervical tendu, stertor avec coma ou hypercapnie imposent l'urgence.",
+     "si": "Un stridor inspiratoire avec tirage, un hématome cervical post-opératoire tendu, un stertor avec coma ou une détresse hypercapnique accompagnent le bruit respiratoire.",
+     "geste": "Le médecin protège immédiatement les fonctions vitales et exclut tout retour à domicile.",
+     "mecanisme": {
+      "declencheur": "Un obstacle aigu ou une hypoventilation compromet le passage de l'air.",
+      "cascade": "Le débit inspiratoire chute et le CO2 s'accumule.",
+      "consequence_cible": "L'asphyxie menace ; la libération des voies aériennes et la ventilation priment sur tout bilan."
+     },
+     "src": "Phase_A §10 étape 1"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences des voies aériennes",
+   "question": "Quel obstacle aigu menace la ventilation ?",
+   "noeuds": [
+    {
+     "id": "stridor",
+     "type": "rouge",
+     "label": "Stridor aigu (laryngite, épiglottite)",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un stridor avec tirage impose l'oxygène, la position assise et l'équipe des voies aériennes.",
+     "si": "Un stridor inspiratoire aigu s'accompagne d'un tirage, parfois d'une fièvre et d'une hypersalivation.",
+     "geste": "Le médecin laisse le patient assis, n'examine pas le pharynx à l'abaisse-langue si une épiglottite est possible et appelle l'équipe des voies aériennes.",
+     "mecanisme": {
+      "declencheur": "Un œdème inflammatoire touche le larynx, en particulier l'anneau cricoïdien inextensible de l'enfant.",
+      "cascade": "Une faible réduction du rayon effondre le débit inspiratoire.",
+      "consequence_cible": "Le stridor et le tirage apparaissent ; l'adrénaline nébulisée et la dexaméthasone réduisent l'œdème, et l'intubation protège l'épiglottite."
+     },
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "hemat",
+     "type": "rouge",
+     "label": "Hématome cervical post-opératoire ou hémorragie post-amygdalectomie",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Un hématome tendu après chirurgie du cou impose la réouverture immédiate de la cicatrice au lit ; une hémorragie après amygdalectomie, sans plaie cervicale, impose l'évacuation posturale du sang et le bloc.",
+     "si": "Une détresse inspiratoire survient après une chirurgie cervicale avec un cou gonflé et tendu sous la cicatrice, ou après une amygdalectomie avec du sang ou des caillots dans l'oropharynx.",
+     "geste": "Devant un hématome cervical, le médecin rouvre immédiatement la cicatrice au lit, plan cutané et plan musculaire profond, pour évacuer l'hématome, puis appelle l'anesthésiste et le chirurgien. Devant une hémorragie post-amygdalectomie, il n'y a aucune plaie cervicale à ouvrir : le médecin maintient le patient assis penché en avant ou en PLS pour cracher le sang, pose une voie veineuse, remplit par cristalloïdes, administre l'acide tranexamique IV, puis le conduit immédiatement au bloc pour une intubation en séquence rapide avec double aspiration et l'hémostase chirurgicale.",
+     "mecanisme": {
+      "declencheur": "Un saignement post-opératoire remplit une loge cervicale inextensible, ou des caillots post-amygdalectomie encombrent l'oropharynx.",
+      "cascade": "La pression comprime la trachée, le pharynx et le retour veineux laryngé ; dans l'oropharynx, les caillots obstruent la lumière et le sang s'inhale.",
+      "consequence_cible": "L'œdème laryngé et l'obstruction progressent ; la décompression immédiate de la loge cervicale, ou l'évacuation posturale du sang puis l'hémostase au bloc, rouvre la filière."
+     },
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.13",
+      "colonnes": [
+       "Étape séquentielle",
+       "Action médicale ou infirmière immédiate au lit",
+       "Détail anatomique et technique",
+       "Objectif physiologique vital"
+      ],
+      "lignes": [
+       [
+        "S — Skin exposure (Exposer le cou)",
+        "Installer demi-assis, O2 15 L/min, arracher le pansement cervical",
+        "Observer et palper le gonflement cervical tendu (ignorer le Redon vide)",
+        "Poser le diagnostic clinique immédiat en moins de 15 secondes"
+       ],
+       [
+        "C — Cut sutures / O — Open skin (Ouvrir la peau)",
+        "Faire sauter toutes les agrafes cutanées ou couper le fil intradermique",
+        "Utiliser l'ôte-agrafes ou les ciseaux/bistouri du kit fixé à la tête du lit",
+        "Évacuer les caillots sous-cutanés superficiels"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "stertor",
+     "type": "rouge",
+     "label": "Stertor sur coma",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une respiration ronflante chez un patient comateux impose subluxation mandibulaire et canule.",
+     "si": "Un patient comateux, par AVC ou intoxication, respire bruyamment avec des pauses.",
+     "geste": "Le médecin réalise la subluxation de la mandibule, pose une canule de Guedel, place en position latérale de sécurité, mesure la glycémie capillaire dans le bilan ABCDE immédiat, intube par voie orotrachéale si le GCS est ≤ 8 et recherche la cause du coma.",
+     "mecanisme": {
+      "declencheur": "Le coma supprime le tonus du génioglosse, innervé par le nerf hypoglosse (XII).",
+      "cascade": "En décubitus dorsal, la langue bascule contre la paroi pharyngée postérieure.",
+      "consequence_cible": "Le stertor traduit une obstruction ; la subluxation mandibulaire et la canule rouvrent le pharynx."
+     },
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "hypercap",
+     "type": "rouge",
+     "label": "Décompensation hypercapnique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un pH < 7,35 avec PaCO2 élevée impose la ventilation non invasive.",
+     "si": "Un patient obèse ou apnéique devient somnolent ou confus avec une acidose respiratoire à la gazométrie.",
+     "geste": "Le médecin débute la ventilation non invasive en soins continus et titre l'oxygène pour une SpO2 cible de 88–92 % uniquement.",
+     "mecanisme": {
+      "declencheur": "Les muscles respiratoires s'épuisent face à une surcharge mécanique aiguë.",
+      "cascade": "L'hypoventilation alvéolaire accumule le CO2 et acidifie le sang.",
+      "consequence_cible": "La narcose hypercapnique menace ; la VNI remplace le travail ventilatoire et l'oxygène excessif aggrave l'hypercapnie."
+     },
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.12",
+      "colonnes": [
+       "Paramètre de VNI BiPAP",
+       "Réglage initial chez le patient obèse (SOH/SAOS)",
+       "Adaptation selon la gazométrie à H1–H2",
+       "Objectif clinique et gazométrique"
+      ],
+      "lignes": [
+       [
+        "Pression expiratoire positive (EPAP / PEEP)",
+        "Débuter à 8–10 cmH2O (monter à 10–14 cmH2O si obésité morbide et apnées sous masque)",
+        "Augmenter l'EPAP si persistent des obstructions pharyngées ou des désaturations",
+        "Maintenir le pharynx ouvert à l'expiration et recruter les bases pulmonaires"
+       ],
+       [
+        "Pression inspiratoire (IPAP) / Aide inspiratoire (AI)",
+        "Débuter IPAP à 18–20 cmH2O (soit AI = IPAP - EPAP de 10 à 12 cmH2O), monter jusqu'à 22–26 cmH2O",
+        "Augmenter l'IPAP de +2 à +4 cmH2O si la PaCO2 baisse peu et que le volume courant est < 6 mL/kg",
+        "Obtenir un volume courant expiré de 6–8 mL/kg de poids idéal et faire remonter le pH"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Signes d'alerte focaux",
+   "question": "Une dysphagie, une dysphonie, une épistaxis unilatérale, une adénopathie ou une dysmorphie sont-elles présentes ?",
+   "noeuds": [
+    {
+     "id": "tumeur",
+     "type": "rouge",
+     "label": "Tumeur pharyngolaryngée",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un signe focal ORL impose l'endoscopie avant toute polysomnographie.",
+     "si": "Le ronflement s'accompagne d'une dysphagie, d'une dysphonie, d'une épistaxis unilatérale ou d'une adénopathie cervicale.",
+     "geste": "Le médecin demande prioritairement l'endoscopie ORL, puis l'histologie de toute masse visible.",
+     "mecanisme": {
+      "declencheur": "Une masse occupe la lumière du pharynx, du cavum ou du larynx.",
+      "cascade": "L'obstruction fixe s'aggrave quand les dilatateurs se relâchent la nuit.",
+      "consequence_cible": "Le ronflement devient progressif et unilatéralise les signes ; l'endoscopie et la biopsie posent le diagnostic."
+     },
+     "src": "Phase_A §10 étape 3 ; DX.9",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.9",
+      "colonnes": [
+       "Étape de prise en charge",
+       "Mesure pratique immédiate",
+       "Médicament et posologie",
+       "Erreur mortelle à proscrire"
+      ],
+      "lignes": [
+       [
+        "1. Installation et oxygène",
+        "Position demi-assise ou assise stricte, monitoring SpO2",
+        "O2 titré pour cible SpO2 92–96 %",
+        "Ne jamais forcer le décubitus dorsal strict"
+       ],
+       [
+        "2. Réduction de l'œdème muqueux",
+        "Voie veineuse périphérique et corticothérapie IV",
+        "Dexaméthasone (Fortecortin) 8–12 mg IV d'emblée",
+        "Ne jamais donner de benzodiazépines ni de morphine"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "acro",
+     "type": "profil",
+     "label": "Acromégalie",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une dysmorphie acrofaciale fait doser l'IGF-1.",
+     "si": "Le ronflement s'associe à une macroglossie, à un élargissement des mains et des traits du visage.",
+     "geste": "Le médecin dose l'IGF-1, confirme par l'absence de freinage de la GH sous HGPO et demande une IRM hypophysaire.",
+     "mecanisme": {
+      "declencheur": "Un adénome somatotrope sécrète la GH en excès.",
+      "cascade": "L'IGF-1 fait proliférer la langue, la luette et les tissus pharyngés et déforme la mandibule.",
+      "consequence_cible": "Le pharynx se rétrécit et le SAOS apparaît ; la chirurgie hypophysaire réduit l'infiltration."
+     },
+     "src": "Phase_A §10 étape 3 ; DX.8",
+     "lignes": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "hypothy",
+     "type": "profil",
+     "label": "Hypothyroïdie",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une TSH élevée avec T4 libre basse explique l'infiltration pharyngée.",
+     "si": "Le ronflement s'associe à une voix rauque, une frilosité et une prise de poids.",
+     "geste": "Le médecin dose la TSH puis la T4 libre et substitue par lévothyroxine.",
+     "mecanisme": {
+      "declencheur": "La carence en hormones thyroïdiennes laisse s'accumuler des mucopolysaccharides.",
+      "cascade": "Ces dépôts hydrophiles infiltrent la langue, le larynx et le pharynx.",
+      "consequence_cible": "Le myxœdème rétrécit les voies aériennes ; la substitution thyroïdienne réduit l'infiltration."
+     },
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Apnées, somnolence et risque routier",
+   "question": "La somnolence, les apnées observées ou le risque au volant imposent-ils un enregistrement du sommeil ?",
+   "noeuds": [
+    {
+     "id": "volant",
+     "type": "rouge",
+     "label": "SAOS sévère au volant",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un endormissement au volant impose une consigne écrite d'arrêt de conduite et un bilan rapide.",
+     "si": "Le patient s'est endormi au volant, ou présente une arythmie nocturne grave, avec un SAOS sévère connu ou suspecté.",
+     "geste": "Le médecin remet une consigne écrite d'interdiction de conduire jusqu'à la mise en route et l'efficacité documentée de la CPAP, organise une polysomnographie urgente, avec un Holter ECG en cas de syncopes ou de palpitations, et met en route la CPAP.",
+     "mecanisme": {
+      "declencheur": "Plus de 30 micro-éveils par heure fragmentent le sommeil.",
+      "cascade": "La dette de sommeil provoque des micro-sommeils diurnes involontaires.",
+      "consequence_cible": "Le risque d'accident augmente ; la CPAP restaure la vigilance, et la conduite ne reprend qu'après une efficacité documentée : observance contrôlée à 1 mois, test de maintien d'éveil si besoin."
+     },
+     "src": "Phase_A §10 étape 4 ; DX.14",
+     "lignes": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "soh",
+     "type": "rouge",
+     "label": "Syndrome obésité-hypoventilation",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "IMC ≥ 30 kg/m², PaCO2 diurne > 45 mmHg et exclusion d'une BPCO posent le diagnostic.",
+     "si": "Un patient obèse présente une somnolence, des œdèmes et une hypercapnie diurne.",
+     "geste": "Le médecin demande une gazométrie diurne et oriente vers un centre du sommeil pour ventilation nocturne.",
+     "mecanisme": {
+      "declencheur": "La masse thoraco-abdominale restreint la ventilation.",
+      "cascade": "Les centres respiratoires deviennent moins sensibles au CO2 et à la leptine.",
+      "consequence_cible": "L'hypercapnie persiste le jour ; la ventilation nocturne et la perte de poids la corrigent."
+     },
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1
+     ],
+     "traitement": {
+      "titre": "Protocole thérapeutique de la fiche DX.10",
+      "colonnes": [
+       "Stade clinique et gazométrique",
+       "Signes cliniques et pH artériel",
+       "Modalité ventilatoire immédiate",
+       "Gestion de l'oxygène et précautions"
+      ],
+      "lignes": [
+       [
+        "Stade 1 : SOH chronique stable ambulatoire",
+        "Patient vigile, pas d'astérixis, pH >= 7,38, PaCO2 46–52 mmHg, HCO3- > 27 mmol/L",
+        "Titration rapide de VNI nocturne (ou CPAP si SAOS sévère répondeur)",
+        "Pas d'O2 seul à domicile ; arrêt strict des benzodiazépines et opioïdes"
+       ],
+       [
+        "Stade 2 : SOH sévère avec cœur pulmonaire subaigu",
+        "Somnolence marquée, cyanose, OMI importants, pH 7,35–7,37, PaCO2 > 52–55 mmHg",
+        "Hospitalisation pneumologique, initiation immédiate de VNI (BiPAP) + diurétique prudent",
+        "O2 uniquement branché sur VNI si SpO2 < 88 % malgré bonne ventilation"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "saos",
+     "type": "profil",
+     "label": "SAOS de l'adulte",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Un IAH ≥ 5/h avec symptômes, ou ≥ 15/h seul, pose le diagnostic.",
+     "si": "Le partenaire observe des apnées, et le patient décrit une somnolence diurne (Epworth élevé) ou une hypertension résistante.",
+     "geste": "Le médecin calcule les scores d'Epworth et STOP-BANG, prescrit une polygraphie et traite selon la sévérité.",
+     "mecanisme": {
+      "declencheur": "Le pharynx se ferme de façon répétée pendant le sommeil.",
+      "cascade": "L'hypoxémie intermittente, les micro-éveils et l'hyperactivation sympathique se répètent.",
+      "consequence_cible": "Somnolence, hypertension et arythmies apparaissent ; la CPAP ou l'orthèse maintiennent le pharynx ouvert."
+     },
+     "src": "Phase_A §10 étape 4 ; DX.2",
+     "lignes": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "enfant",
+     "type": "profil",
+     "label": "SAOS de l'enfant (hypertrophie adéno-amygdalienne)",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Chez l'enfant, un IAH > 1/h avec grosses amygdales confirme le diagnostic.",
+     "si": "Un enfant ronfle, respire par la bouche, dort mal et présente des troubles de l'attention ou de la croissance.",
+     "geste": "Le médecin examine les amygdales et les végétations et oriente vers l'ORL pour une adéno-amygdalectomie si le SAOS se confirme.",
+     "mecanisme": {
+      "declencheur": "Le tissu lymphoïde amygdalien et adénoïdien rétrécit l'oropharynx et le rhinopharynx.",
+      "cascade": "L'enfant fournit des efforts inspiratoires majeurs et désature la nuit.",
+      "consequence_cible": "Le sommeil fragmenté perturbe le comportement et la croissance ; l'adéno-amygdalectomie libère le passage."
+     },
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Facteurs aggravants",
+   "question": "Le nez, la mâchoire ou un médicament rétrécissent-ils le passage ?",
+   "noeuds": [
+    {
+     "id": "nez",
+     "type": "profil",
+     "label": "Obstruction nasale chronique",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une obstruction nasale objective aggrave le ronflement.",
+     "si": "Le patient respire mal par le nez, par rhinite allergique, déviation septale ou polypes.",
+     "geste": "Le médecin traite la rhinite et oriente vers l'ORL après exclusion d'une tumeur nasale.",
+     "mecanisme": {
+      "declencheur": "Le nez se bouche.",
+      "cascade": "La dépression inspiratoire en aval aspire les parois pharyngées par effet Venturi.",
+      "consequence_cible": "Le ronflement s'aggrave ; les corticoïdes nasaux ou la chirurgie septale rétablissent le flux."
+     },
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "retro",
+     "type": "profil",
+     "label": "Rétrognathie",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une mandibule reculée fait basculer la langue en décubitus dorsal.",
+     "si": "Le patient présente un menton fuyant et ronfle surtout sur le dos.",
+     "geste": "Le médecin évalue la morphologie mandibulaire, demande un enregistrement du sommeil et propose une orthèse d'avancée mandibulaire.",
+     "mecanisme": {
+      "declencheur": "La mandibule est reculée.",
+      "cascade": "La langue bascule contre la paroi pharyngée postérieure en décubitus dorsal.",
+      "consequence_cible": "Le pharynx se ferme ; l'orthèse avance la mandibule et dégage le passage."
+     },
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1
+     ]
+    },
+    {
+     "id": "iatro",
+     "type": "profil",
+     "label": "Ronflement iatrogène",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Alcool, benzodiazépines ou opioïdes du soir aggravent le ronflement.",
+     "si": "Le ronflement suit nettement la prise d'alcool, de benzodiazépines, d'opioïdes ou de myorelaxants.",
+     "geste": "Le médecin supprime l'alcool vespéral et réduit progressivement les sédatifs.",
+     "mecanisme": {
+      "declencheur": "Une substance sédative potentialise le GABA.",
+      "cascade": "La dépression centrale inhibe le génioglosse avant le diaphragme.",
+      "consequence_cible": "Le pharynx s'affaisse ; le retrait du sédatif restaure le tonus pharyngé."
+     },
+     "src": "Phase_A §10 étape 2 ; DX.7",
+     "lignes": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titre": "Ronflement isolé",
+   "question": "Le ronflement reste-t-il isolé, sans somnolence ni facteur de risque ?",
+   "noeuds": [
+    {
+     "id": "primaire",
+     "type": "conduite",
+     "label": "Ronflement primaire bénin",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Avec un Epworth < 10, les mesures hygiéno-diététiques et positionnelles viennent d'abord.",
+     "si": "Le ronflement est isolé, le score d'Epworth reste inférieur à 10 et aucun facteur de risque majeur n'est présent.",
+     "geste": "Le médecin propose perte de poids, arrêt de l'alcool du soir et sommeil sur le côté pendant six à huit semaines, puis réévalue et discute une orthèse ou un avis ORL.",
+     "mecanisme": {
+      "declencheur": "Le pharynx se rétrécit modérément pendant le sommeil.",
+      "cascade": "L'air turbulent fait vibrer les tissus mous sans interrompre la ventilation.",
+      "consequence_cible": "Le bruit gêne le partenaire sans conséquence sur la santé ; les mesures positionnelles et l'orthèse le réduisent."
+     },
+     "src": "Phase_A §10 étape 6 ; DX.1",
+     "lignes": [
+      0,
+      1
+     ]
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "voies aériennes libres"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "aucun signe focal"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "diagnostic posé ou exclu"
+  },
+  {
+   "de": "@5",
+   "vers": "@6",
+   "type": "non",
+   "label": "aucun facteur corrigible"
+  },
+  {
+   "de": "stertor",
+   "vers": "hypercap",
+   "type": "transverse",
+   "label": "hypoventilation"
+  },
+  {
+   "de": "stridor",
+   "vers": "hemat",
+   "type": "transverse",
+   "label": "obstacle laryngé aigu"
+  },
+  {
+   "de": "acro",
+   "vers": "hypothy",
+   "type": "transverse",
+   "label": "infiltration endocrinienne"
+  },
+  {
+   "de": "volant",
+   "vers": "saos",
+   "type": "transverse",
+   "label": "consigne de conduite"
+  },
+  {
+   "de": "nez",
+   "vers": "retro",
+   "type": "transverse",
+   "label": "rétrécissement anatomique"
+  },
+  {
+   "de": "soh",
+   "vers": "hypercap",
+   "type": "retour",
+   "label": "décompensation aiguë"
+  },
+  {
+   "de": "iatro",
+   "vers": "hypercap",
+   "type": "retour",
+   "label": "sédatifs : hypoventilation"
+  },
+  {
+   "de": "primaire",
+   "vers": "@4",
+   "type": "retour",
+   "label": "apnées ou somnolence : polygraphie"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

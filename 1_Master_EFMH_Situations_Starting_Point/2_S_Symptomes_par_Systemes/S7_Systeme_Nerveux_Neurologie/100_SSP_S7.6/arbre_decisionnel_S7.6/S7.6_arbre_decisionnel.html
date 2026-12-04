@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S7.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 100,
+  "code": "S7.6",
+  "titre": "Céphalées",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S7_Systeme_Nerveux_Neurologie/100_SSP_S7.6/json_S7.6_à_Auditer",
+  "regle_or": "Le médecin recherche d'abord les drapeaux rouges SNOOP4, traite toute céphalée en coup de tonnerre comme une hémorragie sous-arachnoïdienne jusqu'à preuve du contraire, débute les corticoïdes sans attendre devant un Horton et dépiste l'abus médicamenteux avant d'intensifier un traitement chronique."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient consulte pour une céphalée.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S7.6 · Céphalées",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une céphalée est primaire dans la majorité des cas, mais une cause secondaire grave doit être écartée d'abord.",
+     "si": "Le patient décrit une douleur de tête aiguë, récidivante ou chronique.",
+     "geste": "Le médecin précise le mode de début, le profil temporel, la fièvre, les signes neurologiques, l'âge et la prise d'antalgiques, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les méninges, les vaisseaux, le trijumeau ou les structures cervicales et faciales sont sollicités.",
+      "cascade": "Les afférences trigéminales et cervicales hautes convergent vers le noyau spinal du trijumeau.",
+      "consequence_cible": "Le profil temporel et les drapeaux rouges orientent vers la cause."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La céphalée porte-t-elle un drapeau rouge SNOOP4 ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "SNOOP4 · coup de tonnerre · fièvre · âge > 50 ans",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une céphalée en coup de tonnerre, fébrile avec raideur, avec déficit focal ou nouvelle après cinquante ans impose d'écarter une cause secondaire grave.",
+     "si": "La céphalée est brutale, fébrile, accompagnée d'un déficit, d'un œil rouge, d'un Horner ou d'une claudication de la mâchoire, ou elle apparaît après cinquante ans.",
+     "geste": "Le médecin applique SNOOP4, examine la nuque, le fond d'œil, les artères temporales et l'œil, puis oriente vers l'imagerie, la ponction lombaire ou la VS et la CRP.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une hémorragie, une infection, une vascularite, une thrombose ou une hypertonie oculaire produisent la douleur.",
+      "cascade": "Les drapeaux rouges trahissent une lésion structurelle.",
+      "consequence_cible": "Une céphalée secondaire méconnue peut tuer ou rendre aveugle."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une hémorragie, une infection, un Horton, une thrombose, une dissection ou un glaucome expliquent-ils la céphalée ?",
+   "noeuds": [
+    {
+     "id": "hsa",
+     "type": "rouge",
+     "label": "Hémorragie sous-arachnoïdienne",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une céphalée en coup de tonnerre impose d'écarter d'abord une hémorragie sous-arachnoïdienne.",
+     "si": "Le patient ressent une céphalée brutale, maximale d'emblée, parfois avec vomissements, raideur ou perte de connaissance.",
+     "geste": "Le médecin alerte le 144, demande le scanner cérébral puis la ponction lombaire si besoin, prescrit la nimodipine et adresse pour embolisation ou clippage.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un anévrisme intracrânien se rompt.",
+      "cascade": "La pression intracrânienne monte brutalement et le caillot reste fragile.",
+      "consequence_cible": "Le resaignement précoce et le vasospasme menacent la vie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Cible thérapeutique aiguë",
+       "Traitement de première intention et posologie suisse",
+       "Escalade, alternatives et durée",
+       "Vigilance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Prévention du vasospasme et de l'ischémie retardée",
+        "Nimodipine 60 mg toutes les 4 heures PO ou par sonde gastrique (6×/jour soit 360 mg/jour) dès l'admission durant 21 jours.",
+        "En cas d'hypotension transitoire, fractionner à 30 mg toutes les 2 à 4 heures en maintenant l'euvolémie.",
+        "Éviter l'administration intraveineuse périphérique de routine exposant à une chute brutale de la perfusion cérébrale."
+       ],
+       [
+        "Contrôle tensionnel avant exclusion de l'anévrisme",
+        "Objectif PAS < 140–160 mmHg par labétalol IV titré (bolus 10–20 mg puis perfusion) ou nicardipine IV.",
+        "Relais ou ajustement par urapidil IV ; arrêt du contrôle strict vers hypertension induite uniquement si vasospasme après exclusion.",
+        "Proscrire le nitroprussiate (vasodilatation cérébrale) et éviter toute hypotension inférieure à 110 mmHg avant exclusion."
+       ],
+       [
+        "Exclusion mécanique de l'anévrisme et antalgie",
+        "Embolisation endovasculaire (coils) ou clippage chirurgical en urgence < 24 heures ; paracétamol 1 g IV/6 h et fentanyl titré si besoin.",
+        "Dérivation ventriculaire externe si hydrocéphalie aiguë ; angioplastie artérielle si vasospasme symptomatique réfractaire.",
+        "Proscrire formellement aspirine, AINS et acide tranexamique prolongé avant sécurisation anévrismale."
+       ],
+       [
+        "Antagonisation urgente si traitement anticoagulant préalable",
+        "Antivitamines K : PPSB 4 facteurs 25–50 UI/kg + vitamine K 10 mg IV ; dabigatran : idarucizumab 5 g IV.",
+        "Anti-Xa (rivaroxaban, apixaban) : andexanet alfa ou PPSB haute dose 50 UI/kg selon protocole hospitalier.",
+        "Contrôler l'INR ou l'activité anti-Xa en urgence sans retarder la sécurisation neurochirurgicale."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "hip",
+     "type": "rouge",
+     "label": "Hémorragie intraparenchymateuse",
+     "dx": [
+      "DX.16"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une céphalée aiguë avec vomissements, déficit focal progressif et HTA très élevée oriente vers un hématome cérébral.",
+     "si": "Le patient présente une céphalée brutale, un déficit qui s'aggrave et une pression très élevée, souvent sous anticoagulant.",
+     "geste": "Le médecin alerte le 144, demande le scanner, antagonise l'anticoagulant et adresse en neurochirurgie si l'hématome cérébelleux comprime.",
+     "src": "DX.16",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une artériole cérébrale se rompt.",
+      "cascade": "Un tiers des hématomes s'étend dans les premières heures.",
+      "consequence_cible": "L'effet de masse menace d'engagement."
+     },
+     "traitement": {
+      "titre": "Stratification de gravité aiguë et protocoles d'antagonisation d'urgence",
+      "colonnes": [
+       "Situation clinique ou anticoagulant en cours",
+       "Risque hémorragique ou mécanique immédiat",
+       "Traitement ou antidote immédiat validé",
+       "Cible ou erreur critique à éviter"
+      ],
+      "lignes": [
+       [
+        "Prise d'antivitamine K (acénocoumarol, phenprocoumone) avec INR >= 1,2",
+        "Expansion continue prolongée de l'hématome et mortalité > 50 %",
+        "PPSB 4 facteurs 25–50 UI/kg IV immédiat + vitamine K 10 mg IV lente",
+        "Cible INR < 1,2 immédiatement ; ne jamais omettre la vitamine K ni attendre l'INR si avéré."
+       ],
+       [
+        "Prise de dabigatran (Pradaxa)",
+        "Expansion hémorragique rapide sous inhibition directe de la thrombine",
+        "Idarucizumab 5 g IV (deux perfusions consécutives de 2,5 g)",
+        "Réversion complète en quelques minutes avant contrôle scannographique ou chirurgie."
+       ],
+       [
+        "Prise d'inhibiteur du facteur Xa (rivaroxaban, apixaban, édoxaban)",
+        "Expansion active sous anticoagulation anti-Xa résiduelle",
+        "Andexanet alfa selon protocole disponible ou PPSB 4 facteurs 50 UI/kg IV",
+        "Ne jamais administrer d'idarucizumab (inefficace contre les anti-Xa)."
+       ],
+       [
+        "Hématome cérébelleux > 3 cm ou inondation ventriculaire",
+        "Compression du quatrième ventricule, hydrocéphalie aiguë, engagement amygdalien",
+        "Craniectomie sous-occipitale d'évacuation et/ou dérivation ventriculaire externe urgente",
+        "Ne jamais attendre le coma profond pour appeler le neurochirurgien."
+       ]
+      ],
+      "fichier": "DX.16.json"
+     }
+    },
+    {
+     "id": "meningite",
+     "type": "rouge",
+     "label": "Méningite bactérienne aiguë",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une céphalée fébrile avec raideur méningée impose la dexaméthasone et l'antibiothérapie sans délai.",
+     "si": "Le patient présente fièvre, céphalée, raideur de nuque, parfois confusion ou purpura.",
+     "geste": "Le médecin injecte la dexaméthasone et la ceftriaxone, ajoute l'amoxicilline après 50 ans ou chez l'immunodéprimé, et traite l'entourage après méningocoque.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les bactéries se multiplient dans un espace pauvre en complément.",
+      "cascade": "La tempête cytokinique crée œdème cérébral et vascularite.",
+      "consequence_cible": "L'hypertension intracrânienne et le choc menacent la vie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Situation clinique retenue",
+       "Traitement de première intention et posologie suisse",
+       "Escalade, alternatives et durée",
+       "Vigilance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Adulte < 50 ans immunocompétent sans facteur de risque",
+        "Dexaméthasone 10 mg IV (avant ou avec 1re dose ATB) + Ceftriaxone 2 g IV toutes les 12 heures.",
+        "Ajout de vancomycine (charge 25–30 mg/kg puis 15–20 mg/kg/8–12 h) si voyageur, bêta-lactamine récente ou suspicion pneumocoque résistant ; durée 7 j (méningocoque) ou 10–14 j (pneumocoque).",
+        "Poursuivre dexaméthasone 10 mg/6 h 4 jours si Streptococcus pneumoniae ; arrêter si Listeria ou autre."
+       ],
+       [
+        "Adulte > 50 ans, grossesse, immunodépression ou diabète sévère",
+        "Dexaméthasone 10 mg IV + Ceftriaxone 2 g IV/12 h + Amoxicilline 2 g IV toutes les 4 heures.",
+        "Ajout de vancomycine selon recommandation suisse si suspicion de pneumocoque résistant ; poursuite amoxicilline 21 jours si Listeria confirmée.",
+        "Adapter l'intervalle d'amoxicilline et suivre taux de vancomycine si insuffisance rénale ; allergie bêta-lactamine grave : avis infectiologue urgent."
+       ],
+       [
+        "Purpura fulminans en médecine ambulatoire ou pré-hospitalière",
+        "Injection immédiate sur place de Ceftriaxone 2 g IV (ou 2 g IM si abord veineux impossible) avant transfert 144.",
+        "Expansion volémique rapide par NaCl 0,9 % ou Ringer-Lactate et transfert immédiat en réanimation.",
+        "Ne jamais attendre les hémocultures ni l'arrivée aux urgences pour injecter l'antibiotique."
+       ],
+       [
+        "Prophylaxie de l'entourage après Neisseria meningitidis",
+        "Ciprofloxacine 500 mg PO dose unique chez l'adulte non enceint exposé dans les 7–10 jours.",
+        "Alternatives : Rifampicine 600 mg PO/12 h pendant 2 jours ou Ceftriaxone 250 mg IM dose unique (femme enceinte).",
+        "Déclaration obligatoire au médecin cantonal et à l'OFSP dans les 24 heures."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "horton",
+     "type": "rouge",
+     "label": "Artérite à cellules géantes (Horton)",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une céphalée nouvelle après cinquante ans avec VS élevée impose la prednisone sans attendre la biopsie.",
+     "si": "Le patient de plus de cinquante ans présente une céphalée temporale, une claudication de la mâchoire, une artère temporale indurée ou des troubles visuels.",
+     "geste": "Le médecin débute la prednisone dès la suspicion, donne la méthylprednisolone IV en cas de signe visuel, puis organise échographie ou biopsie et protection osseuse.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des lymphocytes Th1 et Th17 infiltrent la paroi artérielle.",
+      "cascade": "L'intima s'épaissit et occlut les artères ciliaires.",
+      "consequence_cible": "La cécité irréversible menace sans corticoïdes immédiats."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS et Recommandations Suisses",
+      "colonnes": [
+       "Situation clinique dans la maladie de Horton",
+       "Traitement de 1re ligne et posologie chiffrée",
+       "Relais, épargne cortisonique et prophylaxie",
+       "Vigilance et erreurs proscrites"
+      ],
+      "lignes": [
+       [
+        "Horton confirmé ou suspecté SANS symptôme visuel",
+        "Prednisone 40 à 60 mg/j PO en une prise matinale dès la suspicion pendant 2 à 4 semaines",
+        "Décroissance progressive sur 12–24 mois : cible 15–20 mg/j à M3 et <= 5 mg/j à M12.",
+        "Ne jamais prescrire la faible dose de 15 mg/j ; ne jamais attendre écho ou biopsie."
+       ],
+       [
+        "Horton AVEC amaurose fugace, diplopie ou baisse visuelle",
+        "Méthylprednisolone IV 500 à 1000 mg/j en bolus sur 1 h pendant 3 jours consécutifs",
+        "Relais oral par prednisone 60 mg/j (1 mg/kg/j max 60 mg) puis décroissance surveillée.",
+        "Chaque heure de retard aggrave le risque de cécité bilatérale irréversible."
+       ],
+       [
+        "Rechute, cortico-dépendance ou haut risque d'effets indésirables",
+        "Tocilizumab (RoActemra) 162 mg SC 1 fois par semaine + décroissance accélérée prednisone sur 6 mois",
+        "Alternative si contre-indication : méthotrexate 15–25 mg/semaine PO/SC + acide folique 5–10 mg/sem.",
+        "Dépister tuberculose (Quantiféron), hépatites B/C et diverticulite avant tocilizumab ; CRP masquée."
+       ],
+       [
+        "Protection osseuse, métabolique et gastrique associée",
+        "Calcium 1000 mg/j + vitamine D3 800 UI/j + alendronate 70 mg/sem ou acide zolédronique 5 mg IV/an si risque",
+        "Oméprazole ou pantoprazole 20–40 mg/j si antécédent ulcéreux ou aspirine associée ; suivi TA/glycémie.",
+        "Ne jamais arrêter brutalement la prednisone ; vacciner contre grippe, pneumocoque et zona hors vaccin vivant."
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "tvc",
+     "type": "rouge",
+     "label": "Thrombose veineuse cérébrale",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une hypertension intracrânienne d'apparence isolée chez une femme jeune impose d'exclure une thrombose veineuse cérébrale.",
+     "si": "Une femme jeune, sous contraception ou en post-partum, présente une céphalée progressive, parfois des crises ou un déficit.",
+     "geste": "Le médecin demande l'angio-IRM veineuse, anticoagule par énoxaparine puis relais oral et traite les crises par lévétiracétam.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un caillot occlut les sinus duraux.",
+      "cascade": "La résorption du LCR se bloque et la stase crée un œdème hémorragique.",
+      "consequence_cible": "L'hypertension intracrânienne et l'infarctus veineux menacent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS et Recommandations ESO/SSN",
+      "colonnes": [
+       "Phase et contexte clinique",
+       "Traitement anticoagulant de 1re ligne",
+       "Relais, durée et traitements associés",
+       "Erreurs critiques proscrites"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë hospitalière (J1 à J5–J14)",
+        "Énoxaparine 1 mg/kg SC 2x/j (ou HNF IV continue cible TCA 2x si chirurgie possible ou DFG < 30 mL/min)",
+        "Maintien 5 à 14 jours en Stroke Unit ; arrêt immédiat des œstroprogestatifs ; ATB IV si cause ORL.",
+        "Zéro altéplase protocole EP ; zéro bas de compression EP ; zéro report pour infarctus hémorragique."
+       ],
+       [
+        "Relais oral standard hors SAPL et grossesse",
+        "Dabigatran 150 mg 2x/j PO, ou rivaroxaban 20 mg/j PO, ou apixaban 5 mg 2x/j PO, ou AVK INR 2–3",
+        "Durée 3–6 mois si facteur transitoire (pilule/infection), 6–12 mois si idiopathique, à vie si récidive.",
+        "Ne pas débuter AOD sans phase parentérale initiale ou hors évaluation neurologique spécialisée."
+       ],
+       [
+        "Syndrome des antiphospholipides ou grossesse/allaitement",
+        "AVK (acénocoumarol ou phenprocoumone cible INR 2–3) si SAPL ; HBPM thérapeutique si grossesse",
+        "Prophylaxie HBPM durant toute la grossesse future et les 6 semaines du post-partum.",
+        "Proscrire formellement les AOD dans le SAPL triple positif et pendant la grossesse."
+       ],
+       [
+        "Crises épileptiques et menace visuelle d'HTIC",
+        "Lévétiracétam 500–1000 mg 2x/j PO/IV si crise aiguë ; acétazolamide si menace visuelle sans effet de masse",
+        "Craniectomie décompressive si engagement ; thrombectomie endovasculaire si aggravation réfractaire.",
+        "Éviter carbamazépine/phénytoïne (interactions AOD/AVK) ; aucune prophylaxie antiépileptique sans crise."
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "dissection",
+     "type": "rouge",
+     "label": "Dissection carotidienne ou vertébrale",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une céphalée ou cervicalgie unilatérale avec Claude Bernard-Horner impose l'angio-IRM.",
+     "si": "Le patient ressent une douleur cervicale ou céphalique unilatérale, avec ptosis et myosis, parfois un déficit.",
+     "geste": "Le médecin demande l'angio-IRM, adresse pour thrombolyse en cas d'AVC et prescrit l'aspirine pour la dissection locale.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une déchirure intimale crée un hématome pariétal.",
+      "cascade": "L'hématome comprime le plexus sympathique et réduit le flux.",
+      "consequence_cible": "L'AVC ischémique survient par embolie ou occlusion."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS et Recommandations ESO/Swiss Stroke",
+      "colonnes": [
+       "Phase clinique ou situation cible",
+       "Traitement antithrombotique et antalgique validé",
+       "Relais, durée et réévaluation",
+       "Contre-indications et erreurs proscrites"
+      ],
+      "lignes": [
+       [
+        "AVC ischémique aigu constitué (< 4,5 h ou occlusion proximale)",
+        "Thrombolyse IV par altéplase 0,9 mg/kg (max 90 mg) et/ou thrombectomie mécanique si éligible après imagerie sans hémorragie",
+        "Relais antithrombotique débuté à H24 après contrôle imagerie excluant transformation hémorragique.",
+        "Ne pas différer l'alerte Stroke Unit ; contrôler TA < 185/110 mmHg avant thrombolyse."
+       ],
+       [
+        "Dissection extracrânienne locale ou AVC mineur sans hémorragie",
+        "Aspirine 300 mg charge puis 100 mg/j PO (ou clopidogrel 75 mg/j ; bithérapie courte 21 j possible si AIT/AVC mineur) OU anticoagulation HBPM/HNF puis AVK INR 2–3",
+        "Poursuite pendant 3 à 6 mois jusqu'à angio-IRM de contrôle évaluant la recanalisation.",
+        "Exclure d'abord toute hémorragie sous-arachnoïdienne si extension intracrânienne."
+       ],
+       [
+        "Antalgie céphalique et cervicale aiguë sûre",
+        "Paracétamol 1 g jusqu'à 4 fois par jour PO ou IV (maximum 4 g par jour) et repos relatif en Stroke Unit",
+        "Éviter AINS si anticoagulation ou infarctus récent ; surveiller tolérance hépatique.",
+        "INTERDICTION ABSOLUE des triptans (sumatriptan) et dérivés ergotés vasoconstricteurs."
+       ],
+       [
+        "Suivi à 3–6 mois et prévention long cours",
+        "Contrôle par angio-IRM cervicale : arrêt ou relais par aspirine 100 mg/j au long cours si sténose résiduelle, pseudo-anévrisme ou antécédent d'AVC",
+        "Contrôle strict HTA si dysplasie fibromusculaire ; arrêt tabac.",
+        "Proscrire à vie les manipulations cervicales ; aucune prescription d'ostéoporose hors sujet."
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "glaucome",
+     "type": "rouge",
+     "label": "Glaucome aigu par fermeture de l'angle",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une douleur périorbitaire avec œil rouge et pupille semi-dilatée aréactive impose l'hypotonisant immédiat.",
+     "si": "Le patient présente une douleur oculaire et frontale, un œil rouge, une baisse de vision et des vomissements.",
+     "geste": "Le médecin administre l'acétazolamide, les collyres hypotonisants puis myotiques, et adresse en ophtalmologie pour iridotomie au laser.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La semi-mydriase bloque la pupille contre le cristallin.",
+      "cascade": "L'iris périphérique ferme l'angle irido-cornéen.",
+      "consequence_cible": "La pression oculaire monte et le nerf optique s'ischémie."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Étape thérapeutique urgente",
+       "Traitement de première intention et posologie suisse",
+       "Escalade, alternatives et durée",
+       "Vigilance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Traitement systémique hypotonisant immédiat",
+        "Acétazolamide 500 mg IV lente (ou PO si absence de vomissements) puis 250 mg PO toutes les 6 heures pendant 24 à 48 heures.",
+        "Relais ou ajout de mannitol 20 % IV à 1–1,5 g/kg sur 30–60 minutes si PIO supérieure à 50 mmHg ou baisse insuffisante.",
+        "Écarter allergie sévère aux sulfamides pour acétazolamide et insuffisance cardiaque ou anurie pour mannitol."
+       ],
+       [
+        "Collyres hypotonisants et myotiques séquentiels",
+        "Timolol 0,5 % 1 goutte et apraclonidine 0,5–1 % 1 goutte immédiatement ; puis pilocarpine 1–2 % 1 goutte toutes les 15–30 minutes dès amorce de baisse de PIO.",
+        "Ajout possible de brimonidine, dorzolamide ou latanoprost ; poursuite pilocarpine 3–4 fois/jour jusqu'à l'iridotomie.",
+        "Vérifier absence d'asthme, BPCO sévère ou BAV pour timolol ; ne pas forcer la pilocarpine sur PIO très haute."
+       ],
+       [
+        "Antalgie et antiémétiques sûrs en urgence",
+        "Décubitus dorsal, paracétamol 1 g IV toutes les 6 heures et ondansétron 4 mg IV toutes les 8 heures.",
+        "Titration morphinique prudente en surveillance continue uniquement si douleur réfractaire.",
+        "Proscrire scrupuleusement scopolamine, antihistaminiques anticholinergiques et métoclopramide atropinique."
+       ],
+       [
+        "Traitement curatif définitif et post-laser",
+        "Iridotomie périphérique au laser Nd:YAG sur l'œil atteint dès éclaircissement cornéen et iridotomie préventive sur l'œil controlatéral.",
+        "Collyre corticoïde 4 fois/jour pendant 5–7 jours post-laser ; phacoémulsification précoce si cataracte intumescente ou iridectomie chirurgicale si échec.",
+        "Contrôler PIO à 1–2 heures, 24 heures et 1 semaine ; maintenir l'interdiction des anticholinergiques avant perméabilité."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Céphalées secondaires subaiguës",
+   "question": "Une hypertension intracrânienne ou une hypotension du LCR expliquent-elles la céphalée ?",
+   "noeuds": [
+    {
+     "id": "tumeur",
+     "type": "profil",
+     "label": "Tumeur cérébrale",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une céphalée progressive, matinale, avec vomissements ou crise épileptique impose l'imagerie cérébrale.",
+     "si": "Le patient présente une céphalée qui s'aggrave sur des semaines, pire le matin, parfois avec déficit ou crise.",
+     "geste": "Le médecin demande l'IRM, prescrit la dexaméthasone en cas d'œdème symptomatique, le lévétiracétam en cas de crise, et adresse en neuro-oncologie.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une masse occupe l'espace intracrânien.",
+      "cascade": "La compensation liquidienne s'épuise et l'œdème vasogénique s'ajoute.",
+      "consequence_cible": "La pression intracrânienne monte jusqu'à l'engagement."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Indication clinique",
+       "Traitement de 1re ligne et posologie suisse",
+       "Escalade et durée",
+       "Contre-indications et suivi"
+      ],
+      "lignes": [
+       [
+        "Œdème vasogénique tumoral symptomatique",
+        "Dexaméthasone (Fortecortin) 8 à 10 mg IV en charge puis 8 à 16 mg/j PO/IV (dernière prise avant 16 h).",
+        "Forme modérée : 4–8 mg/j ; décroissance progressive sur 2–3 semaines dès décompression ou radiothérapie.",
+        "Éviter si asymptomatique ou avant biopsie de lymphome ; IPP si risque ulcéreux ; Bactrim si > 4 semaines."
+       ],
+       [
+        "Crise épileptique tumorale avérée",
+        "Lévétiracétam (Keppra) 500 mg PO ou IV 2 fois par jour (charge 20–60 mg/kg IV si état de mal).",
+        "Escalade jusqu'à 1500 mg 2 fois/j ; 2e ligne non inductrice : lacosamide 50–200 mg 2 fois/j ou lamotrigine.",
+        "Aucune prophylaxie primaire sans crise ; adapter au DFG si < 80 mL/min ; éviter phénytoïne et carbamazépine."
+       ],
+       [
+        "Traitement antitumoral gliome malin (Stupp)",
+        "Résection neurochirurgicale maximale sécuritaire + radiothérapie 60 Gy et témozolomide 75 mg/m2/j.",
+        "Suivi de 6 cycles adjuvants de témozolomide 150–200 mg/m2/j 5 jours sur 28 + antiemétique ondansétron.",
+        "Surveiller NFS hebdomadaire (thrombopénie/neutropénie) et distinguer pseudo-progression IRM."
+       ],
+       [
+        "Métastases cérébrales limitées ou récidive œdémateuse",
+        "Radiochirurgie stéréotaxique Gamma Knife ou exérèse si lésion unique volumineuse accessible.",
+        "Thérapies ciblées ou immunothérapie selon mutation ; bévacizumab en récidive cortico-dépendante.",
+        "Écarter bévacizumab si chirurgie < 28 j ou hémorragie active ; surveiller TVP et embolie pulmonaire."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "htii",
+     "type": "profil",
+     "label": "Hypertension intracrânienne idiopathique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une céphalée avec œdème papillaire chez une femme jeune obèse fait évoquer une hypertension intracrânienne idiopathique après exclusion d'une thrombose.",
+     "si": "Une femme jeune en surpoids présente céphalées quotidiennes, éclipses visuelles et acouphène pulsatile.",
+     "geste": "Le médecin exclut la thrombose veineuse, mesure la pression d'ouverture, prescrit l'acétazolamide, arrête les inducteurs et encourage la perte de poids.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La résorption du LCR diminue aux granulations arachnoïdiennes.",
+      "cascade": "L'obésité élève la pression veineuse centrale.",
+      "consequence_cible": "La pression intracrânienne comprime le nerf optique."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Ligne thérapeutique",
+       "Molécule et posologie suisse",
+       "Escalade et durée",
+       "Contre-indications et suivi"
+      ],
+      "lignes": [
+       [
+        "1re intention médicale",
+        "Acétazolamide (Diamox) débuté à 250 mg PO 2 fois/j, paliers de 250 mg tous les 3 à 7 jours.",
+        "Cible 1000 à 2000 mg/j en 2 prises (jusqu'à 4000 mg/j si forme sévère tolérée) ; maintien 6 à 12 mois après rémission.",
+        "Contre-indiqué si allergie sulfamidés, IR/IH sévère, hypokaliémie, acidose ou 1er trimestre grossesse ; suivre K+, bicarbonates."
+       ],
+       [
+        "Mesure de fond curative et arrêt inducteurs",
+        "Arrêt immédiat tétracyclines, isotrétinoïne, vitamine A ; perte pondérale cible de 5 à 10 pour cent du poids initial.",
+        "Si obésité morbide réfractaire à 6–12 mois : discussion de chirurgie bariatrique ; éviter corticoïdes au long cours.",
+        "Contrôle mensuel du poids et maintien à long terme pour prévenir les rechutes."
+       ],
+       [
+        "2e ligne ou intolérance acétazolamide",
+        "Topiramate débuté à 25 mg le soir, paliers hebdomadaires de 25 mg jusqu'à 50 à 100 mg 2 fois/j.",
+        "Adjuvant possible : furosémide 20 à 40 mg/j sous surveillance stricte du potassium ; antalgie migraineuse hors molécules orexigènes.",
+        "Alerte tératogène majeure Swissmedic : contraception fiable obligatoire ; interaction pilule à >= 200 mg/j ; risque glaucome aigu."
+       ],
+       [
+        "3e ligne interventionnelle ou chirurgicale",
+        "PL évacuatrices uniquement en pont temporaire d'urgence ; dérivation lombo/ventriculo-péritonéale ou fenestration gaines optiques.",
+        "Alternative ciblée : stenting du sinus veineux transverse si sténose et gradient veineux > 8–10 mmHg documenté.",
+        "Consentement éclairé article 16 CC ; surveillance perméabilité shunt et double antiagrégation après stent."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "postpl",
+     "type": "profil",
+     "label": "Céphalée post-ponction lombaire",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une céphalée orthostatique après une ponction lombaire signe une fuite de LCR.",
+     "si": "Le patient ressent une céphalée en position debout qui disparaît couché, quelques jours après une ponction ou une péridurale.",
+     "geste": "Le médecin conseille repos et hydratation, traite les nausées et propose un blood patch si la céphalée persiste.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le LCR fuit par la brèche durale.",
+      "cascade": "L'encéphale descend et tire sur les veines et les méninges.",
+      "consequence_cible": "La douleur apparaît debout et cède couché."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Palier clinique retenu",
+       "Traitement de première intention et posologie suisse",
+       "Escalade, alternatives et durée",
+       "Vigilance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Céphalée post-ponction modérée des 48 premières heures",
+        "Repos relatif selon le confort, hydratation orale de 2 à 2,5 litres par jour, paracétamol 1 g toutes les 6 heures PO (max 4 g par jour) et caféine orale 200 à 300 mg 1 à 2 fois par jour.",
+        "Ajout ponctuel d'ibuprofène 400 mg 3 fois par jour PO pendant 48 à 72 heures si douleur insuffisamment soulagée.",
+        "Limiter la caféine sous 300 mg par jour en cas d'allaitement et proscrire les opioïdes forts."
+       ],
+       [
+        "Nausées ou intolérance digestive associée",
+        "Ondansétron 4 mg PO ou IV lente toutes les 8 heures au besoin avec hydratation IV par NaCl 0,9 % si apports oraux impossibles.",
+        "Passage en hôpital de jour pour réhydratation brève puis préparation directe au blood patch.",
+        "Éviter le métoclopramide chez la jeune femme en raison du risque de dystonie aiguë."
+       ],
+       [
+        "Persistance au-delà de 48 à 72 heures ou forme sévère invalidante",
+        "Blood patch épidural autologue aseptique injectant 15 à 20 mL de sang veineux autologue dans l'espace épidural.",
+        "Décubitus dorsal strict 1 à 2 heures après le geste ; second blood patch si échec partiel ou récidive précoce.",
+        "Contre-indiqué si fièvre, infection locale, thrombopénie ou anticoagulant actif non interrompu."
+       ],
+       [
+        "Forme chronique ou hypotension spontanée résistante",
+        "IRM cérébrale puis recherche du site de fuite rachidienne pour blood patch ciblé sous guidage scanographique.",
+        "Relais spécialisé vers colle biologique ou réparation microchirurgicale si brèche sur ostéophyte prouvée.",
+        "Surveiller l'apparition d'hypertension intracrânienne de rebond dans les jours suivant la fermeture."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Céphalées primaires et locales",
+   "question": "Une céphalée primaire, une névralgie, une cause cervicale ou sinusienne ou un abus d'antalgiques expliquent-ils la douleur ?",
+   "noeuds": [
+    {
+     "id": "avf",
+     "type": "profil",
+     "label": "Algie vasculaire de la face",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des crises orbitaires atroces à heure fixe avec larmoiement homolatéral signent une algie vasculaire de la face.",
+     "si": "Un homme présente des crises unilatérales orbitaires de courte durée, nocturnes, avec larmoiement, rhinorrhée et agitation.",
+     "geste": "Le médecin donne l'oxygène pur au masque, prescrit une prednisone de pont, débute le vérapamil et évalue l'idéation suicidaire.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'hypothalamus postérieur s'active de façon rythmique.",
+      "cascade": "Le réflexe trigémino-parasympathique déclenche les signes autonomes.",
+      "consequence_cible": "La douleur extrême survient en salves."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Traitement de 1re ligne et posologie suisse",
+       "Escalade, relais et durée totale",
+       "Contre-indications et vigilance"
+      ],
+      "lignes": [
+       [
+        "Crise aiguë en salve (urgence immédiate)",
+        "Oxygène pur au masque haute concentration 12–15 L/min pendant 15 min ET ou Sumatriptan 6 mg SC en stylo auto-injecteur",
+        "Relais nasal possible (zolmitriptan 5 mg ou sumatriptan 20 mg) si refus d'injection ; jamais de triptans oraux trop lents.",
+        "Sumatriptan contre-indiqué si coronaropathie, AVC, artériopathie ou HTA non contrôlée (utiliser oxygène seul) ; max 2 injections de 6 mg/24 h."
+       ],
+       [
+        "Traitement de pont en début de salve",
+        "Prednisone 60–100 mg PO le matin pendant 5 jours puis décroissance progressive sur 10–14 jours OU bloc du grand nerf occipital homolatéral",
+        "Couvre le délai d'action de 2 semaines du vérapamil ; arrêt de la prednisone dès installation de l'effet du fond.",
+        "Vérifier absence de diabète décompensé, infection évolutive ou ulcère gastrique actif."
+       ],
+       [
+        "Traitement de fond de 1re ligne",
+        "Vérapamil (Isoptin) débuté à 240 mg/j PO puis augmenté par paliers de 80 mg toutes les 2 semaines jusqu'à 240–720 mg/j",
+        "Maintien pendant toute la salve puis sevrage progressif après 2–3 semaines sans crise en forme épisodique.",
+        "ECG OBLIGATOIRE avant et à chaque palier (risque BAV) ; proscrire association avec bêtabloquant ; surveiller constipation."
+       ],
+       [
+        "Forme chronique réfractaire ou intolérance au vérapamil",
+        "Lithium (Quilonorm Retard, cible lithiémie 0,6–1,0 mmol/L) ou Topiramate 50–200 mg/j après avis neurologique spécialisé",
+        "Discuter neurostimulation du nerf occipital ou anti-CGRP selon protocole neurologique tertiaire ; arrêt strict de l'alcool.",
+        "Surveiller lithiémie, créatinine et TSH sous lithium ; contraception obligatoire sous topiramate."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "trijumeau",
+     "type": "profil",
+     "label": "Névralgie du trijumeau",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des décharges électriques faciales déclenchées par le toucher signent une névralgie du trijumeau.",
+     "si": "Le patient ressent des douleurs fulgurantes de quelques secondes dans un territoire du V, déclenchées par la mastication ou le rasage.",
+     "geste": "Le médecin prescrit la carbamazépine ou l'oxcarbazépine, demande l'IRM et adresse pour décompression si le traitement échoue.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un conflit vasculaire démyélinise la racine du trijumeau.",
+      "cascade": "Les axones dénudés créent des courts-circuits éphaptiques.",
+      "consequence_cible": "Un simple toucher déclenche une décharge douloureuse."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Ligne thérapeutique et contexte",
+       "Molécule et posologie suisse",
+       "Escalade et durée de traitement",
+       "Contre-indications et surveillance"
+      ],
+      "lignes": [
+       [
+        "1re intention : carbamazépine",
+        "Tegretol débuté à 100 mg PO 2 fois par jour, paliers de 100 à 200 mg tous les 3 à 7 jours.",
+        "Entretien 400 à 1200 mg/j en 2 à 3 prises ; maintien 6 à 12 mois après rémission avant sevrage lent.",
+        "Écarter BAV 2e-3e degré, porphyrie, HLA-B*1502 ; surveiller Na+, NFS, ASAT/ALAT et CYP3A4."
+       ],
+       [
+        "1re intention alternative : oxcarbazépine",
+        "Trileptal débuté à 150 mg PO 2 fois par jour, paliers de 150 à 300 mg par semaine.",
+        "Entretien 600 à 1800 mg/j en 2 prises ; préférée si polymédication sous AOD ou statines.",
+        "Risque élevé d'hyponatrémie SIADH : contrôler Na+ à 2–4 semaines et à chaque palier."
+       ],
+       [
+        "Crise aiguë hospitalière et 2e ligne",
+        "Fosphénytoïne ou lidocaïne IV sous monitoring ; relais ou ajout lamotrigine 25 à 400 mg/j, prégabaline 150 à 600 mg/j ou baclofène 40 à 80 mg/j.",
+        "Titration très lente de lamotrigine sur 6 à 8 semaines ; adaptation prégabaline au DFG.",
+        "Surveiller éruption cutanée sous lamotrigine et sédation sous baclofène ou prégabaline."
+       ],
+       [
+        "3e ligne chirurgicale si réfractaire",
+        "Décompression microvasculaire de Jannetta si conflit IRM chez patient opérable.",
+        "Sinon thermocoagulation du ganglion de Gasser, ballonnet percutané ou radiochirurgie Gamma Knife.",
+        "Évaluer risque d'hypoesthésie faciale ou kératite ; effet du Gamma Knife différé de 4 à 8 semaines."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    },
+    {
+     "id": "migraine",
+     "type": "profil",
+     "label": "Migraine sans ou avec aura",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une céphalée pulsatile récidivante avec nausées et photophobie, parfois précédée d'une aura, signe une migraine.",
+     "si": "Le patient présente des crises de quelques heures, unilatérales, aggravées par l'effort, avec phonophobie.",
+     "geste": "Le médecin traite la crise par ibuprofène ou triptan et propose une prophylaxie par propranolol ou amitriptyline si les crises sont fréquentes.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le système trigémino-vasculaire libère du CGRP.",
+      "cascade": "La vasodilatation et l'inflammation méningée s'installent ; l'aura reflète une dépression corticale envahissante.",
+      "consequence_cible": "La douleur pulsatile et les signes associés apparaissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Traitement de 1re ligne et posologie suisse",
+       "Escalade, relais et durée totale",
+       "Contre-indications et vigilance"
+      ],
+      "lignes": [
+       [
+        "Crise migraineuse légère à modérée (< 1 h)",
+        "Ibuprofène 400–600 mg PO (max 3×/j, durée courte <= 5 j avec oméprazole 20 mg/j si risque gastrique) ou Naproxène 500–550 mg PO",
+        "Paracétamol 1 g PO/IV (max 4 g/j) si grossesse ou intolérance aux AINS ; ajouter métoclopramide 10 mg PO si nausées.",
+        "Hors insuffisance rénale et grossesse pour AINS ; limiter sous 15 jours par mois pour éviter la CAM."
+       ],
+       [
+        "Crise modérée à sévère ou échec AINS",
+        "Sumatriptan 50–100 mg PO ou 6 mg SC (ou Zolmitriptan 2,5–5 mg PO / Rizatriptan 10 mg PO) dès le début de la céphalée",
+        "Renouvelable 1 fois à 2 h si récurrence ; associer AINS + triptan si besoin. Limiter à moins de 10 jours par mois.",
+        "Contre-indiqué si coronaropathie, AVC, artériopathie ou HTA non contrôlée ; attendre fin de l'aura."
+       ],
+       [
+        "Prophylaxie 1re ligne (>= 4 jours/mois)",
+        "Propranolol 40–160 mg/j PO (titration progressive) ou Amitriptyline 10–75 mg/j le soir ou Topiramate 50–100 mg/j ou Candésartan 8–16 mg/j",
+        "Évaluer efficacité sur agenda après 8 à 12 semaines (objectif baisse >= 50 %) et maintenir 6 à 12 mois avant réévaluation.",
+        "Propranolol interdit si asthme/BAV ; topiramate tératogène interdit sans contraception efficace ; réduire rizatriptan à 5 mg sous propranolol."
+       ],
+       [
+        "Migraine réfractaire ou échec >= 2 prophylaxies",
+        "Anticorps anti-CGRP (Érénumab 70–140 mg, Frémanézumab 225 mg, Galcanézumab 120 mg SC/mois) ou Gépant oral (Rimégépant 75 mg)",
+        "Prescription par neurologue selon critères OFSP et agenda sur 3 mois ; réévaluation EVA à H1/J7 lors de crise aiguë.",
+        "Jamais de morphine titrée ni opioïdes en crise ; surveiller constipation sous érénumab et risque tératogène."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "tension",
+     "type": "profil",
+     "label": "Céphalée de tension",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une céphalée bilatérale en étau, non aggravée par l'effort, signe une céphalée de tension.",
+     "si": "Le patient ressent une pression bilatérale d'intensité légère à modérée, sans nausées.",
+     "geste": "Le médecin prescrit paracétamol ou ibuprofène ponctuels et l'amitriptyline en cas de forme chronique.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les nocicepteurs myofasciaux péricrâniens se sensibilisent.",
+      "cascade": "La convergence trigémino-cervicale entretient la douleur.",
+      "consequence_cible": "La forme chronique s'accompagne d'une sensibilisation centrale."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Palier et situation clinique",
+       "Traitement de 1re ligne et posologie suisse",
+       "Escalade, relais et durée totale",
+       "Contre-indications et vigilance"
+      ],
+      "lignes": [
+       [
+        "Crise aiguë ponctuelle (1re ligne)",
+        "Paracétamol (Dafalgan, AIPS 46206) 500 à 1000 mg PO en prise unique ou Ibuprofène (Brufen) 400 mg PO au repas",
+        "Relais possible vers naproxène 275–550 mg PO ; limiter impérativement toute prise aiguë à moins de 10 à 15 jours par mois.",
+        "Vérifier fonction hépatique pour paracétamol ; proscrire AINS en cas d'insuffisance rénale ou de grossesse."
+       ],
+       [
+        "Crise avec risque digestif sous AINS",
+        "Ibuprofène 400 mg PO ponctuel associé à Oméprazole (Antramups) 20 mg PO le matin les jours de traitement",
+        "Privilégier le paracétamol ou l'huile de menthe poivrée topique 10 % sur les tempes si intolérance gastrique.",
+        "Ne jamais prescrire d'opioïdes ni d'associations caféinées ou codéinées en première ou deuxième ligne."
+       ],
+       [
+        "Forme chronique supérieure à 15 jours par mois (fond)",
+        "Amitriptyline (Saroten) débutée à 10 mg PO le soir puis augmentée par paliers de 10 mg jusqu'à 25–50 mg par jour",
+        "Évaluation d'efficacité à 8–12 semaines ; maintien 6 à 12 mois si réponse favorable puis sevrage lent. En 2e ligne : mirtazapine 15–30 mg ou venlafaxine 75–150 mg.",
+        "ECG préalable recommandé après 50 ans ; contre-indiquée si glaucome à angle fermé, trouble de conduction ou rétention urinaire."
+       ],
+       [
+        "Dépassement du seuil mensuel (risque d'abus)",
+        "Arrêt complet de l'escalade antalgique dès 10 à 15 jours de prise mensuelle et analyse immédiate de l'agenda",
+        "Mise en place simultanée d'une prophylaxie par amitriptyline et sevrage encadré en cas de céphalée par abus médicamenteux constituée.",
+        "Réévaluation programmée à 2–3 mois via l'agenda des céphalées entre médecin de famille et physiothérapeute."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "cervico",
+     "type": "profil",
+     "label": "Céphalée cervicogénique et sinusite aiguë",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une douleur occipitale déclenchée par les mouvements du cou ou une douleur faciale avec rhinorrhée purulente orientent vers une cause cervicale ou sinusienne.",
+     "si": "Le patient ressent une douleur unilatérale partant de la nuque, ou une douleur faciale avec obstruction nasale.",
+     "geste": "Le médecin prescrit physiothérapie cervicale et antalgie courte, ou lavages nasaux et amoxicilline en cas de sinusite bactérienne.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les afférences C1 à C3 ou l'obstruction ostiale génèrent la douleur.",
+      "cascade": "Elles convergent vers le noyau spinal du trijumeau ou créent une stase sécrétoire.",
+      "consequence_cible": "La douleur se projette vers la tête ou la face."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Escalade et Durée",
+      "colonnes": [
+       "Indication clinique",
+       "Traitement de 1re ligne et posologie suisse",
+       "Escalade et durée",
+       "Contre-indications et sécurité"
+      ],
+      "lignes": [
+       [
+        "Rhinosinusite aiguë virale non compliquée",
+        "Lavages nasaux NaCl 0,9 pour cent pluriquotidiens + paracétamol 1 g 3 à 4 fois/j (max 4 g/j).",
+        "Si symptômes > 7–10 j ou terrain allergique : mométasone intranasale 100 µg par narine 1 à 2 fois/j pendant 2 à 4 semaines.",
+        "Limiter xylométazoline à 5–7 jours au maximum ; exclure AINS si DFG < 30 mL/min, ulcère ou 3e trimestre grossesse."
+       ],
+       [
+        "Rhinosinusite aiguë bactérienne (< 10–15 pour cent)",
+        "Amoxicilline (Clamoxyl) 1 g PO 3 fois/j pendant 5 à 7 jours.",
+        "Si échec à 48–72 h, diabète ou foyer dentaire : co-amoxicilline 875/125 mg PO 2 fois/j 5–7 j ; allergie pénicilline : doxycycline 100 mg 2 fois/j.",
+        "Adapter si DFG < 30 mL/min ; éviter macrolides et fluoroquinolones en 1re intention."
+       ],
+       [
+        "Céphalée cervicogénique aiguë et subaiguë",
+        "Physiothérapie cervicale active immédiate + antalgie courte par paracétamol 1 g ou ibuprofène 400 mg 3 fois/j 3 à 5 jours.",
+        "Si contracture nocturne sévère : tizanidine 2 à 4 mg le soir durant 3–5 jours ; si chronique : amitriptyline 10–25 mg le soir.",
+        "Proscrire manipulations cervicales brusques à haute vélocité et éviter opioïdes ou benzodiazépines au long cours."
+       ],
+       [
+        "Céphalée cervicogénique chronique réfractaire",
+        "Poursuite du programme d'auto-exercices cervicaux profonds et réaménagement ergonomique.",
+        "2e ligne après 6–12 semaines d'échec : bloc anesthésique diagnostique puis infiltration facettaire C2-C3 guidée.",
+        "Écarter instabilité cervicale et recueillir consentement éclairé selon article 16 CC."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "cam",
+     "type": "profil",
+     "label": "Céphalée par abus médicamenteux",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une céphalée quotidienne chez un patient qui prend des antalgiques plus de 10 à 15 jours par mois signe un abus médicamenteux.",
+     "si": "Le patient migraineux ou tendu prend des triptans, des antalgiques ou des opioïdes presque tous les jours.",
+     "geste": "Le médecin arrête brutalement triptans et antalgiques simples, sèvre progressivement les opioïdes et prévient le rebond.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La prise répétée d'antalgiques sensibilise les voies centrales.",
+      "cascade": "Le CGRP augmente et les contrôles inhibiteurs descendants s'effondrent.",
+      "consequence_cible": "Le seuil douloureux s'abaisse et la céphalée devient quotidienne."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS, Sevrage et Prophylaxie",
+      "colonnes": [
+       "Étape et situation clinique",
+       "Protocole de sevrage et posologie suisse",
+       "Traitement de fond simultané et pont court",
+       "Contre-indications et vigilance"
+      ],
+      "lignes": [
+       [
+        "CAM sur triptans, paracétamol ou ibuprofène (1re ligne)",
+        "Arrêt brutal complet immédiat dès J1 de sumatriptan, ibuprofène ou paracétamol ; proscrire toute reprise en crise de rebond",
+        "Instauration simultanée à J1 : Topiramate 25–100 mg/j ou Amitriptyline 10–75 mg/j le soir ou Propranolol 40–160 mg/j (si migraine).",
+        "Ne pas prescrire paracétamol 1 g, ibuprofène 400–600 mg, sumatriptan ni morphine titrée contre la céphalée de rebond."
+       ],
+       [
+        "CAM sur opioïdes (morphine, tramadol, codéine) ou combinés",
+        "Sevrage progressif par paliers décroissants sur 2 à 4 semaines (en ambulatoire très rapproché ou hospitalisation neurologique)",
+        "Instauration simultanée du traitement de fond adapté + soutien psychologique structuré et éducation du cercle vicieux.",
+        "Surveiller signes végétatifs de sevrage et dépister une dépression ou une dépendance associée."
+       ],
+       [
+        "Rebond douloureux transitoire (semaines 1 et 2)",
+        "Information anticipée + pont court optionnel par Prednisone 50–60 mg/j PO 3 jours puis décroissance sur 5–7 jours au total",
+        "Métoclopramide 10 mg PO (max 3×/j, <= 5 jours) si nausées de sevrage ; suivi médical rapproché à J7 et sur le mois.",
+        "Prednisone contre-indiquée si infection active, diabète décompensé ou ulcère gastrique évolutif ; surveiller drapeaux rouges."
+       ],
+       [
+        "Migraine réfractaire post-sevrage ou échec prophylaxie orale",
+        "Maintien strict des traitements de crise sous 8–10 jours par mois après les 2 premiers mois d'amélioration",
+        "Anticorps anti-CGRP (Érénumab 70–140 mg, Frémanézumab 225 mg ou Galcanézumab 120 mg SC/mois) via neurologue selon critères OFSP.",
+        "Topiramate interdit sans contraception fiable ; propranolol interdit si asthme ou BAV ; ECG avant amitriptyline > 50 ans."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "pas de drapeau aigu"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "imagerie normale"
+  },
+  {
+   "de": "hsa",
+   "vers": "hip",
+   "type": "transverse",
+   "label": "déficit focal"
+  },
+  {
+   "de": "hsa",
+   "vers": "meningite",
+   "type": "transverse",
+   "label": "fièvre"
+  },
+  {
+   "de": "tvc",
+   "vers": "htii",
+   "type": "transverse",
+   "label": "angio-IRM veineuse"
+  },
+  {
+   "de": "horton",
+   "vers": "glaucome",
+   "type": "transverse",
+   "label": "œil rouge"
+  },
+  {
+   "de": "dissection",
+   "vers": "avf",
+   "type": "transverse",
+   "label": "Horner"
+  },
+  {
+   "de": "tumeur",
+   "vers": "htii",
+   "type": "transverse",
+   "label": "imagerie"
+  },
+  {
+   "de": "postpl",
+   "vers": "tvc",
+   "type": "retour",
+   "label": "perte d'orthostatisme"
+  },
+  {
+   "de": "migraine",
+   "vers": "cam",
+   "type": "suite",
+   "label": "prises répétées"
+  },
+  {
+   "de": "tension",
+   "vers": "cam",
+   "type": "suite",
+   "label": "prises répétées"
+  },
+  {
+   "de": "avf",
+   "vers": "trijumeau",
+   "type": "transverse",
+   "label": "signes autonomes"
+  },
+  {
+   "de": "cervico",
+   "vers": "migraine",
+   "type": "transverse",
+   "label": "congestion nasale"
+  },
+  {
+   "de": "migraine",
+   "vers": "hsa",
+   "type": "retour",
+   "label": "coup de tonnerre"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

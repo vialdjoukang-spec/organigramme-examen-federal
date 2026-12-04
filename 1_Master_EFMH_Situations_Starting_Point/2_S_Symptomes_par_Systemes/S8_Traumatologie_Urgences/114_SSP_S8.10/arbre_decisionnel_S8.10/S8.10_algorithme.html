@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithme S8.10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#eef6fc;--carte:#fff;--encre:#1d2733;--doux:#5b6b7c;--trait:#c9d8e6;--bleu:#2563a8;--bleu-f:#e7f0fb;
+--vert:#23855a;--vert-f:#e8f6ee;--rouge:#c62f3a;--rouge-f:#fdecee;--or:#b7791f;--or-f:#fdf5e4;--violet:#7048a8;--violet-f:#f2ecfa;--gris:#7f8c99;
+--ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);--r:12px}
+*{box-sizing:border-box}
+html,body{overflow-x:clip;margin:0;background:var(--fond);color:var(--encre);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,.titre-f{font-family:Fraunces,Georgia,serif;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 22px}
+.tete{max-width:1240px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+.regle{font-size:12.5px;color:var(--doux);flex:1 1 360px}
+.onglets{max-width:1240px;margin:8px auto 0;display:flex;gap:8px;flex-wrap:wrap}
+.onglet{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left}
+.onglet b{display:block;font-size:13.5px}.onglet span{color:var(--doux);font-size:12px}
+.onglet[aria-selected="true"]{border-color:var(--bleu);box-shadow:0 0 0 2px var(--bleu) inset;background:var(--bleu-f)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 90px}
+.vue{display:none}.vue.active{display:block}
+.btn{font:inherit;font-size:13px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn:hover{border-color:var(--bleu)}
+.btn.oui{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:700;min-width:110px}
+.btn.non{background:#5b6b7c;border-color:#5b6b7c;color:#fff;font-weight:700;min-width:110px}
+.btn.choix{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+.intro{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 16px;margin:0 0 16px;font-size:13.5px;color:var(--doux)}
+.intro b{color:var(--encre)}
+/* ---------- bulle de survol ---------- */
+#bulle{position:fixed;z-index:60;pointer-events:none;background:#1d2733;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:9px;max-width:340px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+[data-bulle]{cursor:help}
+/* ---------- fenêtre centrale (fiche) ---------- */
+#voile{position:fixed;inset:0;background:rgba(20,35,50,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#fiche{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:calc(100vh - 60px);overflow:auto;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+#fiche h2{margin:0 0 4px;font-size:20px}
+#fiche .meta{color:var(--doux);font-size:12.5px;margin-bottom:12px}
+#fiche h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);margin:16px 0 6px}
+#fiche p{margin:0 0 8px}
+#fiche .x{position:absolute;right:14px;top:12px}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:13px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 11px;margin:0 0 8px;font-size:13px;background:#fbfdff}
+.rxl div{margin:3px 0}.rxl span{display:block;font-size:10.5px;font-weight:700;color:var(--rouge);text-transform:uppercase;letter-spacing:.04em}
+.sansrx{font-size:12.5px;color:var(--or);background:var(--or-f);border-radius:8px;padding:6px 10px}
+
+/* ================= VERSION A : dialogue ================= */
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.fil{display:flex;flex-direction:column;gap:10px}
+.passe{background:#fff;border-radius:var(--r);padding:9px 14px;box-shadow:var(--ombre);font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.passe .rep{flex:none;font-weight:700;font-size:12px;border-radius:999px;padding:2px 10px;color:#fff;margin-top:1px}
+.passe .rep.o{background:var(--vert)}.passe .rep.n{background:#5b6b7c}
+.passe .qq{flex:1}.passe .qq small{display:block;color:var(--doux);font-size:11.5px}
+.passe .reprendre{flex:none;font-size:11.5px;color:var(--bleu);cursor:pointer;background:none;border:0;padding:0;margin-top:2px}
+.passage{font-size:12.8px;color:var(--bleu);background:var(--bleu-f);border-left:4px solid var(--bleu);border-radius:8px;padding:8px 12px}
+.passage b{display:block;font-family:Fraunces,serif;font-size:14px;color:var(--encre)}
+.actuelle{background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--bleu),var(--ombre);padding:18px 20px}
+.actuelle .et{font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actuelle .q{font-family:Fraunces,serif;font-size:18px;margin:6px 0 10px;line-height:1.35}
+.actuelle .pq{font-size:13px;color:var(--doux);margin:0 0 12px}
+.actuelle .boutons{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actuelle .ce{margin-top:12px;font-size:12.8px;background:var(--or-f);border-radius:10px;padding:8px 12px;display:none}
+.issue{border-radius:16px;padding:16px 18px;box-shadow:var(--ombre);background:#fff;border-left:6px solid var(--bleu)}
+.issue.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.issue h3{margin:2px 0 4px;font-size:18px}
+.issue .court{margin:0 0 10px}
+.controle{margin-top:12px;border-top:1px dashed var(--trait);padding-top:10px}
+.controle .ligne{display:flex;gap:10px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+.panneau{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px}
+.bloc{background:#fff;border-radius:var(--r);box-shadow:var(--ombre);padding:12px 14px}
+.bloc h4{margin:0 0 8px;font:700 11.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge)}
+.etapes{list-style:none;margin:0;padding:0;font-size:12.8px}
+.etapes li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--doux)}
+.etapes li i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:6px;background:#eef2f6;font-size:11px;font-weight:700}
+.etapes li.fait{color:var(--encre)}.etapes li.fait i{background:var(--vert-f);color:var(--vert)}
+.etapes li.ici{color:var(--encre);font-weight:700}.etapes li.ici i{background:var(--bleu);color:#fff}
+.puces{display:flex;flex-wrap:wrap;gap:5px}
+.puce{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bleu-f);border:1px solid transparent;cursor:pointer}
+.puce.exclu{background:#f1f3f5;color:#a3adb8;text-decoration:line-through}
+.puce.retenu{background:var(--vert);color:#fff}
+
+/* ================= VERSION B : organigramme ================= */
+.org-grille{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.org-et{overflow-x:auto;background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:14px 16px 16px;border-top:4px solid var(--bleu)}
+.org-et.large{grid-column:1/-1}
+.org-et h3{margin:0;font-size:15.5px}.org-et .but{font-size:12.5px;color:var(--doux);margin:2px 0 12px}
+.org-et .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.ch{display:flex;flex-direction:column;align-items:flex-start}
+.rangee{display:flex;align-items:flex-start;gap:0}
+.qbox{width:250px;border:2px solid var(--bleu);background:var(--bleu-f);border-radius:12px;padding:8px 11px;font-size:12.8px;position:relative;cursor:pointer;transition:opacity .2s,box-shadow .2s}
+.qbox .num{font-weight:700;color:var(--bleu);font-size:11px;display:block}
+.qbox.courante{box-shadow:0 0 0 4px rgba(37,99,168,.35);background:#fff}
+.qbox .mini{display:none;gap:6px;margin-top:7px}.qbox.courante .mini{display:flex}
+.qbox .mini button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 12px;color:#fff;cursor:pointer}
+.fl-oui{display:flex;align-items:center;min-width:118px;flex:none;position:relative;height:2px;background:var(--vert);margin:30px 2px 0}
+.fl-oui::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.fl-oui span{position:absolute;left:8px;top:-19px;font-size:11px;color:var(--vert);font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fl-non{width:2px;height:34px;background:#5b6b7c;margin-left:124px;position:relative}
+.fl-non::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:9px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.fl-non span{position:absolute;left:9px;top:8px;font-size:11px;color:#5b6b7c;font-weight:700;white-space:nowrap}
+.dxbox{border-radius:12px;padding:7px 11px;font-size:12.8px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;max-width:230px;margin-top:6px;transition:opacity .2s}
+.dxbox.immediat{border-left-color:var(--rouge);background:var(--rouge-f)}
+.dxbox b{display:block}.dxbox small{color:var(--doux)}
+.saut{margin-top:20px;font-size:12px;border:1.5px dashed var(--bleu);color:var(--bleu);border-radius:10px;padding:6px 10px;cursor:pointer;background:#fff;font-weight:700}
+.saut.vers-bas{margin-left:40px;margin-top:0}.dxbox.vers-bas{margin-top:0}
+.org-ctrl{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.org.suivi .qbox:not(.chemin):not(.courante),.org.suivi .dxbox:not(.chemin){opacity:.32}
+.qbox.chemin{background:#fff;border-color:var(--vert)}
+.dxbox.chemin{box-shadow:0 0 0 3px var(--vert)}
+.boucle{font-size:11.5px;color:var(--or);margin:4px 0 0}
+
+/* ================= VERSION C : élimination ================= */
+.elim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.crit-et{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 16px;margin:0 0 14px}
+.crit-et h3{margin:0 0 2px;font-size:15px}.crit-et .but{font-size:12.5px;color:var(--doux);margin:0 0 8px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px}
+.crit.suggere{background:var(--or-f);border-radius:8px;padding:7px 8px}
+.crit.inutile{opacity:.45}
+.tri{display:flex;border:1px solid var(--trait);border-radius:999px;overflow:hidden}
+.tri button{font:700 11.5px "Atkinson Hyperlegible";border:0;background:#fff;padding:4px 10px;cursor:pointer;color:var(--doux)}
+.tri button+button{border-left:1px solid var(--trait)}
+.tri button.on.o{background:var(--vert);color:#fff}.tri button.on.n{background:#5b6b7c;color:#fff}.tri button.on.i{background:#eef2f6;color:var(--encre)}
+.dxl{display:flex;flex-direction:column;gap:6px}
+.dxl .it{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;font-size:12.8px;padding:6px 9px;border-radius:10px;background:#fff;border:1px solid var(--trait);cursor:pointer}
+.dxl .it .barre{height:7px;border-radius:9px;background:#eef2f6;overflow:hidden}.dxl .it .barre i{display:block;height:100%;background:var(--bleu)}
+.dxl .it.exclu{opacity:.38;text-decoration:line-through}
+.dxl .it.retenu{border-color:var(--vert);box-shadow:0 0 0 2px var(--vert)}.dxl .it.retenu .barre i{background:var(--vert)}
+.alerte{background:var(--rouge-f);border:1.5px solid var(--rouge);border-radius:12px;padding:9px 12px;font-size:13px;display:none}
+
+/* ================= VERSION D : moyeu 2×2 + trois couloirs ================= */
+.dctrl{display:flex;gap:10px;align-items:center;margin:0 auto 14px;flex-wrap:wrap;justify-content:center}
+.taille{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--doux)}.taille button{font:700 12px "Atkinson Hyperlegible";border:1px solid var(--trait);background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}.taille button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+#carte{margin:0 auto;width:1200px}
+#vD{margin-inline:calc(-1 * max(0px, (100vw - 1240px) / 2))}
+@media (max-width:1000px){#carte{width:auto}#vD{margin-inline:0}}
+.carte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.blk{background:#fff;border-radius:16px;box-shadow:var(--ombre);padding:12px 14px 14px;border-top:4px solid var(--bleu);display:flex;flex-direction:column}
+.blk.e1{border-top-color:var(--rouge)}.blk.plein{grid-column:1/-1}
+.blk.hub{border-top-color:var(--violet)}
+.blk h3{margin:0;font-size:15px;text-align:center}.blk .but{font-size:12.3px;color:var(--doux);margin:2px auto 10px;text-align:center;max-width:620px}
+.blk .badge{display:inline-grid;place-items:center;min-width:38px;height:24px;border-radius:7px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:12px;margin-right:8px;vertical-align:middle}
+.lanes-tete{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;font:700 10.5px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--rouge);text-align:center;margin-bottom:4px}
+
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;align-items:center}
+.cg,.cd{display:flex;align-items:center;gap:6px;min-height:40px}
+.cg{justify-content:flex-end}.cd{justify-content:flex-start}
+.qd{border:2px solid var(--bleu);background:#fff;border-radius:12px;padding:7px 10px;font-size:12.6px;position:relative;transition:opacity .2s,box-shadow .2s}
+.qd .n{font-weight:700;color:var(--bleu);font-size:11px;margin-right:4px}
+.qd .ent{display:block;font:700 10.5px "Atkinson Hyperlegible";color:var(--vert);margin-bottom:2px}
+.qd .jb{display:none;gap:6px;margin-top:6px;justify-content:center}.qd.cour .jb{display:flex}
+.qd .jb button{font:700 11.5px "Atkinson Hyperlegible";border:0;border-radius:999px;padding:3px 14px;color:#fff;cursor:pointer}
+.qd.cour{background:#fff;box-shadow:0 0 0 4px rgba(37,99,168,.35)}
+.qd.vu{border-color:var(--vert);background:#fff}
+.lien-o{flex:none;width:26px;height:2px;background:var(--vert);position:relative}.lien-o::after{content:"";position:absolute;right:-1px;top:-5px;border-left:8px solid var(--vert);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.lien-r{flex:none;width:22px;height:0;border-top:2px dashed var(--or);position:relative}.lien-r::before{content:"";position:absolute;left:-1px;top:-7px;border-right:8px solid var(--or);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.dd{flex:1;hyphens:auto;overflow-wrap:break-word;border-radius:10px;padding:5px 9px;font-size:12px;background:#fff;border:1.5px solid var(--trait);border-left:5px solid var(--bleu);cursor:pointer;line-height:1.3;transition:opacity .2s}
+.dd.immediat{border-left-color:var(--rouge);background:#fff}.dd b{display:block;font-size:12.3px}.dd small{color:var(--doux);font-size:10.8px}
+.dd.saut2{border:1.5px dashed var(--bleu);border-left-width:1.5px;color:var(--bleu);font-weight:700;background:#fff}
+.rt{flex:1;hyphens:auto;border:1.5px dashed var(--or);background:#fff;color:#7a5210;border-radius:10px;padding:4px 8px;font-size:11.3px;line-height:1.3;cursor:pointer;text-align:left}
+.lien-n{display:grid;grid-template-columns:140px minmax(0,1fr) 140px;gap:10px;height:24px}
+
+.lien-n i{grid-column:2;justify-self:center;width:2px;background:#5b6b7c;position:relative}
+.lien-n i::after{content:"";position:absolute;bottom:-1px;left:-5px;border-top:8px solid #5b6b7c;border-left:6px solid transparent;border-right:6px solid transparent}
+.lien-n span{grid-column:2;grid-row:1;justify-self:center;transform:translateX(52%);font-size:10.8px;color:#5b6b7c;font-weight:700;align-self:center;white-space:nowrap}
+.sortie{margin-top:auto;padding-top:8px;display:flex;justify-content:center}
+.sortie .dd{flex:none;max-width:100%;text-align:center}
+.hubx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.hubx button{font:700 12px "Atkinson Hyperlegible";border:1.5px dashed var(--bleu);background:#fff;color:var(--bleu);border-radius:10px;padding:6px 8px;cursor:pointer}
+.carte.jeu .qd:not(.cour):not(.vu),.carte.jeu .dd:not(.fin):not(.saut2),.carte.jeu .rt{opacity:.3}
+.dd.fin{box-shadow:0 0 0 3px var(--vert)}
+.hubx button.allume{background:var(--bleu);color:#fff}
+@media (max-width:1180px){.carte{grid-template-columns:1fr}.blk.hub{width:100%}}
+@media (max-width:900px){.row,.lanes-tete,.lien-n,.e1 .row,.e1 .lanes-tete,.e1 .lien-n{grid-template-columns:110px minmax(0,1fr) 110px}}
+@media (max-width:900px){.dlg,.elim{grid-template-columns:1fr}.org-grille{grid-template-columns:1fr}.panneau{position:static}}
+
+/* ================= impression : A4 à l'italienne, noir et blanc, deux étages par page ================= */
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  body,html{background:#fff!important}
+  header .onglets,header .btn,.dctrl,.intro,#fenetre,#voile,#bulle,#vA,#vB,#vC{display:none!important}
+  header{position:static;border:0;padding:0 0 6px;background:#fff!important;backdrop-filter:none}
+  header h1{font-size:16px}header .regle{font-size:10.5px}
+  main{padding:0;max-width:none}#vD{margin:0!important}
+  *{color:#000!important;box-shadow:none!important;text-shadow:none!important}
+  #carte{zoom:var(--zp,.86)!important;width:1200px!important;display:block!important}
+  .prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;break-after:page;break-inside:avoid}
+  .prow:last-child{break-after:auto}.prow .plein{grid-column:1/-1}
+  .row,.lanes-tete,.lien-n{grid-template-columns:165px minmax(0,1fr) 165px!important}
+  .dd b{font-size:11.8px}
+  .blk{border:1.5px solid #000!important;border-top-width:4px!important;background:#fff!important;break-inside:avoid;opacity:1!important}
+  .qd,.dd,.rt,.saut2{background:#fff!important;opacity:1!important}
+  .qd{border:1.5px solid #000!important}.qd .jb{display:none!important}
+  .dd{border:1px solid #000!important;border-left:5px solid #000!important}
+  .dd.immediat{border:2.5px solid #000!important;border-left:7px solid #000!important}
+  .dd.immediat b::after{content:" · URGENCE";font-size:10px}
+  .rt{border:1.2px dashed #000!important}.saut2{border:1.2px dashed #000!important}
+  .lien-o{background:#000!important}.lien-o::after{border-left-color:#000!important}
+  .lien-n i{background:#000!important}.lien-n i::after{border-top-color:#000!important}
+  .lien-r{border-top-color:#000!important}.lien-r::before{border-right-color:#000!important}
+  .pastille{border:1px solid #000;background:#fff!important}.u-immediat{background:#000!important}
+  .lanes-tete,.blk .badge,.qd .n,.qd .ent{color:#000!important;background:#fff!important}
+}
+.alerte-ssp{max-width:1200px;margin:0 auto 12px;background:#fff;border:2px solid var(--rouge);border-left-width:8px;border-radius:12px;padding:9px 14px;font-size:13px;color:#7a1d24}
+@media print{.alerte-ssp{border-color:#000!important;color:#000!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tete"><h1 id="titre"></h1><div class="regle" id="regle"></div><button class="btn choix" id="bChoisir">Je choisis cette version</button></div>
+  <div class="onglets" role="tablist">
+    <button class="onglet" role="tab" data-v="A" aria-selected="false"><b>A · Dialogue pas à pas</b><span>Une question à la fois, oui ou non</span></button>
+    <button class="onglet" role="tab" data-v="B" aria-selected="false"><b>B · Organigramme oui / non</b><span>Tout l'algorithme d'un regard</span></button>
+    <button class="onglet" role="tab" data-v="C" aria-selected="false"><b>C · Élimination par critères</b><span>Ordre libre, diagnostics recalculés</span></button>
+    <button class="onglet" role="tab" data-v="D" aria-selected="true"><b>D · Carte symétrique (retenue)</b><span>Moyeu 2 × 2 et trois couloirs alignés</span></button>
+  </div>
+</header>
+<main>
+  <section class="vue" id="vA">
+    <div class="intro"><b>Version A.</b> L'algorithme vous pose une seule question à la fois. Chaque réponse oui ou non vous fait avancer, et un bandeau bleu annonce chaque changement d'étage. Survolez une question pour savoir pourquoi elle est posée. À droite, les diagnostics que votre réponse exclut se barrent aussitôt.</div>
+    <div class="dlg"><div class="fil" id="fil"></div>
+      <aside class="panneau"><div class="bloc"><h4>Étages du raisonnement</h4><ol class="etapes" id="etapes"></ol></div>
+        <div class="bloc"><h4>Diagnostics encore possibles</h4><div class="puces" id="possibles"></div></div>
+        <button class="btn" id="bReset">Recommencer le cas</button></aside></div>
+  </section>
+  <section class="vue" id="vB">
+    <div class="intro"><b>Version B.</b> L'algorithme entier s'affiche. Dans chaque étage, la flèche verte (oui) mène à un diagnostic ou à une sous-question. La flèche grise (non) descend vers la question suivante. Les boutons en pointillé font passer d'un étage à l'autre. Cliquez sur « Suivre un patient » pour répondre dans le schéma : seul votre chemin reste allumé.</div>
+    <div class="org-ctrl"><button class="btn choix" id="bSuivre">Suivre un patient</button><button class="btn" id="bVoirTout">Tout afficher</button><span id="orgEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="org" id="org"></div>
+  </section>
+  <section class="vue" id="vC">
+    <div class="intro"><b>Version C.</b> Vous répondez oui, non ou inconnu à chaque question, dans l'ordre que vous voulez. Le moteur recalcule à chaque réponse les diagnostics compatibles avec vos réponses. Il surligne en or la question la plus utile à poser ensuite, en commençant par les urgences. Une urgence compatible déclenche une alerte rouge.</div>
+    <div class="elim"><div id="crit"></div>
+      <aside class="panneau"><div class="alerte" id="alerte"></div><div class="bloc"><h4>Diagnostics compatibles</h4><div class="dxl" id="dxl"></div></div><button class="btn" id="bResetC">Effacer les réponses</button></aside></div>
+  </section>
+  <section class="vue active" id="vD">
+    <div class="intro"><b>Version D.</b> Le SSP entier tient sur une seule carte symétrique. É1 forme une barre au sommet, É2 sert de moyeu central, et les quatre profils occupent quatre quadrants égaux. Dans chaque bloc, trois couloirs s'alignent : la colonne centrale porte les questions, la droite les conclusions (oui) et la gauche les retours de contrôle. La flèche grise (non) descend toujours au centre. Le bouton « Jouer le cas » vous fait répondre sur la carte : votre chemin s'allume, le reste s'estompe.</div>
+    <div class="dctrl"><button class="btn choix" id="bJouer">Jouer le cas</button><button class="btn" id="bCarte">Voir toute la carte</button><button class="btn" id="bImprimer">Imprimer la carte</button><span class="taille">Taille de la carte :<button data-z="70">70 %</button><button data-z="75">75 %</button><button data-z="80">80 %</button></span><span id="dEtat" style="font-size:12.5px;color:var(--doux)"></span></div>
+    <div class="alerte-ssp" id="alerteSSP" hidden></div>
+    <div class="carte" id="carte"></div>
+  </section>
+</main>
+<div id="voile"><div id="fiche" role="dialog" aria-modal="true"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div></div>
+<div id="bulle"></div>
+<script>
+const D = {"ssp": {"num": 114, "code": "S8.10", "titre": "Traumatismes du rachis", "circuit": "MONOGRAPHIQUE", "source_dossier": "master/2_S_Symptomes_par_Systemes/S8_Traumatologie_Urgences/114_SSP_S8.10/json_S8.10_à_Auditer", "regle_or": "Le médecin immobilise le rachis de tout traumatisé à risque, teste la force, la sensibilité et les sphincters, maintient la pression artérielle d'un blessé médullaire et pense à une fracture devant toute douleur nouvelle sur un rachis ankylosé."}, "etages": [{"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale ou médullaire", "but": "Le médecin immobilise le rachis et recherche une atteinte de la respiration, de la moelle ou des sphincters, car chaque heure perdue rend le déficit définitif.", "entree": "q_dissociation"}, {"id": "E2", "n": "É2", "titre": "Classer le traumatisme selon le siège et l'énergie", "but": "Le médecin sépare le cou, le dos frappé à haute énergie, la douleur qui irradie ou siège au sacrum, et le dos frappé à basse énergie.", "entree": "q_cou"}, {"id": "E3A", "n": "É3A", "titre": "Rachis cervical sans urgence immédiate", "but": "Le médecin recherche une luxation des facettes et une commotion médullaire avant de retenir une entorse bénigne.", "entree": "q_facettes"}, {"id": "E3B", "n": "É3B", "titre": "Dos frappé à haute énergie", "but": "Le médecin recherche une fracture-éclatement, une fracture de Chance puis une fracture parcellaire.", "entree": "q_eclatement"}, {"id": "E3C", "n": "É3C", "titre": "Douleur qui irradie ou siège au sacrum", "but": "Le médecin distingue une racine comprimée par un disque d'une fracture du sacrum ou du coccyx.", "entree": "q_hernie"}, {"id": "E3D", "n": "É3D", "titre": "Dos frappé à basse énergie", "but": "Le médecin recherche un tassement chez le patient fragile avant de retenir une contusion musculaire.", "entree": "q_tassement"}], "passages": {"E1>E2": "La respiration, la moelle et les sphincters sont intacts : le médecin classe le traumatisme selon le siège et l'énergie.", "E2>E3A": "La douleur siège au cou : le médecin cherche une lésion instable avant de conclure à une entorse.", "E2>E3B": "Le choc a été violent : le médecin recherche une fracture instable du rachis thoraco-lombaire.", "E2>E3C": "La douleur descend dans un membre ou siège au sacrum : le médecin cherche une racine comprimée.", "E2>E3D": "Le choc a été modeste : le médecin pense à la fragilité osseuse puis au muscle."}, "q": {"q_dissociation": {"e": "E1", "q": "Le patient a-t-il fait un arrêt respiratoire après un choc violent, ou présente-t-il des troubles de la déglutition et de la voix ?", "pourquoi": "Une dissociation entre le crâne et le rachis étire le tronc cérébral et les nerfs crâniens inférieurs.", "comment": "Le médecin ventile, immobilise la tête sans traction, appelle le 144 et demande un scanner de la jonction crânio-cervicale.", "oui": "dx:dissociation", "non": "q_section", "lo": "jonction lésée", "ln": "respiration spontanée"}, "q_section": {"e": "E1", "q": "Le patient a-t-il perdu la force ou la sensibilité de deux ou quatre membres après le choc ?", "pourquoi": "La moelle lésée interrompt les voies motrices et sympathiques, et la perte du tonus sympathique crée un choc neurogène.", "comment": "Le médecin teste la force et la sensibilité des quatre membres, mesure la pression et le pouls à la recherche d'un choc neurogène, maintient une pression artérielle moyenne de 85 à 90 mmHg et surveille la respiration.", "oui": "dx:section", "non": "q_hed", "lo": "lésion médullaire", "ln": "force conservée"}, "q_hed": {"e": "E1", "q": "Le patient anticoagulé souffre-t-il brutalement du dos, puis perd-il la force des jambes ?", "pourquoi": "Un hématome épidural comprime la moelle de façon progressive, et l'anticoagulant le fait grossir.", "comment": "Le médecin note l'anticoagulant et l'heure de prise, l'antagonise et demande une IRM urgente.", "oui": "dx:hed", "non": "q_queue", "lo": "hématome épidural", "ln": "pas d'aggravation"}, "q_queue": {"e": "E1", "q": "Le patient ne sent-il plus son périnée, ou ne parvient-il plus à uriner ?", "pourquoi": "Les racines sacrées comprimées commandent la vessie et le sphincter anal, et leur atteinte devient définitive sans décompression.", "comment": "Le médecin teste la sensibilité du périnée, le tonus anal et mesure le résidu vésical par échographie.", "oui": "dx:queue", "non": "q_odontoide", "lo": "queue de cheval", "ln": "périnée sensible"}, "q_odontoide": {"e": "E1", "q": "Un patient âgé souffre-t-il de la nuque haute après une chute sur la tête, même minime ?", "pourquoi": "L'os fragile du sujet âgé casse la dent de l'axis, et le fragment peut comprimer le bulbe.", "comment": "Le médecin immobilise le cou et demande un scanner cervical.", "oui": "dx:odontoide", "non": "q_craie", "lo": "C1-C2", "ln": "nuque haute indolore"}, "q_craie": {"e": "E1", "q": "Le patient atteint d'une spondylarthrite ou d'une maladie de Forestier souffre-t-il d'une douleur nouvelle après un choc ?", "pourquoi": "Le rachis ankylosé casse comme un os long, et la fracture traverse toute la colonne.", "comment": "Le médecin immobilise le rachis dans sa position habituelle sans le redresser et demande un scanner de tout le rachis.", "oui": "dx:craie", "non": "q_cou", "lo": "rachis ankylosé", "ln": "rachis souple"}, "q_cou": {"e": "E2", "q": "La douleur siège-t-elle au cou ?", "pourquoi": "Le rachis cervical a ses propres lésions instables et ses règles d'imagerie.", "comment": "Le médecin palpe les épineuses cervicales sans mobiliser le cou.", "oui": "q_facettes", "non": "q_energie", "lo": "cou", "ln": "dos"}, "q_energie": {"e": "E2", "q": "Le patient a-t-il chuté de haut, subi une collision violente ou été éjecté ?", "pourquoi": "Un choc violent dépasse la résistance des ligaments et produit des fractures instables.", "comment": "Le médecin fait reconstituer l'accident, la hauteur de chute et le port de la ceinture.", "oui": "q_eclatement", "non": "q_irradie", "lo": "haute énergie", "ln": "choc modeste"}, "q_irradie": {"e": "E2", "q": "La douleur descend-elle dans une jambe, ou siège-t-elle au sacrum ou au coccyx ?", "pourquoi": "Une douleur qui irradie traduit une racine irritée, et une douleur sacrée fait craindre une atteinte des racines sacrées.", "comment": "Le médecin fait décrire le trajet de la douleur et palpe le sacrum et le coccyx.", "oui": "q_hernie", "non": "q_tassement", "lo": "racine ou sacrum", "ln": "douleur locale"}, "q_facettes": {"e": "E3A", "q": "La tête reste-t-elle bloquée en rotation après un choc en flexion et torsion du cou ?", "pourquoi": "Une facette passe par-dessus l'autre et bloque le cou, puis elle peut comprimer une racine ou la moelle.", "comment": "Le médecin observe la position de la tête sans la corriger, teste les membres et demande un scanner.", "oui": "dx:facettes", "non": "q_sciwora", "lo": "torticolis fixé", "ln": "cou mobile"}, "q_sciwora": {"e": "E3A", "q": "Le patient ressent-il des brûlures ou une faiblesse des mains plus marquées qu'aux jambes ?", "pourquoi": "L'hyperextension pince la moelle dans un canal étroit, et le centre de la moelle porte les fibres des mains.", "comment": "Le médecin compare la force des mains et des jambes et demande une IRM même si le scanner est normal.", "oui": "dx:sciwora", "non": "q_whiplash", "lo": "atteinte centromédullaire", "ln": "mains normales"}, "q_whiplash": {"e": "E3A", "q": "La douleur cervicale est-elle apparue après une collision arrière, sans déficit ni critère canadien de risque ?", "pourquoi": "L'accélération étire les tissus mous du cou sans léser l'os, et les critères canadiens écartent la fracture.", "comment": "Le médecin applique les critères canadiens, teste la rotation active et les membres.", "oui": "dx:whiplash", "non": "imp:cou", "lo": "entorse bénigne", "ln": "critère présent"}, "q_eclatement": {"e": "E3B", "q": "Le patient est-il tombé de haut sur les pieds et souffre-t-il intensément de la charnière thoraco-lombaire ?", "pourquoi": "La compression axiale fait éclater la vertèbre, et un fragment peut reculer dans le canal.", "comment": "Le médecin palpe la charnière, teste les membres et les sphincters et demande un scanner.", "oui": "dx:eclatement", "non": "q_chance", "lo": "fracture-éclatement", "ln": "pas de chute sur les pieds"}, "q_chance": {"e": "E3B", "q": "Une marque de ceinture barre-t-elle l'abdomen d'un passager qui souffre du dos ?", "pourquoi": "La ceinture ventrale sert de pivot : le rachis s'ouvre en arrière et l'intestin est écrasé.", "comment": "Le médecin palpe un écart entre les épineuses et demande un scanner du rachis et de l'abdomen.", "oui": "dx:chance", "non": "q_processus", "lo": "fracture de Chance", "ln": "pas de marque"}, "q_processus": {"e": "E3B", "q": "La douleur siège-t-elle d'un seul côté du dos, sans déficit neurologique ?", "pourquoi": "Un choc latéral arrache un processus transverse sans toucher le canal, mais il peut léser le rein.", "comment": "Le médecin palpe la zone, recherche une hématurie et demande un scanner.", "oui": "dx:processus", "non": "imp:energie", "lo": "fracture parcellaire", "ln": "aucun profil"}, "q_hernie": {"e": "E3C", "q": "La douleur descend-elle dans un membre selon un trajet précis, et augmente-t-elle à la toux ?", "pourquoi": "Un disque rompu comprime une racine, et la toux augmente la pression dans le canal.", "comment": "Le médecin teste la force, les réflexes et la sensibilité de chaque racine et réalise le test de Lasègue.", "oui": "dx:hernie", "non": "q_sacrum", "lo": "radiculopathie", "ln": "pas de trajet radiculaire"}, "q_sacrum": {"e": "E3C", "q": "La douleur siège-t-elle au sacrum ou au coccyx après une chute sur les fesses ?", "pourquoi": "La chute écrase le sacrum ou le coccyx, et les trous sacrés peuvent comprimer les racines.", "comment": "Le médecin palpe le sacrum, teste la sensibilité du périnée et demande une radiographie ou un scanner.", "oui": "dx:sacrum", "non": "imp:racine", "lo": "sacrum ou coccyx", "ln": "aucun profil"}, "q_tassement": {"e": "E3D", "q": "Un patient âgé ou ostéoporotique souffre-t-il du dos debout, avec un soulagement couché ?", "pourquoi": "L'os fragile cède sous une charge modeste et la vertèbre s'écrase en avant.", "comment": "Le médecin palpe les épineuses, demande une radiographie et organise le bilan d'ostéoporose.", "oui": "dx:tassement", "non": "q_contusion", "lo": "tassement", "ln": "os solide"}, "q_contusion": {"e": "E3D", "q": "La douleur siège-t-elle dans les muscles à côté du rachis, sans irradiation ni déficit ?", "pourquoi": "Le choc lèse les muscles paravertébraux, et la contracture réflexe entretient la douleur.", "comment": "Le médecin palpe les muscles, vérifie que les épineuses restent indolores et que l'examen neurologique est normal.", "oui": "dx:contusion", "non": "imp:faible", "lo": "contusion", "ln": "aucun profil"}}, "impasses": {"cou": {"titre": "Un critère de risque cervical persiste", "texte": "Le médecin maintient l'immobilisation et demande un scanner cervical."}, "energie": {"titre": "La lésion du dos reste inclassée", "texte": "Le médecin garde le patient à plat et demande un scanner de tout le rachis."}, "racine": {"titre": "L'irradiation reste inexpliquée", "texte": "Le médecin demande une IRM et revoit l'examen neurologique."}, "faible": {"titre": "La douleur reste inexpliquée", "texte": "Le médecin demande une radiographie et recherche une fracture pathologique ou une cause non traumatique."}}, "sorties": {"whiplash": [{"q": "Une faiblesse ou des fourmillements des membres apparaissent-ils ?", "vers": "q_sciwora", "pourquoi": "Un déficit fait rechercher une atteinte médullaire derrière une entorse."}], "contusion": [{"q": "La douleur touche-t-elle les épineuses ou le patient est-il âgé ?", "vers": "q_tassement", "pourquoi": "Une fracture peut se cacher derrière une contusion."}], "hernie": [{"q": "Une anesthésie du périnée ou une rétention urinaire apparaissent-elles ?", "vers": "q_queue", "pourquoi": "Une hernie volumineuse peut comprimer la queue de cheval."}], "tassement": [{"q": "La douleur s'accompagne-t-elle d'une faiblesse des jambes ou d'un trouble urinaire ?", "vers": "q_queue", "pourquoi": "Un recul du mur postérieur peut comprimer les racines."}], "processus": [{"q": "Le patient présente-t-il une hématurie ou une douleur abdominale ?", "vers": "imp:energie", "pourquoi": "Une lésion du rein ou de l'abdomen accompagne souvent ces fractures."}]}, "dx": {"section": {"id": "section", "type": "rouge", "label": "Lésion médullaire aiguë avec choc spinal et neurogène", "dx": ["DX.11"], "urgence": "immédiat", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une paralysie flasque avec hypotension et bradycardie signe une lésion médullaire avec choc neurogène.", "si": "Le patient ne bouge plus ses membres, n'a plus de réflexes, a la pression basse et le pouls lent.", "geste": "Le médecin immobilise le rachis, surveille la respiration, maintient la pression moyenne visée par la fiche et adresse au neurochirurgien.", "src": "DX.11", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le traumatisme contusionne ou sectionne la moelle.", "cascade": "La perte du tonus sympathique dilate les vaisseaux et ralentit le cœur.", "consequence_cible": "Une atteinte haute paralyse le diaphragme."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré de neuro-réanimation et chirurgie précoce", "colonnes": ["Volet thérapeutique", "Protocole chiffré validé (Swissmedic / AIPS / AO Spine)", "Contre-indications et précautions critiques", "Escalade et durée de maintien"], "lignes": [["Hémodynamique neuro-protectrice", "Maintien impératif de la PAM entre 85 et 90 mmHg pendant 5 à 7 jours : remplissage modéré isotonique + noradrénaline IV continue 0,05 à 1 µg/kg/min", "Éviter la surcharge volémique pulmonaire ; cathéter artériel invasif continu obligatoire", "Si bradycardie vagale < 45/min : atropine 0,5 à 1 mg IV (jusqu'à 3 mg), escalade isoprénaline si réfractaire."], ["Corticothérapie et chirurgie urgente", "NE PAS donner de méthylprednisolone haute dose systématique ; décompression-stabilisation chirurgicale précoce < 24 h (idéal < 8-12 h)", "La méthylprednisolone augmente infections, sepsis et hémorragies digestives sans gain fiable", "Réduction immédiate des luxations bloquées après IRM et ostéosynthèse stabilisatrice."], ["Thromboprophylaxie et protection digestive", "Compression pneumatique intermittente dès J0 + énoxaparine 40 mg/j SC dès 24-48 h ; ésoméprazole 40 mg/j IV/PO", "Adapter énoxaparine à 20 mg/j si DFG < 30 mL/min ; vérifier hémostase postopératoire", "Poursuivre HBPM 8 à 12 semaines ; macrogol et protocole intestinal quotidien dès J2."], ["Phase subaiguë et dysréflexie autonome", "Prégabaline 75-150 mg 2 fois/j (douleur neuropathique) ; baclofène 5-25 mg 3 fois/j (spasticité) ; nifédipine 10 mg si crise dysréflexie", "Asseoir le patient et vider vessie/rectum AVANT tout antihypertenseur en dysréflexie", "Éviter succinylcholine après 48 h (risque mortel d'hyperkaliémie sur dénervation)."]], "fichier": "DX.11.json"}}, "dissociation": {"id": "dissociation", "type": "rouge", "label": "Dissociation crânio-cervicale", "dx": ["DX.16"], "urgence": "immédiat", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Un arrêt respiratoire initial après un choc violent fait rechercher une dissociation entre le crâne et le rachis.", "si": "Le patient piéton renversé ou éjecté a fait un arrêt respiratoire récupéré, avec des troubles de la déglutition et de la voix.", "geste": "Le médecin ventile, immobilise strictement la tête sans traction, demande un scanner de la jonction et adresse au neurochirurgien.", "src": "DX.16", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le choc arrache les ligaments qui unissent l'occiput à l'atlas.", "cascade": "Le tronc cérébral et les nerfs crâniens inférieurs sont étirés.", "consequence_cible": "L'apnée et l'arrêt cardiaque suivent."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique d'urgence absolue, réanimation et pharmacologie C0-C1", "colonnes": ["Domaine d'intervention", "Geste salvateur ou posologie suisse exacte (AIPS / SwissPedDose)", "Escalade et gestion des risques spécifiques", "Contre-indications absolues (ERREURS MORTELLES)"], "lignes": [["Immobilisation et voies aériennes", "Cales latérales de tête sans traction (ou halo-vest SANS TRACTION) ; intubation par vidéolaryngoscopie ou fibroscopie en axe strictement neutre", "Induction : étomidate 0,3 mg/kg ou kétamine 1,5-2 mg/kg IV + rocuronium 1-1,2 mg/kg IV (noradrénaline prête)", "CONTRE-INDICATION ABSOLUE : toute traction axiale (poids ou manuelle) tue le patient ; éviter succinylcholine > 48 h."], ["Support hémodynamique et vagal", "PAM cible 85-90 mmHg pendant 5-7 jours (adulte) par noradrénaline 0,05-1 µg/kg/min IV continue + atropine 0,5 mg IV (enfant 0,02 mg/kg) si bradycardie", "Éviter surcharge volémique excessive ; trachéotomie précoce si atteinte phrénique ou nerfs crâniens IX-XII", "BANNIR méthylprednisolone à haute dose (inefficace et infectiogène) et propofol continu chez enfant < 16 ans."], ["Chirurgie définitive et antibioprophylaxie", "Réduction fluoroscopique prudente et arthrodèse occipito-cervicale C0-C2/C3 urgente ; céfazoline 2 g IV pré-incision (enfant 30 mg/kg)", "Contrôler l'angle O-C2 sur le scanner post-opératoire pour prévenir une dysphagie par hyperflexion fixée", "Ne jamais traiter définitivement par collier cervical isolé (taux catastrophique de redislocation fatale)."], ["Analgésie et prophylaxies péri-opératoires", "Paracétamol 1 g/6 h IV (enfant 15 mg/kg) + opioïdes titrés sous ventilation + ésoméprazole 40 mg/j IV (enfant 0,5-1 mg/kg) + macrogol", "Compression pneumatique J0 ; énoxaparine 40 mg/j SC à 24-48 h après validation hémostatique (0,5 mg/kg enfant)", "PROSCRIRE formellement tous les AINS (ibuprofène) durant la phase aiguë et la consolidation de greffe."]], "fichier": "DX.16.json"}}, "odontoide": {"id": "odontoide", "type": "rouge", "label": "Fracture instable de l'odontoïde et de C1-C2", "dx": ["DX.13"], "urgence": "immédiat", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une douleur cervicale haute après une chute, même minime, chez un sujet âgé impose l'imagerie.", "si": "Le patient âgé a chuté sur la tête, souffre de la nuque haute et soutient sa tête avec ses mains.", "geste": "Le médecin immobilise le cou, demande un scanner cervical et adresse au chirurgien du rachis.", "src": "DX.13", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le choc casse la dent de l'axis ou l'anneau de l'atlas.", "cascade": "Le fragment instable glisse dans le canal.", "consequence_cible": "La compression du bulbe menace la respiration."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué, sécurité médicamenteuse gériatrique et soins du collier", "colonnes": ["Axe thérapeutique", "Prescription de 1re ligne (posologies suisses AIPS)", "Escalade et gestion des risques spécifiques", "Contre-indications absolues et surveillance"], "lignes": [["Antalgie sûre chez le sujet âgé / fragile", "Paracétamol 1 g/6 h PO/IV (réduire à 2-3 g/j si poids < 50 kg ou dénutrition) ; titration morphine IV 1-2 mg/5 min si EVA >= 7 + macrogol 1-2 sachets/j", "Oxycodone à faible dose progressive uniquement si douleur réfractaire sous surveillance respiratoire étroite", "ÉVITER AINS (ibuprofène/diclofénac : néphrotoxicité, saignement, pseudarthrose) et bannir benzodiazépines sédatives."], ["Immobilisation externe sécurisée", "Collier cervical rigide bivalve moderne rembourré (Miami-J / Aspen) pendant 8 à 12 semaines si traitement conservateur", "En cas d'instabilité majeure avant chirurgie : maintien strict neutre ; chirurgie de Harms si déplacement > 5 mm", "PROSCRIRE le halo-vest chez le patient > 65 ans (surmortalité respiratoire) ; ne jamais tester la rotation active."], ["Antagonisation et prophylaxie MTEV", "Si hématome épidural/chirurgie sous AVK : CCP 4F 25-50 UI/kg + vitamine K1 10 mg IV (idarucizumab 5 g IV si dabigatran)", "Après hémostase post-opératoire à 24 h ou alitement : énoxaparine 40 mg/j SC (adapter si DFG < 30 mL/min)", "Jamais d'HBPM préopératoire immédiate ; jamais d'anti-Xa avant exclusion d'un hématome épidural."], ["Filière ostéoporose ciblée (après DEXA)", "Si ostéoporose confirmée + DFG >= 35 mL/min + calcémie normale : vitamine D3 800 UI/j + calcium 1000 mg/j + acide zolédronique 5 mg IV/an", "Dénosumab 60 mg SC/6 mois si insuffisance rénale contre-indiquant le bisphosphonate IV", "CONTRE-INDIQUÉ si hypocalcémie non corrigée ou DFG < 35 mL/min (zolédronique) ; écarter myélome/métastase."]], "fichier": "DX.13.json"}}, "hed": {"id": "hed", "type": "rouge", "label": "Hématome épidural rachidien aigu", "dx": ["DX.14"], "urgence": "immédiat", "famille": "F2 · Coagulation et thrombose", "court": "Une douleur en coup de poignard suivie d'un déficit qui monte chez un patient anticoagulé signe un hématome épidural.", "si": "Le patient sous anticoagulant souffre brutalement du dos après un choc minime, puis perd la force des jambes et ne peut plus uriner.", "geste": "Le médecin identifie l'anticoagulant et l'heure de prise, l'antagonise, demande une IRM urgente et adresse au neurochirurgien.", "src": "DX.14", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Un saignement veineux remplit l'espace épidural.", "cascade": "L'hématome comprime la moelle progressivement.", "consequence_cible": "La paralysie devient définitive sans décompression rapide."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique d'antagonisation d'urgence et pharmacologie péri-opératoire", "colonnes": ["Traitement antérieur ou phase de soins", "Protocole posologique d'urgence (AIPS / Suisse)", "Escalade ou alternative immédiate", "Contre-indications absolues et surveillance"], "lignes": [["Antivitamines K (acénocoumarol, phenprocoumone, warfarine)", "CCP 4 facteurs 25-50 UI/kg IV immédiat + vitamine K1 10 mg IV lente sur 15-20 minutes (sans attendre l'INR)", "Répéter contrôle INR à 15-30 min et à 6 h ; compléter dose de CCP si INR > 1,3-1,4 avant incision", "NE JAMAIS utiliser de plasma frais congelé en première ligne (trop lent et surcharge volémique)."], ["Dabigatran (antithrombine direct)", "Idarucizumab 5 g IV (2 flacons de 2,5 g en bolus ou perfusion rapide immédiate)", "Dosage temps de thrombine dilué et créatinine ; réinjection exceptionnelle si rebond sur insuffisance rénale", "Ne jamais attendre le résultat biologique avant l'administration devant déficit ascendant."], ["Anti-Xa directs (rivaroxaban, apixaban, édoxaban)", "Andexanet alfa selon protocole d'urgence validé ou CCP 4 facteurs 50 UI/kg IV immédiat", "Vérifier heure de dernière prise et créatininémie ; activité anti-Xa spécifique de contrôle", "PROSCRIRE tout AINS (ibuprofène) et aspirine ; maintenir hémostase stricte per-opératoire."], ["Antalgie péri-opératoire et support tensionnel", "Paracétamol 1 g/6 h IV + titration morphine 2-3 mg IV/5 min (1-2 mg si âgé) si EVA >= 7 ; PAM 80-90 mmHg (noradrénaline 0,05-1 µg/kg/min si choc neurogène)", "Oxygénothérapie titrée uniquement si SpO2 < 92 % ; sondage vésical immédiat si globe", "Bannir les AINS et éviter tout remplissage hypotonique aggravant l'œdème médullaire."]], "fichier": "DX.14.json"}}, "queue": {"id": "queue", "type": "rouge", "label": "Syndrome aigu de la queue de cheval", "dx": ["DX.12"], "urgence": "immédiat", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une anesthésie en selle avec rétention urinaire impose l'IRM et la décompression urgentes.", "si": "Le patient ne sent plus son périnée, ne parvient plus à uriner ou perd ses selles après un traumatisme lombaire.", "geste": "Le médecin teste la sensibilité du périnée et le tonus anal, mesure le résidu vésical et adresse pour IRM et chirurgie.", "src": "DX.12", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Un fragment osseux ou discal comprime les racines sacrées.", "cascade": "Les racines qui commandent la vessie et le sphincter souffrent.", "consequence_cible": "L'incontinence devient définitive."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré, urgence chirurgicale et pharmacologie postopératoire", "colonnes": ["Phase clinique", "Protocole chiffré validé (Swissmedic / Compendium suisse)", "Contre-indications et précautions critiques", "Escalade et surveillance chiffrée"], "lignes": [["Urgence immédiate préopératoire", "Sondage vésical immédiat ; VVP fiable ; paracétamol 1000 mg IV (enfant 15 mg/kg) + morphine titrée 2-3 mg IV/5 min si EVA >= 7", "ÉVITER les AINS préopératoires (saignement peropératoire) ; pas de Ringer/O2 inutiles hors choc ou hypoxie", "Décompression neurochirurgicale < 24 h (idéal < 6-12 h) ; antagonisation anticoagulants immédiate."], ["Monitorage péri-opératoire et soins intensifs", "Monitorage continu (PA, FC, SpO2, conscience, diurèse > 0,5 mL/kg/h) ; antibioprophylaxie céfazoline 2 g IV pré-incision", "Vérifier bilan hémostase, DFG et bilan hépatique à H2-H6 ; éviter hypovolémie périopératoire", "Réévaluation neurologique motrice et périnéale immédiate au réveil (exclure hématome postopératoire)."], ["Postopératoire : thromboprophylaxie et neuropathie", "Énoxaparine 40 mg/j SC dès H24 après hémostase ; prégabaline 75-150 mg 2 fois/j si douleur neuropathique", "Adapter énoxaparine à 20 mg/j si DFG < 30 mL/min et au bilan hépatique selon Compendium suisse", "Macrogol oral quotidien pour prévenir fécalome ; tamsulosine 0,4 mg/j si rétention modérée sans obstacle."], ["Gestion vésico-sphinctérienne post-ablation", "Auto-sondages intermittents propres 4 à 6 fois/j si résidu post-mictionnel > 100-150 mL", "Ne jamais conserver une sonde à demeure prolongée inutilement (risque infectieux et lithiasique)", "Contrôle du résidu post-mictionnel au bladder-scan et bilan urodynamique à 4-8 semaines."]], "fichier": "DX.12.json"}}, "craie": {"id": "craie", "type": "rouge", "label": "Fracture sur rachis ankylosé", "dx": ["DX.15"], "urgence": "immédiat", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Toute douleur nouvelle après un choc minime sur un rachis ankylosé signe une fracture jusqu'à preuve du contraire.", "si": "Le patient atteint de spondylarthrite ou de maladie de Forestier souffre après une chute banale, ou sa posture change soudain.", "geste": "Le médecin immobilise le rachis dans sa position habituelle sans le redresser, demande un scanner de tout le rachis et adresse au chirurgien.", "src": "DX.15", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le rachis ankylosé se comporte comme un os long rigide.", "cascade": "La fracture traverse toute la colonne et la rend très instable.", "consequence_cible": "Un déplacement secondaire lèse la moelle."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique d'urgence, sécurité des voies aériennes et pharmacologie péri-opératoire", "colonnes": ["Phase de prise en charge", "Protocole posologique ou geste technique exact (AIPS)", "Escalade en cas de complication", "Contre-indications absolues et surveillance"], "lignes": [["Immobilisation et voies aériennes d'urgence", "Maintien cyphose habituelle par coussins et draps roulés ; intubation sous fibroscopie vigile ou vidéolaryngoscopie sans extension", "Si déficit médullaire : PAM 85-90 mmHg pendant 5-7 jours (noradrénaline 0,05-1 µg/kg/min + atropine 0,5 mg IV si bradycardie)", "INTERDICTION ABSOLUE de forcer la tête à plat sur planche dorsale ou collier en extension (risque de section médullaire)."], ["Antalgie sûre péri-opératoire", "Paracétamol 1 g/6 h IV/PO (max 4 g/j ; SwissPedDose 15 mg/kg) + titration morphine IV 2-3 mg/5 min (1-2 mg si âgé) + macrogol", "Surveillance oxymétrique et capnographique renforcée chez les patients SPA à thorax rigide sous opioïdes", "SUSPENDRE et PROSCRIRE immédiatement tous les AINS habituels (ibuprofène, diclofénac) : risque d'hématome épidural."], ["Chirurgie urgente et antibioprophylaxie", "Ostéosynthèse postérieure longue (3 étages dessus / 3 dessous) + céfazoline 2 g IV pré-incision (3 g si >= 120 kg, réinjection 4 h)", "Laminectomie décompressive urgente (< 6-12 h) si hématome épidural ou compression ; vancomycine si allergie grave", "Suspendre temporairement les anti-TNF / biothérapies jusqu'à cicatrisation complète sans infection."], ["Hémostase d'urgence et prophylaxie MTEV", "Antagonisation immédiate si anticoagulant (CCP 4F 25-50 UI/kg + vit K1 10 mg IV / idarucizumab 5 g) ; compression pneumatique J0", "Énoxaparine 40 mg/j SC démarrée prudemment à 24-48 h post-opératoire après confirmation d'hémostase", "Jamais d'HBPM avant chirurgie ou devant hématome actif ; vérifier hémoglobine et hémothorax associé."]], "fichier": "DX.15.json"}}, "eclatement": {"id": "eclatement", "type": "profil", "label": "Fracture-éclatement thoraco-lombaire", "dx": ["DX.4"], "urgence": "urgent", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une chute de hauteur avec réception sur les pieds fait rechercher une fracture-éclatement.", "si": "Le patient a chuté de haut sur les pieds et souffre intensément de la charnière thoraco-lombaire.", "geste": "Le médecin teste la force, la sensibilité et les sphincters, demande un scanner et recherche une fracture du calcanéum associée.", "src": "DX.4", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La compression axiale fait éclater le corps vertébral.", "cascade": "Un fragment du mur postérieur recule dans le canal.", "consequence_cible": "Le cône médullaire ou la queue de cheval peuvent être comprimés."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique aigu et escalade chirurgicale de la fracture-éclatement (Burst A3/A4)", "colonnes": ["Phase / Palier", "Traitement ou geste indiqué", "Posologies et modalités précises (AIPS / Swissnoso)", "Précautions, interdits et surveillance"], "lignes": [["Phase 0 : Déchocage et immobilisation", "Immobilisation axiale stricte (décubitus dorsal + log-roll) et contrôle volémique", "Matelas à dépression / plan dur, mobilisation à 3–4 personnes ; PAM >= 85 mmHg si atteinte médullaire aiguë", "Interdiction absolue de verticalisation ou de position assise avant validation d'imagerie."], ["Palier antalgique hospitalier IV", "Paracétamol IV + titration de morphine IV (éviter impérativement les AINS préopératoires)", "Paracétamol 1 g IV/PO toutes les 6 h (max 4 g/j ; enfant 15 mg/kg/6 h) ; morphine IV titrée 2–3 mg/5 min si EVA >= 7/10 ; macrogol 1–2 sachets/j", "Proscrire ibuprofène et AINS en préopératoire (risque saignement et hématome épidural) ; proscrire antimigraineux et bisphosphonates aveugles."], ["Option A : Traitement orthopédique conservateur", "Corset rigide thoraco-lombaire (TLSO) 3 points sur mesure", "Port strict en charge pendant 12 semaines si neurologie intacte, PLC intact et cyphose < 20–25°", "Radiographies debout sous corset avant sortie puis à J15, S6 et M3 ; relais chirurgical si tassement évolutif."], ["Option B : Chirurgie spinale urgente ou programmée précoce", "Ostéosynthèse postérieure par vis pédiculaires +/- décompression directe (laminectomie / voie antérieure)", "Antibioprophylaxie Swissnoso (céfuroxime 1,5 g IV ou céfazoline 2 g IV à l'induction) ; décompression < 24 h si déficit neurologique", "Éviter corticoïdes fortes doses en routine ; surveillance neurologique postopératoire horaire puis pluriquotidienne."]], "fichier": "DX.4.json"}}, "chance": {"id": "chance", "type": "profil", "label": "Fracture en flexion-distraction (Chance)", "dx": ["DX.9"], "urgence": "urgent", "famille": "F9 · Hépato-digestif et métabolisme", "court": "Une ecchymose de ceinture sur l'abdomen impose de rechercher une fracture de Chance et une lésion intestinale.", "si": "Le passager arrière portant une ceinture ventrale souffre du dos après une collision et présente une marque de ceinture.", "geste": "Le médecin palpe un écart entre les épineuses, demande un scanner du rachis et de l'abdomen et appelle le chirurgien.", "src": "DX.9", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La ceinture sert de pivot et le rachis se plie en avant.", "cascade": "Les éléments postérieurs s'ouvrent et l'intestin est écrasé.", "consequence_cible": "Une perforation intestinale passe inaperçue."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré et escalade antalgique péri-opératoire", "colonnes": ["Palier et situation clinique", "Molécules et posologies validées (Swissmedic / AIPS)", "Précautions et contre-indications critiques", "Escalade et surveillance chiffrée"], "lignes": [["Analgésie multimodale aiguë (palier 1)", "Paracétamol 1000 mg (1 g) 4 fois par jour PO ou IV (max 4 g/j) ; enfant 15 mg/kg/6 h selon SwissPedDose", "ÉVICTION STRICTE des AINS (ibuprofène) pour ne pas masquer une perforation digestive ni nuire à l'hémostase", "Réévaluation de l'EVA douleur à H1 et J7 ; ajustement au bilan hépatique."], ["Escalade douleur sévère (EVA >= 7/10)", "Morphine titrée 2 à 3 mg IV toutes les 5 minutes jusqu'à EVA <= 3, puis relais oral ou PCA", "Monitorage continu fréquence respiratoire, SpO2 et vigilance ; prévenir la constipation par macrogol", "Sevrage progressif dès J3-J5 après ostéosynthèse ; relais éventuel par tramadol palier 2."], ["Polytraumatisme hémorragique ou perforation digestive", "Acide tranexamique 1 g IV en 10 minutes si <= 3 h ; co-amoxicilline 2,2 g IV/8 h si perforation digestive", "Adaptation posologique stricte si insuffisance rénale ; maintien à jeun et rééquilibration hydro-électrolytique", "Laparotomie urgente avant chirurgie rachidienne ; contrôle lactates, hémoglobine et CRP à H6-H24."], ["Prophylaxie thromboembolique et ostéogénique différée", "Énoxaparine 40 mg/j SC dès 24-48 h après hémostase chirurgicale validée", "Réduire à 20 mg/j si DFG < 30 mL/min ; pas de traitement anti-ostéoporotique empirique aveugle", "Bilan phosphocalcique et DEXA uniquement chez sujet âgé après choc basse énergie."]], "fichier": "DX.9.json"}}, "facettes": {"id": "facettes", "type": "profil", "label": "Luxation des facettes articulaires cervicales", "dx": ["DX.8"], "urgence": "urgent", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Un torticolis irréductible après un choc en flexion-rotation fait rechercher une luxation des facettes.", "si": "Le patient garde la tête tournée après un plongeon ou une collision, avec parfois un déficit des membres.", "geste": "Le médecin immobilise le cou, teste les quatre membres et demande un scanner puis une IRM avant toute réduction.", "src": "DX.8", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La flexion-rotation fait chevaucher une facette sur l'autre.", "cascade": "Le canal se rétrécit et la racine ou la moelle sont comprimées.", "consequence_cible": "Une luxation bilatérale provoque une tétraplégie."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré, maintien de perfusion médullaire et éviction AINS (Swissmedic / AIPS)", "colonnes": ["Volet ou palier thérapeutique", "Indication clinique ciblée", "Molécules et posologies chiffrées suisses", "Surveillance, escalade et interdictions"], "lignes": [["Première ligne de neuroprotection hémodynamique", "Toute lésion médullaire aiguë (luxation bilatérale ou myélopathie sur unilatérale)", "Noradrénaline 0,05 à 1 µg/kg/min en perfusion IV continue visant PAM >= 85-90 mmHg pendant 5 à 7 jours + NaCl 0,9 % isotonique", "Cathéter artériel invasif ; atropine 0,5-1 mg IV si bradycardie sévère vagale ; corticoïdes forte dose non recommandés."], ["Antalgie préopératoire sécurisée (zéro AINS)", "Douleur cervicale ou radiculaire aiguë, pose de l'étrier de Gardner-Wells", "Paracétamol 1 g toutes les 6 h IV/PO (max 4 g/j ; 15 mg/kg/6 h SwissPedDose) + morphine titrée 2-3 mg IV/5 min + lidocaïne 1 % locale", "ÉVICTION ABSOLUE DES AINS préopératoires (ibuprofène/diclofénac) : risque hémorragique épidural et frein à l'arthrodèse."], ["Première ou deuxième ligne de réduction", "Patient conscient examiné + IRM sans hernie (fermée) versus patient inconscient ou hernie discale ou échec (ouverte)", "Traction Gardner-Wells débutée à 4-5 kg puis paliers de 2 kg/15-30 min sous examen ASIA continu ; sinon réduction ouverte + ACDF ou vis postérieures", "Antibioprophylaxie céfazoline 2 g IV 30-60 min avant incision ; arrêt immédiat de traction si douleur/déficit nouveau."], ["Prévention thromboembolique et dissection vertébrale", "Post-opératoire et soins intensifs en centre spécialisé", "Compression pneumatique intermittente dès J0, énoxaparine 40 mg/j SC à 24-72 h post-chirurgie ; aspirine 100 mg/j si dissection vertébrale", "Pantoprazole 40 mg/j IV/PO si patient intubé ; macrogol 10-20 g/j dès reprise orale pour le transit."]], "fichier": "DX.8.json"}}, "sciwora": {"id": "sciwora", "type": "profil", "label": "Commotion médullaire cervicale sans lésion osseuse", "dx": ["DX.10"], "urgence": "urgent", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une faiblesse des mains plus marquée qu'aux jambes après une chute sur le front signe un syndrome centromédullaire.", "si": "Le patient âgé est tombé sur le visage et ressent des brûlures des mains, avec une faiblesse des bras.", "geste": "Le médecin immobilise le cou, teste force et sensibilité et demande une IRM même si le scanner est normal.", "src": "DX.10", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'hyperextension pince la moelle dans un canal étroit.", "cascade": "Le centre de la moelle, qui porte les fibres des mains, souffre le plus.", "consequence_cible": "Le déficit des membres supérieurs domine."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré, hémodynamique neuro-protectrice et pharmacologie", "colonnes": ["Phase clinique et cible", "Protocole chiffré (Swissmedic / Compendium / SwissPedDose)", "Précautions et contre-indications", "Escalade thérapeutique et suivi"], "lignes": [["Hémodynamique neuro-protectrice (déficit persistant)", "Maintien PAM >= 85 à 90 mmHg par cristalloïdes isotoniques et noradrénaline IV continue 0,05 à 0,5 µg/kg/min", "Éviter les solutés hypotoniques ; pas de méthylprednisolone systématique à fortes doses", "Cathéter artériel invasif aux soins intensifs ou continus ; bilan neurologique ASIA répété."], ["Douleurs neuropathiques centrales des mains", "Prégabaline 75 mg 2 fois par jour PO (escalade jusqu'à 150 mg 2 fois/j) ou gabapentine 300 à 1800 mg/j", "Adapter impérativement à la clairance rénale ; surveiller sédation et risque de chute chez le sujet âgé", "Réévaluation clinique à J7-J14 et ajustement selon score de douleur et tolérance."], ["Analgésie somatique et spasticité secondaire", "Paracétamol 1000 mg 4 fois/j (enfant 15 mg/kg/6 h) ; baclofène débuté à 5 mg 3 fois/j si spasticité gênante", "Ne pas surdoser le baclofène sous peine d'accentuer la faiblesse motrice résiduelle", "Éviction des benzodiazépines prolongées et prévention thromboembolique par énoxaparine 40 mg/j SC."], ["Escalade chirurgicale décompressive", "Discectomie-arthrodèse antérieure (ACDF) si hernie aiguë ; laminoplastie ou laminectomie si canal étroit pluri-étagé", "Proscrire toute manipulation dynamique avant exclusion d'une hernie discale ou instabilité occulte", "Décompression discutée < 24 h si déficit évolutif ou compression médullaire serrée persistante."]], "fichier": "DX.10.json"}}, "hernie": {"id": "hernie", "type": "profil", "label": "Hernie discale traumatique avec radiculopathie", "dx": ["DX.5"], "urgence": "urgent", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une douleur d'un seul membre qui suit un dermatome après un effort signe une radiculopathie.", "si": "Le patient ressent après un effort ou une chute une douleur qui descend dans une jambe ou un bras et augmente à la toux.", "geste": "Le médecin teste force, réflexes et sensibilité selon la racine et demande une IRM si un déficit apparaît.", "src": "DX.5", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le disque se rompt et une partie fait saillie.", "cascade": "Le fragment comprime une racine nerveuse.", "consequence_cible": "Un déficit moteur durable peut s'installer."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré et escalade pharmacologique (Swissmedic / AIPS)", "colonnes": ["Ligne ou palier thérapeutique", "Indication clinique précise", "Molécules et posologies chiffrées suisses", "Surveillance, escalade et précautions"], "lignes": [["Première ligne antalgique universelle", "Toute hernie discale traumatique aiguë dès l'admission aux urgences ou au cabinet", "Paracétamol 1 g 4 fois par jour PO ou IV (maximum 4 g/j ; enfant 15 mg/kg/6 h selon SwissPedDose)", "Réduire à 2-3 g/j si poids < 50 kg ou hépatopathie ; base systématique de l'antalgie."], ["Composante anti-inflammatoire (hors chirurgie imminente)", "Forme non déficitaire (MRC >= 4/5) après exclusion d'une fracture ou d'un hématome", "Ibuprofène 400 à 600 mg 3 fois par jour PO pendant <= 5 jours + oméprazole 20 mg/j si risque gastrique", "FORMELLEMENT ÉVITER si déficit chirurgical urgent imminent ; proscrire si DFG < 30 mL/min ou ulcère."], ["Escalade deuxième ligne palier II et III", "Douleur radiculaire sévère EVA >= 6-7/10 malgré paracétamol et AINS", "Tramadol 50 à 100 mg PO/6-8 h (max 400 mg/j) ou morphine titrée 2 à 3 mg IV toutes les 5 minutes puis relais oral", "Associer systématiquement macrogol 10 à 20 g/j contre la constipation ; surveiller fréquence respiratoire."], ["Troisième ligne ciblée neuropathique et interventionnelle", "Douleur rebelle > 2-4 semaines sans déficit moteur chirurgical", "Prégabaline 75 mg 2 fois/j en titration ou infiltration épidurale de corticoïdes sous guidage CT/scopique", "Escalade vers discectomie microchirurgicale programmée si échec à 6-8 semaines ; urgence < 24-48 h si MRC <= 3/5."]], "fichier": "DX.5.json"}}, "tassement": {"id": "tassement", "type": "profil", "label": "Fracture-tassement vertébrale stable", "dx": ["DX.2"], "urgence": "semi-urgent", "famille": "F6 · Axes endocriniens et thermorégulation", "court": "Une douleur dorsale mécanique après une chute sur les fesses chez un sujet ostéoporotique signe un tassement.", "si": "Le patient âgé souffre du dos debout et se soulage couché après une chute ou un effort.", "geste": "Le médecin palpe les épineuses, teste les membres, demande une radiographie et organise le bilan d'ostéoporose.", "src": "DX.2", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'os fragile cède sous une charge modeste.", "cascade": "Le corps vertébral s'écrase en avant.", "consequence_cible": "La douleur et la cyphose limitent la mobilité."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique complet de la fracture-tassement vertébrale type A1 et escalade antalgique", "colonnes": ["Phase / Palier", "Mesure ou médicament ciblé", "Posologie précise (AIPS) et durée", "Surveillance, précautions et escalade"], "lignes": [["Palier 1 antalgique (socle)", "Paracétamol + mesures posturales (lever en bloc précoce <= 48 h)", "Paracétamol 1000 mg PO/IV 4 fois/j (max 4 g/j) dès J0 ; éviter décubitus prolongé", "Évaluer EVA à H1 et J7 ; prudence avec AINS (ibuprofène 400 mg <= 5 j + oméprazole 20 mg/j uniquement chez sujet jeune sans insuffisance rénale ; proscrire chez âgé fragile)."], ["Palier 2 / 3 antalgique gradué", "Tramadol retard ou morphine / oxycodone titrée + laxatif systématique", "Tramadol 50 mg 2 à 3 fois/j (ou 25–50 mg LP chez âgé) ; si douleur sévère aux urgences : morphine IV titrée 2–3 mg/5 min ; macrogol 1–2 sachets/j", "Dépister sédation, confusion et hypotension orthostatique chez le sujet âgé ; prévenir l'iléus et la MTEV (HBPM si mobilité réduite)."], ["Mesure orthopédique de soutien", "Corset thoraco-lombaire antalgique d'hyperextension (3 points) si douleur debout marquée", "Port diurne en position debout uniquement pendant 6 semaines (retiré au lit)", "Contrôle radiographique debout à J7–J15 et S6 pour vérifier la stabilité de l'angle de cyphose ; supprimer si inconfort respiratoire."], ["Escalade interventionnelle (J21–J28)", "Vertébroplastie ou kyphoplastie par ballonnet (cimentoplastie)", "Injection percutanée de ciment acrylique sous scopie après vérification IRM STIR (œdème actif) et mur postérieur intact", "Indiquée en 2e intention si douleur mécanique sévère réfractaire empêchant la marche malgré antalgie bien conduite."]], "fichier": "DX.2.json"}}, "processus": {"id": "processus", "type": "profil", "label": "Fracture d'un processus transverse ou épineux", "dx": ["DX.6"], "urgence": "semi-urgent", "famille": "F4 · Hémodynamique et circuits vasculaires", "court": "Une douleur latérale après un choc direct peut traduire une fracture d'un processus transverse.", "si": "Le patient souffre d'un côté du dos après un choc direct ou une collision.", "geste": "Le médecin palpe la zone, recherche une lésion rénale ou abdominale associée et soulage la douleur.", "src": "DX.6", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le choc ou la traction musculaire arrachent un processus.", "cascade": "La fracture ne touche pas le canal.", "consequence_cible": "Une lésion des organes voisins peut s'y associer."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré et escalade antalgique sécurisée (Swissmedic / AIPS)", "colonnes": ["Palier thérapeutique", "Condition clinique préalable", "Posologies chiffrées suisses validées", "Règles de sécurité et escalade"], "lignes": [["Première ligne universelle dès l'admission", "Toute fracture parcellaire suspectée ou confirmée avant même le bilan rénal", "Paracétamol 1 g 4 fois par jour PO ou IV (maximum 4 g/j adulte ; 15 mg/kg/6 h selon SwissPedDose) + cryothérapie locale", "Réduire à 2-3 g/j si poids < 50 kg ou hépatopathie ; aucun risque rénal ni hémorragique."], ["Adjonction anti-inflammatoire ciblée (deuxième option si rein sain)", "Uniquement APRÈS exclusion au CT et bandelette urinaire de toute lésion rénale ou hématome du psoas", "Ibuprofène 400 à 600 mg 3 fois par jour PO pendant <= 5 jours + oméprazole 20 mg/j si risque digestif", "FORMELLEMENT PROSCRIT si hématurie, lésion rénale, hématome rétropéritonéal, anticoagulation ou DFG < 30 mL/min."], ["Escalade palier II ou alternative non AINS", "Douleur modérée à sévère ou contre-indication aux AINS", "Métamizole 500 à 1000 mg jusqu'à 4 fois/j PO (courte durée) ou tramadol 50 à 100 mg toutes les 6-8 h (max 400 mg/j)", "Associer macrogol 10 à 20 g/j sous tramadol ; surveiller le risque de vertiges et d'hypotension orthostatique."], ["Troisième ligne hospitalière hyperalgique", "Douleur aiguë EVA >= 7/10 aux urgences ou hématome du psoas douloureux", "Morphine IV titrée 2 à 3 mg toutes les 5 minutes jusqu'à EVA < 4 (0,05-0,1 mg/kg enfant), puis relais oral court", "Préférer la morphine aux AINS en cas de saignement rétropéritonéal ; surveiller fréquence respiratoire et transit."]], "fichier": "DX.6.json"}}, "sacrum": {"id": "sacrum", "type": "profil", "label": "Fracture du sacrum ou du coccyx", "dx": ["DX.7"], "urgence": "semi-urgent", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une douleur sacrée ou coccygienne après une chute sur les fesses impose de tester les racines sacrées.", "si": "Le patient a chuté sur les fesses et souffre en position assise.", "geste": "Le médecin teste la sensibilité du périnée et la force des pieds et demande une radiographie ou un scanner.", "src": "DX.7", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "La chute écrase le sacrum ou le coccyx.", "cascade": "Les trous sacrés peuvent comprimer les racines.", "consequence_cible": "Un déficit radiculaire ou sphinctérien peut suivre."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique chiffré, gestion du transit et escalade chirurgicale (Swissmedic / AIPS)", "colonnes": ["Palier ou volet thérapeutique", "Indication clinique ciblée", "Posologies et dispositifs chiffrés suisses", "Précautions, prudence AINS et escalade"], "lignes": [["Première ligne mécanique et digestive universelle", "Toute fracture du coccyx ou fracture sacrée distale dès le diagnostic aux urgences", "Coussin bouée en U à découpe postérieure + macrogol 10 à 20 g/j PO (ou lactulose 15 à 30 mL/j) + hydratation", "Décharge immédiate de l'appui assis et selles molles systématiques pour éviter la douleur à la défécation."], ["Première ligne antalgique médicamenteuse", "Douleur sacro-coccygienne aiguë dès l'admission", "Paracétamol 1 g 4 fois par jour PO ou IV (maximum 4 g/j adulte ; 15 mg/kg/6 h selon SwissPedDose)", "Réduire à 2-3 g/j si poids < 50 kg ou hépatopathie ; aucun impact négatif sur l'hémostase pelvienne."], ["Deuxième ligne antalgique avec prudence AINS", "Fracture coccygienne simple vs fracture sacrée potentiellement chirurgicale", "Ibuprofène 400-600 mg 3 fois/j <= 5 j (+ oméprazole 20 mg/j) si coccyx isolé ; sinon tramadol 50-100 mg/6-8 h ou morphine IV 2-3 mg/5 min", "ÉVITER les AINS dans les fractures sacrées en zone chirurgicale, avec hématome pelvien ou chez le sujet âgé fragile."], ["Escalade interventionnelle et chirurgicale", "Zone II/III déficitaire, dissociation en U, ou coccygodynie rebelle > 3 mois", "Décompression postérieure + fixation ilio-lombaire ou vissage ilio-sacré en urgence ; sacroplastie ou infiltration ganglion impar à distance", "Antibiothérapie large spectre urgente (Co-Amoxicilline 1,2-2,2 g IV ou ceftriaxone + métronidazole 500 mg/8 h) si plaie rectale."]], "fichier": "DX.7.json"}}, "whiplash": {"id": "whiplash", "type": "profil", "label": "Entorse cervicale bénigne (coup du lapin)", "dx": ["DX.1"], "urgence": "semi-urgent", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une douleur cervicale sans déficit ni critère de risque après une collision arrière signe une entorse bénigne.", "si": "Le patient souffre du cou quelques heures après un choc arrière en voiture.", "geste": "Le médecin applique les critères canadiens, rassure, soulage la douleur et encourage la reprise des mouvements.", "src": "DX.1", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "L'accélération en S étire les tissus mous du cou.", "cascade": "Les muscles se contractent par réflexe.", "consequence_cible": "La raideur cède en quelques semaines."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué de l'entorse cervicale bénigne et escalade antalgique (Compendium / AIPS)", "colonnes": ["Ligne thérapeutique", "Indication clinique précise", "Posologies chiffrées et durée stricte", "Escalade, contre-indications et suivi"], "lignes": [["Première intention non médicamenteuse", "Tout patient WAD I–II dès l'exclusion clinique ou scanographique d'une lésion instable", "Rassurance active immédiate, chaleur locale 15–20 min 3 fois/j, exercices doux d'amplitude 5–10 min 4 fois/j, retrait de toute minerve <= 48 h", "Suivi EVA et mobilité à J7–J14 ; proscrire impérativement le port prolongé de collier cervical."], ["Palier 1 antalgique oral (base)", "Cervicalgie aiguë légère à modérée gênant la mobilisation précoce", "Paracétamol 1000 mg PO 3 à 4 fois/j (max 4000 mg/j) ou gel diclofénac 1–2 % topique 3 à 4 fois/j pendant 5 à 7 jours", "Adapter en cas d'insuffisance hépatique sévère ; réévaluer à J7 et arrêter dès amélioration."], ["Palier 1 anti-inflammatoire court", "Douleur inflammatoire et contracture myofasciale aiguë modérée à forte", "Ibuprofène 400 à 600 mg PO 3 fois/j pendant <= 5 jours (associé à oméprazole 20 mg/j PO le matin si âge >= 65 ans ou risque digestif)", "Contre-indiqué si insuffisance rénale, ulcère actif, grossesse 3e trimestre ou anticoagulation ; surveiller tolérance digestive et rénale."], ["Escalade ponctuelle hospitalière ou nocturne brève", "Douleur hyperalgique aiguë aux urgences avant bilan ou contracture nocturne sévère", "Urgences uniquement : morphine titrée 2 à 3 mg IV/5 min sous surveillance ; en ambulatoire si spasme nocturne sévère : tizanidine 2 à 4 mg le soir <= 5 jours", "Éviter opioïdes et benzodiazépines en routine ambulatoire ; proscrire tout antimigraineux (aucune indication) et tout traitement osseux aveugle."]], "fichier": "DX.1.json"}}, "contusion": {"id": "contusion", "type": "profil", "label": "Contusion paravertébrale et contracture musculaire", "dx": ["DX.3"], "urgence": "chronique", "famille": "F1 · Neuro-anatomie et voies autonomes", "court": "Une douleur latérale sans irradiation ni déficit après un choc modéré signe une contusion musculaire.", "si": "Le patient souffre des muscles du dos après un choc direct ou une torsion.", "geste": "Le médecin palpe les muscles, vérifie l'absence de déficit et encourage le mouvement.", "src": "DX.3", "lignes": [0, 1, 2, 3], "mecanisme": {"declencheur": "Le choc lèse les fibres des muscles paravertébraux.", "cascade": "La contracture réflexe entretient la douleur.", "consequence_cible": "La douleur cède avec le mouvement."}, "traitement": {"titre": "Fenêtre 1 — Protocole thérapeutique gradué de la contusion paravertébrale dorso-lombaire (Compendium / AIPS)", "colonnes": ["Palier / Phase", "Intervention ou molécule ciblée", "Posologie chiffrée et durée", "Escalade, contre-indications et suivi"], "lignes": [["1re ligne immédiate (non médicamenteuse)", "Chaleur locale + maintien des activités quotidiennes tolérées + auto-exercices doux", "Chaleur 15–20 min 3 à 4 fois/j dès J1–J2 (froid bref possible < 24 h si hématome chaud) ; marche quotidienne et mobilité douce", "Éviter impérativement l'alitement prolongé et les ceintures lombaires rigides de routine."], ["1re ligne pharmacologique (Palier 1)", "Paracétamol oral + gel/emplâtre diclofénac local éventuel", "Paracétamol 1000 mg PO 3 à 4 fois/j (max 4000 mg/j ; enfant 15 mg/kg/6 h) ; diclofénac topique 1–2 % 3 à 4 fois/j pendant 5 à 7 jours", "Réévaluer EVA douleur à H1 (si urgences) et J7 ; adapter dose si insuffisance hépatique."], ["2e ligne antalgique brève (inflammation musculaire)", "Ibuprofène oral court (si douleur gênant la mobilisation malgré paracétamol)", "Ibuprofène 400 à 600 mg PO 3 fois/j au repas pendant <= 5 jours (+ oméprazole 20 mg/j le matin si risque gastrique)", "Proscrire si insuffisance rénale, ulcère actif, grossesse 3e trimestre ou anticoagulation ; aucune indication aux antimigraineux ni aux bisphosphonates."], ["Escalade ponctuelle très exceptionnelle", "Spasme nocturne sévère ou douleur extrême aux urgences avant bilan d'exclusion", "Tizanidine 2 à 4 mg le soir <= 5 jours si insomnie par spasme ; urgences uniquement si doute osseux : morphine titrée 2–3 mg IV/5 min", "Jamais d'opioïdes forts ni benzodiazépines en sortie ambulatoire pour une contusion simple."]], "fichier": "DX.3.json"}}}, "versions": ["D"], "alerte": "Fiches de ce SSP non encore auditées : questions, seuils et traitements restent provisoires."};
+const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+const ET = Object.fromEntries(D.etages.map(e => [e.id, e])), Q = D.q, DX = D.dx;
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre; $("#regle").textContent = D.ssp.regle_or;
+document.title = "Algorithme " + D.ssp.code + " · " + D.ssp.titre;
+const urgClasse = u => (u || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cible = t => t.startsWith("dx:") ? {k: "dx", id: t.slice(3)} : t.startsWith("imp:") ? {k: "imp", id: t.slice(4)} : {k: "q", id: t};
+
+/* ---------- survol ---------- */
+const bulle = $("#bulle");
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
+document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 360) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });
+
+/* ---------- fiche diagnostic (fenêtre centrale) ---------- */
+function fiche(id) {
+  const n = DX[id], m = n.mecanisme || {};
+  let rx = '<p class="sansrx">La fiche de ce diagnostic ne contient pas encore de tableau de protocole thérapeutique.</p>';
+  if (n.traitement) rx = n.traitement.lignes.map(l => `<div class="rxl">${n.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("") + `<div class="meta">Tableau « ${n.traitement.titre} »</div>`;
+  $("#fcorps").innerHTML = `<h2><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h2><div class="meta">${(n.dx || []).join(" · ")} · ${n.urgence} · ${n.famille || ""}</div>
+   <h3>Ce qui le signe</h3><p>${n.si}</p><h3>Pourquoi · mécanisme</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur || ""}</li><li><span>Mécanisme</span>${m.cascade || ""}</li><li><span>Conséquence et cible</span>${m.consequence_cible || ""}</li></ol>
+   <h3>Ce que fait le médecin</h3><p>${n.geste}</p><h3>Thérapeutique</h3>${rx}<div class="meta">Source : fiche ${(n.dx || []).join(", ")} du SSP ${D.ssp.code}</div>`;
+  $("#voile").style.display = "flex";
+}
+$("#fermer").onclick = () => $("#voile").style.display = "none";
+$("#voile").onclick = e => { if (e.target.id === "voile") $("#voile").style.display = "none"; };
+addEventListener("keydown", e => { if (e.key === "Escape") $("#voile").style.display = "none"; });
+
+/* ---------- graphe : diagnostics atteignables et chemins ---------- */
+function atteignables(t, vus = new Set()) {
+  const c = cible(t), out = new Set();
+  if (c.k === "dx") { out.add(c.id); return out; }
+  if (c.k === "imp" || vus.has(c.id)) return out;
+  vus.add(c.id);
+  for (const s of [Q[c.id].oui, Q[c.id].non]) atteignables(s, vus).forEach(x => out.add(x));
+  return out;
+}
+function chemins(t, cond = [], acc = {}) {           /* tous les chemins racine → diagnostic, avec les réponses requises */
+  const c = cible(t);
+  if (c.k === "dx") { (acc[c.id] = acc[c.id] || []).push(cond); return acc; }
+  if (c.k === "imp" || cond.some(x => x[0] === c.id)) return acc;
+  chemins(Q[c.id].oui, [...cond, [c.id, "o"]], acc); chemins(Q[c.id].non, [...cond, [c.id, "n"]], acc);
+  return acc;
+}
+const RACINE = D.etages[0].entree, CHEMINS = chemins(RACINE), TOUS = Object.keys(DX);
+const ordreQ = Object.keys(Q);
+
+/* ================= VERSION A ================= */
+let hist = [], posA = RACINE;
+function rendreA() {
+  const fil = $("#fil"); fil.innerHTML = "";
+  hist.forEach((h, i) => {
+    const prev = i ? Q[hist[i - 1].q].e : null, e = Q[h.q].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const p = el("div", "passe", `<span class="rep ${h.r}">${h.r === "o" ? "Oui" : "Non"}</span><div class="qq">${Q[h.q].q}<small>${h.r === "o" ? Q[h.q].lo : Q[h.q].ln} · ${ET[e].n}</small></div>`);
+    const b = el("button", "reprendre", "Reprendre ici"); b.onclick = () => { hist = hist.slice(0, i); posA = h.q; rendreA(); }; p.appendChild(b);
+    p.dataset.bulle = Q[h.q].pourquoi; fil.appendChild(p);
+  });
+  const c = cible(posA);
+  if (c.k === "q") {
+    const prev = hist.length ? Q[hist[hist.length - 1].q].e : null, e = Q[c.id].e;
+    if (prev && prev !== e) fil.appendChild(passage(prev, e));
+    const q = Q[c.id], box = el("div", "actuelle");
+    box.innerHTML = `<div class="et">${ET[e].n} · ${ET[e].titre}</div><div class="q">${q.q}</div><p class="pq"><b>Pourquoi cette question :</b> ${q.pourquoi}</p>
+      <div class="boutons"><button class="btn oui">Oui · ${q.lo}</button><button class="btn non">Non · ${q.ln}</button><button class="btn" data-ce>Comment le vérifier</button></div><div class="ce">${q.comment}</div>`;
+    box.querySelector(".oui").onclick = () => repondreA(c.id, "o"); box.querySelector(".non").onclick = () => repondreA(c.id, "n");
+    box.querySelector("[data-ce]").onclick = () => { const x = box.querySelector(".ce"); x.style.display = x.style.display === "block" ? "none" : "block"; };
+    fil.appendChild(box);
+  } else if (c.k === "dx") {
+    const n = DX[c.id], box = el("div", "issue " + urgClasse(n.urgence));
+    box.innerHTML = `<div class="et" style="font-size:11.5px;color:var(--rouge);text-transform:uppercase;letter-spacing:.06em;font-weight:700">Conclusion de l'algorithme · ${n.urgence}</div><h3><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</h3><p class="court">${n.court}</p><p><b>Le médecin agit :</b> ${n.geste}</p><button class="btn choix">Ouvrir la fiche complète</button>`;
+    box.querySelector(".btn").onclick = () => fiche(c.id);
+    const so = D.sorties[c.id];
+    if (so) { const ct = el("div", "controle", "<b style='font-size:12.5px'>Contrôle de sortie avant de conclure</b>");
+      so.forEach(s => { const l = el("div", "ligne", `<span data-bulle="${s.pourquoi}">${s.q}</span>`); const b = el("button", "btn oui", "Oui · revenir"); b.onclick = () => { posA = s.vers; rendreA(); }; l.appendChild(b); l.appendChild(el("span", "", "<small style='color:var(--doux)'>Non : la conclusion tient.</small>")); ct.appendChild(l); });
+      box.appendChild(ct); }
+    fil.appendChild(box);
+  } else {
+    const im = D.impasses[c.id]; fil.appendChild(el("div", "issue", `<h3>${im.titre}</h3><p>${im.texte}</p>`));
+  }
+  /* panneau */
+  const ici = c.k === "q" ? Q[c.id].e : (hist.length ? Q[hist[hist.length - 1].q].e : "E1"), faits = new Set(hist.map(h => Q[h.q].e));
+  $("#etapes").innerHTML = D.etages.map(e => `<li class="${e.id === ici && c.k === "q" ? "ici" : faits.has(e.id) ? "fait" : ""}" data-bulle="${e.but}"><i>${e.n}</i>${e.titre}</li>`).join("");
+  const rest = c.k === "dx" ? new Set([c.id]) : c.k === "q" ? atteignables(posA) : new Set();
+  $("#possibles").innerHTML = "";
+  TOUS.forEach(id => { const p = el("span", "puce " + (c.k === "dx" && id === c.id ? "retenu" : rest.has(id) ? "" : "exclu"), DX[id].label); p.dataset.bulle = DX[id].court; p.onclick = () => fiche(id); $("#possibles").appendChild(p); });
+  const der = fil.lastElementChild; if (der && hist.length) der.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+function passage(a, b) { const t = D.passages[a + ">" + b] || ""; return el("div", "passage", `<b>${ET[a].n} → ${ET[b].n} · ${ET[b].titre}</b>${t}`); }
+function repondreA(id, r) { hist.push({q: id, r}); posA = r === "o" ? Q[id].oui : Q[id].non; rendreA(); }
+$("#bReset").onclick = () => { hist = []; posA = RACINE; rendreA(); };
+rendreA();
+
+/* ================= VERSION B ================= */
+const placees = new Set();
+function boiteCible(t, depuisEt) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], b = el("div", "dxbox " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`);
+    b.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; b.dataset.dx = c.id; b.onclick = () => fiche(c.id);
+    const so = D.sorties[c.id]; if (so) b.appendChild(el("div", "boucle", "↺ " + so[0].q));
+    return b; }
+  if (c.k === "imp") { const b = el("div", "dxbox", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); b.style.maxWidth = "300px"; return b; }
+  if (Q[c.id].e !== depuisEt || placees.has(c.id)) { const e = ET[Q[c.id].e], b = el("button", "saut", (Q[c.id].e !== depuisEt ? `→ ${e.n} · ${e.titre}` : `→ Q${ordreQ.indexOf(c.id) + 1}`));
+    b.dataset.bulle = D.passages[depuisEt + ">" + Q[c.id].e] || Q[c.id].q; b.onclick = () => document.getElementById("bq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return b; }
+  return chaine(c.id);
+}
+function chaine(id) {                 /* question, puis oui à droite, puis non vers le bas */
+  placees.add(id);
+  const q = Q[id], col = el("div", "ch"), rg = el("div", "rangee");
+  const qb = el("div", "qbox", `<span class="num">Q${ordreQ.indexOf(id) + 1}</span>${q.q}<div class="mini"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+  qb.id = "bq-" + id; qb.dataset.q = id; qb.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+  qb.querySelectorAll(".mini button").forEach((b, i) => b.onclick = ev => { ev.stopPropagation(); repondreB(id, i ? "n" : "o"); });
+  rg.appendChild(qb);
+  const nc = cible(q.non), spine = nc.k === "q" && Q[nc.id].e === q.e && !placees.has(nc.id);
+  if (spine) placees.add(nc.id);
+  const fo = el("div", "fl-oui", `<span>oui · ${q.lo}</span>`); fo.dataset.bulle = "Oui : " + q.lo; rg.appendChild(fo);
+  rg.appendChild(boiteCible(q.oui, q.e)); col.appendChild(rg);
+  if (spine) { placees.delete(nc.id); const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); fn.dataset.bulle = "Non : " + q.ln; col.appendChild(fn); col.appendChild(chaine(nc.id)); }
+  else { const fn = el("div", "fl-non", `<span>non · ${q.ln}</span>`); col.appendChild(fn); const b = boiteCible(q.non, q.e); b.classList.add("vers-bas"); col.appendChild(b); }
+  return col;
+}
+(function construireB() {
+  const org = $("#org"), larges = el("div", "org-grille");
+  D.etages.forEach((e, k) => {
+    const imbrique = Object.values(Q).some(q => q.e === e.id && cible(q.oui).k === "q" && Q[q.oui] && Q[q.oui].e === e.id);
+    const s = el("section", "org-et" + (k < 2 || imbrique ? " large" : ""), `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p>`);
+    s.appendChild(chaine(e.entree)); larges.appendChild(s);
+  });
+  org.appendChild(larges);
+})();
+let suivi = false, posB = RACINE, cheminB = [];
+function rendreB() {
+  const org = $("#org"); org.classList.toggle("suivi", suivi);
+  document.querySelectorAll(".qbox").forEach(b => { b.classList.toggle("courante", suivi && b.dataset.q === posB); b.classList.toggle("chemin", suivi && cheminB.includes(b.dataset.q)); });
+  const c = cible(posB);
+  document.querySelectorAll(".dxbox[data-dx]").forEach(b => b.classList.toggle("chemin", suivi && c.k === "dx" && b.dataset.dx === c.id));
+  $("#orgEtat").textContent = !suivi ? "" : c.k === "q" ? `Question en cours : Q${ordreQ.indexOf(c.id) + 1} · ${ET[Q[c.id].e].n}` : c.k === "dx" ? `Conclusion : ${DX[c.id].label}` : D.impasses[c.id].titre;
+  if (suivi) { const t = c.k === "q" ? document.getElementById("bq-" + c.id) : document.querySelector(`.dxbox[data-dx="${c.id}"]`); t && t.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreB(id, r) { if (!suivi || id !== posB) return; cheminB.push(id); posB = r === "o" ? Q[id].oui : Q[id].non; rendreB(); }
+$("#bSuivre").onclick = () => { suivi = true; posB = RACINE; cheminB = []; rendreB(); };
+$("#bVoirTout").onclick = () => { suivi = false; rendreB(); };
+
+/* ================= VERSION C ================= */
+let repC = {};
+function statut(id) {            /* exclu si chaque chemin contredit une réponse ; retenu si un chemin est entièrement satisfait */
+  let meilleur = 0, possible = false;
+  for (const ch of CHEMINS[id] || []) {
+    if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue;
+    possible = true; const ok = ch.filter(([q, r]) => repC[q] === r).length / ch.length; meilleur = Math.max(meilleur, ok);
+  }
+  return {possible, score: meilleur, retenu: possible && meilleur === 1};
+}
+function rendreC() {
+  const st = Object.fromEntries(TOUS.map(id => [id, statut(id)]));
+  /* question la plus utile : la première question (ordre des étages) qui figure sur un chemin encore possible et n'a pas de réponse */
+  let utile = null;
+  const prio = TOUS.filter(id => st[id].possible && !st[id].retenu).sort((a, b) => ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[a].urgence) - ["immédiat", "urgent", "semi-urgent", "chronique"].indexOf(DX[b].urgence));
+  outer: for (const id of prio) for (const ch of CHEMINS[id]) { if (ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)) continue; for (const [q] of ch) if (!repC[q]) { utile = q; break outer; } }
+  const enJeu = new Set(); TOUS.forEach(id => { if (st[id].possible) (CHEMINS[id] || []).filter(ch => !ch.some(([q, r]) => repC[q] && repC[q] !== "i" && repC[q] !== r)).forEach(ch => ch.forEach(([q]) => enJeu.add(q))); });
+  const box = $("#crit"); box.innerHTML = "";
+  D.etages.forEach(e => {
+    const s = el("section", "crit-et", `<h3>${e.n} · ${e.titre}</h3><p class="but">${e.but}</p>`);
+    ordreQ.filter(q => Q[q].e === e.id).forEach(q => {
+      const l = el("div", "crit" + (q === utile ? " suggere" : "") + (!enJeu.has(q) && !repC[q] ? " inutile" : ""));
+      const t = el("div", "", `${q === utile ? "<b style='color:var(--or)'>À poser maintenant · </b>" : ""}${Q[q].q}`); t.dataset.bulle = "Pourquoi : " + Q[q].pourquoi + "  ·  Comment : " + Q[q].comment; l.appendChild(t);
+      const tri = el("div", "tri");
+      [["o", "Oui"], ["n", "Non"], ["i", "Inconnu"]].forEach(([v, lab]) => { const b = el("button", v + (repC[q] === v ? " on" : ""), lab); b.onclick = () => { repC[q] = repC[q] === v ? undefined : v; rendreC(); }; tri.appendChild(b); });
+      l.appendChild(tri); s.appendChild(l);
+    });
+    box.appendChild(s);
+  });
+  const liste = $("#dxl"); liste.innerHTML = "";
+  [...TOUS].sort((a, b) => (st[b].possible - st[a].possible) || (st[b].score - st[a].score)).forEach(id => {
+    const n = DX[id], it = el("div", "it" + (!st[id].possible ? " exclu" : st[id].retenu ? " retenu" : ""), `<span><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</span><span class="barre"><i style="width:${Math.round(st[id].score * 100)}%"></i></span>`);
+    it.dataset.bulle = (st[id].retenu ? "Tous les critères de ce diagnostic sont réunis. " : !st[id].possible ? "Une de vos réponses contredit ce diagnostic. " : `Critères réunis : ${Math.round(st[id].score * 100)} %. `) + n.court;
+    it.onclick = () => fiche(id); liste.appendChild(it);
+  });
+  const urg = TOUS.filter(id => st[id].retenu && DX[id].urgence === "immédiat");
+  const a = $("#alerte"); a.style.display = urg.length ? "block" : "none"; a.innerHTML = urg.map(id => `<b>Urgence vitale compatible : ${DX[id].label}.</b> ${DX[id].geste}`).join("<br>");
+}
+$("#bResetC").onclick = () => { repC = {}; rendreC(); };
+rendreC();
+
+
+/* ================= VERSION D ================= */
+const numQ = id => "Q" + (ordreQ.indexOf(id) + 1);
+function carteCible(t, eDe) {
+  const c = cible(t);
+  if (c.k === "dx") { const n = DX[c.id], d = el("div", "dd " + urgClasse(n.urgence), `<b><span class="pastille u-${urgClasse(n.urgence)}"></span>${n.label}</b><small>${(n.dx || []).join(" · ")} · ${n.urgence}</small>`); d.dataset.bulle = n.court + " Cliquez pour ouvrir la fiche."; d.dataset.dx = c.id; d.onclick = () => fiche(c.id); return d; }
+  if (c.k === "imp") { const d = el("div", "dd", `<b>${D.impasses[c.id].titre}</b><small>${D.impasses[c.id].texte}</small>`); d.dataset.imp = c.id; return d; }
+  const e = Q[c.id].e, d = el("div", "dd saut2", e === eDe ? `→ ${numQ(c.id)} plus bas` : `→ ${ET[e].n} · ${ET[e].titre}`);
+  d.dataset.bulle = e === eDe ? Q[c.id].q : (D.passages[eDe + ">" + e] || ""); d.onclick = () => document.getElementById("dq-" + c.id).scrollIntoView({behavior: "smooth", block: "center"}); return d;
+}
+const entrees = {};
+(function () {
+  for (const e of D.etages) {
+    const qs = ordreQ.filter(q => Q[q].e === e.id);
+    qs.forEach((id, k) => {
+      const prec = qs[k - 1];
+      if (id === RACINE) { entrees[id] = "suite"; return; }
+      const srcs = ordreQ.filter(x => Q[x].oui === id || Q[x].non === id);
+      if (srcs.length === 1 && srcs[0] === prec && Q[prec].non === id) { entrees[id] = "suite"; return; }
+      const src = srcs.map(x => `si ${Q[x].oui === id ? "oui" : "non"} à ${numQ(x)}`);
+      entrees[id] = src.join(" · ");
+    });
+  }
+})();
+function bloc(e, cls) {
+  const b = el("section", "blk " + cls, `<h3><span class="badge">${e.n}</span>${e.titre}</h3><p class="but">${e.but}</p><div class="lanes-tete"><span>Retour de contrôle</span><span>Question</span><span>Oui → conclusion</span></div>`);
+  const qs = ordreQ.filter(q => Q[q].e === e.id);
+  qs.forEach((id, k) => {
+    const q = Q[id], r = el("div", "row"), cg = el("div", "cg"), cc = el("div", ""), cd = el("div", "cd");
+    const oc = cible(q.oui), so = oc.k === "dx" ? D.sorties[oc.id] : null;
+    if (so) so.forEach(x => { const t = el("div", "rt", "↺ " + x.q); t.dataset.bulle = x.pourquoi + " Cliquez pour aller à la question de retour."; t.onclick = () => { const v = cible(x.vers); if (v.k === "q") document.getElementById("dq-" + v.id).scrollIntoView({behavior: "smooth", block: "center"}); }; cg.appendChild(t); cg.appendChild(el("i", "lien-r")); });
+    const ent = entrees[id] && entrees[id] !== "suite" ? `<span class="ent">${entrees[id]}</span>` : "";
+    const qd = el("div", "qd", `${ent}<span class="n">${numQ(id)}</span>${q.q}<div class="jb"><button style="background:var(--vert)">Oui</button><button style="background:#5b6b7c">Non</button></div>`);
+    qd.id = "dq-" + id; qd.dataset.q = id; qd.dataset.bulle = "Pourquoi : " + q.pourquoi + "  ·  Comment : " + q.comment;
+    qd.querySelectorAll(".jb button").forEach((bt, i) => bt.onclick = ev => { ev.stopPropagation(); repondreD(id, i ? "n" : "o"); });
+    cc.appendChild(qd);
+    const lo = el("i", "lien-o"); lo.dataset.bulle = "Oui : " + q.lo; cd.appendChild(lo); const ci = carteCible(q.oui, e.id); ci.title = "oui · " + q.lo; cd.appendChild(ci);
+    r.append(cg, cc, cd); b.appendChild(r);
+    const suiv = qs[k + 1];
+    if (suiv && q.non === suiv) b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+    else {
+      b.appendChild(el("div", "lien-n", `<i></i><span>non · ${q.ln}</span>`));
+      const w = el("div", "row"); w.append(el("div", ""), (() => { const x = carteCible(q.non, e.id); x.style.textAlign = "center"; return x; })(), el("div", ""));
+      b.appendChild(w); if (suiv) b.appendChild(el("div", "", "<div style='height:10px'></div>"));
+    }
+  });
+  return b;
+}
+(function construireD() {
+  const c = $("#carte"), E = D.etages;
+  E.forEach((e, k) => { const b = bloc(e, (k === 0 ? "e1" : k === 1 ? "hub" : "q3") + (E.length % 2 && k === E.length - 1 ? " plein" : "")); b.id = "blk-" + e.id; c.appendChild(b); });
+})();
+let jeuD = false, posD = RACINE, vusD = [];
+function rendreD() {
+  const c = $("#carte"); c.classList.toggle("jeu", jeuD);
+  document.querySelectorAll("#carte .qd").forEach(q => { q.classList.toggle("cour", jeuD && q.dataset.q === posD); q.classList.toggle("vu", jeuD && vusD.includes(q.dataset.q)); });
+  const t = cible(posD);
+  document.querySelectorAll("#carte .dd").forEach(d => d.classList.toggle("fin", jeuD && ((t.k === "dx" && d.dataset.dx === t.id) || (t.k === "imp" && d.dataset.imp === t.id))));
+  const ici = t.k === "q" ? Q[t.id].e : null;
+  document.querySelectorAll(".hubx button").forEach(bt => bt.classList.toggle("allume", jeuD && vusD.some(q => Q[q].e === bt.dataset.e) || (jeuD && ici === bt.dataset.e)));
+  $("#dEtat").textContent = !jeuD ? "" : t.k === "q" ? `Question en cours : ${numQ(t.id)} · ${ET[Q[t.id].e].n}` : t.k === "dx" ? `Conclusion : ${DX[t.id].label}. Cliquez sur la carte verte pour ouvrir la fiche.` : D.impasses[t.id].titre;
+  if (jeuD) { const x = t.k === "q" ? document.getElementById("dq-" + t.id) : document.querySelector(`#carte .dd.fin`); x && x.scrollIntoView({behavior: "smooth", block: "center"}); }
+}
+function repondreD(id, r) { if (!jeuD || id !== posD) return; vusD.push(id); posD = r === "o" ? Q[id].oui : Q[id].non; rendreD(); }
+function taille(z) { tailleZ = z; const etroit = innerWidth < 1000; $("#carte").style.zoom = etroit ? 1 : Math.min(1, (z / 100) * document.documentElement.clientWidth / 1200); document.querySelectorAll(".taille button").forEach(b => b.classList.toggle("on", +b.dataset.z === z)); try { localStorage.setItem("taille-carte", z); } catch (e) {} }
+let tailleZ = 75;
+document.querySelectorAll(".taille button").forEach(b => b.onclick = () => taille(+b.dataset.z));
+addEventListener("resize", () => taille(tailleZ));
+let z0 = 75; try { z0 = +localStorage.getItem("taille-carte") || 75; } catch (e) {}
+taille([70, 75, 80].includes(z0) ? z0 : 75);
+$("#bJouer").onclick = () => { jeuD = true; posD = RACINE; vusD = []; rendreD(); };
+$("#bCarte").onclick = () => { jeuD = false; rendreD(); };
+
+
+/* ---------- impression : regrouper les étages deux par deux, une rangée par page ---------- */
+let rangeesImpr = null;
+function preparerImpression() {
+  const c = $("#carte"); if (rangeesImpr) return;
+  const blocs = [...c.querySelectorAll(":scope > .blk")]; rangeesImpr = [];
+  const z = parseFloat(getComputedStyle(c).zoom) || 1, etroit = getComputedStyle(c).gridTemplateColumns.split(" ").length < 2;
+  const hauteur = Math.max(...blocs.map(b => b.getBoundingClientRect().height / z)) * (etroit ? 1.6 : 1);
+  for (let i = 0; i < blocs.length; i += 2) { const r = el("div", "prow"); blocs.slice(i, i + 2).forEach(b => r.appendChild(b)); c.appendChild(r); rangeesImpr.push(r); }
+  document.documentElement.style.setProperty("--zp", Math.min(0.86, 690 / hauteur).toFixed(3));
+}
+function finirImpression() {
+  const c = $("#carte"); if (!rangeesImpr) return;
+  rangeesImpr.forEach(r => { [...r.children].forEach(b => c.appendChild(b)); r.remove(); }); rangeesImpr = null;
+}
+addEventListener("beforeprint", preparerImpression); addEventListener("afterprint", finirImpression);
+$("#bImprimer").onclick = () => { preparerImpression(); try { window.print(); } catch (e) { $("#dEtat").textContent = "Cette fenêtre bloque l'impression : ouvrez la page depuis GitHub ou depuis votre PC."; } setTimeout(finirImpression, 500); };
+
+if (D.alerte) { const a = $("#alerteSSP"); a.textContent = D.alerte; a.hidden = false; }
+/* ---------- onglets et choix ---------- */
+if (D.versions && D.versions.length === 1) { document.querySelector(".onglets").style.display = "none"; $("#bChoisir").style.display = "none"; document.querySelectorAll("#vD .intro").forEach(x => x.style.display = "none"); }
+document.querySelectorAll(".onglet").forEach(o => o.onclick = () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".vue").forEach(v => v.classList.toggle("active", v.id === "v" + o.dataset.v));
+});
+$("#bChoisir").onclick = () => { const v = document.querySelector('.onglet[aria-selected="true"]').dataset.v; try { localStorage.setItem("choix-cascade", v); } catch (e) {} $("#bChoisir").textContent = "Version " + v + " choisie : dites-le à Claude dans le chat"; };
+</script>
+</body>
+</html>
