@@ -5,7 +5,7 @@ ETAGES = [
  {"id": "E2", "n": "É2", "titre": "Classer le trouble selon l'âge et l'histoire", "but": "Le médecin sépare l'enfant de l'adulte, puis la cause physique du trouble du développement, et le trouble acquis du trouble ancien.", "entree": "q_enfant"},
  {"id": "E3A", "n": "É3A", "titre": "Enfant : cause physique qui imite le TDAH", "but": "Le médecin recherche des absences, un déficit sensoriel ou un trouble du sommeil avant de parler de TDAH.", "entree": "q_absences"},
  {"id": "E3B", "n": "É3B", "titre": "Enfant : trouble du développement", "but": "Le médecin distingue un trouble limité aux apprentissages d'un TDAH présent dans plusieurs milieux.", "entree": "q_apprentissage"},
- {"id": "E3C", "n": "É3C", "titre": "Adulte : trouble acquis", "but": "Le médecin recherche un médicament, une carence, un déclin cognitif ou une dépression derrière une inattention récente.", "entree": "q_medicament"},
+ {"id": "E3C", "n": "É3C", "titre": "Adulte : trouble acquis", "but": "Le médecin recherche un médicament, une dépression avec son risque suicidaire, une carence ou un déclin cognitif derrière une inattention récente.", "entree": "q_medicament"},
  {"id": "E3D", "n": "É3D", "titre": "Adulte : trouble ancien ou lié au sommeil", "but": "Le médecin recherche un TDAH présent depuis l'enfance, puis un sommeil perturbé.", "entree": "q_tdahadulte"},
 ]
 
@@ -79,7 +79,11 @@ Q = {
  "q_medicament": {"e": "E3C", "q": "L'inattention a-t-elle suivi l'introduction d'un sédatif, d'un antihistaminique ou d'un anticholinergique ?",
    "pourquoi": "Ces médicaments bloquent l'acétylcholine ou renforcent le GABA et ralentissent l'éveil.",
    "comment": "Le médecin relit la liste des médicaments et établit la chronologie.",
-   "oui": "dx:medicament", "non": "q_carence", "lo": "médicament", "ln": "aucun médicament"},
+   "oui": "dx:medicament", "non": "q_depression", "lo": "médicament", "ln": "aucun médicament"},
+ "q_depression": {"e": "E3C", "q": "Le patient se sent-il épuisé, sans plaisir ni énergie depuis plusieurs semaines ?",
+   "pourquoi": "La dépression et l'épuisement réduisent l'attention, et le traitement de l'humeur la restaure.",
+   "comment": "Le médecin recherche les critères dépressifs, interroge directement sur les idées suicidaires et explore les facteurs professionnels.",
+   "oui": "dx:depression", "non": "q_carence", "lo": "dépression", "ln": "aucun profil"},
  "q_carence": {"e": "E3C", "q": "Le patient est-il fatigué et essoufflé à l'effort, avec une pâleur ou une frilosité ?",
    "pourquoi": "L'anémie, la carence en B12 et l'hypothyroïdie ralentissent le métabolisme du cerveau.",
    "comment": "Le médecin demande une formule sanguine, la ferritine, la B12 et la TSH.",
@@ -87,11 +91,7 @@ Q = {
  "q_cognitif": {"e": "E3C", "q": "Les proches d'un sujet âgé rapportent-ils des oublis des faits récents et des questions répétées ?",
    "pourquoi": "Un trouble neurocognitif débute par la mémoire récente, que le patient minimise.",
    "comment": "Le médecin interroge les proches et réalise un test cognitif.",
-   "oui": "dx:cognitif", "non": "q_depression", "lo": "déclin cognitif", "ln": "mémoire conservée"},
- "q_depression": {"e": "E3C", "q": "Le patient se sent-il épuisé, sans plaisir ni énergie depuis plusieurs semaines ?",
-   "pourquoi": "La dépression et l'épuisement réduisent l'attention, et le traitement de l'humeur la restaure.",
-   "comment": "Le médecin recherche les critères dépressifs, le risque suicidaire et les facteurs professionnels.",
-   "oui": "dx:depression", "non": "imp:adulte", "lo": "dépression", "ln": "aucun profil"},
+   "oui": "dx:cognitif", "non": "imp:adulte", "lo": "déclin cognitif", "ln": "mémoire conservée"},
  # É3D
  "q_tdahadulte": {"e": "E3D", "q": "Les difficultés d'attention existaient-elles déjà avant 12 ans et persistent-elles dans plusieurs domaines de la vie ?",
    "pourquoi": "Le TDAH de l'adulte prolonge un trouble présent depuis l'enfance.",
@@ -111,7 +111,7 @@ IMPASSES = {
 SORTIES = {
  "tdah": [{"q": "L'enfant ronfle-t-il ou dort-il mal ?", "vers": "q_sommeil", "pourquoi": "Un trouble du sommeil imite le TDAH et se traite autrement."}],
  "tdahadulte": [{"q": "Une tristesse ou une perte de plaisir accompagnent-elles les difficultés ?", "vers": "q_depression", "pourquoi": "Une dépression peut s'ajouter au TDAH ou l'imiter."}],
- "depression": [{"q": "Les proches décrivent-ils des oublis qui progressent chez un sujet âgé ?", "vers": "q_cognitif", "pourquoi": "Un trouble neurocognitif débutant peut se présenter comme une dépression."}],
+ "depression": [{"q": "Le patient est-il pâle, essoufflé à l'effort ou frileux ?", "vers": "q_carence", "pourquoi": "Une anémie, une carence en B12 ou une hypothyroïdie imitent l'épuisement et se corrigent simplement."}, {"q": "Les proches décrivent-ils des oublis qui progressent chez un sujet âgé ?", "vers": "q_cognitif", "pourquoi": "Un trouble neurocognitif débutant peut se présenter comme une dépression."}],
  "absences": [{"q": "La confusion dure-t-elle des minutes ou des heures ?", "vers": "q_etatmal", "pourquoi": "Une confusion prolongée fait rechercher un état de mal non convulsivant."}],
  "medicament": [{"q": "Le patient devient-il confus ou somnolent ?", "vers": "q_encephalite", "pourquoi": "Une confusion fait reprendre la recherche d'une atteinte aiguë du cerveau."}],
 }

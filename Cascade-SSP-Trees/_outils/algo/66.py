@@ -1,7 +1,7 @@
 SSP = (66, "S4.5")
 # Algorithme décisionnel du SSP S4.5 (troubles menstruels, dysménorrhée, symptômes prémenstruels) : questions oui/non, étages communicants, sorties de contrôle.
 ETAGES = [
- {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin dose d'abord la bêta-hCG, puis traite le choc hémorragique ou toxique.", "entree": "q_hcg"},
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin traite d'abord le choc hémorragique ou toxique, en dosant la bêta-hCG en parallèle, puis sépare les saignements de la grossesse.", "entree": "q_cataclysme"},
  {"id": "E2", "n": "É2", "titre": "Classer le trouble menstruel", "but": "Le médecin sépare la douleur aiguë ou fébrile, le saignement anormal, le trouble du rythme et la douleur ou les symptômes cycliques.", "entree": "q_aigue"},
  {"id": "E3A", "n": "É3A", "titre": "Douleur pelvienne aiguë ou fébrile", "but": "Le médecin cherche une salpingite ou une complication de fibrome.", "entree": "q_mip"},
  {"id": "E3B", "n": "É3B", "titre": "Saignement trop abondant ou hors des règles", "but": "Le médecin classe le saignement selon PALM-COEIN, en commençant par le cancer de l'endomètre.", "entree": "q_endometre"},
@@ -20,22 +20,27 @@ PASSAGES = {
 
 Q = {
  # É1
+ "q_cataclysme": {"e": "E1", "q": "La patiente perd-elle beaucoup de sang, avec tachycardie, hypotension ou malaise ?",
+   "pourquoi": "Une hémorragie utérine massive conduit au choc ; le déchocage précède toute recherche de cause.",
+   "comment": "Le médecin calcule l'index de choc, pose deux voies veineuses, dose hémoglobine, coagulation et bêta-hCG en parallèle et donne l'acide tranexamique ; une bêta-hCG positive fait appeler d'emblée le gynécologue pour une grossesse extra-utérine rompue ou une fausse couche hémorragique.",
+   "oui": "dx:cataclysme", "non": "q_choc", "lo": "choc hémorragique", "ln": "stable"},
+ "q_choc": {"e": "E1", "q": "La patiente qui porte un tampon ou une coupe menstruelle a-t-elle de la fièvre, un érythème diffus et une hypotension, même avec des vomissements et une diarrhée ?",
+   "pourquoi": "Une toxine staphylococcique diffuse depuis le tampon et provoque un choc toxique.",
+   "comment": "Le médecin retire le tampon, prend la pression, prélève des hémocultures et débute l'antibiothérapie avec clindamycine.",
+   "oui": "dx:choc", "non": "q_hcg", "lo": "choc toxique", "ln": "aucun signe"},
  "q_hcg": {"e": "E1", "q": "La bêta-hCG est-elle positive chez une patiente qui saigne ?",
    "pourquoi": "Un saignement avec grossesse impose d'exclure d'abord une grossesse extra-utérine, puis une fausse couche ou une môle.",
    "comment": "Le médecin réalise un test urinaire immédiat, puis un dosage sanguin et une échographie endovaginale.",
-   "oui": "q_mole", "non": "q_cataclysme", "lo": "positive", "ln": "négative"},
+   "oui": "q_mole", "non": "q_aigue", "lo": "positive", "ln": "négative"},
  "q_mole": {"e": "E1", "q": "La bêta-hCG est-elle très élevée pour le terme, avec un utérus trop gros ?",
    "pourquoi": "Une prolifération trophoblastique anormale produit beaucoup d'hCG et distend l'utérus.",
-   "comment": "Le médecin mesure la hauteur utérine, compare l'hCG au terme et demande une échographie qui montre un aspect en flocons de neige.",
-   "oui": "dx:mole", "non": "dx:fcs", "lo": "hCG excessive", "ln": "hCG attendue"},
- "q_cataclysme": {"e": "E1", "q": "La patiente perd-elle beaucoup de sang, avec tachycardie, hypotension ou malaise ?",
-   "pourquoi": "Une hémorragie utérine massive conduit au choc ; le déchocage précède toute recherche de cause.",
-   "comment": "Le médecin calcule l'index de choc, pose deux voies veineuses, dose hémoglobine et coagulation et donne l'acide tranexamique.",
-   "oui": "dx:cataclysme", "non": "q_choc", "lo": "choc hémorragique", "ln": "stable"},
- "q_choc": {"e": "E1", "q": "La patiente qui porte un tampon a-t-elle de la fièvre, un érythème diffus et une hypotension ?",
-   "pourquoi": "Une toxine staphylococcique diffuse depuis le tampon et provoque un choc toxique.",
-   "comment": "Le médecin retire le tampon, prend la pression, prélève des hémocultures et débute l'antibiothérapie avec clindamycine.",
-   "oui": "dx:choc", "non": "q_aigue", "lo": "choc toxique", "ln": "aucun signe"},
+   "comment": "Le médecin mesure la hauteur utérine, compare l'hCG au terme et demande une échographie endovaginale ; un aspect en flocons de neige signe la môle, et un utérus vide avec hCG positive fait suspecter une grossesse extra-utérine, adressée en urgence.",
+   "oui": "dx:mole", "non": "q_giu", "lo": "hCG excessive", "ln": "hCG attendue"},
+ "q_giu": {"e": "E1", "q": "L'échographie endovaginale montre-t-elle un sac gestationnel dans l'utérus ?",
+   "pourquoi": "Devant une bêta-hCG positive qui saigne, une grossesse extra-utérine menace la vie tant que la grossesse n'est pas vue dans l'utérus.",
+   "comment": "Le médecin demande une échographie endovaginale immédiate ; un utérus vide, une masse latéro-utérine ou un épanchement dans le Douglas font suspecter la grossesse extra-utérine.",
+   "oui": "dx:fcs", "non": "imp:geu", "lo": "grossesse intra-utérine", "ln": "utérus vide",
+   "derogation": "La même échographie lit la môle puis localise la grossesse ; l'hémorragie grave est déjà prise en charge en Q1."},
  # É2
  "q_aigue": {"e": "E2", "q": "Une douleur pelvienne aiguë ou une fièvre accompagnent-elles le trouble menstruel ?",
    "pourquoi": "Une douleur aiguë ou une fièvre orientent vers une infection ou une complication mécanique.",
@@ -69,7 +74,7 @@ Q = {
    "oui": "dx:vwf", "non": "q_polype", "lo": "saignement constitutionnel", "ln": "aucun"},
  "q_polype": {"e": "E3B", "q": "La patiente saigne-t-elle entre les règles ou après les rapports ?",
    "pourquoi": "Un polype endométrial ou cervical saigne au contact ou de façon intermittente.",
-   "comment": "Le médecin examine le col au spéculum, vérifie le frottis et demande une échographie endovaginale.",
+   "comment": "Le médecin examine le col au spéculum, écarte un cancer du col ou une cervicite devant un saignement après les rapports, vérifie le frottis et demande une échographie endovaginale.",
    "oui": "dx:polype", "non": "q_fibrome", "lo": "intermenstruel", "ln": "règles seules"},
  "q_fibrome": {"e": "E3B", "q": "Les règles abondantes s'accompagnent-elles d'un utérus augmenté de volume ?",
    "pourquoi": "Un fibrome sous-muqueux augmente la surface de l'endomètre et gêne sa contraction.",
@@ -100,6 +105,7 @@ Q = {
 }
 
 IMPASSES = {
+ "geu": {"titre": "Grossesse extra-utérine jusqu'à preuve du contraire", "texte": "Le médecin adresse la patiente en urgence au gynécologue de garde, appelle le 144 si elle est instable, et suit la bêta-hCG avec l'échographie jusqu'à localiser la grossesse."},
  "aigu": {"titre": "La douleur aiguë reste inexpliquée", "texte": "Le médecin demande une échographie pelvienne en urgence et un avis gynécologique."},
  "rythme": {"titre": "Aucune cause ne se confirme", "texte": "Le médecin fait tenir un calendrier des cycles sur trois mois et dose FSH, LH, prolactine, TSH et androgènes."},
  "cyclique": {"titre": "Aucun profil cyclique ne se confirme", "texte": "Le médecin cherche un trouble de l'humeur ou anxieux continu et demande une échographie pelvienne."},

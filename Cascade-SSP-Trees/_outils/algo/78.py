@@ -29,7 +29,7 @@ Q = {
    "oui": "dx:geu", "non": "q_trauma", "lo": "GEU suspecte", "ln": "GEU écartée"},
  "q_trauma": {"e": "E1", "q": "Une plaie vulvo-vaginale saigne-t-elle activement, ou un hématome grossit-il après un traumatisme ou une agression ?",
    "pourquoi": "Une plaie vaginale profonde ou un hématome expansif peuvent saigner massivement et cacher une lésion viscérale.",
-   "comment": "Le médecin comprime, examine sous bon éclairage, documente les lésions et oriente vers une prise en charge médico-légale en cas d'agression.",
+   "comment": "Le médecin comprime, examine sous bon éclairage, cherche un choc ou une péritonite qui signeraient une perforation, documente les lésions et, en cas d'agression ou chez l'enfant, déclenche le protocole médico-légal et l'aide aux victimes (LAVI).",
    "oui": "dx:trauma", "non": "q_enceinte", "lo": "plaie", "ln": "pas de traumatisme"},
  # É2
  "q_enceinte": {"e": "E2", "q": "La bêta-hCG est-elle positive ?",

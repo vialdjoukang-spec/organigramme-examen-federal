@@ -10,7 +10,7 @@ ETAGES = [
 ]
 
 PASSAGES = {
- "E1>E2": "Aucune urgence vitale ne se dessine : le médecin lit la gazométrie étape par étape.",
+ "E1>E2": "Aucune urgence vitale ne se dessine : le médecin lit la gazométrie en cinq étapes.",
  "E2>E3A": "Le problème principal touche l'oxygène : le médecin cherche une hémoglobine anormale ou une atteinte pulmonaire.",
  "E2>E3B": "Le pH et les bicarbonates sont bas : le médecin cherche la cause de l'acidose métabolique.",
  "E2>E3C": "Le pH et les bicarbonates sont hauts : le médecin cherche la cause de l'alcalose métabolique.",
@@ -23,12 +23,12 @@ Q = {
    "pourquoi": "Les tissus privés d'oxygène produisent du lactate ; l'acidose lactique par hypoperfusion annonce une défaillance multiviscérale.",
    "comment": "Le médecin inspecte les genoux, mesure le temps de recoloration, la pression et les lactates, et remplit en cherchant la cause du choc.",
    "oui": "dx:lactique_a", "non": "q_co", "lo": "hypoperfusion", "ln": "perfusion correcte"},
- "q_co": {"e": "E1", "q": "Le patient souffre-t-il de céphalées ou de nausées après un séjour dans un lieu clos chauffé, avec d'autres personnes atteintes ?",
-   "pourquoi": "Le CO prend la place de l'oxygène sur l'hémoglobine ; l'oxymètre et la PaO2 restent faussement normaux.",
-   "comment": "Le médecin mesure la carboxyhémoglobine en co-oxymétrie et donne l'oxygène à 100 %.",
+ "q_co": {"e": "E1", "q": "Le patient souffre-t-il de céphalées ou de nausées après un séjour dans un lieu clos chauffé, ou d'autres personnes du même lieu sont-elles atteintes ?",
+   "pourquoi": "Le CO prend la place de l'oxygène sur l'hémoglobine ; l'oxymètre et la PaO2 restent faussement normaux, et un cas isolé n'exclut pas l'intoxication.",
+   "comment": "Le médecin mesure la carboxyhémoglobine en co-oxymétrie, donne l'oxygène à 100 % et appelle Tox Info Suisse (145).",
    "oui": "dx:co", "non": "q_kussmaul", "lo": "exposition au CO", "ln": "pas d'exposition"},
- "q_kussmaul": {"e": "E1", "q": "Le patient respire-t-il de façon ample et rapide, avec une glycémie et une cétonémie élevées ?",
-   "pourquoi": "Sans insuline, la lipolyse produit des cétoacides ; l'acidose et la déshydratation menacent la vie.",
+ "q_kussmaul": {"e": "E1", "q": "Le patient respire-t-il de façon ample et rapide, avec une cétonémie élevée, que la glycémie soit élevée ou presque normale sous gliflozine ?",
+   "pourquoi": "Sans insuline, la lipolyse produit des cétoacides ; l'acidose et la déshydratation menacent la vie, et une gliflozine peut masquer l'hyperglycémie.",
    "comment": "Le médecin mesure glycémie et cétonémie, dose le potassium avant l'insuline et remplit.",
    "oui": "dx:acidocetose", "non": "q_alcools", "lo": "acidocétose", "ln": "pas de cétose"},
  "q_alcools": {"e": "E1", "q": "Le patient a-t-il bu un antigel ou un alcool frelaté, ou présente-t-il un trouble visuel avec acidose et trou osmolaire élevé ?",

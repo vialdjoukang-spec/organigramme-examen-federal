@@ -34,7 +34,7 @@ Q = {
  # É2
  "q_complique": {"e": "E2", "q": "L'écoulement s'accompagne-t-il de fièvre, de douleur périnéale ou de douleur scrotale ?",
    "pourquoi": "Une urétrite qui remonte vers la prostate ou l'épididyme change d'antibiotique et de durée de traitement.",
-   "comment": "Le médecin mesure la température, palpe les bourses et fait un toucher rectal doux.",
+   "comment": "Le médecin mesure la température, palpe les bourses et fait un toucher rectal doux ; une douleur scrotale brutale, avec testicule ascensionné, impose d'abord un avis urologique urgent pour torsion, dans les 6 heures.",
    "oui": "q_prostate", "non": "q_lesion", "lo": "compliquée", "ln": "urétrite isolée"},
  "q_lesion": {"e": "E2", "q": "Une lésion est-elle visible ou palpable au méat, au gland, sous le prépuce ou le long de l'urètre ?",
    "pourquoi": "Une lésion visible oriente vers une infection virale, une inflammation locale ou un cancer, et non vers une urétrite bactérienne simple.",

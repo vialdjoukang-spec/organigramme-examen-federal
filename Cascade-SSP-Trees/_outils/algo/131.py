@@ -23,7 +23,7 @@ Q = {
    "pourquoi": "La gangrène de Fournier détruit les fascias en quelques heures et tue sans débridement chirurgical.",
    "comment": "Le médecin palpe le périnée à la recherche de crépitation, mesure les constantes, débute les antibiotiques et appelle le chirurgien.",
    "oui": "dx:fournier", "non": "q_bourse", "lo": "nécrose", "ln": "pas de nécrose"},
- "q_bourse": {"e": "E1", "q": "Une bourse est-elle devenue brutalement douloureuse chez un garçon ou un jeune homme ?",
+ "q_bourse": {"e": "E1", "q": "Une bourse est-elle devenue brutalement douloureuse, chez un garçon, un adolescent ou un adulte ?",
    "pourquoi": "La torsion du cordon coupe la vascularisation du testicule, qui meurt en quelques heures.",
    "comment": "Le médecin examine la position du testicule et le réflexe crémastérien, met à jeun et adresse pour exploration chirurgicale en moins de six heures.",
    "oui": "dx:torsion", "non": "q_priapisme", "lo": "bourse aiguë", "ln": "pas de douleur"},

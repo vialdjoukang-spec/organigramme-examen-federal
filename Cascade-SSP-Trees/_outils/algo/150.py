@@ -6,7 +6,7 @@ ETAGES = [
  {"id": "E3A", "n": "É3A", "titre": "Agression aiguë du cœur venue de l'extérieur", "but": "Le médecin cherche une sidération neurogène, une contusion ou une crise hypertensive.", "entree": "q_neuro"},
  {"id": "E3B", "n": "É3B", "titre": "Atteinte propre du myocarde", "but": "Le médecin cherche une myocardite, un Tako-Tsubo, une cardiotoxicité ou une insuffisance cardiaque.", "entree": "q_viral"},
  {"id": "E3C", "n": "É3C", "titre": "Déséquilibre entre apports et besoins en oxygène", "but": "Le médecin cherche une fibrillation rapide ou une autre cause d'infarctus de type 2.", "entree": "q_fa"},
- {"id": "E3D", "n": "É3D", "titre": "Élévation stable ou d'origine musculaire", "but": "Le médecin cherche une rhabdomyolyse, une insuffisance rénale ou une amylose.", "entree": "q_ck"},
+ {"id": "E3D", "n": "É3D", "titre": "Élévation stable ou d'origine musculaire", "but": "Le médecin cherche une rhabdomyolyse, puis une amylose, et ne retient l'insuffisance rénale qu'en dernier.", "entree": "q_ck"},
 ]
 
 PASSAGES = {
@@ -95,15 +95,15 @@ Q = {
  "q_ck": {"e": "E3D", "q": "Les CK sont-elles très élevées alors que la troponine I reste normale ?",
    "pourquoi": "Les CK viennent du muscle squelettique détruit ; la myoglobine libérée menace le rein.",
    "comment": "Le médecin dose la troponine I, la créatinine et le potassium et hydrate largement.",
-   "oui": "dx:rhabdo", "non": "q_irc", "lo": "rhabdomyolyse", "ln": "CK normales"},
- "q_irc": {"e": "E3D", "q": "Le patient souffre-t-il d'une insuffisance rénale chronique avancée, avec une troponine stable ?",
-   "pourquoi": "Le rein élimine mal la troponine et la paroi cardiaque souffre de façon chronique ; seule une variation signe un événement aigu.",
-   "comment": "Le médecin compare avec d'anciennes valeurs et un ancien ECG et répète le dosage.",
-   "oui": "dx:irc", "non": "q_epaisses", "lo": "rein malade", "ln": "rein normal"},
+   "oui": "dx:rhabdo", "non": "q_epaisses", "lo": "rhabdomyolyse", "ln": "CK normales"},
  "q_epaisses": {"e": "E3D", "q": "L'échocardiographie montre-t-elle des parois épaisses alors que l'ECG montre de petits voltages ?",
    "pourquoi": "Des dépôts amyloïdes épaississent le myocarde sans augmenter l'activité électrique.",
    "comment": "Le médecin compare l'ECG et l'échocardiographie et demande une scintigraphie osseuse et une recherche de chaîne légère.",
-   "oui": "dx:amylose", "non": "imp:chronique", "lo": "amylose", "ln": "parois normales"},
+   "oui": "dx:amylose", "non": "q_irc", "lo": "amylose", "ln": "parois normales"},
+ "q_irc": {"e": "E3D", "q": "Le patient souffre-t-il d'une insuffisance rénale chronique avancée, avec une troponine stable ?",
+   "pourquoi": "Le rein élimine mal la troponine et la paroi cardiaque souffre de façon chronique ; seule une variation signe un événement aigu.",
+   "comment": "Le médecin compare avec d'anciennes valeurs et un ancien ECG et répète le dosage.",
+   "oui": "dx:irc", "non": "imp:chronique", "lo": "rein malade", "ln": "rein normal"},
 }
 
 IMPASSES = {

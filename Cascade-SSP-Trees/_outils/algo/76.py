@@ -4,7 +4,7 @@ ETAGES = [
  {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Après avoir confirmé le globe, le médecin élimine l'abcès prostatique, le caillotage, l'atteinte médullaire et le paraphimosis.", "entree": "q_abces"},
  {"id": "E2", "n": "É2", "titre": "Classer la rétention selon son contexte", "but": "Le médecin sépare la rétention déclenchée, la rétention prostatique, l'obstacle de l'urètre et la rétention de la femme, car chaque contexte ouvre son propre étage.", "entree": "q_declencheur"},
  {"id": "E3A", "n": "É3A", "titre": "Rétention déclenchée : médicament, opération ou fécalome", "but": "Le médecin identifie le facteur réversible qui a fait basculer la vessie.", "entree": "q_med"},
- {"id": "E3B", "n": "É3B", "titre": "Prostate augmentée : cancer ou adénome", "but": "Le médecin juge la consistance de la prostate au toucher rectal.", "entree": "q_pierreuse"},
+ {"id": "E3B", "n": "É3B", "titre": "Prostate augmentée : adénome ou cancer", "but": "Le médecin juge la consistance de la prostate au toucher rectal.", "entree": "q_souple"},
  {"id": "E3C", "n": "É3C", "titre": "Prostate normale : obstacle urétral ou vessie faible", "but": "Le médecin cherche un calcul, une sténose, un col fermé ou un détrusor qui ne se contracte plus.", "entree": "q_coupure"},
  {"id": "E3D", "n": "É3D", "titre": "Rétention de la femme : prolapsus ou sphincter", "but": "Le médecin cherche un prolapsus qui coude l'urètre, puis un trouble du sphincter chez la femme jeune.", "entree": "q_prolapsus"},
 ]
@@ -23,7 +23,7 @@ Q = {
  # É1
  "q_abces": {"e": "E1", "q": "La rétention s'accompagne-t-elle de fièvre, de frissons et d'une prostate très douloureuse ou fluctuante ?",
    "pourquoi": "Une prostatite abcédée peut évoluer vers le choc septique ; une sonde urétrale risque de disséminer l'infection.",
-   "comment": "Le médecin confirme le globe au BladderScan, fait un toucher rectal doux, prélève hémocultures et urine et préfère un cathéter sus-pubien.",
+   "comment": "Le médecin confirme le globe au BladderScan pour écarter une anurie à vessie vide, fait un toucher rectal doux, prélève hémocultures et urine et préfère un cathéter sus-pubien.",
    "oui": "dx:abces", "non": "q_caillots", "lo": "prostate infectée", "ln": "apyrétique"},
  "q_caillots": {"e": "E1", "q": "La rétention douloureuse suit-elle une hématurie avec caillots ?",
    "pourquoi": "Des caillots bouchent le col vésical et la vessie se distend en continuant à saigner.",
@@ -49,7 +49,7 @@ Q = {
  "q_prostate": {"e": "E2", "q": "La prostate est-elle augmentée de volume au toucher rectal ?",
    "pourquoi": "Une prostate volumineuse comprime l'urètre et explique la plupart des rétentions de l'homme âgé.",
    "comment": "Le médecin fait le toucher rectal après avoir vidé la vessie et apprécie le volume, la consistance et les limites de la prostate.",
-   "oui": "q_pierreuse", "non": "q_coupure", "lo": "prostate augmentée", "ln": "prostate normale"},
+   "oui": "q_souple", "non": "q_coupure", "lo": "prostate augmentée", "ln": "prostate normale"},
  # É3A
  "q_med": {"e": "E3A", "q": "Un anticholinergique, un opioïde, un décongestionnant ou un antidépresseur tricyclique a-t-il été introduit récemment ?",
    "pourquoi": "Ces médicaments relâchent le détrusor ou contractent le col vésical, surtout chez l'homme qui a une prostate augmentée.",
@@ -64,14 +64,14 @@ Q = {
    "comment": "Le médecin fait le toucher rectal, évacue le fécalome et contrôle le résidu après évacuation.",
    "oui": "dx:fecalome", "non": "imp:retention", "lo": "fécalome", "ln": "rectum vide"},
  # É3B
- "q_pierreuse": {"e": "E3B", "q": "La prostate est-elle dure, pierreuse, irrégulière ou mal limitée ?",
-   "pourquoi": "Un cancer de la prostate localement avancé peut comprimer l'urètre et provoquer une rétention.",
-   "comment": "Le médecin décrit la consistance au toucher rectal, dose le PSA après drainage et adresse le patient à l'urologue.",
-   "oui": "dx:cancerprost", "non": "q_souple", "lo": "prostate suspecte", "ln": "prostate souple"},
  "q_souple": {"e": "E3B", "q": "La prostate est-elle souple et régulière, chez un homme qui avait un jet faible et des mictions fréquentes depuis des mois ?",
    "pourquoi": "Un adénome prostatique rétrécit progressivement l'urètre jusqu'à la décompensation aiguë.",
    "comment": "Le médecin draine la vessie, débute un alpha-bloquant et planifie un essai sans sonde.",
-   "oui": "dx:hbp", "non": "q_coupure", "lo": "adénome", "ln": "pas de prostatisme"},
+   "oui": "dx:hbp", "non": "q_pierreuse", "lo": "adénome", "ln": "prostate non adénomateuse"},
+ "q_pierreuse": {"e": "E3B", "q": "La prostate est-elle dure, pierreuse, irrégulière ou mal limitée ?",
+   "pourquoi": "Un cancer de la prostate localement avancé peut comprimer l'urètre et provoquer une rétention.",
+   "comment": "Le médecin décrit la consistance au toucher rectal, dose le PSA après drainage et adresse le patient à l'urologue.",
+   "oui": "dx:cancerprost", "non": "q_coupure", "lo": "prostate suspecte", "ln": "prostate souple"},
  # É3C
  "q_coupure": {"e": "E3C", "q": "Le jet s'est-il interrompu brutalement avec une douleur au méat ou au bout du pénis ?",
    "pourquoi": "Un calcul ou un corps étranger bloqué dans l'urètre interdit tout sondage forcé.",
@@ -90,9 +90,9 @@ Q = {
    "comment": "Le médecin mesure le résidu à plusieurs reprises, demande un bilan urodynamique et enseigne les auto-sondages.",
    "oui": "dx:hypoactif", "non": "imp:retention", "lo": "détrusor faible", "ln": "aucun profil"},
  # É3D
- "q_prolapsus": {"e": "E3D", "q": "Un prolapsus génital de stade III ou IV est-il visible à l'examen ?",
+ "q_prolapsus": {"e": "E3D", "q": "Un prolapsus génital de stade III ou IV est-il visible, ou un utérus gravide rétrofléchi s'enclave-t-il dans le pelvis ?",
    "pourquoi": "Une cystocèle importante coude l'urètre et empêche la vessie de se vider.",
-   "comment": "Le médecin examine la patiente en poussée, réduit le prolapsus et contrôle le résidu après la réduction.",
+   "comment": "Le médecin dose la bêta-hCG chez la femme en âge de procréer, examine la patiente en poussée, réduit le prolapsus et contrôle le résidu après la réduction.",
    "oui": "dx:prolapsus", "non": "q_fowler", "lo": "prolapsus", "ln": "pas de prolapsus"},
  "q_fowler": {"e": "E3D", "q": "Une femme jeune a-t-elle une rétention indolore sans cause neurologique ni prolapsus ?",
    "pourquoi": "Un sphincter urétral qui ne se relâche pas empêche la miction malgré une vessie normale.",

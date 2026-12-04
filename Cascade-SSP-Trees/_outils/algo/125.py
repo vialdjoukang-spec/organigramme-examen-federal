@@ -34,7 +34,7 @@ Q = {
    "pourquoi": "Une méningite bactérienne ou une encéphalite herpétique tue ou laisse des séquelles si le traitement attend l'imagerie.",
    "comment": "Le médecin cherche la raideur de nuque et un purpura, prélève des hémocultures et débute antibiotiques et aciclovir sans délai.",
    "oui": "dx:meningite", "non": "q_chute", "lo": "fièvre méningée", "ln": "pas de signe méningé"},
- "q_chute": {"e": "E1", "q": "Le patient sous anticoagulant a-t-il chuté ou heurté sa tête ces derniers jours ?",
+ "q_chute": {"e": "E1", "q": "Le patient a-t-il chuté ou heurté sa tête ces derniers jours, sous anticoagulant ou avec un alcoolisme chronique ?",
    "pourquoi": "Sous anticoagulant, un hématome intracrânien grossit lentement et se révèle par une confusion.",
    "comment": "Le médecin recherche une plaie du cuir chevelu, relit le traitement et demande un scanner cérébral et l'antagonisation.",
    "oui": "dx:hematome", "non": "q_tox", "lo": "chute sous anticoagulant", "ln": "pas de chute"},

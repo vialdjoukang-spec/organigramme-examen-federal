@@ -6,7 +6,7 @@ ETAGES = [
  {"id": "E3A", "n": "É3A", "titre": "Apports conservés : perte urinaire ou digestive", "but": "Le médecin cherche une perte de glucose dans les urines ou une malabsorption intestinale ou pancréatique.", "entree": "q_polyurie"},
  {"id": "E3B", "n": "É3B", "titre": "Apports réduits par un trouble psychique", "but": "Le médecin distingue une dépression sévère d'une anorexie mentale.", "entree": "q_humeur"},
  {"id": "E3C", "n": "É3C", "titre": "Catabolisme inflammatoire : infection ou cancer", "but": "Le médecin cherche une tuberculose, une infection chronique ou un cancer derrière une perte de poids fébrile ou inflammatoire.", "entree": "q_toux"},
- {"id": "E3D", "n": "É3D", "titre": "Maladie chronique ou terrain fragile", "but": "Le médecin cherche une défaillance d'organe, une insuffisance surrénalienne lente ou une dénutrition liée à l'âge.", "entree": "q_organe"},
+ {"id": "E3D", "n": "É3D", "titre": "Maladie chronique ou terrain fragile", "but": "Le médecin cherche une insuffisance surrénalienne lente, une dénutrition liée à l'âge ou une défaillance d'organe.", "entree": "q_pigment"},
 ]
 
 PASSAGES = {
@@ -28,7 +28,7 @@ Q = {
    "pourquoi": "Sans cortisol, les vaisseaux ne répondent plus aux catécholamines et le choc devient réfractaire ; l'hydrocortisone ne doit pas attendre le dosage.",
    "comment": "Le médecin mesure la pression, la glycémie capillaire et l'ionogramme, prélève un cortisol puis injecte l'hydrocortisone sans attendre le résultat.",
    "oui": "dx:crise_surrenale", "non": "q_bradycardie", "lo": "choc surrénalien", "ln": "pas de choc"},
- "q_bradycardie": {"e": "E1", "q": "Le patient très amaigri présente-t-il une fréquence cardiaque sous 40/min, une pression systolique sous 80 mmHg ou une température sous 35,5 °C ?",
+ "q_bradycardie": {"e": "E1", "q": "Le patient très amaigri présente-t-il une fréquence cardiaque sous 40/min, une pression systolique sous 80 mmHg, une température sous 35,5 °C ou un QTc d'au moins 500 ms ?",
    "pourquoi": "Dans l'anorexie gravissime, le myocarde s'atrophie et le tonus vagal domine ; ces critères imposent une hospitalisation immédiate.",
    "comment": "Le médecin calcule l'IMC, prend le pouls, la pression et la température, puis enregistre un ECG pour mesurer le QTc.",
    "oui": "dx:anorexie_grave", "non": "q_renut", "lo": "défaillance", "ln": "constantes tenues"},
@@ -52,7 +52,7 @@ Q = {
  "q_inflam": {"e": "E2", "q": "Le patient présente-t-il une fièvre, des sueurs nocturnes, des adénopathies ou une CRP élevée ?",
    "pourquoi": "Les cytokines inflammatoires coupent l'appétit et activent la protéolyse ; leur présence oriente vers une infection chronique ou un cancer.",
    "comment": "Le médecin prend la température, palpe les aires ganglionnaires et dose la CRP et la formule sanguine.",
-   "oui": "q_toux", "non": "q_organe", "lo": "inflammation", "ln": "pas d'inflammation"},
+   "oui": "q_toux", "non": "q_pigment", "lo": "inflammation", "ln": "pas d'inflammation"},
  # É3A
  "q_polyurie": {"e": "E3A", "q": "Le patient boit-il et urine-t-il beaucoup, avec une glycémie élevée ?",
    "pourquoi": "Sans insuline, le glucose n'entre plus dans les cellules et fuit dans les urines ; le muscle et la graisse fondent malgré l'appétit.",
@@ -93,10 +93,6 @@ Q = {
    "comment": "Le médecin examine les seins, l'abdomen, les ganglions et le toucher rectal, puis demande imagerie et endoscopies orientées.",
    "oui": "dx:cancer", "non": "imp:inflammatoire", "lo": "terrain néoplasique", "ln": "aucun signe"},
  # É3D
- "q_organe": {"e": "E3D", "q": "Le patient souffre-t-il d'une insuffisance cardiaque avancée ou d'une BPCO sévère ?",
-   "pourquoi": "La congestion digestive ou le travail respiratoire épuisent l'énergie, et l'hypoxie active le catabolisme.",
-   "comment": "Le médecin relit les antécédents, évalue la dyspnée, les œdèmes et la saturation, et pèse le patient à chaque visite.",
-   "oui": "dx:organe", "non": "q_pigment", "lo": "défaillance d'organe", "ln": "pas de défaillance"},
  "q_pigment": {"e": "E3D", "q": "La peau et les muqueuses sont-elles pigmentées, avec une hypotension et une envie de sel ?",
    "pourquoi": "La destruction des surrénales fait monter l'ACTH, qui pigmente la peau, et la carence en aldostérone fait perdre le sel.",
    "comment": "Le médecin examine les plis palmaires, les gencives et les cicatrices, mesure la pression couché et debout et dose cortisol et ACTH le matin.",
@@ -104,7 +100,11 @@ Q = {
  "q_age": {"e": "E3D", "q": "Le patient est-il âgé, avec des apports réduits, une fonte musculaire ou une perte d'autonomie ?",
    "pourquoi": "Le muscle âgé résiste aux signaux anaboliques et l'alitement accélère la fonte ; la sarcopénie mène aux chutes et à la dépendance.",
    "comment": "Le médecin pèse le patient, dépiste la dénutrition par un score validé, teste la force de préhension et la marche.",
-   "oui": "dx:age", "non": "q_cancer", "lo": "sujet âgé fragile", "ln": "pas de fragilité"},
+   "oui": "dx:age", "non": "q_organe", "lo": "sujet âgé fragile", "ln": "pas de fragilité"},
+ "q_organe": {"e": "E3D", "q": "Le patient souffre-t-il d'une insuffisance cardiaque avancée ou d'une BPCO sévère ?",
+   "pourquoi": "La congestion digestive ou le travail respiratoire épuisent l'énergie, et l'hypoxie active le catabolisme.",
+   "comment": "Le médecin relit les antécédents, évalue la dyspnée, les œdèmes et la saturation, et pèse le patient à chaque visite.",
+   "oui": "dx:organe", "non": "q_cancer", "lo": "défaillance d'organe", "ln": "pas de défaillance"},
 }
 
 IMPASSES = {

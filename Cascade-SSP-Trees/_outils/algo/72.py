@@ -29,7 +29,7 @@ Q = {
    "oui": "dx:rupture", "non": "dx:pseudo", "lo": "rompu ou infecté", "ln": "stable"},
  "q_tvp": {"e": "E1", "q": "Le membre inférieur entier est-il gonflé, douloureux et plus chaud depuis la racine de la cuisse ?",
    "pourquoi": "Une thrombose ilio-fémorale expose à l'embolie pulmonaire et à l'ischémie veineuse du membre.",
-   "comment": "Le médecin mesure les circonférences des deux cuisses, calcule le score de Wells et demande un écho-Doppler veineux.",
+   "comment": "Le médecin mesure les circonférences des deux cuisses, calcule le score de Wells et demande un écho-Doppler veineux ; il écarte un hématome de cuisse ou du psoas avant toute anticoagulation curative.",
    "oui": "dx:tvp", "non": "q_etranglee", "lo": "membre gonflé", "ln": "membre normal"},
  "q_etranglee": {"e": "E1", "q": "Une hernie connue ou une masse de l'aine est-elle devenue dure, douloureuse et irréductible ?",
    "pourquoi": "Une anse prise dans l'orifice herniaire se nécrose en quelques heures ; une tentative de taxis peut réintégrer un intestin mort.",

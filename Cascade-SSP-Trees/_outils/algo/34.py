@@ -23,7 +23,7 @@ Q = {
  # É1
  "q_stertor": {"e": "E1", "q": "Le patient qui ronfle est-il inconscient ou impossible à réveiller ?",
    "pourquoi": "Chez le patient comateux, la langue tombe en arrière et obstrue le pharynx : le ronflement signale une asphyxie en cours.",
-   "comment": "Le médecin stimule le patient, calcule le score de Glasgow, réalise une subluxation de la mandibule et pose une canule.",
+   "comment": "Le médecin vérifie le pouls carotidien en moins de 10 secondes pour ne pas confondre le stertor avec le gasping d'un arrêt cardiaque, calcule le score de Glasgow, réalise une subluxation de la mandibule et pose une canule ; il appelle le 144 hors de l'hôpital.",
    "oui": "dx:stertor", "non": "q_hemat", "lo": "coma", "ln": "conscient"},
  "q_hemat": {"e": "E1", "q": "Le cou est-il gonflé et tendu après une chirurgie cervicale récente ?",
    "pourquoi": "Un hématome sous la cicatrice comprime la trachée en quelques minutes.",
@@ -53,7 +53,7 @@ Q = {
  # É3A
  "q_tumeur": {"e": "E3A", "q": "Un signe ORL persiste-t-il d'un seul côté, comme une dysphonie, une otalgie, une adénopathie ou un saignement ?",
    "pourquoi": "Une tumeur pharyngolaryngée donne des signes unilatéraux et persistants ; l'endoscopie précède toute polysomnographie.",
-   "comment": "Le médecin palpe le cou, examine l'oropharynx et adresse en ORL pour une nasofibroscopie.",
+   "comment": "Le médecin demande si le ronflement est apparu récemment chez un dormeur jusque-là silencieux, palpe le cou, examine l'oropharynx et adresse en ORL pour une nasofibroscopie.",
    "oui": "dx:tumeur", "non": "q_acro", "lo": "signe unilatéral", "ln": "signe absent"},
  "q_acro": {"e": "E3A", "q": "Les traits du visage, la taille des mains ou la pointure ont-ils changé au fil des années ?",
    "pourquoi": "L'excès d'hormone de croissance épaissit la langue et les tissus du pharynx.",
@@ -66,7 +66,7 @@ Q = {
  # É3B
  "q_volant": {"e": "E3B", "q": "Le patient s'est-il déjà endormi ou a-t-il failli s'endormir au volant ?",
    "pourquoi": "La somnolence des apnées multiplie le risque d'accident de la route ; elle impose un arrêt de conduite.",
-   "comment": "Le médecin interroge sur les accidents et les quasi-accidents, remet une consigne écrite d'arrêt de conduite et accélère le bilan.",
+   "comment": "Le médecin interroge sur les accidents et les quasi-accidents, remet une consigne écrite d'arrêt de conduite, cherche des pauses ou un bloc nocturnes au Holter et accélère le bilan.",
    "oui": "dx:volant", "non": "q_soh", "lo": "endormissement au volant", "ln": "conduite sûre"},
  "q_soh": {"e": "E3B", "q": "Le patient a-t-il un IMC d'au moins 30 kg/m² avec une PaCO2 diurne supérieure à 45 mmHg, sans BPCO ?",
    "pourquoi": "Le syndrome obésité-hypoventilation associe une hypoventilation de jour aux apnées de nuit et aggrave le pronostic.",

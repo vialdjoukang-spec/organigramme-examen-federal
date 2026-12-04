@@ -33,8 +33,8 @@ Q = {
    "comment": "Le médecin inspecte la marge, n'essaie pas de réduire de force et demande un avis chirurgical urgent.",
    "oui": "dx:prolapsus", "non": "q_ce", "lo": "prolapsus étranglé", "ln": "réductible ou absent"},
  "q_ce": {"e": "E1", "q": "Un objet a-t-il été introduit dans le rectum et ne ressort-il pas ?",
-   "pourquoi": "Un corps étranger peut perforer le rectum ; une extraction forcée aggrave les lésions.",
-   "comment": "Le médecin interroge avec tact et dans le respect du secret, palpe l'abdomen, demande une radiographie et adresse à l'hôpital.",
+   "pourquoi": "Un corps étranger peut perforer le rectum, même s'il a déjà été retiré ; une extraction forcée aggrave les lésions.",
+   "comment": "Le médecin interroge avec tact et dans le respect du secret médical, palpe l'abdomen à la recherche d'une défense, demande une radiographie et adresse à l'hôpital ; une défense ou un choc imposent le 144.",
    "oui": "dx:ce", "non": "q_douleur", "lo": "corps étranger", "ln": "aucun"},
  # É2
  "q_douleur": {"e": "E2", "q": "La douleur anale domine-t-elle la plainte ?",

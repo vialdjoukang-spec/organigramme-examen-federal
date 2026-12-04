@@ -113,6 +113,7 @@ SORTIES = {
  "effort": [{"q": "Une envie soudaine précède-t-elle aussi certaines fuites ?", "vers": "q_mixte", "pourquoi": "Une urgenturie associée change le traitement."}],
  "urgenturie": [{"q": "Une hématurie apparaît-elle ?", "vers": "q_hematurie", "pourquoi": "Une hématurie fait exclure un cancer de vessie."}],
  "transitoire": [{"q": "L'incontinence persiste-t-elle après correction des causes transitoires ?", "vers": "q_continue", "pourquoi": "Une incontinence qui persiste relève d'un mécanisme établi qu'il faut classer."}],
- "fecale": [{"q": "Une anesthésie en selle ou un trouble urinaire récent apparaît-il ?", "vers": "q_queue", "pourquoi": "Une atteinte sacrée aiguë fait rechercher une queue de cheval."}],
+ "fecale": [{"q": "Une anesthésie en selle ou un trouble urinaire récent apparaît-il ?", "vers": "q_queue", "pourquoi": "Une atteinte sacrée aiguë fait rechercher une queue de cheval."},
+            {"q": "Des rectorragies, un amaigrissement, une anémie ferriprive ou une modification récente du transit apparaissent-ils ?", "vers": "imp:fecale", "pourquoi": "Ces signes d'alarme imposent la coloscopie pour exclure un cancer colorectal."}],
  "regorgement": [{"q": "Le patient a-t-il une sclérose en plaques, une lésion médullaire ou un diabète ancien ?", "vers": "q_neuro", "pourquoi": "Une vessie hypoactive peut venir d'une atteinte nerveuse."}],
 }

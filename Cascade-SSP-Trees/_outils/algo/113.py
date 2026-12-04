@@ -55,7 +55,7 @@ Q = {
  # É3A
  "q_vipere": {"e": "E3A", "q": "Après une morsure de serpent, un œdème s'étend-il au-delà du point de morsure ?",
    "pourquoi": "Un œdème qui s'étend signe une envenimation vraie, alors qu'une morsure sèche reste locale.",
-   "comment": "Le médecin marque les limites de l'œdème toutes les heures, mesure la pression, dose la coagulation et appelle Tox Info Suisse.",
+   "comment": "Le médecin marque les limites de l'œdème toutes les heures, mesure la pression, dose la coagulation et appelle Tox Info Suisse (145), qui guide l'antivenin si l'envenimation progresse.",
    "oui": "dx:vipere", "non": "q_phlegmon", "lo": "envenimation", "ln": "pas d'œdème extensif"},
  "q_phlegmon": {"e": "E3A", "q": "Un doigt est-il enflé, tenu en crochet et très douloureux à l'extension passive ?",
    "pourquoi": "Le pus sous pression dans la gaine du tendon fléchisseur nécrose le tendon.",

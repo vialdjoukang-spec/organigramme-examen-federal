@@ -21,7 +21,7 @@ Q = {
  # É1
  "q_hcs": {"e": "E1", "q": "Un nouveau-né de 7 à 21 jours vomit-il et se déshydrate-t-il, avec hyponatrémie et hyperkaliémie ?",
    "pourquoi": "Le blocage de la 21-hydroxylase prive l'enfant d'aldostérone et de cortisol, ce qui provoque une perte de sel et un choc.",
-   "comment": "Le médecin pèse l'enfant, examine les organes génitaux, dose natrémie, kaliémie et 17-OH-progestérone et donne l'hydrocortisone IV.",
+   "comment": "Le médecin pèse l'enfant, examine les organes génitaux, prélève natrémie, kaliémie, glycémie et 17-OH-progestérone, puis donne l'hydrocortisone IV et le soluté salé sans attendre les résultats.",
    "oui": "dx:hcs", "non": "q_lupus", "lo": "perte de sel", "ln": "non concerné"},
  "q_lupus": {"e": "E1", "q": "Une alopécie diffuse aiguë s'accompagne-t-elle d'arthralgies, d'éruption, d'œdèmes ou d'une bandelette urinaire positive ?",
    "pourquoi": "Une poussée lupique fait tomber les cheveux et peut atteindre le rein en silence.",
@@ -72,7 +72,7 @@ Q = {
    "oui": "dx:pelade", "non": "q_tricho", "lo": "points d'exclamation", "ln": "pas de signe"},
  "q_tricho": {"e": "E3B", "q": "Les plaques sont-elles irrégulières, avec des cheveux cassés à des longueurs différentes ?",
    "pourquoi": "L'arrachage répété casse les cheveux à des hauteurs variables et respecte souvent la périphérie de la plaque.",
-   "comment": "Le médecin observe le comportement, interroge avec tact sur l'arrachage et regarde les cheveux au trichoscope.",
+   "comment": "Le médecin observe le comportement, interroge avec tact sur l'arrachage, demande si les cheveux sont avalés (risque de trichobézoard) et regarde les cheveux au trichoscope.",
    "oui": "dx:tricho", "non": "imp:plaques", "lo": "cheveux cassés", "ln": "aucun profil"},
  # É3C
  "q_carence": {"e": "E3C", "q": "La chute diffuse s'accompagne-t-elle de fatigue, de règles abondantes, d'un régime restrictif ou de signes thyroïdiens ?",

@@ -24,7 +24,7 @@ Q = {
    "comment": "Le médecin date le rapport en heures, évalue le statut du partenaire, remet la première dose sans attendre les résultats et prélève la sérologie initiale.",
    "oui": "dx:pep", "non": "q_mip", "lo": "exposition récente", "ln": "délai dépassé"},
  "q_mip": {"e": "E1", "q": "La patiente présente-t-elle une douleur pelvienne fébrile avec douleur à la mobilisation du col, défense ou masse annexielle ?",
-   "pourquoi": "Une infection qui monte dans les trompes peut former un abcès qui se rompt ; elle menace aussi la fertilité.",
+   "pourquoi": "Une infection qui monte dans les trompes peut former un abcès qui se rompt et menace la fertilité ; une grossesse extra-utérine ou une appendicite donnent un tableau proche et doivent être écartées.",
    "comment": "Le médecin réalise un test de grossesse, l'examen gynécologique et une échographie pelvienne, puis hospitalise pour antibiothérapie IV.",
    "oui": "dx:mip", "non": "q_neuro", "lo": "pelvis infecté", "ln": "pelvis calme"},
  "q_neuro": {"e": "E1", "q": "Le patient présente-t-il une baisse visuelle, une uvéite, une surdité, des céphalées ou une paralysie d'un nerf crânien ?",

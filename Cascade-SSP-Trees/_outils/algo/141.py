@@ -112,7 +112,7 @@ IMPASSES = {
 SORTIES = {
  "physiologique": [{"q": "Un ptosis, une diplopie ou une céphalée apparaissent-ils ?", "vers": "q_III", "pourquoi": "Le médecin écarte une compression du III par un anévrisme."}],
  "adie": [{"q": "Un ptosis, une diplopie ou une céphalée apparaissent-ils ?", "vers": "q_III", "pourquoi": "Une atteinte du III doit être écartée avant de retenir une pupille d'Adie."}],
- "collyres": [{"q": "La mydriase s'accompagne-t-elle d'un ptosis ou d'une limitation des mouvements oculaires ?", "vers": "q_III", "pourquoi": "Une paralysie compressive du III ne se présente jamais comme une mydriase isolée."}],
+ "collyres": [{"q": "La mydriase s'accompagne-t-elle d'un ptosis ou d'une limitation des mouvements oculaires ?", "vers": "q_III", "pourquoi": "Une paralysie compressive du III se présente presque toujours avec un ptosis ou une diplopie, rarement comme une mydriase isolée."}],
  "horner": [{"q": "Le Horner est-il apparu récemment avec une douleur du cou ou de la face ?", "vers": "q_horner_douleur", "pourquoi": "Un Horner douloureux récent signe une dissection carotidienne jusqu'à preuve du contraire."}],
  "tumeur": [{"q": "Les paupières se rétractent-elles ou les TRAb sont-ils positifs ?", "vers": "q_retraction", "pourquoi": "L'orbitopathie de Basedow reste la première cause d'exophtalmie, même unilatérale."}],
  "opioides": [{"q": "La naloxone reste-t-elle sans effet, avec des signes moteurs ou une fièvre ?", "vers": "q_coma", "pourquoi": "Une hémorragie du pont imite le myosis opioïde et impose un scanner cérébral."}],

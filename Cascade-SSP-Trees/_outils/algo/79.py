@@ -96,7 +96,7 @@ Q = {
  # É3D
  "q_sangenfant": {"e": "E3D", "q": "La fillette a-t-elle un écoulement sanglant ou très fétide qui persiste ?",
    "pourquoi": "Un corps étranger, souvent du papier toilette, entretient une infection chronique malodorante.",
-   "comment": "Le médecin examine la vulve en position genu-pectorale et adresse l'enfant pour une vaginoscopie si nécessaire.",
+   "comment": "Le médecin examine la vulve en position genu-pectorale, adresse l'enfant pour une vaginoscopie si nécessaire et évalue toujours la possibilité d'un abus sexuel devant un écoulement sanglant ou une IST.",
    "oui": "dx:corpsetranger", "non": "q_vulvite", "lo": "corps étranger", "ln": "pas de sang"},
  "q_vulvite": {"e": "E3D", "q": "La fillette présente-t-elle une vulve rouge et irritée, avec des pertes discrètes et une hygiène inadaptée ?",
    "pourquoi": "La muqueuse fine de la fillette s'irrite au contact des savons, des selles et des vêtements serrés.",

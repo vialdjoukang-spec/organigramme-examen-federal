@@ -30,7 +30,7 @@ Q = {
    "oui": "dx:co", "non": "q_suicide", "lo": "cas groupés", "ln": "cas isolé"},
  "q_suicide": {"e": "E1", "q": "Le patient exprime-t-il un désespoir, des idées de mort ou le sentiment que personne ne le croit plus ?",
    "pourquoi": "L'errance médicale et l'invalidation répétée épuisent le patient ; le risque suicidaire monte sans bruit.",
-   "comment": "Le médecin demande directement s'il pense à mourir, évalue le plan, les moyens et le soutien, et organise la mise en sécurité.",
+   "comment": "Le médecin demande directement s'il pense à mourir, évalue le plan, les moyens et le soutien, cherche une surdose déjà ingérée, notamment de paracétamol, et organise la mise en sécurité avec la psychiatrie, ou le 144 si le risque est imminent.",
    "oui": "dx:suicide", "non": "q_porphyrie", "lo": "risque suicidaire", "ln": "pas d'idée de mort"},
  "q_porphyrie": {"e": "E1", "q": "Le patient présente-t-il une douleur abdominale avec faiblesse ou urines foncées, ou une faiblesse qui gagne la déglutition et la respiration ?",
    "pourquoi": "Une crise de porphyrie ou une crise myasthénique se présentent comme des plaintes étranges, mais elles peuvent paralyser la respiration.",
@@ -42,7 +42,7 @@ Q = {
    "oui": "q_cnep", "non": "q_focal", "lo": "crise", "ln": "pas de crise"},
  "q_cnep": {"e": "E1", "q": "La crise montre-t-elle des yeux fermés résistant à l'ouverture, des mouvements asynchrones et une absence de cyanose ?",
    "pourquoi": "Une crise non épileptique psychogène garde des signes discordants ; elle se confirme par vidéo-EEG.",
-   "comment": "Le médecin tente d'ouvrir les paupières, observe la synchronie des mouvements, filme la crise et adresse pour vidéo-EEG.",
+   "comment": "Le médecin tente d'ouvrir les paupières, observe la synchronie des mouvements, filme la crise et adresse pour vidéo-EEG ; au moindre doute, il traite la crise comme épileptique.",
    "oui": "dx:cnep", "non": "imp:crise", "lo": "signes discordants", "ln": "crise typique"},
  # É2
  "q_focal": {"e": "E2", "q": "Le symptôme principal est-il un déficit moteur ou sensitif, des mouvements anormaux ou une dyspnée ?",

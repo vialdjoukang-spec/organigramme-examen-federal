@@ -51,12 +51,12 @@ Q = {
  # É3A
  "q_chancre": {"e": "E3A", "q": "Un ulcère génital ou buccal unique, induré et indolore est-il apparu quelques semaines après un rapport à risque, avec un ganglion voisin ?",
    "pourquoi": "Le chancre syphilitique est indolore et guérit seul, alors que la maladie progresse ; tout ulcère génital impose la sérologie.",
-   "comment": "Le médecin palpe le ganglion, demande sérologie syphilis (TPHA, VDRL) et VIH et une PCR sur la lésion.",
+   "comment": "Le médecin palpe le ganglion, demande sérologie syphilis (TPHA, VDRL) et VIH et une PCR sur la lésion, et cherche une uvéite, une baisse visuelle ou un déficit crânien qui signeraient une neurosyphilis.",
    "oui": "dx:syphilis", "non": "q_cancer", "lo": "chancre", "ln": "pas d'exposition"},
  "q_cancer": {"e": "E3A", "q": "La lésion indurée ne guérit-elle pas en 2 à 3 semaines, surtout chez un fumeur ou un buveur ?",
    "pourquoi": "Un carcinome épidermoïde se présente comme un ulcère ou une plaque qui ne cicatrise pas.",
    "comment": "Le médecin palpe la lésion et les ganglions cervicaux ou inguinaux et adresse le patient pour une biopsie.",
-   "oui": "dx:cancer", "non": "imp:muqueuse", "lo": "lésion suspecte", "ln": "aucun profil"},
+   "oui": "dx:cancer", "non": "imp:muqueuse", "lo": "lésion suspecte", "ln": "aucun profil", "derogation": "La recherche du chancre précède par dérogation : le chancre syphilitique, induré et persistant, imite le carcinome et se confirme par une sérologie simple le jour même ; toute lésion qui persiste au-delà de 2 à 3 semaines malgré une sérologie négative ou un traitement est ensuite biopsiée."},
  # É3B
  "q_nikolsky": {"e": "E3B", "q": "Des érosions buccales chroniques s'étendent-elles et la muqueuse se décolle-t-elle au frottement ?",
    "pourquoi": "Des auto-anticorps détruisent la cohésion entre les cellules de l'épithélium, ce qui donne des bulles fragiles.",
@@ -107,6 +107,7 @@ SORTIES = {
  "aphte": [{"q": "Des aphtes génitaux, une uvéite ou une thrombose apparaissent-ils ?", "vers": "q_behcet", "pourquoi": "Une maladie de Behçet doit être recherchée."},
            {"q": "Un aphte persiste-t-il plus de 3 semaines ?", "vers": "q_cancer", "pourquoi": "Une ulcération qui ne guérit pas impose la biopsie."}],
  "lichen": [{"q": "Une zone devient-elle indurée, ulcérée ou bourgeonnante ?", "vers": "q_cancer", "pourquoi": "Le lichen expose au carcinome épidermoïde."}],
+ "syphilis": [{"q": "La lésion persiste-t-elle après le traitement, ou la sérologie revient-elle négative ?", "vers": "q_cancer", "pourquoi": "Un carcinome peut imiter un chancre : toute lésion indurée qui persiste impose la biopsie."}],
  "herpes": [{"q": "L'ulcère est-il unique, induré et indolore ?", "vers": "q_chancre", "pourquoi": "Le médecin exclut la syphilis devant tout ulcère génital."}],
  "contact": [{"q": "Une plaque fixe persiste-t-elle après l'éviction ?", "vers": "q_cancer", "pourquoi": "Une lésion qui persiste impose la biopsie."}],
  "condylomes": [{"q": "Une lésion devient-elle indurée ou ulcérée ?", "vers": "q_cancer", "pourquoi": "Une lésion à papillomavirus peut se transformer en carcinome."}],

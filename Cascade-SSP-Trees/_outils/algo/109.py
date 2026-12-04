@@ -85,7 +85,7 @@ Q = {
    "oui": "dx:encephalo", "non": "q_hypothermie", "lo": "coma anoxique", "ln": "conscience revient"},
  "q_hypothermie": {"e": "E3C", "q": "La victime est-elle froide, frissonnante ou confuse après l'immersion ?",
    "pourquoi": "L'eau refroidit le corps bien plus vite que l'air, et un cœur froid fait une arythmie à la moindre manipulation brusque.",
-   "comment": "Le médecin mesure la température centrale, manipule la victime à l'horizontale et la réchauffe.",
+   "comment": "Le médecin mesure la température centrale, classe l'hypothermie selon les stades suisses, manipule la victime à l'horizontale et la réchauffe.",
    "oui": "dx:hypothermie", "non": "imp:cerveau", "lo": "hypothermie", "ln": "aucun profil"},
  # É3D
  "q_retard": {"e": "E3D", "q": "Une fièvre et une toux sont-elles apparues un à trois jours après la submersion ?",

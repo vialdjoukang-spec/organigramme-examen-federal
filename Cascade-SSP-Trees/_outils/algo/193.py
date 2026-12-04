@@ -1,7 +1,7 @@
 SSP = (193, "O2.11")
 # Algorithme décisionnel du SSP O2.11 (faible tonus musculaire et hypotonie).
 ETAGES = [
- {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord le sepsis, l'asphyxie, la défaillance respiratoire, le botulisme et le toxique, qui tuent le nourrisson hypotonique en quelques heures.", "entree": "q_sepsis"},
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord le sepsis, l'asphyxie, le botulisme, la défaillance respiratoire et le toxique, qui tuent le nourrisson hypotonique en quelques heures.", "entree": "q_sepsis"},
  {"id": "E2", "n": "É2", "titre": "Classer l'hypotonie : périphérique, syndromique, centrale ou isolée", "but": "Le médecin situe l'atteinte sur la chaîne motrice par la force, les réflexes, la dysmorphie et la vigilance, car chaque niveau ouvre son propre étage.", "entree": "q_peripherique"},
  {"id": "E3A", "n": "É3A", "titre": "Hypotonie périphérique avec faiblesse", "but": "Le médecin situe l'atteinte sur la corne antérieure, la jonction neuromusculaire ou le muscle.", "entree": "q_sma"},
  {"id": "E3B", "n": "É3B", "titre": "Hypotonie syndromique", "but": "Le médecin cherche une anomalie chromosomique ou d'empreinte derrière une hypotonie avec dysmorphie.", "entree": "q_t21"},
@@ -26,15 +26,15 @@ Q = {
  "q_ehi": {"e": "E1", "q": "Le nouveau-né hypotonique a-t-il souffert d'une asphyxie périnatale, avec réanimation à la naissance ou convulsions ?",
    "pourquoi": "Une ischémie cérébrale périnatale évolue pendant les premières heures ; l'hypothermie thérapeutique n'agit que si elle débute tôt.",
    "comment": "Le médecin relit le score d'Apgar, les gaz du cordon et la réanimation, puis contacte la néonatologie pour l'hypothermie thérapeutique.",
-   "oui": "dx:ehi", "non": "q_respi", "lo": "asphyxie", "ln": "naissance simple"},
- "q_respi": {"e": "E1", "q": "Un enfant atteint d'une maladie neuromusculaire connue respire-t-il vite et superficiellement, ou tousse-t-il sans force pendant une infection ?",
-   "pourquoi": "Des muscles respiratoires faibles s'épuisent vite lors d'une infection ; l'hypercapnie s'installe avant la désaturation.",
-   "comment": "Le médecin compte la fréquence respiratoire, observe la respiration paradoxale, mesure la saturation et les gaz du sang et prépare la ventilation non invasive.",
-   "oui": "dx:respi", "non": "q_botulisme", "lo": "épuisement", "ln": "respiration sûre"},
+   "oui": "dx:ehi", "non": "q_botulisme", "lo": "asphyxie", "ln": "naissance simple"},
  "q_botulisme": {"e": "E1", "q": "Un nourrisson constipé perd-il la succion, le cri et les réflexes pupillaires, avec ptosis ?",
    "pourquoi": "La toxine botulique bloque la libération d'acétylcholine ; la paralysie descend des nerfs crâniens vers les muscles respiratoires.",
    "comment": "Le médecin recherche du miel ou une exposition à la poussière, teste les pupilles et la succion, et envoie les selles pour recherche de toxine.",
-   "oui": "dx:botulisme", "non": "q_toxique", "lo": "paralysie descendante", "ln": "nerfs crâniens normaux"},
+   "oui": "dx:botulisme", "non": "q_respi", "lo": "paralysie descendante", "ln": "nerfs crâniens normaux"},
+ "q_respi": {"e": "E1", "q": "Un enfant atteint d'une maladie neuromusculaire connue respire-t-il vite et superficiellement, ou tousse-t-il sans force pendant une infection ?",
+   "pourquoi": "Des muscles respiratoires faibles s'épuisent vite lors d'une infection ; l'hypercapnie s'installe avant la désaturation.",
+   "comment": "Le médecin compte la fréquence respiratoire, observe la respiration paradoxale, mesure la saturation et les gaz du sang et prépare la ventilation non invasive.",
+   "oui": "dx:respi", "non": "q_toxique", "lo": "épuisement", "ln": "respiration sûre"},
  "q_toxique": {"e": "E1", "q": "Le nourrisson est-il devenu brutalement somnolent et mou, avec myosis ou respiration lente ?",
    "pourquoi": "Un médicament ou un toxique de la maison déprime le système nerveux et la respiration en quelques heures.",
    "comment": "Le médecin interroge sur les médicaments accessibles, mesure la fréquence respiratoire et les pupilles et appelle Tox Info Suisse au 145.",
@@ -90,6 +90,7 @@ Q = {
  "q_premature": {"e": "E3C", "q": "Le prématuré a-t-il une hypotonie qui correspond à son âge corrigé et qui progresse d'un examen à l'autre ?",
    "pourquoi": "Le tonus fléchisseur se construit pendant le dernier trimestre ; le prématuré rattrape ce retard selon son âge corrigé.",
    "comment": "Le médecin calcule l'âge corrigé, compare le tonus aux normes de cet âge et revoit l'enfant régulièrement.",
+   "derogation": "Le médecin écarte d'abord des signes pyramidaux de paralysie cérébrale, car l'étiquette d'immaturité physiologique ne se pose qu'en leur absence ; la fiche range la paralysie cérébrale « chronique », mais la manquer retarde la rééducation précoce.",
    "oui": "dx:premature", "non": "imp:central", "lo": "immaturité", "ln": "hypotonie excessive"},
  # É3D
  "q_transitoire": {"e": "E3D", "q": "L'hypotonie est-elle apparue pendant une infection ou une déshydratation chez un enfant auparavant tonique ?",

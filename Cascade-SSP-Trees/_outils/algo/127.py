@@ -5,7 +5,7 @@ ETAGES = [
  {"id": "E2", "n": "É2", "titre": "Classer la réaction selon sa forme et son horloge", "but": "Le médecin repère une forme dissociative, puis vérifie si l'événement a menacé la vie et depuis combien de temps.", "entree": "q_dissoc"},
  {"id": "E3A", "n": "É3A", "titre": "Forme dissociative ou fonctionnelle", "but": "Le médecin exclut une cause neurologique avant de retenir une amnésie dissociative ou un trouble fonctionnel.", "entree": "q_amnesie"},
  {"id": "E3B", "n": "É3B", "titre": "Trauma de moins d'un mois", "but": "Le médecin distingue la réaction aiguë qui s'apaise du trouble de stress aigu qui s'installe après le troisième jour.", "entree": "q_reviv"},
- {"id": "E3C", "n": "É3C", "titre": "Trauma de plus d'un mois", "but": "Le médecin distingue le TSPT simple du TSPT complexe par la répétition des violences.", "entree": "q_complexe"},
+ {"id": "E3C", "n": "É3C", "titre": "Trauma de plus d'un mois", "but": "Le médecin vérifie les critères du TSPT, puis distingue le TSPT simple du TSPT complexe par la répétition des violences.", "entree": "q_tspt"},
  {"id": "E3D", "n": "É3D", "titre": "Événement sans menace vitale : perte ou difficulté", "but": "Le médecin distingue la dépression, le deuil et le trouble de l'adaptation.", "entree": "q_depr"},
 ]
 
@@ -25,10 +25,10 @@ Q = {
    "pourquoi": "Le stress libère des catécholamines qui peuvent rompre une plaque coronaire ou sidérer le myocarde.",
    "comment": "Le médecin enregistre un ECG, dose la troponine et alerte le 144.",
    "oui": "q_coro", "non": "q_suicide", "lo": "douleur thoracique", "ln": "pas de douleur"},
- "q_coro": {"e": "E1", "q": "La coronarographie montre-t-elle des coronaires saines avec une ballonisation de la pointe du ventricule gauche ?",
-   "pourquoi": "Le Takotsubo imite un infarctus à l'ECG, mais les coronaires restent perméables.",
-   "comment": "Le médecin adresse le patient en coronarographie urgente, seule capable de trancher.",
-   "oui": "dx:takotsubo", "non": "dx:sca", "lo": "coronaires saines", "ln": "lésion coronaire"},
+ "q_coro": {"e": "E1", "q": "La coronarographie urgente montre-t-elle une sténose, une occlusion ou une rupture de plaque coronaire ?",
+   "pourquoi": "Le Takotsubo imite un infarctus à l'ECG et à la troponine, mais les coronaires restent perméables et la pointe du ventricule gauche se ballonne.",
+   "comment": "Le médecin traite d'abord le patient comme un syndrome coronarien aigu et l'adresse en coronarographie urgente, seule capable de trancher.",
+   "oui": "dx:sca", "non": "dx:takotsubo", "lo": "lésion coronaire", "ln": "coronaires saines"},
  "q_suicide": {"e": "E1", "q": "Le patient décrit-il une douleur psychique intolérable, une vision en tunnel ou un plan pour mourir ?",
    "pourquoi": "Après une perte ou un trauma, la constriction cognitive fait du suicide la seule issue perçue.",
    "comment": "Le médecin demande directement les idées et le plan, retire les moyens létaux et ne laisse pas le patient seul.",
@@ -57,7 +57,7 @@ Q = {
  "q_mois": {"e": "E2", "q": "L'événement traumatique remonte-t-il à plus d'un mois ?",
    "pourquoi": "L'horloge sépare la réaction aiguë et le trouble de stress aigu du TSPT.",
    "comment": "Le médecin date précisément l'événement et le début des symptômes.",
-   "oui": "q_complexe", "non": "q_reviv", "lo": "plus d'un mois", "ln": "moins d'un mois"},
+   "oui": "q_tspt", "non": "q_reviv", "lo": "plus d'un mois", "ln": "moins d'un mois"},
  # É3A
  "q_amnesie": {"e": "E3A", "q": "Le patient a-t-il perdu brutalement des pans de sa mémoire autobiographique après le trauma ?",
    "pourquoi": "Une amnésie autobiographique sélective évoque une amnésie dissociative, mais un AVC, une épilepsie ou un traumatisme crânien la miment.",
@@ -81,14 +81,14 @@ Q = {
    "comment": "Le médecin offre un soutien pratique, vérifie l'entourage et prévoit une réévaluation.",
    "oui": "dx:aigue", "non": "imp:trauma", "lo": "s'apaise", "ln": "ne s'apaise pas"},
  # É3C
- "q_complexe": {"e": "E3C", "q": "Le patient a-t-il subi des violences répétées et prolongées, et souffre-t-il de honte, de dissociation chronique et de difficultés relationnelles ?",
-   "pourquoi": "Des traumas répétés dans l'enfance ou la captivité altèrent l'identité et la régulation émotionnelle.",
-   "comment": "Le médecin recherche l'histoire de violences et les troubles de l'organisation de soi.",
-   "oui": "dx:tspt_complexe", "non": "q_tspt", "lo": "traumas répétés", "ln": "trauma unique"},
  "q_tspt": {"e": "E3C", "q": "Depuis plus d'un mois, le patient revit-il la scène, évite-t-il les rappels, a-t-il une humeur altérée et reste-t-il hypervigilant ?",
    "pourquoi": "La persistance de ces quatre groupes de symptômes au-delà d'un mois signe un TSPT.",
    "comment": "Le médecin recherche chaque groupe de symptômes et mesure le retentissement.",
-   "oui": "dx:tspt", "non": "q_depr", "lo": "critères TSPT", "ln": "critères absents"},
+   "oui": "q_complexe", "non": "q_depr", "lo": "critères TSPT", "ln": "critères absents"},
+ "q_complexe": {"e": "E3C", "q": "Le TSPT suit-il des violences répétées et prolongées, et le patient souffre-t-il de honte, de dissociation chronique et de difficultés relationnelles ?",
+   "pourquoi": "Des traumas répétés dans l'enfance ou la captivité altèrent l'identité et la régulation émotionnelle.",
+   "comment": "Le médecin recherche l'histoire de violences et les troubles de l'organisation de soi.",
+   "oui": "dx:tspt_complexe", "non": "dx:tspt", "lo": "traumas répétés", "ln": "trauma unique"},
  # É3D
  "q_depr": {"e": "E3D", "q": "Le patient vit-il une tristesse permanente avec une perte totale de plaisir et d'estime de soi ?",
    "pourquoi": "Un événement stressant peut déclencher un épisode dépressif, qui se distingue du deuil par l'atteinte de l'estime de soi.",
@@ -101,7 +101,7 @@ Q = {
  "q_adapt": {"e": "E3D", "q": "La souffrance est-elle apparue dans les trois mois d'un événement non vital, comme une rupture ou un licenciement ?",
    "pourquoi": "Une souffrance proportionnée à un événement non vital, sans critères de dépression, signe un trouble de l'adaptation.",
    "comment": "Le médecin date l'événement et le début des symptômes et mesure le retentissement.",
-   "oui": "dx:adaptation", "non": "imp:trauma", "lo": "événement récent", "ln": "aucun lien"},
+   "oui": "dx:adaptation", "non": "imp:trauma", "derogation": "Le deuil se reconnaît avant le trouble de l'adaptation, car un deuil exclut ce diagnostic et relève de son propre trouble du deuil prolongé", "lo": "événement récent", "ln": "aucun lien"},
 }
 
 IMPASSES = {

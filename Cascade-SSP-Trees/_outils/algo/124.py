@@ -6,7 +6,7 @@ ETAGES = [
  {"id": "E3A", "n": "É3A", "titre": "Cause métabolique ou alcoolique", "but": "Le médecin corrige une hypoglycémie et reconnaît l'intoxication ou le sevrage alcoolique, sans oublier ce que l'alcool peut cacher.", "entree": "q_hypogly"},
  {"id": "E3B", "n": "É3B", "titre": "Cause neurologique", "but": "Le médecin cherche une confusion ou une épilepsie derrière un comportement qui change brusquement.", "entree": "q_confusion"},
  {"id": "E3C", "n": "É3C", "titre": "Irritabilité récente et durable", "but": "Le médecin cherche une dépression, un épuisement ou un rythme hormonal derrière une irritabilité nouvelle.", "entree": "q_depr"},
- {"id": "E3D", "n": "É3D", "titre": "Irritabilité ancienne : personnalité ou impulsivité", "but": "Le médecin distingue la colère relationnelle, la violence froide et l'explosion impulsive.", "entree": "q_antisoc"},
+ {"id": "E3D", "n": "É3D", "titre": "Irritabilité ancienne : personnalité ou impulsivité", "but": "Le médecin distingue la colère relationnelle, l'explosion impulsive et la violence froide.", "entree": "q_border"},
 ]
 
 PASSAGES = {
@@ -53,7 +53,7 @@ Q = {
  "q_recent": {"e": "E2", "q": "L'irritabilité est-elle apparue il y a quelques semaines ou mois chez une personne jusque-là calme ?",
    "pourquoi": "Une irritabilité nouvelle et durable oriente vers une dépression ou un épuisement ; une irritabilité ancienne oriente vers la personnalité.",
    "comment": "Le médecin interroge le patient et un proche sur son caractère habituel et la date du changement.",
-   "oui": "q_depr", "non": "q_antisoc", "lo": "récente", "ln": "ancienne"},
+   "oui": "q_depr", "non": "q_border", "lo": "récente", "ln": "ancienne"},
  # É3A
  "q_hypogly": {"e": "E3A", "q": "Les accès d'irritabilité surviennent-ils avant les repas avec sueurs et tremblements, et cèdent-ils au sucre ?",
    "pourquoi": "La neuroglycopénie altère le contrôle du comportement ; des accès répétés à jeun font rechercher un insulinome.",
@@ -86,10 +86,6 @@ Q = {
    "comment": "Le médecin fait tenir un calendrier quotidien des symptômes sur deux cycles.",
    "oui": "dx:tdpm", "non": "imp:recent", "lo": "rythme menstruel", "ln": "sans rythme"},
  # É3D
- "q_antisoc": {"e": "E3D", "q": "La violence est-elle calculée et sans remords, avec des troubles des conduites avant 15 ans ?",
-   "pourquoi": "Une violence instrumentale sans culpabilité signe une personnalité antisociale, qui expose les autres.",
-   "comment": "Le médecin recherche des antécédents judiciaires, scolaires et de violence dans l'enfance.",
-   "oui": "dx:antisocial", "non": "q_border", "lo": "violence froide", "ln": "remords présents"},
  "q_border": {"e": "E3D", "q": "Les colères naissent-elles d'une relation, avec sentiment de vide, peur d'abandon ou automutilations ?",
    "pourquoi": "L'instabilité émotionnelle et relationnelle du trouble borderline déclenche des colères intenses et des gestes contre soi.",
    "comment": "Le médecin fait décrire les déclencheurs, cherche des cicatrices et évalue le risque suicidaire.",
@@ -97,7 +93,11 @@ Q = {
  "q_explosif": {"e": "E3D", "q": "Les explosions sont-elles brèves, non préméditées, disproportionnées et suivies de remords ?",
    "pourquoi": "Un défaut de contrôle des impulsions, sans autre trouble, signe le trouble explosif intermittent.",
    "comment": "Le médecin fait décrire la fréquence des explosions, leur déclencheur et le vécu qui suit.",
-   "oui": "dx:explosif", "non": "imp:ancien", "lo": "explosions impulsives", "ln": "aucune explosion"},
+   "oui": "dx:explosif", "non": "q_antisoc", "lo": "explosions impulsives", "ln": "aucune explosion"},
+ "q_antisoc": {"e": "E3D", "q": "La violence est-elle calculée et sans remords, avec des troubles des conduites avant 15 ans ?",
+   "pourquoi": "Une violence instrumentale sans culpabilité signe une personnalité antisociale, qui expose les autres.",
+   "comment": "Le médecin recherche des antécédents judiciaires, scolaires et de violence dans l'enfance.",
+   "oui": "dx:antisocial", "non": "imp:ancien", "lo": "violence froide", "ln": "remords présents"},
 }
 
 IMPASSES = {

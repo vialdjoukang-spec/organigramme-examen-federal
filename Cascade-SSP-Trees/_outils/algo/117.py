@@ -35,9 +35,9 @@ Q = {
    "pourquoi": "Le delirium tremens associe une hyperexcitation du cerveau à une instabilité du cœur et de la température.",
    "comment": "Le médecin demande l'heure du dernier verre, évalue la conscience et la température et hospitalise en soins continus.",
    "oui": "dx:dt", "non": "q_suicide", "lo": "delirium tremens", "ln": "conscience claire"},
- "q_suicide": {"e": "E1", "q": "Le patient a-t-il un plan suicidaire précis et accès à un moyen ?",
+ "q_suicide": {"e": "E1", "q": "Le patient a-t-il des idées suicidaires avec un plan, un accès à un moyen ou une tentative récente ?",
    "pourquoi": "L'angoisse intense rétrécit les solutions perçues, et le passage à l'acte peut suivre de près.",
-   "comment": "Le médecin interroge directement sur les idées, le plan et les moyens, et ne laisse pas le patient seul.",
+   "comment": "Le médecin interroge directement sur les idées, le plan et les moyens, évalue la grille RUD, ne laisse pas le patient seul et recourt au placement à des fins d'assistance s'il refuse les soins.",
    "oui": "dx:suicide", "non": "q_substance", "lo": "risque imminent", "ln": "pas de plan"},
  # É2
  "q_substance": {"e": "E2", "q": "Le patient a-t-il récemment pris, arrêté ou ajouté une substance ou un médicament ?",

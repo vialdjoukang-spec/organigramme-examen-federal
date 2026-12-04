@@ -32,7 +32,7 @@ Q = {
    "oui": "dx:fistule", "non": "q_boerhaave", "lo": "prothèse aortique", "ln": "aorte native"},
  "q_boerhaave": {"e": "E1", "q": "Une douleur thoracique transfixiante est-elle apparue après des vomissements violents ?",
    "pourquoi": "La rupture de l'œsophage déverse le contenu gastrique dans le médiastin et provoque une médiastinite.",
-   "comment": "Le médecin palpe un emphysème sous-cutané du cou et demande un scanner avec contraste hydrosoluble.",
+   "comment": "Le médecin palpe un emphysème sous-cutané du cou, mais ne l'exclut pas en son absence, car la triade de Mackler manque souvent au début ; il demande un scanner avec contraste hydrosoluble.",
    "oui": "dx:boerhaave", "non": "q_vraie", "lo": "douleur transfixiante", "ln": "pas de douleur thoracique"},
  # É2
  "q_vraie": {"e": "E2", "q": "Le sang est-il rejeté par un vomissement, sans toux ni écoulement nasal postérieur ?",
@@ -60,6 +60,7 @@ Q = {
    "pourquoi": "Les érosions superficielles saignent peu et guérissent à l'arrêt du facteur sous IPP.",
    "comment": "Le médecin lit l'endoscopie, relit les médicaments et interroge sur l'alcool.",
    "oui": "dx:erosive", "non": "q_dieulafoy", "lo": "érosions", "ln": "muqueuse gastrique saine"},
+ # É3B
  "q_oesophagite": {"e": "E3B", "q": "L'endoscopie montre-t-elle des ulcérations confluentes du bas œsophage, de grade Los Angeles C ou D ?",
    "pourquoi": "Un reflux acide sévère ulcère la muqueuse œsophagienne jusqu'au saignement.",
    "comment": "Le médecin lit la classification de Los Angeles et interroge sur le pyrosis.",
@@ -68,7 +69,7 @@ Q = {
    "pourquoi": "Candida, herpès, cytomégalovirus ou un comprimé bloqué ulcèrent l'œsophage.",
    "comment": "Le médecin interroge sur l'immunodépression et la prise des comprimés et fait biopsier les ulcères œsophagiens.",
    "oui": "dx:infectieuse", "non": "q_ulcere", "lo": "odynophagie", "ln": "profil absent"},
- # É3B
+ # É3C
  "q_hemobilie": {"e": "E3C", "q": "Le saignement s'accompagne-t-il d'une douleur de l'hypochondre droit ou d'un ictère après un geste hépatique ?",
    "pourquoi": "Une fistule entre une artère et les voies biliaires ou pancréatiques saigne par la papille.",
    "comment": "Le médecin reprend la date de la biopsie ou du drainage hépatique et demande un angio-scanner.",
@@ -81,7 +82,7 @@ Q = {
    "pourquoi": "Un ulcère marginal se forme sur l'anse jéjunale au contact de l'acide gastrique.",
    "comment": "Le médecin interroge sur la chirurgie, le tabac et les AINS et demande une endoscopie.",
    "oui": "dx:anastomose", "non": "q_dieulafoy", "lo": "bypass", "ln": "pas de bypass"},
- # É3C
+ # É3D
  "q_dieulafoy": {"e": "E3D", "q": "L'hématémèse est-elle massive, sans aucune douleur préalable ?",
    "pourquoi": "Une artère sous-muqueuse anormalement large, souvent sous le cardia, saigne brutalement sans ulcère.",
    "comment": "Le médecin réanime et fait chercher à l'endoscopie un petit vaisseau saillant sur une muqueuse saine.",

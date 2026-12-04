@@ -19,9 +19,9 @@ PASSAGES = {
 
 Q = {
  # É1
- "q_lyell": {"e": "E1", "q": "La peau se décolle-t-elle avec des érosions des muqueuses, 7 à 21 jours après l'introduction d'un médicament ?",
+ "q_lyell": {"e": "E1", "q": "La peau se décolle-t-elle, avec des érosions de la bouche, des yeux ou des organes génitaux ?",
    "pourquoi": "Les lymphocytes T tuent les kératinocytes en masse, et la peau décollée perd eau, chaleur et barrière contre l'infection.",
-   "comment": "Le médecin cherche un signe de Nikolsky, examine la bouche, les yeux et les organes génitaux, et dresse la chronologie de tous les médicaments.",
+   "comment": "Le médecin cherche un signe de Nikolsky, examine la bouche, les yeux et les organes génitaux, dresse la chronologie de tous les médicaments des semaines précédentes, arrête le suspect et recherche un Mycoplasma chez l'enfant.",
    "oui": "dx:lyell", "non": "q_ssss", "lo": "décollement muqueux", "ln": "pas de décollement"},
  "q_ssss": {"e": "E1", "q": "Un enfant fébrile a-t-il une peau douloureuse au toucher qui se décolle superficiellement, sans atteinte des muqueuses ?",
    "pourquoi": "Une toxine staphylococcique clive l'épiderme très haut, sans atteindre les muqueuses, ce qui la distingue d'une nécrolyse.",

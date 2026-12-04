@@ -76,7 +76,7 @@ Q = {
    "comment": "Le médecin recherche une humeur triste, une perte de plaisir et un événement déclenchant, puis évalue le risque suicidaire.",
    "oui": "dx:depression", "non": "imp:anorexie", "lo": "humeur dépressive", "ln": "humeur normale"},
  # É3C
- "q_dt1": {"e": "E3C", "q": "La glycémie capillaire est-elle élevée, avec soif intense et urines abondantes ?",
+ "q_dt1": {"e": "E3C", "q": "La glycémie capillaire est-elle élevée, avec soif intense, urines abondantes ou cétonurie ?",
    "pourquoi": "Sans insuline, le glucose ne pénètre plus dans les cellules et fuit dans les urines, si bien que le patient a faim et maigrit.",
    "comment": "Le médecin mesure la glycémie capillaire et recherche une cétonurie ou une cétonémie.",
    "oui": "dx:dt1", "non": "q_thyr", "lo": "hyperglycémie", "ln": "glycémie normale"},
@@ -107,7 +107,7 @@ IMPASSES = {
 }
 
 SORTIES = {
- "anorexie": [{"q": "La patiente présente-t-elle une bradycardie, une hypotension ou un QTc allongé ?", "vers": "q_denut", "pourquoi": "La dénutrition gravissime impose l'hospitalisation immédiate."}],
+ "anorexie": [{"q": "Le patient présente-t-il une bradycardie, une hypotension ou un QTc allongé ?", "vers": "q_denut", "pourquoi": "La dénutrition gravissime impose l'hospitalisation immédiate."}],
  "boulimie": [{"q": "Le patient se plaint-il de faiblesse musculaire ou de palpitations ?", "vers": "q_hypok", "pourquoi": "Les purges répétées creusent une hypokaliémie qui menace le cœur."}],
  "depression": [{"q": "Le patient regrette-t-il de maigrir, avec sueurs nocturnes ou anémie ?", "vers": "q_neo", "pourquoi": "Une néoplasie peut se présenter comme une dépression avec anorexie."}],
  "arfid": [{"q": "Le patient perd-il du poids malgré une alimentation suffisante ?", "vers": "q_dt1", "pourquoi": "Une perte de poids inexpliquée fait rechercher une cause métabolique."}],

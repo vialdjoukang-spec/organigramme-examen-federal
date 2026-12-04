@@ -21,9 +21,9 @@ PASSAGES = {
 
 Q = {
  # É1
- "q_hyperg": {"e": "E1", "q": "La glycémie dépasse-t-elle 11,1 mmol/L chez un patient qui vomit, respire vite ou paraît déshydraté ?",
-   "pourquoi": "Une hyperglycémie avec signes de décompensation annonce une acidocétose ou un état hyperosmolaire.",
-   "comment": "Le médecin mesure la glycémie capillaire, observe la respiration et évalue l'hydratation.",
+ "q_hyperg": {"e": "E1", "q": "Le patient vomit-il, respire-t-il vite ou paraît-il déshydraté, avec une glycémie supérieure à 11,1 mmol/L ou sous inhibiteur du SGLT2 ?",
+   "pourquoi": "Une hyperglycémie avec signes de décompensation annonce une acidocétose ou un état hyperosmolaire ; sous inhibiteur du SGLT2, l'acidocétose peut survenir avec une glycémie presque normale.",
+   "comment": "Le médecin mesure la glycémie et la cétonémie capillaires, observe la respiration et évalue l'hydratation ; sous inhibiteur du SGLT2, il dose le bêta-hydroxybutyrate quelle que soit la glycémie.",
    "oui": "q_ceto", "non": "q_hyperna", "lo": "hyperglycémie décompensée", "ln": "pas de décompensation"},
  "q_ceto": {"e": "E1", "q": "La cétonémie est-elle élevée avec une acidose au gaz veineux ?",
    "pourquoi": "Le manque d'insuline fait produire des corps cétoniques qui acidifient le sang et provoquent la respiration de Kussmaul.",
@@ -56,7 +56,7 @@ Q = {
    "oui": "q_ca_mal", "non": "q_polyurie", "lo": "bilan anormal", "ln": "bilan normal"},
  "q_polyurie": {"e": "E2", "q": "La diurèse des 24 heures dépasse-t-elle 3 litres ?",
    "pourquoi": "Une polyurie vraie oriente vers une perte d'eau rénale, alors qu'une soif sans polyurie oriente vers une sécheresse des muqueuses.",
-   "comment": "Le médecin fait recueillir les urines de 24 heures et mesure leur osmolalité.",
+   "comment": "Le médecin fait recueillir les urines de 24 heures et mesure leur osmolalité ; une osmolalité inférieure à 300 mOsm/kg, sans glucose ni calcium en cause, signe une polyurie hypotonique.",
    "oui": "q_hypoph", "non": "q_sjogren", "lo": "polyurie vraie", "ln": "pas de polyurie"},
  # É3A
  "q_dg": {"e": "E3A", "q": "La patiente hyperglycémique est-elle enceinte ?",
@@ -67,14 +67,14 @@ Q = {
    "pourquoi": "La destruction auto-immune des cellules bêta provoque un amaigrissement et une cétose ; le diagnostic se pose sans attendre.",
    "comment": "Le médecin pèse le patient, recherche une cétonurie et demande les auto-anticorps anti-GAD et anti-IA2.",
    "oui": "q_wolf", "non": "q_dt2", "lo": "profil insulinoprive", "ln": "profil absent"},
- "q_wolf": {"e": "E3A", "q": "Les auto-anticorps sont-ils négatifs chez un jeune patient dont la vision baisse ?",
-   "pourquoi": "Un diabète juvénile séronégatif avec atrophie optique fait évoquer un syndrome de Wolfram, souvent associé à un diabète insipide.",
-   "comment": "Le médecin mesure l'acuité visuelle, demande un fond d'œil et adresse en génétique pour le séquençage WFS1.",
-   "oui": "dx:wolf", "non": "dx:dt1", "lo": "séronégatif et atrophie", "ln": "auto-immun"},
  "q_dt2": {"e": "E3A", "q": "La glycémie à jeun atteint-elle 7,0 mmol/L ou l'HbA1c 6,5 % ?",
    "pourquoi": "Ces seuils établissent le diabète ; chez un adulte en surpoids sans cétose, ils signent le plus souvent un type 2.",
    "comment": "Le médecin dose la glycémie à jeun et l'HbA1c et confirme par un second dosage en l'absence de symptômes.",
    "oui": "dx:dt2", "non": "imp:glucose", "lo": "seuil atteint", "ln": "seuil non atteint"},
+ "q_wolf": {"e": "E3A", "q": "Les auto-anticorps sont-ils négatifs chez un jeune patient dont la vision baisse ?",
+   "pourquoi": "Un diabète juvénile séronégatif avec atrophie optique fait évoquer un syndrome de Wolfram, souvent associé à un diabète insipide.",
+   "comment": "Le médecin mesure l'acuité visuelle, demande un fond d'œil et adresse en génétique pour le séquençage WFS1.",
+   "oui": "dx:wolf", "non": "dx:dt1", "lo": "séronégatif et atrophie", "ln": "auto-immun"},
  # É3B
  "q_ca_mal": {"e": "E3B", "q": "L'hypercalcémie survient-elle chez un patient qui a un cancer connu ou qui maigrit ?",
    "pourquoi": "Une néoplasie libère du PTHrP ou détruit l'os ; la PTH est alors effondrée.",
@@ -112,11 +112,11 @@ Q = {
    "oui": "dx:hypoph", "non": "q_cop_base", "lo": "signe hypophysaire", "ln": "aucun signe"},
  "q_cop_base": {"e": "E3D", "q": "La copeptine basale atteint-elle 21,4 pmol/L ?",
    "pourquoi": "Une copeptine basale élevée montre que l'hypophyse sécrète l'hormone mais que le rein n'y répond pas.",
-   "comment": "Le médecin dose la copeptine sans restriction hydrique, puis cherche un lithium ou une hypercalcémie.",
+   "comment": "Le médecin dose la copeptine sans restriction hydrique, puis cherche un lithium, une hypercalcémie ou une hypokaliémie ; sous lithium, il dose aussi la lithiémie, car la déshydratation menace d'intoxication.",
    "oui": "dx:din", "non": "q_cop_stim", "lo": "copeptine élevée", "ln": "copeptine basse"},
- "q_cop_stim": {"e": "E3D", "q": "La copeptine stimulée dépasse-t-elle 4,9 pmol/L ?",
+ "q_cop_stim": {"e": "E3D", "q": "La copeptine stimulée par perfusion saline hypertonique dépasse-t-elle 4,9 pmol/L ?",
    "pourquoi": "Une hypophyse saine répond à la stimulation : le patient boit trop par habitude ou par trouble psychique.",
-   "comment": "Le médecin fait réaliser un test de stimulation par l'arginine ou par perfusion saline hypertonique sous surveillance de la natrémie.",
+   "comment": "Le médecin fait réaliser le test salin hypertonique sous surveillance rapprochée de la natrémie ; s'il choisit le test à l'arginine, il applique le seuil propre à ce test, plus bas.",
    "oui": "dx:pp", "non": "dx:dic", "lo": "réponse normale", "ln": "réponse abolie"},
 }
 

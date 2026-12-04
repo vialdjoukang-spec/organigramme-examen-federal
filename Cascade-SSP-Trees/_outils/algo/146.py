@@ -111,6 +111,8 @@ Q = {
 }
 
 IMPASSES = {
+ "saignement": {"titre": "Un saignement digestif occulte ou une malabsorption reste possible", "texte": "Le médecin demande une gastroscopie et une colonoscopie, dose les anticorps de la maladie cœliaque et recherche une perte gynécologique chez la femme."},
+ "endocardite": {"titre": "Une endocardite reste possible", "texte": "Le médecin prélève trois paires d'hémocultures avant tout antibiotique et demande une échocardiographie."},
  "moelle": {"titre": "Aucune maladie médullaire typique ne se confirme", "texte": "Le médecin adresse le patient en hématologie pour myélogramme et biopsie ostéo-médullaire."},
  "hemolyse": {"titre": "Aucune cause d'hémolyse ne se confirme", "texte": "Le médecin demande la lecture urgente du frottis à la recherche de schizocytes, car une microangiopathie thrombotique impose un traitement immédiat."},
  "production": {"titre": "Aucune cause de défaut de production ne se confirme", "texte": "Le médecin dose la TSH, recherche une prise d'alcool ou de médicaments et adresse en hématologie."},
@@ -119,8 +121,8 @@ IMPASSES = {
 
 SORTIES = {
  "constitutionnelle": [{"q": "La pâleur devient-elle récente, avec fatigue ou essoufflement ?", "vers": "q_anemie", "pourquoi": "Une anémie qui s'installe doit être écartée par une formule sanguine."}],
- "ferriprive": [{"q": "La carence survient-elle chez un homme ou une femme ménopausée, ou persiste-t-elle malgré le fer ?", "vers": "imp:production", "pourquoi": "Le médecin recherche un saignement digestif ou une malabsorption par endoscopies."}],
+ "ferriprive": [{"q": "La carence survient-elle chez un homme ou une femme ménopausée, ou persiste-t-elle malgré le fer ?", "vers": "imp:saignement", "pourquoi": "Le médecin recherche un saignement digestif ou une malabsorption par endoscopies."}],
  "smd": [{"q": "Des blastes apparaissent-ils au frottis ?", "vers": "q_blastes", "pourquoi": "La myélodysplasie peut évoluer vers une leucémie aiguë."}],
  "hypothyroidie": [{"q": "L'anémie est-elle macrocytaire avec une langue lisse ou des fourmillements ?", "vers": "q_macro", "pourquoi": "Une carence en B12 auto-immune accompagne souvent la thyroïdite."}],
- "inflammatoire": [{"q": "Une fièvre s'accompagne-t-elle d'un souffle cardiaque nouveau ?", "vers": "imp:production", "pourquoi": "Le médecin écarte une endocardite par hémocultures et échocardiographie."}],
+ "inflammatoire": [{"q": "Une fièvre s'accompagne-t-elle d'un souffle cardiaque nouveau ?", "vers": "imp:endocardite", "pourquoi": "Le médecin écarte une endocardite par hémocultures et échocardiographie."}],
 }

@@ -75,7 +75,7 @@ Q = {
    "comment": "Le médecin chiffre le tabagisme et demande une spirométrie après bronchodilatateur.",
    "oui": "dx:bpco", "non": "imp:poumon", "lo": "expiration prolongée", "ln": "murmure normal"},
  # É3C
- "q_endoc": {"e": "E3C", "q": "Un souffle de régurgitation nouveau s'accompagne-t-il de fièvre ?",
+ "q_endoc": {"e": "E3C", "q": "Un souffle de régurgitation nouveau ou modifié s'accompagne-t-il de fièvre ?",
    "pourquoi": "Une endocardite détruit la valve en quelques jours et envoie des emboles vers le cerveau ou les organes.",
    "comment": "Le médecin prélève trois paires d'hémocultures avant tout antibiotique et demande une échocardiographie.",
    "oui": "dx:endocardite", "non": "q_ra", "lo": "souffle fébrile", "ln": "apyrexie"},

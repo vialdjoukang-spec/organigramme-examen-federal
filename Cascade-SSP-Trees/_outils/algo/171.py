@@ -33,7 +33,7 @@ Q = {
    "oui": "dx:anasarque", "non": "q_ira", "lo": "anasarque", "ln": "pas de détresse"},
  "q_ira": {"e": "E1", "q": "Le patient âgé présente-t-il une insuffisance rénale aiguë avec des douleurs osseuses ou une anémie ?",
    "pourquoi": "Les chaînes légères précipitent dans les tubules et détruisent le rein en quelques jours.",
-   "comment": "Le médecin dose la créatinine, le calcium et les chaînes légères libres et demande l'électrophorèse avec immunofixation.",
+   "comment": "Le médecin dose la créatinine, le calcium et les chaînes légères libres, demande l'électrophorèse avec immunofixation, hydrate le patient et écarte les AINS et les produits de contraste iodés, qui aggravent la précipitation.",
    "oui": "dx:cylindres", "non": "q_purpura", "lo": "rein menacé", "ln": "rein stable"},
  "q_purpura": {"e": "E1", "q": "Le patient présente-t-il un purpura palpable des membres inférieurs avec des arthralgies ?",
    "pourquoi": "Une cryoglobulinémie mixte enflamme les petits vaisseaux de la peau, du rein et des nerfs.",

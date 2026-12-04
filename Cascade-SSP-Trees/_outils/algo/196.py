@@ -19,9 +19,9 @@ PASSAGES = {
 
 Q = {
  # É1
- "q_avc": {"e": "E1", "q": "Un déficit est-il apparu brutalement, avec asymétrie du visage, faiblesse d'un bras ou trouble de la parole ?",
+ "q_avc": {"e": "E1", "q": "Un déficit est-il apparu brutalement, avec asymétrie du visage, faiblesse d'un bras, trouble de la parole, perte brutale de la vision ou trouble brutal de l'équilibre ?",
    "pourquoi": "Une zone de pénombre ischémique reste récupérable pendant quelques heures ; la thrombolyse et la thrombectomie la sauvent.",
-   "comment": "Le médecin applique le score FAST, note l'heure du début ou de la dernière fois vu normal et alerte le 144.",
+   "comment": "Le médecin applique le score FAST complété par l'équilibre et la vision (BE-FAST), mesure la glycémie capillaire pour écarter une hypoglycémie, note l'heure du début ou de la dernière fois vu normal et alerte le 144.",
    "oui": "dx:avc", "non": "q_glaucome", "lo": "FAST positif", "ln": "début non brutal"},
  "q_glaucome": {"e": "E1", "q": "Un œil devient-il rouge et très douloureux, avec baisse visuelle, halos et pupille en semi-mydriase ?",
    "pourquoi": "Un blocage de l'angle iridocornéen fait monter la pression oculaire et détruit le nerf optique en quelques heures.",

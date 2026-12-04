@@ -62,7 +62,7 @@ Q = {
    "comment": "Le médecin interroge la famille, recherche un médicament allongeant le QT et analyse l'ECG après le retour du pouls.",
    "oui": "dx:canalopathie", "non": "imp:choquable", "lo": "canalopathie", "ln": "aucun antécédent"},
  # É3B
- "q_hyperk": {"e": "E3B", "q": "Le patient insuffisant rénal présente-t-il des ondes T pointues ou des QRS élargis ?",
+ "q_hyperk": {"e": "E3B", "q": "Le patient présente-t-il des ondes T pointues ou des QRS élargis, surtout s'il est insuffisant rénal ?",
    "pourquoi": "Le potassium élevé ralentit la conduction et peut mener à l'asystolie ; le calcium IV protège le cœur en quelques minutes.",
    "comment": "Le médecin enregistre un ECG, mesure le potassium par gazométrie et injecte le calcium IV.",
    "oui": "dx:hyperk", "non": "q_toxique", "lo": "hyperkaliémie", "ln": "ECG sans signe"},

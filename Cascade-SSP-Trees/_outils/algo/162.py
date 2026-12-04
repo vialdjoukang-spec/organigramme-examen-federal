@@ -59,7 +59,7 @@ Q = {
  # É3A
  "q_trab": {"e": "E3A", "q": "Les TRAb sont-ils positifs, ou le patient présente-t-il une orbitopathie ou un goitre diffus avec souffle ?",
    "pourquoi": "Des anticorps qui stimulent le récepteur de la TSH signent une maladie de Basedow.",
-   "comment": "Le médecin dose les TRAb, examine les yeux et ausculte la thyroïde.",
+   "comment": "Le médecin demande si le patient prend de la biotine, la fait interrompre avant le dosage, car elle simule un Basedow au laboratoire, puis dose les TRAb, examine les yeux et ausculte la thyroïde.",
    "oui": "dx:basedow", "non": "q_douleur", "lo": "Basedow", "ln": "TRAb négatifs"},
  "q_douleur": {"e": "E3A", "q": "La thyroïde est-elle douloureuse avec de la fièvre, après une infection virale ?",
    "pourquoi": "Une thyroïdite subaiguë libère les hormones stockées ; la scintigraphie reste blanche.",

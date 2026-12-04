@@ -26,7 +26,7 @@ Q = {
    "comment": "Le médecin mesure la glycémie capillaire, injecte la thiamine IV puis le glucose IV, et surveille la glycémie de près.",
    "oui": "dx:hypoglycemie", "non": "q_wernicke", "lo": "hypoglycémie", "ln": "glycémie normale"},
  "q_wernicke": {"e": "E1", "q": "Le patient dénutri ou buveur présente-t-il une confusion, une paralysie du regard ou une ataxie ?",
-   "pourquoi": "Un manque de thiamine épuise l'énergie des neurones du thalamus et des corps mamillaires ; le glucose sans thiamine aggrave la lésion.",
+   "pourquoi": "Un manque de thiamine épuise l'énergie des neurones du thalamus et des corps mamillaires ; la triade complète manque souvent, un seul signe suffit donc, et le glucose sans thiamine aggrave la lésion.",
    "comment": "Le médecin cherche un nystagmus et une ophtalmoplégie, teste la marche et injecte la thiamine IV à forte dose avant tout glucose.",
    "oui": "dx:wernicke", "non": "q_refeeding", "lo": "triade partielle", "ln": "examen normal"},
  "q_refeeding": {"e": "E1", "q": "Le patient renourri depuis quelques jours présente-t-il une tachycardie, des œdèmes, une faiblesse ou une confusion ?",

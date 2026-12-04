@@ -29,7 +29,7 @@ Q = {
    "oui": "dx:crush", "non": "q_ouverte", "lo": "écrasement", "ln": "pas d'écrasement"},
  "q_ouverte": {"e": "E1", "q": "Une plaie siège-t-elle en regard d'une fracture ?",
    "pourquoi": "Toute plaie proche d'une fracture peut communiquer avec l'os, et l'ostéite s'installe si l'antibiotique tarde.",
-   "comment": "Le médecin couvre la plaie d'un pansement stérile, débute l'antibiotique en moins de trois heures, vérifie le tétanos et organise le parage au bloc.",
+   "comment": "Le médecin couvre la plaie d'un pansement stérile, débute l'antibiotique sans délai, vérifie le tétanos et organise le parage au bloc.",
    "oui": "dx:ouverte", "non": "q_embolie", "lo": "fracture ouverte", "ln": "peau fermée"},
  "q_embolie": {"e": "E1", "q": "Une hypoxémie, une confusion ou un purpura apparaissent-ils un à trois jours après une fracture d'un os long ?",
    "pourquoi": "Des gouttes de graisse de la moelle osseuse passent dans le sang et bouchent les capillaires du poumon, du cerveau et de la peau.",

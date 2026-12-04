@@ -21,7 +21,7 @@ Q = {
  # É1
  "q_compressif": {"e": "E1", "q": "Le patient s'asphyxie-t-il, avec un hémithorax silencieux et tympanique et des jugulaires turgescentes ?",
    "pourquoi": "L'air sous tension pousse le médiastin et écrase les veines caves, et le cœur s'arrête faute de remplissage.",
-   "comment": "Le médecin ausculte et percute les deux champs, observe les jugulaires et décomprime sans attendre la radiographie.",
+   "comment": "Le médecin ausculte et percute les deux champs, observe les jugulaires et décomprime sans attendre la radiographie ni la déviation trachéale, qui est un signe tardif.",
    "oui": "dx:compressif", "non": "q_ouvert", "lo": "pneumothorax sous tension", "ln": "murmure conservé"},
  "q_ouvert": {"e": "E1", "q": "Une plaie du thorax aspire-t-elle l'air à l'inspiration ?",
    "pourquoi": "L'air entre par la plaie plutôt que par la trachée, et le poumon se rétracte.",

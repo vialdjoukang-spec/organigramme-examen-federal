@@ -107,10 +107,12 @@ IMPASSES = {
  "visceral": {"titre": "Aucune lésion viscérale ne se confirme", "texte": "Le médecin réexamine l'abdomen à répétition et demande un scanner injecté."},
  "veine": {"titre": "L'atteinte veineuse reste incertaine", "texte": "Le médecin demande un écho-Doppler et recherche une compression extrinsèque."},
  "artere": {"titre": "La lésion artérielle reste incertaine", "texte": "Le médecin répète l'index de pression et demande un angioscanner ou un écho-Doppler."},
+ "retro": {"titre": "Saignement rétropéritonéal sur ponction", "texte": "Le médecin remplit le patient, dose l'hémoglobine, demande un scanner injecté et appelle le radiologue interventionnel."},
+ "ep": {"titre": "Embolie pulmonaire suspecte", "texte": "Le médecin évalue la probabilité clinique, demande un angioscanner thoracique et débute l'anticoagulation sans attendre si la probabilité est forte et le saignement contrôlé."},
 }
 
 SORTIES = {
- "hematome": [{"q": "Une douleur du flanc ou une hypotension apparaissent-elles ?", "vers": "q_bassin", "pourquoi": "Un saignement rétropéritonéal peut partir du point de ponction."}],
- "tvp": [{"q": "Le patient s'essouffle-t-il ou souffre-t-il du thorax ?", "vers": "imp:veine", "pourquoi": "Une embolie pulmonaire doit être écartée sans délai."}],
+ "hematome": [{"q": "Une douleur du flanc ou une hypotension apparaissent-elles ?", "vers": "imp:retro", "pourquoi": "Un saignement rétropéritonéal peut partir d'une ponction fémorale haute."}],
+ "tvp": [{"q": "Le patient s'essouffle-t-il ou souffre-t-il du thorax ?", "vers": "imp:ep", "pourquoi": "Une embolie pulmonaire doit être écartée sans délai."}],
  "spasme": [{"q": "Le membre devient-il froid ou paresthésique ?", "vers": "q_ischemie", "pourquoi": "Une thrombose secondaire transforme la lésion en ischémie aiguë."}],
 }

@@ -75,7 +75,7 @@ Q = {
    "comment": "Le médecin examine les cicatrices, demande l'intention et évalue tout de même le risque suicidaire.",
    "oui": "dx:scarifications", "non": "imp:geste", "lo": "soulagement", "ln": "autre fonction"},
  # É3C
- "q_plan": {"e": "E3C", "q": "Le patient déprimé exprime-t-il un désespoir avec un plan suicidaire ?",
+ "q_plan": {"e": "E3C", "q": "Le patient exprime-t-il un plan suicidaire, avec un désespoir ou une humeur dépressive ?",
    "pourquoi": "Un plan chez un déprimé désespéré impose l'hospitalisation, sous placement à des fins d'assistance s'il refuse.",
    "comment": "Le médecin demande le plan, les moyens et la date, et recherche les critères de dépression.",
    "oui": "dx:depression", "non": "q_douleur", "lo": "plan", "ln": "pas de plan"},
@@ -101,7 +101,7 @@ Q = {
 IMPASSES = {
  "geste": {"titre": "Le contexte du geste reste flou", "texte": "Le médecin garde le patient sous surveillance, réévalue le risque après stabilisation et organise un suivi actif avec contact dans les jours suivants."},
  "idees": {"titre": "Le niveau de risque reste incertain", "texte": "Le médecin ne laisse pas le patient seul et demande une évaluation psychiatrique le jour même."},
- "risque": {"titre": "Aucun risque caché ne se confirme", "texte": "Le médecin remet un plan de sécurité et le numéro d'aide, et revoit le patient rapidement."},
+ "risque": {"titre": "Aucun risque caché ne se confirme", "texte": "Le médecin remet un plan de sécurité avec les numéros d'aide suisses (La Main Tendue 143, Pro Juventute 147 pour les jeunes, 144 en cas de danger) et revoit le patient rapidement."},
 }
 
 SORTIES = {

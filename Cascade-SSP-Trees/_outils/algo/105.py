@@ -31,7 +31,7 @@ Q = {
    "oui": "dx:vasculaire", "non": "q_efast", "lo": "lésion vasculaire", "ln": "pouls présents"},
  "q_efast": {"e": "E1", "q": "L'eFAST montre-t-il du liquide libre dans l'abdomen ?",
    "pourquoi": "Chez le patient instable, du liquide libre signe un hémopéritoine, souvent splénique ou hépatique, qui impose le bloc sans scanner.",
-   "comment": "Le médecin explore à l'échographie les espaces de Morison, spléno-rénal et pelvien et le péricarde.",
+   "comment": "Le médecin explore à l'échographie les espaces de Morison, spléno-rénal et pelvien et le péricarde ; si l'eFAST est négatif, il cherche le saignement dans le bassin, le thorax et le rétropéritoine et pose une ceinture pelvienne.",
    "oui": "dx:choc", "non": "dx:retro", "lo": "eFAST positif", "ln": "eFAST négatif"},
  "q_perito": {"e": "E1", "q": "L'abdomen présente-t-il une défense ou une contracture, ou l'imagerie montre-t-elle de l'air libre ?",
    "pourquoi": "Une perforation d'organe creux répand le contenu digestif et provoque une péritonite.",

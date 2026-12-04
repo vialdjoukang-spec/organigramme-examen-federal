@@ -6,7 +6,7 @@ ETAGES = [
  {"id": "E3A", "n": "É3A", "titre": "Épisodes sensitifs transitoires", "but": "Le médecin lit la vitesse d'extension : crise focale, aura ou hyperventilation.", "entree": "q_jackson"},
  {"id": "E3B", "n": "É3B", "titre": "Atteinte sensitive centrale", "but": "Le médecin cherche une SEP, une syringomyélie ou un trouble fonctionnel.", "entree": "q_sep"},
  {"id": "E3C", "n": "É3C", "titre": "Atteinte distale et symétrique", "but": "Le médecin sépare la polyneuropathie des grosses fibres de la neuropathie des petites fibres.", "entree": "q_pnp"},
- {"id": "E3D", "n": "É3D", "titre": "Atteinte d'une racine ou d'un nerf", "but": "Le médecin sépare la névralgie post-zostérienne, la radiculopathie et le syndrome canalaire.", "entree": "q_pzv"},
+ {"id": "E3D", "n": "É3D", "titre": "Atteinte d'une racine ou d'un nerf", "but": "Le médecin sépare la radiculopathie, la névralgie post-zostérienne et le syndrome canalaire.", "entree": "q_radiculo"},
 ]
 
 PASSAGES = {
@@ -19,7 +19,7 @@ PASSAGES = {
 
 Q = {
  # É1
- "q_avc": {"e": "E1", "q": "Une perte de sensibilité de la face, du bras et de la jambe du même côté est-elle apparue brutalement ?",
+ "q_avc": {"e": "E1", "q": "Une perte de sensibilité d'un hémicorps, ou de la main et de la bouche du même côté, est-elle apparue brutalement, même si elle a déjà régressé ?",
    "pourquoi": "Un infarctus thalamique ou pariétal donne un déficit hémicorporel brutal, et la thrombolyse dépend de l'heure de début.",
    "comment": "Le médecin note l'heure de début, mesure la glycémie, recherche un déficit moteur et appelle le 144.",
    "oui": "dx:avc", "non": "q_qdc", "lo": "hémicorps brutal", "ln": "pas d'hémicorps"},
@@ -47,7 +47,7 @@ Q = {
  "q_distal": {"e": "E2", "q": "Le trouble touche-t-il les pieds puis les mains, de façon symétrique ?",
    "pourquoi": "Les fibres les plus longues souffrent en premier dans une neuropathie métabolique ou toxique.",
    "comment": "Le médecin teste la sensibilité de la pointe des pieds vers les genoux et compare les deux côtés.",
-   "oui": "q_pnp", "non": "q_pzv", "lo": "longueur-dépendant", "ln": "territoire focal"},
+   "oui": "q_pnp", "non": "q_radiculo", "lo": "longueur-dépendant", "ln": "territoire focal"},
  # É3A
  "q_jackson": {"e": "E3A", "q": "Des fourmillements stéréotypés de moins de deux minutes s'étendent-ils d'une main au bras et à la face ?",
    "pourquoi": "Une décharge du cortex sensitif s'étend vite le long de l'homonculus.",
@@ -84,14 +84,14 @@ Q = {
    "comment": "Le médecin teste la piqûre et le froid et demande une biopsie cutanée si nécessaire.",
    "oui": "dx:petites", "non": "imp:central", "lo": "brûlures", "ln": "aucun profil"},
  # É3D
- "q_pzv": {"e": "E3D", "q": "Une brûlure et une douleur au toucher persistent-elles dans le territoire d'un ancien zona ?",
-   "pourquoi": "Le virus a lésé le ganglion sensitif et laisse des neurones hyperexcitables.",
-   "comment": "Le médecin recherche des cicatrices dans le dermatome et teste l'allodynie au frottement.",
-   "oui": "dx:pzv", "non": "q_radiculo", "lo": "ancien zona", "ln": "pas de zona"},
  "q_radiculo": {"e": "E3D", "q": "Une douleur en trajet avec fourmillements suit-elle un dermatome du bras ou de la jambe ?",
    "pourquoi": "Une hernie discale ou une arthrose comprime une racine et projette la douleur dans son dermatome.",
    "comment": "Le médecin fait les manœuvres de Lasègue ou de Spurling et teste force et réflexes de la racine.",
-   "oui": "dx:radiculo", "non": "q_canal", "lo": "dermatome", "ln": "pas de dermatome"},
+   "oui": "dx:radiculo", "non": "q_pzv", "lo": "dermatome", "ln": "pas de dermatome"},
+ "q_pzv": {"e": "E3D", "q": "Une brûlure et une douleur au toucher persistent-elles dans le territoire d'un ancien zona ?",
+   "pourquoi": "Le virus a lésé le ganglion sensitif et laisse des neurones hyperexcitables.",
+   "comment": "Le médecin recherche des cicatrices dans le dermatome et teste l'allodynie au frottement.",
+   "oui": "dx:pzv", "non": "q_canal", "lo": "ancien zona", "ln": "pas de zona"},
  "q_canal": {"e": "E3D", "q": "Les fourmillements réveillent-ils la nuit dans les trois premiers doigts, ou restent-ils limités au territoire d'un nerf ?",
    "pourquoi": "Un nerf comprimé dans un canal ostéo-fibreux souffre surtout la nuit, poignet fléchi.",
    "comment": "Le médecin fait les tests de Tinel et de Phalen et demande un ENMG.",

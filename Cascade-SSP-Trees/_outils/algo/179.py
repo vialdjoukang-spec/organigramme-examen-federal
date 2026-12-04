@@ -23,8 +23,8 @@ Q = {
    "pourquoi": "Une mastite ou une endométrite peuvent évoluer vers un sepsis maternel grave.",
    "comment": "Le médecin mesure la fréquence respiratoire, la pression et l'état de conscience, examine les seins et l'utérus et alerte le 144 si le qSOFA atteint 2.",
    "oui": "dx:sepsis", "non": "q_nne", "lo": "sepsis", "ln": "mère stable"},
- "q_nne": {"e": "E1", "q": "Le nouveau-né est-il trop sage et a-t-il perdu plus de 10 % de son poids de naissance ?",
-   "pourquoi": "Une déshydratation hypernatrémique menace le cerveau du nouveau-né.",
+ "q_nne": {"e": "E1", "q": "Le nouveau-né est-il trop sage, ou a-t-il perdu plus de 10 % de son poids de naissance ?",
+   "pourquoi": "Une déshydratation hypernatrémique menace le cerveau du nouveau-né de thrombose et d'hémorragie ; un seul des deux signes suffit à l'évoquer, car l'enfant déshydraté pleure peu.",
    "comment": "Le médecin pèse l'enfant nu, calcule la perte de poids, regarde la fontanelle et les muqueuses et dose le sodium.",
    "oui": "dx:deshydratation", "non": "q_fievre_sein", "lo": "déshydratation", "ln": "poids rassurant"},
  # É2
@@ -94,7 +94,7 @@ Q = {
    "oui": "dx:hypogalactie", "non": "q_ictere", "lo": "prise de poids faible", "ln": "bonne croissance"},
  "q_ictere": {"e": "E3D", "q": "Le nourrisson présente-t-il un ictère tardif isolé alors qu'il tète bien et prend du poids ?",
    "pourquoi": "Un facteur du lait maternel freine la conjugaison de la bilirubine sans danger.",
-   "comment": "Le médecin vérifie la couleur des selles et des urines, pèse l'enfant et dose la bilirubine.",
+   "comment": "Le médecin vérifie la couleur des selles et des urines, car des selles décolorées imposent d'écarter une atrésie des voies biliaires, pèse l'enfant et dose la bilirubine totale et conjuguée.",
    "oui": "dx:ictere", "non": "imp:autre", "lo": "ictère au lait", "ln": "pas d'ictère"},
 }
 

@@ -22,11 +22,11 @@ Q = {
  # É1
  "q_crise": {"e": "E1", "q": "Le patient présente-t-il une hypotension ou un choc avec douleurs abdominales et vomissements, sur une peau bronzée ?",
    "pourquoi": "Une insuffisance surrénalienne méconnue se décompense en choc avec hyponatrémie et hyperkaliémie, et l'hydrocortisone ne souffre aucun délai.",
-   "comment": "Le médecin mesure la pression artérielle, palpe l'abdomen, regarde les muqueuses et dose natrémie, kaliémie et cortisol avant l'hydrocortisone IV.",
+   "comment": "Le médecin mesure la pression artérielle, regarde les muqueuses, prélève natrémie, kaliémie, glycémie, cortisol et ACTH, puis injecte l'hydrocortisone IV sans attendre les résultats.",
    "oui": "dx:crise", "non": "q_methb", "lo": "choc bronzé", "ln": "hémodynamique stable"},
  "q_methb": {"e": "E1", "q": "Le patient a-t-il une coloration gris-bleuté qui ne cède pas sous oxygène, avec un sang couleur chocolat ?",
    "pourquoi": "La méthémoglobine ne transporte plus l'oxygène, et l'oxymètre de pouls reste bloqué malgré une PaO2 normale.",
-   "comment": "Le médecin compare la SpO2 et la PaO2, demande une co-oxymétrie et recherche un médicament ou un toxique oxydant (dapsone, anesthésiques locaux, nitrites).",
+   "comment": "Le médecin compare la SpO2 et la PaO2, demande une co-oxymétrie et recherche un médicament ou un toxique oxydant (dapsone, anesthésiques locaux, nitrites) ; il vérifie l'absence de déficit en G6PD avant le bleu de méthylène.",
    "oui": "dx:methb", "non": "q_melanome", "lo": "cyanose réfractaire", "ln": "pas de cyanose"},
  "q_melanome": {"e": "E1", "q": "Une lésion pigmentée est-elle asymétrique, polychrome, à bords irréguliers ou en évolution récente ?",
    "pourquoi": "Un mélanome se dissémine d'autant plus que son épaisseur augmente, et seule l'exérèse complète donne le diagnostic.",

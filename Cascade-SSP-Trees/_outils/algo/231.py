@@ -98,7 +98,7 @@ Q = {
  # É3D
  "q_diarrhee": {"e": "E3D", "q": "Le patient a-t-il au moins trois selles liquides par jour pendant ou après une antibiothérapie ?",
    "pourquoi": "Les antibiotiques détruisent le microbiote et laissent germer les spores de Clostridioides difficile.",
-   "comment": "Le médecin recherche la toxine dans les selles, isole le patient et fait laver les mains à l'eau et au savon.",
+   "comment": "Le médecin recherche la toxine dans les selles, isole le patient, fait laver les mains à l'eau et au savon, car l'alcool ne tue pas les spores, et proscrit les ralentisseurs du transit.",
    "oui": "dx:cdiff", "non": "q_bmr", "lo": "diarrhée", "ln": "transit normal"},
  "q_bmr": {"e": "E3D", "q": "Le patient est-il connu porteur d'une bactérie multirésistante ou transféré d'un hôpital étranger ?",
    "pourquoi": "Un germe résistant échappe à l'antibiothérapie probabiliste habituelle et se transmet aux autres patients.",

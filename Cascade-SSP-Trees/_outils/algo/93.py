@@ -22,16 +22,16 @@ Q = {
  # É1
  "q_endo": {"e": "E1", "q": "Des hémorragies en flammèche proximales s'accompagnent-elles de fièvre ou d'un souffle cardiaque ?",
    "pourquoi": "Des micro-emboles septiques venus d'une valve infectée se logent sous l'ongle, et l'endocardite tue sans traitement.",
-   "comment": "Le médecin ausculte le cœur, cherche d'autres signes emboliques, prélève trois paires d'hémocultures et demande une échocardiographie.",
+   "comment": "Le médecin ausculte le cœur, cherche d'autres signes emboliques, prélève trois paires d'hémocultures et demande une échocardiographie ; un AVC embolique d'endocardite contre-indique la thrombolyse.",
    "oui": "dx:endocardite", "non": "q_ischemie", "lo": "flammèches fébriles", "ln": "pas de fièvre"},
  "q_ischemie": {"e": "E1", "q": "Un doigt est-il froid, pâle ou noir, alors que les pouls du poignet sont conservés ?",
    "pourquoi": "Une occlusion des petites artères digitales par embole, vascularite ou thrombose menace le doigt en quelques heures.",
    "comment": "Le médecin palpe les pouls radial et ulnaire, teste le remplissage capillaire et recherche une cardiopathie emboligène, un geste artériel récent ou un SAPL.",
    "oui": "dx:ischemie", "non": "q_kanavel", "lo": "doigt ischémique", "ln": "doigt perfusé"},
- "q_kanavel": {"e": "E1", "q": "Le doigt est-il gonflé, en crochet, douloureux à l'extension passive et sur le trajet de la gaine ?",
+ "q_kanavel": {"e": "E1", "q": "Le doigt présente-t-il une collection purulente pulsatile, ou est-il gonflé, en crochet et douloureux à l'extension passive et sur le trajet de la gaine ?",
    "pourquoi": "Le pus sous pression dans la gaine des fléchisseurs nécrose le tendon, et l'antibiotique seul ne suffit pas.",
-   "comment": "Le médecin recherche les quatre signes de Kanavel et adresse le patient au chirurgien de la main pour un lavage immédiat.",
-   "oui": "dx:phlegmon", "non": "q_pigment", "lo": "signes de Kanavel", "ln": "gaine indemne"},
+   "comment": "Le médecin recherche les quatre signes de Kanavel et adresse le patient au chirurgien de la main pour un lavage immédiat ; il fait drainer tout panaris collecté, car l'antibiotique seul favorise la nécrose tendineuse.",
+   "oui": "dx:phlegmon", "non": "q_pigment", "lo": "collection ou Kanavel", "ln": "doigt indemne"},
  # É2
  "q_pigment": {"e": "E2", "q": "L'ongle présente-t-il une bande ou une tache brune, noire ou rouge-noir ?",
    "pourquoi": "Une pigmentation unguéale peut révéler un mélanome, qu'aucun autre signe ne trahit à ce stade.",
@@ -95,7 +95,7 @@ Q = {
    "oui": "dx:hippocratisme", "non": "q_cuillere", "lo": "baguette de tambour", "ln": "angle normal"},
  "q_cuillere": {"e": "E3D", "q": "Les ongles sont-ils en cuillère, ou présentent-ils des sillons transversaux sur plusieurs doigts ?",
    "pourquoi": "La carence en fer amincit l'ongle, et un stress systémique arrête la pousse de tous les ongles au même moment.",
-   "comment": "Le médecin dose la ferritine et date l'événement à partir de la distance du sillon à la cuticule.",
+   "comment": "Le médecin dose la ferritine, cherche un saignement digestif occulte après 50 ans et date l'événement à partir de la distance du sillon à la cuticule.",
    "oui": "dx:koilonychie", "non": "imp:tablette", "lo": "cuillère ou sillons", "ln": "aucun profil"},
 }
 

@@ -110,7 +110,7 @@ IMPASSES = {
 }
 
 SORTIES = {
- "aomi": [{"q": "Une rougeur ascendante, du pus, une fièvre ou une crépitation apparaissent-ils ?", "vers": "q_crepitation", "pourquoi": "La gangrène sèche devient humide et infectée, ce qui impose une chirurgie urgente."}],
+ "aomi": [{"q": "Une rougeur ascendante, du pus, une fièvre ou une crépitation apparaissent-ils ?", "vers": "q_disproportion", "pourquoi": "La gangrène sèche devient humide et infectée, ce qui impose une chirurgie urgente."}],
  "pied_diab": [{"q": "Une rougeur qui s'étend, une fièvre ou une crépitation apparaissent-elles ?", "vers": "q_disproportion", "pourquoi": "Une infection nécrosante du pied diabétique impose le débridement immédiat."}],
  "arteriolo": [{"q": "La plaque noire devient-elle humide, avec rougeur ou pus ?", "vers": "q_disproportion", "pourquoi": "La barrière protectrice cède et l'infection peut s'étendre."}],
  "buerger": [{"q": "Le patient a-t-il plus de 50 ans avec des facteurs de risque vasculaire ?", "vers": "q_pouls", "pourquoi": "Le médecin écarte une artériopathie athéromateuse."}],

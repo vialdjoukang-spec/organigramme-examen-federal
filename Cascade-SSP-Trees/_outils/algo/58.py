@@ -5,7 +5,7 @@ ETAGES = [
  {"id": "E2", "n": "É2", "titre": "Classer la constipation", "but": "Le médecin sépare l'enfant, la constipation récente, la constipation sur maladie neurologique ou motrice et la constipation chronique fonctionnelle.", "entree": "q_enfant"},
  {"id": "E3A", "n": "É3A", "titre": "Constipation de l'enfant", "but": "Le médecin cherche une maladie de Hirschsprung avant de retenir une constipation fonctionnelle.", "entree": "q_hirsch"},
  {"id": "E3B", "n": "É3B", "titre": "Constipation récente de l'adulte", "but": "Le médecin cherche un fécalome, une sténose, un médicament ou un trouble métabolique.", "entree": "q_fecalome"},
- {"id": "E3C", "n": "É3C", "titre": "Maladie neurologique ou motrice", "but": "Le médecin relie la constipation à une atteinte nerveuse ou à une pseudo-obstruction.", "entree": "q_neuro"},
+ {"id": "E3C", "n": "É3C", "titre": "Maladie neurologique ou motrice", "but": "Le médecin relie la constipation à une atteinte nerveuse ou à une pseudo-obstruction.", "entree": "q_poic"},
  {"id": "E3D", "n": "É3D", "titre": "Constipation chronique fonctionnelle", "but": "Le médecin distingue l'intestin irritable, le transit lent et la constipation à transit normal.", "entree": "q_siic"},
 ]
 
@@ -52,11 +52,11 @@ Q = {
  "q_terrain": {"e": "E2", "q": "Le patient a-t-il une maladie neurologique, une sclérodermie ou des épisodes pseudo-occlusifs répétés ?",
    "pourquoi": "Une atteinte nerveuse ou musculaire de l'intestin ralentit la progression des selles.",
    "comment": "Le médecin interroge sur les antécédents neurologiques et systémiques et sur les épisodes de ballonnement.",
-   "oui": "q_neuro", "non": "q_siic", "lo": "terrain moteur", "ln": "aucun terrain"},
+   "oui": "q_poic", "non": "q_siic", "lo": "terrain moteur", "ln": "aucun terrain"},
  # É3A
  "q_hirsch": {"e": "E3A", "q": "Le méconium a-t-il été émis après 48 heures de vie, ou l'enfant est-il constipé depuis la naissance avec un ventre distendu ?",
    "pourquoi": "L'absence de cellules ganglionnaires dans le rectum empêche son relâchement et provoque une occlusion fonctionnelle.",
-   "comment": "Le médecin interroge sur le méconium, réalise un toucher rectal qui peut déclencher une débâcle et adresse pour biopsie rectale.",
+   "comment": "Le médecin interroge sur le méconium, réalise un toucher rectal qui peut déclencher une débâcle et adresse pour biopsie rectale ; une fièvre avec diarrhée fétide et distension brutale fait craindre une entérocolite, à ne pas confondre avec une gastro-entérite.",
    "oui": "dx:hirschsprung", "non": "q_retention", "lo": "méconium tardif", "ln": "méconium normal"},
  "q_retention": {"e": "E3A", "q": "L'enfant retient-il volontairement ses selles depuis une défécation douloureuse ?",
    "pourquoi": "La peur de la douleur entretient la rétention, qui durcit les selles et rend la défécation suivante plus douloureuse.",
@@ -80,14 +80,14 @@ Q = {
    "comment": "Le médecin dose la TSH, la calcémie, la kaliémie et la glycémie.",
    "oui": "dx:metab", "non": "imp:recente", "lo": "bilan anormal", "ln": "bilan normal"},
  # É3C
- "q_neuro": {"e": "E3C", "q": "Le patient a-t-il une maladie de Parkinson, une sclérose en plaques ou une lésion médullaire ?",
-   "pourquoi": "L'atteinte des voies nerveuses de l'intestin et du plancher pelvien ralentit le transit et l'exonération.",
-   "comment": "Le médecin reprend l'histoire neurologique, examine la sensibilité périnéale et met en place un programme d'exonération.",
-   "oui": "dx:neuro", "non": "q_poic", "lo": "maladie neurologique", "ln": "aucune"},
  "q_poic": {"e": "E3C", "q": "Le patient fait-il des épisodes pseudo-occlusifs répétés sans obstacle à l'imagerie ?",
    "pourquoi": "Une pseudo-obstruction chronique traduit une atteinte des nerfs ou des muscles de l'intestin, parfois une sclérodermie.",
    "comment": "Le médecin relit les scanners des épisodes antérieurs et cherche des signes de sclérodermie.",
-   "oui": "dx:poic", "non": "q_siic", "lo": "pseudo-occlusions", "ln": "aucun épisode"},
+   "oui": "dx:poic", "non": "q_neuro", "lo": "pseudo-occlusions", "ln": "aucun épisode"},
+ "q_neuro": {"e": "E3C", "q": "Le patient a-t-il une maladie de Parkinson, une sclérose en plaques ou une lésion médullaire ?",
+   "pourquoi": "L'atteinte des voies nerveuses de l'intestin et du plancher pelvien ralentit le transit et l'exonération.",
+   "comment": "Le médecin reprend l'histoire neurologique, examine la sensibilité périnéale et met en place un programme d'exonération ; chez le blessé médullaire haut, une poussée hypertensive avec sueurs impose de chercher tout de suite un fécalome qui déclenche une dysréflexie autonome.",
+   "oui": "dx:neuro", "non": "q_siic", "lo": "maladie neurologique", "ln": "aucune"},
  # É3D
  "q_siic": {"e": "E3D", "q": "Le patient a-t-il des douleurs abdominales soulagées par la défécation ?",
    "pourquoi": "Une douleur liée à la défécation avec constipation oriente vers un intestin irritable à constipation.",

@@ -30,7 +30,7 @@ Q = {
    "oui": "dx:medullaire", "non": "q_acido", "lo": "syndrome médullaire", "ln": "examen neurologique normal"},
  "q_acido": {"e": "E1", "q": "Des fuites ou une énurésie récentes s'accompagnent-elles d'une soif intense, d'une polyurie ou d'un amaigrissement ?",
    "pourquoi": "Une hyperglycémie provoque une diurèse osmotique qui déborde la vessie ; chez l'enfant, elle révèle souvent un diabète en acidocétose.",
-   "comment": "Le médecin mesure la glycémie capillaire et la cétonémie immédiatement.",
+   "comment": "Le médecin mesure immédiatement la glycémie capillaire et la cétonémie et trempe une bandelette urinaire ; un enfant déshydraté qui urine encore beaucoup oriente vers l'acidocétose et non vers une gastro-entérite.",
    "oui": "dx:acido", "non": "q_globe", "lo": "polyurie", "ln": "pas de polyurie"},
  "q_globe": {"e": "E1", "q": "Des fuites goutte à goutte s'accompagnent-elles d'un globe vésical palpable ou d'un résidu élevé ?",
    "pourquoi": "Une vessie pleine qui déborde signe un obstacle ou une vessie qui ne se contracte plus, avec un risque d'atteinte rénale.",

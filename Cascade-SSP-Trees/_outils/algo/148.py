@@ -107,6 +107,7 @@ Q = {
 }
 
 IMPASSES = {
+ "hemorragie": {"titre": "Une hémorragie cachée reste possible", "texte": "Le médecin fait un toucher rectal, contrôle l'hémoglobine, fait un test de grossesse chez la femme en âge de procréer et appelle le 144 si la pression ne remonte pas."},
  "effort": {"titre": "Aucun obstacle ne se confirme", "texte": "Le médecin demande une échocardiographie et un test d'effort, car une arythmie d'effort reste possible."},
  "rythme": {"titre": "Aucun trouble conductif ne se confirme", "texte": "Le médecin demande un Holter ou un enregistreur implantable et adresse en cardiologie."},
  "reflexe": {"titre": "Aucun déclencheur ne se confirme", "texte": "Le médecin reprend l'ECG et adresse le patient en cardiologie, car une syncope inexpliquée peut être rythmique."},
@@ -116,7 +117,8 @@ IMPASSES = {
 SORTIES = {
  "vasovagale": [{"q": "La syncope est-elle survenue à l'effort, couché, sans prodrome, ou avec un ECG anormal ?", "vers": "q_effort", "pourquoi": "Le médecin écarte une syncope cardiaque avant de retenir une syncope vasovagale."}],
  "situationnelle": [{"q": "Le malaise aux toilettes s'accompagne-t-il d'une dyspnée ou d'une douleur thoracique ?", "vers": "q_ep", "pourquoi": "Une embolie pulmonaire peut se présenter comme une syncope aux toilettes."}],
- "orthostatique": [{"q": "La syncope au lever s'accompagne-t-elle d'une dyspnée ou d'une tachycardie ?", "vers": "q_ep", "pourquoi": "Une embolie pulmonaire peut imiter une hypotension orthostatique."}],
+ "orthostatique": [{"q": "La syncope au lever s'accompagne-t-elle d'une dyspnée ou d'une tachycardie ?", "vers": "q_ep", "pourquoi": "Une embolie pulmonaire peut imiter une hypotension orthostatique."},
+                  {"q": "Le patient est-il pâle, a-t-il un méléna, ou la patiente a-t-elle un retard de règles avec douleur pelvienne ?", "vers": "imp:hemorragie", "pourquoi": "Une hémorragie digestive ou une grossesse extra-utérine se révèle parfois par une syncope au lever."}],
  "pseudosyncope": [{"q": "L'ECG montre-t-il un QT long ou une anomalie ?", "vers": "q_tv", "pourquoi": "Chez le sujet jeune, une arythmie doit être écartée avant toute conclusion psychogène."}],
  "sinus_carotidien": [{"q": "Le Holter montre-t-il un bloc ou une maladie du sinus ?", "vers": "q_conduction", "pourquoi": "Un trouble conductif intrinsèque accompagne souvent l'hypersensibilité sinusale."}],
  "epilepsie": [{"q": "Les secousses ont-elles été brèves, après une pâleur, avec un réveil rapide ?", "vers": "q_brutale", "pourquoi": "Une syncope convulsivante d'origine cardiaque imite une crise épileptique."}],

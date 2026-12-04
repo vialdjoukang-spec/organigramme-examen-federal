@@ -23,7 +23,7 @@ Q = {
  # É1
  "q_evisc": {"e": "E1", "q": "Une anse intestinale est-elle visible au vagin, surtout après une hystérectomie ?",
    "pourquoi": "Une rupture du dôme vaginal laisse sortir l'intestin, qui s'ischémie et se contamine.",
-   "comment": "Le médecin couvre l'anse d'une compresse humide stérile, place la patiente couchée et appelle le chirurgien ou le 144.",
+   "comment": "Le médecin couvre l'anse d'une compresse humide stérile sans tenter de la réintégrer, place la patiente couchée, évalue l'état hémodynamique et appelle le chirurgien ou le 144.",
    "oui": "dx:evisceration", "non": "q_incarc", "lo": "éviscération", "ln": "pas d'anse"},
  "q_incarc": {"e": "E1", "q": "Le prolapsus extériorisé est-il irréductible, œdémateux, ulcéré ou violacé ?",
    "pourquoi": "Un prolapsus incarcéré s'œdématie, s'ulcère puis se nécrose si la congestion n'est pas levée.",

@@ -1,7 +1,7 @@
 SSP = (119, "S9.3")
 # Algorithme décisionnel du SSP S9.3 (modification du comportement) : questions oui/non, étages communicants, sorties de contrôle.
 ETAGES = [
- {"id": "E1", "n": "É1", "titre": "Écarter une urgence neurologique ou psychiatrique", "but": "Le médecin écarte d'abord un AVC, une confusion, une catatonie, une manie et une psychose aiguë, car elles mettent en danger le patient ou l'entourage.", "entree": "q_avc"},
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence neurologique ou psychiatrique", "but": "Le médecin protège d'abord le patient et l'entourage, puis écarte un AVC, une confusion, une catatonie, une manie et une psychose aiguë, car elles mettent en danger le patient ou l'entourage.", "entree": "q_danger"},
  {"id": "E2", "n": "É2", "titre": "Classer le changement selon le terrain et la cause probable", "but": "Le médecin sépare le sujet âgé ou malade du foie, le changement lié à un produit, le jeune au tableau atypique et le trouble de l'humeur ou du développement.", "entree": "q_age"},
  {"id": "E3A", "n": "É3A", "titre": "Sujet âgé ou malade chronique", "but": "Le médecin recherche une infection cachée, une encéphalopathie hépatique puis un trouble neurocognitif.", "entree": "q_infection"},
  {"id": "E3B", "n": "É3B", "titre": "Médicament ou substance", "but": "Le médecin distingue l'effet d'un médicament de la consommation de substances.", "entree": "q_medicament"},
@@ -19,6 +19,10 @@ PASSAGES = {
 
 Q = {
  # É1
+ "q_danger": {"e": "E1", "q": "Le patient exprime-t-il des idées de suicide, menace-t-il autrui ou a-t-il déjà commis un acte violent pendant cet épisode ?",
+   "pourquoi": "Le risque suicidaire et le risque hétéro-agressif comptent parmi les drapeaux rouges immédiats de la fiche, et la protection précède le diagnostic.",
+   "comment": "Le médecin pose directement la question des idées de mort et des projets, interroge les proches sur les menaces et met l'entretien en sécurité.",
+   "oui": "imp:danger", "non": "q_avc", "lo": "danger immédiat", "ln": "pas de danger déclaré"},
  "q_avc": {"e": "E1", "q": "Le comportement a-t-il changé brutalement, en quelques minutes, ou avec une céphalée violente ?",
    "pourquoi": "Un AVC frontal ou une hémorragie méningée change le comportement sans déficit moteur évident.",
    "comment": "Le médecin note l'heure de début, réalise un examen neurologique et demande un scanner cérébral en urgence.",
@@ -31,7 +35,7 @@ Q = {
    "pourquoi": "La catatonie conduit à la déshydratation, et sa forme maligne peut tuer.",
    "comment": "Le médecin recherche les signes de catatonie, mesure la température et les CK et réalise un test aux benzodiazépines.",
    "oui": "dx:catatonie", "non": "q_manie", "lo": "catatonie", "ln": "motricité normale"},
- "q_manie": {"e": "E1", "q": "Le patient ne dort plus, est-il euphorique ou irritable et se met-il en danger ?",
+ "q_manie": {"e": "E1", "q": "Le patient dort-il à peine, euphorique ou irritable, en se mettant en danger ?",
    "pourquoi": "La manie pousse à des actes dangereux et ruineux et épuise le patient.",
    "comment": "Le médecin évalue le sommeil, le discours et le danger et écarte une intoxication.",
    "oui": "dx:manie", "non": "q_psychose", "lo": "manie", "ln": "humeur stable"},
@@ -82,7 +86,7 @@ Q = {
  "q_schizo": {"e": "E3C", "q": "Le jeune s'isole-t-il, néglige-t-il son hygiène et tient-il des propos étranges depuis des mois ?",
    "pourquoi": "Une phase prodromique précède souvent le premier épisode psychotique.",
    "comment": "Le médecin recherche des signes psychotiques atténués et une consommation de cannabis et adresse à un centre d'intervention précoce.",
-   "oui": "dx:schizo", "non": "imp:jeune", "lo": "schizophrénie débutante", "ln": "aucun profil"},
+   "oui": "dx:schizo", "non": "imp:jeune", "derogation": "Une schizophrénie ne se pose qu'après exclusion d'une cause neurologique curable (tumeur frontale, maladie de Wilson), d'où la question sur la lésion d'abord", "lo": "schizophrénie débutante", "ln": "aucun profil"},
  # É3D
  "q_bipolaire": {"e": "E3D", "q": "Le patient dort-il moins sans fatigue, avec une énergie et des idées qui débordent depuis quelques jours ?",
    "pourquoi": "L'hypomanie traduit un trouble bipolaire, et un antidépresseur peut la déclencher.",
@@ -99,6 +103,7 @@ Q = {
 }
 
 IMPASSES = {
+ "danger": {"titre": "Danger immédiat pour soi ou pour autrui", "texte": "Le médecin ne laisse pas le patient seul, retire les moyens de passage à l'acte, appelle le 144 ou la police si la violence menace, organise une évaluation psychiatrique urgente, au besoin par placement à des fins d'assistance (art. 426 CC), puis reprend la recherche de cause dès la première question sur l'AVC."},
  "age": {"titre": "Aucune cause ne se confirme chez le sujet âgé", "texte": "Le médecin complète le bilan sanguin, relit les médicaments et demande une imagerie cérébrale."},
  "produit": {"titre": "Le rôle du produit reste incertain", "texte": "Le médecin demande un dépistage toxicologique et revoit le patient après l'arrêt du produit suspect."},
  "jeune": {"titre": "Le tableau atypique reste inexpliqué", "texte": "Le médecin demande une IRM, un EEG et un bilan métabolique et adresse au psychiatre."},
@@ -106,7 +111,7 @@ IMPASSES = {
 }
 
 SORTIES = {
- "depression": [{"q": "Le patient exprime-t-il des idées de mort ?", "vers": "imp:humeur", "pourquoi": "Le risque suicidaire impose une évaluation et une protection immédiates."}],
+ "depression": [{"q": "Le patient exprime-t-il des idées de mort ?", "vers": "q_danger", "pourquoi": "Le risque suicidaire impose une évaluation et une protection immédiates."}],
  "demence": [{"q": "Le changement s'est-il aggravé en quelques jours ?", "vers": "q_delirium", "pourquoi": "Un delirium se superpose souvent à une démence."}],
  "schizo": [{"q": "Le patient consomme-t-il du cannabis ou des stimulants ?", "vers": "q_substances", "pourquoi": "Une substance peut déclencher ou imiter une psychose."}],
  "bipolaire": [{"q": "Le patient se met-il en danger ou ne dort-il plus du tout ?", "vers": "q_manie", "pourquoi": "L'hypomanie peut évoluer vers une manie qui impose l'hospitalisation."}],

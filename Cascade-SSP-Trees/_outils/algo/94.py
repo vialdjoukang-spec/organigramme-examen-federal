@@ -45,7 +45,7 @@ Q = {
    "comment": "Le médecin palpe les lésions, mesure leur diamètre et marque leur bord pour suivre l'évolution.",
    "oui": "q_cocarde", "non": "q_medaillon", "lo": "lésions figurées", "ln": "rougeur sans forme"},
  # É3A
- "q_rougeole": {"e": "E3A", "q": "Un patient non vacciné a-t-il une fièvre élevée avec toux, rhinite et conjonctivite, puis un exanthème qui descend depuis le visage ?",
+ "q_rougeole": {"e": "E3A", "q": "Une fièvre élevée avec toux, rhinite et conjonctivite précède-t-elle un exanthème qui descend depuis le visage ?",
    "pourquoi": "La rougeole est très contagieuse par voie aérienne et expose à la pneumonie et à l'encéphalite.",
    "comment": "Le médecin isole le patient, cherche le signe de Köplik, vérifie le statut vaccinal et déclare le cas au médecin cantonal.",
    "oui": "dx:rougeole", "non": "q_scarlatine", "lo": "catarrhe et fièvre", "ln": "pas de catarrhe"},

@@ -40,9 +40,9 @@ Q = {
    "comment": "Le médecin inspecte la peau, examine le fond d'œil à la recherche d'une lipémie rétinienne et dose les triglycérides.",
    "oui": "dx:xanthomes", "non": "q_tg", "lo": "xanthomes éruptifs", "ln": "peau normale"},
  # É2
- "q_tg": {"e": "E2", "q": "Les triglycérides sont-ils élevés sur un prélèvement à jeun ?",
+ "q_tg": {"e": "E2", "q": "Les triglycérides sont-ils élevés, et le restent-ils à jeun quand la première valeur dépasse 4,5 mmol/L ?",
    "pourquoi": "Une hypertriglycéridémie relève de mécanismes et de risques différents de ceux du LDL.",
-   "comment": "Le médecin contrôle à jeun depuis 12 heures, sans alcool depuis 48 à 72 heures, et utilise le non-HDL ou l'ApoB.",
+   "comment": "Le médecin accepte un prélèvement non à jeun pour le dépistage, contrôle à jeun depuis 12 heures et sans alcool depuis 48 à 72 heures si les triglycérides dépassent 4,5 mmol/L, et utilise alors le non-HDL ou l'ApoB, car la formule de Friedewald devient fausse.",
    "oui": "q_fcs", "non": "q_bas", "lo": "triglycérides élevés", "ln": "triglycérides normaux"},
  "q_bas": {"e": "E2", "q": "Le cholestérol total est-il très bas ?",
    "pourquoi": "Un cholestérol effondré marque souvent une maladie grave plutôt qu'un bon état de santé.",

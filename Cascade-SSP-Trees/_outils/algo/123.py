@@ -99,6 +99,7 @@ Q = {
 }
 
 IMPASSES = {
+ "suicide": {"titre": "Des idées de mort apparaissent", "texte": "Le médecin évalue l'intention, le plan et l'accès aux moyens, ne laisse pas seul un patient qui a un plan et organise une évaluation psychiatrique urgente ; un danger imminent impose le 144."},
  "crise": {"titre": "La crise reste inexpliquée", "texte": "Le médecin recherche une hyperthyroïdie, un sevrage ou une prise de stimulants, puis revoit le patient après un ECG."},
  "sante": {"titre": "Aucune anxiété de santé ne se confirme", "texte": "Le médecin reprend l'examen clinique complet et suit le patient sans multiplier les examens."},
  "situation": {"titre": "Aucune peur ciblée ne se confirme", "texte": "Le médecin recherche une anxiété généralisée ou une dépression et propose une évaluation psychiatrique."},
@@ -110,6 +111,6 @@ SORTIES = {
  "terreur": [{"q": "Le patient présente-t-il une douleur ou une lésion après le traumatisme ?", "vers": "q_somat", "pourquoi": "Une lésion somatique peut se cacher derrière la sidération."}],
  "hypocondrie": [{"q": "La critique disparaît-elle, au point que le patient n'admet plus aucun doute ?", "vers": "q_ekbom", "pourquoi": "Une conviction sans critique fait passer au trouble délirant."}],
  "agoraphobie": [{"q": "Le patient vit-il des crises brutales avec souffle rapide et fourmillements ?", "vers": "q_tetanie", "pourquoi": "Un trouble panique accompagne souvent l'agoraphobie."}],
- "bdd": [{"q": "Le patient évoque-t-il des idées de mort à cause de son apparence ?", "vers": "imp:obsession", "pourquoi": "Le risque suicidaire de la dysmorphophobie impose une évaluation psychiatrique."}],
+ "bdd": [{"q": "Le patient évoque-t-il des idées de mort à cause de son apparence ?", "vers": "imp:suicide", "pourquoi": "Le risque suicidaire de la dysmorphophobie impose une évaluation psychiatrique."}],
  "nosophobie": [{"q": "Les vérifications prennent-elles plus d'une heure par jour ?", "vers": "q_toc", "pourquoi": "Des rituels longs font reconsidérer un TOC."}],
 }

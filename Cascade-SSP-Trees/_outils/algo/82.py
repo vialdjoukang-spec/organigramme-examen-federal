@@ -55,7 +55,7 @@ Q = {
  # É3A
  "q_charcot": {"e": "E3A", "q": "Un diabétique neuropathique a-t-il un pied rouge, chaud et gonflé mais peu douloureux ?",
    "pourquoi": "Sans sensibilité protectrice, les os du pied se fragmentent et s'effondrent ; seule la décharge totale arrête la destruction.",
-   "comment": "Le médecin teste la sensibilité au monofilament, mesure la différence de température entre les pieds et demande une radiographie et une IRM.",
+   "comment": "Le médecin teste la sensibilité au monofilament, mesure la différence de température entre les pieds, cherche un ulcère avec contact osseux qui ferait craindre une ostéomyélite, met le pied en décharge et demande une radiographie et une IRM.",
    "oui": "dx:charcot", "non": "q_psor", "lo": "pied de Charcot", "ln": "pas de neuropathie"},
  "q_psor": {"e": "E3A", "q": "Le patient a-t-il un psoriasis, un doigt en saucisse ou une atteinte des articulations distales des doigts ?",
    "pourquoi": "Le rhumatisme psoriasique touche les enthèses et les articulations distales, avec des atteintes des ongles.",

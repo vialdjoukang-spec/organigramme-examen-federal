@@ -1,7 +1,7 @@
 SSP = (101, "S7.7")
 # Algorithme décisionnel du SSP S7.7 (troubles cognitifs) : questions oui/non, étages communicants, sorties de contrôle.
 ETAGES = [
- {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord l'encéphalite, l'encéphalopathie métabolique, l'état de mal non convulsif et le delirium, qui menacent la vie ou le cerveau en quelques heures.", "entree": "q_encephalite"},
+ {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord l'encéphalopathie métabolique, l'encéphalite, l'état de mal non convulsif et le delirium, qui menacent la vie ou le cerveau en quelques heures.", "entree": "q_metab"},
  {"id": "E2", "n": "É2", "titre": "Classer le trouble cognitif selon sa vitesse et son retentissement", "but": "Le médecin sépare le trouble subaigu, la plainte sans perte d'autonomie et le déclin chronique, puis le déclin amnésique du déclin non amnésique ; il interroge toujours un proche.", "entree": "q_subaigu"},
  {"id": "E3A", "n": "É3A", "titre": "Trouble installé en heures ou en semaines", "but": "Le médecin cherche une encéphalite auto-immune, une neurosyphilis ou un ictus amnésique.", "entree": "q_autoimmune"},
  {"id": "E3B", "n": "É3B", "titre": "Plainte cognitive avec autonomie conservée", "but": "Le médecin cherche une cause curable : médicament, dépression, apnées ou TDAH.", "entree": "q_iatro"},
@@ -19,14 +19,14 @@ PASSAGES = {
 
 Q = {
  # É1
- "q_encephalite": {"e": "E1", "q": "La confusion ou le trouble du comportement s'accompagnent-ils de fièvre ?",
-   "pourquoi": "Une encéphalite herpétique détruit les lobes temporaux, et l'aciclovir précoce réduit la mortalité.",
-   "comment": "Le médecin prend la température, cherche une raideur de nuque, fait une ponction lombaire avec PCR et débute l'aciclovir IV sans attendre.",
-   "oui": "dx:encephalite", "non": "q_metab", "lo": "confusion fébrile", "ln": "apyrétique"},
  "q_metab": {"e": "E1", "q": "La glycémie, la natrémie, la calcémie ou l'ammoniémie sont-elles anormales chez un patient confus ou somnolent ?",
    "pourquoi": "Un trouble métabolique aigu perturbe tout le cortex et se corrige vite s'il est reconnu.",
    "comment": "Le médecin mesure la glycémie capillaire puis dose sodium, calcium, urée, ammoniémie et gaz du sang.",
-   "oui": "dx:metabolique", "non": "q_emnc", "lo": "bilan anormal", "ln": "bilan normal"},
+   "oui": "dx:metabolique", "non": "q_encephalite", "lo": "bilan anormal", "ln": "bilan normal"},
+ "q_encephalite": {"e": "E1", "q": "La confusion ou le trouble du comportement s'accompagnent-ils de fièvre ?",
+   "pourquoi": "Une encéphalite herpétique détruit les lobes temporaux, et l'aciclovir précoce réduit la mortalité.",
+   "comment": "Le médecin prend la température, cherche une raideur de nuque, fait une ponction lombaire avec PCR et débute l'aciclovir IV sans attendre.",
+   "oui": "dx:encephalite", "non": "q_emnc", "lo": "confusion fébrile", "ln": "apyrétique"},
  "q_emnc": {"e": "E1", "q": "La confusion persiste-t-elle sans cause retrouvée, avec des clignements, des automatismes ou un antécédent d'épilepsie ?",
    "pourquoi": "Un état de mal non convulsif ne se voit qu'à l'EEG et lèse les neurones s'il dure.",
    "comment": "Le médecin observe les paupières et les mains, cherche des myoclonies discrètes et demande un EEG en urgence.",

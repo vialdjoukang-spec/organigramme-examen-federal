@@ -22,7 +22,7 @@ Q = {
  # É1
  "q_inhal": {"e": "E1", "q": "Le patient a-t-il été exposé à un incendie en espace clos, avec voix rauque, suies dans la bouche, toux noirâtre ou stridor ?",
    "pourquoi": "Les fumées chaudes brûlent le larynx, qui gonfle en quelques heures, et le monoxyde de carbone empoisonne l'oxygénation.",
-   "comment": "Le médecin examine la bouche et les narines, écoute la voix, donne l'oxygène à haut débit et appelle l'anesthésiste pour une intubation précoce ; il mesure la carboxyhémoglobine.",
+   "comment": "Le médecin examine la bouche et les narines, écoute la voix, donne l'oxygène à haut débit et appelle l'anesthésiste pour une intubation précoce ; il mesure la carboxyhémoglobine, car l'oxymètre de pouls standard reste faussement normal.",
    "oui": "dx:inhalation", "non": "q_hypothermie", "lo": "inhalation", "ln": "voies aériennes libres"},
  "q_hypothermie": {"e": "E1", "q": "La température centrale est-elle très basse chez un patient somnolent ou inconscient ?",
    "pourquoi": "Le cœur froid devient instable et peut fibriller à la moindre mobilisation brusque.",
@@ -34,7 +34,7 @@ Q = {
    "oui": "dx:oeil", "non": "q_etendue", "lo": "projection oculaire", "ln": "œil indemne"},
  "q_etendue": {"e": "E1", "q": "Les brûlures du deuxième et du troisième degré couvrent-elles plus de 20 % de la surface corporelle chez l'adulte ?",
    "pourquoi": "Une brûlure étendue fait fuir le plasma et provoque un choc des brûlés dans les premières heures.",
-   "comment": "Le médecin calcule la surface par la règle des 9 ou la paume, sans compter le premier degré, débute le remplissage et organise le transfert en centre des brûlés.",
+   "comment": "Le médecin calcule la surface par la règle des 9 ou la paume, sans compter le premier degré, débute le remplissage et organise le transfert en centre des brûlés ; chez l'enfant et le sujet âgé, un seuil plus bas impose aussi le transfert.",
    "oui": "dx:etendue", "non": "q_loges", "lo": "brûlure étendue", "ln": "brûlure limitée"},
  "q_loges": {"e": "E1", "q": "Une brûlure profonde fait-elle le tour d'un membre ou du thorax, avec une loge tendue ou un pouls qui disparaît ?",
    "pourquoi": "L'escarre rigide empêche l'œdème de s'étendre et comprime les vaisseaux ou gêne la respiration.",

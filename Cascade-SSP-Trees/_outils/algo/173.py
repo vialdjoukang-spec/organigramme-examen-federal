@@ -26,7 +26,7 @@ Q = {
    "oui": "dx:hic", "non": "q_tih", "lo": "signe neurologique", "ln": "examen neurologique normal"},
  "q_tih": {"e": "E1", "q": "Les plaquettes ont-elles chuté entre le 5e et le 14e jour d'un traitement par héparine ?",
    "pourquoi": "Une TIH active les plaquettes et provoque des thromboses ; toute héparine doit être arrêtée.",
-   "comment": "Le médecin reprend la courbe des plaquettes, calcule le score 4T et demande les anticorps anti-PF4.",
+   "comment": "Le médecin reprend la courbe des plaquettes, en sachant que la chute peut survenir dès le premier jour si une héparine a été reçue dans les trente derniers jours, calcule le score 4T, arrête toute héparine et demande les anticorps anti-PF4.",
    "oui": "dx:tih", "non": "q_ptt", "lo": "TIH suspecte", "ln": "pas d'héparine"},
  "q_ptt": {"e": "E1", "q": "Le frottis montre-t-il des schizocytes avec une hémolyse et des troubles neurologiques fluctuants ?",
    "pourquoi": "Un PTT forme des microthrombi qui ischémient le cerveau et le rein ; les échanges plasmatiques sauvent la vie.",
@@ -36,8 +36,8 @@ Q = {
    "pourquoi": "Une CIVD consomme plaquettes et facteurs et associe hémorragies et thromboses.",
    "comment": "Le médecin dose fibrinogène, TP, TCA et D-dimères et traite la cause.",
    "oui": "dx:civd", "non": "q_hellp", "lo": "CIVD", "ln": "pas de saignement en nappe"},
- "q_hellp": {"e": "E1", "q": "La femme enceinte au troisième trimestre présente-t-elle une douleur épigastrique en barre ?",
-   "pourquoi": "Un HELLP associe hémolyse, cytolyse et thrombopénie et menace de rupture du foie.",
+ "q_hellp": {"e": "E1", "q": "La femme enceinte après 20 semaines, ou récemment accouchée, présente-t-elle une douleur épigastrique ou de l'hypocondre droit, une HTA ou des céphalées ?",
+   "pourquoi": "Un HELLP associe hémolyse, cytolyse et thrombopénie, survient surtout au troisième trimestre mais aussi après l'accouchement, et menace de rupture du foie.",
    "comment": "Le médecin mesure la pression, dose plaquettes, transaminases et LDH et palpe doucement l'hypocondre droit.",
    "oui": "dx:hellp", "non": "q_thrombose", "lo": "HELLP suspect", "ln": "pas de grossesse en cause"},
  "q_thrombose": {"e": "E1", "q": "Le patient aux plaquettes élevées présente-t-il un déficit focal, une douleur thoracique ou une douleur abdominale aiguë ?",
@@ -108,6 +108,7 @@ Q = {
  "q_te": {"e": "E3D", "q": "La thrombocytose persiste-t-elle sans cause réactive, avec une érythromélalgie ou une mutation JAK2, CALR ou MPL ?",
    "pourquoi": "Une thrombocytémie essentielle expose aux thromboses et aux saignements paradoxaux.",
    "comment": "Le médecin contrôle les plaquettes, recherche les mutations et adresse en hématologie.",
+   "derogation": "La thrombocytémie essentielle est un diagnostic d'exclusion (critères OMS) : le médecin écarte d'abord une cause réactive et une asplénie, bien plus fréquentes, et la sortie de dx:reactive ramène ici si la thrombocytose persiste.",
    "oui": "dx:te", "non": "imp:thrombocytose", "lo": "néoplasie", "ln": "aucune mutation"},
 }
 

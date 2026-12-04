@@ -31,7 +31,7 @@ Q = {
  # É2
  "q_precoce": {"e": "E2", "q": "Des signes pubertaires apparaissent-ils avant 8 ans chez la fille ou avant 9 ans chez le garçon ?",
    "pourquoi": "Des stéroïdes sexuels précoces accélèrent la croissance puis soudent les cartilages : la taille adulte se perd de façon irréversible.",
-   "comment": "Le médecin cote le stade de Tanner, mesure le volume testiculaire à l'orchidomètre de Prader et date le début des signes.",
+   "comment": "Le médecin cote le stade de Tanner, mesure le volume testiculaire à l'orchidomètre de Prader, sachant qu'un volume d'au moins 4 mL signe l'entrée en puberté, et date le début des signes.",
    "oui": "q_dissociee", "non": "q_tardive", "lo": "puberté précoce", "ln": "pas d'avance"},
  "q_tardive": {"e": "E2", "q": "La puberté manque-t-elle encore à 13 ans chez la fille ou à 14 ans chez le garçon ?",
    "pourquoi": "L'absence de stéroïdes sexuels à l'adolescence compromet le pic de masse osseuse et la santé psychique ; elle doit être expliquée.",

@@ -5,7 +5,7 @@ ETAGES = [
  {"id": "E2", "n": "É2", "titre": "Classer l'atteinte selon le nombre d'articulations et la durée", "but": "Le médecin sépare la mono- ou oligoarthrite avec ou sans cristaux, la polyarthrite récente et la polyarthrite chronique, car chaque profil ouvre son propre étage.", "entree": "q_mono"},
  {"id": "E3A", "n": "É3A", "titre": "Arthrite à cristaux", "but": "Le médecin identifie le cristal au microscope polarisé.", "entree": "q_urate"},
  {"id": "E3B", "n": "É3B", "titre": "Polyarthrite récente de moins de 6 semaines", "but": "Le médecin cherche un rhumatisme post-streptococcique avant de retenir une polyarthrite virale.", "entree": "q_angine"},
- {"id": "E3C", "n": "É3C", "titre": "Polyarthrite chronique", "but": "Le médecin cherche un psoriasis, un lupus ou une polyarthrite rhumatoïde.", "entree": "q_psor"},
+ {"id": "E3C", "n": "É3C", "titre": "Polyarthrite chronique", "but": "Le médecin cherche un psoriasis, un lupus ou une polyarthrite rhumatoïde.", "entree": "q_lupus"},
  {"id": "E3D", "n": "É3D", "titre": "Mono- ou oligoarthrite sans cristaux", "but": "Le médecin cherche une arthrite réactionnelle, une borréliose ou une arthrose congestive.", "entree": "q_reac"},
 ]
 
@@ -47,12 +47,12 @@ Q = {
    "oui": "q_cristaux", "non": "q_recente", "lo": "mono ou oligo", "ln": "polyarthrite"},
  "q_cristaux": {"e": "E2", "q": "La ponction articulaire montre-t-elle des cristaux au microscope polarisé ?",
    "pourquoi": "Des cristaux d'urate ou de pyrophosphate déclenchent une inflammation intense qui imite l'infection.",
-   "comment": "Le médecin envoie le liquide pour cellularité, Gram, culture et recherche de cristaux.",
+   "comment": "Le médecin envoie le liquide pour cellularité, Gram, culture et recherche de cristaux ; la présence de cristaux n'exclut jamais une infection associée, et la culture reste systématique.",
    "oui": "q_urate", "non": "q_reac", "lo": "cristaux", "ln": "pas de cristaux"},
  "q_recente": {"e": "E2", "q": "La polyarthrite dure-t-elle depuis moins de 6 semaines ?",
    "pourquoi": "Une polyarthrite récente est souvent post-infectieuse et transitoire, alors qu'une polyarthrite qui dure relève d'un rhumatisme chronique.",
    "comment": "Le médecin fait dater le début des gonflements articulaires.",
-   "oui": "q_angine", "non": "q_psor", "lo": "récente", "ln": "chronique"},
+   "oui": "q_angine", "non": "q_lupus", "lo": "récente", "ln": "chronique"},
  # É3A
  "q_urate": {"e": "E3A", "q": "Les cristaux sont-ils en aiguilles fortement biréfringentes, avec une atteinte brutale du gros orteil ou du pied ?",
    "pourquoi": "L'urate de sodium précipite dans les articulations froides du pied et déclenche la crise de goutte.",
@@ -72,10 +72,6 @@ Q = {
    "comment": "Le médecin interroge sur l'entourage et demande les sérologies orientées.",
    "oui": "dx:virale", "non": "imp:arthrite", "lo": "virale", "ln": "aucun profil"},
  # É3C
- "q_psor": {"e": "E3C", "q": "Le patient a-t-il un psoriasis, une atteinte des ongles ou des articulations distales des doigts ?",
-   "pourquoi": "Le rhumatisme psoriasique touche les enthèses et les articulations distales et peut précéder la peau.",
-   "comment": "Le médecin examine la peau, le cuir chevelu, l'ombilic et les ongles et cherche une dactylite.",
-   "oui": "dx:psoriasique", "non": "q_lupus", "lo": "psoriasique", "ln": "peau normale"},
  "q_lupus": {"e": "E3C", "q": "La polyarthrite s'accompagne-t-elle d'une éruption photosensible, d'aphtes, d'une alopécie ou d'anticorps antinucléaires ?",
    "pourquoi": "Le lupus provoque une polyarthrite non érosive avec une atteinte de plusieurs organes.",
    "comment": "Le médecin examine la peau et les muqueuses, cherche une protéinurie et dose anticorps antinucléaires et anti-ADN.",
@@ -83,7 +79,11 @@ Q = {
  "q_pr": {"e": "E3C", "q": "Les synovites touchent-elles de façon symétrique les poignets et les articulations proximales des doigts, avec des anti-CCP positifs ?",
    "pourquoi": "La polyarthrite rhumatoïde érode rapidement les articulations ; un traitement précoce limite les destructions.",
    "comment": "Le médecin fait le test de compression des métacarpo-phalangiennes, dose facteur rhumatoïde, anti-CCP et CRP et adresse rapidement au rhumatologue.",
-   "oui": "dx:pr", "non": "imp:arthrite", "lo": "polyarthrite rhumatoïde", "ln": "aucun profil"},
+   "oui": "dx:pr", "non": "q_psor", "lo": "polyarthrite rhumatoïde", "ln": "profil non rhumatoïde"},
+ "q_psor": {"e": "E3C", "q": "Le patient a-t-il un psoriasis, une atteinte des ongles ou des articulations distales des doigts ?",
+   "pourquoi": "Le rhumatisme psoriasique touche les enthèses et les articulations distales et peut précéder la peau.",
+   "comment": "Le médecin examine la peau, le cuir chevelu, l'ombilic et les ongles et cherche une dactylite.",
+   "oui": "dx:psoriasique", "non": "imp:arthrite", "lo": "psoriasique", "ln": "aucun profil"},
  # É3D
  "q_reac": {"e": "E3D", "q": "Une oligoarthrite des membres inférieurs a-t-elle suivi une diarrhée ou une urétrite de quelques semaines ?",
    "pourquoi": "Une infection digestive ou urogénitale déclenche une réaction immunitaire dans les articulations sans germe vivant.",

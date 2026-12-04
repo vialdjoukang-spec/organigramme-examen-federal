@@ -3,7 +3,7 @@ SSP = (187, "O2.5")
 ETAGES = [
  {"id": "E1", "n": "É1", "titre": "Écarter une urgence vitale", "but": "Le médecin élimine d'abord la décompensation métabolique, les spasmes infantiles, l'hypertension intracrânienne et la tumeur, qui détruisent le cerveau en quelques heures ou quelques jours.", "entree": "q_metab"},
  {"id": "E2", "n": "É2", "titre": "Classer le retard : régression ou domaine atteint", "but": "Le médecin distingue d'abord une régression d'un retard, puis le domaine principalement touché, car chaque profil ouvre son propre étage.", "entree": "q_regression"},
- {"id": "E3A", "n": "É3A", "titre": "Régression des acquis", "but": "Le médecin cherche un syndrome de Rett ou une aphasie épileptique quand l'enfant perd ce qu'il savait faire.", "entree": "q_rett"},
+ {"id": "E3A", "n": "É3A", "titre": "Régression des acquis", "but": "Le médecin cherche d'abord une aphasie épileptique, qui se traite en urgence, puis un syndrome de Rett quand l'enfant perd ce qu'il savait faire.", "entree": "q_landau"},
  {"id": "E3B", "n": "É3B", "titre": "Retard moteur prédominant", "but": "Le médecin sépare une atteinte centrale, une myopathie et un retard moteur simple par l'examen neurologique et le signe de Gowers.", "entree": "q_pc"},
  {"id": "E3C", "n": "É3C", "titre": "Retard de langage ou de communication", "but": "Le médecin écarte d'abord une surdité, puis un autisme, avant de retenir un trouble isolé du langage.", "entree": "q_surdite"},
  {"id": "E3D", "n": "É3D", "titre": "Retard global de plusieurs domaines", "but": "Le médecin cherche une cause curable, puis une cause toxique prénatale, avant le bilan génétique d'un retard global.", "entree": "q_thyro"},
@@ -39,7 +39,7 @@ Q = {
  "q_regression": {"e": "E2", "q": "L'enfant a-t-il perdu des acquis qu'il maîtrisait auparavant ?",
    "pourquoi": "Une régression signe une maladie évolutive et non un simple retard ; elle change l'urgence et le bilan.",
    "comment": "Le médecin date le dernier acquis sûr, compare avec le carnet de santé et demande les vidéos familiales.",
-   "oui": "q_rett", "non": "q_moteur", "lo": "régression", "ln": "simple retard"},
+   "oui": "q_landau", "non": "q_moteur", "lo": "régression", "ln": "simple retard"},
  "q_moteur": {"e": "E2", "q": "Le retard touche-t-il surtout la motricité, par exemple une marche absente à 18 mois ?",
    "pourquoi": "Un retard moteur prédominant oriente vers le cerveau moteur, la moelle ou le muscle plutôt que vers la cognition.",
    "comment": "Le médecin date la station assise et la marche, en corrigeant l'âge pour la prématurité jusqu'à 24 mois.",
@@ -49,14 +49,14 @@ Q = {
    "comment": "Le médecin compte les mots spontanés et teste la compréhension de consignes simples sans gestes.",
    "oui": "q_surdite", "non": "q_thyro", "lo": "langage", "ln": "plusieurs domaines"},
  # É3A
- "q_rett": {"e": "E3A", "q": "Une fille perd-elle ses mots et l'usage volontaire des mains après un intervalle libre, avec des stéréotypies de lavage des mains ?",
-   "pourquoi": "Une mutation de MECP2 laisse un développement presque normal, puis fait régresser le langage et la préhension, souvent avec un ralentissement du périmètre crânien.",
-   "comment": "Le médecin observe les mains, suit la courbe du périmètre crânien et demande l'analyse du gène MECP2 ; chez un garçon, la réponse est non.",
-   "oui": "dx:rett", "non": "q_landau", "lo": "profil Rett", "ln": "pas de Rett"},
  "q_landau": {"e": "E3A", "q": "L'enfant perd-il le langage après un développement normal, comme s'il devenait sourd, alors qu'il communique encore par gestes ?",
    "pourquoi": "Une activité épileptique pendant le sommeil perturbe les aires du langage et produit une agnosie verbale auditive.",
    "comment": "Le médecin vérifie l'audition, puis demande un EEG de sommeil en urgence.",
-   "oui": "dx:landau", "non": "imp:regression", "lo": "aphasie acquise", "ln": "autre régression"},
+   "oui": "dx:landau", "non": "q_rett", "lo": "aphasie acquise", "ln": "autre régression"},
+ "q_rett": {"e": "E3A", "q": "Une fille perd-elle ses mots et l'usage volontaire des mains après un intervalle libre, avec des stéréotypies de lavage des mains ?",
+   "pourquoi": "Une mutation de MECP2 laisse un développement presque normal, puis fait régresser le langage et la préhension, souvent avec un ralentissement du périmètre crânien.",
+   "comment": "Le médecin observe les mains, suit la courbe du périmètre crânien et demande l'analyse du gène MECP2 ; chez un garçon, la réponse est non.",
+   "oui": "dx:rett", "non": "imp:regression", "lo": "profil Rett", "ln": "pas de Rett"},
  # É3B
  "q_pc": {"e": "E3B", "q": "L'enfant présente-t-il une préférence manuelle précoce, une spasticité, des réflexes vifs ou un signe de Babinski ?",
    "pourquoi": "Une lésion du cerveau immature, souvent périnatale, atteint la voie pyramidale et ne régresse pas.",
@@ -99,6 +99,7 @@ Q = {
  "q_global": {"e": "E3D", "q": "Le retard touche-t-il durablement au moins deux domaines du développement ?",
    "pourquoi": "Un retard global annonce souvent une déficience intellectuelle et impose une recherche génétique et métabolique.",
    "comment": "Le médecin évalue la motricité, le langage, la cognition et la socialisation, mesure le PC des parents et dresse l'arbre généalogique sur trois générations.",
+   "derogation": "Le retard global reste un diagnostic descriptif qui n'explique rien : le médecin cherche d'abord une cause identifiable, la thyroïde puis l'alcool fœtal, avant de le retenir et de lancer le bilan génétique.",
    "oui": "dx:global", "non": "imp:global", "lo": "retard global", "ln": "retard partiel"},
 }
 

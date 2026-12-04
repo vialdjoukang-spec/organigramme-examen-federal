@@ -23,7 +23,7 @@ Q = {
    "pourquoi": "Un arrêt cardiaque se reconnaît en moins de dix secondes, et chaque minute sans compression réduit la survie.",
    "comment": "Le médecin secoue et appelle le patient, regarde la respiration, débute les compressions, alerte le 144 et défibrille dès que possible.",
    "oui": "dx:fv", "non": "q_hyperk", "lo": "arrêt", "ln": "conscient"},
- "q_hyperk": {"e": "E1", "q": "Le patient insuffisant rénal ou sous freinateur présente-t-il une bradycardie avec QRS larges ou une onde sinusoïdale ?",
+ "q_hyperk": {"e": "E1", "q": "Le patient présente-t-il une bradycardie avec QRS larges ou une onde sinusoïdale, surtout s'il est insuffisant rénal ou sous freinateur ?",
    "pourquoi": "L'hyperkaliémie ou l'intoxication ralentissent la conduction jusqu'à l'asystolie.",
    "comment": "Le médecin lit l'ECG, injecte le gluconate de calcium sans attendre le potassium et recherche une intoxication.",
    "oui": "dx:hyperk", "non": "q_torsades", "lo": "QRS larges lents", "ln": "QRS normaux"},

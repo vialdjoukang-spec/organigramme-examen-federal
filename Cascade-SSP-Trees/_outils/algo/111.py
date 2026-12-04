@@ -19,7 +19,7 @@ PASSAGES = {
 
 Q = {
  # É1
- "q_htic": {"e": "E1", "q": "Le Glasgow est-il de 8 ou moins, avec une pupille dilatée d'un seul côté ?",
+ "q_htic": {"e": "E1", "q": "Le Glasgow est-il de 8 ou moins, avec une pupille dilatée d'un seul côté ou une triade de Cushing (bradycardie, hypertension, respiration irrégulière) ?",
    "pourquoi": "Une masse qui comprime le cerveau pousse le lobe temporal contre le nerf oculomoteur, et l'engagement suit de près.",
    "comment": "Le médecin mesure le Glasgow et les pupilles, intube en protégeant l'axe cervical, appelle le 144 et le neurochirurgien.",
    "oui": "dx:htic", "non": "q_hed", "lo": "engagement", "ln": "pupilles symétriques"},

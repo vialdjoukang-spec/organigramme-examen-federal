@@ -90,14 +90,14 @@ Q = {
    "pourquoi": "Ces critères de durée et de retentissement définissent l'épisode dépressif caractérisé.",
    "comment": "Le médecin recherche les symptômes dépressifs (sommeil, appétit, énergie, concentration, culpabilité) et mesure leur retentissement.",
    "oui": "q_2ans", "non": "q_stress", "lo": "critères remplis", "ln": "critères absents"},
- "q_2ans": {"e": "E3D", "q": "L'humeur triste dure-t-elle presque tous les jours depuis au moins deux ans ?",
-   "pourquoi": "Une dépression qui dure deux ans relève du trouble dépressif persistant, qui se traite plus longtemps.",
-   "comment": "Le médecin demande depuis quand le patient ne se souvient pas d'avoir été bien plus de deux mois de suite.",
-   "oui": "dx:dysthymie", "non": "dx:edc", "lo": "deux ans ou plus", "ln": "épisode récent"},
  "q_stress": {"e": "E3D", "q": "L'humeur s'est-elle dégradée dans les trois mois après un stresseur précis, avec des moments de plaisir conservés ?",
    "pourquoi": "Une réaction proportionnée à un événement, sans critères d'épisode caractérisé, signe un trouble de l'adaptation ou un deuil.",
    "comment": "Le médecin date l'événement et le début des symptômes et vérifie que le patient éprouve encore du plaisir.",
    "oui": "dx:adaptation", "non": "imp:humeur", "lo": "stresseur daté", "ln": "aucun stresseur"},
+ "q_2ans": {"e": "E3D", "q": "L'humeur triste dure-t-elle presque tous les jours depuis au moins deux ans ?",
+   "pourquoi": "Une dépression qui dure deux ans relève du trouble dépressif persistant, qui se traite plus longtemps.",
+   "comment": "Le médecin demande depuis quand le patient ne se souvient pas d'avoir été bien plus de deux mois de suite.",
+   "oui": "dx:dysthymie", "non": "dx:edc", "lo": "deux ans ou plus", "ln": "épisode récent"},
 }
 
 IMPASSES = {

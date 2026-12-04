@@ -67,9 +67,9 @@ Q = {
    "comment": "Le médecin mesure le tour de taille et la pression, quantifie le tabac et l'alcool et cherche un SAOS.",
    "oui": "dx:gaisbock", "non": "q_epo_basse", "lo": "syndrome métabolique", "ln": "aucun profil"},
  # É3B
- "q_vaquez": {"e": "E3B", "q": "Le patient porteur de JAK2 présente-t-il un prurit après la douche chaude, une érythrose ou une grosse rate ?",
-   "pourquoi": "Ces signes, avec JAK2 et une EPO basse, signent une maladie de Vaquez.",
-   "comment": "Le médecin interroge sur le prurit aquagénique, palpe la rate et confirme la mutation JAK2.",
+ "q_vaquez": {"e": "E3B", "q": "La mutation JAK2 est-elle présente, ou une EPO basse s'accompagne-t-elle d'un prurit après la douche chaude, d'une érythrose ou d'une grosse rate ?",
+   "pourquoi": "Une hémoglobine élevée avec JAK2 remplit deux critères majeurs de l'OMS, même sans symptôme ; le prurit, l'érythrose et la grosse rate renforcent le diagnostic de maladie de Vaquez.",
+   "comment": "Le médecin interroge sur le prurit aquagénique, palpe la rate, confirme la mutation JAK2 et adresse en hématologie pour la biopsie médullaire.",
    "oui": "dx:vaquez", "non": "q_mixte", "lo": "Vaquez", "ln": "profil incomplet"},
  "q_mixte": {"e": "E3B", "q": "Les plaquettes sont-elles aussi élevées, ou une mutation CALR ou MPL est-elle présente ?",
    "pourquoi": "Une atteinte de plusieurs lignées oriente vers un syndrome myéloprolifératif mixte.",

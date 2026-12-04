@@ -104,12 +104,14 @@ Q = {
 }
 
 IMPASSES = {
+ "cancer": {"titre": "Un cancer des voies aérodigestives reste possible", "texte": "Le médecin adresse le patient en ORL pour une panendoscopie et une biopsie, car une asymétrie amygdalienne ou une ulcération qui persiste chez un fumeur ou un buveur peut révéler un carcinome épidermoïde."},
  "nez": {"titre": "Aucune source nasale ne se confirme", "texte": "Le médecin adresse le patient en ORL pour une endoscopie nasale, car une tumeur nasale peut aussi s'infecter."},
  "profond": {"titre": "Aucune source profonde ne se confirme", "texte": "Le médecin adresse le patient chez le dentiste pour un examen complet, puis en ORL et en gastroentérologie si l'odeur persiste."},
  "intermittent": {"titre": "La plainte reste inexpliquée", "texte": "Le médecin revoit le patient le matin à jeun, avant le brossage, pour sentir l'haleine dans les meilleures conditions."},
 }
 
 SORTIES = {
+ "caseum": [{"q": "Les amygdales sont-elles asymétriques, ou une ulcération buccale persiste-t-elle plus de 15 jours chez un fumeur ou un buveur ?", "vers": "imp:cancer", "pourquoi": "Phase_A impose alors de rechercher un cancer des voies aérodigestives supérieures."}],
  "halitophobie": [{"q": "Un examinateur perçoit-il l'odeur lors d'une autre consultation ?", "vers": "q_nez", "pourquoi": "Une halitose vraie intermittente doit être écartée avant de retenir une halitophobie."}],
  "rgo": [{"q": "L'odeur persiste-t-elle malgré le traitement du reflux ?", "vers": "q_lesion", "pourquoi": "L'estomac cause rarement une halitose : le médecin réexamine la bouche."}],
  "caries": [{"q": "Une fièvre, un trismus ou un gonflement sous la mâchoire apparaissent-ils ?", "vers": "q_ludwig", "pourquoi": "Une infection dentaire peut diffuser au plancher buccal et menacer les voies aériennes."}],

@@ -25,7 +25,7 @@ Q = {
    "pourquoi": "Un caustique brûle l'œsophage et l'estomac, et le vomissement provoqué double la brûlure.",
    "comment": "Le médecin laisse le patient à jeun, ne le fait pas vomir, ne neutralise pas, appelle Tox Info Suisse au 145 et organise l'endoscopie.",
    "oui": "dx:caustique", "non": "q_suicide", "lo": "ingestion", "ln": "aucune ingestion"},
- "q_suicide": {"e": "E1", "q": "Le patient épuisé par un TOC réfractaire exprime-t-il un désir de mourir ou un plan suicidaire ?",
+ "q_suicide": {"e": "E1", "q": "Le patient exprime-t-il un désir de mourir ou un plan suicidaire, surtout s'il est déprimé ou épuisé par un TOC réfractaire ?",
    "pourquoi": "Un TOC sévère et résistant avec dépression comporte un risque suicidaire réel.",
    "comment": "Le médecin demande directement les idées de mort, le plan et les moyens, et ne laisse pas seul le patient à risque.",
    "oui": "dx:suicide", "non": "q_serot", "lo": "désir de mourir", "ln": "pas d'idée suicidaire"},
@@ -37,7 +37,7 @@ Q = {
    "pourquoi": "Un TOC gravissime peut bloquer l'alimentation et conduire à la déshydratation et à la dénutrition.",
    "comment": "Le médecin pèse le patient, mesure les constantes et la fonction rénale, et recherche des signes de déshydratation.",
    "oui": "dx:toc_grave", "non": "q_bezoard", "lo": "apports bloqués", "ln": "apports suffisants"},
- "q_bezoard": {"e": "E1", "q": "Une patiente qui avale ses cheveux se plaint-elle de douleurs abdominales, de vomissements ou d'une masse épigastrique ?",
+ "q_bezoard": {"e": "E1", "q": "Le patient qui avale ses cheveux se plaint-il de douleurs abdominales, de vomissements ou d'une masse épigastrique ?",
    "pourquoi": "Les cheveux avalés forment un bézoard qui obstrue l'estomac ou l'intestin.",
    "comment": "Le médecin interroge sur la trichophagie, palpe l'épigastre et demande une imagerie ou une endoscopie.",
    "oui": "dx:bezoard", "non": "q_egodys", "lo": "signes obstructifs", "ln": "pas de signe"},
@@ -107,8 +107,8 @@ IMPASSES = {
 }
 
 SORTIES = {
- "tca": [{"q": "La patiente présente-t-elle une bradycardie ou ne boit-elle plus ?", "vers": "q_cachexie", "pourquoi": "La dénutrition grave impose l'hospitalisation."}],
- "tricho": [{"q": "La patiente se plaint-elle de douleurs abdominales ou de vomissements ?", "vers": "q_bezoard", "pourquoi": "Un trichobézoard doit être recherché."}],
+ "tca": [{"q": "Le patient présente-t-il une bradycardie ou ne boit-il plus ?", "vers": "q_cachexie", "pourquoi": "La dénutrition grave impose l'hospitalisation."}],
+ "tricho": [{"q": "Le patient se plaint-il de douleurs abdominales ou de vomissements ?", "vers": "q_bezoard", "pourquoi": "Un trichobézoard doit être recherché."}],
  "anankastique": [{"q": "Le patient juge-t-il certaines pensées absurdes et cherche-t-il à les chasser ?", "vers": "q_toc", "pourquoi": "Un TOC peut accompagner la personnalité anankastique."}],
  "toc": [{"q": "Le patient présente-t-il fièvre et clonus après une hausse de son traitement ?", "vers": "q_serot", "pourquoi": "Un syndrome sérotoninergique impose l'arrêt immédiat."},
          {"q": "Le patient exprime-t-il un désespoir ou un désir de mourir ?", "vers": "q_suicide", "pourquoi": "Un TOC réfractaire expose au suicide."}],

@@ -37,7 +37,7 @@ Q = {
    "oui": "dx:hic", "non": "q_toxique", "lo": "céphalée ou déficit", "ln": "examen normal"},
  "q_toxique": {"e": "E1", "q": "La crise survient-elle dans un contexte d'intoxication ou avec un QRS élargi à l'ECG ?",
    "pourquoi": "Les antidépresseurs tricycliques, le tramadol ou le bupropion abaissent le seuil épileptogène et menacent aussi le cœur.",
-   "comment": "Le médecin enregistre un ECG, recherche les produits disponibles et appelle Tox Info Suisse (145).",
+   "comment": "Le médecin enregistre un ECG, recherche les produits disponibles, appelle Tox Info Suisse (145) et donne du bicarbonate de sodium devant un QRS large sous tricyclique.",
    "oui": "dx:toxique", "non": "q_fasc", "lo": "toxique", "ln": "pas de toxique"},
  # É2
  "q_fasc": {"e": "E2", "q": "Le patient décrit-il de petites contractions sous la peau, sans perte de connaissance ?",

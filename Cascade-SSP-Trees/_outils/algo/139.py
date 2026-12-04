@@ -97,7 +97,7 @@ Q = {
    "pourquoi": "L'occlusion ilio-fémorale élève la pression veineuse ; la stase colore le membre et le caillot peut migrer vers le poumon.",
    "comment": "Le médecin mesure le périmètre des mollets, palpe les pouls et demande un écho-Doppler veineux.",
    "oui": "dx:tvp", "non": "q_ulcere", "lo": "membre gonflé", "ln": "pas de gonflement"},
- "q_ulcere": {"e": "E3D", "q": "Le phénomène de Raynaud a-t-il débuté après 35 ans, est-il asymétrique, ou s'accompagne-t-il d'ulcères ou d'une peau épaissie ?",
+ "q_ulcere": {"e": "E3D", "q": "Le phénomène de Raynaud a-t-il débuté tardivement à l'âge adulte, est-il asymétrique, ou s'accompagne-t-il d'ulcères ou d'une peau épaissie ?",
    "pourquoi": "Ces drapeaux désignent un Raynaud secondaire, souvent une sclérodermie, où les artérioles digitales se rétrécissent anatomiquement.",
    "comment": "Le médecin examine la pulpe des doigts, réalise une capillaroscopie et dose les anticorps antinucléaires.",
    "oui": "dx:raynaud2", "non": "q_froid", "lo": "drapeaux secondaires", "ln": "profil bénin"},
@@ -108,6 +108,7 @@ Q = {
 }
 
 IMPASSES = {
+ "hypercapnie": {"titre": "Une encéphalopathie hypercapnique menace", "texte": "Le médecin mesure les gaz du sang, titre l'oxygène sur une cible basse et débute la ventilation non invasive en urgence si le pH descend sous 7,35, en soins continus."},
  "hypoxemie": {"titre": "Aucune cause d'hypoxémie ne se confirme", "texte": "Le médecin demande un angio-scanner thoracique pour écarter une embolie non massive et une échocardiographie."},
  "shunt": {"titre": "Aucun shunt ni hémoglobine anormale ne se confirme", "texte": "Le médecin répète la co-oxymétrie, demande une échocardiographie de contraste et adresse le patient en pneumologie."},
  "peripherique": {"titre": "Aucune cause périphérique ne se confirme", "texte": "Le médecin palpe tous les pouls, mesure l'index de pression systolique et recherche une ischémie artérielle."},
@@ -118,5 +119,5 @@ SORTIES = {
  "tvp": [{"q": "Une dyspnée, une douleur thoracique ou une syncope apparaissent-elles ?", "vers": "q_syncope", "pourquoi": "Le caillot peut migrer vers le poumon et provoquer une embolie."},
          {"q": "Le membre devient-il bleu-noir et les pouls s'affaiblissent-ils ?", "vers": "q_membre", "pourquoi": "La thrombose s'étend vers une phlegmatia, qui menace le membre."}],
  "pneumonie": [{"q": "La SpO2 reste-t-elle basse malgré l'oxygène à haut débit ?", "vers": "q_refractaire", "pourquoi": "La pneumonie peut évoluer vers un SDRA qui impose les soins intensifs."}],
- "soh": [{"q": "Le patient devient-il confus ou très somnolent, avec un astérixis ?", "vers": "q_exacerb", "pourquoi": "Une encéphalopathie hypercapnique impose la ventilation non invasive en urgence."}],
+ "soh": [{"q": "Le patient devient-il confus ou très somnolent, avec un astérixis ?", "vers": "imp:hypercapnie", "pourquoi": "Une encéphalopathie hypercapnique impose la ventilation non invasive en urgence."}],
 }

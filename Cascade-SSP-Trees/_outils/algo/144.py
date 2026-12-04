@@ -90,7 +90,7 @@ Q = {
  "q_alcool": {"e": "E3C", "q": "Le patient sent-il l'alcool, avec une alcoolémie élevée et un examen sans autre anomalie ?",
    "pourquoi": "L'alcool déprime le cerveau, mais il masque souvent une hypoglycémie, un traumatisme ou une autre intoxication.",
    "comment": "Le médecin mesure l'alcoolémie, contrôle la glycémie, examine le crâne et protège les voies aériennes.",
-   "oui": "dx:alcool", "non": "imp:toxique", "lo": "ivresse", "ln": "pas d'alcool"},
+   "oui": "dx:alcool", "non": "imp:toxique", "derogation": "Un coma ne s'attribue à l'alcool qu'en dernier, après exclusion d'un traumatisme, d'une hypoglycémie, d'une crise et d'un signe focal (Phase_A §4)", "lo": "ivresse", "ln": "pas d'alcool"},
  # É3D
  "q_bpco": {"e": "E3D", "q": "Le patient BPCO ou hypoventilant est-il somnolent avec une PaCO2 élevée et un pH acide ?",
    "pourquoi": "Le CO2 acidifie le cerveau et dilate ses vaisseaux ; la narcose s'installe et l'oxygène non titré l'aggrave.",
