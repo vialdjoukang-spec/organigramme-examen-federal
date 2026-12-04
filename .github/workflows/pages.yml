@@ -9,7 +9,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ["QCMs_A_K'_Menus_Long_Chatgpt/index.html", app_v2.html, progres.html, 'assets/**', 'tools/coordination/**', .github/workflows/pages.yml, 'Claude/_reference/**', 'Claude/_polices/**', 'Claude/_progression/donnees/**', outils/receptacle.py, outils/publier_cours.py, 'Claude/LOT_*/audits/contre_audit.audit.json', 'jeu-revision/**']
+    paths: ["QCMs_A_K'_Menus_Long_Chatgpt/index.html", app_v2.html, progres.html, 'assets/**', 'tools/coordination/**', .github/workflows/pages.yml, 'Claude/_reference/**', 'Claude/_polices/**', 'Claude/_progression/donnees/**', outils/receptacle.py, outils/publier_cours.py, 'Claude/LOT_*/audits/contre_audit.audit.json', 'jeu-revision/**', 'reseau/**', 'Cascade-SSP-Trees/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -54,6 +54,9 @@ jobs:
           if [ -f .etat_local/prevalences/erreurs.pdf ]; then cp .etat_local/prevalences/erreurs.pdf _site/prevalences-erreurs.pdf; fi
           if [ -f .etat_local/prevalences/erreurs.json ]; then cp .etat_local/prevalences/erreurs.json _site/prevalences-erreurs.json; fi
           if [ -d assets ]; then cp -r assets _site/assets; fi
+          # Réseau des plateformes (barre commune + lanceur) et cascades SSP (décision de Vial, 2026-12-04)
+          cp -r reseau _site/reseau
+          mkdir -p _site/cascades && cp -r Cascade-SSP-Trees/. _site/cascades/ && rm -rf _site/cascades/_outils _site/cascades/_pilotes
           # Jeu INTERNAT, catalogue joueur et veille (données fraîches depuis veille-etat).
           if [ -d jeu-revision ]; then cp -a jeu-revision _site/jeu-revision; fi
           mkdir -p _site/veille

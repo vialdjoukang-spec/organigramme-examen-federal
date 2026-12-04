@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lanceur des plateformes · Examen fédéral</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f3f9fd;font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;color:#1d2733}
+main{max-width:980px;margin:0 auto;padding:22px 18px}
+h1{font:600 24px Fraunces,serif;margin:6px 0 4px}p.but{color:#4b5d6e;margin:0 0 18px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.carte{background:#fff;border:1px solid #d5e4ef;border-top:4px solid #1f5fa8;border-radius:12px;padding:14px 16px;text-decoration:none;color:inherit;display:block}
+.carte:hover{box-shadow:0 6px 18px rgba(31,95,168,.12)}
+.carte h2{font:600 16px Fraunces,serif;margin:0 0 4px}.carte p{margin:0 0 8px;font-size:13px;color:#4b5d6e}
+.etat{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:#e6f4ea;color:#1e6b3a}
+.etat.chantier{background:#fdf3dc;color:#7a5210}
+.assoc{margin-top:8px;font-size:12px}.assoc a{color:#1f5fa8;margin-right:10px}
+.src{margin-top:6px;font-size:11.5px;color:#6b7c8c}
+</style></head><body>
+<script src="barre-commune.js" defer></script>
+<main>
+<h1>Lanceur des plateformes</h1>
+<p class="but">Chaque plateforme garde ses données en place dans son dépôt. La barre du haut relie toutes les pages ; ce lanceur montre où en est chacune.</p>
+<div class="grille" id="grille"></div>
+</main>
+<script>
+fetch("registre.json").then(r => r.json()).then(j => {
+  document.getElementById("grille").innerHTML = j.plateformes.map(p => `<div class="carte"><a href="${p.page}" style="text-decoration:none;color:inherit"><h2>${p.onglet}</h2><p>${p.titre}</p></a>
+  <span class="etat ${p.etat === "en ligne" ? "" : "chantier"}">${p.etat}</span>
+  ${p.pages_associees ? `<div class="assoc">${Object.entries(p.pages_associees).map(([n, u]) => `<a href="${u}">${n}</a>`).join("")}</div>` : ""}
+  <div class="src">Dépôt ${p.depot} · données : ${p.sources_json.join(" · ")}</div></div>`).join("");
+});
+</script>
+</body></html>
