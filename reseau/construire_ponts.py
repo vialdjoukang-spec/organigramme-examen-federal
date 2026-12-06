@@ -354,13 +354,18 @@ def main():
     if existe(jt):
         lecons = [(norm(l["titre"]), l["id"], l["titre"]) for l in charger(os.path.join(JX, "conception/prototypes/transversal-site/lecons.json")) if l.get("id")]
 
+    def charger_parties(f):
+        """Items de reseau/qcm/<p>.json, parties comprises quand le fichier est découpé (xai)."""
+        d = charger(f); L = list(d.get("items", []))
+        for nom in d.get("parties") or []: L += charger(os.path.join(os.path.dirname(f), nom)).get("items", [])
+        return L
     # QCM : comptes par producteur, même filtre que qcm.html (minuscules, accents conservés)
     banques = {}
     for p in PROD:
         f = f"reseau/qcm/{p}.json"
         if os.path.exists(f):
             banques[p] = [(code_qcm(q.get("ssp")), (str(q.get("ssp", "")) + " " + str(q.get("titre", "")) + " " + str(q.get("vignette", "")) + " " + str(q.get("question", ""))).lower())
-                          for q in charger(f).get("items", [])]
+                          for q in charger_parties(f)]
     qcm_url = O + "reseau/qcm.html"
     for code, v in SSP.items():
         for p, L in banques.items():
