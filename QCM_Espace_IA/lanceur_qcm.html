@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanceur QCMs · examen fédéral</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--encre:#1b2733;--doux:#5b6875;--bord:#d8e0e8;--fond:#f5f8fb;--bleu:#1f5fa8;--vert:#0f7a4b;--rouge:#b3261e;--gris:#7b8794}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;color:var(--encre);background:var(--fond);font-size:17px;line-height:1.55}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--bord);position:sticky;top:0;z-index:2}
+header h1{font-size:18px;margin:0 8px 0 0}
+.onglets{display:flex;gap:6px}
+.onglet{font:inherit;font-weight:700;border:1.5px solid var(--bord);background:#fff;border-radius:10px;padding:6px 14px;cursor:pointer}
+.onglet small{font-weight:400;color:var(--doux);margin-left:6px}
+.onglet[aria-selected=true]{background:var(--bleu);border-color:var(--bleu);color:#fff}.onglet[aria-selected=true] small{color:#dbe8f7}
+#etat{margin-left:auto;color:var(--doux);font-size:14px}
+.cadre{display:grid;grid-template-columns:190px 1fr;height:calc(100% - 58px)}
+nav#marge{overflow-y:auto;border-right:1px solid var(--bord);background:#fff;padding:6px 0}
+nav#marge a{display:block;padding:3px 14px;color:var(--encre);text-decoration:none;font-size:14.5px;border-left:4px solid transparent}
+nav#marge a.seq{border-left-color:#c9d8ea}
+nav#marge a.cur{background:#e8f0fa;border-left-color:var(--bleu);font-weight:700}
+nav#marge a.ok::after{content:" ✓";color:var(--vert)}nav#marge a.ko::after{content:" ✗";color:var(--rouge)}nav#marge a.mi::after{content:" ½";color:var(--gris)}
+main{overflow-y:auto;padding:22px 28px 60px}
+article{max-width:860px;margin:0 auto;background:#fff;border:1px solid var(--bord);border-radius:14px;padding:22px 26px}
+p,li,.txt{text-align:justify;hyphens:auto}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pastille{font-size:13.5px;background:#eef3f8;border-radius:999px;padding:2px 10px;color:var(--doux)}
+.pastille.seq{background:#e3eefb;color:var(--bleu);font-weight:700}
+.vignette{margin:0 0 12px}.question{font-weight:700;margin:14px 0}
+.opt{display:flex;gap:10px;width:100%;text-align:left;font:inherit;background:#fff;border:1.5px solid var(--bord);border-radius:10px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt .l{font-weight:700;min-width:1.4em}.opt.sel{border-color:var(--bleu);background:#eef4fc}
+.opt.juste{border-color:var(--vert);background:#e8f6ef}.opt.faux{border-color:var(--rouge);background:#fcebea}
+table.kp{width:100%;border-collapse:collapse;margin:8px 0}table.kp td{border-top:1px solid var(--bord);padding:8px 6px;vertical-align:top}
+table.kp td.c{width:110px;white-space:nowrap;text-align:center}
+table.kp label{margin:0 6px;cursor:pointer}
+tr.juste td{background:#e8f6ef}tr.faux td{background:#fcebea}
+input#lm{font:inherit;width:100%;padding:9px 12px;border:1.5px solid var(--bord);border-radius:10px}
+table.bio{border-collapse:collapse;margin:8px 0 12px;font-size:15px}table.bio th,table.bio td{border:1px solid var(--bord);padding:4px 10px;text-align:left}table.bio th{background:#f3f8fd}
+figure.media{margin:8px 0 14px;text-align:center}figure.media img{max-width:100%;max-height:480px;border-radius:10px;border:1px solid var(--bord)}
+figure.media figcaption{font-size:13.5px;color:var(--doux);margin-top:4px}
+.absent{display:inline-block;padding:10px 16px;border:1px dashed var(--bord);border-radius:10px;color:var(--doux);font-size:14px;background:#fafcfe}
+.actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 16px;background:var(--bleu);color:#fff;cursor:pointer}.btn.sec{background:#e8eef5;color:var(--encre)}
+.corr{margin-top:18px;border-top:2px solid var(--bord);padding-top:14px}
+.corr h3{margin:0 0 8px;font-size:16.5px}.corr h3.ok{color:var(--vert)}.corr h3.ko{color:var(--rouge)}.corr h3.mi{color:var(--gris)}
+.corr h4{margin:12px 0 4px;font-size:15px}.corr ul{margin:4px 0;padding-left:20px}.corr .src{font-size:14px;color:var(--doux)}
+.vide{color:var(--doux);text-align:center;padding:60px 20px}
+@media (max-width:760px){.cadre{grid-template-columns:120px 1fr}main{padding:12px}article{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>QCMs</h1>
+  <div class="onglets" role="tablist" id="onglets"></div>
+  <span id="etat">Chargement…</span>
+</header>
+<div class="cadre">
+  <nav id="marge" aria-label="Questions"></nav>
+  <main><article id="carte"><div class="vide">Chargement des questions…</div></article></main>
+</div>
+<script>
+"use strict";
+/* Lanceur léger : lit xai_grok_corrige/MANIFESTE.json puis chaque <S>_tour<N>_qcm.json (fetch).
+   Fonctionne sur GitHub Pages et sur un serveur local (pas en file://). Les JSON ne sont jamais modifiés. */
+const ZONE = "xai_grok_corrige/";
+const CATS = {G:"Plaintes générales", S:"Symptômes et signes", F:"Résultats d'examens", O:"Situations cliniques"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Retrait d'affichage des renvois au Catalogue SSP glissés dans le texte, ex. « (S907) », « (S2.10) », « — rubrique F1.7 ». */
+const sansCode = t => String(t ?? "")
+  .replace(/\s*\((?:SSP\s*)?[GSFO][1-9]\.\d{1,2}\)/g, "")
+  .replace(/\s*\((?:SSP\s*)?[GSFO][1-9]\d{2}\)/g, "")
+  .replace(/\s*[—–-]\s*rubrique\s+[GSFO][1-9]\.\d{1,2}/gi, "")
+  .replace(/\s*\[PROFILES\s+[GSFO][1-9]\.\d{1,2}\]/g, "")
+  .replace(/\bSSP\s*[GSFO][1-9](?:\.\d{1,2}|\d{2})?\b/g, "");
+const T = t => esc(sansCode(t));
+const norm = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+let BANQUE = {G:[],S:[],F:[],O:[]}, ORDRE = {}, IDX = {images:{}}, LISTES = {}, CAT = "G", POS = 0;
+const REP = JSON.parse(localStorage.getItem("lanceur_qcm_rep") || "{}");
+const sauver = () => { try { localStorage.setItem("lanceur_qcm_rep", JSON.stringify(REP)); } catch (e) {} };
+
+function melanger(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+/* Questions mélangées ; une séquence = un bloc contigu, étapes dans l'ordre. */
+function ordonner(items){
+  const blocs = [], seq = new Map();
+  for (const it of items){
+    const s = it.sequence;
+    if (s && s.id){ const k = s.id; if(!seq.has(k)){ seq.set(k, []); blocs.push(seq.get(k)); } seq.get(k).push(it); }
+    else blocs.push([it]);
+  }
+  for (const b of seq.values()) b.sort((x,y)=>(x.sequence.etape||0)-(y.sequence.etape||0));
+  return melanger(blocs).flat();
+}
+function sousFormat(it){ return it.format === "Sequence" ? (it.sous_format || "A") : it.format; }
+const NOM_FMT = {A:"Type A", Kprime:"Type K′", LongMenu:"Long menu"};
+
+async function charger(){
+  const man = await (await fetch(ZONE + "MANIFESTE.json", {cache:"no-cache"})).json();
+  try { IDX = await (await fetch(ZONE + "medias_index.json", {cache:"no-cache"})).json(); } catch (e) { IDX = {images:{}}; }
+  let n = 0;
+  await Promise.all(man.fichiers.map(async f => {
+    const d = await (await fetch(ZONE + f.chemin)).json();
+    const L = Array.isArray(d) ? d : d.items;
+    L.forEach(it => { it._f = f.chemin; it._ord = f.tour * 1000 + L.indexOf(it); });
+    BANQUE[f.categorie].push(...L); n += L.length;
+    $("#etat").textContent = `Chargement… ${n} questions`;
+  }));
+  for (const c of "GSFO"){
+    BANQUE[c].sort((a,b)=>a._ord-b._ord);
+    ORDRE[c] = ordonner(BANQUE[c].slice());
+  }
+  /* Listes du long menu : tous les termes d'une même liste, pour l'autocomplétion. */
+  for (const c of "GSFO") for (const it of BANQUE[c]) { const lm = it.long_menu; if(!lm) continue;
+    const S = LISTES[lm.liste || "termes"] ||= new Set();
+    [lm.reponse_attendue, ...(lm.acceptes||[]), ...(lm.voisins||[])].forEach(x => x && S.add(String(x))); }
+  window.LANCEUR = {BANQUE, ORDRE, total: n, attendu: man.total_qcms};
+  $("#etat").textContent = `${n} questions`;
+  dessinerOnglets(); choisir("G");
+}
+
+function dessinerOnglets(){
+  $("#onglets").innerHTML = "GSFO".split("").map(c => `<button class="onglet" role="tab" data-c="${c}" aria-selected="${c===CAT}" title="${esc(CATS[c])}">${c}<small>${BANQUE[c].length}</small></button>`).join("");
+  document.querySelectorAll(".onglet").forEach(b => b.onclick = () => choisir(b.dataset.c));
+}
+function choisir(c){ CAT = c; POS = 0; document.querySelectorAll(".onglet").forEach(b => b.setAttribute("aria-selected", b.dataset.c === c)); dessinerMarge(); afficher(); }
+function classeRep(id){ const r = REP[id]; return r ? (r.s >= 1 ? "ok" : r.s > 0 ? "mi" : "ko") : ""; }
+function dessinerMarge(){
+  $("#marge").innerHTML = ORDRE[CAT].map((it,i) => `<a href="#" data-i="${i}" class="${it.sequence?"seq ":""}${classeRep(it.id)}">Question_${i+1}</a>`).join("");
+  $("#marge").onclick = e => { const a = e.target.closest("a"); if(!a) return; e.preventDefault(); POS = +a.dataset.i; afficher(); };
+}
+function majMarge(){
+  document.querySelectorAll("#marge a").forEach((a,i) => { const it = ORDRE[CAT][i]; a.className = (it.sequence?"seq ":"") + classeRep(it.id) + (i===POS?" cur":""); });
+  const cur = document.querySelector("#marge a.cur"); if (cur) cur.scrollIntoView({block:"nearest"});
+}
+
+function bio(b){
+  if (!b) return "";
+  if (!Array.isArray(b)) b = [b];
+  if (!b.length || typeof b[0] !== "object") return `<p class="txt">${T(b.join(" ; "))}</p>`;
+  const norme = b.some(x => x.norme);
+  return `<table class="bio"><tr><th>Paramètre</th><th>Valeur</th>${norme?"<th>Norme</th>":""}</tr>${b.map(x => `<tr><td>${T(x.parametre||x.nom)}</td><td><b>${T(x.valeur ?? "")}</b> ${T(x.unite)}${x.qualitatif?` <i>(${T(x.qualitatif)})</i>`:""}${x.commentaire?` — ${T(x.commentaire)}`:""}</td>${norme?`<td>${T(x.norme)}</td>`:""}</tr>`).join("")}</table>`;
+}
+/* Médias : version WebP sous medias/ (table medias_index.json) ; sinon mention sobre. Les JSON gardent leur chemin d'origine. */
+function medias(m){
+  const L = (Array.isArray(m) ? m : [m]).filter(x => x && x.fichier);
+  return L.map(x => {
+    if (/\.(webm|ogv|mp4)$/i.test(x.fichier)) return `<figure class="media"><span class="absent">vidéo non incluse</span>${x.legende?`<figcaption>${T(x.legende)}</figcaption>`:""}</figure>`;
+    const e = IDX.webp_dans_depot && IDX.images && IDX.images[x.fichier];
+    if (!e) return `<figure class="media"><span class="absent">image non incluse</span>${x.legende?`<figcaption>${T(x.legende)}</figcaption>`:""}</figure>`;
+    return `<figure class="media"><img src="${esc(ZONE + e.webp)}" alt="${T(x.legende || "Image de la question")}" onerror="this.outerHTML='<span class=&quot;absent&quot;>image non incluse</span>'">${x.legende?`<figcaption>${T(x.legende)}</figcaption>`:""}</figure>`;
+  }).join("");
+}
+
+function afficher(){
+  const L = ORDRE[CAT], it = L[POS], z = $("#carte");
+  if (!it){ z.innerHTML = `<div class="vide">Aucune question.</div>`; return; }
+  const f = sousFormat(it), s = it.sequence;
+  let corps = "";
+  if (f === "Kprime") corps = `<table class="kp">${it.options.map((o,i) => `<tr data-i="${i}"><td><b>${esc(o.lettre)}</b>&nbsp; ${T(o.texte)}</td><td class="c"><label><input type="radio" name="k${i}" value="+"> +</label><label><input type="radio" name="k${i}" value="-"> −</label></td></tr>`).join("")}</table>`;
+  else if (f === "LongMenu"){ const lm = it.long_menu || {}; const liste = [...(LISTES[lm.liste || "termes"] || [])].sort((a,b)=>a.localeCompare(b,"fr"));
+    corps = `<p class="txt">${T(lm.consigne || "Saisissez votre réponse.")}</p><input id="lm" list="lm-liste" autocomplete="off" placeholder="Premières lettres…"><datalist id="lm-liste">${liste.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`; }
+  else corps = it.options.map(o => `<button class="opt" data-l="${esc(o.lettre)}"><span class="l">${esc(o.lettre)}</span><span class="txt">${T(o.texte)}</span></button>`).join("");
+  z.innerHTML = `<div class="meta"><span class="pastille">${NOM_FMT[f] || f}</span>${s?`<span class="pastille seq">Séquence · étape ${s.etape} / ${s.total}</span>`:""}<span class="pastille" style="margin-left:auto">Question_${POS+1} / ${L.length}</span></div>
+    <p class="vignette txt">${T(it.vignette)}</p>${medias(it.media)}${bio(it.biologie)}<p class="question txt">${T(it.question)}</p>${corps}
+    <div class="actions"><button class="btn" id="valider">Valider</button><button class="btn sec" id="prec">← Précédente</button><button class="btn sec" id="suiv">Suivante →</button></div>
+    <div class="corr" id="corr" hidden></div>`;
+  let choix = null;
+  z.querySelectorAll(".opt").forEach(b => b.onclick = () => { z.querySelectorAll(".opt").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); choix = b.dataset.l; });
+  $("#valider").onclick = () => corriger(it, f, choix);
+  $("#prec").onclick = () => { if (POS > 0){ POS--; afficher(); } };
+  $("#suiv").onclick = () => { if (POS < L.length-1){ POS++; afficher(); } };
+  majMarge(); $("main").scrollTop = 0;
+}
+
+function corriger(it, f, choix){
+  const c = it.correction || {}; let score = 0, titre = "";
+  if (f === "Kprime"){
+    const att = it.options.map((o,i) => o.vrai !== undefined ? !!o.vrai : (Array.isArray(it.correct) ? it.correct[i] === "+" : false));
+    let bons = 0;
+    document.querySelectorAll("table.kp tr").forEach((tr,i) => { const v = tr.querySelector("input:checked"); const ok = v && ((v.value === "+") === att[i]); if (ok) bons++; tr.className = ok ? "juste" : "faux"; });
+    score = bons === att.length ? 1 : bons === att.length - 1 ? 0.5 : 0;
+    titre = `${bons} / ${att.length} affirmations justes — ${score === 1 ? "1 point" : score ? "½ point" : "0 point"} · attendu : ${att.map(x => x ? "+" : "−").join(" ")}`;
+  } else if (f === "LongMenu"){
+    const lm = it.long_menu || {}; const v = norm(($("#lm") || {}).value);
+    const acc = [lm.reponse_attendue, ...(lm.acceptes || []), typeof it.correct === "string" ? it.correct : ""].filter(Boolean).map(norm);
+    score = v && acc.includes(v) ? 1 : 0;
+    titre = (score ? "Juste" : "Pas juste") + ` — réponse attendue : ${T(lm.reponse_attendue || it.correct)}`;
+  } else {
+    const bonne = String(Array.isArray(it.correct) ? it.correct[0] : it.correct).trim();
+    score = choix === bonne ? 1 : 0;
+    document.querySelectorAll(".opt").forEach(b => { if (b.dataset.l === bonne) b.classList.add("juste"); else if (b.dataset.l === choix) b.classList.add("faux"); });
+    titre = (score ? "Juste" : choix ? "Pas juste" : "Sans réponse") + ` — réponse attendue : ${esc(bonne)}`;
+  }
+  REP[it.id] = {s: score, d: new Date().toISOString().slice(0,10)}; sauver(); majMarge();
+  const pp = c.pourquoi_pas;
+  const ppHtml = pp && typeof pp === "object" ? `<ul>${Object.entries(pp).map(([k,v]) => `<li><b>${esc(k)}</b> — ${T(v)}</li>`).join("")}</ul>` : (pp ? `<p class="txt">${T(pp)}</p>` : "");
+  const src = Array.isArray(c.sources) ? c.sources : (c.sources ? [c.sources] : []);
+  const z = $("#corr"); z.hidden = false;
+  z.innerHTML = `<h3 class="${score >= 1 ? "ok" : score ? "mi" : "ko"}">${score >= 1 ? "✔" : score ? "½" : "✘"} ${titre}</h3>
+    ${c.reponse ? `<p class="txt"><b>Réponse :</b> ${T(c.reponse)}</p>` : ""}
+    ${c.pourquoi_juste ? `<h4>Pourquoi c'est juste</h4><p class="txt">${T(c.pourquoi_juste)}</p>` : ""}
+    ${ppHtml ? `<h4>Pourquoi les autres propositions</h4>${ppHtml}` : ""}
+    ${c.piege ? `<h4>Piège</h4><p class="txt">${T(c.piege)}</p>` : ""}
+    ${c.conduite_suisse ? `<h4>Conduite en Suisse</h4><p class="txt">${T(c.conduite_suisse)}</p>` : ""}
+    ${src.length ? `<h4>Sources</h4><ul class="src">${src.map(x => `<li>${T(x)}</li>`).join("")}</ul>` : ""}`;
+}
+
+document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") $("#suiv") && $("#suiv").click(); if (e.key === "ArrowLeft") $("#prec") && $("#prec").click(); });
+charger().catch(e => { $("#carte").innerHTML = `<div class="vide">Impossible de charger les questions (${esc(e.message)}).<br>Ouvrez ce lanceur via GitHub Pages ou un serveur local, pas en fichier direct.</div>`; $("#etat").textContent = "Erreur"; });
+</script>
+</body>
+</html>
