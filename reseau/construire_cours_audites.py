@@ -20,26 +20,45 @@ def cle(n):
 
 ssps = {}
 for d in sorted(glob.glob(os.path.join(master, "**", "json_*audit*"), recursive=True)):
-    fichiers = sorted((f for f in glob.glob(os.path.join(d, "*.json"))), key=lambda f: cle(os.path.basename(f)))
+    dlow = os.path.basename(d).lower()
+    if "à_auditer" in dlow or "a_auditer" in dlow:
+        continue
+    fichiers = sorted(
+        (f for f in glob.glob(os.path.join(d, "*.json")) if os.path.basename(f).startswith(("Phase_A", "DX."))),
+        key=lambda f: cle(os.path.basename(f)),
+    )
     if not fichiers: continue
-    items, code = [], None
+    parent_name = os.path.basename(os.path.dirname(d))
+    pm = re.match(r"^(\d+)_SSP_([GSFO]\d+(?:\.\d+)?)", parent_name)
+    fb_num = pm.group(1).zfill(3) if pm else ""
+    fb_code = pm.group(2) if pm else None
+    items, code, base = [], None, None
     for f in fichiers:
         try: j = json.load(open(f, encoding="utf-8"))
         except Exception: continue
-        m = j.get("meta", {})
-        code = code or m.get("code_profiles")
+        if not isinstance(j, dict): continue
+        m = j.get("meta") if isinstance(j.get("meta"), dict) else {}
+        c_here = m.get("code_profiles")
+        if isinstance(c_here, str) and re.match(r"^[GSFO]\d", c_here.strip()):
+            code = code or c_here.strip()
         nom = os.path.basename(f)[:-5]
         items.append({"id": nom, "titre": m.get("titre", nom), "cim": m.get("cim", ""), "urgence": m.get("urgence", ""),
                       "sections": len(j.get("sections", [])), "qcm": len(j.get("vignettes_qcm", []))})
-        if nom == "Phase_A" or "nom" not in ssps.get(code or "", {}):
-            base = {"code": m.get("code_profiles"), "num": re.sub(r"\D", "", m.get("ssp", "")).zfill(3),
+        if (nom == "Phase_A" or base is None) and isinstance(c_here, str) and c_here.strip():
+            base = {"code": c_here.strip(), "num": re.sub(r"\D", "", str(m.get("ssp", ""))).zfill(3) if re.sub(r"\D", "", str(m.get("ssp", ""))) else fb_num,
                     "nom": m.get("nom_francais", ""), "circuit": m.get("circuit", "")}
-    if not code: continue
+    code = code or fb_code
+    if not code or not items: continue
+    p = ponts.get(code, {})
+    if base is None:
+        base = {"code": code, "num": fb_num or str(p.get("num", "")).zfill(3), "nom": p.get("titre", ""), "circuit": ""}
+    if not base.get("code"): base["code"] = code
+    if not base.get("num") or base["num"] == "000": base["num"] = fb_num or str(p.get("num", "")).zfill(3)
+    if not base.get("nom"): base["nom"] = p.get("titre", code)
     cible = os.path.join(sortie, "data", code)
     os.makedirs(cible, exist_ok=True)
     for f in fichiers: shutil.copy(f, cible)
-    p = ponts.get(code, {})
-    ssps[code] = dict(base, dossier=os.path.basename(os.path.dirname(d)), fichiers=items,
+    ssps[code] = dict(base, dossier=parent_name, fichiers=items,
                       cascade=(p.get("liens", {}).get("cascade") or []))
 # SSP sans cours audité : gardés dans le manifeste pour la cascade seule
 for code, p in ponts.items():
