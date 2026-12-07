@@ -1,0 +1,141 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/Q/trans_q_s2_02.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "Q — Radioprotection & Smarter Medicine",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "f7f94f2f4445a7eb6d1cf357e7b6946b6b204324289b545e070134c3619033d9",
+    "sources": [
+      "SSMIG, Top-5 médecine interne hospitalière (2016 et révision septembre 2023), consultée le 23.11.2026",
+      "Choosing Wisely, Society of Hospital Medicine",
+      "Liste des analyses (LA) de l'OFSP",
+      "SSMIG, Top-5 hospitalière 2016 (swissinfo.ch) : prises de sang à intervalles réguliers, sondes, transfusions, alitement, sédatifs, consulté le 24.11.2026",
+      "SSMIG, Top-5 hospitalière septembre 2023 (ASSM, news), consulté le 24.11.2026",
+      "ASCP, Effective Test Utilization (Choosing Wisely) : TSH d'abord, T4 libre si anormale, consulté le 24.11.2026"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_Q-S2-02",
+      "nom": "Sobriété biologique Smarter Medicine (éviter bilans quotidiens systématiques, TSH seule en 1re intention)",
+      "liensSSP": [
+        "F2.14",
+        "G4",
+        "F2.16",
+        "F2.7",
+        "O7.18",
+        "F2.19"
+      ],
+      "defis": [
+        {
+          "id": "trans_q_s2_02__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "La TSH seule suffit en première intention chez le patient sans pathologie hypophysaire.",
+            "pourquoiFaux": "B : Ce bilan complet d'emblée n'apporte rien si la TSH est normale. C : La T4 libre seule manque de sensibilité pour la dysthyroïdie primaire. D : Les anticorps ne répondent pas à la question de la fonction thyroïdienne."
+          },
+          "sources": [
+            "SSMIG, Top-5 médecine interne hospitalière (2016 et révision septembre 2023), consultée le 23.11.2026",
+            "Choosing Wisely, Society of Hospital Medicine",
+            "Liste des analyses (LA) de l'OFSP",
+            "SSMIG, Top-5 hospitalière 2016 (swissinfo.ch) : prises de sang à intervalles réguliers, sondes, transfusions, alitement, sédatifs, consulté le 24.11.2026"
+          ],
+          "casSuisse": "À Sion, une femme de 38 ans consulte pour une fatigue ; elle n'a pas de goitre ni de traitement particulier. Quelle analyse thyroïdienne demandes-tu en première intention ?",
+          "options": [
+            "TSH seule",
+            "TSH, T3 et T4 libres",
+            "T4 libre seule",
+            "Anticorps anti-TPO",
+            "Thyroglobuline"
+          ],
+          "bonneReponse": "TSH seule"
+        },
+        {
+          "id": "trans_q_s2_02__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "Les analyses inutiles causent une anémie iatrogène, des faux positifs et des cascades d'examens.",
+            "pourquoiFaux": "1 : Vrai : le volume prélevé s'accumule au fil du séjour. 2 : Vrai : 1 − 0,95^20 vaut environ 64 %. 3 : Faux : la liste SSMIG 2023 recommande de ne pas prescrire d'antibiotique sur une CRP élevée isolée."
+          },
+          "sources": [
+            "SSMIG, Top-5 médecine interne hospitalière (2016 et révision septembre 2023), consultée le 23.11.2026",
+            "Choosing Wisely, Society of Hospital Medicine",
+            "Liste des analyses (LA) de l'OFSP",
+            "SSMIG, Top-5 hospitalière 2016 (swissinfo.ch) : prises de sang à intervalles réguliers, sondes, transfusions, alitement, sédatifs, consulté le 24.11.2026"
+          ],
+          "casSuisse": "Tu formes des internes de Bâle à la sobriété biologique. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "Les prélèvements répétés contribuent à l'anémie acquise à l'hôpital.",
+            "Avec 20 analyses indépendantes, la probabilité d'au moins une valeur hors normes dépasse 60 %.",
+            "Une CRP élevée isolée justifie à elle seule un antibiotique.",
+            "Une TSH normale exclut presque toujours une dysthyroïdie primaire."
+          ],
+          "bonneReponse": "Les prélèvements répétés contribuent à l'anémie acquise à l'hôpital."
+        },
+        {
+          "id": "trans_q_s2_02__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "Pas de bilan quotidien chez le patient stable, TSH seule en première intention.",
+            "pourquoiFaux": "On croit qu'une analyse de plus ne coûte rien, alors qu'avec 20 analyses le risque d'une valeur anormale par hasard dépasse 60 %."
+          },
+          "sources": [
+            "SSMIG, Top-5 médecine interne hospitalière (2016 et révision septembre 2023), consultée le 23.11.2026",
+            "Choosing Wisely, Society of Hospital Medicine",
+            "Liste des analyses (LA) de l'OFSP",
+            "SSMIG, Top-5 hospitalière 2016 (swissinfo.ch) : prises de sang à intervalles réguliers, sondes, transfusions, alitement, sédatifs, consulté le 24.11.2026"
+          ],
+          "situation": "Dans le service de médecine interne de l'Hôpital de Thoune, un homme de 74 ans hospitalisé pour une pneumonie va bien depuis trois jours ; pourtant, chaque matin, une prise de sang complète (formule, électrolytes, créatinine, CRP, tests hépatiques, coagulation) est prélevée « par routine ». Son hémoglobine a baissé de 132 à 118 g/L. Au même moment, une jeune collègue demande pour une patiente fatiguée « TSH, T3, T4 libres et anticorps » d'emblée. Tu dois rationaliser les demandes.",
+          "repliqueAttendue": "Tu arrêtes les bilans quotidiens du patient stable et tu ne programmes qu'un contrôle ciblé avant la sortie, parce que les prélèvements répétés contribuent à la baisse de son hémoglobine sans modifier la prise en charge ; pour la patiente fatiguée, tu demandes la TSH seule en première intention et tu n'ajoutes la T4 libre que si la TSH est anormale, parce qu'une TSH normale exclut presque toujours une dysthyroïdie primaire.",
+          "erreursAEviter": [
+            "On croit qu'une analyse de plus ne coûte rien, alors qu'avec 20 analyses le risque d'une valeur anormale par hasard dépasse 60 %.",
+            "Le premier piège consiste à cocher un « bilan d'entrée » standard sans réfléchir.",
+            "Le deuxième consiste à poursuivre des bilans quotidiens chez un patient stable."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "CRP": "La protéine C réactive reflète l'inflammation aiguë.",
+    "CT": "La tomodensitométrie produit des coupes radiologiques par rayons X.",
+    "IRM": "L'imagerie par résonance magnétique produit des images sans rayons X.",
+    "LA": "La liste des analyses fixe les analyses remboursées par la LAMal.",
+    "LAMal": "La loi fédérale sur l'assurance-maladie exige des prestations efficaces, appropriées et économiques.",
+    "OFSP": "L'Office fédéral de la santé publique pilote la santé publique.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "SSMIG": "La Société suisse de médecine interne générale publie des listes Smarter Medicine.",
+    "SSP": "Une situation de départ structure le catalogue PROFILES de l'examen fédéral.",
+    "T3": "La triiodothyronine est l'hormone thyroïdienne active.",
+    "T4": "La thyroxine est la principale hormone sécrétée par la thyroïde.",
+    "TPO": "La thyroperoxydase est l'enzyme thyroïdienne ciblée par les anticorps de la thyroïdite auto-immune.",
+    "TSH": "L'hormone thyréostimulante hypophysaire règle la production des hormones thyroïdiennes."
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/B/trans_b_s1_02.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "B — Biostatistique & EBM",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "6e25f95c8c317a5ac185ea96be2d1e3357a7bdf8408c0987f38747ec123ba623",
+    "sources": [
+      "Laupacis A, Sackett DL, Roberts RS, NNT (NEJM 1988)",
+      "Akl EA et al., présentation des risques (Cochrane 2011)",
+      "Swiss Cardiology (rosenfluh.ch, 01.2026), What is required for optimal lipid management : score AGLA pour les patients d'origine suisse, SCORE2/SCORE2-OP pour les patients venus d'ailleurs, consulté le 24.11.2026"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_B-S1-02",
+      "nom": "Risque relatif (RR), réduction absolue du risque (RAR) et NNT / NNH",
+      "liensSSP": [
+        "O4.7",
+        "O4.3",
+        "O3.4",
+        "O7.15",
+        "O4.6",
+        "F2.13"
+      ],
+      "defis": [
+        {
+          "id": "trans_b_s1_02__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "La RAR vaut 1 point ; 1/0,01 = 100 patients traités 3 ans pour éviter un AVC.",
+            "pourquoiFaux": "A : Ce chiffre correspond à 1/0,04, pas à la RAR. B : Ce chiffre correspond à 1/0,03. D : Ce chiffre ne correspond à aucun calcul pertinent."
+          },
+          "sources": [
+            "Laupacis A, Sackett DL, Roberts RS, NNT (NEJM 1988)",
+            "Akl EA et al., présentation des risques (Cochrane 2011)",
+            "Swiss Cardiology (rosenfluh.ch, 01.2026), What is required for optimal lipid management : score AGLA pour les patients d'origine suisse, SCORE2/SCORE2-OP pour les patients venus d'ailleurs, consulté le 24.11.2026"
+          ],
+          "casSuisse": "À Lausanne, une étude montre un risque d'AVC de 4 % sous placebo et de 3 % sous traitement en 3 ans. Quel est le NNT ?",
+          "options": [
+            "25",
+            "33",
+            "100",
+            "300",
+            "4"
+          ],
+          "bonneReponse": "100"
+        },
+        {
+          "id": "trans_b_s1_02__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "Les mesures absolues traduisent le bénéfice réel pour le patient, alors que les mesures relatives l'exagèrent quand le risque de base est faible.",
+            "pourquoiFaux": "1 : Vrai : NNT = 1 / RAR. 2 : Vrai : la RAR augmente avec le risque de base. 3 : Faux : un NNT n'a de sens qu'avec sa durée."
+          },
+          "sources": [
+            "Laupacis A, Sackett DL, Roberts RS, NNT (NEJM 1988)",
+            "Akl EA et al., présentation des risques (Cochrane 2011)",
+            "Swiss Cardiology (rosenfluh.ch, 01.2026), What is required for optimal lipid management : score AGLA pour les patients d'origine suisse, SCORE2/SCORE2-OP pour les patients venus d'ailleurs, consulté le 24.11.2026"
+          ],
+          "casSuisse": "Tu enseignes les mesures d'effet à Fribourg. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "Le NNT vaut l'inverse de la réduction absolue du risque.",
+            "Une même réduction relative donne un NNT plus bas chez un patient à haut risque.",
+            "Le NNT n'a pas besoin de mention de durée.",
+            "L'odds ratio exagère le risque relatif quand l'événement est fréquent."
+          ],
+          "bonneReponse": "Le NNT vaut l'inverse de la réduction absolue du risque."
+        },
+        {
+          "id": "trans_b_s1_02__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "NNT = 1 / RAR, toujours avec la durée, et toujours face au NNH.",
+            "pourquoiFaux": "On présente une réduction relative de 50 % comme un bénéfice majeur, alors qu'elle peut correspondre à un seul point de pourcentage."
+          },
+          "sources": [
+            "Laupacis A, Sackett DL, Roberts RS, NNT (NEJM 1988)",
+            "Akl EA et al., présentation des risques (Cochrane 2011)",
+            "Swiss Cardiology (rosenfluh.ch, 01.2026), What is required for optimal lipid management : score AGLA pour les patients d'origine suisse, SCORE2/SCORE2-OP pour les patients venus d'ailleurs, consulté le 24.11.2026"
+          ],
+          "situation": "Au cabinet de Bâle, un homme de 62 ans en bonne santé, sans antécédent cardiovasculaire, apporte une publicité qui affirme qu'un nouveau médicament « réduit de 50 % le risque d'infarctus ». Dans l'étude, le risque d'infarctus à 5 ans passait de 2 % sous placebo à 1 % sous traitement, et 3 % des patients traités présentaient des douleurs musculaires gênantes contre 1 % sous placebo. Il te demande s'il doit le prendre.",
+          "repliqueAttendue": "Tu expliques au patient que la réduction « de 50 % » correspond à un passage de 2 % à 1 % en 5 ans : il faut traiter 100 personnes pendant 5 ans pour éviter un infarctus, alors qu'une personne sur 50 subit des douleurs musculaires dues au traitement ; tu l'aides à décider selon son risque personnel et ses préférences, parce que les chiffres absolus montrent un bénéfice modeste que la publicité masquait.",
+          "erreursAEviter": [
+            "On présente une réduction relative de 50 % comme un bénéfice majeur, alors qu'elle peut correspondre à un seul point de pourcentage.",
+            "Le premier piège consiste à présenter seulement la réduction relative.",
+            "Le deuxième consiste à oublier la durée du NNT."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "AGLA": "Le score du Groupe de travail Lipides et Athérosclérose estime le risque cardiovasculaire en Suisse.",
+    "ASSM": "L'Académie suisse des sciences médicales publie des directives médico-éthiques.",
+    "AVC": "L'accident vasculaire cérébral interrompt brutalement la circulation d'une partie du cerveau.",
+    "ESC": "L'European Society of Cardiology publie les recommandations européennes de cardiologie.",
+    "NNH": "Le nombre nécessaire pour nuire indique combien de patients traiter pour provoquer un effet indésirable.",
+    "NNT": "Le nombre de patients à traiter indique combien de patients traiter pour éviter un événement.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "RAR": "La réduction absolue du risque mesure la différence entre deux risques.",
+    "RR": "Le risque relatif rapporte le risque du groupe traité à celui du groupe contrôle.",
+    "RRR": "La réduction relative du risque vaut 1 moins le risque relatif.",
+    "RS": "Recueil systématique du droit fédéral suisse (Fedlex).",
+    "SCORE2": "Ce score de l'ESC estime le risque cardiovasculaire à 10 ans.",
+    "SSP": "Une situation de départ structure le catalogue PROFILES de l'examen fédéral."
+  }
+}

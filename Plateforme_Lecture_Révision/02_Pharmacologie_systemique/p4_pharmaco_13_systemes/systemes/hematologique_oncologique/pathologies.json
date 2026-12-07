@@ -1,0 +1,133 @@
+{
+  "_meta": {
+    "systeme": "hematologique_oncologique",
+    "date": "2026-12-07",
+    "producteur": "build_pharmaco_13_systemes.py (0-token, croisé AIPS Swissmedic)",
+    "source_structures_locale": true,
+    "politique_sources": "Posologies AIPS Swissmedic / SwissPedDose ; stratégies 100 % suisses (HUG, CHUV, Insel, USZ, USB, sociétés savantes suisses, OFSP).",
+    "police": "Atkinson Hyperlegible Next",
+    "italique": false
+  },
+  "pathologies": [
+    {
+      "id": "r_sang_et_hemostase__globules_rouges__degeneratif__anemies_carentielles",
+      "slug": "anemies_carentielles",
+      "nom": "Anémies carentielles (fer et vitamine B12)",
+      "parent": "r_sang_et_hemostase__globules_rouges__degeneratif",
+      "systeme": "hematologique_oncologique",
+      "bulle": {
+        "def": "Les anémies carentielles résultent d'un déficit en fer (microcytaire) ou en vitamine B12/folates (macrocytaire mégaloblastique).",
+        "pourquoi": "Elles se rangent sur la lignée érythrocytaire par défaut de substrat nécessaire à l'érythropoïèse.",
+        "confusion": "Une anémie microcytaire peut aussi révéler une thalassémie ; la ferritine et le bilan martial tranchent.",
+        "retenir": "Le fer IV corrige rapidement la carence martiale en cas de malabsorption ou d'échec oral ; la vitamine B12 corrige l'anémie et protège le système nerveux."
+      },
+      "source": "Posologies : AIPS Swissmedic (export officiel Refdata/SIMIS). Stratégie : Société Suisse d'Hématologie (SSH) et HUG Médecine de premier recours.",
+      "axes": [
+        {
+          "axeId": "anemies_carentielles__f_reconstituer_reserves_fer",
+          "nom": "Reconstituer les réserves martiales",
+          "but": "Cet axe restaure rapidement la ferritine et l'hémoglobine.",
+          "classes": [
+            {
+              "classeId": "hematologique_oncologique__anemies_carentielles__fer_iv",
+              "nom": "Fer intraveineux (carboxymaltose ferrique)",
+              "mecanisme": "Cette classe s'emploie en cas d'intolérance orale, malabsorption ou ICFEr.",
+              "cibleBiochimique": "Érythropoïèse et stock réticulo-endothélial",
+              "indications": [
+                "Anémies carentielles (fer et vitamine B12)"
+              ],
+              "molecules": [
+                "fer_carboxymaltose"
+              ]
+            }
+          ]
+        },
+        {
+          "axeId": "anemies_carentielles__f_corriger_carence_b12",
+          "nom": "Corriger la carence en cobalamine",
+          "but": "Cet axe normalise la synthèse de l'ADN médullaire et stoppe la neuropathie.",
+          "classes": [
+            {
+              "classeId": "hematologique_oncologique__anemies_carentielles__cobalamines",
+              "nom": "Vitamine B12 (cyanocobalamine / hydroxocobalamine)",
+              "mecanisme": "Cette classe s'administre par voie IM en cas de malabsorption ou d'atteinte neurologique.",
+              "cibleBiochimique": "Métabolisme folates-ADN et myéline",
+              "indications": [
+                "Anémies carentielles (fer et vitamine B12)"
+              ],
+              "molecules": [
+                "vitamine_b12"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r_sang_et_hemostase__moelle_osseuse__tumoral__neutropenie_febrile_support",
+      "slug": "neutropenie_febrile_support",
+      "nom": "Neutropénie fébrile et soins de support en oncologie",
+      "parent": "r_sang_et_hemostase__moelle_osseuse__tumoral",
+      "systeme": "hematologique_oncologique",
+      "bulle": {
+        "def": "La neutropénie fébrile (neutrophiles < 0,5 G/l avec fièvre >= 38,3 °C) est une urgence vitale post-chimiothérapie exposant au choc septique.",
+        "pourquoi": "Elle se range en « Tumoral » parce qu'elle complique directement les chimiothérapies anticancéreuses.",
+        "confusion": "L'absence de foyer clinique ne rassure jamais chez le patient neutropénique qui ne peut former de pus.",
+        "retenir": "L'antibiothérapie IV antipyocyanique dans l'heure (pipéracilline-tazobactam), la prophylaxie par G-CSF et l'antiémèse par ondansétron sécurisent les cycles."
+      },
+      "source": "Posologies : AIPS Swissmedic (export officiel Refdata/SIMIS). Stratégie : Société Suisse d'Oncologie Médicale (SSOM) et SSI.",
+      "axes": [
+        {
+          "axeId": "neutropenie_febrile_support__f_couvrir_urgence_infectieuse",
+          "nom": "Couvrir immédiatement le sepsis neutropénique",
+          "but": "Cet axe traite d'emblée Pseudomonas aeruginosa et les bacilles à Gram négatif.",
+          "classes": [
+            {
+              "classeId": "hematologique_oncologique__neutropenie_febrile_support__betalactamines_antipyocyaniques",
+              "nom": "Pénicillines antipyocyaniques protégées",
+              "mecanisme": "Cette classe s'administre dans l'heure suivant les hémocultures.",
+              "cibleBiochimique": "Paroi bactérienne large spectre",
+              "indications": [
+                "Neutropénie fébrile et soins de support en oncologie"
+              ],
+              "molecules": [
+                "piperacilline_tazobactam"
+              ]
+            }
+          ]
+        },
+        {
+          "axeId": "neutropenie_febrile_support__f_soutenir_moelle_et_tolerance",
+          "nom": "Soutenir la moelle et prévenir les vomissements",
+          "but": "Cet axe raccourcit la neutropénie et améliore la tolérance de la chimiothérapie.",
+          "classes": [
+            {
+              "classeId": "hematologique_oncologique__neutropenie_febrile_support__gcsf",
+              "nom": "Facteurs de croissance granulocytaires (G-CSF)",
+              "mecanisme": "Cette classe stimule la maturation médullaire des neutrophiles.",
+              "cibleBiochimique": "Récepteurs G-CSF médullaires",
+              "indications": [
+                "Neutropénie fébrile et soins de support en oncologie"
+              ],
+              "molecules": [
+                "filgrastim"
+              ]
+            },
+            {
+              "classeId": "hematologique_oncologique__neutropenie_febrile_support__setrons",
+              "nom": "Antagonistes sérotoninergiques 5-HT3 (sétrons)",
+              "mecanisme": "Cette classe prévient les nausées et vomissements aigus chimio-induits.",
+              "cibleBiochimique": "Récepteurs 5-HT3",
+              "indications": [
+                "Neutropénie fébrile et soins de support en oncologie"
+              ],
+              "molecules": [
+                "ondansetron"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

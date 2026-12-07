@@ -1,0 +1,134 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/D/trans_d_s2_03.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "D — Digitalisation & Cybersanté",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "2c97ecbdcc46ed917ff13f227a485912d46f7446cba5336854aada62821c2728",
+    "sources": [
+      "IG eMediplan, spécifications eMediplan (consultées le 23.11.2026)",
+      "HL7 International, FHIR R4 ; eHealth Suisse, formats d'échange CH EPR",
+      "OMS, Medication Without Harm, 3e défi mondial pour la sécurité des patients, 2017",
+      "Sécurité des patients Suisse, programme pilote « progress! La sécurité de la médication aux interfaces »"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_D-S2-03",
+      "nom": "Interopérabilité (eMediplan, FHIR/HL7) et réduction des erreurs de médication aux transitions",
+      "liensSSP": [
+        "O3.4",
+        "O7.22",
+        "O7.15",
+        "S7.1"
+      ],
+      "defis": [
+        {
+          "id": "trans_d_s2_03__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "Le croisement de sources détecte omissions, doublons et erreurs de dose. La liste de remboursement ne reflète pas la prise réelle. Le délai expose à des omissions ou à des doublons dès l'admission.",
+            "pourquoiFaux": "A : La lettre peut être dépassée ou fausse. C : Le patient oublie souvent des médicaments, surtout les gouttes et les patchs."
+          },
+          "sources": [
+            "IG eMediplan, spécifications eMediplan (consultées le 23.11.2026)",
+            "HL7 International, FHIR R4 ; eHealth Suisse, formats d'échange CH EPR",
+            "OMS, Medication Without Harm, 3e défi mondial pour la sécurité des patients, 2017",
+            "Sécurité des patients Suisse, programme pilote « progress! La sécurité de la médication aux interfaces »"
+          ],
+          "casSuisse": "À Sion, à l'admission d'un patient de 78 ans polymédiqué, comment établis-tu la meilleure liste de médicaments ?",
+          "options": [
+            "Tu recopies la dernière lettre de sortie",
+            "Tu croises au moins deux sources (patient, boîtes, pharmacie, médecin traitant, DEP)",
+            "Tu demandes seulement au patient",
+            "Tu te fies à la liste de l'assureur",
+            "Tu attends la visite du lendemain"
+          ],
+          "bonneReponse": "Tu croises au moins deux sources (patient, boîtes, pharmacie, médecin traitant, DEP)"
+        },
+        {
+          "id": "trans_d_s2_03__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "Chaque acteur possède une liste différente, et les transitions concentrent les erreurs graves.",
+            "pourquoiFaux": "1 : Vrai : FHIR est la norme moderne de HL7. 2 : Vrai : le code QR permet l'import sans ressaisie. 3 : Faux : une liste fausse transmise électroniquement reste fausse."
+          },
+          "sources": [
+            "IG eMediplan, spécifications eMediplan (consultées le 23.11.2026)",
+            "HL7 International, FHIR R4 ; eHealth Suisse, formats d'échange CH EPR",
+            "OMS, Medication Without Harm, 3e défi mondial pour la sécurité des patients, 2017",
+            "Sécurité des patients Suisse, programme pilote « progress! La sécurité de la médication aux interfaces »"
+          ],
+          "casSuisse": "À Genève, tu expliques l'interopérabilité à une équipe. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "FHIR est une norme d'échange de données de santé fondée sur des ressources web.",
+            "L'eMediplan contient un code QR lisible par la machine.",
+            "L'échange électronique supprime toute erreur de médication.",
+            "L'interopérabilité sémantique exige un vocabulaire commun."
+          ],
+          "bonneReponse": "FHIR est une norme d'échange de données de santé fondée sur des ressources web."
+        },
+        {
+          "id": "trans_d_s2_03__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "Le médecin croise au moins deux sources, explique chaque changement et partage un plan unique, par exemple l'eMediplan.",
+            "pourquoiFaux": "On confond liste de médicaments et plan de médication, qui ajoute horaires, indications et changements."
+          },
+          "sources": [
+            "IG eMediplan, spécifications eMediplan (consultées le 23.11.2026)",
+            "HL7 International, FHIR R4 ; eHealth Suisse, formats d'échange CH EPR",
+            "OMS, Medication Without Harm, 3e défi mondial pour la sécurité des patients, 2017",
+            "Sécurité des patients Suisse, programme pilote « progress! La sécurité de la médication aux interfaces »"
+          ],
+          "situation": "À Aarau, une femme de 81 ans sort de l'hôpital après une décompensation cardiaque ; la lettre de sortie liste neuf médicaments, mais le plan papier qu'elle apporte à son médecin de famille en compte onze, et la pharmacie possède une troisième liste. Deux semaines plus tard, elle prend à la fois l'ancien et le nouveau diurétique et chute. Tu dois décider comment sécuriser la transmission de sa médication.",
+          "repliqueAttendue": "Le médecin de famille réconcilie la médication en croisant la lettre de sortie, le plan papier, la liste de la pharmacie et les boîtes de la patiente, supprime le doublon de diurétique, établit un eMediplan unique avec code QR qu'il partage avec la pharmacie et dépose dans le DEP, explique chaque changement à la patiente et à sa fille, et se désigne comme responsable de la liste.",
+          "erreursAEviter": [
+            "On confond liste de médicaments et plan de médication, qui ajoute horaires, indications et changements.",
+            "Le premier piège consiste à recopier la liste du dossier précédent sans la vérifier.",
+            "Le deuxième consiste à confondre une liste de médicaments avec un plan de médication, qui inclut horaires, indications et changements."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "CH EPR": "Ce terme désigne les spécifications suisses d'échange pour le dossier électronique du patient.",
+    "DEP": "Le dossier électronique du patient rassemble des documents de santé partagés.",
+    "EMS": "L'établissement médico-social héberge des personnes âgées dépendantes.",
+    "FHIR": "Fast Healthcare Interoperability Resources est la norme HL7 moderne fondée sur des ressources web.",
+    "HL7": "Health Level Seven est une famille de normes d'échange de données de santé.",
+    "OMS": "L'Organisation mondiale de la santé coordonne la santé publique internationale.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "QR": "Le code QR (Quick Response) est un code-barres en deux dimensions.",
+    "SSP": "Une situation de départ (Situation as Starting Point) structure le catalogue PROFILES de l'examen fédéral.",
+    "eMediplan": "Ce format suisse de plan de médication contient un code QR lisible par les logiciels."
+  }
+}

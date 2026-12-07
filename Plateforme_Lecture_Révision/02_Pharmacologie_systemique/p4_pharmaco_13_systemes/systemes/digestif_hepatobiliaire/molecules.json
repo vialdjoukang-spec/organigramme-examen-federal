@@ -1,0 +1,609 @@
+{
+  "_meta": {
+    "systeme": "digestif_hepatobiliaire",
+    "date": "2026-12-07",
+    "producteur": "build_pharmaco_13_systemes.py (0-token, croisé AIPS Swissmedic)",
+    "source_structures_locale": true,
+    "politique_sources": "Posologies AIPS Swissmedic / SwissPedDose ; stratégies 100 % suisses (HUG, CHUV, Insel, USZ, USB, sociétés savantes suisses, OFSP).",
+    "police": "Atkinson Hyperlegible Next",
+    "italique": false
+  },
+  "glossaire": {
+    "AIPS": "L'AIPS désigne l'Information professionnelle officielle des médicaments publiée par Swissmedic (Refdata/SIMIS).",
+    "DCI": "La dénomination commune internationale (DCI) identifie le principe actif indépendamment du nom de marque suisse.",
+    "DFG": "Le débit de filtration glomérulaire (DFG) estime la fonction rénale en ml/min/1,73 m² pour adapter les posologies.",
+    "ClCr": "La clairance de la créatinine (ClCr) estime l'élimination rénale d'un médicament selon la formule de Cockcroft-Gault.",
+    "Child-Pugh": "Le score de Child-Pugh classe la gravité d'une cirrhose hépatique en stades A, B ou C pour guider l'adaptation posologique.",
+    "CYP": "Les cytochromes P450 (CYP) sont des enzymes hépatiques qui métabolisent de nombreux médicaments et causent des interactions.",
+    "ICFEr": "L'insuffisance cardiaque à fraction d'éjection réduite (ICFEr) correspond à une FEVG inférieure ou égale à 40 %.",
+    "FEVG": "La fraction d'éjection ventriculaire gauche (FEVG) mesure le pourcentage de sang éjecté par le ventricule gauche à chaque battement.",
+    "BPCO": "La bronchopneumopathie chronique obstructive (BPCO) associe une obstruction bronchique persistante et un déclin ventilatoire.",
+    "CSI": "Les corticostéroïdes inhalés (CSI) réduisent localement l'inflammation bronchique dans l'asthme et certaines BPCO.",
+    "SABA": "Les bêta-2-agonistes à courte durée d'action (SABA) assurent une bronchodilatation rapide en traitement de secours.",
+    "LABA": "Les bêta-2-agonistes à longue durée d'action (LABA) maintiennent une bronchodilatation prolongée sur 12 à 24 heures.",
+    "LAMA": "Les anticholinergiques muscariniques à longue durée d'action (LAMA) bloquent les récepteurs M3 bronchiques de façon prolongée.",
+    "IPP": "Les inhibiteurs de la pompe à protons (IPP) bloquent de manière irréversible la pompe H+/K+-ATPase des cellules pariétales gastriques.",
+    "MICI": "Les maladies inflammatoires chroniques de l'intestin (MICI) regroupent la maladie de Crohn et la rectocolite hémorragique.",
+    "ISRS": "Les inhibiteurs sélectifs de la recapture de la sérotonine (ISRS) augmentent la disponibilité synaptique de la sérotonine.",
+    "IRSN": "Les inhibiteurs de la recapture de la sérotonine et de la noradrénaline (IRSN) renforcent la neurotransmission monoaminergique.",
+    "AINS": "Les anti-inflammatoires non stéroïdiens (AINS) inhibent les cyclo-oxygénases COX-1 et COX-2 pour réduire douleur et inflammation.",
+    "DMARD": "Les traitements de fond antirhumatismaux (DMARD) freinent la destruction articulaire dans la polyarthrite rhumatoïde.",
+    "HbA1c": "L'hémoglobine glyquée (HbA1c) reflète l'équilibre glycémique moyen sur les deux à trois derniers mois.",
+    "SGLT2": "Le cotransporteur sodium-glucose de type 2 (SGLT2) assure la réabsorption rénale du glucose dans le tubule proximal.",
+    "GLP-1": "Le glucagon-like peptide-1 (GLP-1) stimule la sécrétion d'insuline glucose-dépendante et ralentit la vidange gastrique.",
+    "TSH": "La thyréostimuline (TSH) hypophysaire régule la sécrétion des hormones thyroïdiennes T4 et T3.",
+    "QT": "L'intervalle QT sur l'électrocardiogramme mesure la durée de dépolarisation et de repolarisation ventriculaire.",
+    "BAV": "Le bloc auriculo-ventriculaire (BAV) traduit un ralentissement ou une interruption de la conduction entre oreillettes et ventricules.",
+    "PAS": "La pression artérielle systolique (PAS) représente la pression maximale exercée dans les artères lors de la contraction cardiaque.",
+    "AVC": "L'accident vasculaire cérébral (AVC) correspond à un déficit neurologique focal aigu d'origine ischémique ou hémorragique.",
+    "AOD": "Les anticoagulants oraux directs (AOD) inhibent sélectivement le facteur Xa ou la thrombine sans contrôle INR systématique.",
+    "HBPM": "Les héparines de bas poids moléculaire (HBPM) potentialisent l'antithrombine avec une activité principalement anti-Xa.",
+    "HNF": "L'héparine non fractionnée (HNF) potentialise l'antithrombine contre la thrombine et le facteur Xa avec suivi du TCA.",
+    "VEMS": "Le volume expiratoire maximal par seconde (VEMS) quantifie l'obstruction bronchique lors d'une spirométrie.",
+    "CRP": "La protéine C réactive (CRP) est un marqueur biologique sensible d'inflammation aiguë ou d'infection bactérienne.",
+    "SRO": "Les sels de réhydratation orale (SRO) corrigent les pertes hydriques et électrolytiques lors d'une gastro-entérite.",
+    "TDAH": "Le trouble du déficit de l'attention avec ou sans hyperactivité (TDAH) associe inattention, impulsivité et agitation motrice.",
+    "BMR": "Les bactéries multirésistantes (BMR) résistent à plusieurs classes d'antibiotiques et exigent une antibiothérapie ciblée.",
+    "SwissPedDose": "SwissPedDose est la base nationale suisse harmonisée de posologies pédiatriques mandatée par l'OFSP.",
+    "OFSP": "L'Office fédéral de la santé publique (OFSP) édicte les recommandations sanitaires et vaccinales fédérales en Suisse.",
+    "VIT DIT CAFÉ": "VIT DIT CAFÉ classe les atteintes en dix familles : Vasculaire, Infectieux, Traumatique, Dégénératif, Inflammatoire, Tumoral, Congénital, Auto-immun, Fonctionnel et Endocrinien.",
+    "HTA": "L'hypertension artérielle (HTA) désigne une élévation chronique de la pression artérielle au-delà des seuils suisses.",
+    "TSV": "La tachycardie supraventriculaire (TSV) naît au-dessus des ventricules, souvent par réentrée intranodale.",
+    "SCA": "Le syndrome coronarien aigu (SCA) regroupe l'angor instable et l'infarctus du myocarde avec ou sans sus-décalage ST.",
+    "EP": "L'embolie pulmonaire (EP) résulte de l'obstruction aiguë d'une artère pulmonaire par un embole généralement fibrino-cruorique.",
+    "TVP": "La thrombose veineuse profonde (TVP) correspond à la formation d'un caillot dans une veine profonde, le plus souvent des membres inférieurs.",
+    "FA": "La fibrillation auriculaire (FA) est une arythmie supraventriculaire caractérisée par une activation atriale chaotique.",
+    "IRC": "L'insuffisance rénale chronique (IRC) traduit une baisse persistante du DFG ou une atteinte structurelle rénale durant plus de trois mois.",
+    "HBP": "L'hyperplasie bénigne de la prostate (HBP) correspond à une augmentation non cancéreuse du volume prostatique gênant la miction.",
+    "VIH": "Le virus de l'immunodéficience humaine (VIH) détruit progressivement les lymphocytes T CD4 sans traitement antirétroviral.",
+    "VHB": "Le virus de l'hépatite B (VHB) infecte les hépatocytes et expose au risque de cirrhose et de carcinome hépatocellulaire.",
+    "HSV": "Le virus Herpès simplex (HSV) provoque des lésions vésiculeuses récidivantes cutanéo-muqueuses ou des atteintes viscérales.",
+    "PIO": "La pression intraoculaire (PIO) reflète l'équilibre entre production et drainage de l'humeur aqueuse dans l'œil.",
+    "OMA": "L'otite moyenne aiguë (OMA) est une infection aiguë de l'oreille moyenne fréquente chez le jeune enfant.",
+    "HPP": "L'hémorragie du post-partum (HPP) désigne une perte sanguine excessive après l'accouchement nécessitant une prise en charge immédiate.",
+    "INR": "Le rapport international normalisé (INR) standardise la mesure du temps de prothrombine sous antivitamines K.",
+    "TCA": "Le temps de céphaline activée (TCA) surveille l'anticoagulation par héparine non fractionnée.",
+    "AOMI": "L'artériopathie oblitérante des membres inférieurs (AOMI) réduit le flux artériel périphérique par athérosclérose."
+  },
+  "elements": [
+    {
+      "id": "acide_ursodesoxycholique",
+      "dci": "acide ursodésoxycholique",
+      "marque": "Ursofalk®",
+      "systeme": "digestif_hepatobiliaire",
+      "mecanisme": "L'acide ursodésoxycholique remplace les acides biliaires hydrophobes toxiques, protège les cholangiocytes et diminue la saturation biliaire en cholestérol.",
+      "posologie": [
+        {
+          "situation": "Cholangite biliaire primitive",
+          "dose": "13 à 15 mg/kg/j répartis en 2 à 3 prises au cours des repas.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 42782 (Ursofalk® Capsules/suspension, MAJ 2025-04-29)",
+          "verifie": true
+        },
+        {
+          "situation": "Dissolution de calculs cholestéroliques radiotransparents",
+          "dose": "10 mg/kg/j le soir au coucher.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 42782 (Ursofalk® Capsules/suspension, MAJ 2025-04-29)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Surveiller les enzymes hépatiques tous les mois pendant les 3 premiers mois.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 42782 (Ursofalk® Capsules/suspension, MAJ 2025-04-29)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale n'est exigée.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 42782 (Ursofalk® Capsules/suspension, MAJ 2025-04-29)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Cholécystite aiguë, angiocholite ou obstruction complète des voies biliaires",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 42782 (Ursofalk® Capsules/suspension, MAJ 2025-04-29)",
+          "verifie": true
+        },
+        {
+          "texte": "Calculs biliaires calcifiés radio-opaques",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 42782 (Ursofalk® Capsules/suspension, MAJ 2025-04-29)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Selles pâteuses ou diarrhée modérée",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 42782 (Ursofalk® Capsules/suspension, MAJ 2025-04-29)",
+          "verifie": true
+        },
+        {
+          "texte": "Calcification rare de calculs biliaires",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 42782 (Ursofalk® Capsules/suspension, MAJ 2025-04-29)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Cholestyramine et antiacides à l'aluminium : ils lient le médicament dans l'intestin et imposent un délai de 2 heures",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 42782 (Ursofalk® Capsules/suspension, MAJ 2025-04-29)",
+          "verifie": true
+        }
+      ],
+      "piege": "La cholécystectomie reste le traitement de référence de la lithiase biliaire symptomatique ; l'acide ursodésoxycholique ne remplace pas la chirurgie.",
+      "confusion": "Son indication majeure fondée sur les preuves est la cholangite biliaire primitive et non la colique hépatique aiguë.",
+      "sources": [
+        {
+          "produit": "Ursofalk® Capsules/suspension",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "42782",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/23eeb63f0904479383f9e0c78252ed34-fr.html",
+          "miseAJour": "2025-04-29",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Ursofalk® 500 mg Comprimés pelliculés",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "60812",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/67de70e94e4145c28dac5a5fe44f768b-fr.html",
+          "miseAJour": "2025-04-29",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "infliximab",
+      "dci": "infliximab",
+      "marque": "Remicade® / Remsima®",
+      "systeme": "digestif_hepatobiliaire",
+      "mecanisme": "L'infliximab est un anticorps monoclonal chimérique qui neutralise le TNF-alpha soluble et membranaire pour éteindre l'inflammation muqueuse.",
+      "posologie": [
+        {
+          "situation": "Maladie de Crohn ou RCH modérée à sévère",
+          "dose": "5 mg/kg IV aux semaines 0, 2 et 6 en induction, puis toutes les 8 semaines en entretien.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55184 (Remicade®, MAJ 2025-08-19)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Surveiller les transaminases et dépister l'hépatite B avant l'instauration.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55184 (Remicade®, MAJ 2025-08-19)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale n'est requise.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55184 (Remicade®, MAJ 2025-08-19)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Tuberculose active ou infection bactérienne sévère non contrôlée",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55184 (Remicade®, MAJ 2025-08-19)",
+          "verifie": true
+        },
+        {
+          "texte": "Insuffisance cardiaque modérée à sévère (NYHA III-IV)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55184 (Remicade®, MAJ 2025-08-19)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Réactions à la perfusion et infections opportunistes (réactivation tuberculeuse)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55184 (Remicade®, MAJ 2025-08-19)",
+          "verifie": true
+        },
+        {
+          "texte": "Apparition d'anticorps anti-infliximab réduisant l'efficacité",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55184 (Remicade®, MAJ 2025-08-19)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Vaccins vivants atténués : ils sont contre-indiqués sous anti-TNF",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55184 (Remicade®, MAJ 2025-08-19)",
+          "verifie": true
+        },
+        {
+          "texte": "Autres biothérapies immunosuppressives : cumul du risque infectieux",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55184 (Remicade®, MAJ 2025-08-19)",
+          "verifie": true
+        }
+      ],
+      "piege": "Un bilan pré-thérapeutique incluant dépistage de la tuberculose latente (IGRA) et sérologie VHB est obligatoire avant la première perfusion.",
+      "confusion": "Contrairement à l'adalimumab administré en sous-cutané, l'infliximab s'administre en perfusion intraveineuse (ou relais SC dédié).",
+      "sources": [
+        {
+          "produit": "Remicade®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "55184",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/971f19e2115d49c59ed0a0a0611a0530-fr.html",
+          "miseAJour": "2025-08-19",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Remicade®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "68736",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/1edd125176f9460c9cbc55fa1e2f3e8f-fr.html",
+          "miseAJour": "2025-11-22",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "lactulose",
+      "dci": "lactulose",
+      "marque": "Duphalac®",
+      "systeme": "digestif_hepatobiliaire",
+      "mecanisme": "Le lactulose est un disaccharide osmotique non absorbé que la flore colique acidifie, piégeant l'ammoniac sous forme d'ammonium éliminé dans les selles.",
+      "posologie": [
+        {
+          "situation": "Constipation chronique",
+          "dose": "15 à 30 ml/j par voie orale, à adapter selon la consistance des selles.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 32894 (Duphalac®, MAJ 2025-07-01)",
+          "verifie": true
+        },
+        {
+          "situation": "Encéphalopathie hépatique",
+          "dose": "30 à 45 ml 3 à 4×/j afin d'obtenir 2 à 3 selles molles quotidiennes.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 32894 (Duphalac®, MAJ 2025-07-01)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Indiqué spécifiquement dans l'encéphalopathie hépatique sans réduction de dose.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 32894 (Duphalac®, MAJ 2025-07-01)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale n'est nécessaire.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 32894 (Duphalac®, MAJ 2025-07-01)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Occlusion intestinale ou risque de perforation digestive",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 32894 (Duphalac®, MAJ 2025-07-01)",
+          "verifie": true
+        },
+        {
+          "texte": "Galactosémie congénitale",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 32894 (Duphalac®, MAJ 2025-07-01)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Ballonnements, flatulences et crampes abdominales en début de traitement",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 32894 (Duphalac®, MAJ 2025-07-01)",
+          "verifie": true
+        },
+        {
+          "texte": "Diarrhée et déshydratation hypernatrémique en cas de surdosage",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 32894 (Duphalac®, MAJ 2025-07-01)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Antibiotiques à large spectre non absorbés : ils peuvent réduire la fermentation colique du lactulose",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 32894 (Duphalac®, MAJ 2025-07-01)",
+          "verifie": true
+        }
+      ],
+      "piege": "Un surdosage provoque une déshydratation qui aggrave paradoxalement l'encéphalopathie hépatique.",
+      "confusion": "Dans la cirrhose, le lactulose sert à abaisser l'ammoniémie et non seulement à traiter la constipation.",
+      "sources": [
+        {
+          "produit": "Duphalac®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "32894",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/5dc918d4c0ea4013ad4633b4d6ffbf93-fr.html",
+          "miseAJour": "2025-07-01",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Gatinar® Sirop",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "37585",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/cb83ea9e4ea3492bbda3a983b6367324-fr.html",
+          "miseAJour": "2025-10-31",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "mesalazine",
+      "dci": "mésalazine",
+      "marque": "Pentasa® / Asacol®",
+      "systeme": "digestif_hepatobiliaire",
+      "mecanisme": "La mésalazine (5-ASA) exerce un effet anti-inflammatoire topique sur la muqueuse colique en inhibant les prostaglandines et leucotriènes.",
+      "posologie": [
+        {
+          "situation": "Poussée légère à modérée de rectocolite hémorragique",
+          "dose": "2 à 4 g/j par voie orale, associés à une forme rectale (suppositoire ou lavement 1 g/j).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47502 (Pentasa®, MAJ 2026-02-19)",
+          "verifie": true
+        },
+        {
+          "situation": "Maintien de la rémission",
+          "dose": "1,5 à 2 g/j en prise unique quotidienne.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47502 (Pentasa®, MAJ 2026-02-19)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Prudence et suivi des transaminases en cas d'atteinte hépatique.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47502 (Pentasa®, MAJ 2026-02-19)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Contre-indiquée si l'insuffisance rénale est sévère ; contrôler la créatinine avant puis régulièrement pendant le traitement.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47502 (Pentasa®, MAJ 2026-02-19)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypersensibilité aux salicylés",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47502 (Pentasa®, MAJ 2026-02-19)",
+          "verifie": true
+        },
+        {
+          "texte": "Insuffisance rénale ou hépatique sévère",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47502 (Pentasa®, MAJ 2026-02-19)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Néphrite interstitielle chronique rare mais réversible si détectée tôt",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47502 (Pentasa®, MAJ 2026-02-19)",
+          "verifie": true
+        },
+        {
+          "texte": "Céphalées, douleurs abdominales et pancréatite aiguë rare",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47502 (Pentasa®, MAJ 2026-02-19)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Azathioprine ou 6-mercaptopurine : le risque de myélosuppression augmente",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47502 (Pentasa®, MAJ 2026-02-19)",
+          "verifie": true
+        }
+      ],
+      "piege": "Une diarrhée paradoxale fébrile dans les premières semaines peut traduire une intolérance aiguë à la mésalazine plutôt qu'une poussée de MICI.",
+      "confusion": "La mésalazine est le traitement de référence de la rectocolite hémorragique, mais son efficacité reste limitée dans la maladie de Crohn.",
+      "sources": [
+        {
+          "produit": "Pentasa®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "47502",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/ddd9ed2189ff4e62b650cc86f305db99-fr.html",
+          "miseAJour": "2026-02-19",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Pentasa® Suppositoires/Lavements",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "50725",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/b1b90d9361b041579fbe32b4a938135c-fr.html",
+          "miseAJour": "2025-09-18",
+          "consulte": "2026-12-07",
+          "typeDocument": "PIL",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "omeprazole",
+      "dci": "oméprazole",
+      "marque": "Antramups®",
+      "systeme": "digestif_hepatobiliaire",
+      "mecanisme": "L'oméprazole bloque de façon irréversible la pompe H+/K+-ATPase des cellules pariétales gastriques, ce qui supprime la sécrétion acide.",
+      "posologie": [
+        {
+          "situation": "Reflux gastro-œsophagien symptomatique",
+          "dose": "20 mg 1×/j le matin 30 minutes avant le petit-déjeuner pendant 4 à 8 semaines.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54380 (Antramups, MAJ 2026-07-22)",
+          "verifie": true
+        },
+        {
+          "situation": "Ulcère gastroduodénal",
+          "dose": "20 à 40 mg 1×/j pendant 4 à 8 semaines, avec éradication d'Helicobacter pylori si présent.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54380 (Antramups, MAJ 2026-07-22)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Limiter la posologie à 10 à 20 mg/j en cas d'insuffisance hépatique sévère.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54380 (Antramups, MAJ 2026-07-22)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale n'est nécessaire.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54380 (Antramups, MAJ 2026-07-22)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypersensibilité aux benzimidazolés substitués",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54380 (Antramups, MAJ 2026-07-22)",
+          "verifie": true
+        },
+        {
+          "texte": "Association concomitante avec le nelfinavir",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54380 (Antramups, MAJ 2026-07-22)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Céphalées, nausées et diarrhée",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54380 (Antramups, MAJ 2026-07-22)",
+          "verifie": true
+        },
+        {
+          "texte": "Hypomagnésémie, carence en vitamine B12 et risque de fracture ou d'infection à C. difficile au long cours",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54380 (Antramups, MAJ 2026-07-22)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Clopidogrel : l'oméprazole inhibe le CYP2C19 et réduit l'activation du clopidogrel (préférer le pantoprazole)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54380 (Antramups, MAJ 2026-07-22)",
+          "verifie": true
+        },
+        {
+          "texte": "Méthotrexate à forte dose : son élimination diminue",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54380 (Antramups, MAJ 2026-07-22)",
+          "verifie": true
+        }
+      ],
+      "piege": "Un traitement prolongé sans réévaluation expose à un effet rebond acide lors d'un arrêt brutal et à des effets indésirables évitables.",
+      "confusion": "Chez un patient sous clopidogrel, le pantoprazole se préfère à l'oméprazole car il inhibe peu le CYP2C19.",
+      "sources": [
+        {
+          "produit": "Antramups",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "54380",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/c695b6ab0e8b4db7b83323fe7cf9bc6d-fr.html",
+          "miseAJour": "2026-07-22",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Esomeprazol Zentiva®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "62358",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/ab5c17d991ae4cb6bac388c660814d78-fr.html",
+          "miseAJour": "2026-08-29",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "pantoprazole",
+      "dci": "pantoprazole",
+      "marque": "Pantozol®",
+      "systeme": "digestif_hepatobiliaire",
+      "mecanisme": "Le pantoprazole inhibe sélectivement la pompe à protons gastrique avec un faible potentiel d'interaction sur le CYP2C19.",
+      "posologie": [
+        {
+          "situation": "RGO, œsophagite érosive ou protection gastrique sous AINS",
+          "dose": "20 à 40 mg 1×/j avant le repas du matin.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58661 (Pantozol® Granula, MAJ 2026-09-30)",
+          "verifie": true
+        },
+        {
+          "situation": "Hémorragie ulcéreuse haute (voie IV)",
+          "dose": "80 mg IV en bolus puis 8 mg/h en perfusion continue pendant 72 heures selon protocole HUG/CHUV.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58661 (Pantozol® Granula, MAJ 2026-09-30)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Ne pas dépasser 20 mg/j en cas d'insuffisance hépatique sévère.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58661 (Pantozol® Granula, MAJ 2026-09-30)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation n'est nécessaire (ne pas dépasser 40 mg/j).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58661 (Pantozol® Granula, MAJ 2026-09-30)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypersensibilité au pantoprazole ou aux benzimidazolés",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58661 (Pantozol® Granula, MAJ 2026-09-30)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Troubles digestifs mineurs et céphalées",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58661 (Pantozol® Granula, MAJ 2026-09-30)",
+          "verifie": true
+        },
+        {
+          "texte": "Néphrite interstitielle aiguë rare et hypomagnésémie au long cours",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58661 (Pantozol® Granula, MAJ 2026-09-30)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Médicaments dépendants du pH gastrique (kétoconazole, atazanavir) : leur absorption diminue",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58661 (Pantozol® Granula, MAJ 2026-09-30)",
+          "verifie": true
+        }
+      ],
+      "piege": "La voie intraveineuse ne se justifie que lorsque la voie orale est impossible ou dans l'hémorragie digestive haute prouvée.",
+      "confusion": "Le pantoprazole possède la même efficacité anti-sécrétoire que l'oméprazole mais interagit moins avec le clopidogrel.",
+      "sources": [
+        {
+          "produit": "Pantozol® Granula",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "58661",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/a073340d940146e09f75c661765cd3be-fr.html",
+          "miseAJour": "2026-09-30",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "PANTOZOL Control®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "59558",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/16ee562c56ae4448a72ce8180e7c2646-fr.html",
+          "miseAJour": "2026-09-30",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    }
+  ]
+}

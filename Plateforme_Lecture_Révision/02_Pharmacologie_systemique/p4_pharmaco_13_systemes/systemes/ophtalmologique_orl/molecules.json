@@ -1,0 +1,455 @@
+{
+  "_meta": {
+    "systeme": "ophtalmologique_orl",
+    "date": "2026-12-07",
+    "producteur": "build_pharmaco_13_systemes.py (0-token, croisé AIPS Swissmedic)",
+    "source_structures_locale": true,
+    "politique_sources": "Posologies AIPS Swissmedic / SwissPedDose ; stratégies 100 % suisses (HUG, CHUV, Insel, USZ, USB, sociétés savantes suisses, OFSP).",
+    "police": "Atkinson Hyperlegible Next",
+    "italique": false
+  },
+  "glossaire": {
+    "AIPS": "L'AIPS désigne l'Information professionnelle officielle des médicaments publiée par Swissmedic (Refdata/SIMIS).",
+    "DCI": "La dénomination commune internationale (DCI) identifie le principe actif indépendamment du nom de marque suisse.",
+    "DFG": "Le débit de filtration glomérulaire (DFG) estime la fonction rénale en ml/min/1,73 m² pour adapter les posologies.",
+    "ClCr": "La clairance de la créatinine (ClCr) estime l'élimination rénale d'un médicament selon la formule de Cockcroft-Gault.",
+    "Child-Pugh": "Le score de Child-Pugh classe la gravité d'une cirrhose hépatique en stades A, B ou C pour guider l'adaptation posologique.",
+    "CYP": "Les cytochromes P450 (CYP) sont des enzymes hépatiques qui métabolisent de nombreux médicaments et causent des interactions.",
+    "ICFEr": "L'insuffisance cardiaque à fraction d'éjection réduite (ICFEr) correspond à une FEVG inférieure ou égale à 40 %.",
+    "FEVG": "La fraction d'éjection ventriculaire gauche (FEVG) mesure le pourcentage de sang éjecté par le ventricule gauche à chaque battement.",
+    "BPCO": "La bronchopneumopathie chronique obstructive (BPCO) associe une obstruction bronchique persistante et un déclin ventilatoire.",
+    "CSI": "Les corticostéroïdes inhalés (CSI) réduisent localement l'inflammation bronchique dans l'asthme et certaines BPCO.",
+    "SABA": "Les bêta-2-agonistes à courte durée d'action (SABA) assurent une bronchodilatation rapide en traitement de secours.",
+    "LABA": "Les bêta-2-agonistes à longue durée d'action (LABA) maintiennent une bronchodilatation prolongée sur 12 à 24 heures.",
+    "LAMA": "Les anticholinergiques muscariniques à longue durée d'action (LAMA) bloquent les récepteurs M3 bronchiques de façon prolongée.",
+    "IPP": "Les inhibiteurs de la pompe à protons (IPP) bloquent de manière irréversible la pompe H+/K+-ATPase des cellules pariétales gastriques.",
+    "MICI": "Les maladies inflammatoires chroniques de l'intestin (MICI) regroupent la maladie de Crohn et la rectocolite hémorragique.",
+    "ISRS": "Les inhibiteurs sélectifs de la recapture de la sérotonine (ISRS) augmentent la disponibilité synaptique de la sérotonine.",
+    "IRSN": "Les inhibiteurs de la recapture de la sérotonine et de la noradrénaline (IRSN) renforcent la neurotransmission monoaminergique.",
+    "AINS": "Les anti-inflammatoires non stéroïdiens (AINS) inhibent les cyclo-oxygénases COX-1 et COX-2 pour réduire douleur et inflammation.",
+    "DMARD": "Les traitements de fond antirhumatismaux (DMARD) freinent la destruction articulaire dans la polyarthrite rhumatoïde.",
+    "HbA1c": "L'hémoglobine glyquée (HbA1c) reflète l'équilibre glycémique moyen sur les deux à trois derniers mois.",
+    "SGLT2": "Le cotransporteur sodium-glucose de type 2 (SGLT2) assure la réabsorption rénale du glucose dans le tubule proximal.",
+    "GLP-1": "Le glucagon-like peptide-1 (GLP-1) stimule la sécrétion d'insuline glucose-dépendante et ralentit la vidange gastrique.",
+    "TSH": "La thyréostimuline (TSH) hypophysaire régule la sécrétion des hormones thyroïdiennes T4 et T3.",
+    "QT": "L'intervalle QT sur l'électrocardiogramme mesure la durée de dépolarisation et de repolarisation ventriculaire.",
+    "BAV": "Le bloc auriculo-ventriculaire (BAV) traduit un ralentissement ou une interruption de la conduction entre oreillettes et ventricules.",
+    "PAS": "La pression artérielle systolique (PAS) représente la pression maximale exercée dans les artères lors de la contraction cardiaque.",
+    "AVC": "L'accident vasculaire cérébral (AVC) correspond à un déficit neurologique focal aigu d'origine ischémique ou hémorragique.",
+    "AOD": "Les anticoagulants oraux directs (AOD) inhibent sélectivement le facteur Xa ou la thrombine sans contrôle INR systématique.",
+    "HBPM": "Les héparines de bas poids moléculaire (HBPM) potentialisent l'antithrombine avec une activité principalement anti-Xa.",
+    "HNF": "L'héparine non fractionnée (HNF) potentialise l'antithrombine contre la thrombine et le facteur Xa avec suivi du TCA.",
+    "VEMS": "Le volume expiratoire maximal par seconde (VEMS) quantifie l'obstruction bronchique lors d'une spirométrie.",
+    "CRP": "La protéine C réactive (CRP) est un marqueur biologique sensible d'inflammation aiguë ou d'infection bactérienne.",
+    "SRO": "Les sels de réhydratation orale (SRO) corrigent les pertes hydriques et électrolytiques lors d'une gastro-entérite.",
+    "TDAH": "Le trouble du déficit de l'attention avec ou sans hyperactivité (TDAH) associe inattention, impulsivité et agitation motrice.",
+    "BMR": "Les bactéries multirésistantes (BMR) résistent à plusieurs classes d'antibiotiques et exigent une antibiothérapie ciblée.",
+    "SwissPedDose": "SwissPedDose est la base nationale suisse harmonisée de posologies pédiatriques mandatée par l'OFSP.",
+    "OFSP": "L'Office fédéral de la santé publique (OFSP) édicte les recommandations sanitaires et vaccinales fédérales en Suisse.",
+    "VIT DIT CAFÉ": "VIT DIT CAFÉ classe les atteintes en dix familles : Vasculaire, Infectieux, Traumatique, Dégénératif, Inflammatoire, Tumoral, Congénital, Auto-immun, Fonctionnel et Endocrinien.",
+    "HTA": "L'hypertension artérielle (HTA) désigne une élévation chronique de la pression artérielle au-delà des seuils suisses.",
+    "TSV": "La tachycardie supraventriculaire (TSV) naît au-dessus des ventricules, souvent par réentrée intranodale.",
+    "SCA": "Le syndrome coronarien aigu (SCA) regroupe l'angor instable et l'infarctus du myocarde avec ou sans sus-décalage ST.",
+    "EP": "L'embolie pulmonaire (EP) résulte de l'obstruction aiguë d'une artère pulmonaire par un embole généralement fibrino-cruorique.",
+    "TVP": "La thrombose veineuse profonde (TVP) correspond à la formation d'un caillot dans une veine profonde, le plus souvent des membres inférieurs.",
+    "FA": "La fibrillation auriculaire (FA) est une arythmie supraventriculaire caractérisée par une activation atriale chaotique.",
+    "IRC": "L'insuffisance rénale chronique (IRC) traduit une baisse persistante du DFG ou une atteinte structurelle rénale durant plus de trois mois.",
+    "HBP": "L'hyperplasie bénigne de la prostate (HBP) correspond à une augmentation non cancéreuse du volume prostatique gênant la miction.",
+    "VIH": "Le virus de l'immunodéficience humaine (VIH) détruit progressivement les lymphocytes T CD4 sans traitement antirétroviral.",
+    "VHB": "Le virus de l'hépatite B (VHB) infecte les hépatocytes et expose au risque de cirrhose et de carcinome hépatocellulaire.",
+    "HSV": "Le virus Herpès simplex (HSV) provoque des lésions vésiculeuses récidivantes cutanéo-muqueuses ou des atteintes viscérales.",
+    "PIO": "La pression intraoculaire (PIO) reflète l'équilibre entre production et drainage de l'humeur aqueuse dans l'œil.",
+    "OMA": "L'otite moyenne aiguë (OMA) est une infection aiguë de l'oreille moyenne fréquente chez le jeune enfant.",
+    "HPP": "L'hémorragie du post-partum (HPP) désigne une perte sanguine excessive après l'accouchement nécessitant une prise en charge immédiate.",
+    "INR": "Le rapport international normalisé (INR) standardise la mesure du temps de prothrombine sous antivitamines K.",
+    "TCA": "Le temps de céphaline activée (TCA) surveille l'anticoagulation par héparine non fractionnée.",
+    "AOMI": "L'artériopathie oblitérante des membres inférieurs (AOMI) réduit le flux artériel périphérique par athérosclérose."
+  },
+  "elements": [
+    {
+      "id": "betahistine",
+      "dci": "bétahistine",
+      "marque": "Betaserc®",
+      "systeme": "ophtalmologique_orl",
+      "mecanisme": "La bétahistine est un agoniste H1 faible et antagoniste H3 qui améliore la microcirculation labyrinthique et la compensation vestibulaire.",
+      "posologie": [
+        {
+          "situation": "Maladie de Ménière (prévention des crises vertigineuses)",
+          "dose": "24 mg 2×/j (ou 16 mg 3×/j) au cours des repas.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36119 (Betaserc®, comprimés, MAJ 2026-01-15)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation hépatique documentée.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36119 (Betaserc®, comprimés, MAJ 2026-01-15)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale documentée.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36119 (Betaserc®, comprimés, MAJ 2026-01-15)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Phéochromocytome",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36119 (Betaserc®, comprimés, MAJ 2026-01-15)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Nausées, dyspepsie et céphalées légères",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36119 (Betaserc®, comprimés, MAJ 2026-01-15)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Antihistaminiques H1 : antagonisme théorique de l'efficacité de la bétahistine",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36119 (Betaserc®, comprimés, MAJ 2026-01-15)",
+          "verifie": true
+        }
+      ],
+      "piege": "La bétahistine ne traite pas le vertige positionnel paroxystique bénin (VPPB), qui relève des manœuvres libératoires d'Epley ou de Semont.",
+      "confusion": "Elle s'adresse aux crises récidivantes de maladie de Ménière et non aux vertiges d'origine centrale (AVC cérébelleux).",
+      "sources": [
+        {
+          "produit": "Betaserc®, comprimés",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "36119",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/f0f1338d34134ba8ade02b92342b0da3-fr.html",
+          "miseAJour": "2026-01-15",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Betahistin-Mepha comprimés",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "58124",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/a8ba5bc00d7b41d5bec22cf3dedd993d-fr.html",
+          "miseAJour": "2026-05-29",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "cetirizine",
+      "dci": "cétirizine",
+      "marque": "Zyrtec®",
+      "systeme": "dermatologique",
+      "mecanisme": "La cétirizine bloque sélectivement les récepteurs histaminergiques H1 périphériques, soulageant le prurit, les papules urticariennes et la rhinorrhée.",
+      "posologie": [
+        {
+          "situation": "Urticaire chronique ou rhinite allergique (adulte)",
+          "dose": "10 mg 1×/j le soir (en urticaire chronique réfractaire, jusqu'à 4× la dose sur avis spécialisé).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48143 (Zyrtec®, MAJ 2024-01-05)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation hépatique isolée.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48143 (Zyrtec®, MAJ 2024-01-05)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Réduire à 5 mg/j si ClCr 30–49 ml/min, 5 mg un jour sur deux si ClCr 10–29 ml/min ; contre-indiquée si ClCr < 10 ml/min.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48143 (Zyrtec®, MAJ 2024-01-05)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Insuffisance rénale terminale (ClCr < 10 ml/min)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48143 (Zyrtec®, MAJ 2024-01-05)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Somnolence modérée chez certains patients et sécheresse buccale",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48143 (Zyrtec®, MAJ 2024-01-05)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Alcool et dépresseurs du SNC : potentialisation possible de la somnolence",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48143 (Zyrtec®, MAJ 2024-01-05)",
+          "verifie": true
+        }
+      ],
+      "piege": "Les antihistaminiques H1 de 2e génération ne doivent jamais remplacer l'adrénaline lors d'une anaphylaxie.",
+      "confusion": "Contrairement à l'hydroxyzine de 1re génération, la cétirizine traverse peu la barrière hémato-encéphalique et n'a pas d'effet anticholinergique marqué.",
+      "sources": [
+        {
+          "produit": "Zyrtec®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "48143",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/76573a388c6d496fa2098957a81e606a-fr.html",
+          "miseAJour": "2024-01-05",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Cetirizin Zentiva®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "56329",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/42acb2d1b9bd41e59a67544829332ddd-fr.html",
+          "miseAJour": "2024-11-13",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "latanoprost",
+      "dci": "latanoprost",
+      "marque": "Xalatan®",
+      "systeme": "ophtalmologique_orl",
+      "mecanisme": "Le latanoprost est un analogue de la prostaglandine F2-alpha qui augmente l'écoulement uvéoscléral de l'humeur aqueuse et abaisse la PIO.",
+      "posologie": [
+        {
+          "situation": "Glaucome chronique à angle ouvert et hypertonie oculaire",
+          "dose": "1 goutte dans l'œil atteint 1×/j le soir.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53675 (Xalatan®, MAJ 2025-07-23)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation hépatique n'est requise.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53675 (Xalatan®, MAJ 2025-07-23)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale n'est requise.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53675 (Xalatan®, MAJ 2025-07-23)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypersensibilité au latanoprost ; prudence en cas d'antécédent de kératite herpétique ou d'œdème maculaire",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53675 (Xalatan®, MAJ 2025-07-23)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Hyperémie conjonctivale, allongement des cils et pigmentation brune irréversible de l'iris",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53675 (Xalatan®, MAJ 2025-07-23)",
+          "verifie": true
+        },
+        {
+          "texte": "Atrophie graisseuse périorbitaire",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53675 (Xalatan®, MAJ 2025-07-23)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Collyres contenant du thimérosal : précipitation locale ; espacer deux collyres de 5 minutes",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53675 (Xalatan®, MAJ 2025-07-23)",
+          "verifie": true
+        }
+      ],
+      "piege": "L'instillation plus d'une fois par jour diminue paradoxalement l'effet hypotonisant oculaire.",
+      "confusion": "Contrairement au timolol collyre, le latanoprost n'expose ni à la bradycardie ni au bronchospasme.",
+      "sources": [
+        {
+          "produit": "Xalatan®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "53675",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/023f62ad6a39471a992ce4377d0aa046-fr.html",
+          "miseAJour": "2025-07-23",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Monoprost® SDU",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "62558",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/e0592b1edd50447a9222dd8f85181de4-fr.html",
+          "miseAJour": "2025-08-22",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "mometasone_nasal",
+      "dci": "mométasone furoate (spray nasal)",
+      "marque": "Nasonex®",
+      "systeme": "ophtalmologique_orl",
+      "mecanisme": "La mométasone nasale diminue localement l'œdème muqueux et l'infiltrat éosinophilique dans la rhinite allergique et la polypose nasosinusienne.",
+      "posologie": [
+        {
+          "situation": "Rhinite allergique modérée à sévère (adulte)",
+          "dose": "2 pulvérisations (100 µg) dans chaque narine 1×/j, puis 1 pulvérisation par narine en entretien.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 70546 (Nasonex, MAJ 2026-09-05)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation requise.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 70546 (Nasonex, MAJ 2026-09-05)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation requise.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 70546 (Nasonex, MAJ 2026-09-05)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Infection nasale localisée non traitée ou chirurgie/traumatisme nasal récent non cicatrisé",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 70546 (Nasonex, MAJ 2026-09-05)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Épistaxis mineure et irritation nasale évitées en orientant l'embout vers l'extérieur (loin de la cloison)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 70546 (Nasonex, MAJ 2026-09-05)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Inhibiteurs puissants du CYP3A4 (ritonavir) : prudence vis-à-vis d'un effet corticoïde systémique",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 70546 (Nasonex, MAJ 2026-09-05)",
+          "verifie": true
+        }
+      ],
+      "piege": "L'efficacité maximale apparaît après 1 à 2 semaines d'usage quotidien régulier ; ne pas arrêter au bout de 48 heures.",
+      "confusion": "Contrairement aux vasoconstricteurs nasaux (xylométazoline), le spray corticoïde ne provoque pas de rhinite médicamenteuse rebond.",
+      "sources": [
+        {
+          "produit": "Nasonex",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "70546",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/d3ce610d6cd84041bd652a3358c05416-fr.html",
+          "miseAJour": "2026-09-05",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Nasonex® Spray doseur nasal",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "54189",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/05b407ec654940d49d928bbc54d8c05d-fr.html",
+          "miseAJour": "2021-11-17",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "timolol_collyre",
+      "dci": "timolol (collyre)",
+      "marque": "Timoptic®",
+      "systeme": "ophtalmologique_orl",
+      "mecanisme": "Le timolol est un bêtabloquant non sélectif en collyre qui réduit la sécrétion d'humeur aqueuse par le corps ciliaire.",
+      "posologie": [
+        {
+          "situation": "Glaucome à angle ouvert",
+          "dose": "1 goutte de collyre à 0,25 % ou 0,5 % 1 à 2×/j (comprimer l'angle interne de l'œil 1 minute après instillation).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 41634 (Timoptic®, MAJ 2021-06-24)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation locale spécifique.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 41634 (Timoptic®, MAJ 2021-06-24)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation locale spécifique.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 41634 (Timoptic®, MAJ 2021-06-24)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Asthme bronchique et BPCO sévère",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 41634 (Timoptic®, MAJ 2021-06-24)",
+          "verifie": true
+        },
+        {
+          "texte": "Bradycardie sinusale, BAV 2e/3e degré et insuffisance cardiaque décompensée",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 41634 (Timoptic®, MAJ 2021-06-24)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Passage systémique provoquant bronchospasme, bradycardie ou chutes chez le sujet âgé",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 41634 (Timoptic®, MAJ 2021-06-24)",
+          "verifie": true
+        },
+        {
+          "texte": "Picotement oculaire transitoire",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 41634 (Timoptic®, MAJ 2021-06-24)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Bêtabloquants oraux, vérapamil et diltiazem : risque additif de bradycardie et de BAV",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 41634 (Timoptic®, MAJ 2021-06-24)",
+          "verifie": true
+        }
+      ],
+      "piege": "Un collyre bêtabloquant passe dans la circulation générale via la muqueuse nasale et possède les mêmes contre-indications qu'un bêtabloquant oral.",
+      "confusion": "L'occlusion du point lacrymal pendant une minute après l'instillation réduit nettement l'absorption systémique.",
+      "sources": [
+        {
+          "produit": "Timoptic®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "41634",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/8ef247f6610c4280aa7ce69592df825d-fr.html",
+          "miseAJour": "2021-06-24",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Timoptic-XE®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "52509",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/4a3505633a06429386ca30854da602dc-fr.html",
+          "miseAJour": "2021-06-24",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    }
+  ]
+}

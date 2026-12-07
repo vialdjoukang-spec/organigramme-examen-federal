@@ -1,0 +1,132 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/D/trans_d_s4_01.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "D — Digitalisation & Cybersanté",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "9d195477ead2e89ca0a79106c785e0c833743eec6b546eac483497b433e4aafb",
+    "sources": [
+      "Obermeyer Z et al. Dissecting racial bias in an algorithm used to manage the health of populations. Science 2019;366:447",
+      "Wong A et al. External validation of a widely implemented proprietary sepsis prediction model. JAMA Intern Med 2021;181:1065",
+      "Finlayson SG et al. The clinician and dataset shift in artificial intelligence. N Engl J Med 2021;385:283",
+      "Code des obligations, art. 41, 97, 101 et 398, RS 220 ; LRFP, RS 221.112.944"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_D-S4-01",
+      "nom": "Biais algorithmiques, dérive de modèle et responsabilité civile lors d'usage d'IA diagnostique",
+      "liensSSP": [
+        "O7.4",
+        "O7.5",
+        "G6"
+      ],
+      "defis": [
+        {
+          "id": "trans_d_s4_01__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "Le changement des conditions de mesure fait chuter la performance après la mise en service. Ce biais concerne la littérature scientifique.",
+            "pourquoiFaux": "A : Ce biais cognitif concerne l'humain, pas le modèle. C : Le sur-apprentissage existe dès l'entraînement, pas après un changement d'appareil. E : Cet effet n'a aucun rapport."
+          },
+          "sources": [
+            "Obermeyer Z et al. Dissecting racial bias in an algorithm used to manage the health of populations. Science 2019;366:447",
+            "Wong A et al. External validation of a widely implemented proprietary sepsis prediction model. JAMA Intern Med 2021;181:1065",
+            "Finlayson SG et al. The clinician and dataset shift in artificial intelligence. N Engl J Med 2021;385:283",
+            "Code des obligations, art. 41, 97, 101 et 398, RS 220 ; LRFP, RS 221.112.944"
+          ],
+          "casSuisse": "À Lausanne, un modèle performant à sa mise en service perd sa précision après un changement d'appareil de laboratoire. Comment s'appelle ce phénomène ?",
+          "options": [
+            "Biais de confirmation",
+            "Dérive de modèle (dataset shift)",
+            "Sur-apprentissage initial",
+            "Biais de publication",
+            "Effet placebo"
+          ],
+          "bonneReponse": "Dérive de modèle (dataset shift)"
+        },
+        {
+          "id": "trans_d_s4_01__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "Le modèle apprend les inégalités et les conditions de ses données, et le monde réel change après la mise en service.",
+            "pourquoiFaux": "1 : Vrai : l'outil aide, le médecin décide avec diligence. 2 : Faux : la certification ne supprime pas le devoir de diligence. 3 : Vrai : le choix et la surveillance relèvent de l'organisation."
+          },
+          "sources": [
+            "Obermeyer Z et al. Dissecting racial bias in an algorithm used to manage the health of populations. Science 2019;366:447",
+            "Wong A et al. External validation of a widely implemented proprietary sepsis prediction model. JAMA Intern Med 2021;181:1065",
+            "Finlayson SG et al. The clinician and dataset shift in artificial intelligence. N Engl J Med 2021;385:283",
+            "Code des obligations, art. 41, 97, 101 et 398, RS 220 ; LRFP, RS 221.112.944"
+          ],
+          "casSuisse": "À Berne, tu discutes de la responsabilité liée à un outil d'IA. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "Le médecin reste responsable de sa décision clinique.",
+            "L'usage d'un outil certifié décharge le médecin de toute responsabilité.",
+            "L'hôpital répond de l'organisation et de la surveillance de l'outil.",
+            "La performance globale peut masquer une mauvaise performance dans un sous-groupe."
+          ],
+          "bonneReponse": "Le médecin reste responsable de sa décision clinique."
+        },
+        {
+          "id": "trans_d_s4_01__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "L'hôpital surveille la performance par sous-groupe et dans le temps, et le médecin reste responsable de sa décision.",
+            "pourquoiFaux": "On croit l'algorithme neutre et sa performance fixe, alors qu'elle dépend des données et du temps."
+          },
+          "sources": [
+            "Obermeyer Z et al. Dissecting racial bias in an algorithm used to manage the health of populations. Science 2019;366:447",
+            "Wong A et al. External validation of a widely implemented proprietary sepsis prediction model. JAMA Intern Med 2021;181:1065",
+            "Finlayson SG et al. The clinician and dataset shift in artificial intelligence. N Engl J Med 2021;385:283",
+            "Code des obligations, art. 41, 97, 101 et 398, RS 220 ; LRFP, RS 221.112.944"
+          ],
+          "situation": "À Winterthour, un hôpital utilise depuis trois ans un algorithme qui alerte en cas de risque de sepsis ; depuis l'introduction d'un nouveau dosage du lactate et l'arrivée d'une population plus âgée, les infirmières constatent de nombreuses fausses alertes et quelques sepsis manqués. Un patient non signalé décède, et sa famille demande qui est responsable. Tu dois décider comment analyser le problème et ce qu'il faut changer.",
+          "repliqueAttendue": "Le médecin fait analyser la performance du modèle par sous-groupe et dans le temps, identifie une dérive liée au nouveau dosage du lactate et au vieillissement de la population, fait suspendre ou recalibrer l'outil, annonce l'incident grave à Swissmedic, déclenche une analyse des causes du décès et rappelle à l'équipe que le jugement clinique prime ; il explique à la famille que l'analyse portera sur l'organisation, l'outil et les décisions cliniques.",
+          "erreursAEviter": [
+            "On croit l'algorithme neutre et sa performance fixe, alors qu'elle dépend des données et du temps.",
+            "Le premier piège consiste à croire qu'un algorithme est neutre parce qu'il est mathématique.",
+            "Le deuxième consiste à évaluer la performance une seule fois, à la mise en service."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "CO": "Le Code des obligations règle notamment la responsabilité civile et contractuelle.",
+    "DFG": "Le débit de filtration glomérulaire estime la fonction rénale.",
+    "IA": "L'intelligence artificielle désigne des systèmes informatiques qui apprennent des données pour produire des prédictions.",
+    "LRFP": "La loi sur la responsabilité du fait des produits règle la responsabilité du fabricant pour un produit défectueux.",
+    "ODim": "L'ordonnance sur les dispositifs médicaux règle leur mise sur le marché et leur surveillance en Suisse.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "RS": "Recueil systématique du droit fédéral suisse (Fedlex).",
+    "SSP": "Une situation de départ (Situation as Starting Point) structure le catalogue PROFILES de l'examen fédéral.",
+    "Swissmedic": "L'Institut suisse des produits thérapeutiques autorise et surveille les médicaments et dispositifs médicaux."
+  }
+}

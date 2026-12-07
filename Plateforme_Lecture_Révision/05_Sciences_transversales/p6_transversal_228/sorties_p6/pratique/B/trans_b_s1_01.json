@@ -1,0 +1,130 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/B/trans_b_s1_01.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "B — Biostatistique & EBM",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "0b35b4e6ee737c45ed42a8d8b21b098b2c32da70226db0aff54bee0439f34435",
+    "sources": [
+      "Sackett DL et al., Clinical Epidemiology ; Gigerenzer G, fréquences naturelles (BMJ 2003)",
+      "Swissmedic, ODiv (RS 812.219)"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_B-S1-01",
+      "nom": "Calcul et usage clinique de la sensibilité, spécificité, VPP et VPN",
+      "liensSSP": [
+        "O4.6",
+        "O4.4",
+        "O1.3",
+        "F2.10",
+        "O4.7",
+        "F2.19"
+      ],
+      "defis": [
+        {
+          "id": "trans_b_s1_01__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "90 vrais positifs et 180 faux positifs (20 % de 900) donnent 90/270, soit environ 33 %. Ce chiffre correspond à la sensibilité.",
+            "pourquoiFaux": "A : Ce chiffre correspond à la prévalence. C : Ce chiffre ne correspond pas au calcul. D : Ce chiffre correspond à la spécificité."
+          },
+          "sources": [
+            "Sackett DL et al., Clinical Epidemiology ; Gigerenzer G, fréquences naturelles (BMJ 2003)",
+            "Swissmedic, ODiv (RS 812.219)"
+          ],
+          "casSuisse": "À Lausanne, un test a une sensibilité de 90 % et une spécificité de 80 %. Dans une population de 1000 personnes avec une prévalence de 10 %, quelle est la VPP ?",
+          "options": [
+            "Environ 10 %",
+            "Environ 33 %",
+            "Environ 50 %",
+            "80 %",
+            "90 %"
+          ],
+          "bonneReponse": "Environ 33 %"
+        },
+        {
+          "id": "trans_b_s1_01__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "Les valeurs prédictives dépendent de la prévalence, qui change selon le contexte.",
+            "pourquoiFaux": "1 : Faux : la sensibilité caractérise le test et ne dépend pas, en principe, de la prévalence. 2 : Vrai : moins de malades signifie proportionnellement plus de faux positifs. 3 : Vrai : c'est le principe « SpPin »."
+          },
+          "sources": [
+            "Sackett DL et al., Clinical Epidemiology ; Gigerenzer G, fréquences naturelles (BMJ 2003)",
+            "Swissmedic, ODiv (RS 812.219)"
+          ],
+          "casSuisse": "Tu enseignes les tests diagnostiques à des étudiants de Genève. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "La sensibilité dépend de la prévalence.",
+            "La VPP diminue quand la prévalence diminue.",
+            "Un test très spécifique positif aide à confirmer une maladie.",
+            "La VPN augmente quand la prévalence diminue."
+          ],
+          "bonneReponse": "La sensibilité dépend de la prévalence."
+        },
+        {
+          "id": "trans_b_s1_01__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "À faible prévalence, la plupart des tests positifs sont faux : on confirme toujours.",
+            "pourquoiFaux": "On confond la sensibilité (probabilité d'un test positif chez le malade) et la VPP (probabilité d'être malade avec un test positif)."
+          },
+          "sources": [
+            "Sackett DL et al., Clinical Epidemiology ; Gigerenzer G, fréquences naturelles (BMJ 2003)",
+            "Swissmedic, ODiv (RS 812.219)"
+          ],
+          "situation": "Au cabinet de médecine générale de Payerne, une femme de 38 ans sans symptôme a fait à la pharmacie un test rapide de dépistage d'une maladie dont la prévalence vaut 1 % dans sa population ; le test, annoncé « sensible à 95 % et spécifique à 95 % », est positif. Elle est convaincue d'être malade « à 95 % » et a déjà prévenu sa famille. Tu dois lui expliquer ce que signifie réellement ce résultat.",
+          "repliqueAttendue": "Tu expliques à la patiente, avec un schéma de 10 000 personnes, que sur 590 tests positifs seuls 95 correspondent à une maladie réelle, soit une probabilité d'environ 16 % et non de 95 %, puis tu demandes un test de confirmation spécifique avant tout diagnostic, parce qu'à faible prévalence la plupart des tests positifs sont de faux positifs.",
+          "erreursAEviter": [
+            "On confond la sensibilité (probabilité d'un test positif chez le malade) et la VPP (probabilité d'être malade avec un test positif).",
+            "Le premier piège consiste à confondre sensibilité et VPP, comme la patiente du cas.",
+            "Le deuxième consiste à oublier l'effet de la prévalence."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "HTA": "L'évaluation des technologies de la santé juge l'utilité et le coût des prestations.",
+    "ODiv": "L'ordonnance sur les dispositifs médicaux de diagnostic in vitro règle ces tests en Suisse.",
+    "OFSP": "L'Office fédéral de la santé publique pilote la santé publique.",
+    "PHQ-9": "Le Patient Health Questionnaire à 9 questions dépiste et mesure la dépression.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "RS": "Recueil systématique du droit fédéral suisse (Fedlex).",
+    "SSP": "Une situation de départ structure le catalogue PROFILES de l'examen fédéral.",
+    "SnNout": "Ce moyen mnémotechnique rappelle qu'un test sensible négatif exclut la maladie.",
+    "SpPin": "Ce moyen mnémotechnique rappelle qu'un test spécifique positif confirme la maladie.",
+    "VIH": "Le virus de l'immunodéficience humaine provoque le sida.",
+    "VPN": "La valeur prédictive négative est la probabilité d'être sain quand le test est négatif.",
+    "VPP": "La valeur prédictive positive est la probabilité d'être malade quand le test est positif."
+  }
+}

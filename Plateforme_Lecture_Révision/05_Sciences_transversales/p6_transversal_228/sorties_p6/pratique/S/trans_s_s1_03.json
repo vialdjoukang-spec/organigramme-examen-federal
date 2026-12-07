@@ -1,0 +1,129 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/S/trans_s_s1_03.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "S — Urgences vitales & Triage (144 / REGA)",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "3447347db64e2fdf3b8be2eea64645fe2cf8eb0f26349e5a6b6d7fbc756d9668",
+    "sources": [
+      "Rutschmann OT et al., Reliability of the revised Swiss Emergency Triage Scale (Eur J Emerg Med 2017 ; texte intégral core.ac.uk, consulté le 24.11.2026) : 4 degrés, délais immédiat / 20 min / 120 min / sans délai, kappa 0,68, sous-triage 7,2 %, usage depuis 1997 en Suisse, France et Belgique",
+      "ESI Implementation Handbook (ENA), version 4/5"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_S-S1-03",
+      "nom": "Échelle suisse de triage (EST / ESI degrés 1 à 5) à l'accueil des urgences",
+      "liensSSP": [
+        "S2.5",
+        "S2.7",
+        "G6",
+        "S9.9",
+        "S9.12",
+        "S8.7"
+      ],
+      "defis": [
+        {
+          "id": "trans_s_s1_03__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "Deux ressources donneraient le degré 3, mais la fréquence cardiaque et la fréquence respiratoire se situent en zone dangereuse et justifient de remonter en degré 2.",
+            "pourquoiFaux": "A : Elle n'a pas besoin d'une intervention vitale immédiate. C : Le degré 3 néglige les signes vitaux de la zone dangereuse. D : Le degré 4 correspond à une seule ressource."
+          },
+          "sources": [
+            "Rutschmann OT et al., Reliability of the revised Swiss Emergency Triage Scale (Eur J Emerg Med 2017 ; texte intégral core.ac.uk, consulté le 24.11.2026) : 4 degrés, délais immédiat / 20 min / 120 min / sans délai, kappa 0,68, sous-triage 7,2 %, usage depuis 1997 en Suisse, France et Belgique",
+            "ESI Implementation Handbook (ENA), version 4/5"
+          ],
+          "casSuisse": "À Bâle, une femme de 45 ans se présente pour une douleur abdominale ; elle a besoin d'un laboratoire et d'une échographie ; sa fréquence cardiaque mesure 118/min, sa fréquence respiratoire 24/min et sa SpO2 96 %. Quel degré ESI attribues-tu ?",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "bonneReponse": "2"
+        },
+        {
+          "id": "trans_s_s1_03__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "Il fait passer en premier le patient le plus menacé, parce que l'ordre d'arrivée ne reflète pas le risque.",
+            "pourquoiFaux": "1 : Faux : le triage estime le risque et le délai acceptable ; il ne pose pas de diagnostic. 2 : Vrai : un patient peut se dégrader pendant l'attente. 3 : Vrai : le sous-triage fait courir un risque vital, alors que le surtriage coûte surtout des ressources."
+          },
+          "sources": [
+            "Rutschmann OT et al., Reliability of the revised Swiss Emergency Triage Scale (Eur J Emerg Med 2017 ; texte intégral core.ac.uk, consulté le 24.11.2026) : 4 degrés, délais immédiat / 20 min / 120 min / sans délai, kappa 0,68, sous-triage 7,2 %, usage depuis 1997 en Suisse, France et Belgique",
+            "ESI Implementation Handbook (ENA), version 4/5"
+          ],
+          "casSuisse": "Aux urgences de Fribourg, tu formes une nouvelle infirmière au triage. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "Le triage pose un diagnostic précis.",
+            "Le patient en attente doit être réévalué à intervalles fixés.",
+            "Le surtriage reste préférable au sous-triage en cas de doute.",
+            "La SETS compte cinq degrés."
+          ],
+          "bonneReponse": "Le triage pose un diagnostic précis."
+        },
+        {
+          "id": "trans_s_s1_03__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "Le triage mesure le risque, vérifie les signes vitaux et réévalue l'attente.",
+            "pourquoiFaux": "On confond l'ESI à 5 degrés fondé sur les ressources et la SETS à 4 degrés fondée sur le motif et les signes vitaux."
+          },
+          "sources": [
+            "Rutschmann OT et al., Reliability of the revised Swiss Emergency Triage Scale (Eur J Emerg Med 2017 ; texte intégral core.ac.uk, consulté le 24.11.2026) : 4 degrés, délais immédiat / 20 min / 120 min / sans délai, kappa 0,68, sous-triage 7,2 %, usage depuis 1997 en Suisse, France et Belgique",
+            "ESI Implementation Handbook (ENA), version 4/5"
+          ],
+          "situation": "Un samedi soir de décembre, l'accueil des urgences de l'Hôpital Pourtalès à Neuchâtel compte quatorze personnes en attente. En dix minutes arrivent une femme de 34 ans avec une entorse de cheville, un homme de 68 ans avec une douleur thoracique depuis 30 minutes, un étudiant de 22 ans qui demande un certificat pour un rhume et une femme de 81 ans confuse et fébrile. L'infirmière de tri te demande de l'aider à attribuer les degrés d'urgence.",
+          "repliqueAttendue": "Tu places l'homme à la douleur thoracique en degré 2 avec ECG immédiat, la femme âgée confuse et fébrile en degré 2 parce que la confusion et la fièvre évoquent un sepsis, l'entorse en degré 4 ou 3 selon l'imagerie prévue, et l'étudiant enrhumé en degré 5 ou 4, parce que le triage classe selon le risque et les ressources, et non selon l'ordre d'arrivée.",
+          "erreursAEviter": [
+            "On confond l'ESI à 5 degrés fondé sur les ressources et la SETS à 4 degrés fondée sur le motif et les signes vitaux.",
+            "Le premier piège consiste à trier selon le diagnostic présumé plutôt que selon le risque.",
+            "Le deuxième consiste à oublier les signes vitaux avant de classer en degré 3."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "AVC": "L'accident vasculaire cérébral interrompt brutalement la circulation d'une partie du cerveau.",
+    "ECG": "L'électrocardiogramme enregistre l'activité électrique du cœur.",
+    "ESI": "L'Emergency Severity Index classe les patients en 5 degrés selon le risque et les ressources nécessaires.",
+    "HUG": "Les HUG désignent les Hôpitaux universitaires de Genève.",
+    "NEWS2": "Ce score additionne des points attribués aux signes vitaux pour détecter la dégradation.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "SETS": "La Swiss Emergency Triage Scale classe les patients en 4 degrés selon le motif et les signes vitaux.",
+    "SETSped": "Cette version pédiatrique de la SETS adapte les seuils aux enfants.",
+    "SSMUS": "La Société suisse de médecine d'urgence et de sauvetage représente les urgentistes suisses.",
+    "SSP": "Une situation de départ structure le catalogue PROFILES de l'examen fédéral.",
+    "SpO2": "Cette valeur exprime la saturation pulsée en oxygène."
+  }
+}

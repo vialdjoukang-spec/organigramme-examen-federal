@@ -1,0 +1,139 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/D/trans_d_s3_01.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "D — Digitalisation & Cybersanté",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "31368a89d8db3d91ce5d53e26d00a3e18b54cd0bc879eff56431cebc73a06ee9",
+    "sources": [
+      "Ordonnance sur les dispositifs médicaux (ODim), RS 812.213",
+      "Règlement (UE) 2017/745 (MDR), annexe VIII, règle 11",
+      "Collins GS et al. TRIPOD+AI statement. BMJ 2024;385:e078378",
+      "Liu X et al. CONSORT-AI extension. Nat Med 2020;26:1364",
+      "Swissmedic, page « Logiciels dispositifs médicaux » (consultée le 23.11.2026)"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_D-S3-01",
+      "nom": "Évaluation critique des dispositifs d'IA médicale et dispositifs logiciels (ODim / Swissmedic)",
+      "liensSSP": [
+        "O7.4",
+        "S8.8",
+        "F2.4"
+      ],
+      "defis": [
+        {
+          "id": "trans_d_s3_01__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "Le marquage atteste la conformité réglementaire, pas l'utilité dans un contexte précis.",
+            "pourquoiFaux": "A : L'utilité locale doit être démontrée séparément. C : Aucun outil n'est infaillible. D : La validation dans chaque population n'est pas exigée par le marquage."
+          },
+          "sources": [
+            "Ordonnance sur les dispositifs médicaux (ODim), RS 812.213",
+            "Règlement (UE) 2017/745 (MDR), annexe VIII, règle 11",
+            "Collins GS et al. TRIPOD+AI statement. BMJ 2024;385:e078378",
+            "Liu X et al. CONSORT-AI extension. Nat Med 2020;26:1364"
+          ],
+          "casSuisse": "À Genève, un logiciel d'IA porte un marquage de conformité. Que prouve ce marquage ?",
+          "options": [
+            "Que l'outil améliore les résultats des patients de ton hôpital",
+            "Que l'outil répond aux exigences réglementaires de sécurité et de performance déclarées",
+            "Que l'outil ne commet jamais d'erreur",
+            "Que l'outil a été validé dans chaque population",
+            "Que l'assurance obligatoire le rembourse"
+          ],
+          "bonneReponse": "Que l'outil répond aux exigences réglementaires de sécurité et de performance déclarées"
+        },
+        {
+          "id": "trans_d_s3_01__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "Son marquage prouve la conformité réglementaire, mais pas son utilité dans une population donnée.",
+            "pourquoiFaux": "1 : Vrai : sa finalité médicale le qualifie de dispositif médical. 2 : Vrai : elle teste la généralisation. 3 : Faux : la performance interne surestime souvent la performance réelle."
+          },
+          "sources": [
+            "Ordonnance sur les dispositifs médicaux (ODim), RS 812.213",
+            "Règlement (UE) 2017/745 (MDR), annexe VIII, règle 11",
+            "Collins GS et al. TRIPOD+AI statement. BMJ 2024;385:e078378",
+            "Liu X et al. CONSORT-AI extension. Nat Med 2020;26:1364"
+          ],
+          "casSuisse": "À Lausanne, tu évalues un logiciel d'aide au diagnostic. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "Un logiciel d'aide à la décision diagnostique est un dispositif médical.",
+            "La validation externe mesure la performance sur une autre population.",
+            "Une sensibilité mesurée sur les données d'entraînement suffit pour l'adoption.",
+            "Le biais d'automatisation pousse le clinicien à suivre l'outil même quand il se trompe."
+          ],
+          "bonneReponse": "Un logiciel d'aide à la décision diagnostique est un dispositif médical."
+        },
+        {
+          "id": "trans_d_s3_01__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "Le médecin exige une validation externe, vérifie la calibration, pilote localement et annonce les incidents à Swissmedic.",
+            "pourquoiFaux": "On confond marquage et preuve clinique, et performance interne et performance réelle."
+          },
+          "sources": [
+            "Ordonnance sur les dispositifs médicaux (ODim), RS 812.213",
+            "Règlement (UE) 2017/745 (MDR), annexe VIII, règle 11",
+            "Collins GS et al. TRIPOD+AI statement. BMJ 2024;385:e078378",
+            "Liu X et al. CONSORT-AI extension. Nat Med 2020;26:1364"
+          ],
+          "situation": "À Lausanne, un fournisseur propose à ton service d'urgences un logiciel d'intelligence artificielle qui détecte les fractures sur les radiographies, avec une « sensibilité de 98 % » mesurée sur ses propres données. Le chef de service te demande d'évaluer si l'outil peut être utilisé chez vos patients. Tu dois décider quelles questions poser avant toute adoption.",
+          "repliqueAttendue": "Le médecin demande au fournisseur la classe et le marquage du logiciel, le mandataire suisse, la validation externe sur une population comparable, la sensibilité et la spécificité avec intervalles de confiance, les erreurs par sous-groupe et la conformité à la protection des données ; faute de validation externe, il refuse l'adoption directe et propose une phase pilote locale en second lecteur, avec évaluation de la performance réelle avant toute généralisation.",
+          "erreursAEviter": [
+            "On confond marquage et preuve clinique, et performance interne et performance réelle.",
+            "Le premier piège consiste à confondre marquage réglementaire et preuve d'utilité clinique.",
+            "Le deuxième consiste à accepter une performance mesurée seulement sur les données d'entraînement."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "AI": "L'assurance-invalidité finance la réadaptation et les rentes d'invalidité.",
+    "CH-REP": "Le mandataire suisse représente en Suisse un fabricant étranger de dispositifs médicaux.",
+    "CONSORT-AI": "Cette extension de CONSORT décrit la publication des essais randomisés qui testent une IA.",
+    "ECG": "L'électrocardiogramme enregistre l'activité électrique du cœur.",
+    "IA": "L'intelligence artificielle désigne des systèmes informatiques qui apprennent des données pour produire des prédictions ou des décisions.",
+    "MDR": "Le règlement européen 2017/745 règle les dispositifs médicaux dans l'Union européenne.",
+    "ODim": "L'ordonnance sur les dispositifs médicaux règle leur mise sur le marché et leur surveillance en Suisse.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "ROC": "La courbe ROC représente la sensibilité en fonction de un moins la spécificité pour différents seuils.",
+    "RS": "Recueil systématique du droit fédéral suisse (Fedlex).",
+    "SSP": "Une situation de départ (Situation as Starting Point) structure le catalogue PROFILES de l'examen fédéral.",
+    "Swissmedic": "L'Institut suisse des produits thérapeutiques autorise et surveille les médicaments et dispositifs médicaux.",
+    "TRIPOD+AI": "Cette grille décrit la publication des modèles de prédiction, y compris ceux fondés sur l'IA.",
+    "UE": "Union européenne.",
+    "nLPD": "La loi fédérale révisée sur la protection des données est en vigueur depuis le 1er septembre 2023."
+  }
+}

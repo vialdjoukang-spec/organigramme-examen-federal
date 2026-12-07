@@ -1,0 +1,135 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/D/trans_d_s3_02.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "D — Digitalisation & Cybersanté",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "09b5392169de9e1086684f296d0b082d9919dd383ce4c7b7458ed45cab05aefe",
+    "sources": [
+      "Perez MV et al. Large-scale assessment of a smartwatch to identify atrial fibrillation. N Engl J Med 2019;381:1909",
+      "Koehler F et al. TIM-HF2. Lancet 2018;392:1047",
+      "Ferrick AM et al. 2023 HRS/EHRA/APHRS/LAHRS expert consensus on remote monitoring of CIED. Heart Rhythm 2023",
+      "McDonagh TA et al. 2021 ESC Guidelines for heart failure. Eur Heart J 2021;42:3599",
+      "OFSP, Liste des moyens et appareils (LiMA), consultée le 23.11.2026"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_D-S3-02",
+      "nom": "Télémonitoring cardiaque, diabétologique et objets connectés grand public",
+      "liensSSP": [
+        "S2.11",
+        "F1.7",
+        "F2.9",
+        "G12"
+      ],
+      "defis": [
+        {
+          "id": "trans_d_s3_02__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "Chez une personne jeune et saine, la valeur prédictive de l'alerte est faible, d'où la confirmation. L'alerte mérite une vérification simple. Rien ne justifie un examen invasif.",
+            "pourquoiFaux": "A : L'anticoagulation suppose un diagnostic confirmé et un risque évalué. D : Aucun traitement n'est justifié sans diagnostic."
+          },
+          "sources": [
+            "Perez MV et al. Large-scale assessment of a smartwatch to identify atrial fibrillation. N Engl J Med 2019;381:1909",
+            "Koehler F et al. TIM-HF2. Lancet 2018;392:1047",
+            "Ferrick AM et al. 2023 HRS/EHRA/APHRS/LAHRS expert consensus on remote monitoring of CIED. Heart Rhythm 2023",
+            "McDonagh TA et al. 2021 ESC Guidelines for heart failure. Eur Heart J 2021;42:3599"
+          ],
+          "casSuisse": "À Lucerne, une montre connectée signale une fibrillation auriculaire chez une femme de 35 ans asymptomatique. Que fais-tu ?",
+          "options": [
+            "Tu prescris un anticoagulant",
+            "Tu confirmes par un ECG à 12 dérivations ou un Holter avant toute décision",
+            "Tu ignores l'alerte",
+            "Tu prescris un antiarythmique",
+            "Tu demandes une coronarographie"
+          ],
+          "bonneReponse": "Tu confirmes par un ECG à 12 dérivations ou un Holter avant toute décision"
+        },
+        {
+          "id": "trans_d_s3_02__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "Une alerte chez un malade suivi a une valeur prédictive élevée, alors qu'une alerte chez une personne saine produit beaucoup de faux positifs.",
+            "pourquoiFaux": "1 : Vrai : à performance égale, les faux positifs dominent dans une population saine. 2 : Vrai : d'où un léger décalage avec la glycémie capillaire. 3 : Faux : de nombreux objets n'ont pas de validation médicale."
+          },
+          "sources": [
+            "Perez MV et al. Large-scale assessment of a smartwatch to identify atrial fibrillation. N Engl J Med 2019;381:1909",
+            "Koehler F et al. TIM-HF2. Lancet 2018;392:1047",
+            "Ferrick AM et al. 2023 HRS/EHRA/APHRS/LAHRS expert consensus on remote monitoring of CIED. Heart Rhythm 2023",
+            "McDonagh TA et al. 2021 ESC Guidelines for heart failure. Eur Heart J 2021;42:3599"
+          ],
+          "casSuisse": "À Genève, tu évalues des données de santé connectées. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "La valeur prédictive positive d'une alerte baisse quand la prévalence baisse.",
+            "Le capteur de glucose mesure le glucose interstitiel.",
+            "Tout objet connecté de bien-être est un dispositif médical validé.",
+            "Le médecin définit à l'avance qui lit les données et quels seuils déclenchent une action."
+          ],
+          "bonneReponse": "La valeur prédictive positive d'une alerte baisse quand la prévalence baisse."
+        },
+        {
+          "id": "trans_d_s3_02__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "Le médecin confirme par une mesure de référence et organise à l'avance la lecture et les seuils d'action.",
+            "pourquoiFaux": "On confond objet de bien-être et dispositif médical validé, et alerte et diagnostic."
+          },
+          "sources": [
+            "Perez MV et al. Large-scale assessment of a smartwatch to identify atrial fibrillation. N Engl J Med 2019;381:1909",
+            "Koehler F et al. TIM-HF2. Lancet 2018;392:1047",
+            "Ferrick AM et al. 2023 HRS/EHRA/APHRS/LAHRS expert consensus on remote monitoring of CIED. Heart Rhythm 2023",
+            "McDonagh TA et al. 2021 ESC Guidelines for heart failure. Eur Heart J 2021;42:3599"
+          ],
+          "situation": "À Saint-Gall, un homme de 52 ans asymptomatique t'apporte sa montre connectée qui lui a signalé trois fois un « rythme irrégulier » ; le même jour, ta patiente de 76 ans, insuffisante cardiaque, porteuse d'un défibrillateur implantable, reçoit par télésurveillance une alerte de prise de poids de 2,5 kg en trois jours. Tu dois décider comment interpréter et utiliser ces données connectées.",
+          "repliqueAttendue": "Pour l'homme de 52 ans, le médecin enregistre un ECG à 12 dérivations et, s'il est normal, un Holter, avant toute décision ; il n'anticoagule qu'après confirmation d'une fibrillation auriculaire et calcul du risque. Pour la patiente insuffisante cardiaque, il la contacte le jour même, évalue les symptômes de congestion, majore le diurétique selon le protocole et vérifie la fonction rénale et la kaliémie à 48-72 heures.",
+          "erreursAEviter": [
+            "On confond objet de bien-être et dispositif médical validé, et alerte et diagnostic.",
+            "Le premier piège consiste à traiter une alerte de montre comme un diagnostic.",
+            "Le deuxième consiste à accepter des données que personne ne lit, ce qui crée une responsabilité sans bénéfice."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "ECG": "L'électrocardiogramme enregistre l'activité électrique du cœur.",
+    "ESC": "La Société européenne de cardiologie publie les recommandations européennes de cardiologie.",
+    "HRS": "La Heart Rhythm Society publie des recommandations de rythmologie.",
+    "Holter": "Cet enregistrement ambulatoire de l'ECG dure en général 24 heures ou plus.",
+    "LAMal": "La loi fédérale sur l'assurance-maladie règle l'assurance obligatoire des soins.",
+    "LiMA": "La liste des moyens et appareils fixe les dispositifs remboursés par l'assurance obligatoire.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "SSP": "Une situation de départ (Situation as Starting Point) structure le catalogue PROFILES de l'examen fédéral.",
+    "Swissmedic": "L'Institut suisse des produits thérapeutiques autorise et surveille les médicaments et dispositifs médicaux.",
+    "nLPD": "La loi fédérale révisée sur la protection des données est en vigueur depuis le 1er septembre 2023."
+  }
+}

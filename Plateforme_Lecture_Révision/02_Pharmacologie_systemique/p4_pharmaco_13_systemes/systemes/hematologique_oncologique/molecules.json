@@ -1,0 +1,491 @@
+{
+  "_meta": {
+    "systeme": "hematologique_oncologique",
+    "date": "2026-12-07",
+    "producteur": "build_pharmaco_13_systemes.py (0-token, croisé AIPS Swissmedic)",
+    "source_structures_locale": true,
+    "politique_sources": "Posologies AIPS Swissmedic / SwissPedDose ; stratégies 100 % suisses (HUG, CHUV, Insel, USZ, USB, sociétés savantes suisses, OFSP).",
+    "police": "Atkinson Hyperlegible Next",
+    "italique": false
+  },
+  "glossaire": {
+    "AIPS": "L'AIPS désigne l'Information professionnelle officielle des médicaments publiée par Swissmedic (Refdata/SIMIS).",
+    "DCI": "La dénomination commune internationale (DCI) identifie le principe actif indépendamment du nom de marque suisse.",
+    "DFG": "Le débit de filtration glomérulaire (DFG) estime la fonction rénale en ml/min/1,73 m² pour adapter les posologies.",
+    "ClCr": "La clairance de la créatinine (ClCr) estime l'élimination rénale d'un médicament selon la formule de Cockcroft-Gault.",
+    "Child-Pugh": "Le score de Child-Pugh classe la gravité d'une cirrhose hépatique en stades A, B ou C pour guider l'adaptation posologique.",
+    "CYP": "Les cytochromes P450 (CYP) sont des enzymes hépatiques qui métabolisent de nombreux médicaments et causent des interactions.",
+    "ICFEr": "L'insuffisance cardiaque à fraction d'éjection réduite (ICFEr) correspond à une FEVG inférieure ou égale à 40 %.",
+    "FEVG": "La fraction d'éjection ventriculaire gauche (FEVG) mesure le pourcentage de sang éjecté par le ventricule gauche à chaque battement.",
+    "BPCO": "La bronchopneumopathie chronique obstructive (BPCO) associe une obstruction bronchique persistante et un déclin ventilatoire.",
+    "CSI": "Les corticostéroïdes inhalés (CSI) réduisent localement l'inflammation bronchique dans l'asthme et certaines BPCO.",
+    "SABA": "Les bêta-2-agonistes à courte durée d'action (SABA) assurent une bronchodilatation rapide en traitement de secours.",
+    "LABA": "Les bêta-2-agonistes à longue durée d'action (LABA) maintiennent une bronchodilatation prolongée sur 12 à 24 heures.",
+    "LAMA": "Les anticholinergiques muscariniques à longue durée d'action (LAMA) bloquent les récepteurs M3 bronchiques de façon prolongée.",
+    "IPP": "Les inhibiteurs de la pompe à protons (IPP) bloquent de manière irréversible la pompe H+/K+-ATPase des cellules pariétales gastriques.",
+    "MICI": "Les maladies inflammatoires chroniques de l'intestin (MICI) regroupent la maladie de Crohn et la rectocolite hémorragique.",
+    "ISRS": "Les inhibiteurs sélectifs de la recapture de la sérotonine (ISRS) augmentent la disponibilité synaptique de la sérotonine.",
+    "IRSN": "Les inhibiteurs de la recapture de la sérotonine et de la noradrénaline (IRSN) renforcent la neurotransmission monoaminergique.",
+    "AINS": "Les anti-inflammatoires non stéroïdiens (AINS) inhibent les cyclo-oxygénases COX-1 et COX-2 pour réduire douleur et inflammation.",
+    "DMARD": "Les traitements de fond antirhumatismaux (DMARD) freinent la destruction articulaire dans la polyarthrite rhumatoïde.",
+    "HbA1c": "L'hémoglobine glyquée (HbA1c) reflète l'équilibre glycémique moyen sur les deux à trois derniers mois.",
+    "SGLT2": "Le cotransporteur sodium-glucose de type 2 (SGLT2) assure la réabsorption rénale du glucose dans le tubule proximal.",
+    "GLP-1": "Le glucagon-like peptide-1 (GLP-1) stimule la sécrétion d'insuline glucose-dépendante et ralentit la vidange gastrique.",
+    "TSH": "La thyréostimuline (TSH) hypophysaire régule la sécrétion des hormones thyroïdiennes T4 et T3.",
+    "QT": "L'intervalle QT sur l'électrocardiogramme mesure la durée de dépolarisation et de repolarisation ventriculaire.",
+    "BAV": "Le bloc auriculo-ventriculaire (BAV) traduit un ralentissement ou une interruption de la conduction entre oreillettes et ventricules.",
+    "PAS": "La pression artérielle systolique (PAS) représente la pression maximale exercée dans les artères lors de la contraction cardiaque.",
+    "AVC": "L'accident vasculaire cérébral (AVC) correspond à un déficit neurologique focal aigu d'origine ischémique ou hémorragique.",
+    "AOD": "Les anticoagulants oraux directs (AOD) inhibent sélectivement le facteur Xa ou la thrombine sans contrôle INR systématique.",
+    "HBPM": "Les héparines de bas poids moléculaire (HBPM) potentialisent l'antithrombine avec une activité principalement anti-Xa.",
+    "HNF": "L'héparine non fractionnée (HNF) potentialise l'antithrombine contre la thrombine et le facteur Xa avec suivi du TCA.",
+    "VEMS": "Le volume expiratoire maximal par seconde (VEMS) quantifie l'obstruction bronchique lors d'une spirométrie.",
+    "CRP": "La protéine C réactive (CRP) est un marqueur biologique sensible d'inflammation aiguë ou d'infection bactérienne.",
+    "SRO": "Les sels de réhydratation orale (SRO) corrigent les pertes hydriques et électrolytiques lors d'une gastro-entérite.",
+    "TDAH": "Le trouble du déficit de l'attention avec ou sans hyperactivité (TDAH) associe inattention, impulsivité et agitation motrice.",
+    "BMR": "Les bactéries multirésistantes (BMR) résistent à plusieurs classes d'antibiotiques et exigent une antibiothérapie ciblée.",
+    "SwissPedDose": "SwissPedDose est la base nationale suisse harmonisée de posologies pédiatriques mandatée par l'OFSP.",
+    "OFSP": "L'Office fédéral de la santé publique (OFSP) édicte les recommandations sanitaires et vaccinales fédérales en Suisse.",
+    "VIT DIT CAFÉ": "VIT DIT CAFÉ classe les atteintes en dix familles : Vasculaire, Infectieux, Traumatique, Dégénératif, Inflammatoire, Tumoral, Congénital, Auto-immun, Fonctionnel et Endocrinien.",
+    "HTA": "L'hypertension artérielle (HTA) désigne une élévation chronique de la pression artérielle au-delà des seuils suisses.",
+    "TSV": "La tachycardie supraventriculaire (TSV) naît au-dessus des ventricules, souvent par réentrée intranodale.",
+    "SCA": "Le syndrome coronarien aigu (SCA) regroupe l'angor instable et l'infarctus du myocarde avec ou sans sus-décalage ST.",
+    "EP": "L'embolie pulmonaire (EP) résulte de l'obstruction aiguë d'une artère pulmonaire par un embole généralement fibrino-cruorique.",
+    "TVP": "La thrombose veineuse profonde (TVP) correspond à la formation d'un caillot dans une veine profonde, le plus souvent des membres inférieurs.",
+    "FA": "La fibrillation auriculaire (FA) est une arythmie supraventriculaire caractérisée par une activation atriale chaotique.",
+    "IRC": "L'insuffisance rénale chronique (IRC) traduit une baisse persistante du DFG ou une atteinte structurelle rénale durant plus de trois mois.",
+    "HBP": "L'hyperplasie bénigne de la prostate (HBP) correspond à une augmentation non cancéreuse du volume prostatique gênant la miction.",
+    "VIH": "Le virus de l'immunodéficience humaine (VIH) détruit progressivement les lymphocytes T CD4 sans traitement antirétroviral.",
+    "VHB": "Le virus de l'hépatite B (VHB) infecte les hépatocytes et expose au risque de cirrhose et de carcinome hépatocellulaire.",
+    "HSV": "Le virus Herpès simplex (HSV) provoque des lésions vésiculeuses récidivantes cutanéo-muqueuses ou des atteintes viscérales.",
+    "PIO": "La pression intraoculaire (PIO) reflète l'équilibre entre production et drainage de l'humeur aqueuse dans l'œil.",
+    "OMA": "L'otite moyenne aiguë (OMA) est une infection aiguë de l'oreille moyenne fréquente chez le jeune enfant.",
+    "HPP": "L'hémorragie du post-partum (HPP) désigne une perte sanguine excessive après l'accouchement nécessitant une prise en charge immédiate.",
+    "INR": "Le rapport international normalisé (INR) standardise la mesure du temps de prothrombine sous antivitamines K.",
+    "TCA": "Le temps de céphaline activée (TCA) surveille l'anticoagulation par héparine non fractionnée.",
+    "AOMI": "L'artériopathie oblitérante des membres inférieurs (AOMI) réduit le flux artériel périphérique par athérosclérose."
+  },
+  "elements": [
+    {
+      "id": "fer_carboxymaltose",
+      "dci": "carboxymaltose ferrique",
+      "marque": "Ferinject®",
+      "systeme": "hematologique_oncologique",
+      "mecanisme": "Le carboxymaltose ferrique délivre du fer directement aux macrophages du système réticulo-endothélial pour restaurer l'érythropoïèse et les réserves de ferritine.",
+      "posologie": [
+        {
+          "situation": "Carence martiale avec intolérance orale ou malabsorption",
+          "dose": "500 à 1000 mg IV en perfusion sur 15 minutes (max 20 mg/kg et max 1000 mg par semaine).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57851 (Ferinject®, MAJ 2025-09-04)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Évaluer le rapport bénéfice-risque en cas d'hépatopathie avec surcharge martiale.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57851 (Ferinject®, MAJ 2025-09-04)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale ; largement utilisé dans l'IRC.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57851 (Ferinject®, MAJ 2025-09-04)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Surcharge en fer (hémochromatose) ou anémie non ferriprive",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57851 (Ferinject®, MAJ 2025-09-04)",
+          "verifie": true
+        },
+        {
+          "texte": "Premier trimestre de grossesse",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57851 (Ferinject®, MAJ 2025-09-04)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Hypophosphatémie parfois sévère et prolongée (asthénie, ostéomalacie)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57851 (Ferinject®, MAJ 2025-09-04)",
+          "verifie": true
+        },
+        {
+          "texte": "Réaction d'hypersensibilité rare et tatouage cutané brun en cas d'extravasation",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57851 (Ferinject®, MAJ 2025-09-04)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Fer oral : suspendre le fer oral pendant au moins 5 jours après l'injection IV",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57851 (Ferinject®, MAJ 2025-09-04)",
+          "verifie": true
+        }
+      ],
+      "piege": "Vérifier la phosphatémie en cas de perfusions répétées ou d'asthénie persistante après Ferinject®.",
+      "confusion": "Le fer oral reste la première ligne d'une carence martiale simple ; la voie IV se réserve aux échecs, malabsorptions, MICI actives ou ICFEr.",
+      "sources": [
+        {
+          "produit": "Ferinject®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "57851",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/efc261d94e6041d5ad335324c3869bf3-fr.html",
+          "miseAJour": "2025-09-04",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Carboxymaltose Ferrique Sandoz®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "68458",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/6a06993fb47c4c12a251cccfea461e4d-fr.html",
+          "miseAJour": "2025-11-20",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "filgrastim",
+      "dci": "filgrastim",
+      "marque": "Neupogen® / Zarzio®",
+      "systeme": "hematologique_oncologique",
+      "mecanisme": "Le filgrastim est un facteur de croissance granulocytaire recombinant (G-CSF) qui stimule la prolifération et la libération médullaire des neutrophiles.",
+      "posologie": [
+        {
+          "situation": "Prophylaxie de la neutropénie fébrile post-chimiothérapie",
+          "dose": "5 µg/kg/j SC débuté 24 heures après la fin de la chimiothérapie jusqu'à récupération des neutrophiles.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51035 (Neupogen® Amgen, MAJ 2026-03-24)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation hépatique n'est requise.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51035 (Neupogen® Amgen, MAJ 2026-03-24)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale n'est requise.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51035 (Neupogen® Amgen, MAJ 2026-03-24)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypersensibilité au filgrastim ou aux protéines d'E. coli",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51035 (Neupogen® Amgen, MAJ 2026-03-24)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Douleurs osseuses et musculaires fréquentes (soulagées par paracétamol)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51035 (Neupogen® Amgen, MAJ 2026-03-24)",
+          "verifie": true
+        },
+        {
+          "texte": "Splénomégalie et rupture splénique exceptionnelle",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51035 (Neupogen® Amgen, MAJ 2026-03-24)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Chimiothérapie cytotoxique : ne jamais administrer dans les 24 heures précédant ou suivant directement la chimiothérapie",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51035 (Neupogen® Amgen, MAJ 2026-03-24)",
+          "verifie": true
+        }
+      ],
+      "piege": "Une douleur de l'hypochondre gauche irradiant à l'épaule gauche sous G-CSF impose d'exclure une rupture splénique.",
+      "confusion": "Le pegfilgrastim s'administre en injection unique par cycle, alors que le filgrastim s'injecte quotidiennement.",
+      "sources": [
+        {
+          "produit": "Neupogen® Amgen",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "51035",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/9fbef73135ff45fca3dd3fb789fa78e9-fr.html",
+          "miseAJour": "2026-03-24",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Zarzio®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "60579",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/1e7a7ee5d1ee48058ffea863c6bcc229-fr.html",
+          "miseAJour": "2026-09-29",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "ondansetron",
+      "dci": "ondansétron",
+      "marque": "Zofran®",
+      "systeme": "hematologique_oncologique",
+      "mecanisme": "L'ondansétron bloque sélectivement les récepteurs sérotoninergiques 5-HT3 centraux et intestinaux pour prévenir les nausées et vomissements.",
+      "posologie": [
+        {
+          "situation": "Nausées chimio-induites ou postopératoires",
+          "dose": "4 à 8 mg IV lent ou par voie orale avant la chimiothérapie, puis 8 mg 2×/j pendant 1 à 2 jours (max 16 mg en dose unique IV).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 50709 (Zofran®, comprimés pelliculés; Zofran®, concentré pour perfusion/solution injectable; Zofran®, Zydis comprimés orodispersibles, MAJ 2023-10-20)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Ne pas dépasser 8 mg/j en cas d'insuffisance hépatique modérée à sévère.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 50709 (Zofran®, comprimés pelliculés; Zofran®, concentré pour perfusion/solution injectable; Zofran®, Zydis comprimés orodispersibles, MAJ 2023-10-20)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale n'est nécessaire.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 50709 (Zofran®, comprimés pelliculés; Zofran®, concentré pour perfusion/solution injectable; Zofran®, Zydis comprimés orodispersibles, MAJ 2023-10-20)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Syndrome du QT long congénital",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 50709 (Zofran®, comprimés pelliculés; Zofran®, concentré pour perfusion/solution injectable; Zofran®, Zydis comprimés orodispersibles, MAJ 2023-10-20)",
+          "verifie": true
+        },
+        {
+          "texte": "Association avec l'apomorphine (hypotension sévère)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 50709 (Zofran®, comprimés pelliculés; Zofran®, concentré pour perfusion/solution injectable; Zofran®, Zydis comprimés orodispersibles, MAJ 2023-10-20)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Allongement dose-dépendant de l'intervalle QT",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 50709 (Zofran®, comprimés pelliculés; Zofran®, concentré pour perfusion/solution injectable; Zofran®, Zydis comprimés orodispersibles, MAJ 2023-10-20)",
+          "verifie": true
+        },
+        {
+          "texte": "Constipation et céphalées",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 50709 (Zofran®, comprimés pelliculés; Zofran®, concentré pour perfusion/solution injectable; Zofran®, Zydis comprimés orodispersibles, MAJ 2023-10-20)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Autres médicaments allongeant le QT (amiodarone, halopéridol) : risque de torsades de pointes",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 50709 (Zofran®, comprimés pelliculés; Zofran®, concentré pour perfusion/solution injectable; Zofran®, Zydis comprimés orodispersibles, MAJ 2023-10-20)",
+          "verifie": true
+        },
+        {
+          "texte": "Tramadol : l'ondansétron peut réduire son effet antalgique",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 50709 (Zofran®, comprimés pelliculés; Zofran®, concentré pour perfusion/solution injectable; Zofran®, Zydis comprimés orodispersibles, MAJ 2023-10-20)",
+          "verifie": true
+        }
+      ],
+      "piege": "Ne jamais dépasser 16 mg en perfusion IV unique à cause du risque d'allongement du QT.",
+      "confusion": "L'ondansétron agit sur les vomissements aigus chimio-induits ; les vomissements retardés nécessitent plutôt dexaméthasone et aprépitant.",
+      "sources": [
+        {
+          "produit": "Zofran®, comprimés pelliculés; Zofran®, concentré pour perfusion/solution injectable; Zofran®, Zydis comprimés orodispersibles",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "50709",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/5c1daa321dc34a8a9235f87109f83d9c-fr.html",
+          "miseAJour": "2023-10-20",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Zofran®, comprimés pelliculés; Zofran®, Zydis® comprimés orodispersibles",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "50710",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/99b1e2a551fe468e8fe45f561561a2ce-fr.html",
+          "miseAJour": "2023-10-20",
+          "consulte": "2026-12-07",
+          "typeDocument": "PIL",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "piperacilline_tazobactam",
+      "dci": "pipéracilline + tazobactam",
+      "marque": "Tazobac®",
+      "systeme": "hematologique_oncologique",
+      "mecanisme": "La pipéracilline est une uréidopénicilline antipyocyanique associée au tazobactam, inhibiteur des bêta-lactamases à large spectre.",
+      "posologie": [
+        {
+          "situation": "Neutropénie fébrile ou sepsis nosocomial (SSI Suisse)",
+          "dose": "4,5 g IV toutes les 6 à 8 heures en perfusion sur 30 minutes (ou prolongée selon protocole).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58459 (Piperacillin-Tazobactam Stragen, MAJ 2026-10-06)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation hépatique n'est nécessaire.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58459 (Piperacillin-Tazobactam Stragen, MAJ 2026-10-06)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Si ClCr 20–40 ml/min, administrer 4,5 g toutes les 8 heures ; si ClCr < 20 ml/min, 4,5 g toutes les 12 heures.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58459 (Piperacillin-Tazobactam Stragen, MAJ 2026-10-06)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Allergie immédiate grave aux pénicillines ou aux inhibiteurs de bêta-lactamases",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58459 (Piperacillin-Tazobactam Stragen, MAJ 2026-10-06)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Diarrhée, hypokaliémie et éruption cutanée",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58459 (Piperacillin-Tazobactam Stragen, MAJ 2026-10-06)",
+          "verifie": true
+        },
+        {
+          "texte": "Néphrotoxicité accrue en association avec la vancomycine",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58459 (Piperacillin-Tazobactam Stragen, MAJ 2026-10-06)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Vancomycine : le cumul augmente nettement le risque d'insuffisance rénale aiguë (préférer le céfépime si vancomycine associée)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58459 (Piperacillin-Tazobactam Stragen, MAJ 2026-10-06)",
+          "verifie": true
+        },
+        {
+          "texte": "Méthotrexate : diminution de l'excrétion rénale",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 58459 (Piperacillin-Tazobactam Stragen, MAJ 2026-10-06)",
+          "verifie": true
+        }
+      ],
+      "piege": "En neutropénie fébrile, la première dose d'antibiotique antipyocyanique s'administre dans l'heure suivant l'arrivée après prélèvement des hémocultures.",
+      "confusion": "Contrairement à la ceftriaxone, la pipéracilline-tazobactam couvre Pseudomonas aeruginosa et les anaérobies.",
+      "sources": [
+        {
+          "produit": "Piperacillin-Tazobactam Stragen",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "58459",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/b719d34b05b64db3819452a74b605a44-fr.html",
+          "miseAJour": "2026-10-06",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Piperacillin-Tazobactam Labatec® i.v.",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "60142",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/768168e43887463a9bb72dc54f2c42af-fr.html",
+          "miseAJour": "2026-06-02",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "vitamine_b12",
+      "dci": "cyanocobalamine / hydroxocobalamine",
+      "marque": "Vitarubin®",
+      "systeme": "hematologique_oncologique",
+      "mecanisme": "La vitamine B12 sert de cofacteur essentiel à la synthèse de l'ADN hématopoïétique et au maintien de la gaine de myéline neurologique.",
+      "posologie": [
+        {
+          "situation": "Carence en vitamine B12 avec atteinte neurologique ou Biermer",
+          "dose": "1000 µg IM 1×/j pendant 5 à 7 jours, puis 1×/semaine pendant 4 semaines, puis 1000 µg IM tous les 1 à 3 mois.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21672 (Vitarubine®, MAJ 2025-10-29)",
+          "verifie": true
+        },
+        {
+          "situation": "Carence alimentaire sans malabsorption sévère",
+          "dose": "1000 µg/j par voie orale.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21672 (Vitarubine®, MAJ 2025-10-29)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation hépatique n'est requise.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21672 (Vitarubine®, MAJ 2025-10-29)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale n'est requise.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21672 (Vitarubine®, MAJ 2025-10-29)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypersensibilité au cobalt ou à la cobalamine",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21672 (Vitarubine®, MAJ 2025-10-29)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Hypokaliémie transitoire lors de la correction d'une anémie mégaloblastique sévère",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21672 (Vitarubine®, MAJ 2025-10-29)",
+          "verifie": true
+        },
+        {
+          "texte": "Réactions acnéiformes rares",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21672 (Vitarubine®, MAJ 2025-10-29)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Metformine et IPP au long cours : ils diminuent l'absorption digestive de la vitamine B12",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21672 (Vitarubine®, MAJ 2025-10-29)",
+          "verifie": true
+        }
+      ],
+      "piege": "Ne jamais administrer d'acide folique seul dans une anémie mégaloblastique sans exclure une carence en B12, car il masque l'anémie tout en aggravant la neuropathie.",
+      "confusion": "L'hydroxocobalamine à très forte dose (Cyanokit®) sert d'antidote à l'intoxication au cyanure.",
+      "sources": [
+        {
+          "produit": "Vitarubine®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "21672",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/8850f2611017487b85459242afb41f55-fr.html",
+          "miseAJour": "2025-10-29",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Vitarubine Oral",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "68216",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/9ab6b815fff1402f8780b0bf319c20a6-fr.html",
+          "miseAJour": "2025-10-29",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    }
+  ]
+}

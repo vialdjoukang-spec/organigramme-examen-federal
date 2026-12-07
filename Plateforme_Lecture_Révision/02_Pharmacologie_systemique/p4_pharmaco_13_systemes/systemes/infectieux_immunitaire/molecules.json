@@ -1,0 +1,494 @@
+{
+  "_meta": {
+    "systeme": "infectieux_immunitaire",
+    "date": "2026-12-07",
+    "producteur": "build_pharmaco_13_systemes.py (0-token, croisé AIPS Swissmedic)",
+    "source_structures_locale": true,
+    "politique_sources": "Posologies AIPS Swissmedic / SwissPedDose ; stratégies 100 % suisses (HUG, CHUV, Insel, USZ, USB, sociétés savantes suisses, OFSP).",
+    "police": "Atkinson Hyperlegible Next",
+    "italique": false
+  },
+  "glossaire": {
+    "AIPS": "L'AIPS désigne l'Information professionnelle officielle des médicaments publiée par Swissmedic (Refdata/SIMIS).",
+    "DCI": "La dénomination commune internationale (DCI) identifie le principe actif indépendamment du nom de marque suisse.",
+    "DFG": "Le débit de filtration glomérulaire (DFG) estime la fonction rénale en ml/min/1,73 m² pour adapter les posologies.",
+    "ClCr": "La clairance de la créatinine (ClCr) estime l'élimination rénale d'un médicament selon la formule de Cockcroft-Gault.",
+    "Child-Pugh": "Le score de Child-Pugh classe la gravité d'une cirrhose hépatique en stades A, B ou C pour guider l'adaptation posologique.",
+    "CYP": "Les cytochromes P450 (CYP) sont des enzymes hépatiques qui métabolisent de nombreux médicaments et causent des interactions.",
+    "ICFEr": "L'insuffisance cardiaque à fraction d'éjection réduite (ICFEr) correspond à une FEVG inférieure ou égale à 40 %.",
+    "FEVG": "La fraction d'éjection ventriculaire gauche (FEVG) mesure le pourcentage de sang éjecté par le ventricule gauche à chaque battement.",
+    "BPCO": "La bronchopneumopathie chronique obstructive (BPCO) associe une obstruction bronchique persistante et un déclin ventilatoire.",
+    "CSI": "Les corticostéroïdes inhalés (CSI) réduisent localement l'inflammation bronchique dans l'asthme et certaines BPCO.",
+    "SABA": "Les bêta-2-agonistes à courte durée d'action (SABA) assurent une bronchodilatation rapide en traitement de secours.",
+    "LABA": "Les bêta-2-agonistes à longue durée d'action (LABA) maintiennent une bronchodilatation prolongée sur 12 à 24 heures.",
+    "LAMA": "Les anticholinergiques muscariniques à longue durée d'action (LAMA) bloquent les récepteurs M3 bronchiques de façon prolongée.",
+    "IPP": "Les inhibiteurs de la pompe à protons (IPP) bloquent de manière irréversible la pompe H+/K+-ATPase des cellules pariétales gastriques.",
+    "MICI": "Les maladies inflammatoires chroniques de l'intestin (MICI) regroupent la maladie de Crohn et la rectocolite hémorragique.",
+    "ISRS": "Les inhibiteurs sélectifs de la recapture de la sérotonine (ISRS) augmentent la disponibilité synaptique de la sérotonine.",
+    "IRSN": "Les inhibiteurs de la recapture de la sérotonine et de la noradrénaline (IRSN) renforcent la neurotransmission monoaminergique.",
+    "AINS": "Les anti-inflammatoires non stéroïdiens (AINS) inhibent les cyclo-oxygénases COX-1 et COX-2 pour réduire douleur et inflammation.",
+    "DMARD": "Les traitements de fond antirhumatismaux (DMARD) freinent la destruction articulaire dans la polyarthrite rhumatoïde.",
+    "HbA1c": "L'hémoglobine glyquée (HbA1c) reflète l'équilibre glycémique moyen sur les deux à trois derniers mois.",
+    "SGLT2": "Le cotransporteur sodium-glucose de type 2 (SGLT2) assure la réabsorption rénale du glucose dans le tubule proximal.",
+    "GLP-1": "Le glucagon-like peptide-1 (GLP-1) stimule la sécrétion d'insuline glucose-dépendante et ralentit la vidange gastrique.",
+    "TSH": "La thyréostimuline (TSH) hypophysaire régule la sécrétion des hormones thyroïdiennes T4 et T3.",
+    "QT": "L'intervalle QT sur l'électrocardiogramme mesure la durée de dépolarisation et de repolarisation ventriculaire.",
+    "BAV": "Le bloc auriculo-ventriculaire (BAV) traduit un ralentissement ou une interruption de la conduction entre oreillettes et ventricules.",
+    "PAS": "La pression artérielle systolique (PAS) représente la pression maximale exercée dans les artères lors de la contraction cardiaque.",
+    "AVC": "L'accident vasculaire cérébral (AVC) correspond à un déficit neurologique focal aigu d'origine ischémique ou hémorragique.",
+    "AOD": "Les anticoagulants oraux directs (AOD) inhibent sélectivement le facteur Xa ou la thrombine sans contrôle INR systématique.",
+    "HBPM": "Les héparines de bas poids moléculaire (HBPM) potentialisent l'antithrombine avec une activité principalement anti-Xa.",
+    "HNF": "L'héparine non fractionnée (HNF) potentialise l'antithrombine contre la thrombine et le facteur Xa avec suivi du TCA.",
+    "VEMS": "Le volume expiratoire maximal par seconde (VEMS) quantifie l'obstruction bronchique lors d'une spirométrie.",
+    "CRP": "La protéine C réactive (CRP) est un marqueur biologique sensible d'inflammation aiguë ou d'infection bactérienne.",
+    "SRO": "Les sels de réhydratation orale (SRO) corrigent les pertes hydriques et électrolytiques lors d'une gastro-entérite.",
+    "TDAH": "Le trouble du déficit de l'attention avec ou sans hyperactivité (TDAH) associe inattention, impulsivité et agitation motrice.",
+    "BMR": "Les bactéries multirésistantes (BMR) résistent à plusieurs classes d'antibiotiques et exigent une antibiothérapie ciblée.",
+    "SwissPedDose": "SwissPedDose est la base nationale suisse harmonisée de posologies pédiatriques mandatée par l'OFSP.",
+    "OFSP": "L'Office fédéral de la santé publique (OFSP) édicte les recommandations sanitaires et vaccinales fédérales en Suisse.",
+    "VIT DIT CAFÉ": "VIT DIT CAFÉ classe les atteintes en dix familles : Vasculaire, Infectieux, Traumatique, Dégénératif, Inflammatoire, Tumoral, Congénital, Auto-immun, Fonctionnel et Endocrinien.",
+    "HTA": "L'hypertension artérielle (HTA) désigne une élévation chronique de la pression artérielle au-delà des seuils suisses.",
+    "TSV": "La tachycardie supraventriculaire (TSV) naît au-dessus des ventricules, souvent par réentrée intranodale.",
+    "SCA": "Le syndrome coronarien aigu (SCA) regroupe l'angor instable et l'infarctus du myocarde avec ou sans sus-décalage ST.",
+    "EP": "L'embolie pulmonaire (EP) résulte de l'obstruction aiguë d'une artère pulmonaire par un embole généralement fibrino-cruorique.",
+    "TVP": "La thrombose veineuse profonde (TVP) correspond à la formation d'un caillot dans une veine profonde, le plus souvent des membres inférieurs.",
+    "FA": "La fibrillation auriculaire (FA) est une arythmie supraventriculaire caractérisée par une activation atriale chaotique.",
+    "IRC": "L'insuffisance rénale chronique (IRC) traduit une baisse persistante du DFG ou une atteinte structurelle rénale durant plus de trois mois.",
+    "HBP": "L'hyperplasie bénigne de la prostate (HBP) correspond à une augmentation non cancéreuse du volume prostatique gênant la miction.",
+    "VIH": "Le virus de l'immunodéficience humaine (VIH) détruit progressivement les lymphocytes T CD4 sans traitement antirétroviral.",
+    "VHB": "Le virus de l'hépatite B (VHB) infecte les hépatocytes et expose au risque de cirrhose et de carcinome hépatocellulaire.",
+    "HSV": "Le virus Herpès simplex (HSV) provoque des lésions vésiculeuses récidivantes cutanéo-muqueuses ou des atteintes viscérales.",
+    "PIO": "La pression intraoculaire (PIO) reflète l'équilibre entre production et drainage de l'humeur aqueuse dans l'œil.",
+    "OMA": "L'otite moyenne aiguë (OMA) est une infection aiguë de l'oreille moyenne fréquente chez le jeune enfant.",
+    "HPP": "L'hémorragie du post-partum (HPP) désigne une perte sanguine excessive après l'accouchement nécessitant une prise en charge immédiate.",
+    "INR": "Le rapport international normalisé (INR) standardise la mesure du temps de prothrombine sous antivitamines K.",
+    "TCA": "Le temps de céphaline activée (TCA) surveille l'anticoagulation par héparine non fractionnée.",
+    "AOMI": "L'artériopathie oblitérante des membres inférieurs (AOMI) réduit le flux artériel périphérique par athérosclérose."
+  },
+  "elements": [
+    {
+      "id": "adrenaline_anaphylaxie",
+      "dci": "adrénaline (épinéphrine)",
+      "marque": "EpiPen® / Jext®",
+      "systeme": "infectieux_immunitaire",
+      "mecanisme": "L'adrénaline stimule les récepteurs alpha-1 (vasoconstriction, diminution de l'œdème), bêta-1 (inotropisme) et bêta-2 (bronchodilatation et stabilisation mastocytaire).",
+      "posologie": [
+        {
+          "situation": "Anaphylaxie aiguë (adulte et enfant > 30 kg)",
+          "dose": "0,3 à 0,5 mg en injection intramusculaire dans la face antéro-latérale de la cuisse, renouvelable après 5 à 15 minutes.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53836 (Epipen®/Epipen® Junior, solution injectable en injecteur prérempli, MAJ 2026-01-13)",
+          "verifie": true
+        },
+        {
+          "situation": "Enfant de 15 à 30 kg",
+          "dose": "0,15 mg IM (stylo auto-injecteur 0,15 mg).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53836 (Epipen®/Epipen® Junior, solution injectable en injecteur prérempli, MAJ 2026-01-13)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation en urgence vitale.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53836 (Epipen®/Epipen® Junior, solution injectable en injecteur prérempli, MAJ 2026-01-13)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation en urgence vitale.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53836 (Epipen®/Epipen® Junior, solution injectable en injecteur prérempli, MAJ 2026-01-13)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Aucune contre-indication absolue face à une anaphylaxie vitale",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53836 (Epipen®/Epipen® Junior, solution injectable en injecteur prérempli, MAJ 2026-01-13)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Palpitations, pâleur, tremblements et poussée hypertensive transitoire",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53836 (Epipen®/Epipen® Junior, solution injectable en injecteur prérempli, MAJ 2026-01-13)",
+          "verifie": true
+        },
+        {
+          "texte": "Arythmie ventriculaire ou ischémie myocardique en cas d'injection IV accidentelle non diluée",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53836 (Epipen®/Epipen® Junior, solution injectable en injecteur prérempli, MAJ 2026-01-13)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Bêtabloquants : ils émoussent la réponse à l'adrénaline et peuvent nécessiter du glucagon en secours",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53836 (Epipen®/Epipen® Junior, solution injectable en injecteur prérempli, MAJ 2026-01-13)",
+          "verifie": true
+        }
+      ],
+      "piege": "L'adrénaline intramusculaire est le seul traitement de première ligne de l'anaphylaxie ; les antihistaminiques et corticoïdes ne la retardent jamais.",
+      "confusion": "La voie intramusculaire dans la cuisse est rapide et sûre ; la voie IV non diluée est dangereuse hors arrêt cardiaque.",
+      "sources": [
+        {
+          "produit": "Epipen®/Epipen® Junior, solution injectable en injecteur prérempli",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "53836",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/7a7fab518ab34832a7e6d7888ba1bbb3-fr.html",
+          "miseAJour": "2026-01-13",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Jext® 150 microgrammes/300 microgrammes, solution injectable en stylo prérempli",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "61315",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/695d786a6b304d1c81ae07f98d02e3f8-fr.html",
+          "miseAJour": "2022-07-26",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "flucloxacilline",
+      "dci": "flucloxacilline",
+      "marque": "Floxapen®",
+      "systeme": "infectieux_immunitaire",
+      "mecanisme": "La flucloxacilline est une pénicilline M résistante aux pénicillinases qui cible électivement Staphylococcus aureus sensible à la méticilline (SASM).",
+      "posologie": [
+        {
+          "situation": "Bactériémie ou endocardite à SASM (IV)",
+          "dose": "2 g IV toutes les 4 à 6 heures selon les recommandations SSI.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37404 (Floxapen®, MAJ 2025-02-22)",
+          "verifie": true
+        },
+        {
+          "situation": "Infection cutanée staphylococcique ambulatoire",
+          "dose": "500 mg à 1 g par voie orale 3 à 4×/j à jeun.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37404 (Floxapen®, MAJ 2025-02-22)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Surveiller le bilan hépatique ; contre-indiquée si antécédent d'hépatite cholestatique sous flucloxacilline.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37404 (Floxapen®, MAJ 2025-02-22)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Si ClCr < 10 ml/min, espacer les doses (max 1 g toutes les 8 heures).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37404 (Floxapen®, MAJ 2025-02-22)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Allergie immédiate aux pénicillines",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37404 (Floxapen®, MAJ 2025-02-22)",
+          "verifie": true
+        },
+        {
+          "texte": "Antécédent d'ictère ou d'atteinte hépatique induite par la flucloxacilline",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37404 (Floxapen®, MAJ 2025-02-22)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Hépatite cholestatique parfois retardée après l'arrêt",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37404 (Floxapen®, MAJ 2025-02-22)",
+          "verifie": true
+        },
+        {
+          "texte": "Phlébite au site de perfusion et acidose métabolique à 5-oxoproline en association au paracétamol prolongé",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37404 (Floxapen®, MAJ 2025-02-22)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Paracétamol à doses répétées prolongées : risque d'acidose métabolique à trou anionique élevé chez le sujet dénutri ou rénal",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37404 (Floxapen®, MAJ 2025-02-22)",
+          "verifie": true
+        }
+      ],
+      "piege": "Pour une bactériémie à SASM, la flucloxacilline est supérieure à la vancomycine en termes de survie.",
+      "confusion": "Elle est inefficace sur le SARM et sur les bacilles à Gram négatif.",
+      "sources": [
+        {
+          "produit": "Floxapen®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "37404",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/5a218ce9c00646beaee8d5881ad12f31-fr.html",
+          "miseAJour": "2025-02-22",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Flucloxacilline Stragen",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "60092",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/201612f362244482b2f14ea7ba12209d-fr.html",
+          "miseAJour": "2025-05-21",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "tenofovir_emtricitabine",
+      "dci": "ténofovir disoproxil + emtricitabine",
+      "marque": "Truvada®",
+      "systeme": "infectieux_immunitaire",
+      "mecanisme": "Cette association de deux inhibiteurs nucléosidiques/nucléotidiques de la transcriptase inverse (INTI) bloque la réplication du VIH et du VHB.",
+      "posologie": [
+        {
+          "situation": "Traitement antirétroviral combiné du VIH ou PrEP (OFSP/CFSS)",
+          "dose": "1 comprimé (245/200 mg) 1×/j au cours d'un repas.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57316 (Truvada®, MAJ 2025-01-29)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Ne jamais arrêter brutalement chez un porteur du VHB (risque de réactivation hépatique aiguë sévère).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57316 (Truvada®, MAJ 2025-01-29)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Surveiller la créatinine et la protéinurie ; déconseillé en PrEP si ClCr < 60 ml/min.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57316 (Truvada®, MAJ 2025-01-29)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "En PrEP : statut VIH positif ou inconnu (risque de sélection de résistance)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57316 (Truvada®, MAJ 2025-01-29)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Tubulopathie rénale proximale (syndrome de Fanconi) et baisse de la densité minérale osseuse",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57316 (Truvada®, MAJ 2025-01-29)",
+          "verifie": true
+        },
+        {
+          "texte": "Nausées et céphalées initiales",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57316 (Truvada®, MAJ 2025-01-29)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "AINS à forte dose et autres néphrotoxiques : ils majorent le risque de toxicité tubulaire rénale",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57316 (Truvada®, MAJ 2025-01-29)",
+          "verifie": true
+        }
+      ],
+      "piege": "Un test VIH négatif récent est impératif avant d'initier une prophylaxie pré-exposition (PrEP).",
+      "confusion": "Pour traiter une infection VIH avérée, cette bithérapie s'associe toujours à un troisième agent antirétroviral (ex. inhibiteur d'intégrase).",
+      "sources": [
+        {
+          "produit": "Truvada®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "57316",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/93ef6875eb93454c9b303a5bf164d848-fr.html",
+          "miseAJour": "2025-01-29",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Ténofovir Sandoz®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "66282",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/9c951e312fc04b2999985be9e79ab84c-fr.html",
+          "miseAJour": "2025-05-16",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "valaciclovir",
+      "dci": "valaciclovir",
+      "marque": "Valtrex®",
+      "systeme": "infectieux_immunitaire",
+      "mecanisme": "Le valaciclovir est la prodrogue orale de l'aciclovir, qui inhibe sélectivement l'ADN polymérase des virus HSV et VZV après phosphorylation virale.",
+      "posologie": [
+        {
+          "situation": "Zona aigu (dans les 72 heures)",
+          "dose": "1000 mg 3×/j pendant 7 jours.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53116 (Valtrex, MAJ 2026-02-26)",
+          "verifie": true
+        },
+        {
+          "situation": "Herpès génital (primo-infection)",
+          "dose": "500 mg 2×/j pendant 10 jours (5 jours en récurrence).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53116 (Valtrex, MAJ 2026-02-26)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation en cirrhose légère à modérée.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53116 (Valtrex, MAJ 2026-02-26)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Adapter impérativement à la ClCr (ex. zona : 1000 mg 2×/j si ClCr 30–49, 1000 mg 1×/j si ClCr 10–29) pour éviter la neurotoxicité.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53116 (Valtrex, MAJ 2026-02-26)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypersensibilité au valaciclovir ou à l'aciclovir",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53116 (Valtrex, MAJ 2026-02-26)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Céphalées, nausées et cristallurie rénale si hydratation insuffisante",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53116 (Valtrex, MAJ 2026-02-26)",
+          "verifie": true
+        },
+        {
+          "texte": "Encéphalopathie (confusion, hallucinations) en cas de surdosage chez l'insuffisant rénal",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53116 (Valtrex, MAJ 2026-02-26)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Médicaments néphrotoxiques (AINS, aminoglycosides) : surveillance de la créatinine",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53116 (Valtrex, MAJ 2026-02-26)",
+          "verifie": true
+        }
+      ],
+      "piege": "Assurer une hydratation abondante et adapter strictement la dose au DFG chez le sujet âgé pour éviter une encéphalopathie iatrogène.",
+      "confusion": "En cas d'encéphalite herpétique ou de zona ophtalmique sévère immunodéprimé, l'aciclovir IV reste obligatoire.",
+      "sources": [
+        {
+          "produit": "Valtrex",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "53116",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/d1180e977490458dabfb3c4e73cc1719-fr.html",
+          "miseAJour": "2026-02-26",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Valaciclovir Sandoz®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "58922",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/e72e06008af2460aa3a4622d9ccab6ca-fr.html",
+          "miseAJour": "2026-05-30",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "vancomycine",
+      "dci": "vancomycine",
+      "marque": "Vancocin®",
+      "systeme": "infectieux_immunitaire",
+      "mecanisme": "La vancomycine est un glycopeptide qui bloque la polymérisation du peptidoglycane des bactéries à Gram positif, dont Staphylococcus aureus résistant à la méticilline (SARM).",
+      "posologie": [
+        {
+          "situation": "Infection invasive à Gram positif résistant (SARM)",
+          "dose": "Dose de charge 25 à 30 mg/kg IV, puis 15 à 20 mg/kg IV toutes les 8 à 12 heures avec suivi thérapeutique (taux résiduel 15–20 mg/l ou AUC/CMI).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47074 (Vancocin gélules, MAJ 2026-05-08)",
+          "verifie": true
+        },
+        {
+          "situation": "Colite à Clostridioides difficile (voie orale)",
+          "dose": "125 mg par voie orale 4×/j pendant 10 jours.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47074 (Vancocin gélules, MAJ 2026-05-08)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation hépatique n'est requise.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47074 (Vancocin gélules, MAJ 2026-05-08)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Adaptation stricte à la ClCr et aux dosages plasmatiques résiduels en raison de la néphrotoxicité.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47074 (Vancocin gélules, MAJ 2026-05-08)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypersensibilité grave à la vancomycine",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47074 (Vancocin gélules, MAJ 2026-05-08)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Néphrotoxicité et ototoxicité cochléaire",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47074 (Vancocin gélules, MAJ 2026-05-08)",
+          "verifie": true
+        },
+        {
+          "texte": "Syndrome de l'homme rouge (érythème histaminique) si la perfusion est trop rapide (< 60 minutes)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47074 (Vancocin gélules, MAJ 2026-05-08)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Pipéracilline-tazobactam et aminoglycosides : majoration nette du risque d'insuffisance rénale aiguë",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 47074 (Vancocin gélules, MAJ 2026-05-08)",
+          "verifie": true
+        }
+      ],
+      "piege": "Par voie orale, la vancomycine n'est pas absorbée : elle ne traite que la colite à C. difficile et jamais une bactériémie.",
+      "confusion": "Le syndrome de l'homme rouge n'est pas une allergie vraie ; il disparaît en ralentissant la perfusion sur 1 à 2 heures.",
+      "sources": [
+        {
+          "produit": "Vancocin gélules",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "47074",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/7f3341ca13e2484da9ec035549d71cb4-fr.html",
+          "miseAJour": "2026-05-08",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Vancocin® poudre pour solution à diluer pour perfusion",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "24936",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/0449a6a9b03a45319ea3125ab795804d-fr.html",
+          "miseAJour": "2026-04-11",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    }
+  ]
+}

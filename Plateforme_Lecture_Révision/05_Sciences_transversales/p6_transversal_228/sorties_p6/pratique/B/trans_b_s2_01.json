@@ -1,0 +1,132 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/B/trans_b_s2_01.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "B — Biostatistique & EBM",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "ce44d95c5869acce3b3ad9c06bce5677fc1de46020999ba26c0f8d469f13e782",
+    "sources": [
+      "Fagan TJ, Nomogram for Bayes theorem (NEJM 1975)",
+      "McGee S, Evidence-Based Physical Diagnosis",
+      "ESC 2021 Insuffisance cardiaque (seuils de NT-proBNP)"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_B-S2-01",
+      "nom": "Rapports de vraisemblance (RV+ / RV-) et nomogramme de Fagan (théorème de Bayes)",
+      "liensSSP": [
+        "S2.7",
+        "S2.5",
+        "S5.6",
+        "F2.2",
+        "F2.19",
+        "O7.18"
+      ],
+      "defis": [
+        {
+          "id": "trans_b_s2_01__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "RV+ = 0,9 / (1 − 0,9) = 9.",
+            "pourquoiFaux": "A : Ce chiffre correspond au RV−, environ 0,11. B : Un RV de 1 ne modifie pas la probabilité. D : Ce chiffre est proche, mais le calcul exact donne 9."
+          },
+          "sources": [
+            "Fagan TJ, Nomogram for Bayes theorem (NEJM 1975)",
+            "McGee S, Evidence-Based Physical Diagnosis",
+            "ESC 2021 Insuffisance cardiaque (seuils de NT-proBNP)"
+          ],
+          "casSuisse": "À Lausanne, un test a une sensibilité de 90 % et une spécificité de 90 %. Quel est son RV+ ?",
+          "options": [
+            "0,1",
+            "1",
+            "9",
+            "10",
+            "90"
+          ],
+          "bonneReponse": "9"
+        },
+        {
+          "id": "trans_b_s2_01__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "Il permet de passer de la probabilité pré-test à la probabilité post-test pour chaque patient, indépendamment de la prévalence.",
+            "pourquoiFaux": "1 : Vrai : il dépend de la sensibilité et de la spécificité. 2 : Vrai : un RV− inférieur à 0,1 réduit fortement la probabilité. 3 : Faux : un RV de 1 ne change rien."
+          },
+          "sources": [
+            "Fagan TJ, Nomogram for Bayes theorem (NEJM 1975)",
+            "McGee S, Evidence-Based Physical Diagnosis",
+            "ESC 2021 Insuffisance cardiaque (seuils de NT-proBNP)"
+          ],
+          "casSuisse": "Tu enseignes le raisonnement bayésien à Berne. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "Le RV ne dépend pas de la prévalence.",
+            "Un RV− de 0,05 aide fortement à exclure une maladie.",
+            "Un RV de 1 modifie fortement la probabilité.",
+            "Les RV de tests indépendants se multiplient successivement."
+          ],
+          "bonneReponse": "Le RV ne dépend pas de la prévalence."
+        },
+        {
+          "id": "trans_b_s2_01__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "Cote post-test = cote pré-test × RV ; RV+ > 10 confirme fortement, RV− < 0,1 exclut fortement.",
+            "pourquoiFaux": "On confond le RV, propriété du test, et la VPP, qui dépend de la prévalence."
+          },
+          "sources": [
+            "Fagan TJ, Nomogram for Bayes theorem (NEJM 1975)",
+            "McGee S, Evidence-Based Physical Diagnosis",
+            "ESC 2021 Insuffisance cardiaque (seuils de NT-proBNP)"
+          ],
+          "situation": "Aux urgences de l'Hôpital de Morges, une femme de 70 ans présente une dyspnée et des œdèmes ; ta probabilité clinique d'insuffisance cardiaque avant tout examen vaut environ 30 %. Le NT-proBNP revient très élevé. L'interne dit : « le test est positif, donc elle a une insuffisance cardiaque ». Tu veux lui montrer comment estimer la probabilité après le test.",
+          "repliqueAttendue": "Tu montres à l'interne que la probabilité pré-test de 30 % multipliée par le RV+ élevé d'un NT-proBNP très au-dessus du seuil donne une probabilité post-test élevée, mais pas une certitude, et tu complètes par une échocardiographie pour confirmer et caractériser l'insuffisance cardiaque, parce qu'un test modifie une probabilité au lieu de poser seul le diagnostic.",
+          "erreursAEviter": [
+            "On confond le RV, propriété du test, et la VPP, qui dépend de la prévalence.",
+            "Le premier piège consiste à interpréter un test sans probabilité pré-test.",
+            "Le deuxième consiste à confondre le RV avec la VPP."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "BNP": "Le peptide natriurétique de type B reflète l'étirement des ventricules.",
+    "ESC": "L'European Society of Cardiology publie les recommandations européennes de cardiologie.",
+    "NT-proBNP": "Ce peptide natriurétique, libéré par le myocarde étiré, aide au diagnostic de l'insuffisance cardiaque.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "RV": "Le rapport de vraisemblance mesure la force d'un résultat de test.",
+    "RV+": "Le rapport de vraisemblance positif vaut sensibilité / (1 − spécificité).",
+    "RV−": "Le rapport de vraisemblance négatif vaut (1 − sensibilité) / spécificité.",
+    "SSP": "Une situation de départ structure le catalogue PROFILES de l'examen fédéral.",
+    "VPP": "La valeur prédictive positive est la probabilité d'être malade quand le test est positif.",
+    "anti-CCP": "Les anticorps anti-peptides citrullinés cycliques sont spécifiques de la polyarthrite rhumatoïde."
+  }
+}

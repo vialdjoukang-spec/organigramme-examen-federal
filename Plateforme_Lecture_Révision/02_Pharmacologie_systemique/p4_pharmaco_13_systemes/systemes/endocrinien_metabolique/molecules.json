@@ -1,0 +1,651 @@
+{
+  "_meta": {
+    "systeme": "endocrinien_metabolique",
+    "date": "2026-12-07",
+    "producteur": "build_pharmaco_13_systemes.py (0-token, croisé AIPS Swissmedic)",
+    "source_structures_locale": true,
+    "politique_sources": "Posologies AIPS Swissmedic / SwissPedDose ; stratégies 100 % suisses (HUG, CHUV, Insel, USZ, USB, sociétés savantes suisses, OFSP).",
+    "police": "Atkinson Hyperlegible Next",
+    "italique": false
+  },
+  "glossaire": {
+    "AIPS": "L'AIPS désigne l'Information professionnelle officielle des médicaments publiée par Swissmedic (Refdata/SIMIS).",
+    "DCI": "La dénomination commune internationale (DCI) identifie le principe actif indépendamment du nom de marque suisse.",
+    "DFG": "Le débit de filtration glomérulaire (DFG) estime la fonction rénale en ml/min/1,73 m² pour adapter les posologies.",
+    "ClCr": "La clairance de la créatinine (ClCr) estime l'élimination rénale d'un médicament selon la formule de Cockcroft-Gault.",
+    "Child-Pugh": "Le score de Child-Pugh classe la gravité d'une cirrhose hépatique en stades A, B ou C pour guider l'adaptation posologique.",
+    "CYP": "Les cytochromes P450 (CYP) sont des enzymes hépatiques qui métabolisent de nombreux médicaments et causent des interactions.",
+    "ICFEr": "L'insuffisance cardiaque à fraction d'éjection réduite (ICFEr) correspond à une FEVG inférieure ou égale à 40 %.",
+    "FEVG": "La fraction d'éjection ventriculaire gauche (FEVG) mesure le pourcentage de sang éjecté par le ventricule gauche à chaque battement.",
+    "BPCO": "La bronchopneumopathie chronique obstructive (BPCO) associe une obstruction bronchique persistante et un déclin ventilatoire.",
+    "CSI": "Les corticostéroïdes inhalés (CSI) réduisent localement l'inflammation bronchique dans l'asthme et certaines BPCO.",
+    "SABA": "Les bêta-2-agonistes à courte durée d'action (SABA) assurent une bronchodilatation rapide en traitement de secours.",
+    "LABA": "Les bêta-2-agonistes à longue durée d'action (LABA) maintiennent une bronchodilatation prolongée sur 12 à 24 heures.",
+    "LAMA": "Les anticholinergiques muscariniques à longue durée d'action (LAMA) bloquent les récepteurs M3 bronchiques de façon prolongée.",
+    "IPP": "Les inhibiteurs de la pompe à protons (IPP) bloquent de manière irréversible la pompe H+/K+-ATPase des cellules pariétales gastriques.",
+    "MICI": "Les maladies inflammatoires chroniques de l'intestin (MICI) regroupent la maladie de Crohn et la rectocolite hémorragique.",
+    "ISRS": "Les inhibiteurs sélectifs de la recapture de la sérotonine (ISRS) augmentent la disponibilité synaptique de la sérotonine.",
+    "IRSN": "Les inhibiteurs de la recapture de la sérotonine et de la noradrénaline (IRSN) renforcent la neurotransmission monoaminergique.",
+    "AINS": "Les anti-inflammatoires non stéroïdiens (AINS) inhibent les cyclo-oxygénases COX-1 et COX-2 pour réduire douleur et inflammation.",
+    "DMARD": "Les traitements de fond antirhumatismaux (DMARD) freinent la destruction articulaire dans la polyarthrite rhumatoïde.",
+    "HbA1c": "L'hémoglobine glyquée (HbA1c) reflète l'équilibre glycémique moyen sur les deux à trois derniers mois.",
+    "SGLT2": "Le cotransporteur sodium-glucose de type 2 (SGLT2) assure la réabsorption rénale du glucose dans le tubule proximal.",
+    "GLP-1": "Le glucagon-like peptide-1 (GLP-1) stimule la sécrétion d'insuline glucose-dépendante et ralentit la vidange gastrique.",
+    "TSH": "La thyréostimuline (TSH) hypophysaire régule la sécrétion des hormones thyroïdiennes T4 et T3.",
+    "QT": "L'intervalle QT sur l'électrocardiogramme mesure la durée de dépolarisation et de repolarisation ventriculaire.",
+    "BAV": "Le bloc auriculo-ventriculaire (BAV) traduit un ralentissement ou une interruption de la conduction entre oreillettes et ventricules.",
+    "PAS": "La pression artérielle systolique (PAS) représente la pression maximale exercée dans les artères lors de la contraction cardiaque.",
+    "AVC": "L'accident vasculaire cérébral (AVC) correspond à un déficit neurologique focal aigu d'origine ischémique ou hémorragique.",
+    "AOD": "Les anticoagulants oraux directs (AOD) inhibent sélectivement le facteur Xa ou la thrombine sans contrôle INR systématique.",
+    "HBPM": "Les héparines de bas poids moléculaire (HBPM) potentialisent l'antithrombine avec une activité principalement anti-Xa.",
+    "HNF": "L'héparine non fractionnée (HNF) potentialise l'antithrombine contre la thrombine et le facteur Xa avec suivi du TCA.",
+    "VEMS": "Le volume expiratoire maximal par seconde (VEMS) quantifie l'obstruction bronchique lors d'une spirométrie.",
+    "CRP": "La protéine C réactive (CRP) est un marqueur biologique sensible d'inflammation aiguë ou d'infection bactérienne.",
+    "SRO": "Les sels de réhydratation orale (SRO) corrigent les pertes hydriques et électrolytiques lors d'une gastro-entérite.",
+    "TDAH": "Le trouble du déficit de l'attention avec ou sans hyperactivité (TDAH) associe inattention, impulsivité et agitation motrice.",
+    "BMR": "Les bactéries multirésistantes (BMR) résistent à plusieurs classes d'antibiotiques et exigent une antibiothérapie ciblée.",
+    "SwissPedDose": "SwissPedDose est la base nationale suisse harmonisée de posologies pédiatriques mandatée par l'OFSP.",
+    "OFSP": "L'Office fédéral de la santé publique (OFSP) édicte les recommandations sanitaires et vaccinales fédérales en Suisse.",
+    "VIT DIT CAFÉ": "VIT DIT CAFÉ classe les atteintes en dix familles : Vasculaire, Infectieux, Traumatique, Dégénératif, Inflammatoire, Tumoral, Congénital, Auto-immun, Fonctionnel et Endocrinien.",
+    "HTA": "L'hypertension artérielle (HTA) désigne une élévation chronique de la pression artérielle au-delà des seuils suisses.",
+    "TSV": "La tachycardie supraventriculaire (TSV) naît au-dessus des ventricules, souvent par réentrée intranodale.",
+    "SCA": "Le syndrome coronarien aigu (SCA) regroupe l'angor instable et l'infarctus du myocarde avec ou sans sus-décalage ST.",
+    "EP": "L'embolie pulmonaire (EP) résulte de l'obstruction aiguë d'une artère pulmonaire par un embole généralement fibrino-cruorique.",
+    "TVP": "La thrombose veineuse profonde (TVP) correspond à la formation d'un caillot dans une veine profonde, le plus souvent des membres inférieurs.",
+    "FA": "La fibrillation auriculaire (FA) est une arythmie supraventriculaire caractérisée par une activation atriale chaotique.",
+    "IRC": "L'insuffisance rénale chronique (IRC) traduit une baisse persistante du DFG ou une atteinte structurelle rénale durant plus de trois mois.",
+    "HBP": "L'hyperplasie bénigne de la prostate (HBP) correspond à une augmentation non cancéreuse du volume prostatique gênant la miction.",
+    "VIH": "Le virus de l'immunodéficience humaine (VIH) détruit progressivement les lymphocytes T CD4 sans traitement antirétroviral.",
+    "VHB": "Le virus de l'hépatite B (VHB) infecte les hépatocytes et expose au risque de cirrhose et de carcinome hépatocellulaire.",
+    "HSV": "Le virus Herpès simplex (HSV) provoque des lésions vésiculeuses récidivantes cutanéo-muqueuses ou des atteintes viscérales.",
+    "PIO": "La pression intraoculaire (PIO) reflète l'équilibre entre production et drainage de l'humeur aqueuse dans l'œil.",
+    "OMA": "L'otite moyenne aiguë (OMA) est une infection aiguë de l'oreille moyenne fréquente chez le jeune enfant.",
+    "HPP": "L'hémorragie du post-partum (HPP) désigne une perte sanguine excessive après l'accouchement nécessitant une prise en charge immédiate.",
+    "INR": "Le rapport international normalisé (INR) standardise la mesure du temps de prothrombine sous antivitamines K.",
+    "TCA": "Le temps de céphaline activée (TCA) surveille l'anticoagulation par héparine non fractionnée.",
+    "AOMI": "L'artériopathie oblitérante des membres inférieurs (AOMI) réduit le flux artériel périphérique par athérosclérose."
+  },
+  "elements": [
+    {
+      "id": "alendronate",
+      "dci": "acide alendronique",
+      "marque": "Fosamax® / Alendronate Sandoz®",
+      "systeme": "endocrinien_metabolique",
+      "mecanisme": "L'alendronate se fixe à l'hydroxyapatite osseuse et inhibe la résorption ostéoclastique, ce qui réduit le risque de fracture vertébrale et de hanche.",
+      "posologie": [
+        {
+          "situation": "Ostéoporose post-ménopausique ou cortisonique (ASCO/SVGO)",
+          "dose": "70 mg 1×/semaine à jeun avec un grand verre d'eau du robinet, en restant debout ou assis 30 minutes.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55475 (Fosamax®, MAJ 2024-01-16)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation hépatique n'est nécessaire.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55475 (Fosamax®, MAJ 2024-01-16)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Contre-indiqué si le DFG est inférieur à 35 ml/min.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55475 (Fosamax®, MAJ 2024-01-16)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Anomalie œsophagienne retardant la vidange ou incapacité à rester redressé 30 minutes",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55475 (Fosamax®, MAJ 2024-01-16)",
+          "verifie": true
+        },
+        {
+          "texte": "Hypocalcémie non corrigée et DFG < 35 ml/min",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55475 (Fosamax®, MAJ 2024-01-16)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Œsophagite érosive si les règles de prise ne sont pas respectées",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55475 (Fosamax®, MAJ 2024-01-16)",
+          "verifie": true
+        },
+        {
+          "texte": "Ostéonécrose de la mâchoire et fracture fémorale atypique rares au long cours",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55475 (Fosamax®, MAJ 2024-01-16)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Calcium, magnésium et aliments : ils empêchent l'absorption intestinale de l'alendronate",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55475 (Fosamax®, MAJ 2024-01-16)",
+          "verifie": true
+        }
+      ],
+      "piege": "Corriger impérativement une carence en vitamine D et en calcium avant d'initier un bisphosphonate.",
+      "confusion": "La prise hebdomadaire de 70 mg ne doit jamais être prise au coucher ni avec de l'eau minérale riche en calcium.",
+      "sources": [
+        {
+          "produit": "Fosamax®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "55475",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/e0ce9b8d485047028e2e5491125a8fc2-fr.html",
+          "miseAJour": "2024-01-16",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Alendronat-Mepha comprimés",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "58839",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/85fbf41fcba14365b0211fb0ce3c0eff-fr.html",
+          "miseAJour": "2026-03-14",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "carbimazole",
+      "dci": "carbimazole",
+      "marque": "Néo-Mercazole®",
+      "systeme": "endocrinien_metabolique",
+      "mecanisme": "Le carbimazole est converti en thiamazole qui inhibe la thyroperoxydase et bloque la synthèse des hormones thyroïdiennes T4 et T3.",
+      "posologie": [
+        {
+          "situation": "Hyperthyroïdie (maladie de Basedow)",
+          "dose": "15 à 40 mg/j en attaque selon la sévérité, puis 5 à 15 mg/j en entretien sur 12 à 18 mois.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21037 (Néo-Mercazole®, MAJ 2024-01-19)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Surveillance hépatique stricte ; arrêter immédiatement en cas d'ictère ou d'hépatite.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21037 (Néo-Mercazole®, MAJ 2024-01-19)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale majeure.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21037 (Néo-Mercazole®, MAJ 2024-01-19)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Antécédent d'agranulocytose ou de pancréatite aiguë sous thiamazole/carbimazole",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21037 (Néo-Mercazole®, MAJ 2024-01-19)",
+          "verifie": true
+        },
+        {
+          "texte": "Insuffisance hépatique sévère",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21037 (Néo-Mercazole®, MAJ 2024-01-19)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Agranulocytose rare mais grave (fièvre, angine, ulcérations buccales)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21037 (Néo-Mercazole®, MAJ 2024-01-19)",
+          "verifie": true
+        },
+        {
+          "texte": "Éruption cutanée, cholestase hépatique et tératogénicité au 1er trimestre",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21037 (Néo-Mercazole®, MAJ 2024-01-19)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Antivitamines K : la normalisation thyroïdienne modifie le catabolisme des facteurs de coagulation et l'INR",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 21037 (Néo-Mercazole®, MAJ 2024-01-19)",
+          "verifie": true
+        }
+      ],
+      "piege": "Tout patient sous carbimazole doit consulter en urgence pour une formule sanguine complète en cas de fièvre ou de mal de gorge.",
+      "confusion": "Au premier trimestre de grossesse, le propylthiouracile se préfère au carbimazole pour réduire le risque malformatif.",
+      "sources": [
+        {
+          "produit": "Néo-Mercazole®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "21037",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/b04dc560aedd42f08916362feb552d4a-fr.html",
+          "miseAJour": "2024-01-19",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "hydrocortisone",
+      "dci": "hydrocortisone",
+      "marque": "Hydrocortone® / Solu-Cortef®",
+      "systeme": "endocrinien_metabolique",
+      "mecanisme": "L'hydrocortisone remplace le cortisol endogène avec une activité glucocorticoïde et minéralocorticoïde physiologique.",
+      "posologie": [
+        {
+          "situation": "Insuffisance surrénalienne chronique (substitution)",
+          "dose": "15 à 25 mg/j répartis en 2 à 3 prises (dose majeure au réveil, ex. 10-5-5 mg).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 23533 (Solu-CORTEF®, MAJ 2025-11-18)",
+          "verifie": true
+        },
+        {
+          "situation": "Crise surrénalienne aiguë (urgence IV)",
+          "dose": "100 mg IV en bolus immédiat, puis 200 mg/24 h en perfusion continue avec NaCl 0,9 %.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 23533 (Solu-CORTEF®, MAJ 2025-11-18)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Réduire avec prudence en cas de cirrhose sévère si signes d'hypercorticisme.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 23533 (Solu-CORTEF®, MAJ 2025-11-18)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale n'est nécessaire.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 23533 (Solu-CORTEF®, MAJ 2025-11-18)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Aucune contre-indication absolue en situation de substitution vitale ou de crise surrénalienne aiguë",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 23533 (Solu-CORTEF®, MAJ 2025-11-18)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Prise de poids, HTA, hyperglycémie et ostéoporose en cas de surdosage chronique",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 23533 (Solu-CORTEF®, MAJ 2025-11-18)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Inducteurs du CYP3A4 (rifampicine, carbamazépine) : ils accélèrent le catabolisme du cortisol et imposent d'augmenter la dose",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 23533 (Solu-CORTEF®, MAJ 2025-11-18)",
+          "verifie": true
+        }
+      ],
+      "piege": "En cas de fièvre, infection ou stress chirurgical, le patient doit doubler voire tripler sa dose et porter sa carte d'urgence suisse.",
+      "confusion": "En crise surrénalienne, la fludrocortisone n'est pas nécessaire tant que l'hydrocortisone dépasse 50 mg/j.",
+      "sources": [
+        {
+          "produit": "Solu-CORTEF®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "23533",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/521df69c10204956ac5a90a438143ee8-fr.html",
+          "miseAJour": "2025-11-18",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Hydrocortison-POS 1%",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "63125",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/570af94571af429caad0041c2eacca2a-fr.html",
+          "miseAJour": "2023-02-01",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "insuline_glargine",
+      "dci": "insuline glargine",
+      "marque": "Lantus® / Toujeo®",
+      "systeme": "endocrinien_metabolique",
+      "mecanisme": "L'insuline glargine forme des microprécipités sous-cutanés qui libèrent l'insuline de façon continue sur 24 heures sans pic marqué.",
+      "posologie": [
+        {
+          "situation": "Diabète de type 2 (initiation basale)",
+          "dose": "Débuter à 10 UI (ou 0,1 à 0,2 UI/kg) SC 1×/j à heure fixe, puis titrer selon la glycémie à jeun.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55346 (Lantus®, MAJ 2025-04-04)",
+          "verifie": true
+        },
+        {
+          "situation": "Diabète de type 1 (schéma basal-bolus)",
+          "dose": "Environ 40 à 50 % de la dose totale quotidienne d'insuline en 1 injection SC quotidienne.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55346 (Lantus®, MAJ 2025-04-04)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "L'insuffisance hépatique réduit la néoglucogenèse et augmente le risque d'hypoglycémie.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55346 (Lantus®, MAJ 2025-04-04)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "La clairance rénale de l'insuline baisse en IRC avancée, nécessitant une diminution des doses.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55346 (Lantus®, MAJ 2025-04-04)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypoglycémie en cours",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55346 (Lantus®, MAJ 2025-04-04)",
+          "verifie": true
+        },
+        {
+          "texte": "Hypersensibilité à l'insuline glargine",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55346 (Lantus®, MAJ 2025-04-04)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Hypoglycémie (sueurs, tremblements, confusion)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55346 (Lantus®, MAJ 2025-04-04)",
+          "verifie": true
+        },
+        {
+          "texte": "Prise de poids et lipodystrophies aux sites d'injection répétés",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55346 (Lantus®, MAJ 2025-04-04)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Bêtabloquants : ils masquent la tachycardie et les tremblements d'alerte de l'hypoglycémie",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55346 (Lantus®, MAJ 2025-04-04)",
+          "verifie": true
+        }
+      ],
+      "piege": "L'insuline glargine ne s'injecte jamais par voie intraveineuse et ne se mélange pas dans la même seringue avec une autre insuline.",
+      "confusion": "Dans le diabète de type 1, l'insuline basale ne doit jamais être interrompue, même à jeun, sous peine d'acidocétose.",
+      "sources": [
+        {
+          "produit": "Lantus®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "55346",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/9dd1a1b1340f4f1ca792548df2879c7a-fr.html",
+          "miseAJour": "2025-04-04",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Lantus® SoloStar®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "58044",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/838894e15dba4177be676740faebbe52-fr.html",
+          "miseAJour": "2025-04-04",
+          "consulte": "2026-12-07",
+          "typeDocument": "PIL",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "levothyroxine",
+      "dci": "lévothyroxine sodique",
+      "marque": "Euthyrox® / Tirosint®",
+      "systeme": "endocrinien_metabolique",
+      "mecanisme": "La lévothyroxine fournit de la T4 synthétique convertie en T3 active dans les tissus périphériques pour restaurer l'euthyroïdie.",
+      "posologie": [
+        {
+          "situation": "Hypothyroïdie franche (adulte jeune sain)",
+          "dose": "1,6 µg/kg/j le matin à jeun 30 minutes avant le petit-déjeuner.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54949 (Euthyrox®, MAJ 2024-05-14)",
+          "verifie": true
+        },
+        {
+          "situation": "Sujet âgé ou coronarien",
+          "dose": "Débuter bas à 12,5 à 25 µg/j et augmenter par paliers toutes les 4 à 6 semaines.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54949 (Euthyrox®, MAJ 2024-05-14)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation fixe ; ajuster selon la TSH.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54949 (Euthyrox®, MAJ 2024-05-14)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale ; ajuster selon la TSH.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54949 (Euthyrox®, MAJ 2024-05-14)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Insuffisance surrénalienne non substituée (substituer l'hydrocortisone d'abord)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54949 (Euthyrox®, MAJ 2024-05-14)",
+          "verifie": true
+        },
+        {
+          "texte": "Infarctus du myocarde aigu ou thyrotoxicose non traitée",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54949 (Euthyrox®, MAJ 2024-05-14)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Symptômes d'hyperthyroïdie en cas de surdosage (tachycardie, FA, perte osseuse)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54949 (Euthyrox®, MAJ 2024-05-14)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Fer, calcium, IPP et sucralfate : ils bloquent l'absorption intestinale et imposent un décalage de 2 à 4 heures",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 54949 (Euthyrox®, MAJ 2024-05-14)",
+          "verifie": true
+        }
+      ],
+      "piege": "La TSH ne se réévalue pas avant 6 semaines après un changement de dose en raison de la demi-vie longue de 7 jours.",
+      "confusion": "En cas de grossesse, les besoins en lévothyroxine augmentent de 25 à 30 % dès le premier trimestre.",
+      "sources": [
+        {
+          "produit": "Euthyrox®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "54949",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/f5352e0e4d9b44c1a66a6f1e69061d8d-fr.html",
+          "miseAJour": "2024-05-14",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Tirosint®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "57455",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/a2e44d00887e4127abe78452a1a9f474-fr.html",
+          "miseAJour": "2026-10-03",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "metformine",
+      "dci": "metformine",
+      "marque": "Glucophage®",
+      "systeme": "endocrinien_metabolique",
+      "mecanisme": "La metformine inhibe la néoglucogenèse hépatique et augmente la sensibilité périphérique à l'insuline sans provoquer d'hypoglycémie.",
+      "posologie": [
+        {
+          "situation": "Diabète sucré de type 2 (1re ligne SSED)",
+          "dose": "Débuter à 500 mg 1×/j au repas, puis titrer jusqu'à 1000 mg 2×/j selon la tolérance digestive.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 26061 (Glucophage® comprimés pelliculés 500, 850, 1000, MAJ 2025-11-21)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Contre-indiquée en cas d'insuffisance hépatique sévère (risque d'acidose lactique).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 26061 (Glucophage® comprimés pelliculés 500, 850, 1000, MAJ 2025-11-21)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Si DFG 30–44 ml/min, plafonner à 1000 mg/j ; contre-indiquée de façon absolue si DFG < 30 ml/min.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 26061 (Glucophage® comprimés pelliculés 500, 850, 1000, MAJ 2025-11-21)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "DFG < 30 ml/min ou insuffisance rénale aiguë",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 26061 (Glucophage® comprimés pelliculés 500, 850, 1000, MAJ 2025-11-21)",
+          "verifie": true
+        },
+        {
+          "texte": "Acidocétose diabétique, hypoxie tissulaire sévère ou alcoolisme aigu",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 26061 (Glucophage® comprimés pelliculés 500, 850, 1000, MAJ 2025-11-21)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Troubles digestifs initiaux (diarrhée, nausées) atténués par la prise aux repas",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 26061 (Glucophage® comprimés pelliculés 500, 850, 1000, MAJ 2025-11-21)",
+          "verifie": true
+        },
+        {
+          "texte": "Carence en vitamine B12 au long cours et acidose lactique rare mais grave",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 26061 (Glucophage® comprimés pelliculés 500, 850, 1000, MAJ 2025-11-21)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Produits de contraste iodés : suspendre la metformine le jour de l'examen si DFG < 45 ml/min et contrôler la créatinine à 48 heures",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 26061 (Glucophage® comprimés pelliculés 500, 850, 1000, MAJ 2025-11-21)",
+          "verifie": true
+        }
+      ],
+      "piege": "Suspendre temporairement la metformine lors de toute déshydratation, fièvre sévère ou vomissements (règle des jours de maladie).",
+      "confusion": "La metformine n'induit pas d'hypoglycémie en monothérapie et favorise une stabilité ou une légère perte pondérale.",
+      "sources": [
+        {
+          "produit": "Glucophage® comprimés pelliculés 500, 850, 1000",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "26061",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/bc2323e8a4ba4f4aa787cfc5152d7e13-fr.html",
+          "miseAJour": "2025-11-21",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Metformine axapharm",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "69689",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/0a4b2318fd424582895496bc9b8ecceb-fr.html",
+          "miseAJour": "2026-01-07",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "semaglutide",
+      "dci": "sémaglutide",
+      "marque": "Ozempic® / Rybelsus®",
+      "systeme": "endocrinien_metabolique",
+      "mecanisme": "Le sémaglutide active les récepteurs du GLP-1, ce qui stimule l'insulinosécrétion glucose-dépendante, freine le glucagon et réduit l'appétit.",
+      "posologie": [
+        {
+          "situation": "Diabète sucré de type 2 (voie SC)",
+          "dose": "0,25 mg 1×/semaine pendant 4 semaines, puis 0,5 mg 1×/semaine (jusqu'à 1 mg 1×/semaine si besoin).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66604 (Ozempic® DualDose/FixDose, MAJ 2026-10-02)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation posologique n'est requise.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66604 (Ozempic® DualDose/FixDose, MAJ 2026-10-02)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation jusqu'au DFG 15 ml/min ; non recommandé en dialyse.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66604 (Ozempic® DualDose/FixDose, MAJ 2026-10-02)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Antécédent personnel ou familial de carcinome médullaire de la thyroïde ou NEM2",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66604 (Ozempic® DualDose/FixDose, MAJ 2026-10-02)",
+          "verifie": true
+        },
+        {
+          "texte": "Diabète de type 1 et acidocétose diabétique",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66604 (Ozempic® DualDose/FixDose, MAJ 2026-10-02)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Nausées, vomissements et ralentissement de la vidange gastrique",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66604 (Ozempic® DualDose/FixDose, MAJ 2026-10-02)",
+          "verifie": true
+        },
+        {
+          "texte": "Lithiase biliaire et aggravation transitoire d'une rétinopathie diabétique lors d'une baisse glycémique trop rapide",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66604 (Ozempic® DualDose/FixDose, MAJ 2026-10-02)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Insuline et sulfonylurées : réduire leur dose pour éviter les hypoglycémies",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66604 (Ozempic® DualDose/FixDose, MAJ 2026-10-02)",
+          "verifie": true
+        }
+      ],
+      "piege": "Le ralentissement de la vidange gastrique impose une évaluation anesthésique avant une intervention chirurgicale programmée.",
+      "confusion": "La dose initiale de 0,25 mg/semaine sert uniquement à l'adaptation digestive et ne constitue pas une dose d'entretien.",
+      "sources": [
+        {
+          "produit": "Ozempic® DualDose/FixDose",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "66604",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/48f685f4467d41759aa60bd75fa32de9-fr.html",
+          "miseAJour": "2026-10-02",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Ozempic® FixDose 2 mg, solution injectable dans un stylo prérempli (3 ml)",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "66604004",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/e33ccfe30f1b4469a4466668a6eccc78-fr.html",
+          "miseAJour": "2026-09-25",
+          "consulte": "2026-12-07",
+          "typeDocument": "PIL",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    }
+  ]
+}

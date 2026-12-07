@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sciences fondamentales — Pentade (5 espaces)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&family=Atkinson+Hyperlegible+Mono:wght@500;600&display=swap">
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <script src="https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/barre-commune.js" defer></script>
+  <script src="https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/progression.js" defer></script>
+  <script src="https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/ponts.js" data-zone="#pentade-detail" defer></script>
+  <style>
+    :root {
+      --bg: #f2f8fd;
+      --surface: #ffffff;
+      --surface-alt: #f7fbff;
+      --border: #c9dceb;
+      --border-strong: #8fb1cc;
+      --ink: #0f1c2e;
+      --ink-muted: #3b4d61;
+      --accent: #7a3fa0;
+      --accent-bg: #f4ecf9;
+      --blue: #1f5fa8;
+      --red: #c42b2b;
+      --red-bg: #fdf1f1;
+      --green: #1d7a4f;
+      --green-bg: #eef9f3;
+      --amber: #9a5b0c;
+      --amber-bg: #fff8eb;
+      --radius: 4px;
+      --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+      --mono: "Atkinson Hyperlegible Mono", ui-monospace, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; font-style: normal; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, h4, h5 {
+      font-family: var(--font);
+      font-weight: 800;
+      font-style: normal;
+      color: #000000;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    button, input, select {
+      font-family: var(--font);
+      font-style: normal;
+    }
+
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 18px 40px;
+    }
+
+    /* En-tête */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+
+    .brand h1 { font-size: 21px; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 13px; color: var(--ink-muted); margin-top: 2px; }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+
+    .mode-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 7px 14px;
+      cursor: pointer;
+    }
+
+    .mode-switch button.actif {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-repli {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 16px;
+      padding: 5px 12px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .btn-repli:hover { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+    .aide-btn {
+      border: 1px solid var(--blue);
+      background: #e8f2fc;
+      color: #123c69;
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 7px 12px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .aide-btn:hover { background: var(--blue); color: #ffffff; }
+
+    .aide-box {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--blue);
+      border-left: 4px solid var(--blue);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .aide-box.ouvert { display: block; }
+    .aide-box ul { margin: 6px 0 0 18px; padding: 0; }
+    .aide-box li { margin-bottom: 4px; }
+
+    /* Barre des 5 espaces symétriques gauche -> droite */
+    .espaces-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .espace-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 10px 8px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .espace-tab:hover { border-color: var(--accent); background: var(--surface-alt); }
+    .espace-tab.actif {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .espace-tab .esp-num { font-size: 11.5px; font-weight: 700; opacity: 0.85; }
+
+    /* Barre recherche + 12 lentilles */
+    .controls-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-mode-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .search-mode-btn.actif {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 7px 10px;
+      font-size: 14px;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    .search-count {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-family: var(--mono);
+    }
+
+    .lentilles-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lentilles-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #000000;
+      margin-right: 4px;
+    }
+
+    .lentille-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .lentille-chip.actif {
+      background: var(--lc, #1f5fa8);
+      border-color: var(--lc, #1f5fa8);
+      color: #ffffff;
+    }
+
+    .lentille-banner {
+      display: none;
+      background: #f6f2fb;
+      border: 1px solid var(--accent);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      font-size: 13.5px;
+    }
+    .lentille-banner.actif { display: block; }
+
+    /* Grille principale Théorie : 3 colonnes progressives */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 270px 320px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+    .panel-head h2 { font-size: 15px; }
+    .panel-badge {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: var(--radius);
+      color: var(--ink-muted);
+    }
+
+    /* Bus orthogonal (traits droits stricts, cases rectangulaires <= 45 car.) */
+    .bus-list {
+      position: relative;
+      padding-left: 14px;
+      border-left: 2px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bus-node {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      text-align: left;
+      padding: 7px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--nc, #7a3fa0);
+      border-radius: 2px;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bus-node::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 50%;
+      width: 14px;
+      height: 2px;
+      background: var(--border-strong);
+    }
+    .bus-node:hover { background: var(--surface-alt); border-color: var(--nc, #7a3fa0); }
+    .bus-node.actif {
+      background: var(--nc, #7a3fa0);
+      border-color: var(--nc, #7a3fa0);
+      color: #ffffff;
+    }
+    .bus-node.atypique {
+      border-left-color: var(--red);
+      background: var(--red-bg);
+      color: #8f1616;
+    }
+    .bus-node.atypique.actif {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .node-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    .tag-lien {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border: 1px solid var(--blue);
+      color: var(--blue);
+      background: #eaf3fc;
+      border-radius: 2px;
+      margin-left: 4px;
+    }
+
+    /* Arbre progressif dans le panneau central/droit */
+    .detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+    .detail-header h2 { font-size: 19px; }
+
+    .bulle-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--nc, #7a3fa0);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .rubrique-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .rubrique-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+    }
+    .rubrique-item strong {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .tree-branch {
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: #ffffff;
+    }
+
+    .branch-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--surface-alt);
+      border: 0;
+      border-left: 4px solid var(--nc, #7a3fa0);
+      text-align: left;
+      font-weight: 800;
+      font-size: 14px;
+      color: #000000;
+      cursor: pointer;
+    }
+    .branch-btn:hover { background: #eaf3fc; }
+
+    .branch-children {
+      display: none;
+      padding: 10px 12px 10px 22px;
+      border-top: 1px solid var(--border);
+    }
+    .tree-branch.ouvert .branch-children { display: block; }
+
+    .leaf-card {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--nc, #1f5fa8);
+      background: #ffffff;
+      border-radius: 2px;
+    }
+    .leaf-card.atypique {
+      border-left-color: var(--red);
+      background: var(--red-bg);
+    }
+    .leaf-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border: 1px solid var(--blue);
+      background: #e9f3fc;
+      color: #103e6d;
+      font-weight: 700;
+      font-size: 12.5px;
+      border-radius: 2px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .action-pill:hover { background: var(--blue); color: #ffffff; }
+    .action-pill.pharmaco {
+      border-color: #b5482b;
+      background: #fdf0ec;
+      color: #7c2d17;
+    }
+    .action-pill.pharmaco:hover { background: #b5482b; color: #ffffff; }
+
+    /* Visualiseur 3D & Courbes canvas */
+    .viewer-box {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: #ffffff;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 340px;
+      background: #eef5fb;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+
+    .courbes-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .courbe-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .courbe-btn.actif {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .canvas-stage {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 2px;
+    }
+    .canvas-stage canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin-bottom: 10px;
+      border: 1px solid #e2ecf4;
+      background: #ffffff;
+    }
+    .cur {
+      display: grid;
+      grid-template-columns: 240px 1fr 64px;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .cur output {
+      font-family: var(--mono);
+      font-weight: 700;
+      text-align: right;
+    }
+    .boutons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .boutons button {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .boutons button:hover { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+    /* Résultats de recherche globale */
+    .search-results {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--blue);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .search-results.actif { display: block; }
+    .search-hit-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .search-hit {
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--blue);
+      background: var(--surface-alt);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .search-hit:hover { background: #e6f1fb; }
+
+    /* Mode Pratique */
+    .pratique-shell {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .pratique-shell.actif { display: block; }
+
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .quiz-option:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-bg); }
+    .quiz-option.juste { background: var(--green-bg); border-color: var(--green); color: #0e4c30; }
+    .quiz-option.faux { background: var(--red-bg); border-color: var(--red); color: #8f1616; }
+
+    /* Modale courbe / infobulle */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 28, 46, 0.55);
+      z-index: 10000;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.ouvert { display: flex; align-items: flex-start; justify-content: center; }
+    .modal-card {
+      background: #ffffff;
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      width: min(760px, 96vw);
+      padding: 14px 16px;
+      box-shadow: 0 12px 36px rgba(15, 28, 46, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .modal-close {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      font-weight: 800;
+      padding: 4px 10px;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .espaces-tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Sciences fondamentales — Pentade (5 espaces)</h1>
+        <div class="brand-sub" id="pentade-stats">14 systèmes · 124 organes · 18 courbes physiologiques (kPa / mmHg) · 12 lentilles cliniques</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="mode-switch" role="tablist" aria-label="Mode d'étude">
+          <button type="button" id="btn-mode-theorie" class="actif" role="tab" aria-selected="true">Théorie</button>
+          <button type="button" id="btn-mode-pratique" role="tab" aria-selected="false">Pratique</button>
+        </div>
+        <button type="button" id="btn-repli" class="btn-repli" title="Clic : repli sélectif · Double-clic : repli global">↺</button>
+        <button type="button" id="aide-btn" class="aide-btn" aria-expanded="false" aria-controls="aide-box">? Mode d'emploi</button>
+      </div>
+    </header>
+
+    <section id="aide-box" class="aide-box" aria-label="Mode d'emploi de la Pentade">
+      <h3>Mode d'emploi de la Pentade (5 espaces)</h3>
+      <ul>
+        <li><strong>5 espaces symétriques :</strong> choisissez 1. Anatomie (repères + 3D), 2. Physiologie (18 courbes interactives en kPa / mmHg), 3. Sémiologie (IPPA, signes atypiques en rouge, sons), 4. Physiopathologie (4 paliers diagnostiques) ou 5. Pharmacologie (classes AIPS suisses + pont direct vers Pharmaco-Réseau).</li>
+        <li><strong>Dévoilement progressif et bouton ↺ :</strong> cliquez un système, puis un organe, puis un volet ou palier. Un clic sur <strong>↺</strong> replie les branches de l'organe actif ; un double-clic replie tout au niveau initial.</li>
+        <li><strong>12 lentilles cliniques :</strong> activez une lentille (Pédiatrie, Gériatrie, Grossesse, Urgences, etc.) pour afficher le filtre clinique et les points de vigilance propres au terrain.</li>
+        <li><strong>Double recherche sans accent :</strong> basculez entre <strong>Mode Organe</strong> (filtre des 124 organes) et <strong>Mode Notion-Pathologie</strong> (recherche sur les 1 083 nœuds, signes, pathologies, courbes, molécules AIPS et glossaire).</li>
+        <li><strong>Progression unifiée :</strong> votre temps de lecture et vos scores en mode Pratique sont enregistrés dans <code>VialProg</code>.</li>
+      </ul>
+    </section>
+
+    <nav class="espaces-tabs" id="espaces-tabs" aria-label="Les 5 espaces de la Pentade"></nav>
+
+    <section class="controls-bar" aria-label="Recherche et lentilles cliniques">
+      <div class="search-row">
+        <button type="button" id="search-mode-organe" class="search-mode-btn actif">Mode Organe</button>
+        <button type="button" id="search-mode-notion" class="search-mode-btn">Mode Notion-Pathologie</button>
+        <input type="search" id="search-input" class="search-input" placeholder="Rechercher un organe (ex. coeur, poumon, rein, thyroide)..." aria-label="Recherche insensible aux accents">
+        <span class="search-count" id="search-count">124 organes</span>
+      </div>
+      <div class="lentilles-row" id="lentilles-row">
+        <span class="lentilles-label">12 lentilles cliniques :</span>
+      </div>
+      <div class="lentille-banner" id="lentille-banner"></div>
+    </section>
+
+    <section class="search-results" id="search-results" aria-live="polite"></section>
+
+    <section class="workspace-grid" id="theorie-shell">
+      <aside class="panel" aria-label="Les 14 systèmes">
+        <div class="panel-head">
+          <h2>14 Systèmes</h2>
+          <span class="panel-badge" id="sys-count">14</span>
+        </div>
+        <div class="bus-list" id="systemes-list"></div>
+      </aside>
+
+      <aside class="panel" aria-label="Organes du système">
+        <div class="panel-head">
+          <h2 id="organes-title">Organes</h2>
+          <span class="panel-badge" id="org-count">0</span>
+        </div>
+        <div class="bus-list" id="organes-list"></div>
+      </aside>
+
+      <article class="panel" id="pentade-detail" aria-label="Contenu de l'espace actif">
+        <div id="detail-content">Chargement des données de la Pentade...</div>
+      </article>
+    </section>
+
+    <section class="pratique-shell" id="pratique-shell" aria-label="Mode Pratique Pentade"></section>
+  </main>
+
+  <div class="modal-backdrop" id="courbe-modal" role="dialog" aria-modal="true" aria-labelledby="courbe-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="courbe-modal-title">Courbe physiologique</h3>
+        <button type="button" class="modal-close" id="courbe-modal-close">Fermer ✕</button>
+      </div>
+      <div id="courbe-modal-body" class="canvas-stage"></div>
+    </div>
+  </div>
+
+  <script src="pentade-app.js" defer></script>
+</body>
+</html>

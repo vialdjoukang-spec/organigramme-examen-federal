@@ -1,0 +1,124 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/B/trans_b_s3_03.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "B — Biostatistique & EBM",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "d743760bf1652739c54e6b9f7784f92f21c7efa0e6d0deffa45f28dcbf905636",
+    "sources": [
+      "Wasserstein RL, Lazar NA, ASA statement on p-values (Am Stat 2016)",
+      "Altman DG, Bland JM, Absence of evidence is not evidence of absence (BMJ 1995)"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_B-S3-03",
+      "nom": "Erreur alpha, puissance statistique (1 - bêta), p-value et significativité clinique",
+      "liensSSP": [
+        "O4.7",
+        "F1.1",
+        "O7.23",
+        "O4.6",
+        "F2.13",
+        "O7.21"
+      ],
+      "defis": [
+        {
+          "id": "trans_b_s3_03__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "C'est la définition de la valeur p sous l'hypothèse nulle.",
+            "pourquoiFaux": "A : La valeur p ne donne pas la probabilité de l'hypothèse. C : La valeur p ne mesure pas l'importance clinique. D : Cette interprétation est erronée."
+          },
+          "sources": [
+            "Wasserstein RL, Lazar NA, ASA statement on p-values (Am Stat 2016)",
+            "Altman DG, Bland JM, Absence of evidence is not evidence of absence (BMJ 1995)"
+          ],
+          "casSuisse": "À Lausanne, que signifie p = 0,03 dans un essai ?",
+          "options": [
+            "La probabilité que le traitement soit inefficace vaut 3 %",
+            "Si le traitement n'avait aucun effet, une différence au moins aussi grande serait observée dans 3 % des cas",
+            "L'effet est cliniquement important",
+            "La probabilité que le résultat soit vrai vaut 97 %",
+            "L'étude est sans biais"
+          ],
+          "bonneReponse": "Si le traitement n'avait aucun effet, une différence au moins aussi grande serait observée dans 3 % des cas"
+        },
+        {
+          "id": "trans_b_s3_03__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "Elles aident à éviter les faux positifs et les faux négatifs, sans mesurer l'importance clinique.",
+            "pourquoiFaux": "1 : Vrai : on conclut à un effet inexistant. 2 : Vrai : c'est sa définition. 3 : Faux : la puissance augmente avec la taille de l'échantillon."
+          },
+          "sources": [
+            "Wasserstein RL, Lazar NA, ASA statement on p-values (Am Stat 2016)",
+            "Altman DG, Bland JM, Absence of evidence is not evidence of absence (BMJ 1995)"
+          ],
+          "casSuisse": "Tu enseignes l'inférence statistique à Genève. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "L'erreur alpha correspond à un faux positif.",
+            "La puissance vaut 1 − bêta.",
+            "La puissance diminue quand la taille de l'échantillon augmente.",
+            "Les comparaisons multiples augmentent le risque d'erreur alpha."
+          ],
+          "bonneReponse": "L'erreur alpha correspond à un faux positif."
+        },
+        {
+          "id": "trans_b_s3_03__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "Taille de l'effet et intervalle de confiance d'abord, valeur p ensuite, critère principal avant les sous-groupes.",
+            "pourquoiFaux": "On confond significativité statistique et importance clinique, ou absence de significativité et absence d'effet."
+          },
+          "sources": [
+            "Wasserstein RL, Lazar NA, ASA statement on p-values (Am Stat 2016)",
+            "Altman DG, Bland JM, Absence of evidence is not evidence of absence (BMJ 1995)"
+          ],
+          "situation": "À l'Hôpital de Liestal, deux études arrivent le même jour sur ton bureau. La première, avec 40 000 patients, montre qu'un antihypertenseur réduit la pression systolique de 1 mmHg de plus que le comparateur, avec p < 0,001. La seconde, avec 60 patients, montre une réduction de mortalité de 30 % sous un nouveau traitement, avec p = 0,12, et les auteurs concluent à « l'absence d'effet ». Le chef de service te demande laquelle doit changer votre pratique.",
+          "repliqueAttendue": "Tu expliques que la première étude, très puissante, montre un effet statistiquement significatif mais cliniquement négligeable de 1 mmHg, qui ne justifie pas de changer la pratique ; tu expliques que la seconde, peu puissante, n'a pas démontré d'effet sur la mortalité mais n'a pas non plus prouvé son absence, puisque l'intervalle de confiance inclut probablement un bénéfice important ; tu proposes d'attendre une étude suffisamment puissante, parce que ni la valeur p seule ni l'absence de significativité ne suffisent à décider.",
+          "erreursAEviter": [
+            "On confond significativité statistique et importance clinique, ou absence de significativité et absence d'effet.",
+            "Le premier piège consiste à confondre significativité statistique et importance clinique.",
+            "Le deuxième consiste à interpréter p comme la probabilité que l'hypothèse nulle soit vraie."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "CTU": "La Clinical Trials Unit soutient la conduite des études cliniques.",
+    "DMCI": "La différence minimale cliniquement importante est la plus petite différence qui compte pour le patient.",
+    "LDL": "Le cholestérol des lipoprotéines de basse densité est un facteur de risque cardiovasculaire.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "RR": "Le risque relatif rapporte le risque du groupe traité à celui du groupe contrôle.",
+    "SSP": "Une situation de départ structure le catalogue PROFILES de l'examen fédéral."
+  }
+}

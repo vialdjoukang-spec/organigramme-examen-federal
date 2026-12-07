@@ -1,0 +1,127 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/B/trans_b_s3_02.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "B — Biostatistique & EBM",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "58946417b5adcb4763c30cf037762e174d29e99b5a5678ff426847fa2e4e0021",
+    "sources": [
+      "CONSORT 2010 ; extension non-infériorité (Piaggio G et al., JAMA 2012)",
+      "EMA, Guideline on the choice of the non-inferiority margin (2005)"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_B-S3-02",
+      "nom": "Analyse en intention de traiter (ITT) versus per-protocole et essais de non-infériorité",
+      "liensSSP": [
+        "O7.15",
+        "O3.4",
+        "S2.11",
+        "O4.7",
+        "O7.22",
+        "O7.21"
+      ],
+      "defis": [
+        {
+          "id": "trans_b_s3_02__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "L'ITT analyse chacun dans son groupe de randomisation et préserve la comparabilité.",
+            "pourquoiFaux": "A : Elle exclut les non-adhérents et rompt la comparabilité. C : C'est l'équivalent de la PP. D : Cette analyse n'a aucun sens."
+          },
+          "sources": [
+            "CONSORT 2010 ; extension non-infériorité (Piaggio G et al., JAMA 2012)",
+            "EMA, Guideline on the choice of the non-inferiority margin (2005)"
+          ],
+          "casSuisse": "À Berne, dans un essai randomisé, 20 % des patients du groupe traité arrêtent le médicament. Quelle analyse préserve les bénéfices de la randomisation ?",
+          "options": [
+            "Per-protocole",
+            "Intention de traiter",
+            "Analyse des seuls adhérents",
+            "Analyse des seuls perdus de vue",
+            "Analyse en sous-groupes"
+          ],
+          "bonneReponse": "Intention de traiter"
+        },
+        {
+          "id": "trans_b_s3_02__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "L'ITT préserve la comparabilité des groupes, et la marge fixe la perte d'efficacité acceptable.",
+            "pourquoiFaux": "1 : Vrai : la dilution vers l'absence de différence favorise la non-infériorité. 2 : Vrai : une marge fixée après coup biaise la conclusion. 3 : Faux : l'absence de preuve d'une différence n'est pas la preuve d'une absence de différence."
+          },
+          "sources": [
+            "CONSORT 2010 ; extension non-infériorité (Piaggio G et al., JAMA 2012)",
+            "EMA, Guideline on the choice of the non-inferiority margin (2005)"
+          ],
+          "casSuisse": "Tu enseignes les essais à des internes de Zurich. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "En non-infériorité, l'ITT seule peut favoriser à tort la conclusion de non-infériorité.",
+            "La marge de non-infériorité doit être fixée à l'avance.",
+            "Un essai de supériorité non significatif démontre l'équivalence.",
+            "Une grande différence entre ITT et PP signale un problème d'adhésion ou de sélection."
+          ],
+          "bonneReponse": "En non-infériorité, l'ITT seule peut favoriser à tort la conclusion de non-infériorité."
+        },
+        {
+          "id": "trans_b_s3_02__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "Non-infériorité : marge justifiée à l'avance, borne défavorable en deçà de la marge, ITT et PP concordantes.",
+            "pourquoiFaux": "On croit qu'un essai non significatif prouve l'équivalence, alors qu'il ne prouve rien."
+          },
+          "sources": [
+            "CONSORT 2010 ; extension non-infériorité (Piaggio G et al., JAMA 2012)",
+            "EMA, Guideline on the choice of the non-inferiority margin (2005)"
+          ],
+          "situation": "À la commission des médicaments de l'Hôpital de Lugano, un représentant présente un nouvel anticoagulant oral « non inférieur » à la warfarine. Dans l'essai, l'analyse per-protocole montre un bénéfice net, alors que l'analyse en intention de traiter montre un résultat moins favorable ; la marge de non-infériorité était fixée à un hazard ratio de 1,46. La commission te demande quelle analyse croire et si la marge est acceptable.",
+          "repliqueAttendue": "Tu expliques que l'ITT, qui préserve la randomisation, doit rester l'analyse de référence et que, pour la non-infériorité, l'ITT et la PP doivent toutes deux conclure dans le même sens ; tu demandes la justification de la marge de 1,46 et la qualité du traitement par warfarine dans le bras contrôle avant de conclure, parce qu'une marge large et un comparateur mal utilisé peuvent faire paraître non inférieur un traitement réellement moins efficace.",
+          "erreursAEviter": [
+            "On croit qu'un essai non significatif prouve l'équivalence, alors qu'il ne prouve rien.",
+            "Le premier piège consiste à préférer l'analyse PP parce qu'elle montre un effet plus grand.",
+            "Le deuxième consiste à accepter une marge de non-infériorité non justifiée ou fixée après coup."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "CONSORT": "Cette grille décrit comment rapporter un essai randomisé, avec un diagramme de flux.",
+    "CTU": "La Clinical Trials Unit soutient la conduite des études cliniques.",
+    "EMA": "L'Agence européenne des médicaments évalue les médicaments dans l'Union européenne.",
+    "HR": "Le hazard ratio compare les taux instantanés d'événements entre groupes.",
+    "ITT": "L'analyse en intention de traiter analyse chaque participant selon sa randomisation.",
+    "OFSP": "L'Office fédéral de la santé publique tient la Liste des spécialités.",
+    "PP": "L'analyse per-protocole n'analyse que les participants qui ont suivi le protocole.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "SSP": "Une situation de départ structure le catalogue PROFILES de l'examen fédéral."
+  }
+}

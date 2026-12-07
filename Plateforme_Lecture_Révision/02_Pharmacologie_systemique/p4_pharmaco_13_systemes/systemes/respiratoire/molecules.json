@@ -1,0 +1,687 @@
+{
+  "_meta": {
+    "systeme": "respiratoire",
+    "date": "2026-12-07",
+    "producteur": "build_pharmaco_13_systemes.py (0-token, croisé AIPS Swissmedic)",
+    "source_structures_locale": true,
+    "politique_sources": "Posologies AIPS Swissmedic / SwissPedDose ; stratégies 100 % suisses (HUG, CHUV, Insel, USZ, USB, sociétés savantes suisses, OFSP).",
+    "police": "Atkinson Hyperlegible Next",
+    "italique": false
+  },
+  "glossaire": {
+    "AIPS": "L'AIPS désigne l'Information professionnelle officielle des médicaments publiée par Swissmedic (Refdata/SIMIS).",
+    "DCI": "La dénomination commune internationale (DCI) identifie le principe actif indépendamment du nom de marque suisse.",
+    "DFG": "Le débit de filtration glomérulaire (DFG) estime la fonction rénale en ml/min/1,73 m² pour adapter les posologies.",
+    "ClCr": "La clairance de la créatinine (ClCr) estime l'élimination rénale d'un médicament selon la formule de Cockcroft-Gault.",
+    "Child-Pugh": "Le score de Child-Pugh classe la gravité d'une cirrhose hépatique en stades A, B ou C pour guider l'adaptation posologique.",
+    "CYP": "Les cytochromes P450 (CYP) sont des enzymes hépatiques qui métabolisent de nombreux médicaments et causent des interactions.",
+    "ICFEr": "L'insuffisance cardiaque à fraction d'éjection réduite (ICFEr) correspond à une FEVG inférieure ou égale à 40 %.",
+    "FEVG": "La fraction d'éjection ventriculaire gauche (FEVG) mesure le pourcentage de sang éjecté par le ventricule gauche à chaque battement.",
+    "BPCO": "La bronchopneumopathie chronique obstructive (BPCO) associe une obstruction bronchique persistante et un déclin ventilatoire.",
+    "CSI": "Les corticostéroïdes inhalés (CSI) réduisent localement l'inflammation bronchique dans l'asthme et certaines BPCO.",
+    "SABA": "Les bêta-2-agonistes à courte durée d'action (SABA) assurent une bronchodilatation rapide en traitement de secours.",
+    "LABA": "Les bêta-2-agonistes à longue durée d'action (LABA) maintiennent une bronchodilatation prolongée sur 12 à 24 heures.",
+    "LAMA": "Les anticholinergiques muscariniques à longue durée d'action (LAMA) bloquent les récepteurs M3 bronchiques de façon prolongée.",
+    "IPP": "Les inhibiteurs de la pompe à protons (IPP) bloquent de manière irréversible la pompe H+/K+-ATPase des cellules pariétales gastriques.",
+    "MICI": "Les maladies inflammatoires chroniques de l'intestin (MICI) regroupent la maladie de Crohn et la rectocolite hémorragique.",
+    "ISRS": "Les inhibiteurs sélectifs de la recapture de la sérotonine (ISRS) augmentent la disponibilité synaptique de la sérotonine.",
+    "IRSN": "Les inhibiteurs de la recapture de la sérotonine et de la noradrénaline (IRSN) renforcent la neurotransmission monoaminergique.",
+    "AINS": "Les anti-inflammatoires non stéroïdiens (AINS) inhibent les cyclo-oxygénases COX-1 et COX-2 pour réduire douleur et inflammation.",
+    "DMARD": "Les traitements de fond antirhumatismaux (DMARD) freinent la destruction articulaire dans la polyarthrite rhumatoïde.",
+    "HbA1c": "L'hémoglobine glyquée (HbA1c) reflète l'équilibre glycémique moyen sur les deux à trois derniers mois.",
+    "SGLT2": "Le cotransporteur sodium-glucose de type 2 (SGLT2) assure la réabsorption rénale du glucose dans le tubule proximal.",
+    "GLP-1": "Le glucagon-like peptide-1 (GLP-1) stimule la sécrétion d'insuline glucose-dépendante et ralentit la vidange gastrique.",
+    "TSH": "La thyréostimuline (TSH) hypophysaire régule la sécrétion des hormones thyroïdiennes T4 et T3.",
+    "QT": "L'intervalle QT sur l'électrocardiogramme mesure la durée de dépolarisation et de repolarisation ventriculaire.",
+    "BAV": "Le bloc auriculo-ventriculaire (BAV) traduit un ralentissement ou une interruption de la conduction entre oreillettes et ventricules.",
+    "PAS": "La pression artérielle systolique (PAS) représente la pression maximale exercée dans les artères lors de la contraction cardiaque.",
+    "AVC": "L'accident vasculaire cérébral (AVC) correspond à un déficit neurologique focal aigu d'origine ischémique ou hémorragique.",
+    "AOD": "Les anticoagulants oraux directs (AOD) inhibent sélectivement le facteur Xa ou la thrombine sans contrôle INR systématique.",
+    "HBPM": "Les héparines de bas poids moléculaire (HBPM) potentialisent l'antithrombine avec une activité principalement anti-Xa.",
+    "HNF": "L'héparine non fractionnée (HNF) potentialise l'antithrombine contre la thrombine et le facteur Xa avec suivi du TCA.",
+    "VEMS": "Le volume expiratoire maximal par seconde (VEMS) quantifie l'obstruction bronchique lors d'une spirométrie.",
+    "CRP": "La protéine C réactive (CRP) est un marqueur biologique sensible d'inflammation aiguë ou d'infection bactérienne.",
+    "SRO": "Les sels de réhydratation orale (SRO) corrigent les pertes hydriques et électrolytiques lors d'une gastro-entérite.",
+    "TDAH": "Le trouble du déficit de l'attention avec ou sans hyperactivité (TDAH) associe inattention, impulsivité et agitation motrice.",
+    "BMR": "Les bactéries multirésistantes (BMR) résistent à plusieurs classes d'antibiotiques et exigent une antibiothérapie ciblée.",
+    "SwissPedDose": "SwissPedDose est la base nationale suisse harmonisée de posologies pédiatriques mandatée par l'OFSP.",
+    "OFSP": "L'Office fédéral de la santé publique (OFSP) édicte les recommandations sanitaires et vaccinales fédérales en Suisse.",
+    "VIT DIT CAFÉ": "VIT DIT CAFÉ classe les atteintes en dix familles : Vasculaire, Infectieux, Traumatique, Dégénératif, Inflammatoire, Tumoral, Congénital, Auto-immun, Fonctionnel et Endocrinien.",
+    "HTA": "L'hypertension artérielle (HTA) désigne une élévation chronique de la pression artérielle au-delà des seuils suisses.",
+    "TSV": "La tachycardie supraventriculaire (TSV) naît au-dessus des ventricules, souvent par réentrée intranodale.",
+    "SCA": "Le syndrome coronarien aigu (SCA) regroupe l'angor instable et l'infarctus du myocarde avec ou sans sus-décalage ST.",
+    "EP": "L'embolie pulmonaire (EP) résulte de l'obstruction aiguë d'une artère pulmonaire par un embole généralement fibrino-cruorique.",
+    "TVP": "La thrombose veineuse profonde (TVP) correspond à la formation d'un caillot dans une veine profonde, le plus souvent des membres inférieurs.",
+    "FA": "La fibrillation auriculaire (FA) est une arythmie supraventriculaire caractérisée par une activation atriale chaotique.",
+    "IRC": "L'insuffisance rénale chronique (IRC) traduit une baisse persistante du DFG ou une atteinte structurelle rénale durant plus de trois mois.",
+    "HBP": "L'hyperplasie bénigne de la prostate (HBP) correspond à une augmentation non cancéreuse du volume prostatique gênant la miction.",
+    "VIH": "Le virus de l'immunodéficience humaine (VIH) détruit progressivement les lymphocytes T CD4 sans traitement antirétroviral.",
+    "VHB": "Le virus de l'hépatite B (VHB) infecte les hépatocytes et expose au risque de cirrhose et de carcinome hépatocellulaire.",
+    "HSV": "Le virus Herpès simplex (HSV) provoque des lésions vésiculeuses récidivantes cutanéo-muqueuses ou des atteintes viscérales.",
+    "PIO": "La pression intraoculaire (PIO) reflète l'équilibre entre production et drainage de l'humeur aqueuse dans l'œil.",
+    "OMA": "L'otite moyenne aiguë (OMA) est une infection aiguë de l'oreille moyenne fréquente chez le jeune enfant.",
+    "HPP": "L'hémorragie du post-partum (HPP) désigne une perte sanguine excessive après l'accouchement nécessitant une prise en charge immédiate.",
+    "INR": "Le rapport international normalisé (INR) standardise la mesure du temps de prothrombine sous antivitamines K.",
+    "TCA": "Le temps de céphaline activée (TCA) surveille l'anticoagulation par héparine non fractionnée.",
+    "AOMI": "L'artériopathie oblitérante des membres inférieurs (AOMI) réduit le flux artériel périphérique par athérosclérose."
+  },
+  "elements": [
+    {
+      "id": "amoxicilline_clavulanate",
+      "dci": "amoxicilline + acide clavulanique",
+      "marque": "Augmentin®",
+      "systeme": "respiratoire",
+      "mecanisme": "L'amoxicilline inhibe la synthèse de la paroi bactérienne et l'acide clavulanique neutralise les bêta-lactamases bactériennes.",
+      "posologie": [
+        {
+          "situation": "Pneumonie communautaire ambulatoire avec comorbidités",
+          "dose": "625 mg à 1 g (875/125 mg) 2 à 3×/j pendant 5 à 7 jours selon les recommandations suisses SSI.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45674 (Augmentin comprimés filmés, MAJ 2026-06-12)",
+          "verifie": true
+        },
+        {
+          "situation": "Exacerbation bactérienne de BPCO",
+          "dose": "625 mg 3×/j ou 1 g 2×/j pendant 5 jours.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45674 (Augmentin comprimés filmés, MAJ 2026-06-12)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Surveiller les transaminases en cas d'atteinte hépatique préalable ; arrêter si ictère cholestatique.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45674 (Augmentin comprimés filmés, MAJ 2026-06-12)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Si le DFG descend sous 30 ml/min, espacer les prises toutes les 12 heures et éviter les comprimés à 1 g.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45674 (Augmentin comprimés filmés, MAJ 2026-06-12)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Allergie immédiate grave aux pénicillines ou aux bêta-lactamines",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45674 (Augmentin comprimés filmés, MAJ 2026-06-12)",
+          "verifie": true
+        },
+        {
+          "texte": "Antécédent d'ictère ou d'hépatite cholestatique sous co-amoxicilline",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45674 (Augmentin comprimés filmés, MAJ 2026-06-12)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Diarrhée et colite à Clostridioides difficile",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45674 (Augmentin comprimés filmés, MAJ 2026-06-12)",
+          "verifie": true
+        },
+        {
+          "texte": "Éruption cutanée et hépatite cholestatique retardée",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45674 (Augmentin comprimés filmés, MAJ 2026-06-12)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Antivitamines K : l'INR peut s'élever et exige un contrôle",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45674 (Augmentin comprimés filmés, MAJ 2026-06-12)",
+          "verifie": true
+        },
+        {
+          "texte": "Méthotrexate : l'excrétion rénale du méthotrexate diminue",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45674 (Augmentin comprimés filmés, MAJ 2026-06-12)",
+          "verifie": true
+        }
+      ],
+      "piege": "Une pneumonie communautaire simple sans comorbidité se traite d'abord par amoxicilline seule afin d'épargner l'acide clavulanique.",
+      "confusion": "L'éruption maculo-papuleuse sous amoxicilline au cours d'une mononucléose infectieuse ne constitue pas une allergie vraie aux pénicillines.",
+      "sources": [
+        {
+          "produit": "Augmentin comprimés filmés",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "45674",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/8de2c67510f34adca2207e3a563907d2-fr.html",
+          "miseAJour": "2026-06-12",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Co-Amoxicilline Devatis comprimés pelliculés",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "67327",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/e68bed040ef84c268eba88a3f488c9a3-fr.html",
+          "miseAJour": "2026-09-07",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "budesonide_formoterol",
+      "dci": "budésonide + formotérol",
+      "marque": "Symbicort® Turbuhaler®",
+      "systeme": "respiratoire",
+      "mecanisme": "Le budésonide freine l'inflammation bronchique locale et le formotérol assure une bronchodilatation bêta-2 rapide et prolongée.",
+      "posologie": [
+        {
+          "situation": "Asthme (stratégie MART, adulte)",
+          "dose": "200/6 µg : 1 inhalation à la demande et 1 à 2 inhalations 2×/j en traitement de fond selon le palier.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55568 (Symbicort® Turbuhaler®, MAJ 2023-09-15)",
+          "verifie": true
+        },
+        {
+          "situation": "BPCO symptomatique avec exacerbations",
+          "dose": "200/6 µg ou 400/12 µg : 1 inhalation 2×/j selon la gravité.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55568 (Symbicort® Turbuhaler®, MAJ 2023-09-15)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "L'insuffisance hépatique sévère augmente l'exposition systémique au budésonide et impose une surveillance clinique.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55568 (Symbicort® Turbuhaler®, MAJ 2023-09-15)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation posologique n'est requise en cas d'insuffisance rénale.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55568 (Symbicort® Turbuhaler®, MAJ 2023-09-15)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypersensibilité au budésonide, au formotérol ou au lactose inhalé",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55568 (Symbicort® Turbuhaler®, MAJ 2023-09-15)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Candidose oropharyngée et dysphonie évitées par le rinçage buccal après chaque prise",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55568 (Symbicort® Turbuhaler®, MAJ 2023-09-15)",
+          "verifie": true
+        },
+        {
+          "texte": "Palpitations, tremblements et risque accru de pneumonie dans la BPCO",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55568 (Symbicort® Turbuhaler®, MAJ 2023-09-15)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Inhibiteurs puissants du CYP3A4 (ritonavir, itraconazole) : ils élèvent l'exposition systémique au budésonide",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55568 (Symbicort® Turbuhaler®, MAJ 2023-09-15)",
+          "verifie": true
+        },
+        {
+          "texte": "Bêtabloquants : ils réduisent l'effet bronchodilatateur du formotérol",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55568 (Symbicort® Turbuhaler®, MAJ 2023-09-15)",
+          "verifie": true
+        }
+      ],
+      "piege": "Le patient doit se rincer la bouche à l'eau et recracher après chaque inhalation pour éviter une candidose buccale.",
+      "confusion": "Le formotérol agit aussi vite qu'un SABA tout en restant un LABA, ce qui autorise son emploi en traitement de secours combiné au CSI.",
+      "sources": [
+        {
+          "produit": "Symbicort® Turbuhaler®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "55568",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/b89a55a6ef2b41aa9c62edd7b022c6f4-fr.html",
+          "miseAJour": "2023-09-15",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Budésonide Spirig HC",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "68516",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/3c20eb96c59e4c42a8fe5e97cdd2d066-fr.html",
+          "miseAJour": "2026-02-05",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "ceftriaxone",
+      "dci": "ceftriaxone",
+      "marque": "Rocephine®",
+      "systeme": "renal_uro_genital",
+      "mecanisme": "La ceftriaxone est une céphalosporine de 3e génération qui bloque les protéines liant la pénicilline (PLP) et lyse la paroi bactérienne.",
+      "posologie": [
+        {
+          "situation": "Pyélonéphrite aiguë hospitalisée ou sepsis urinaire",
+          "dose": "2 g IV 1×/j, puis relais oral adapté à l'antibiogramme.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 68535 (Ceftriaxon Lagap®, MAJ 2025-09-05)",
+          "verifie": true
+        },
+        {
+          "situation": "Méningite bactérienne communautaire",
+          "dose": "2 g IV toutes les 12 heures (4 g/j).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 68535 (Ceftriaxon Lagap®, MAJ 2025-09-05)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation isolée ; si insuffisance hépatique et rénale sévères combinées, ne pas dépasser 2 g/j.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 68535 (Ceftriaxon Lagap®, MAJ 2025-09-05)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation si ClCr > 10 ml/min grâce à la double élimination biliaire et rénale.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 68535 (Ceftriaxon Lagap®, MAJ 2025-09-05)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Allergie immédiate grave aux céphalosporines",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 68535 (Ceftriaxon Lagap®, MAJ 2025-09-05)",
+          "verifie": true
+        },
+        {
+          "texte": "Nouveau-nés hyperbilirubinémiques ou recevant des solutions contenant du calcium IV",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 68535 (Ceftriaxon Lagap®, MAJ 2025-09-05)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Diarrhée, colite à C. difficile et pseudolithiase biliaire réversible",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 68535 (Ceftriaxon Lagap®, MAJ 2025-09-05)",
+          "verifie": true
+        },
+        {
+          "texte": "Éruption cutanée et neutropénie rare",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 68535 (Ceftriaxon Lagap®, MAJ 2025-09-05)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Solutions intraveineuses contenant du calcium (Ringer lactate) : risque de précipitation dans la tubulure",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 68535 (Ceftriaxon Lagap®, MAJ 2025-09-05)",
+          "verifie": true
+        }
+      ],
+      "piege": "Ne jamais administrer de ceftriaxone dans la même ligne IV qu'une solution calcique, particulièrement en néonatologie.",
+      "confusion": "La ceftriaxone ne couvre ni Pseudomonas aeruginosa ni les entérocoques.",
+      "sources": [
+        {
+          "produit": "Ceftriaxon Lagap®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "68535",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/81cf969f5e7641a590f358dcfd39a83b-fr.html",
+          "miseAJour": "2025-09-05",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Ceftriaxon Labatec® i.v./i.m.",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "59876",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/9e2bdfa5c4c44dd7a5937aa256d04e17-fr.html",
+          "miseAJour": "2025-09-26",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "fluticasone_inhal",
+      "dci": "fluticasone propionate (inhalé)",
+      "marque": "Axotide®",
+      "systeme": "respiratoire",
+      "mecanisme": "La fluticasone inhibe la transcription des médiateurs pro-inflammatoires dans la muqueuse bronchique et diminue l'hyperréactivité.",
+      "posologie": [
+        {
+          "situation": "Asthme persistant (adulte)",
+          "dose": "100 à 500 µg 2×/j selon la sévérité clinique.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53390 (Axotide, MAJ 2025-06-26)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Une insuffisance hépatique sévère peut ralentir la clairance systémique de la fraction absorbée.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53390 (Axotide, MAJ 2025-06-26)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale n'est nécessaire.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53390 (Axotide, MAJ 2025-06-26)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypersensibilité au principe actif ; ne traite pas un état de mal asthmatique isolé",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53390 (Axotide, MAJ 2025-06-26)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Candidose buccale et raucité vocale",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53390 (Axotide, MAJ 2025-06-26)",
+          "verifie": true
+        },
+        {
+          "texte": "Freination surrénalienne aux doses élevées prolongées",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53390 (Axotide, MAJ 2025-06-26)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Ritonavir et cobicistat : ils bloquent le CYP3A4 et déclenchent un syndrome de Cushing iatrogène",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 53390 (Axotide, MAJ 2025-06-26)",
+          "verifie": true
+        }
+      ],
+      "piege": "L'association avec le ritonavir est contre-indiquée en pratique à cause du risque d'insuffisance surrénalienne secondaire.",
+      "confusion": "La fluticasone inhalée se distingue de la forme nasale utilisée dans la rhinite allergique.",
+      "sources": [
+        {
+          "produit": "Axotide",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "53390",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/feffe6394ccc48b089f2d103e4218475-fr.html",
+          "miseAJour": "2025-06-26",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Axotide nébuliseur-doseur",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "54306",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/b2e06831719043d9a28c1141caab4fed-fr.html",
+          "miseAJour": "2025-06-26",
+          "consulte": "2026-12-07",
+          "typeDocument": "PIL",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "nintedanib",
+      "dci": "nintédanib",
+      "marque": "Ofev®",
+      "systeme": "respiratoire",
+      "mecanisme": "Le nintédanib inhibe les récepteurs tyrosine-kinase VEGFR, FGFR et PDGFR, ce qui ralentit la prolifération fibroblastique pulmonaire.",
+      "posologie": [
+        {
+          "situation": "Fibrose pulmonaire idiopathique (adulte)",
+          "dose": "150 mg 2×/j au cours d'un repas (réduction à 100 mg 2×/j si mauvaise tolérance).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 65330 (Ofev®, MAJ 2025-04-11)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Contre-indiqué dans l'insuffisance hépatique modérée à sévère (Child-Pugh B ou C) ; réduire à 100 mg 2×/j en Child-Pugh A.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 65330 (Ofev®, MAJ 2025-04-11)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation n'est requise si la ClCr dépasse 30 ml/min.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 65330 (Ofev®, MAJ 2025-04-11)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Grossesse et allaitement (effet tératogène)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 65330 (Ofev®, MAJ 2025-04-11)",
+          "verifie": true
+        },
+        {
+          "texte": "Hypersensibilité à l'arachide ou au soja selon la formulation",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 65330 (Ofev®, MAJ 2025-04-11)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Diarrhée fréquente gérée par hydratation et lopéramide",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 65330 (Ofev®, MAJ 2025-04-11)",
+          "verifie": true
+        },
+        {
+          "texte": "Élévation des transaminases et risque hémorragique ou thromboembolique",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 65330 (Ofev®, MAJ 2025-04-11)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Inhibiteurs puissants de la P-gp (kétoconazole) : ils augmentent l'exposition au nintédanib",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 65330 (Ofev®, MAJ 2025-04-11)",
+          "verifie": true
+        },
+        {
+          "texte": "Anticoagulants : ils augmentent le risque de saignement",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 65330 (Ofev®, MAJ 2025-04-11)",
+          "verifie": true
+        }
+      ],
+      "piege": "Le nintédanib ralentit le déclin de la capacité vitale forcée mais ne guérit pas la fibrose déjà constituée.",
+      "confusion": "Il ne doit pas être confondu avec les immunosuppresseurs, qui sont délétères dans la fibrose pulmonaire idiopathique pure.",
+      "sources": [
+        {
+          "produit": "Ofev®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "65330",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/19e6d635a04f4836b8dc74e6fc129146-fr.html",
+          "miseAJour": "2025-04-11",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Nintedanib-Mepha",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "69747",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/21b4e1459f7e40fa9be4365091942601-fr.html",
+          "miseAJour": "2025-12-22",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "salbutamol",
+      "dci": "salbutamol",
+      "marque": "Ventolin®",
+      "systeme": "respiratoire",
+      "mecanisme": "Le salbutamol stimule sélectivement les récepteurs bêta-2-adrénergiques bronchiques, ce qui relâche rapidement le muscle lisse des voies aériennes.",
+      "posologie": [
+        {
+          "situation": "Crise d'asthme aiguë (adulte)",
+          "dose": "100 à 200 µg (1 à 2 bouffées) en inhalation, renouvelable selon la réponse clinique.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37262 (Ventolin Sirop, MAJ 2025-06-30)",
+          "verifie": true
+        },
+        {
+          "situation": "Exacerbation sévère en nébulisation",
+          "dose": "2,5 à 5 mg en nébulisation sous oxygène selon protocole HUG/CHUV.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37262 (Ventolin Sirop, MAJ 2025-06-30)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation systématique n'est exigée en cas d'insuffisance hépatique.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37262 (Ventolin Sirop, MAJ 2025-06-30)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation systématique n'est exigée en cas d'insuffisance rénale.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37262 (Ventolin Sirop, MAJ 2025-06-30)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypersensibilité au salbutamol ou à un excipient",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37262 (Ventolin Sirop, MAJ 2025-06-30)",
+          "verifie": true
+        },
+        {
+          "texte": "Tachyarythmie sévère non contrôlée",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37262 (Ventolin Sirop, MAJ 2025-06-30)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Tremblements fins des extrémités et tachycardie sinusale",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37262 (Ventolin Sirop, MAJ 2025-06-30)",
+          "verifie": true
+        },
+        {
+          "texte": "Hypokaliémie lors de doses répétées en nébulisation",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37262 (Ventolin Sirop, MAJ 2025-06-30)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Bêtabloquants non sélectifs : ils antagonisent la bronchodilatation et exposent au bronchospasme",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37262 (Ventolin Sirop, MAJ 2025-06-30)",
+          "verifie": true
+        },
+        {
+          "texte": "Diurétiques de l'anse ou thiazidiques : le cumul majore le risque d'hypokaliémie",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 37262 (Ventolin Sirop, MAJ 2025-06-30)",
+          "verifie": true
+        }
+      ],
+      "piege": "Un usage isolé et fréquent de SABA sans corticostéroïde inhalé masque l'inflammation et augmente la mortalité de l'asthme.",
+      "confusion": "Le salbutamol est un bronchodilatateur de secours rapide ; il ne remplace jamais le traitement de fond anti-inflammatoire.",
+      "sources": [
+        {
+          "produit": "Ventolin Sirop",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "37262",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/15bcdcda0d714040adb37d2781f4b44a-fr.html",
+          "miseAJour": "2025-06-30",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Ventolin Nébuliseur-doseur/Diskus/Solution",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "37397",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/ba90f1e8b79344d9b0f8757a843ad94d-fr.html",
+          "miseAJour": "2026-04-28",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "tiotropium",
+      "dci": "tiotropium",
+      "marque": "Spiriva® Respimat®",
+      "systeme": "respiratoire",
+      "mecanisme": "Le tiotropium bloque durablement les récepteurs muscariniques M3 bronchiques, ce qui diminue le tonus cholinergique et réduit la dyspnée.",
+      "posologie": [
+        {
+          "situation": "BPCO et asthme sévère en ajout",
+          "dose": "5 µg (2 bouffées de 2,5 µg Respimat®) 1×/j à heure fixe.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55855 (Spiriva®, MAJ 2021-07-07)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation n'est nécessaire en cas d'insuffisance hépatique.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55855 (Spiriva®, MAJ 2021-07-07)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Si la ClCr descend sous 50 ml/min, le médecin évalue le rapport bénéfice-risque car l'élimination est surtout rénale.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55855 (Spiriva®, MAJ 2021-07-07)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypersensibilité à l'atropine ou à ses dérivés anticholinergiques",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55855 (Spiriva®, MAJ 2021-07-07)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Sécheresse buccale fréquente",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55855 (Spiriva®, MAJ 2021-07-07)",
+          "verifie": true
+        },
+        {
+          "texte": "Rétention urinaire en cas d'HBP et poussée de glaucome à angle fermé",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55855 (Spiriva®, MAJ 2021-07-07)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Autres anticholinergiques : l'association cumule les effets atropiniques et reste déconseillée",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 55855 (Spiriva®, MAJ 2021-07-07)",
+          "verifie": true
+        }
+      ],
+      "piege": "Le tiotropium ne soulage pas un bronchospasme aigu immédiat ; il sert exclusivement de traitement de fond.",
+      "confusion": "Contrairement à l'ipratropium à courte durée d'action, le tiotropium se prend une seule fois par jour.",
+      "sources": [
+        {
+          "produit": "Spiriva®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "55855",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/6b1202a00841493daada6eece2652af7-fr.html",
+          "miseAJour": "2021-07-07",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Spiriva® Respimat® (réutilisable)",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "67396",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/a5dff41209c44847983bbfa4e3bd2d9c-fr.html",
+          "miseAJour": "2025-09-12",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    }
+  ]
+}

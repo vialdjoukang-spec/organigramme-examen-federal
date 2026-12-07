@@ -1,0 +1,137 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/Q/trans_q_s3_01.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "Q — Radioprotection & Smarter Medicine",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "a9d7aac92260505e5dbae7fdb89ca76a4a47db8899009d074874b1cf442d93a1",
+    "sources": [
+      "CIPR Publication 118 (2012) : réactions tissulaires et seuil de la cataracte",
+      "CIPR Publication 103 (2007)",
+      "ORaP (RS 814.501), limite au cristallin depuis le 1.1.2018",
+      "UK Health Security Agency, Patient dose information: guidance (doses typiques et risques ; enfants ≈ ×2), gov.uk, consulté le 24.11.2026",
+      "OFSP, Audits cliniques en radioprotection (programme national coordonné par l'OFSP, revues par des pairs ; radiologie, radio-oncologie, médecine nucléaire, cardiologie, urologie), consulté le 24.11.2026"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_Q-S3-01",
+      "nom": "Effets déterministes (seuil) versus effets stochastiques (cancer radio-induit sans seuil)",
+      "liensSSP": [
+        "S6.9",
+        "S6.4",
+        "S1.23",
+        "F2.5",
+        "F2.25",
+        "O7.18"
+      ],
+      "defis": [
+        {
+          "id": "trans_q_s3_01__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "Le cancer radio-induit est un effet stochastique.",
+            "pourquoiFaux": "A : L'érythème est un effet déterministe à seuil. B : La cataracte est un effet déterministe à seuil bas. D : L'épilation est un effet déterministe."
+          },
+          "sources": [
+            "CIPR Publication 118 (2012) : réactions tissulaires et seuil de la cataracte",
+            "CIPR Publication 103 (2007)",
+            "ORaP (RS 814.501), limite au cristallin depuis le 1.1.2018",
+            "UK Health Security Agency, Patient dose information: guidance (doses typiques et risques ; enfants ≈ ×2), gov.uk, consulté le 24.11.2026"
+          ],
+          "casSuisse": "À Genève, quel effet des rayonnements suit un modèle sans seuil, avec une probabilité qui augmente avec la dose et une gravité indépendante de la dose ?",
+          "options": [
+            "Érythème cutané",
+            "Cataracte",
+            "Cancer radio-induit",
+            "Épilation",
+            "Stérilité temporaire"
+          ],
+          "bonneReponse": "Cancer radio-induit"
+        },
+        {
+          "id": "trans_q_s3_01__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "La distinction fixe les deux objectifs de la radioprotection : éviter les premiers et réduire la probabilité des seconds.",
+            "pourquoiFaux": "1 : Vrai : au-delà du seuil, plus de cellules meurent et l'atteinte s'aggrave. 2 : Vrai : la CIPR a abaissé ce seuil en 2011. 3 : Faux : les lésions cutanées apparaissent avec un délai de semaines à mois."
+          },
+          "sources": [
+            "CIPR Publication 118 (2012) : réactions tissulaires et seuil de la cataracte",
+            "CIPR Publication 103 (2007)",
+            "ORaP (RS 814.501), limite au cristallin depuis le 1.1.2018",
+            "UK Health Security Agency, Patient dose information: guidance (doses typiques et risques ; enfants ≈ ×2), gov.uk, consulté le 24.11.2026"
+          ],
+          "casSuisse": "Tu enseignes les effets des rayonnements à des étudiants de Berne. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "La gravité d'un effet déterministe augmente avec la dose.",
+            "Le seuil de la cataracte retenu par la CIPR depuis 2011 se situe vers 0,5 Gy.",
+            "Une radiodermite apparaît immédiatement à la fin de la procédure.",
+            "Le risque stochastique par unité de dose est plus élevé chez l'enfant."
+          ],
+          "bonneReponse": "La gravité d'un effet déterministe augmente avec la dose."
+        },
+        {
+          "id": "trans_q_s3_01__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "Érythème vers 2 Gy, cataracte vers 0,5 Gy, malformation fœtale vers 100 mGy ; cancer sans seuil, environ 5 % par sievert.",
+            "pourquoiFaux": "On confond gravité et probabilité : un cancer radio-induit n'est pas plus grave après une forte dose, il est plus probable."
+          },
+          "sources": [
+            "CIPR Publication 118 (2012) : réactions tissulaires et seuil de la cataracte",
+            "CIPR Publication 103 (2007)",
+            "ORaP (RS 814.501), limite au cristallin depuis le 1.1.2018",
+            "UK Health Security Agency, Patient dose information: guidance (doses typiques et risques ; enfants ≈ ×2), gov.uk, consulté le 24.11.2026"
+          ],
+          "situation": "Trois semaines après une angioplastie coronaire complexe de 90 minutes à l'Hôpital de Lucerne, un homme de 63 ans obèse consulte son médecin de famille pour une plaque rouge, douloureuse et bien délimitée dans le dos, au niveau de l'omoplate gauche. Au même moment, la cardiologue interventionnelle de 48 ans qui l'a traité découvre une opacité débutante du cristallin. Tu dois relier ces deux observations aux deux familles d'effets des rayonnements.",
+          "repliqueAttendue": "Tu évoques une radiodermite, effet déterministe survenu après une dose cutanée élevée pendant la procédure longue chez un patient obèse : tu demandes le rapport de dose, tu évites la biopsie et tu orientes vers un dermatologue ; pour la cardiologue, tu évoques une cataracte radio-induite, autre effet déterministe à seuil bas, et tu renforces sa protection oculaire, parce que ces effets n'apparaissent qu'au-delà d'un seuil et se préviennent donc complètement.",
+          "erreursAEviter": [
+            "On confond gravité et probabilité : un cancer radio-induit n'est pas plus grave après une forte dose, il est plus probable.",
+            "Le premier piège consiste à confondre gravité et probabilité : un cancer radio-induit n'est pas « plus grave » après une dose plus élevée, il est plus probable.",
+            "Le deuxième consiste à appliquer la notion de seuil aux cancers."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "CIPR": "La Commission internationale de protection radiologique publie les recommandations internationales.",
+    "Gy": "Le gray mesure la dose absorbée, soit l'énergie déposée par kilogramme de tissu.",
+    "OFSP": "L'Office fédéral de la santé publique surveille la radioprotection.",
+    "ORaP": "L'ordonnance sur la radioprotection fixe les règles suisses.",
+    "PDS": "Le produit dose-surface mesure l'exposition délivrée pendant une procédure sous scopie.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "RS": "Recueil systématique du droit fédéral suisse (Fedlex).",
+    "SSP": "Une situation de départ structure le catalogue PROFILES de l'examen fédéral.",
+    "mGy": "Le milligray vaut un millième de gray.",
+    "mSv": "Le millisievert mesure la dose efficace ou équivalente, qui reflète le risque stochastique."
+  }
+}

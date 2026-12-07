@@ -1,0 +1,681 @@
+{
+  "_meta": {
+    "systeme": "neurologique",
+    "date": "2026-12-07",
+    "producteur": "build_pharmaco_13_systemes.py (0-token, croisé AIPS Swissmedic)",
+    "source_structures_locale": true,
+    "politique_sources": "Posologies AIPS Swissmedic / SwissPedDose ; stratégies 100 % suisses (HUG, CHUV, Insel, USZ, USB, sociétés savantes suisses, OFSP).",
+    "police": "Atkinson Hyperlegible Next",
+    "italique": false
+  },
+  "glossaire": {
+    "AIPS": "L'AIPS désigne l'Information professionnelle officielle des médicaments publiée par Swissmedic (Refdata/SIMIS).",
+    "DCI": "La dénomination commune internationale (DCI) identifie le principe actif indépendamment du nom de marque suisse.",
+    "DFG": "Le débit de filtration glomérulaire (DFG) estime la fonction rénale en ml/min/1,73 m² pour adapter les posologies.",
+    "ClCr": "La clairance de la créatinine (ClCr) estime l'élimination rénale d'un médicament selon la formule de Cockcroft-Gault.",
+    "Child-Pugh": "Le score de Child-Pugh classe la gravité d'une cirrhose hépatique en stades A, B ou C pour guider l'adaptation posologique.",
+    "CYP": "Les cytochromes P450 (CYP) sont des enzymes hépatiques qui métabolisent de nombreux médicaments et causent des interactions.",
+    "ICFEr": "L'insuffisance cardiaque à fraction d'éjection réduite (ICFEr) correspond à une FEVG inférieure ou égale à 40 %.",
+    "FEVG": "La fraction d'éjection ventriculaire gauche (FEVG) mesure le pourcentage de sang éjecté par le ventricule gauche à chaque battement.",
+    "BPCO": "La bronchopneumopathie chronique obstructive (BPCO) associe une obstruction bronchique persistante et un déclin ventilatoire.",
+    "CSI": "Les corticostéroïdes inhalés (CSI) réduisent localement l'inflammation bronchique dans l'asthme et certaines BPCO.",
+    "SABA": "Les bêta-2-agonistes à courte durée d'action (SABA) assurent une bronchodilatation rapide en traitement de secours.",
+    "LABA": "Les bêta-2-agonistes à longue durée d'action (LABA) maintiennent une bronchodilatation prolongée sur 12 à 24 heures.",
+    "LAMA": "Les anticholinergiques muscariniques à longue durée d'action (LAMA) bloquent les récepteurs M3 bronchiques de façon prolongée.",
+    "IPP": "Les inhibiteurs de la pompe à protons (IPP) bloquent de manière irréversible la pompe H+/K+-ATPase des cellules pariétales gastriques.",
+    "MICI": "Les maladies inflammatoires chroniques de l'intestin (MICI) regroupent la maladie de Crohn et la rectocolite hémorragique.",
+    "ISRS": "Les inhibiteurs sélectifs de la recapture de la sérotonine (ISRS) augmentent la disponibilité synaptique de la sérotonine.",
+    "IRSN": "Les inhibiteurs de la recapture de la sérotonine et de la noradrénaline (IRSN) renforcent la neurotransmission monoaminergique.",
+    "AINS": "Les anti-inflammatoires non stéroïdiens (AINS) inhibent les cyclo-oxygénases COX-1 et COX-2 pour réduire douleur et inflammation.",
+    "DMARD": "Les traitements de fond antirhumatismaux (DMARD) freinent la destruction articulaire dans la polyarthrite rhumatoïde.",
+    "HbA1c": "L'hémoglobine glyquée (HbA1c) reflète l'équilibre glycémique moyen sur les deux à trois derniers mois.",
+    "SGLT2": "Le cotransporteur sodium-glucose de type 2 (SGLT2) assure la réabsorption rénale du glucose dans le tubule proximal.",
+    "GLP-1": "Le glucagon-like peptide-1 (GLP-1) stimule la sécrétion d'insuline glucose-dépendante et ralentit la vidange gastrique.",
+    "TSH": "La thyréostimuline (TSH) hypophysaire régule la sécrétion des hormones thyroïdiennes T4 et T3.",
+    "QT": "L'intervalle QT sur l'électrocardiogramme mesure la durée de dépolarisation et de repolarisation ventriculaire.",
+    "BAV": "Le bloc auriculo-ventriculaire (BAV) traduit un ralentissement ou une interruption de la conduction entre oreillettes et ventricules.",
+    "PAS": "La pression artérielle systolique (PAS) représente la pression maximale exercée dans les artères lors de la contraction cardiaque.",
+    "AVC": "L'accident vasculaire cérébral (AVC) correspond à un déficit neurologique focal aigu d'origine ischémique ou hémorragique.",
+    "AOD": "Les anticoagulants oraux directs (AOD) inhibent sélectivement le facteur Xa ou la thrombine sans contrôle INR systématique.",
+    "HBPM": "Les héparines de bas poids moléculaire (HBPM) potentialisent l'antithrombine avec une activité principalement anti-Xa.",
+    "HNF": "L'héparine non fractionnée (HNF) potentialise l'antithrombine contre la thrombine et le facteur Xa avec suivi du TCA.",
+    "VEMS": "Le volume expiratoire maximal par seconde (VEMS) quantifie l'obstruction bronchique lors d'une spirométrie.",
+    "CRP": "La protéine C réactive (CRP) est un marqueur biologique sensible d'inflammation aiguë ou d'infection bactérienne.",
+    "SRO": "Les sels de réhydratation orale (SRO) corrigent les pertes hydriques et électrolytiques lors d'une gastro-entérite.",
+    "TDAH": "Le trouble du déficit de l'attention avec ou sans hyperactivité (TDAH) associe inattention, impulsivité et agitation motrice.",
+    "BMR": "Les bactéries multirésistantes (BMR) résistent à plusieurs classes d'antibiotiques et exigent une antibiothérapie ciblée.",
+    "SwissPedDose": "SwissPedDose est la base nationale suisse harmonisée de posologies pédiatriques mandatée par l'OFSP.",
+    "OFSP": "L'Office fédéral de la santé publique (OFSP) édicte les recommandations sanitaires et vaccinales fédérales en Suisse.",
+    "VIT DIT CAFÉ": "VIT DIT CAFÉ classe les atteintes en dix familles : Vasculaire, Infectieux, Traumatique, Dégénératif, Inflammatoire, Tumoral, Congénital, Auto-immun, Fonctionnel et Endocrinien.",
+    "HTA": "L'hypertension artérielle (HTA) désigne une élévation chronique de la pression artérielle au-delà des seuils suisses.",
+    "TSV": "La tachycardie supraventriculaire (TSV) naît au-dessus des ventricules, souvent par réentrée intranodale.",
+    "SCA": "Le syndrome coronarien aigu (SCA) regroupe l'angor instable et l'infarctus du myocarde avec ou sans sus-décalage ST.",
+    "EP": "L'embolie pulmonaire (EP) résulte de l'obstruction aiguë d'une artère pulmonaire par un embole généralement fibrino-cruorique.",
+    "TVP": "La thrombose veineuse profonde (TVP) correspond à la formation d'un caillot dans une veine profonde, le plus souvent des membres inférieurs.",
+    "FA": "La fibrillation auriculaire (FA) est une arythmie supraventriculaire caractérisée par une activation atriale chaotique.",
+    "IRC": "L'insuffisance rénale chronique (IRC) traduit une baisse persistante du DFG ou une atteinte structurelle rénale durant plus de trois mois.",
+    "HBP": "L'hyperplasie bénigne de la prostate (HBP) correspond à une augmentation non cancéreuse du volume prostatique gênant la miction.",
+    "VIH": "Le virus de l'immunodéficience humaine (VIH) détruit progressivement les lymphocytes T CD4 sans traitement antirétroviral.",
+    "VHB": "Le virus de l'hépatite B (VHB) infecte les hépatocytes et expose au risque de cirrhose et de carcinome hépatocellulaire.",
+    "HSV": "Le virus Herpès simplex (HSV) provoque des lésions vésiculeuses récidivantes cutanéo-muqueuses ou des atteintes viscérales.",
+    "PIO": "La pression intraoculaire (PIO) reflète l'équilibre entre production et drainage de l'humeur aqueuse dans l'œil.",
+    "OMA": "L'otite moyenne aiguë (OMA) est une infection aiguë de l'oreille moyenne fréquente chez le jeune enfant.",
+    "HPP": "L'hémorragie du post-partum (HPP) désigne une perte sanguine excessive après l'accouchement nécessitant une prise en charge immédiate.",
+    "INR": "Le rapport international normalisé (INR) standardise la mesure du temps de prothrombine sous antivitamines K.",
+    "TCA": "Le temps de céphaline activée (TCA) surveille l'anticoagulation par héparine non fractionnée.",
+    "AOMI": "L'artériopathie oblitérante des membres inférieurs (AOMI) réduit le flux artériel périphérique par athérosclérose."
+  },
+  "elements": [
+    {
+      "id": "alteplase",
+      "dci": "altéplase",
+      "marque": "Actilyse®",
+      "systeme": "neurologique",
+      "mecanisme": "L'altéplase est un activateur tissulaire recombinant du plasminogène (rt-PA) qui convertit le plasminogène lié à la fibrine en plasmine fibrinolytique.",
+      "posologie": [
+        {
+          "situation": "AVC ischémique aigu (< 4,5 h, Stroke Center suisse)",
+          "dose": "0,9 mg/kg IV (max 90 mg) : 10 % en bolus sur 1 minute, puis 90 % en perfusion sur 60 minutes.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48313 (Actilyse®, MAJ 2025-09-12)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Contre-indiquée en cas d'insuffisance hépatique sévère avec coagulopathie ou varices œsophagiennes.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48313 (Actilyse®, MAJ 2025-09-12)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation posologique spécifique.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48313 (Actilyse®, MAJ 2025-09-12)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hémorragie intracrânienne à l'imagerie ou antécédent d'hémorragie cérébrale",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48313 (Actilyse®, MAJ 2025-09-12)",
+          "verifie": true
+        },
+        {
+          "texte": "PA > 185/110 mmHg réfractaire ou traitement anticoagulant actif (INR > 1,7, AOD récent)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48313 (Actilyse®, MAJ 2025-09-12)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Hémorragie intracrânienne symptomatique",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48313 (Actilyse®, MAJ 2025-09-12)",
+          "verifie": true
+        },
+        {
+          "texte": "Angio-œdème orolingual (surtout sous IEC) et saignements systémiques",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48313 (Actilyse®, MAJ 2025-09-12)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Anticoagulants et antiagrégants : aucun antithrombotique ne s'administre dans les 24 heures suivant la thrombolyse sans imagerie de contrôle",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 48313 (Actilyse®, MAJ 2025-09-12)",
+          "verifie": true
+        }
+      ],
+      "piege": "L'exclusion formelle d'une hémorragie cérébrale par CT ou IRM et le contrôle de la glycémie précèdent toujours le bolus.",
+      "confusion": "La dose d'altéplase diffère entre l'AVC ischémique (0,9 mg/kg max 90 mg) et l'embolie pulmonaire massive (100 mg sur 2 h).",
+      "sources": [
+        {
+          "produit": "Actilyse®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "48313",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/6aae41fea9094666bf83bbc10c8c61e8-fr.html",
+          "miseAJour": "2025-09-12",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Actilyse® Cathflo® 2 mg",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "58665",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/87e70c0389184e6f95132ab40c485449-fr.html",
+          "miseAJour": "2025-10-16",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "ibuprofene",
+      "dci": "ibuprofène",
+      "marque": "Brufen® / Algifor®",
+      "systeme": "locomoteur_rhumatologique",
+      "mecanisme": "L'ibuprofène inhibe de manière réversible les cyclo-oxygénases COX-1 et COX-2, réduisant la synthèse des prostaglandines algogènes et pro-inflammatoires.",
+      "posologie": [
+        {
+          "situation": "Douleur aiguë, arthrose poussée ou lombalgie",
+          "dose": "400 mg 3×/j (max 1200 mg/j en automédication, 2400 mg/j sur ordonnance) pendant la durée la plus courte possible.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45031 (Brufen®, MAJ 2025-03-17)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Contre-indiqué dans l'insuffisance hépatique sévère (cirrhose décompensée).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45031 (Brufen®, MAJ 2025-03-17)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Contre-indiqué si le DFG descend sous 30 ml/min ; prudence dès DFG < 60 ml/min.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45031 (Brufen®, MAJ 2025-03-17)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Ulcère gastroduodénal évolutif ou antécédent d'hémorragie digestive sous AINS",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45031 (Brufen®, MAJ 2025-03-17)",
+          "verifie": true
+        },
+        {
+          "texte": "Troisième trimestre de grossesse (fermeture prématurée du canal artériel) et insuffisance cardiaque ou rénale sévère",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45031 (Brufen®, MAJ 2025-03-17)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Ulcère gastrique et saignement digestif",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45031 (Brufen®, MAJ 2025-03-17)",
+          "verifie": true
+        },
+        {
+          "texte": "Insuffisance rénale aiguë fonctionnelle, rétention hydrosodée et décompensation cardiaque",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45031 (Brufen®, MAJ 2025-03-17)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "IEC/sartans + diurétiques : la triple association ('triple whammy') provoque une insuffisance rénale aiguë",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45031 (Brufen®, MAJ 2025-03-17)",
+          "verifie": true
+        },
+        {
+          "texte": "Anticoagulants et lithium : risque hémorragique ou d'intoxication au lithium",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 45031 (Brufen®, MAJ 2025-03-17)",
+          "verifie": true
+        }
+      ],
+      "piege": "Associer un IPP chez les patients à risque digestif (âge > 65 ans, antécédent d'ulcère, corticoïdes ou antiagrégants).",
+      "confusion": "L'ibuprofène pris en même temps que l'aspirine cardioprotectrice peut diminuer l'effet antiagrégant de l'aspirine.",
+      "sources": [
+        {
+          "produit": "Brufen®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "45031",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/b63870557e734d65a125b488d681c6a6-fr.html",
+          "miseAJour": "2025-03-17",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Brufen® Retard",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "50072",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/5a28c22c597f4e049fec52130fa2ee97-fr.html",
+          "miseAJour": "2025-03-14",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "levetiracetam",
+      "dci": "lévétiracétam",
+      "marque": "Keppra®",
+      "systeme": "neurologique",
+      "mecanisme": "Le lévétiracétam se lie à la protéine vésiculaire synaptique SV2A, ce qui module la libération des neurotransmetteurs et limite l'hyperexcitabilité neuronale.",
+      "posologie": [
+        {
+          "situation": "Épilepsie focale ou généralisée (adulte)",
+          "dose": "Débuter à 500 mg 2×/j, puis titrer jusqu'à 1500 mg 2×/j selon la réponse.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57519 (Keppra® Solution à diluer pour perfusion, MAJ 2025-10-28)",
+          "verifie": true
+        },
+        {
+          "situation": "État de mal épileptique (2e ligne IV)",
+          "dose": "60 mg/kg IV (max 4500 mg) sur 10 minutes selon protocole CHUV/HUG.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57519 (Keppra® Solution à diluer pour perfusion, MAJ 2025-10-28)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Aucune adaptation en Child-Pugh A ou B ; réduire de moitié si Child-Pugh C avec ClCr < 60 ml/min.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57519 (Keppra® Solution à diluer pour perfusion, MAJ 2025-10-28)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Adapter impérativement à la ClCr : 250 à 750 mg 2×/j si ClCr 30–49 ml/min, 250 à 500 mg 2×/j si ClCr < 30 ml/min.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57519 (Keppra® Solution à diluer pour perfusion, MAJ 2025-10-28)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Hypersensibilité au lévétiracétam ou aux dérivés de la pyrrolidone",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57519 (Keppra® Solution à diluer pour perfusion, MAJ 2025-10-28)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Somnolence, asthénie et vertiges",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57519 (Keppra® Solution à diluer pour perfusion, MAJ 2025-10-28)",
+          "verifie": true
+        },
+        {
+          "texte": "Irritabilité, labilité émotionnelle et troubles psychiatriques comportementaux",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57519 (Keppra® Solution à diluer pour perfusion, MAJ 2025-10-28)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Très peu d'interactions CYP ; le méthotrexate à haute dose peut voir sa clairance ralentie",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 57519 (Keppra® Solution à diluer pour perfusion, MAJ 2025-10-28)",
+          "verifie": true
+        }
+      ],
+      "piege": "Une irritabilité sévère ou des idées suicidaires imposent une réévaluation psychiatrique et un changement d'antiépileptique.",
+      "confusion": "Contrairement à la carbamazépine ou à la phénytoïne, le lévétiracétam n'induit pas les cytochromes hépatiques.",
+      "sources": [
+        {
+          "produit": "Keppra® Solution à diluer pour perfusion",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "57519",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/236752bc054744869286e95f8ef94fbb-fr.html",
+          "miseAJour": "2025-10-28",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Keppra® Comprimés pelliculés/Solution buvable",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "55297",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/fe18274d32ca43eb8fb58f6d6c1d6139-fr.html",
+          "miseAJour": "2026-05-23",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "levodopa_benserazide",
+      "dci": "lévodopa + bensérazide",
+      "marque": "Madopar®",
+      "systeme": "neurologique",
+      "mecanisme": "La lévodopa traverse la barrière hémato-encéphalique pour se convertir en dopamine striatale, tandis que le bensérazide bloque sa décarboxylation périphérique.",
+      "posologie": [
+        {
+          "situation": "Maladie de Parkinson idiopathique (initiation)",
+          "dose": "Débuter à 62,5 mg (50/12,5 mg) 3×/j, puis augmenter progressivement jusqu'à 300 à 800 mg/j de lévodopa répartis en 3 à 4 prises.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 38096 (Madopar®, MAJ 2023-11-15)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Surveillance clinique et biologique en cas d'insuffisance hépatique sévère.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 38096 (Madopar®, MAJ 2023-11-15)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Prudence si insuffisance rénale sévère, sans schéma fixe.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 38096 (Madopar®, MAJ 2023-11-15)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Glaucome à angle fermé non traité",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 38096 (Madopar®, MAJ 2023-11-15)",
+          "verifie": true
+        },
+        {
+          "texte": "Association avec les IMAO non sélectifs",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 38096 (Madopar®, MAJ 2023-11-15)",
+          "verifie": true
+        },
+        {
+          "texte": "Psychose sévère décompensée",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 38096 (Madopar®, MAJ 2023-11-15)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Nausées, hypotension orthostatique et somnolence diurne",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 38096 (Madopar®, MAJ 2023-11-15)",
+          "verifie": true
+        },
+        {
+          "texte": "Dyskinésies et fluctuations motrices (fin de dose) après plusieurs années",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 38096 (Madopar®, MAJ 2023-11-15)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Antipsychotiques neuroleptiques et métoclopramide : ils bloquent les récepteurs D2 et aggravent le syndrome parkinsonien",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 38096 (Madopar®, MAJ 2023-11-15)",
+          "verifie": true
+        },
+        {
+          "texte": "Repas riches en protéines : ils diminuent l'absorption digestive de la lévodopa",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 38096 (Madopar®, MAJ 2023-11-15)",
+          "verifie": true
+        }
+      ],
+      "piege": "Un arrêt brutal de la lévodopa expose à un syndrome akineto-rigide fébrile proche du syndrome malin des neuroleptiques.",
+      "confusion": "En cas de nausées sous lévodopa, seule la dompéridone périphérique convient ; le métoclopramide est formellement contre-indiqué.",
+      "sources": [
+        {
+          "produit": "Madopar®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "38096",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/4c73b0f4da6b4695929c458f54aa2501-fr.html",
+          "miseAJour": "2023-11-15",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Lévodopa/Bensérazide Devatis",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "68472",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/ec18fa3aa5a64cdbbfe68bf83b5f8f28-fr.html",
+          "miseAJour": "2024-02-26",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "lorazepam",
+      "dci": "lorazépam",
+      "marque": "Temesta®",
+      "systeme": "psyche",
+      "mecanisme": "Le lorazépam potentialise l'action inhibitrice du GABA sur les récepteurs GABA-A, produisant un effet anxiolytique, sédatif et anticonvulsivant rapide.",
+      "posologie": [
+        {
+          "situation": "Anxiété aiguë sévère ou crise d'agitation",
+          "dose": "0,5 à 1 mg par voie orale ou sublinguale (Expidet®), durée strictement limitée à 2 à 4 semaines.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36203 (Temesta®/Temesta Expidet®, MAJ 2022-12-21)",
+          "verifie": true
+        },
+        {
+          "situation": "État de mal épileptique (1re ligne IV)",
+          "dose": "4 mg IV lent (0,1 mg/kg), renouvelable une fois après 5 à 10 minutes.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36203 (Temesta®/Temesta Expidet®, MAJ 2022-12-21)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Préféré aux autres benzodiazépines grâce à sa glucuronoconjugaison directe, mais prudence si encéphalopathie hépatique.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36203 (Temesta®/Temesta Expidet®, MAJ 2022-12-21)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Réduire la dose initiale en cas d'insuffisance rénale sévère.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36203 (Temesta®/Temesta Expidet®, MAJ 2022-12-21)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Myasthénie grave et insuffisance respiratoire sévère",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36203 (Temesta®/Temesta Expidet®, MAJ 2022-12-21)",
+          "verifie": true
+        },
+        {
+          "texte": "Syndrome d'apnées du sommeil sévère non appareillé",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36203 (Temesta®/Temesta Expidet®, MAJ 2022-12-21)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Sédation, chutes chez le sujet âgé et troubles mnésiques antérogrades",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36203 (Temesta®/Temesta Expidet®, MAJ 2022-12-21)",
+          "verifie": true
+        },
+        {
+          "texte": "Dépendance physique et syndrome de sevrage grave à l'arrêt brutal",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36203 (Temesta®/Temesta Expidet®, MAJ 2022-12-21)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Opioïdes et alcool : dépression respiratoire potentiellement fatale",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 36203 (Temesta®/Temesta Expidet®, MAJ 2022-12-21)",
+          "verifie": true
+        }
+      ],
+      "piege": "Une prescription prolongée de benzodiazépines installe une dépendance rapide ; planifier la décroissance dès l'ordonnance initiale.",
+      "confusion": "L'antidote spécifique flumazénil ne s'emploie pas en cas de co-intoxication par antidépresseurs tricycliques en raison du risque convulsif.",
+      "sources": [
+        {
+          "produit": "Temesta®/Temesta Expidet®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "36203",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/b4525d82676b4c3f9025743510eed542-fr.html",
+          "miseAJour": "2022-12-21",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Lorazépam axapharm",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "69947",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/540bf74c9392467a81841e5be2b72991-fr.html",
+          "miseAJour": "2025-08-01",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "ocrelizumab",
+      "dci": "ocrélizumab",
+      "marque": "Ocrevus®",
+      "systeme": "neurologique",
+      "mecanisme": "L'ocrélizumab est un anticorps monoclonal anti-CD20 humanisé qui déplète sélectivement les lymphocytes B impliqués dans la démyélinisation.",
+      "posologie": [
+        {
+          "situation": "Sclérose en plaques rémittente ou primaire progressive",
+          "dose": "Dose initiale de 600 mg IV fractionnée en deux perfusions de 300 mg à 14 jours d'intervalle, puis 600 mg IV tous les 6 mois.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66185 (Ocrevus®, MAJ 2026-09-02)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Dépister obligatoirement l'hépatite B active ou occulte avant le traitement.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66185 (Ocrevus®, MAJ 2026-09-02)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Aucune adaptation rénale n'est nécessaire.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66185 (Ocrevus®, MAJ 2026-09-02)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Infection active sévère ou réactivation du VHB",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66185 (Ocrevus®, MAJ 2026-09-02)",
+          "verifie": true
+        },
+        {
+          "texte": "Immunodépression sévère ou néoplasie active connue",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66185 (Ocrevus®, MAJ 2026-09-02)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Réactions liées à la perfusion prévenues par prémédication corticoïde et antihistaminique",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66185 (Ocrevus®, MAJ 2026-09-02)",
+          "verifie": true
+        },
+        {
+          "texte": "Infections respiratoires, herpétiques et hypogammaglobulinémie au long cours",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66185 (Ocrevus®, MAJ 2026-09-02)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "Vaccins vivants atténués : contre-indiqués ; les vaccins inactivés s'administrent au moins 4 semaines avant la perfusion",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 66185 (Ocrevus®, MAJ 2026-09-02)",
+          "verifie": true
+        }
+      ],
+      "piege": "La réactivation du virus de l'hépatite B peut être fulminante sans dépistage préalable (AgHBs, anti-HBc).",
+      "confusion": "L'ocrélizumab cible les lymphocytes B CD20+ et se distingue des interférons bêta par sa haute efficacité sur les poussées.",
+      "sources": [
+        {
+          "produit": "Ocrevus®",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "66185",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/ccf0baf6801c462e83d4e6ef3b487910-fr.html",
+          "miseAJour": "2026-09-02",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    },
+    {
+      "id": "sumatriptan",
+      "dci": "sumatriptan",
+      "marque": "Imigran®",
+      "systeme": "neurologique",
+      "mecanisme": "Le sumatriptan active sélectivement les récepteurs sérotoninergiques 5-HT1B/1D, ce qui réduit la vasodilatation méningée et la libération de CGRP.",
+      "posologie": [
+        {
+          "situation": "Crise de migraine aiguë (voie orale)",
+          "dose": "50 mg (ou 100 mg) dès le début de la céphalée ; renouvelable une fois après 2 heures (max 300 mg/24 h).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51684 (Imigran, MAJ 2025-09-24)",
+          "verifie": true
+        },
+        {
+          "situation": "Algie vasculaire de la face ou crise sévère (SC)",
+          "dose": "6 mg en injection sous-cutanée (max 12 mg/24 h).",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51684 (Imigran, MAJ 2025-09-24)",
+          "verifie": true
+        }
+      ],
+      "adaptation": {
+        "foie": {
+          "texte": "Limiter à 50 mg en cas d'insuffisance hépatique légère à modérée ; contre-indiqué si sévère.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51684 (Imigran, MAJ 2025-09-24)",
+          "verifie": true
+        },
+        "rein": {
+          "texte": "Prudence en cas d'insuffisance rénale sévère.",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51684 (Imigran, MAJ 2025-09-24)",
+          "verifie": true
+        }
+      },
+      "CI": [
+        {
+          "texte": "Cardiopathie ischémique, antécédent d'AVC ou d'AOMI et HTA non contrôlée",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51684 (Imigran, MAJ 2025-09-24)",
+          "verifie": true
+        },
+        {
+          "texte": "Association dans les 24 heures avec un dérivé ergoté ou un autre triptan",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51684 (Imigran, MAJ 2025-09-24)",
+          "verifie": true
+        }
+      ],
+      "EI": [
+        {
+          "texte": "Sensation d'oppression thoracique ou cervicale transitoire (syndrome des triptans)",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51684 (Imigran, MAJ 2025-09-24)",
+          "verifie": true
+        },
+        {
+          "texte": "Bouffées vasomotrices et céphalées par abus médicamenteux si usage > 10 j/mois",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51684 (Imigran, MAJ 2025-09-24)",
+          "verifie": true
+        }
+      ],
+      "interactions": [
+        {
+          "texte": "ISRS et IRSN : vigilance vis-à-vis du syndrome sérotoninergique",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51684 (Imigran, MAJ 2025-09-24)",
+          "verifie": true
+        },
+        {
+          "texte": "IMAO-A : contre-indication dans les 2 semaines suivant l'arrêt",
+          "preuveAIPS": "Index AIPS Swissmedic autorisation n° 51684 (Imigran, MAJ 2025-09-24)",
+          "verifie": true
+        }
+      ],
+      "piege": "Le sumatriptan se prend au début de la phase céphalalgique et non pendant l'aura visuelle où il reste inefficace.",
+      "confusion": "Les triptans traitent la crise aiguë et ne constituent jamais un traitement prophylactique de la migraine.",
+      "sources": [
+        {
+          "produit": "Imigran",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "51684",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/5b83a929b3704f5186d7378b1897ee6d-fr.html",
+          "miseAJour": "2025-09-24",
+          "consulte": "2026-12-07",
+          "typeDocument": "SmPC",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        },
+        {
+          "produit": "Imigran Spray nasal",
+          "titulaire": "Titulaire enregistré Swissmedic (AIPS)",
+          "autorisation": "53708",
+          "url": "https://files.refdata.ch/simis-public-prod/MedicinalDocuments/214a1d9fc9d448e78c8670cdba743be0-fr.html",
+          "miseAJour": "2025-09-24",
+          "consulte": "2026-12-07",
+          "typeDocument": "PIL",
+          "source": "AIPS Swissmedic, information professionnelle (export officiel Refdata/SIMIS)"
+        }
+      ],
+      "statut": "Vérifié AIPS",
+      "statut_aips": "Vérifié AIPS"
+    }
+  ]
+}

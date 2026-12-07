@@ -1,0 +1,131 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/A/trans_a_s1_02.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "A — Assurances sociales & Expertise",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "41424b8360476f9c2ffac6d3df3768dd0c23eb2d9c033dea324740a9542762b9",
+    "sources": [
+      "LPGA (RS 830.1), art. 3 et 4",
+      "LAA (RS 832.20), art. 1a, 6, 8, 16",
+      "OLAA (RS 832.202), art. 13 (seuil de 8 heures)"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_A-S1-02",
+      "nom": "Distinction maladie (LAMal) versus accident professionnel et non professionnel (LAA)",
+      "liensSSP": [
+        "S8.8",
+        "S8.3",
+        "S5.2",
+        "O7.17",
+        "O6.9",
+        "O7.2"
+      ],
+      "defis": [
+        {
+          "id": "trans_a_s1_02__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "La LAMal intervient seulement si la LAA ne couvre pas. Le salarié qui travaille au moins 8 heures par semaine est couvert par la LAA pour les accidents non professionnels.",
+            "pourquoiFaux": "C : L'AI ne prend pas en charge les soins d'accident. D : La LAA couvre aussi les loisirs. E : L'assurance du club peut compléter, mais ne remplace pas la LAA."
+          },
+          "sources": [
+            "LPGA (RS 830.1), art. 3 et 4",
+            "LAA (RS 832.20), art. 1a, 6, 8, 16",
+            "OLAA (RS 832.202), art. 13 (seuil de 8 heures)"
+          ],
+          "casSuisse": "À Lausanne, un employé à 100 % se blesse au genou en jouant au football le dimanche. Quelle assurance prend en charge ?",
+          "options": [
+            "La LAMal avec franchise",
+            "La LAA de son employeur",
+            "L'AI",
+            "Aucune, car c'est un loisir",
+            "L'assurance de son club uniquement"
+          ],
+          "bonneReponse": "La LAA de son employeur"
+        },
+        {
+          "id": "trans_a_s1_02__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "La qualification décide des prestations : la LAA ne demande aucune participation et verse des indemnités.",
+            "pourquoiFaux": "1 : Vrai : c'est l'un des cinq éléments de l'art. 4 LPGA. 2 : Vrai : les soins LAA ne comportent pas de participation. 3 : Faux : il faut au moins 8 heures par semaine chez le même employeur."
+          },
+          "sources": [
+            "LPGA (RS 830.1), art. 3 et 4",
+            "LAA (RS 832.20), art. 1a, 6, 8, 16",
+            "OLAA (RS 832.202), art. 13 (seuil de 8 heures)"
+          ],
+          "casSuisse": "Tu enseignes la distinction maladie-accident à Berne. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "L'accident exige une cause extérieure extraordinaire.",
+            "La LAA ne demande ni franchise ni quote-part.",
+            "Un salarié travaillant 6 heures par semaine est couvert par la LAA pour un accident de loisir.",
+            "Le médecin doit documenter le mécanisme de l'événement avec précision."
+          ],
+          "bonneReponse": "L'accident exige une cause extérieure extraordinaire."
+        },
+        {
+          "id": "trans_a_s1_02__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "Cinq éléments de l'accident, seuil de 8 heures pour les accidents de loisir, faits décrits et non qualifiés par le médecin.",
+            "pourquoiFaux": "On qualifie d'accident une douleur apparue lors d'un mouvement banal, alors que le facteur extérieur extraordinaire manque."
+          },
+          "sources": [
+            "LPGA (RS 830.1), art. 3 et 4",
+            "LAA (RS 832.20), art. 1a, 6, 8, 16",
+            "OLAA (RS 832.202), art. 13 (seuil de 8 heures)"
+          ],
+          "situation": "Au cabinet de Bulle, tu reçois le lundi trois patients : un menuisier de 45 ans, employé à plein temps, qui s'est coupé la main en bricolant chez lui samedi ; une vendeuse de 30 ans qui travaille 6 heures par semaine et s'est tordu la cheville en faisant son jogging ; un employé de bureau de 50 ans qui ressent une lombalgie apparue progressivement depuis deux semaines sans événement particulier. Chacun demande « quelle assurance paie ».",
+          "repliqueAttendue": "Tu orientes le menuisier vers la LAA, parce qu'il travaille à plein temps et qu'un accident de loisir est couvert ; tu orientes la vendeuse vers la LAMal pour son entorse, parce qu'elle travaille moins de 8 heures par semaine et n'est donc pas couverte par la LAA pour les accidents non professionnels ; tu orientes l'employé de bureau vers la LAMal, parce que sa lombalgie s'est installée sans facteur extérieur soudain.",
+          "erreursAEviter": [
+            "On qualifie d'accident une douleur apparue lors d'un mouvement banal, alors que le facteur extérieur extraordinaire manque.",
+            "Le premier piège consiste à qualifier d'accident une douleur apparue sans événement extérieur.",
+            "Le deuxième consiste à oublier de demander le taux d'occupation, qui détermine la couverture des accidents de loisir."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "AI": "L'assurance-invalidité finance la réadaptation et les rentes d'invalidité.",
+    "LAA": "La loi fédérale sur l'assurance-accidents couvre les accidents et maladies professionnelles des salariés.",
+    "LAMal": "La loi fédérale sur l'assurance-maladie règle l'assurance obligatoire des soins.",
+    "LPGA": "La loi fédérale sur la partie générale du droit des assurances sociales définit les notions communes.",
+    "OLAA": "L'ordonnance sur l'assurance-accidents contient la liste des maladies professionnelles.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "RS": "Recueil systématique du droit fédéral suisse (Fedlex).",
+    "SSP": "Une situation de départ structure le catalogue PROFILES de l'examen fédéral.",
+    "SUVA": "La Caisse nationale suisse d'assurance en cas d'accidents assure les salariés de nombreuses branches."
+  }
+}

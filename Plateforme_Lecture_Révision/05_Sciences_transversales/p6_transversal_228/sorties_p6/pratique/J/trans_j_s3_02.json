@@ -1,0 +1,134 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/J/trans_j_s3_02.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "J — Hygiène hospitalière",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "bd2856db00ec9c069887ec5e13b35e33726257bddc52803f3aad88a67003b4a7",
+    "sources": [
+      "OFSP/CFV, Plan de vaccination suisse 2025, chapitre recommandations pour le personnel de santé (consulté le 24.11.2026)",
+      "SUVA, Prévention des maladies infectieuses transmises par voie sanguine dans le secteur sanitaire",
+      "CFIST/OFSP, Prise en charge du personnel de santé après une exposition au sang, mise à jour 2025"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_J-S3-02",
+      "nom": "Vaccination recommandée du personnel de santé en Suisse (VHB, ROR, varicelle, grippe, coqueluche)",
+      "liensSSP": [
+        "O4.2",
+        "O6.9",
+        "O7.9"
+      ],
+      "defis": [
+        {
+          "id": "trans_j_s3_02__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "Ce seuil n'a aucun sens. C'est le seuil retenu pour le personnel de santé.",
+            "pourquoiFaux": "B : Ce seuil s'applique à d'autres situations, pas au contrôle post-vaccinal du soignant. D : Le contrôle est recommandé pour le personnel exposé. E : Il signe une infection."
+          },
+          "sources": [
+            "OFSP/CFV, Plan de vaccination suisse 2025, chapitre recommandations pour le personnel de santé (consulté le 24.11.2026)",
+            "SUVA, Prévention des maladies infectieuses transmises par voie sanguine dans le secteur sanitaire",
+            "CFIST/OFSP, Prise en charge du personnel de santé après une exposition au sang, mise à jour 2025"
+          ],
+          "casSuisse": "À Lausanne, quel titre d'anti-HBs confirme l'immunité d'un soignant après sa vaccination ?",
+          "options": [
+            "Supérieur à 1 UI/L",
+            "Au moins 10 UI/L un an après",
+            "Au moins 100 UI/L un à deux mois après la dernière dose",
+            "Aucun contrôle n'est nécessaire",
+            "Un AgHBs positif"
+          ],
+          "bonneReponse": "Au moins 100 UI/L un à deux mois après la dernière dose"
+        },
+        {
+          "id": "trans_j_s3_02__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "Les soignants non immuns transmettent rougeole, grippe ou coqueluche aux nourrissons et aux immunodéprimés.",
+            "pourquoiFaux": "1 : Vrai : une seule dose ne garantit pas l'immunité. 2 : Faux : les vaccins vivants sont contre-indiqués pendant la grossesse. 3 : Vrai : elle réduit la transmission nosocomiale."
+          },
+          "sources": [
+            "OFSP/CFV, Plan de vaccination suisse 2025, chapitre recommandations pour le personnel de santé (consulté le 24.11.2026)",
+            "SUVA, Prévention des maladies infectieuses transmises par voie sanguine dans le secteur sanitaire",
+            "CFIST/OFSP, Prise en charge du personnel de santé après une exposition au sang, mise à jour 2025"
+          ],
+          "casSuisse": "À Genève, tu révises la vaccination du personnel. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "Deux doses de ROR sont nécessaires.",
+            "Une soignante enceinte non immune reçoit le vaccin contre la varicelle pendant la grossesse.",
+            "La vaccination contre la grippe du personnel protège aussi les patients.",
+            "Une anamnèse fiable de varicelle suffit en général comme preuve d'immunité."
+          ],
+          "bonneReponse": "Deux doses de ROR sont nécessaires."
+        },
+        {
+          "id": "trans_j_s3_02__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "VHB avec anti-HBs ≥ 100 UI/L, deux doses de ROR, varicelle si non immun, grippe annuelle, dTpa en pédiatrie.",
+            "pourquoiFaux": "On se contente d'une dose de ROR ou on ne contrôle pas l'anti-HBs."
+          },
+          "sources": [
+            "OFSP/CFV, Plan de vaccination suisse 2025, chapitre recommandations pour le personnel de santé (consulté le 24.11.2026)",
+            "SUVA, Prévention des maladies infectieuses transmises par voie sanguine dans le secteur sanitaire",
+            "CFIST/OFSP, Prise en charge du personnel de santé après une exposition au sang, mise à jour 2025"
+          ],
+          "situation": "À Genève, un nouveau médecin assistant de 29 ans commence en pédiatrie. Son carnet montre une seule dose de ROR, trois doses de vaccin contre l'hépatite B sans contrôle sérologique, aucune vaccination contre la coqueluche depuis l'enfance, et il dit avoir eu la varicelle. Il refuse la vaccination contre la grippe. Tu dois décider de son plan de vaccination.",
+          "repliqueAttendue": "Le médecin administre une deuxième dose de ROR et un dTpa, contrôle l'anti-HBs et revaccine si le titre reste inférieur à 100 UI/L, accepte l'anamnèse de varicelle comme preuve d'immunité, recommande la vaccination contre la grippe en expliquant qu'elle protège aussi les nourrissons, et applique le port du masque prévu par l'établissement s'il maintient son refus.",
+          "erreursAEviter": [
+            "On se contente d'une dose de ROR ou on ne contrôle pas l'anti-HBs.",
+            "Le premier piège consiste à considérer une seule dose de ROR comme suffisante.",
+            "Le deuxième consiste à ne jamais contrôler l'anti-HBs après la vaccination."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "AgHBs": "L'antigène de surface du VHB témoigne d'une infection en cours.",
+    "CFIST": "La Commission fédérale pour les infections sexuellement transmissibles conseille l'OFSP.",
+    "CFV": "La Commission fédérale pour les vaccinations conseille l'OFSP.",
+    "FMH": "La Fédération des médecins suisses représente le corps médical.",
+    "LTr": "La loi fédérale sur le travail protège la santé des travailleurs.",
+    "OFSP": "L'Office fédéral de la santé publique publie les recommandations nationales.",
+    "OPA": "L'ordonnance sur la prévention des accidents et des maladies professionnelles règle la sécurité au travail.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "ROR": "Le vaccin contre la rougeole, les oreillons et la rubéole est un vaccin vivant atténué.",
+    "SSP": "Une situation de départ (Situation as Starting Point) structure le catalogue PROFILES de l'examen fédéral.",
+    "SUVA": "La Caisse nationale suisse d'assurance en cas d'accidents assure de nombreux travailleurs.",
+    "UI": "Unité internationale (mesure d'activité biologique d'un médicament ou d'une hormone).",
+    "VHB": "Le virus de l'hépatite B cause des hépatites aiguës et chroniques.",
+    "anti-HBs": "Ces anticorps témoignent de l'immunité contre le VHB.",
+    "dTpa": "Ce vaccin protège contre la diphtérie, le tétanos et la coqueluche à doses réduites pour l'adulte."
+  }
+}

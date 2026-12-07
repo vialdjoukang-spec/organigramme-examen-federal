@@ -1,0 +1,137 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/B/trans_b_s3_01.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "B — Biostatistique & EBM",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "37148f355263d37cd59857d4876fa24e2c051f353faf1f7ed1b22381c16a8f8a",
+    "sources": [
+      "Hanley JA, McNeil BJ, AUC (Radiology 1982)",
+      "Youden WJ (Cancer 1950)",
+      "Schuetz P et al., ProHOSP (JAMA 2009)",
+      "SSMIG, Top-5 hospitalière septembre 2023 (ASSM, news), consulté le 24.11.2026"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_B-S3-01",
+      "nom": "Courbe ROC, aire sous la courbe (AUC) et choix d'un seuil diagnostique optimal",
+      "liensSSP": [
+        "F2.19",
+        "F2.2",
+        "S2.6",
+        "O4.6",
+        "F2.10",
+        "O4.4"
+      ],
+      "defis": [
+        {
+          "id": "trans_b_s3_01__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "Une AUC de 0,5 correspond au hasard, la diagonale.",
+            "pourquoiFaux": "A : Un test parfait a une AUC de 1. C : Un test excellent dépasse 0,9. D : L'AUC ne mesure pas la sensibilité à un seuil."
+          },
+          "sources": [
+            "Hanley JA, McNeil BJ, AUC (Radiology 1982)",
+            "Youden WJ (Cancer 1950)",
+            "Schuetz P et al., ProHOSP (JAMA 2009)",
+            "SSMIG, Top-5 hospitalière septembre 2023 (ASSM, news), consulté le 24.11.2026"
+          ],
+          "casSuisse": "À Lausanne, que représente une AUC de 0,5 ?",
+          "options": [
+            "Un test parfait",
+            "Un test sans valeur discriminante",
+            "Un test excellent",
+            "Un test très sensible",
+            "Un test très spécifique"
+          ],
+          "bonneReponse": "Un test sans valeur discriminante"
+        },
+        {
+          "id": "trans_b_s3_01__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "Vrai : c'est le taux de faux positifs.",
+            "pourquoiFaux": "2 : Vrai : c'est sa définition. 3 : Faux : l'AUC résume tous les seuils sans en choisir un. 4 : Vrai : les conséquences cliniques guident le choix."
+          },
+          "sources": [
+            "Hanley JA, McNeil BJ, AUC (Radiology 1982)",
+            "Youden WJ (Cancer 1950)",
+            "Schuetz P et al., ProHOSP (JAMA 2009)",
+            "SSMIG, Top-5 hospitalière septembre 2023 (ASSM, news), consulté le 24.11.2026"
+          ],
+          "casSuisse": "Tu enseignes la courbe ROC à Genève. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "L'abscisse de la courbe ROC représente 1 − spécificité.",
+            "L'indice de Youden vaut sensibilité + spécificité − 1.",
+            "L'AUC suffit pour choisir le seuil clinique.",
+            "Le seuil se choisit aussi selon les conséquences des faux négatifs et des faux positifs."
+          ],
+          "bonneReponse": "L'abscisse de la courbe ROC représente 1 − spécificité."
+        },
+        {
+          "id": "trans_b_s3_01__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "Seuil bas pour exclure, seuil haut pour confirmer, zone grise pour la clinique.",
+            "pourquoiFaux": "On croit qu'une AUC élevée suffit à choisir un seuil, alors qu'elle résume tous les seuils."
+          },
+          "sources": [
+            "Hanley JA, McNeil BJ, AUC (Radiology 1982)",
+            "Youden WJ (Cancer 1950)",
+            "Schuetz P et al., ProHOSP (JAMA 2009)",
+            "SSMIG, Top-5 hospitalière septembre 2023 (ASSM, news), consulté le 24.11.2026"
+          ],
+          "situation": "Au laboratoire de l'Hôpital de Fribourg, le comité de qualité doit choisir le seuil de la procalcitonine pour orienter l'antibiothérapie des infections respiratoires basses aux urgences. Une étude locale fournit la courbe ROC avec une aire sous la courbe de 0,78 et plusieurs seuils possibles. Le pneumologue veut un seuil très sensible, l'infectiologue un seuil plus spécifique. Tu dois expliquer comment choisir.",
+          "repliqueAttendue": "Tu expliques qu'une AUC de 0,78 indique une discrimination modérée et que le choix du seuil dépend des conséquences : tu proposes deux seuils, un seuil bas et sensible pour décider de ne pas donner d'antibiotique chez un patient stable, et un seuil plus élevé pour soutenir la prescription, avec une zone grise où la clinique décide, parce qu'aucun seuil unique ne concilie sensibilité et spécificité maximales.",
+          "erreursAEviter": [
+            "On croit qu'une AUC élevée suffit à choisir un seuil, alors qu'elle résume tous les seuils.",
+            "Le premier piège consiste à choisir le seuil seulement par l'indice de Youden sans considérer les conséquences cliniques.",
+            "Le deuxième consiste à utiliser une courbe établie dans une population très différente."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "ASSM": "L'Académie suisse des sciences médicales publie des directives médico-éthiques.",
+    "AUC": "L'aire sous la courbe ROC mesure la capacité globale de discrimination d'un test.",
+    "AUDIT": "L'Alcohol Use Disorders Identification Test dépiste la consommation d'alcool à risque.",
+    "NT-proBNP": "Ce peptide natriurétique aide au diagnostic de l'insuffisance cardiaque.",
+    "PHQ-9": "Le Patient Health Questionnaire à 9 questions dépiste la dépression.",
+    "PSA": "L'antigène spécifique de la prostate sert de marqueur sanguin prostatique.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "ROC": "La Receiver Operating Characteristic décrit la performance d'un test selon le seuil.",
+    "SSMIG": "La Société suisse de médecine interne générale publie des listes Smarter Medicine.",
+    "SSP": "Une situation de départ structure le catalogue PROFILES de l'examen fédéral.",
+    "StAR": "La Stratégie Antibiorésistance Suisse coordonne la lutte contre les résistances."
+  }
+}

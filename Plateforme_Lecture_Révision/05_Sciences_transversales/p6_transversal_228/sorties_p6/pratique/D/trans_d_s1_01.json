@@ -1,0 +1,135 @@
+{
+  "_meta": {
+    "source": "tetrade/transversales/lecons/D/trans_d_s1_01.json",
+    "genre": "lecon",
+    "projet": "3_Transversal_Discip",
+    "modes": [
+      "Cas-décision",
+      "QCM A et K'",
+      "Simulation (annonce, consentement, triage)"
+    ],
+    "statut": "AUDITÉ",
+    "regles": [
+      "Un défi se joue en moins de 90 secondes et se corrige en deux phrases : pourquoi la bonne réponse est juste, pourquoi chaque distracteur est faux.",
+      "Le défi s'appuie sur le fichier théorique jumeau rempli : il n'invente rien qui le contredise.",
+      "Les cas cliniques sont suisses (âge, contexte, système de soins) ; les valeurs sont en unités SI.",
+      "niveau : 1 = reconnaître, 2 = décider, 3 = piège d'expert ; points : 10, 20 ou 30 selon le niveau ; tempsSec : 30 à 90.",
+      "mode : un des modes du projet (voir _meta.modes).",
+      "Les options d'un QCM sont plausibles, de longueur comparable, et une seule est juste."
+    ],
+    "discipline": "D — Digitalisation & Cybersanté",
+    "signature": "AAI / P6 Transversal (complétude suisse sur base théorique AUDITÉ)",
+    "baseTheorieSha256": "5b0a0f8205ffc91762ce561d256723a2b8796017237cd7b09f05cb076fcb6611",
+    "sources": [
+      "Loi fédérale sur le dossier électronique du patient (LDEP), RS 816.1",
+      "Ordonnance sur le dossier électronique du patient (ODEP), RS 816.11, état au 1.10.2024 (art. 1-4, 10 et 21)",
+      "eHealth Suisse, informations sur le DEP (consultées le 23.11.2026)",
+      "OFSP, page « LDSan : la future loi sur le DES » (communiqué du 5.11.2025 ; ouverture automatique avec droit d'opposition ; mise en service au plus tôt en 2030), consulté le 24.11.2026"
+    ]
+  },
+  "entites": [
+    {
+      "ref": "TRANS_D-S1-01",
+      "nom": "Fonctionnement du Dossier Électronique du Patient (DEP / LDEP) et niveaux de confidentialité",
+      "liensSSP": [
+        "O7.4",
+        "O3.4",
+        "F1.15",
+        "O7.22"
+      ],
+      "defis": [
+        {
+          "id": "trans_d_s1_01__cas_decision_1",
+          "type": "cas_decision",
+          "mode": "Cas-décision",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 60,
+          "correction": {
+            "pourquoiJuste": "L'accès d'urgence porte par défaut sur le degré normal, et le patient en est informé.",
+            "pourquoiFaux": "A : L'ODEP prévoit un accès d'urgence. C : Le degré restreint n'est ouvert en urgence que si le patient l'a prévu. D : Les données secrètes restent inaccessibles aux professionnels."
+          },
+          "sources": [
+            "Loi fédérale sur le dossier électronique du patient (LDEP), RS 816.1",
+            "Ordonnance sur le dossier électronique du patient (ODEP), RS 816.11, état au 1.10.2024 (art. 1-4, 10 et 21)",
+            "eHealth Suisse, informations sur le DEP (consultées le 23.11.2026)",
+            "OFSP, page « LDSan : la future loi sur le DES » (communiqué du 5.11.2025 ; ouverture automatique avec droit d'opposition ; mise en service au plus tôt en 2030), consulté le 24.11.2026"
+          ],
+          "casSuisse": "À Sion, un patient inconscient possède un DEP et aucun droit n'a été donné au médecin des urgences. Quelles données ce médecin peut-il consulter par défaut ?",
+          "options": [
+            "Aucune",
+            "Les données du degré normal, en déclarant l'urgence",
+            "Les données des degrés normal et restreint",
+            "Toutes les données, y compris secrètes",
+            "Seulement les données déposées par son propre hôpital"
+          ],
+          "bonneReponse": "Les données du degré normal, en déclarant l'urgence"
+        },
+        {
+          "id": "trans_d_s1_01__qcm_ak_2",
+          "type": "cas_decision",
+          "mode": "QCM A et K'",
+          "niveau": 3,
+          "points": 30,
+          "tempsSec": 75,
+          "correction": {
+            "pourquoiJuste": "Il améliore la sécurité des soins aux transitions tout en laissant le patient maître de ses données.",
+            "pourquoiFaux": "1 : Faux : le DEP reste volontaire pour le patient. 2 : Vrai : le degré secret exclut tout accès des professionnels. 3 : Vrai : la patiente peut consulter l'historique des accès."
+          },
+          "sources": [
+            "Loi fédérale sur le dossier électronique du patient (LDEP), RS 816.1",
+            "Ordonnance sur le dossier électronique du patient (ODEP), RS 816.11, état au 1.10.2024 (art. 1-4, 10 et 21)",
+            "eHealth Suisse, informations sur le DEP (consultées le 23.11.2026)",
+            "OFSP, page « LDSan : la future loi sur le DES » (communiqué du 5.11.2025 ; ouverture automatique avec droit d'opposition ; mise en service au plus tôt en 2030), consulté le 24.11.2026"
+          ],
+          "casSuisse": "À Lausanne, tu expliques le DEP à une patiente. Indique si chaque affirmation est vraie ou fausse.",
+          "options": [
+            "Le DEP est obligatoire pour la patiente.",
+            "La patiente peut classer une donnée « secrète » visible d'elle seule.",
+            "Chaque consultation de son dossier est journalisée.",
+            "Les données déposées par les professionnels sont détruites après vingt ans sauf demande contraire."
+          ],
+          "bonneReponse": "Le DEP est obligatoire pour la patiente."
+        },
+        {
+          "id": "trans_d_s1_01__simulation_3",
+          "type": "simulation",
+          "mode": "Simulation (annonce, consentement, triage)",
+          "niveau": 2,
+          "points": 20,
+          "tempsSec": 90,
+          "correction": {
+            "pourquoiJuste": "L'accès d'urgence ouvre par défaut le seul degré normal, et le degré secret reste réservé au patient.",
+            "pourquoiFaux": "On le confond avec le dossier médical de l'hôpital ou du cabinet, que chaque professionnel doit toujours tenir."
+          },
+          "sources": [
+            "Loi fédérale sur le dossier électronique du patient (LDEP), RS 816.1",
+            "Ordonnance sur le dossier électronique du patient (ODEP), RS 816.11, état au 1.10.2024 (art. 1-4, 10 et 21)",
+            "eHealth Suisse, informations sur le DEP (consultées le 23.11.2026)",
+            "OFSP, page « LDSan : la future loi sur le DES » (communiqué du 5.11.2025 ; ouverture automatique avec droit d'opposition ; mise en service au plus tôt en 2030), consulté le 24.11.2026"
+          ],
+          "situation": "À Fribourg, une femme de 67 ans, porteuse d'un DEP ouvert auprès de la communauté de référence romande, arrive inconsciente aux urgences après une chute ; elle a classé son suivi psychiatrique en niveau « restreint » et sa liste de médicaments en niveau « normal ». Le médecin assistant n'a reçu aucun droit d'accès. Tu dois décider à quelles données il peut accéder et comment.",
+          "repliqueAttendue": "Le médecin déclare l'accès d'urgence dans le DEP et consulte la liste de médicaments et les autres données du degré normal ; il n'accède pas au suivi psychiatrique classé restreint, sauf si la patiente a étendu l'accès d'urgence à ce degré ; il complète l'anamnèse par les proches et le médecin traitant, et la patiente sera informée de l'accès.",
+          "erreursAEviter": [
+            "On le confond avec le dossier médical de l'hôpital ou du cabinet, que chaque professionnel doit toujours tenir.",
+            "Le premier piège consiste à confondre le DEP avec le dossier médical de l'hôpital ou du cabinet.",
+            "Le deuxième consiste à croire que le patient ne peut pas cacher une donnée au professionnel ; il peut le faire."
+          ]
+        }
+      ]
+    }
+  ],
+  "glossaire": {
+    "CARA": "Cette communauté de référence exploite le DEP dans plusieurs cantons romands.",
+    "DEP": "Le dossier électronique du patient rassemble des documents de santé partagés selon la LDEP.",
+    "EMS": "L'établissement médico-social héberge des personnes âgées dépendantes.",
+    "LAMal": "La loi fédérale sur l'assurance-maladie règle l'assurance obligatoire des soins.",
+    "LDEP": "La loi fédérale sur le dossier électronique du patient crée et règle le DEP.",
+    "ODEP": "L'ordonnance sur le dossier électronique du patient précise les degrés de confidentialité et les droits d'accès.",
+    "OFSP": "L'Office fédéral de la santé publique surveille l'assurance-maladie.",
+    "QCM": "Questionnaire à choix multiple (types A et K' utilisés à l'examen fédéral suisse).",
+    "RS": "Recueil systématique du droit fédéral suisse (Fedlex).",
+    "SSP": "Une situation de départ (Situation as Starting Point) structure le catalogue PROFILES de l'examen fédéral.",
+    "VIH": "Le virus de l'immunodéficience humaine cause le sida."
+  }
+}
