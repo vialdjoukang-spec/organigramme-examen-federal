@@ -84,21 +84,30 @@ dialog .dose,dialog .dose p{color:var(--bleu);font-weight:800}dialog .ci,dialog 
 </style></head><body>
 <div class="cadre"><nav id="nav">Chargement…</nav><main class="lect"><div class="reglages"><button id="moins" title="Réduire le texte et la page">A−</button><button id="plus" title="Agrandir le texte et la page">A+</button></div><article id="art"></article></main><aside class="plan" id="plan"></aside></div>
 <div id="bulle"></div><dialog id="dlg"></dialog>
+<script src="../reseau/optimo-cache.js" defer></script>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=s=>document.querySelector(s);let MAN=null,SSP=null,CACHE={};
 const URG={immediate:"urgence immédiate",urgent:"urgence",chronique:"chronique",variable:"variable"};
+async function fetchJ(u,sha){if(window.VialOptimo)return window.VialOptimo.fetchJSON(u,{sha});const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}
 function hashP(){const [c,f]=decodeURIComponent(location.hash.slice(1)).split("/");return{c,f:f||"Phase_A"};}
 async function go(){
-  if(!MAN)MAN=await (await fetch("manifeste.json")).json();
-  const {c,f}=hashP();SSP=MAN.ssp.find(s=>s.code===c&&s.fichiers.length)||MAN.ssp.find(s=>s.fichiers.length);
+  try{
+  if(!MAN)MAN=await fetchJ("manifeste.json");
+  const {c,f}=hashP();SSP=MAN.ssp.find(s=>s&&s.code===c&&s.fichiers.length)||MAN.ssp.find(s=>s&&s.code&&s.fichiers.length);
+  if(!SSP){$("#art").innerHTML="<p>Aucun cours audité disponible.</p>";return;}
   const fi=SSP.fichiers.find(x=>x.id===f)||SSP.fichiers[0];
-  $("#nav").innerHTML=`<div class="ssp">${esc(SSP.nom)}<small>SSP ${esc(SSP.num)} · ${esc(SSP.code)} · <a href="index.html">tous les SSP</a></small></div>`+
+  $("#nav").innerHTML=`<div class="ssp">${esc(SSP.nom)}<small>SSP ${esc(SSP.num)} · ${esc(SSP.code)} · <a href="index.html">tous les SSP</a> · <a href="individuel.html#${encodeURIComponent(SSP.code)}/${encodeURIComponent(fi.id)}">mode rapide</a></small></div>`+
     SSP.fichiers.map(x=>`<a href="#${SSP.code}/${x.id}" class="dd ${x.id===fi.id?"on":""}"><span class="n">${x.id==="Phase_A"?"Vue":x.id.replace("DX.","DD ")}</span><span>${esc(x.titre.replace(/ — .*/,""))}</span></a>`).join("")+
     (SSP.cascade.length?`<div class="casc">${SSP.cascade.map(c=>`<a href="${esc(c.u)}">🧭 ${esc(c.t)}</a>`).join("")}</div>`:"");
-  const k=SSP.code+"/"+fi.id;if(!CACHE[k])CACHE[k]=await (await fetch(`data/${encodeURIComponent(SSP.code)}/${fi.id}.json`)).json();
-  {const i=SSP.fichiers.findIndex(x=>x.id===fi.id);let hs=0;for(const ch of SSP.code)hs=(hs*31+ch.charCodeAt(0))%360;document.documentElement.style.setProperty("--h",String((hs+i*67)%360));}
+  const k=SSP.code+"/"+fi.id;if(!CACHE[k])CACHE[k]=await fetchJ(`data/${encodeURIComponent(SSP.code)}/${fi.id}.json`,fi.sha);
+  const idx=SSP.fichiers.findIndex(x=>x.id===fi.id);
+  {let hs=0;for(const ch of SSP.code)hs=(hs*31+ch.charCodeAt(0))%360;document.documentElement.style.setProperty("--h",String((hs+idx*67)%360));}
   rendre(CACHE[k],fi);progresSSP();window.scrollTo(0,0);document.title=`${SSP.code} · ${fi.titre}`;
+  // Préchargement silencieux du DD suivant dans IndexedDB (0 ms au clic suivant)
+  const nxt=SSP.fichiers[idx+1];
+  if(nxt&&!CACHE[SSP.code+"/"+nxt.id]){fetchJ(`data/${encodeURIComponent(SSP.code)}/${nxt.id}.json`,nxt.sha).then(d=>{CACHE[SSP.code+"/"+nxt.id]=d;}).catch(()=>{});}
+  }catch(e){$("#art").innerHTML=`<section><h2>Erreur de chargement</h2><p>${esc(e&&e.message||e)}</p><p><a href="index.html">Retour à la liste des 248 SSP</a></p></section>`;}
 }
 function marquer(txt,whys){let h=esc(txt);
   for(const w of whys){const t=w.terme.replace(/^Terme\s*/i,"").replace(/[«»"]/g,"").trim();if(t.length<4)continue;
@@ -116,8 +125,8 @@ function rendre(d,fi){
     h+=`<section id="p${s.point}"><h2><span class="n">${s.point}</span>${esc(s.titre)}</h2>${(s.paragraphes||[]).map(p=>`<p>${marquer(p,ws)}</p>`).join("")}${s.points_cles?.length?`<div class="cles"><b>À retenir</b><ul>${s.points_cles.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}${ws.filter(w=>!w._fait).map(w=>`<span class="why" data-w="${W.indexOf(w)}" style="margin-right:10px">ⓘ ${esc(w.terme.replace(/^Terme\s*/i,""))}</span>`).join("")}</section>`;}
   if(d.tableaux_cliniques?.length)h+=`<section id="tab"><h2><span class="n">▦</span>Tableaux cliniques</h2>${d.tableaux_cliniques.map(t=>`<h3>${esc(t.titre)}</h3><div class="tab"><table><tr>${t.colonnes.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${t.lignes.map(l=>`<tr>${l.map((c,i)=>`<td>${i===0?"<b>"+esc(c)+"</b>":esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`).join("")}</section>`;
   if(d.fiches_pkpd?.length)h+=`<section id="pk"><h2><span class="n">Rx</span>Médicaments (fiches PK/PD)</h2><div class="pk">${d.fiches_pkpd.map((p,i)=>`<button data-pk="${i}"><b>${esc(p.molecule||p.dci||p.nom||p.titre)}</b><small>${esc(p.classe||p.classe_pharmacologique||"")}</small></button>`).join("")}</div></section>`;
-  if(d.vignettes_qcm?.length)h+=`<section id="qcm"><h2><span class="n">?</span>Vignettes QCM</h2>${d.vignettes_qcm.map((q,i)=>`<div class="qcm" data-q="${i}"><p><b>${q.numero}. ${esc(q.titre||"")}</b></p><p>${esc(q.enonce)}</p><p><b>${esc(q.question)}</b></p>${(q.options||[]).map(o=>`<button class="opt" data-o="${esc(String(o).trim().charAt(0))}">${esc(o)}</button>`).join("")}<div class="just">${esc(q.justification)}</div></div>`).join("")}</section>`;
-  h+=`<section id="src"><h2><span class="n">§</span>Sources suisses</h2><ul class="src">${(d.sources_suisses||[]).map(s=>`<li><span class="pal">${esc(s.palier)}</span> — ${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a>`:esc(s.titre)}${s.apport?` : ${esc(s.apport)}`:""}</li>`).join("")}</ul></section>`;
+  if(d.vignettes_qcm?.length)h+=`<section id="qcm"><h2><span class="n">?</span>Vignettes QCM</h2>${d.vignettes_qcm.map((q,i)=>{const opts=Array.isArray(q.options)?q.options:Object.entries(q.options||{}).map(([k,v])=>`${k}. ${v}`);return `<div class="qcm" data-q="${i}"><p><b>${q.numero}. ${esc(q.titre||"")}</b></p><p>${esc(q.enonce||q.vignette||"")}</p><p><b>${esc(q.question)}</b></p>${opts.map(o=>`<button class="opt" data-o="${esc(String(o).trim().charAt(0))}">${esc(o)}</button>`).join("")}<div class="just">${esc(q.justification)}</div></div>`;}).join("")}</section>`;
+  h+=`<section id="src"><h2><span class="n">§</span>Sources suisses</h2><ul class="src">${(d.sources_suisses||[]).map(s=>`<li><span class="pal">${esc(s.organisation||s.palier||"Source CH")}</span> — ${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a>`:esc(s.titre)}${s.apport?` : ${esc(s.apport)}`:""}</li>`).join("")}</ul></section>`;
   h+=`<div class="navbas">${prev?`<a href="#${SSP.code}/${prev.id}">← ${esc(prev.id==="Phase_A"?"Vue d'ensemble":prev.id)}</a>`:"<span></span>"}${next?`<a href="#${SSP.code}/${next.id}">${esc(next.id)} →</a>`:""}</div>`;
   $("#art").innerHTML=h;
   document.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.go)?.scrollIntoView({behavior:"smooth"});});

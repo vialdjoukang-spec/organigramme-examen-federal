@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cours SSP · Examen — Version Individuelle Rapide (100 % JSON)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f7fb;--surface:#ffffff;--ink:#0f172a;--muted:#475569;--line:#dbe4ef;
+  --accent:#1a56db;--accent-soft:#eaf1ff;--vert:#15803d;--vert-bg:#eafaf0;--vert-bd:#bbf7d0;
+  --orange:#c2410c;--orange-bg:#fff4eb;--orange-bd:#fed7aa;
+  --rouge:#b91c1c;--rouge-bg:#fef2f2;--rouge-bd:#fecaca;
+  --mono:"Atkinson Hyperlegible Mono",ui-monospace,monospace;
+  --sans:"Atkinson Hyperlegible Next",system-ui,-apple-system,Segoe UI,sans-serif;
+  --fs:15.5px;--col:860px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+
+/* Barre supérieure sobre et ultra-légère */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1360px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15.5px;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.brand svg{width:18px;height:18px;color:var(--accent);flex:none}
+.pill-src{font:600 11.5px var(--mono);padding:3px 9px;border-radius:999px;background:#eef2f7;color:var(--muted);border:1px solid var(--line)}
+.pill-src.ok{background:var(--vert-bg);color:var(--vert);border-color:var(--vert-bd)}
+.pill-src.warn{background:var(--orange-bg);color:var(--orange);border-color:var(--orange-bd)}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.btn{font:600 12.5px var(--sans);padding:5px 11px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:background .12s,border-color .12s}
+.btn:hover{background:#f1f5f9;border-color:#b6c6d9}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:#1649b8}
+
+/* Vue Catalogue (248 SSP) */
+.wrap{max-width:1360px;margin:0 auto;padding:18px 16px 56px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.kpi b{display:block;font:800 20px/1.15 var(--mono);color:var(--ink)}
+.kpi.g b{color:var(--vert)}.kpi.o b{color:var(--orange)}.kpi.r b{color:var(--rouge)}.kpi.b b{color:var(--accent)}
+.kpi span{font-size:12px;color:var(--muted)}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.toolbar input{flex:1;min-width:220px;font:14px var(--sans);padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:#f8fafc;color:var(--ink);outline:none}
+.toolbar input:focus{background:#fff;border-color:var(--accent)}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font:600 12px var(--sans);padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.v.on{background:var(--vert);border-color:var(--vert)}
+.chip.o.on{background:var(--orange);border-color:var(--orange)}
+.chip.r.on{background:var(--rouge);border-color:var(--rouge)}
+
+.fam-title{font:700 14px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:20px 0 8px;display:flex;align-items:center;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+
+/* Carte SSP sobre + barre grêle évolutive + accordéon DD */
+.card{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;content-visibility:auto;contain-intrinsic-size:1px 114px;transition:border-color .12s,box-shadow .12s}
+.card:hover{border-color:#b6c6d9;box-shadow:0 4px 14px -8px rgba(15,23,42,.22)}
+.card.st-VERT{border-left-color:var(--vert)}
+.card.st-ORANGE{border-left-color:var(--orange)}
+.card.st-ROUGE{border-left-color:var(--rouge)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;cursor:pointer}
+.card-code{font:700 11.5px var(--mono);color:var(--muted)}
+.card-name{font:700 14px/1.3 var(--sans);color:var(--ink);margin-top:2px}
+.badge{font:700 10.5px var(--mono);padding:2px 7px;border-radius:999px;white-space:nowrap;flex:none;border:1px solid transparent}
+.badge.VERT{background:var(--vert-bg);color:var(--vert);border-color:var(--vert-bd)}
+.badge.ORANGE{background:var(--orange-bg);color:var(--orange);border-color:var(--orange-bd)}
+.badge.ROUGE{background:var(--rouge-bg);color:var(--rouge);border-color:var(--rouge-bd)}
+
+/* Barre grêle évolutive (3px) */
+.hairline{height:3px;width:100%;background:#e6edf5;border-radius:99px;overflow:hidden;display:flex}
+.hairline i{display:block;height:100%;transition:width .25s ease}
+.hairline .v{background:var(--vert)}
+.hairline .o{background:var(--orange)}
+.hairline .r{background:var(--rouge)}
+
+.card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.card-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mini{font:600 11.5px var(--sans);padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:#f8fafc;color:var(--ink);text-decoration:none;cursor:pointer}
+.mini:hover{background:var(--accent-soft);border-color:#93c5fd;color:var(--accent)}
+.mini.casc{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe}
+
+/* Liste des DD (dépliée au clic sur le SSP) */
+.dd-box{display:none;margin-top:4px;padding-top:7px;border-top:1px dashed var(--line);flex-direction:column;gap:4px}
+.card.open .dd-box{display:flex}
+.dd-item{display:flex;align-items:center;gap:7px;padding:4px 7px;border-radius:7px;text-decoration:none;color:var(--ink);font-size:12.5px;line-height:1.3;border:1px solid transparent;cursor:pointer;background:#fafcff}
+.dd-item:hover{background:var(--accent-soft);border-color:#bfdbfe}
+.dd-dot{width:7px;height:7px;border-radius:50%;flex:none}
+.dd-dot.VERT{background:var(--vert)}.dd-dot.ORANGE{background:var(--orange)}.dd-dot.ROUGE{background:var(--rouge)}
+.dd-id{font:700 11px var(--mono);color:var(--muted);min-width:46px;flex:none}
+.dd-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-st{font:700 10px var(--mono);padding:1px 5px;border-radius:5px;flex:none}
+.dd-st.VERT{color:var(--vert);background:var(--vert-bg)}
+.dd-st.ORANGE{color:var(--orange);background:var(--orange-bg)}
+.dd-st.ROUGE{color:var(--rouge);background:var(--rouge-bg)}
+
+/* Vue Lecteur Omniscient (100 % JSON) */
+#readerView{display:none}
+.r-grid{max-width:1440px;margin:0 auto;padding:16px 16px 64px;display:grid;grid-template-columns:270px minmax(0,1fr) 220px;gap:22px}
+.r-nav,.r-plan{position:sticky;top:62px;align-self:start;max-height:calc(100vh - 78px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;scrollbar-width:thin}
+.r-nav h3,.r-plan h4{margin:0 0 8px;font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.r-dd{display:flex;align-items:center;gap:7px;padding:6px 8px;margin:2px 0;border-radius:8px;text-decoration:none;color:var(--ink);font-size:13px;font-weight:600;line-height:1.25;cursor:pointer}
+.r-dd:hover{background:#f1f5f9}
+.r-dd.on{background:var(--accent-soft);color:var(--accent)}
+.r-plan a{display:flex;align-items:center;gap:7px;padding:5px 7px;margin:2px 0;border-radius:7px;text-decoration:none;color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.25}
+.r-plan a:hover,.r-plan a.vu{background:var(--accent-soft);color:var(--accent)}
+.r-plan .num{font:700 11px var(--mono);min-width:22px;text-align:center;padding:1px 4px;border-radius:5px;background:#eef2f7;color:var(--ink)}
+
+.r-main{max-width:var(--col);width:100%;margin:0 auto}
+.r-hero{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:16px;padding:20px 24px;margin-bottom:16px}
+.r-hero.st-VERT{border-top-color:var(--vert)}.r-hero.st-ORANGE{border-top-color:var(--orange)}.r-hero.st-ROUGE{border-top-color:var(--rouge)}
+.r-sur{font:700 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.r-hero h1{margin:6px 0 6px;font:800 clamp(22px,2.4vw,30px)/1.18 var(--sans);color:var(--ink)}
+.r-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.r-tags span{font:600 12px var(--mono);padding:3px 9px;border-radius:999px;background:#f1f5f9;color:var(--ink);border:1px solid var(--line)}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:14px 0;scroll-margin-top:70px;content-visibility:auto;contain-intrinsic-size:1px 280px}
+.sec h2{margin:0 0 10px;font:800 19px/1.25 var(--sans);display:flex;align-items:center;gap:10px}
+.sec h2 .n{font:700 13px var(--mono);width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.sec p{margin:0 0 10px;text-align:justify;hyphens:none}
+.cles{background:#f8fbff;border:1px solid #dbeafe;border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;margin-top:10px}
+.cles ul{margin:6px 0 0;padding-left:18px}.cles li{margin:3px 0;font-weight:600;font-size:14px}
+.why{border-bottom:2px dotted var(--accent);cursor:help;font-weight:700}
+.twrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#0f172a;color:#fff;font-weight:700}
+.pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}
+.pk-btn{text-align:left;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit}
+.pk-btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+.pk-btn b{display:block;font-size:14px}.pk-btn small{color:var(--muted);font-size:12px}
+.qcm{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:10px 0;background:#fcfdff}
+.qcm .opt{display:block;width:100%;text-align:left;font:600 14px var(--sans);background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 11px;margin:5px 0;cursor:pointer}
+.qcm .opt:hover{border-color:var(--accent)}
+.qcm .opt.ok{background:var(--vert-bg);border-color:var(--vert);color:#064e3b}
+.qcm .opt.ko{background:var(--rouge-bg);border-color:var(--rouge);color:#7f1d1d}
+.qcm .just{display:none;margin-top:8px;padding:8px 11px;border-left:3px solid var(--vert);background:var(--vert-bg);border-radius:0 8px 8px 0;font-size:13.5px}
+#whyTip{position:fixed;z-index:999;display:none;max-width:380px;background:#0f172a;color:#fff;padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.45;box-shadow:0 12px 28px rgba(0,0,0,.28);pointer-events:none}
+dialog{border:0;border-radius:16px;padding:0;max-width:740px;width:94vw;box-shadow:0 24px 60px rgba(0,0,0,.32)}
+dialog::backdrop{background:rgba(15,23,42,.55)}
+.dlg-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#f8fafc}
+.dlg-b{padding:14px 18px 20px;max-height:72vh;overflow:auto;font-size:14px}
+.dlg-b h4{margin:12px 0 4px;font:700 12.5px var(--mono);text-transform:uppercase;color:var(--muted)}
+.empty{padding:36px 20px;text-align:center;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px}
+
+@media(max-width:1100px){.r-grid{grid-template-columns:240px minmax(0,1fr)}.r-plan{display:none}}
+@media(max-width:820px){.r-grid{grid-template-columns:1fr}.r-nav{position:static;max-height:36vh}}
+@media print{.topbar,.r-nav,.r-plan{display:none!important}.r-grid{display:block}.sec{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#" id="btnHome">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+      <span>Cours SSP · Examen (100 % JSON)</span>
+    </a>
+    <span class="pill-src" id="srcBadge">Initialisation cache…</span>
+    <div class="top-actions">
+      <button class="btn" id="btnBack" style="display:none">← Tous les 248 SSP</button>
+      <button class="btn" id="btnZm" title="Réduire le texte">A−</button>
+      <button class="btn" id="btnZp" title="Agrandir le texte">A+</button>
+      <button class="btn" id="btnRefresh" title="Vérifier delta SHA-256">Actualiser</button>
+      <a class="btn" href="https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/index.html" target="_blank" rel="noopener">Lanceur</a>
+    </div>
+  </div>
+</header>
+
+<section id="catalogView" class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Filtrer instantanément : SSP (ex. 69), code (S4.8), titre ou diagnostic différentiel…">
+    <div class="chips" id="filterChips">
+      <button class="chip on" data-f="ALL">Tous (248)</button>
+      <button class="chip v" data-f="VERT">Verts audités</button>
+      <button class="chip o" data-f="ORANGE">Orange à corriger</button>
+      <button class="chip r" data-f="ROUGE">Rouge</button>
+      <button class="chip" data-f="CASC">Avec cascade</button>
+    </div>
+  </div>
+  <div id="listRoot"><div class="empty">Chargement du catalogue JSON…</div></div>
+</section>
+
+<section id="readerView">
+  <div class="r-grid">
+    <nav class="r-nav" id="rNav"></nav>
+    <main class="r-main" id="rMain"></main>
+    <aside class="r-plan" id="rPlan"></aside>
+  </div>
+</section>
+
+<div id="whyTip"></div>
+<dialog id="pkDlg"></dialog>
+
+<script>
+(() => {
+  "use strict";
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const $ = id => document.getElementById(id);
+  const FAM = { G: "G · Plaintes générales", S: "S · Symptômes par systèmes", F: "F · Constatations cliniques & paracliniques", O: "O · Autres situations" };
+  const RAW_GH = "https://raw.githubusercontent.com/vialdjoukang-spec/organigramme-examen-federal/main/";
+  const HUB_LOCAL = "http://127.0.0.1:8766";
+  const DB_NAME = "vial-optimo-cache-v1", STORE = "blobs";
+
+  let CATALOG = null;
+  let ACTIVE_MODE = "init"; // "local-hub" | "relative" | "github-raw"
+  let FILTER = "ALL";
+  let SEARCH = "";
+  const MEM_FICHE = new Map();
+  let dbP = null;
+
+  function openDB() {
+    if (dbP) return dbP;
+    if (typeof indexedDB === "undefined") return Promise.resolve(null);
+    dbP = new Promise(res => {
+      try {
+        const r = indexedDB.open(DB_NAME, 1);
+        r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE); };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => res(null);
+      } catch (_) { res(null); }
+    });
+    return dbP;
+  }
+  async function idbGet(k) {
+    const db = await openDB(); if (!db) return null;
+    return new Promise(res => {
+      try { const r = db.transaction(STORE, "readonly").objectStore(STORE).get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }
+      catch (_) { res(null); }
+    });
+  }
+  async function idbPut(k, v) {
+    const db = await openDB(); if (!db) return;
+    return new Promise(res => {
+      try { const tx = db.transaction(STORE, "readwrite"); tx.objectStore(STORE).put(v, k); tx.oncomplete = res; tx.onerror = res; }
+      catch (_) { res(); }
+    });
+  }
+
+  async function fetchTimeout(url, ms) {
+    const c = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const t = c ? setTimeout(() => c.abort(), ms) : null;
+    try {
+      const r = await fetch(url, { cache: "no-cache", signal: c ? c.signal : undefined });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    } finally { if (t) clearTimeout(t); }
+  }
+
+  function normalizeCatalog(raw) {
+    if (!raw) return null;
+    if (raw.schema === "efmh-catalog-248-v2" && Array.isArray(raw.ssp)) return raw;
+    // Compatibilité rétroactive avec manifeste.json
+    const list = (raw.ssp || []).filter(s => s && typeof s.code === "string" && s.code.length >= 2).map(s => {
+      const dd = (s.fichiers || []).map(f => ({
+        id: f.id, titre: f.titre || f.id, cim: f.cim || "", urgence: f.urgence || "",
+        statut: "VERT", sha: f.sha || "", rel_repo: "", sections: f.sections || 14, qcm: f.qcm || 8
+      }));
+      const nv = dd.length;
+      const st = s.statut_actuel || (nv > 0 ? "VERT" : "ORANGE");
+      return {
+        num: String(s.num || "").padStart(3, "0"), num_int: parseInt(s.num, 10) || 0,
+        code: s.code, famille: s.code[0], nom: s.nom || s.code, circuit: s.circuit || "",
+        statut_initial: st, statut_actuel: st, nb_dd_total: s.nb_dd_total || nv, nb_dd_verts: nv,
+        cascade: s.cascade || [], dd
+      };
+    });
+    return {
+      schema: "manifeste-compat", empreinte: raw.empreinte || String(list.length),
+      stats: {
+        ssp_total: list.length, ssp_audites: list.filter(x => x.nb_dd_verts > 0).length,
+        ssp_clos_100: list.filter(x => x.statut_actuel === "VERT").length,
+        ssp_cascades: list.filter(x => x.cascade && x.cascade.length).length,
+        fiches_total: list.reduce((a, x) => a + x.nb_dd_total, 0),
+        fiches_vertes: list.reduce((a, x) => a + x.nb_dd_verts, 0),
+        fiches_orange: 0, fiches_rouge: 0
+      },
+      ssp: list
+    };
+  }
+
+  async function loadCatalog(forceNet) {
+    const t0 = performance.now();
+    // 1. Affichage instantané (0 ms) depuis IndexedDB si disponible
+    if (!forceNet) {
+      const cached = await idbGet("CATALOG_248_LATEST");
+      if (cached && cached.data) {
+        CATALOG = normalizeCatalog(cached.data);
+        ACTIVE_MODE = cached.mode || "cache";
+        renderCatalog();
+        routeFromHash();
+        setBadge("Cache SHA-256 (" + (CATALOG.empreinte || "").slice(0, 8) + ") · " + Math.round(performance.now() - t0) + " ms", "ok");
+      }
+    }
+
+    // 2. Chaîne de rafraîchissement JSON exclusive (Hub local -> Relatif Pages -> GitHub Raw)
+    const isFile = location.protocol === "file:";
+    const sources = isFile
+      ? [
+          { mode: "local-hub", url: HUB_LOCAL + "/api/catalog", ms: 1200 },
+          { mode: "github-raw", url: RAW_GH + "Plateforme_Lecture_R%C3%A9vision/03_Cours_SSP_Examen/CATALOG_248.json", ms: 6000 },
+          { mode: "github-pages", url: "https://vialdjoukang-spec.github.io/organigramme-examen-federal/cours-ssp/CATALOG_248.json", ms: 6000 }
+        ]
+      : [
+          { mode: "relative", url: "./CATALOG_248.json", ms: 4000 },
+          { mode: "relative-manif", url: "./manifeste.json", ms: 4000 },
+          { mode: "local-hub", url: HUB_LOCAL + "/api/catalog", ms: 1200 },
+          { mode: "github-raw", url: RAW_GH + "Plateforme_Lecture_R%C3%A9vision/03_Cours_SSP_Examen/CATALOG_248.json", ms: 6000 }
+        ];
+
+    for (const s of sources) {
+      try {
+        const raw = await fetchTimeout(s.url, s.ms);
+        const norm = normalizeCatalog(raw);
+        if (!norm || !norm.ssp.length) continue;
+        const changed = !CATALOG || CATALOG.empreinte !== norm.empreinte;
+        CATALOG = norm;
+        ACTIVE_MODE = s.mode;
+        idbPut("CATALOG_248_LATEST", { mode: s.mode, ts: Date.now(), data: norm });
+        const dt = Math.round(performance.now() - t0);
+        setBadge("JSON " + s.mode + " · #" + (norm.empreinte || "").slice(0, 8) + " · " + dt + " ms", "ok");
+        if (changed) {
+          renderCatalog();
+          routeFromHash();
+        }
+        return;
+      } catch (_) {}
+    }
+
+    if (!CATALOG) {
+      setBadge("Hors-ligne — aucune source JSON joignable", "warn");
+      $("listRoot").innerHTML = `<div class="empty"><b>Aucune source JSON joignable pour le moment.</b><p>Vérifiez votre connexion ou démarrez le serveur local <code>127.0.0.1:8766</code>, puis cliquez sur <b>Actualiser</b>.</p></div>`;
+    }
+  }
+
+  function setBadge(txt, cls) {
+    const b = $("srcBadge");
+    b.textContent = txt;
+    b.className = "pill-src " + (cls || "");
+  }
+
+  function renderCatalog() {
+    if (!CATALOG) return;
+    const st = CATALOG.stats || {};
+    const pct = st.fiches_total ? ((st.fiches_vertes / st.fiches_total) * 100).toFixed(1) : "0.0";
+    $("kpis").innerHTML = `
+      <div class="kpi g"><b>${st.ssp_clos_100 ?? st.ssp_audites ?? 0} / ${st.ssp_total || 248}</b><span>SSP clos (100 % Verts)</span></div>
+      <div class="kpi g"><b>${st.fiches_vertes ?? 0} / ${st.fiches_total || 4223}</b><span>Fiches auditées (${pct} %)</span></div>
+      <div class="kpi o"><b>${st.fiches_orange ?? 0}</b><span>Fiches Orange à corriger</span></div>
+      <div class="kpi r"><b>${st.fiches_rouge ?? 0}</b><span>Fiches Rouge restantes</span></div>
+      <div class="kpi b"><b>${st.ssp_cascades ?? 0}</b><span>SSP avec cascade</span></div>`;
+
+    const q = SEARCH.trim().toLowerCase();
+    const list = CATALOG.ssp.filter(s => {
+      if (FILTER === "VERT" && s.statut_actuel !== "VERT" && s.nb_dd_verts === 0) return false;
+      if (FILTER === "ORANGE" && s.statut_actuel !== "ORANGE") return false;
+      if (FILTER === "ROUGE" && s.statut_actuel !== "ROUGE") return false;
+      if (FILTER === "CASC" && !(s.cascade && s.cascade.length)) return false;
+      if (!q) return true;
+      const hay = (s.num + " " + s.code + " " + s.nom + " " + (s.dd || []).map(d => d.id + " " + d.titre).join(" ")).toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (!list.length) {
+      $("listRoot").innerHTML = `<div class="empty">Aucun SSP ne correspond au filtre actuel.</div>`;
+      return;
+    }
+
+    let html = "";
+    for (const fam of ["G", "S", "F", "O"]) {
+      const grp = list.filter(s => s.famille === fam);
+      if (!grp.length) continue;
+      html += `<div class="fam-title"><span>${FAM[fam]}</span><span>${grp.length} SSP</span></div><div class="grid">`;
+      html += grp.map(s => {
+        const tot = Math.max(1, s.nb_dd_total || (s.dd ? s.dd.length : 0));
+        const pV = Math.round(((s.nb_dd_verts || 0) / tot) * 100);
+        const rem = 100 - pV;
+        const pO = s.statut_actuel === "ORANGE" ? rem : 0;
+        const pR = s.statut_actuel === "ROUGE" ? rem : 0;
+        const cascHtml = (s.cascade || []).slice(0, 1).map(c =>
+          `<a class="mini casc" href="${esc(c.u)}" target="_blank" rel="noopener">Cascade</a>`
+        ).join("");
+        const ddHtml = (s.dd || []).map(d =>
+          `<a class="dd-item" href="#${encodeURIComponent(s.code)}/${encodeURIComponent(d.id)}" data-ssp="${s.num_int}" data-code="${esc(s.code)}" data-dd="${esc(d.id)}" data-sha="${esc(d.sha || "")}" data-rel="${esc(d.rel_repo || "")}">
+            <span class="dd-dot ${esc(d.statut)}"></span>
+            <span class="dd-id">${d.id === "Phase_A" ? "Phase A" : esc(d.id)}</span>
+            <span class="dd-title" title="${esc(d.titre)}">${esc(d.titre.split(" — ")[0])}</span>
+            <span class="dd-st ${esc(d.statut)}">${d.statut === "VERT" ? "VERT" : d.statut}</span>
+          </a>`
+        ).join("");
+        return `<article class="card st-${esc(s.statut_actuel)}" data-card="${esc(s.code)}">
+          <div class="card-head" data-toggle="${esc(s.code)}">
+            <div>
+              <div class="card-code">SSP ${esc(s.num)} · ${esc(s.code)}</div>
+              <div class="card-name">${esc(s.nom)}</div>
+            </div>
+            <span class="badge ${esc(s.statut_actuel)}">${s.nb_dd_verts}/${s.nb_dd_total}</span>
+          </div>
+          <div class="hairline" title="${pV} % audités Verts"><i class="v" style="width:${pV}%"></i><i class="o" style="width:${pO}%"></i><i class="r" style="width:${pR}%"></i></div>
+          <div class="card-meta">
+            <span>${s.dd ? s.dd.length : 0} fiches (Phase A + DD)</span>
+            <div class="card-actions">
+              <button class="mini" data-toggle="${esc(s.code)}">Voir DD ▾</button>
+              ${s.dd && s.dd.length ? `<a class="mini" href="#${encodeURIComponent(s.code)}/${encodeURIComponent(s.dd[0].id)}">Ouvrir</a>` : ""}
+              ${cascHtml}
+            </div>
+          </div>
+          <div class="dd-box">${ddHtml || '<span class="card-code">Fiches non encore indexées</span>'}</div>
+        </article>`;
+      }).join("");
+      html += `</div>`;
+    }
+    $("listRoot").innerHTML = html;
+  }
+
+  async function fetchFicheJSON(sspObj, ddObj) {
+    const key = `FICHE::${sspObj.code}/${ddObj.id}`;
+    const sha = ddObj.sha || "";
+    const mem = MEM_FICHE.get(key);
+    if (mem && (!sha || mem.sha === sha)) return mem.data;
+
+    const cached = await idbGet(key);
+    if (cached && cached.data && (!sha || cached.sha === sha)) {
+      MEM_FICHE.set(key, cached);
+      return cached.data;
+    }
+
+    const candidates = [];
+    if (ACTIVE_MODE === "local-hub" || location.protocol === "file:") {
+      candidates.push({ url: `${HUB_LOCAL}/api/lecture?ssp=${sspObj.num_int}&code=${encodeURIComponent(ddObj.id)}`, unwrap: true, ms: 2000 });
+    }
+    if (location.protocol !== "file:" && ddObj.statut === "VERT") {
+      candidates.push({ url: `./data/${encodeURIComponent(sspObj.code)}/${encodeURIComponent(ddObj.id)}.json`, unwrap: false, ms: 4000 });
+    }
+    if (ddObj.rel_repo) {
+      candidates.push({ url: RAW_GH + encodeURI(ddObj.rel_repo), unwrap: false, ms: 6000 });
+    }
+    if (ddObj.statut === "VERT") {
+      candidates.push({ url: `https://vialdjoukang-spec.github.io/organigramme-examen-federal/cours-ssp/data/${encodeURIComponent(sspObj.code)}/${encodeURIComponent(ddObj.id)}.json`, unwrap: false, ms: 6000 });
+    }
+
+    let lastErr = null;
+    for (const c of candidates) {
+      try {
+        const res = await fetchTimeout(c.url, c.ms);
+        const data = c.unwrap && res && res.data ? res.data : res;
+        if (data && typeof data === "object") {
+          const entry = { sha, ts: Date.now(), data };
+          MEM_FICHE.set(key, entry);
+          idbPut(key, entry);
+          return data;
+        }
+      } catch (e) { lastErr = e; }
+    }
+    if (cached && cached.data) return cached.data;
+    throw lastErr || new Error("Fiche JSON introuvable");
+  }
+
+  function marquerWhy(txt, whys, allW) {
+    let h = esc(txt);
+    for (const w of whys) {
+      const t = String(w.terme || "").replace(/^Terme\s*/i, "").replace(/[«»"]/g, "").trim();
+      if (t.length < 4 || w._used) continue;
+      const re = new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "i");
+      if (re.test(h)) {
+        h = h.replace(re, `<span class="why" data-w="${allW.indexOf(w)}">$1</span>`);
+        w._used = true;
+      }
+    }
+    return h;
+  }
+
+  async function openFiche(code, ddId) {
+    if (!CATALOG) return;
+    const ssp = CATALOG.ssp.find(s => s.code === code) || CATALOG.ssp.find(s => String(s.num_int) === String(code));
+    if (!ssp || !ssp.dd || !ssp.dd.length) return;
+    const dd = ssp.dd.find(d => d.id === ddId) || ssp.dd[0];
+
+    $("catalogView").style.display = "none";
+    $("readerView").style.display = "block";
+    $("btnBack").style.display = "inline-flex";
+
+    // Sommaire gauche immédiat
+    $("rNav").innerHTML = `<h3>SSP ${esc(ssp.num)} · ${esc(ssp.code)}</h3>
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:8px">${esc(ssp.nom)}</div>
+      ${ssp.dd.map(x => `<a class="r-dd ${x.id === dd.id ? "on" : ""}" href="#${encodeURIComponent(ssp.code)}/${encodeURIComponent(x.id)}">
+        <span class="dd-dot ${esc(x.statut)}"></span>
+        <span><b>${x.id === "Phase_A" ? "Phase A" : esc(x.id)}</b> · ${esc(x.titre.split(" — ")[0])}</span>
+      </a>`).join("")}
+      ${(ssp.cascade || []).length ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">${ssp.cascade.map(c => `<a class="mini casc" style="display:block;text-align:center;margin-top:4px" href="${esc(c.u)}" target="_blank" rel="noopener">Cascade décisionnelle</a>`).join("")}</div>` : ""}`;
+
+    $("rMain").innerHTML = `<div class="empty">Chargement de <b>${esc(dd.id)}</b>…</div>`;
+
+    try {
+      const t0 = performance.now();
+      const d = await fetchFicheJSON(ssp, dd);
+      renderFiche(ssp, dd, d, Math.round(performance.now() - t0));
+      // Préchargement silencieux du DD suivant
+      const idx = ssp.dd.findIndex(x => x.id === dd.id);
+      if (idx >= 0 && ssp.dd[idx + 1]) {
+        fetchFicheJSON(ssp, ssp.dd[idx + 1]).catch(() => {});
+      }
+    } catch (e) {
+      $("rMain").innerHTML = `<div class="empty"><b>Impossible de charger ${esc(dd.id)}.json</b><p>${esc(e.message || e)}</p></div>`;
+    }
+  }
+
+  function renderFiche(ssp, dd, d, ms) {
+    const m = d.meta || {};
+    const W = (d.infobulles_why || []).map(w => ({ ...w }));
+    window._WHY_LIST = W;
+    window._PK_LIST = d.fiches_pkpd || [];
+
+    const titreParts = String(m.titre || dd.titre || dd.id).split(" — ");
+    let html = `<div class="r-hero st-${esc(dd.statut)}">
+      <div class="r-sur">SSP ${esc(ssp.num)} · ${esc(ssp.code)} · ${dd.id === "Phase_A" ? "Phase A" : esc(dd.id)} · ${ms} ms</div>
+      <h1>${esc(titreParts[0])}</h1>
+      ${titreParts[1] ? `<div style="color:var(--muted);font-weight:600">${esc(titreParts.slice(1).join(" — "))}</div>` : ""}
+      <div class="r-tags">
+        <span class="badge ${esc(dd.statut)}">${dd.statut === "VERT" ? "AUDITÉE VERT" : dd.statut}</span>
+        ${m.cim ? `<span>CIM ${esc(m.cim)}</span>` : ""}
+        ${m.urgence ? `<span>${esc(m.urgence)}</span>` : ""}
+        ${m.circuit ? `<span>${esc(m.circuit)}</span>` : ""}
+      </div>
+    </div>`;
+
+    let plan = `<h4>Plan</h4>`;
+    for (const s of (d.sections || [])) {
+      const pt = s.point ?? "";
+      const ws = W.filter(w => w.section === pt);
+      plan += `<a href="#sec-${pt}"><span class="num">${esc(pt)}</span><span>${esc(s.titre || "")}</span></a>`;
+      html += `<section class="sec" id="sec-${pt}">
+        <h2><span class="n">${esc(pt)}</span><span>${esc(s.titre || "")}</span></h2>
+        ${(s.paragraphes || []).map(p => `<p>${marquerWhy(p, ws, W)}</p>`).join("")}
+        ${s.points_cles && s.points_cles.length ? `<div class="cles"><b>Points clés</b><ul>${s.points_cles.map(k => `<li>${esc(k)}</li>`).join("")}</ul></div>` : ""}
+      </section>`;
+    }
+
+    if (d.tableaux_cliniques && d.tableaux_cliniques.length) {
+      plan += `<a href="#sec-tab"><span class="num">T</span><span>Tableaux (${d.tableaux_cliniques.length})</span></a>`;
+      html += `<section class="sec" id="sec-tab"><h2><span class="n">T</span><span>Tableaux cliniques</span></h2>` +
+        d.tableaux_cliniques.map(t => {
+          const cols = t.colonnes || [];
+          const rows = (t.lignes || []).map(r => Array.isArray(r) ? r : cols.map(c => r[c] ?? "") );
+          return `<h3>${esc(t.titre || "")}</h3><div class="twrap"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td>${i === 0 ? "<b>" + esc(c) + "</b>" : esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+        }).join("") + `</section>`;
+    }
+
+    if (d.fiches_pkpd && d.fiches_pkpd.length) {
+      plan += `<a href="#sec-pk"><span class="num">Rx</span><span>Médicaments (${d.fiches_pkpd.length})</span></a>`;
+      html += `<section class="sec" id="sec-pk"><h2><span class="n">Rx</span><span>Médicaments · Compendium.ch</span></h2><div class="pk-grid">` +
+        d.fiches_pkpd.map((p, i) => `<button class="pk-btn" data-pk="${i}"><b>${esc(p.molecule || p.dci || p.nom || p.titre)}</b><small>${esc(p.nom_commercial_suisse || p.classe || p.classe_pharmacologique || "")}</small></button>`).join("") +
+        `</div></section>`;
+    }
+
+    if (d.vignettes_qcm && d.vignettes_qcm.length) {
+      plan += `<a href="#sec-qcm"><span class="num">?</span><span>QCM (${d.vignettes_qcm.length})</span></a>`;
+      html += `<section class="sec" id="sec-qcm"><h2><span class="n">?</span><span>Vignettes QCM</span></h2>` +
+        d.vignettes_qcm.map((q, i) => {
+          const rawOpts = Array.isArray(q.options) ? q.options : Object.entries(q.options || {}).map(([k, v]) => `${k}. ${v}`);
+          return `<div class="qcm" data-q="${i}" data-bon="${esc(String(q.reponse_correcte || "").trim().charAt(0).toUpperCase())}">
+            <p><b>${esc(q.numero || i + 1)}. ${esc(q.titre || "")}</b></p>
+            <p>${esc(q.enonce || q.vignette || "")}</p>
+            <p><b>${esc(q.question || "")}</b></p>
+            ${rawOpts.map(o => `<button class="opt" data-o="${esc(String(o).trim().charAt(0).toUpperCase())}">${esc(o)}</button>`).join("")}
+            <div class="just">${esc(q.justification || "")}</div>
+          </div>`;
+        }).join("") + `</section>`;
+    }
+
+    if (d.sources_suisses && d.sources_suisses.length) {
+      plan += `<a href="#sec-src"><span class="num">§</span><span>Sources suisses</span></a>`;
+      html += `<section class="sec" id="sec-src"><h2><span class="n">§</span><span>Sources suisses</span></h2><ul>` +
+        d.sources_suisses.map(s => `<li><b>${esc(s.organisation || s.palier || "Source CH")}</b> — ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre || s.url)}</a>` : esc(s.titre || "")}${s.annee ? ` (${esc(s.annee)})` : ""}</li>`).join("") +
+        `</ul></section>`;
+    }
+
+    $("rMain").innerHTML = html;
+    $("rPlan").innerHTML = plan;
+    document.title = `${ssp.code} · ${dd.id} — Cours SSP`;
+    window.scrollTo(0, 0);
+  }
+
+  function showCatalog() {
+    $("readerView").style.display = "none";
+    $("catalogView").style.display = "block";
+    $("btnBack").style.display = "none";
+    document.title = "Cours SSP · Examen — Version Individuelle Rapide (100 % JSON)";
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  }
+
+  function routeFromHash() {
+    const h = decodeURIComponent(location.hash.replace(/^#/, ""));
+    if (!h) { showCatalog(); return; }
+    const [code, ddId] = h.split("/");
+    if (code) openFiche(code, ddId || "Phase_A");
+  }
+
+  // Délégation d'événements unique (0 listener par carte)
+  $("listRoot").addEventListener("click", e => {
+    const t = e.target.closest("[data-toggle]");
+    if (t) {
+      const card = t.closest(".card");
+      if (card) card.classList.toggle("open");
+    }
+  });
+  let hoverTimer = null;
+  $("listRoot").addEventListener("pointerenter", e => {
+    const a = e.target.closest(".dd-item");
+    if (!a || !CATALOG) return;
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => {
+      const ssp = CATALOG.ssp.find(s => s.code === a.dataset.code);
+      const dd = ssp && ssp.dd.find(x => x.id === a.dataset.dd);
+      if (ssp && dd) fetchFicheJSON(ssp, dd).catch(() => {});
+    }, 65);
+  }, true);
+
+  $("rMain").addEventListener("click", e => {
+    const pkBtn = e.target.closest("[data-pk]");
+    if (pkBtn) {
+      const p = (window._PK_LIST || [])[+pkBtn.dataset.pk];
+      if (!p) return;
+      const dlg = $("pkDlg");
+      const fields = [
+        ["Indication suisse", p.indication_suisse], ["Posologie suisse", p.posologie_suisse],
+        ["Pharmacocinétique (PK)", p.onglet_pk || p.pharmacocinetique], ["Pharmacodynamie (PD)", p.onglet_pd || p.pharmacodynamique],
+        ["Contre-indications", p.contre_indications], ["Interactions", p.interactions],
+        ["Effets indésirables & pièges", p.effets_indesirables_pieges]
+      ].filter(([, v]) => v);
+      dlg.innerHTML = `<div class="dlg-h"><div><b>${esc(p.molecule || p.dci || p.titre)}</b><div style="font-size:12.5px;color:var(--muted)">${esc(p.nom_commercial_suisse || "")} · ${esc(p.aips_numero || "")}</div></div><button class="btn" onclick="pkDlg.close()">Fermer</button></div>
+        <div class="dlg-b">${fields.map(([k, v]) => `<h4>${esc(k)}</h4><p>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</p>`).join("")}</div>`;
+      dlg.showModal();
+      return;
+    }
+    const opt = e.target.closest(".qcm .opt");
+    if (opt) {
+      const q = opt.closest(".qcm");
+      if (q.dataset.done) return;
+      q.dataset.done = "1";
+      const bon = q.dataset.bon;
+      q.querySelectorAll(".opt").forEach(b => {
+        if (b.dataset.o === bon) b.classList.add("ok");
+        else if (b === opt) b.classList.add("ko");
+      });
+      const j = q.querySelector(".just");
+      if (j) j.style.display = "block";
+      if (window.VialProg && typeof window.VialProg.score === "function") {
+        const [c] = decodeURIComponent(location.hash.slice(1)).split("/");
+        window.VialProg.score("cours", q.dataset.q, c, opt.dataset.o === bon);
+      }
+    }
+  });
+
+  document.addEventListener("mouseover", e => {
+    const wEl = e.target.closest(".why");
+    const tip = $("whyTip");
+    if (!wEl) { tip.style.display = "none"; return; }
+    const w = (window._WHY_LIST || [])[+wEl.dataset.w];
+    if (!w) return;
+    tip.innerHTML = `<b>${esc(String(w.terme || "").replace(/^Terme\s*/i, ""))}</b><br>${esc(w.explication || "")}`;
+    tip.style.display = "block";
+    const r = wEl.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(r.left, innerWidth - 390)) + "px";
+    tip.style.top = (r.bottom + 8 + tip.offsetHeight > innerHeight ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + "px";
+  });
+
+  let deb = null;
+  $("search").addEventListener("input", e => {
+    clearTimeout(deb);
+    deb = setTimeout(() => { SEARCH = e.target.value; renderCatalog(); }, 60);
+  });
+  $("filterChips").addEventListener("click", e => {
+    const c = e.target.closest(".chip");
+    if (!c) return;
+    FILTER = c.dataset.f;
+    $("filterChips").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c));
+    renderCatalog();
+  });
+  $("btnHome").onclick = e => { e.preventDefault(); showCatalog(); };
+  $("btnBack").onclick = () => showCatalog();
+  $("btnRefresh").onclick = () => loadCatalog(true);
+
+  let z = +(localStorage.getItem("cours_indiv_z") || 0);
+  const applyZ = d => {
+    z = Math.max(-2, Math.min(4, z + d));
+    document.documentElement.style.setProperty("--fs", (15.5 + z * 1.2) + "px");
+    try { localStorage.setItem("cours_indiv_z", String(z)); } catch (_) {}
+  };
+  applyZ(0);
+  $("btnZp").onclick = () => applyZ(1);
+  $("btnZm").onclick = () => applyZ(-1);
+
+  addEventListener("hashchange", routeFromHash);
+  loadCatalog(false);
+})();
+</script>
+</body>
+</html>

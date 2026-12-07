@@ -154,12 +154,50 @@
   let resoudre; const pret = new Promise(r => (resoudre = r));
   window.PONTS = { pret, code, ssp: c => D && D.ssp[code(c) || c], dx: k => D && D.dx[k], liens: e => (e ? liens(e) : []), marquer: n => marquer(n) };
 
+  function marquerDiffere(racines) {
+    const queue = [];
+    const rIC = window.requestIdleCallback || (fn => setTimeout(() => fn({ timeRemaining: () => 6 }), 16));
+    let running = false;
+    function pump() {
+      if (running) return;
+      running = true;
+      rIC(deadline => {
+        running = false;
+        while (queue.length && deadline.timeRemaining() > 1.5) {
+          const el = queue.shift();
+          if (el && el.isConnected) marquer(el);
+        }
+        if (queue.length) pump();
+      }, { timeout: 250 });
+    }
+    if (typeof IntersectionObserver !== "undefined") {
+      const io = new IntersectionObserver(entries => {
+        for (const e of entries) {
+          if (e.isIntersecting) { io.unobserve(e.target); queue.push(e.target); }
+        }
+        if (queue.length) pump();
+      }, { rootMargin: "200px 0px" });
+      racines.forEach(r => {
+        const blocs = r.querySelectorAll("section,article,.c,.card,.qcm,li");
+        if (blocs.length > 4) blocs.forEach(b => io.observe(b));
+        else { queue.push(r); pump(); }
+      });
+    } else {
+      racines.forEach(r => queue.push(r));
+      pump();
+    }
+  }
+
   function go() {
     if (!document.querySelector('link[href*="Hyperlegible+Next"]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap"; document.head.appendChild(l); }
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-    fetch(BASE + "ponts.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
-      D = j; TRIE = trie(j.alias); brancher(); resoudre(D); window.dispatchEvent(new CustomEvent("ponts:pret"));
-      dans(document.body).forEach(marquer); veiller();
+    const loadPonts = () => (window.VialOptimo ? window.VialOptimo.fetchJSON(BASE + "ponts.json") : fetch(BASE + "ponts.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+    loadPonts().then(j => {
+      const rIC = window.requestIdleCallback || (fn => setTimeout(fn, 1));
+      rIC(() => {
+        D = j; TRIE = trie(j.alias); brancher(); resoudre(D); window.dispatchEvent(new CustomEvent("ponts:pret"));
+        marquerDiffere(dans(document.body)); veiller();
+      }, { timeout: 300 });
     }).catch(e => console.info("ponts.js : index indisponible (" + e.message + ")"));
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
