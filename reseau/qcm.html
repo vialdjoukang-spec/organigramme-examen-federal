@@ -3,7 +3,7 @@
 <title>Espace QCMs · Anthropic · Gemini · xAI</title>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--fond:#edf3f9;--encre:#0b1220;--doux:#3b4d63;--bord:#b5c9de;--a:#b83b06;--g:#144cb8;--x:#0b1220;--ok:#0f7a3a;--ko:#b4131f}
+:root{--fond:#f2f8fd;--encre:#1d2733;--doux:#4b5d6e;--bord:#d6e3ef;--a:#c2410c;--g:#1a62d6;--x:#111827;--ok:#0f7a4b;--ko:#b3261e}
 body{margin:0;background:var(--fond);font:15px/1.6 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--encre)}
 main{max-width:1180px;margin:0 auto;padding:20px 18px 48px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px}
 h1{grid-column:1/-1;font:700 23px "Atkinson Hyperlegible Next",sans-serif;margin:0}
@@ -77,47 +77,27 @@ table.bio th{background:#f3f8fd}
 </aside>
 <section class="carte" id="carte"><div class="vide-msg">Chargement…</div></section>
 </main>
-<script src="optimo-cache.js" defer></script>
 <script>
 const PRODS=[{id:"anthropic",nom:"Anthropic · Claude",ic:"✳️",c:"#c2410c"},{id:"gemini",nom:"Google · Gemini",ic:"♊",c:"#1a62d6"},{id:"xai",nom:"xAI · Grok",ic:"✖️",c:"#111827"}];
-const ETAT={p:null,data:{},bySsp:{},bilan:null,liste:[],i:0,ok:0,fait:0};
+const ETAT={p:null,data:{},liste:[],i:0,ok:0,fait:0};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cat=q=>(q.ssp||q.id||"").trim().charAt(0).toUpperCase();
-async function fetchJ(u){if(window.VialOptimo)return window.VialOptimo.fetchJSON(u);const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}
-async function chargerBilan(){
-  if(!ETAT.bilan){try{ETAT.bilan=await fetchJ("qcm/bilan.json");}catch(e){ETAT.bilan={};}}
-  return ETAT.bilan;
-}
 async function charger(id){
-  if(!ETAT.data[id]){
-    const z=$("#carte");if(z&&ETAT.p===id)z.innerHTML=`<div class="vide-msg">Chargement de la banque <b>${esc(id)}</b> (cache SHA-256)…</div>`;
-    try{
-      const d=await fetchJ("qcm/"+id+".json");
-      ETAT.data[id]=d||{items:[],sources:[]};
-      // Index O(1) par SSP pour filtrage instantané
-      const map=new Map();
-      for(const q of (ETAT.data[id].items||[])){const c=codeSSP(q.ssp);if(c){let arr=map.get(c);if(!arr){arr=[];map.set(c,arr);}arr.push(q);}}
-      ETAT.bySsp[id]=map;
-    }catch(e){ETAT.data[id]={items:[],sources:[]};ETAT.bySsp[id]=new Map();}
-  }
+  if(!ETAT.data[id]){try{const r=await fetch("qcm/"+id+".json");ETAT.data[id]=await r.json();}catch(e){ETAT.data[id]={items:[],sources:[]};}}
   return ETAT.data[id];
 }
 async function dessinerProds(){
-  const b=await chargerBilan();
   const z=$("#prods");z.innerHTML="";
-  for(const p of PRODS){
-    const loaded=ETAT.data[p.id];
-    const n=loaded?loaded.items.length:(b&&b[p.id]&&typeof b[p.id].items==="number"?b[p.id].items:(b&&b.producteurs&&b.producteurs[p.id]?b.producteurs[p.id].items:null));
-    const btn=document.createElement("button");btn.className="prod"+(ETAT.p===p.id?" on":"")+(n===0?" vide":"");btn.style.setProperty("--c",p.c);
-    btn.innerHTML=`<span class="ic" style="background:${p.c}">${p.ic}</span><span><b>${p.nom}</b><small>${n!=null?(n?n.toLocaleString("fr-CH")+" QCM":"aucun QCM"):"cliquer pour charger"}</small></span>`;
-    btn.onclick=async()=>{ETAT.p=p.id;await charger(p.id);dessinerProds();filtrer();};z.appendChild(btn);
-  }
+  for(const p of PRODS){const d=await charger(p.id);const n=d.items.length;
+    const b=document.createElement("button");b.className="prod"+(ETAT.p===p.id?" on":"")+(n?"":" vide");b.style.setProperty("--c",p.c);
+    b.innerHTML=`<span class="ic" style="background:${p.c}">${p.ic}</span><span><b>${p.nom}</b><small>${n?n.toLocaleString("fr-CH")+" QCM":"aucun QCM pour l'instant"}</small></span>`;
+    b.title=(d.sources||[]).map(s=>s.dossier+" : "+s.items).join(" · ")||"Aucune banque";
+    b.onclick=()=>{ETAT.p=p.id;filtrer();dessinerProds();};z.appendChild(b);}
 }
 function filtrer(){
   const d=ETAT.data[ETAT.p]||{items:[]};const c=$("#fCat").value,f=$("#fFmt").value,t=$("#fTxt").value.trim().toLowerCase();
-  const base=(ETAT.ssp&&ETAT.bySsp[ETAT.p])?(ETAT.bySsp[ETAT.p].get(ETAT.ssp)||[]):d.items;
-  let L=base.filter(q=>(!ETAT.ssp||codeSSP(q.ssp)===ETAT.ssp)&&(!c||cat(q)===c)&&(!f||q.format===f)&&(!t||(q.ssp+" "+q.titre+" "+q.vignette+" "+q.question).toLowerCase().includes(t)));
+  let L=d.items.filter(q=>(!ETAT.ssp||codeSSP(q.ssp)===ETAT.ssp)&&(!c||cat(q)===c)&&(!f||q.format===f)&&(!t||(q.ssp+" "+q.titre+" "+q.vignette+" "+q.question).toLowerCase().includes(t)));
   if($("#fAlea").checked)L=L.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
   ETAT.liste=L;ETAT.i=0;afficher();
 }
@@ -175,7 +155,7 @@ addEventListener("vialprog:change",()=>{const q=ETAT.liste[ETAT.i];cumul(q&&code
 const codeSSP=s=>{s=String(s||"").replace(/SSP/i,"").trim().toUpperCase();let m;if((m=s.match(/^([GSFO])(\d)\.(\d{1,2})$/)))return m[1]+m[2]+"."+(+m[3]);if((m=s.match(/^([SFO])(\d)(\d{2})$/)))return m[1]+m[2]+"."+(+m[3]);if((m=s.match(/^G(\d{1,2})$/)))return"G"+(+m[1]);return null;};
 function lireHash(){const parts=decodeURIComponent(location.hash.slice(1).replace(/\+/g," ")).split("&");const o={p:null,q:"",ssp:""};
   for(const x of parts){const i=x.indexOf("=");if(i<0){if(PRODS.some(p=>p.id===x))o.p=x;}else if(x.slice(0,i)==="q")o.q=x.slice(i+1);else if(x.slice(0,i)==="ssp")o.ssp=codeSSP(x.slice(i+1))||"";}return o;}
-async function appliquerHash(){const h=lireHash();ETAT.p=h.p||ETAT.p||"anthropic";ETAT.ssp=h.ssp;$("#fTxt").value=h.q||"";montrerSSP();await dessinerProds();await charger(ETAT.p);await dessinerProds();filtrer();}
+async function appliquerHash(){const h=lireHash();ETAT.p=h.p||ETAT.p||"gemini";ETAT.ssp=h.ssp;$("#fTxt").value=h.q||"";montrerSSP();await dessinerProds();filtrer();}
 function montrerSSP(){const z=$("#fSSP");z.hidden=!ETAT.ssp;if(ETAT.ssp){z.innerHTML=`Filtre SSP : <b>${esc(ETAT.ssp)}</b> <button type="button" title="Retirer le filtre SSP">✕</button>`;z.querySelector("button").onclick=()=>{ETAT.ssp="";montrerSSP();filtrer();};}}
 window.addEventListener("hashchange",appliquerHash);
 (async()=>{await dessinerProds();await appliquerHash();})();
