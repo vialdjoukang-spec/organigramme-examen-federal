@@ -894,8 +894,9 @@ async function selectAtlasDiag(uid) {
     <p style="margin:10px 0 0;font-size:.76rem;color:var(--muted);"><strong>Sources Suisses :</strong> ${(it.sources_suisses||[]).map(s => esc(String(s).replace(/Compendium\s*CH/gi, "AIPS Swissmedic"))).join(" | ") || "Référentiel PROFILES / AIPS Swissmedic"}</p>`;
 
   function buildPatientQuestionsHtml(item, enriched) {
-    if (enriched?.questions_cibles_exactes?.length) {
-      return enriched.questions_cibles_exactes.map(q => {
+    const exactQs = enriched?.questions_cibles_exactes?.length ? enriched.questions_cibles_exactes : (item.A?.questions_patient_exactes?.length ? item.A.questions_patient_exactes : null);
+    if (exactQs) {
+      return exactQs.map(q => {
         const qStr = /«.*»/.test(q) ? q : `« ${String(q).replace(/^[«"\s]+|[»"\s]+$/g, "")}${/\?\s*$/.test(q) ? "" : " ?"} »`;
         return `<div class="asm-q-patient"><b>${highlightInteractive(qStr, item.infobulles)}</b><small>Justification : oriente l'hypothèse ${esc(item.titre)} et discrimine les DD du SSP ${esc(item.ssp_code||"")}.</small></div>`;
       }).join("");

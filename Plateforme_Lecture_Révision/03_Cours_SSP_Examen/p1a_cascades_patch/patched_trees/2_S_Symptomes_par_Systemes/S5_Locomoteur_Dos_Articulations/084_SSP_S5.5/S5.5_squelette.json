@@ -1,0 +1,523 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 84,
+  "code": "S5.5",
+  "titre": "Douleur, brûlure, crampe ou engourdissement des extrémités",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S5_Locomoteur_Dos_Articulations/84_SSP_S5.5_Aud_Neon1/json_S5.5_audité_1X_neon",
+  "regle_or": "Le médecin écarte d'abord l'ischémie aiguë de membre, l'AVC et le syndrome de Guillain-Barré, puis la thrombose proximale et la vascularite, et sépare enfin l'atteinte nerveuse, vasculaire ou fonctionnelle par la topographie des symptômes."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient ressent une douleur, une brûlure, une crampe ou un engourdissement d'un membre.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S5.5 · Symptômes des extrémités",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Les symptômes des extrémités viennent d'un nerf périphérique, d'une racine, du cerveau, d'une artère ou d'une veine.",
+     "si": "Le patient décrit des fourmillements, des brûlures, des crampes, un engourdissement ou une douleur des mains ou des pieds.",
+     "geste": "Le médecin précise la topographie, la rapidité d'installation, les pouls, la faiblesse et la latéralisation, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Un nerf, la moelle, le cerveau ou la circulation sont atteints.",
+      "cascade": "Une distribution en chaussettes désigne les fibres longues, un territoire tronculaire un nerf, une hémicorps le cerveau.",
+      "consequence_cible": "La topographie et la vitesse d'installation orientent la cause."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "L'installation est-elle brutale, latéralisée, ascendante ou avec un membre froid ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Pouls · latéralisation · réflexes · faiblesse ascendante",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un membre froid et sans pouls, un déficit latéralisé ou une faiblesse ascendante aréflexique imposent l'urgence immédiate.",
+     "si": "Les symptômes apparaissent brutalement, touchent un hémicorps, s'accompagnent d'un membre pâle et froid ou d'une faiblesse qui monte.",
+     "geste": "Le médecin palpe les pouls, réalise un examen neurologique rapide, appelle la filière AVC ou vasculaire et mesure la capacité vitale en cas de faiblesse ascendante.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une artère s'occlut ou une auto-immunité attaque les nerfs.",
+      "cascade": "Les nerfs et muscles privés d'oxygène se nécrosent en quelques heures ; la faiblesse peut gagner les muscles respiratoires.",
+      "consequence_cible": "Le délai décide de la récupération."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une ischémie, un AVC, un Guillain-Barré, une thrombose ou une vascularite imposent-ils un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "ischemie",
+     "type": "rouge",
+     "label": "Ischémie aiguë de membre",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un membre froid, pâle et sans pouls d'installation brutale impose l'héparine et la revascularisation.",
+     "si": "Le patient, souvent en fibrillation auriculaire, ressent une douleur brutale d'un membre devenu pâle, froid et sans pouls.",
+     "geste": "Le médecin administre un bolus d'héparine non fractionnée et adresse en chirurgie vasculaire pour embolectomie ou revascularisation.",
+     "src": "Phase_A §10 ; DX.11",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Un embole ou un thrombus occlut l'artère.",
+      "cascade": "Les nerfs et les muscles privés d'oxygène souffrent.",
+      "consequence_cible": "Les troubles sensitifs et moteurs précèdent la nécrose, irréversible après six heures."
+     }
+    },
+    {
+     "id": "avc",
+     "type": "rouge",
+     "label": "AVC ou AIT",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des paresthésies ou une faiblesse brutales d'un hémicorps imposent la filière AVC pour thrombolyse.",
+     "si": "Le patient présente brutalement un engourdissement ou une faiblesse d'un côté du corps, parfois avec trouble du langage.",
+     "geste": "Le médecin appelle la filière AVC, contrôle la glycémie, demande l'imagerie et organise la thrombolyse par altéplase dans les 4 h 30.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une artère cérébrale s'occlut.",
+      "cascade": "Un cœur nécrotique se forme, entouré d'une pénombre récupérable.",
+      "consequence_cible": "La pénombre meurt sans reperfusion ; la thrombolyse la sauve."
+     }
+    },
+    {
+     "id": "gbs",
+     "type": "rouge",
+     "label": "Syndrome de Guillain-Barré",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des paresthésies distales avec faiblesse ascendante et aréflexie imposent l'hospitalisation et la surveillance de la capacité vitale.",
+     "si": "Après une infection, le patient présente des fourmillements des pieds, des douleurs dorsales et une faiblesse qui monte, avec abolition des réflexes.",
+     "geste": "Le médecin hospitalise, mesure la capacité vitale, administre les immunoglobulines IV et prévient la thrombose.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une infection induit des anticorps anti-gangliosides par mimétisme.",
+      "cascade": "Le complément et les macrophages attaquent la myéline ou l'axone.",
+      "consequence_cible": "La conduction s'interrompt et la paralysie ascendante peut atteindre la respiration."
+     }
+    },
+    {
+     "id": "tvp",
+     "type": "rouge",
+     "label": "Thrombose veineuse profonde",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une jambe gonflée et douloureuse avec facteur de risque impose l'écho-Doppler et l'anticoagulation.",
+     "si": "Le mollet ou la cuisse gonflent et font mal après une immobilisation, une chirurgie, un cancer ou sous œstrogènes.",
+     "geste": "Le médecin confirme par écho-Doppler et débute rivaroxaban ou apixaban, ou l'énoxaparine en cas de grossesse ou de cancer digestif.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La stase, la lésion endothéliale et l'hypercoagulabilité s'associent.",
+      "cascade": "Le caillot naît dans les poches valvulaires profondes.",
+      "consequence_cible": "Il s'étend vers les veines proximales et menace d'embolie."
+     }
+    },
+    {
+     "id": "vascularite",
+     "type": "rouge",
+     "label": "Vascularite nécrosante",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Des déficits nerveux asymétriques successifs avec signes systémiques imposent le bilan de vascularite et la corticothérapie.",
+     "si": "Le patient présente des engourdissements et faiblesses dans des territoires nerveux différents, avec fièvre, amaigrissement ou asthme.",
+     "geste": "Le médecin dose ANCA, éosinophiles et créatinine, recherche hématurie et hémoptysie, puis administre méthylprednisolone et rituximab ou cyclophosphamide.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une nécrose fibrinoïde touche les artérioles des nerfs.",
+      "cascade": "Les vasa nervorum s'occluent.",
+      "consequence_cible": "Chaque nerf atteint s'ischémie, d'où une mononévrite multiple."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Neuropathies",
+   "question": "Une atteinte nerveuse diffuse ou tronculaire explique-t-elle les symptômes ?",
+   "noeuds": [
+    {
+     "id": "diabete",
+     "type": "profil",
+     "label": "Polyneuropathie diabétique",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des brûlures en chaussettes chez un diabétique signent la polyneuropathie, après exclusion d'une carence en B12.",
+     "si": "Un diabétique ressent brûlures, fourmillements et engourdissement des pieds, souvent la nuit.",
+     "geste": "Le médecin optimise la glycémie, dose la vitamine B12, examine les pieds et prescrit la prégabaline, la duloxétine ou l'amitriptyline.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'hyperglycémie active la voie des polyols et le stress oxydatif.",
+      "cascade": "Les vasa nervorum s'altèrent.",
+      "consequence_cible": "Les fibres les plus longues souffrent en premier, d'où la distribution en chaussettes."
+     }
+    },
+    {
+     "id": "alcool",
+     "type": "profil",
+     "label": "Polyneuropathie alcoolique ou carentielle",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une polyneuropathie chez un alcoolique impose la thiamine avant tout glucose.",
+     "si": "Un patient alcoolique ou dénutri présente des paresthésies des pieds, parfois une ataxie ou une confusion.",
+     "geste": "Le médecin administre la thiamine IV avant tout glucose en cas de suspicion de Wernicke, corrige la vitamine B12 et accompagne l'abstinence.",
+     "src": "Phase_A §10 ; DX.4",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'éthanol altère le transport axonal et la carence en vitamines B s'installe.",
+      "cascade": "La thiamine manque au métabolisme énergétique nerveux.",
+      "consequence_cible": "Les fibres longues dégénèrent ; un apport glucosé seul précipite l'encéphalopathie de Wernicke."
+     }
+    },
+    {
+     "id": "pidc",
+     "type": "profil",
+     "label": "Polyneuropathie inflammatoire chronique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une faiblesse proximale et distale progressive sur plus de huit semaines avec aréflexie oriente vers une PIDC.",
+     "si": "Le patient présente une faiblesse et des troubles sensitifs symétriques, proximaux et distaux, qui progressent depuis plus de deux mois.",
+     "geste": "Le médecin demande l'ENMG et la ponction lombaire, puis prescrit les immunoglobulines IV.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des macrophages et des anticorps attaquent la myéline.",
+      "cascade": "La conduction saltatoire se bloque.",
+      "consequence_cible": "Les vitesses ralentissent et la faiblesse progresse."
+     }
+    },
+    {
+     "id": "carpien",
+     "type": "profil",
+     "label": "Syndrome du canal carpien",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des paresthésies nocturnes des trois premiers doigts signent le canal carpien.",
+     "si": "Le patient se réveille la nuit avec des fourmillements du pouce, de l'index et du majeur, soulagés en secouant la main.",
+     "geste": "Le médecin prescrit une attelle nocturne, propose une infiltration, puis la neurolyse en cas de déficit ou d'échec.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La pression monte dans le canal carpien.",
+      "cascade": "La stase veineuse provoque une ischémie du nerf médian.",
+      "consequence_cible": "Les paresthésies nocturnes apparaissent ; la compression prolongée démyélinise."
+     }
+    },
+    {
+     "id": "ulnaire",
+     "type": "profil",
+     "label": "Neuropathie ulnaire au coude",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des paresthésies du quatrième et du cinquième doigt aggravées en flexion du coude orientent vers le nerf ulnaire.",
+     "si": "Le patient ressent des fourmillements des deux derniers doigts, surtout coude fléchi ou en appui.",
+     "geste": "Le médecin conseille d'éviter l'appui et la flexion prolongée, prescrit une orthèse nocturne et adresse pour neurolyse en cas d'amyotrophie.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "La flexion réduit de moitié le volume du tunnel cubital.",
+      "cascade": "Le nerf s'étire et se comprime.",
+      "consequence_cible": "L'ischémie provoque œdème, puis démyélinisation et perte axonale."
+     }
+    },
+    {
+     "id": "defile",
+     "type": "profil",
+     "label": "Syndrome du défilé thoraco-brachial",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des paresthésies du bras aggravées bras levés font rechercher un défilé thoraco-brachial.",
+     "si": "Le patient ressent des paresthésies et une fatigue du bras lors des activités bras levés.",
+     "geste": "Le médecin prescrit la physiothérapie d'ouverture thoracique et adresse en urgence en cas de thrombose axillo-sous-clavière.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Une côte cervicale ou une bande fibreuse rétrécissent le défilé.",
+      "cascade": "Les scalènes et la posture réduisent encore l'espace.",
+      "consequence_cible": "Le plexus, l'artère ou la veine se compriment lors de l'élévation du bras."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Causes vasculaires et fonctionnelles",
+   "question": "Une cause vasculaire chronique ou fonctionnelle explique-t-elle les symptômes ?",
+   "noeuds": [
+    {
+     "id": "raynaud",
+     "type": "profil",
+     "label": "Phénomène de Raynaud",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des doigts blancs puis bleus au froid relèvent de la protection thermique ; une nécrose ou un début tardif imposent la capillaroscopie.",
+     "si": "Les doigts deviennent blancs puis bleus et rouges au froid ou au stress.",
+     "geste": "Le médecin conseille la protection du froid, prescrit la nifédipine si nécessaire et recherche une sclérodermie par capillaroscopie et anticorps.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les récepteurs alpha-2-adrénergiques des artères digitales réagissent trop.",
+      "cascade": "Dans la sclérodermie, l'endothélium se fibrose.",
+      "consequence_cible": "Le vasospasme ou l'occlusion provoquent l'ischémie digitale."
+     }
+    },
+    {
+     "id": "erythromelalgie",
+     "type": "profil",
+     "label": "Érythromélalgie",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des extrémités rouges, chaudes et brûlantes soulagées par le froid font rechercher un syndrome myéloprolifératif.",
+     "si": "Le patient présente des pieds ou des mains rouges, chauds et brûlants, soulagés par le froid.",
+     "geste": "Le médecin dose la numération et recherche une thrombocytémie, prescrit l'aspirine dans la forme secondaire et déconseille l'immersion glacée.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les canaux NaV1.7 des nocicepteurs deviennent hyperexcitables.",
+      "cascade": "Les shunts artério-veineux s'ouvrent à la chaleur.",
+      "consequence_cible": "La rougeur et la brûlure apparaissent ; l'immersion glacée crée des ulcères."
+     }
+    },
+    {
+     "id": "veineuse",
+     "type": "profil",
+     "label": "Insuffisance veineuse chronique",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Des jambes lourdes le soir avec crampes nocturnes et œdème relèvent de la compression.",
+     "si": "Le patient ressent des jambes lourdes le soir, des crampes nocturnes et un œdème des chevilles.",
+     "geste": "Le médecin prescrit des bas de compression de classe II et adresse pour traitement du reflux saphénien.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Les valvules veineuses deviennent incompétentes.",
+      "cascade": "La pression veineuse reste élevée à la marche.",
+      "consequence_cible": "L'œdème et l'inflammation cutanée s'installent."
+     }
+    },
+    {
+     "id": "sjsr",
+     "type": "profil",
+     "label": "Syndrome des jambes sans repos",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Un besoin de bouger les jambes le soir au repos, soulagé par le mouvement, fait doser la ferritine.",
+     "si": "Le patient ressent le soir des sensations désagréables dans les jambes qui l'obligent à bouger.",
+     "geste": "Le médecin dose la ferritine, corrige un déficit en fer, revoit les médicaments aggravants et prescrit la prégabaline.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Le cerveau manque de fer.",
+      "cascade": "La tyrosine hydroxylase et la voie dopaminergique fonctionnent moins.",
+      "consequence_cible": "Le tonus dopaminergique nocturne baisse et les symptômes apparaissent le soir."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "examen neurologique normal"
+  },
+  {
+   "de": "ischemie",
+   "vers": "avc",
+   "type": "transverse",
+   "label": "fibrillation auriculaire"
+  },
+  {
+   "de": "gbs",
+   "vers": "pidc",
+   "type": "transverse",
+   "label": "plus de 8 semaines"
+  },
+  {
+   "de": "vascularite",
+   "vers": "diabete",
+   "type": "transverse",
+   "label": "asymétrique ou symétrique"
+  },
+  {
+   "de": "tvp",
+   "vers": "veineuse",
+   "type": "transverse",
+   "label": "jambe gonflée"
+  },
+  {
+   "de": "diabete",
+   "vers": "alcool",
+   "type": "transverse",
+   "label": "vitamine B12"
+  },
+  {
+   "de": "carpien",
+   "vers": "ulnaire",
+   "type": "transverse",
+   "label": "territoire tronculaire"
+  },
+  {
+   "de": "defile",
+   "vers": "tvp",
+   "type": "retour",
+   "label": "thrombose axillaire"
+  },
+  {
+   "de": "raynaud",
+   "vers": "erythromelalgie",
+   "type": "transverse",
+   "label": "froid ou chaleur"
+  },
+  {
+   "de": "sjsr",
+   "vers": "alcool",
+   "type": "transverse",
+   "label": "neuropathie associée"
+  },
+  {
+   "de": "raynaud",
+   "vers": "ischemie",
+   "type": "retour",
+   "label": "nécrose digitale"
+  }
+ ]
+}

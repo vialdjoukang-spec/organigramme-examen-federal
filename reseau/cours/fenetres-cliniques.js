@@ -14,8 +14,261 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
 
-  const VERSION = "1.0.0";
+  const VERSION = "1.1.0";
   const COULEUR_ANNOTATION = "#b00020";
+
+  let _imagerieIndex = null;
+  let _imageriePromise = null;
+
+  function setImagerieIndex(idx) {
+    _imagerieIndex = idx && typeof idx === "object" ? idx : null;
+    return _imagerieIndex;
+  }
+
+  function getImagerieIndex() {
+    return _imagerieIndex;
+  }
+
+  function chargerImagerieIndex(url) {
+    if (_imagerieIndex) return Promise.resolve(_imagerieIndex);
+    if (_imageriePromise) return _imageriePromise;
+    if (typeof fetch !== "function") return Promise.resolve(null);
+    const targetUrl = url || "imagerie_ssp_index.json";
+    _imageriePromise = fetch(targetUrl)
+      .then(function (r) {
+        if (!r || !r.ok) return null;
+        return r.json();
+      })
+      .then(function (data) {
+        if (data && typeof data === "object" && data.ssp) {
+          _imagerieIndex = data;
+          return _imagerieIndex;
+        }
+        return null;
+      })
+      .catch(function () {
+        return null;
+      });
+    return _imageriePromise;
+  }
+
+  const STOPWORDS_FR = new Set([
+    "avec", "sans", "pour", "dans", "chez", "plus", "sous", "entre",
+    "aigu", "aigue", "chronique", "syndrome", "maladie", "trouble", "phase"
+  ]);
+
+  function tokenizeDiag(text) {
+    return normText(text)
+      .replace(/[^a-z0-9]+/g, " ")
+      .split(/\s+/)
+      .filter(function (w) { return w.length >= 4 && !STOPWORDS_FR.has(w); });
+  }
+
+  function scoreImagerieMatch(textHaystack, diagTokens, diagNorm, hasUrl, hasReperes, isExactPair, hasNormUrl) {
+    const hay = normText(textHaystack);
+    let score = 0;
+    if (diagNorm && diagNorm.length >= 5 && hay.includes(diagNorm)) score += 30;
+    for (const tok of diagTokens) {
+      if (hay.includes(tok)) score += 10;
+    }
+    if (hasUrl) score += 8;
+    if (hasReperes) score += 6;
+    if (isExactPair) score += 4;
+    if (hasNormUrl) score += 3;
+    return score;
+  }
+
+  function getSspImagerieEntry(d) {
+    if (!_imagerieIndex || !_imagerieIndex.ssp) return null;
+    const code = String((d && d.meta && d.meta.code_profiles) || "").trim();
+    if (!code) return null;
+    return _imagerieIndex.ssp[code] || null;
+  }
+
+  function selectBestLesionForFiche(d) {
+    const entry = getSspImagerieEntry(d);
+    const list = (entry && entry.lesions_ippa) || [];
+    if (!list.length) return null;
+    const titreDiag = String((d && d.meta && d.meta.titre) || "").split(" — ")[0].trim();
+    const diagNorm = normText(titreDiag);
+    const diagTokens = tokenizeDiag(titreDiag);
+    let best = list[0];
+    let bestScore = -1;
+    for (const item of list) {
+      const hay = (item.titre || "") + " " + ((item.diagnostics || []).join(" "));
+      const sc = scoreImagerieMatch(hay, diagTokens, diagNorm, Boolean(item.url), false, false, false);
+      if (sc > bestScore) {
+        bestScore = sc;
+        best = item;
+      }
+    }
+    return best;
+  }
+
+  function selectRankedPairsForFiche(d) {
+    const entry = getSspImagerieEntry(d);
+    const list = (entry && entry.paires_imagerie) || [];
+    if (!list.length) return [];
+    const titreDiag = String((d && d.meta && d.meta.titre) || "").split(" — ")[0].trim();
+    const diagNorm = normText(titreDiag);
+    const diagTokens = tokenizeDiag(titreDiag);
+    return list
+      .map(function (pair, idx) {
+        const patho = pair.patho || {};
+        const norm = pair.normal || {};
+        const hay = (patho.titre || "") + " " + ((patho.diagnostics || []).join(" ")) + " " + (pair.modalite || "");
+        const sc = scoreImagerieMatch(
+          hay,
+          diagTokens,
+          diagNorm,
+          Boolean(patho.url),
+          Boolean(pair.reperes && pair.reperes.length),
+          pair.type_pair === "exact_pair_id",
+          Boolean(norm.url)
+        );
+        return { pair: pair, score: sc, idx: idx };
+      })
+      .sort(function (a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.idx - b.idx;
+      })
+      .map(function (x) { return x.pair; });
+  }
+
+  function pairToEntrainementVisuel(pair, fallbackTitre) {
+    const norm = (pair && pair.normal) || {};
+    const patho = (pair && pair.patho) || {};
+    const reps = Array.isArray(pair && pair.reperes) ? pair.reperes : [];
+    const lect = Array.isArray(pair && pair.lecture_guidee) && pair.lecture_guidee.length
+      ? pair.lecture_guidee
+      : [
+          "1. Vérifier la qualité technique et la symétrie globale par rapport au cliché normal.",
+          "2. Identifier le signe direct principal puis les signes indirects / complications.",
+          "3. Confronter l'image à la probabilité clinique pré-test avant de décider la suite."
+        ];
+    const diagAttendu =
+      (Array.isArray(patho.diagnostics) && patho.diagnostics.length
+        ? patho.diagnostics.join(" · ")
+        : patho.titre) || fallbackTitre || "Corrélation radio-clinique";
+
+    return {
+      couleur_annotation: COULEUR_ANNOTATION,
+      pair_id: pair.pair_id || pair.id || "",
+      modalite_cliche: pair.modalite || "Imagerie",
+      cliche_normal: {
+        src: norm.url || "",
+        local_ref: norm.local_ref || "",
+        titre: norm.titre || "Cliché normal de référence",
+        legende: norm.legende || "Référence anatomique saine à comparer point par point avant toute conclusion.",
+        source: norm.source || "Banque normale Comité 4"
+      },
+      cliche_pathologique_brut: {
+        src: patho.url || "",
+        local_ref: patho.local_ref || "",
+        titre: patho.titre || "Cliché pathologique — observation libre",
+        legende_neutre: "Observer d'abord systématiquement sans annotation puis cliquer sur « Observer puis voir l'annotation ».",
+        source: patho.source || "Banque imagerie Comité 4"
+      },
+      cliche_pathologique_annote: {
+        reperes: reps
+      },
+      lecture_guidee: lect,
+      diagnostic_attendu: diagAttendu
+    };
+  }
+
+  function enrichirIPPAAvecIndex(ippa, d) {
+    const lesion = selectBestLesionForFiche(d);
+    if (!lesion || !ippa || !ippa.onglets) return ippa;
+    const ongs = ippa.onglets;
+    // Ne pas écraser une URL de lésion déjà renseignée dans la fiche
+    for (const k of Object.keys(ongs)) {
+      if (ongs[k] && ongs[k].image_lesion && ongs[k].image_lesion.src) return ippa;
+    }
+    let targetKey = lesion.temps_ippa === "manoeuvres_speciales" ? "manoeuvres_speciales" : "inspection";
+    if (!ongs[targetKey] || ongs[targetKey].non_discriminant) {
+      if (ongs.inspection && !ongs.inspection.non_discriminant) {
+        targetKey = "inspection";
+      } else {
+        ongs[targetKey] = Object.assign(
+          {
+            titre_onglet: targetKey === "manoeuvres_speciales" ? "5. Manœuvres spéciales" : "1. Inspection",
+            non_discriminant: false,
+            positionnement_patient: "Positionnement adapté et exposition respectueuse pour l'observation de la lésion.",
+            geste_semiologique: "Observation systématique de la lésion clinique et comparaison bilatérale.",
+            signes_positifs: [{ signe: lesion.titre }],
+            signes_negatifs: [{ signe: "Absence de signe de gravité locale ou de surinfection." }],
+            pieges: ["Toujours corréler l'aspect visuel à l'anamnèse complète."]
+          },
+          ongs[targetKey] || {},
+          { non_discriminant: false }
+        );
+      }
+    }
+    ongs[targetKey].image_lesion = {
+      src: lesion.url || "",
+      local_ref: lesion.local_ref || "",
+      comite4_id: lesion.id || "",
+      legende: lesion.titre || "Photographie clinique de la lésion",
+      repere: (lesion.diagnostics || []).slice(0, 2).join(" · "),
+      source: lesion.source || lesion.licence || "Banque Comité 4"
+    };
+    return ippa;
+  }
+
+  function enrichirExplorationsAvecIndex(explorations, d) {
+    const rankedPairs = selectRankedPairsForFiche(d);
+    if (!rankedPairs.length || !explorations) return explorations;
+    const modalites = Array.isArray(explorations.fenetres_modalites) ? explorations.fenetres_modalites : [];
+    explorations.fenetres_modalites = modalites;
+
+    let imgMod = modalites.find(function (m) { return m.type_modalite === "imagerie"; });
+    const fallbackTitre = String((d && d.meta && d.meta.titre) || "Corrélation radio-clinique");
+
+    if (!imgMod) {
+      imgMod = {
+        id: "synth-imagerie",
+        titre: "Imagerie & Morphologie comparée",
+        type_modalite: "imagerie",
+        mots_cles: ["radiographie", "scanner", "CT", "IRM", "échographie", "imagerie", "endoscopie"],
+        imagerie: {
+          indication_hierarchie: "Choix guidé par la hiérarchie 1re intention → Gold standard → 2e/3e intention (Smarter Medicine CH).",
+          technique_semiologie: "Lecture systématique plan par plan en comparant systématiquement au cliché normal de référence.",
+          syndromes_radiologiques: [
+            {
+              syndrome: "Orientation morphologique du SSP",
+              signes: "Identifier les signes directs puis indirects en corrélation avec l'anamnèse et le status.",
+              etiologies: fallbackTitre
+            }
+          ],
+          entrainement_visuel_compare: {}
+        }
+      };
+      modalites.push(imgMod);
+    }
+
+    imgMod.imagerie = imgMod.imagerie || {};
+    const evExist = imgMod.imagerie.entrainement_visuel_compare || {};
+    const hasExistingSrc = Boolean(evExist.cliche_pathologique_brut && evExist.cliche_pathologique_brut.src);
+
+    if (!hasExistingSrc) {
+      const generatedEv = pairToEntrainementVisuel(rankedPairs[0], fallbackTitre);
+      // Conserver d'éventuels repères natifs si la paire choisie n'en a pas
+      if (
+        (!generatedEv.cliche_pathologique_annote.reperes || !generatedEv.cliche_pathologique_annote.reperes.length) &&
+        evExist.cliche_pathologique_annote &&
+        Array.isArray(evExist.cliche_pathologique_annote.reperes) &&
+        evExist.cliche_pathologique_annote.reperes.length &&
+        explorations._source === "natif"
+      ) {
+        generatedEv.cliche_pathologique_annote.reperes = evExist.cliche_pathologique_annote.reperes;
+      }
+      imgMod.imagerie.entrainement_visuel_compare = generatedEv;
+    }
+
+    imgMod.imagerie.paires_disponibles = rankedPairs.slice(0, 15);
+    return explorations;
+  }
 
   const IPPA_ORDRE = [
     { cle: "inspection", label: "1. Inspection" },
@@ -218,7 +471,9 @@
   function synthetiserIPPA(d) {
     const natif = d && d.fenetres_cliniques && d.fenetres_cliniques.examen_physique_ippa;
     if (natif && natif.onglets) {
-      return Object.assign({ _source: "natif" }, natif);
+      const cloneNatif = JSON.parse(JSON.stringify(natif));
+      cloneNatif._source = "natif";
+      return enrichirIPPAAvecIndex(cloneNatif, d);
     }
 
     const s5 = findSection(d, [5], ["examen physique", "status"]);
@@ -291,17 +546,22 @@
       }
     }
 
-    return {
-      _source: "synthese",
-      resume_synthetique: (s5 && s5.titre) || "Examen physique structuré IPPA + Manœuvres",
-      onglets: onglets
-    };
+    return enrichirIPPAAvecIndex(
+      {
+        _source: "synthese",
+        resume_synthetique: (s5 && s5.titre) || "Examen physique structuré IPPA + Manœuvres",
+        onglets: onglets
+      },
+      d
+    );
   }
 
   function synthetiserExplorations(d) {
     const natif = d && d.fenetres_cliniques && d.fenetres_cliniques.explorations_paracliniques;
     if (natif && typeof natif === "object") {
-      return Object.assign({ _source: "natif" }, natif);
+      const cloneNatif = JSON.parse(JSON.stringify(natif));
+      cloneNatif._source = "natif";
+      return enrichirExplorationsAvecIndex(cloneNatif, d);
     }
 
     const s9 = findSection(d, [9], ["examen", "complementaire", "paraclinique", "bilan"]);
@@ -421,19 +681,22 @@
       });
     }
 
-    return {
-      _source: "synthese",
-      visees_bilan: {
-        diagnostique: {
-          premiere_intention: prem.length ? prem : [{ examen: "Bilan de 1re intention", critere_recherche: "Voir Section 9 (Examens complémentaires)." }],
-          gold_standard: gold,
-          alternatives_2e_3e_intention: alts
+    return enrichirExplorationsAvecIndex(
+      {
+        _source: "synthese",
+        visees_bilan: {
+          diagnostique: {
+            premiere_intention: prem.length ? prem : [{ examen: "Bilan de 1re intention", critere_recherche: "Voir Section 9 (Examens complémentaires)." }],
+            gold_standard: gold,
+            alternatives_2e_3e_intention: alts
+          },
+          retentissement: retent,
+          complications: compl
         },
-        retentissement: retent,
-        complications: compl
+        fenetres_modalites: modalites
       },
-      fenetres_modalites: modalites
-    };
+      d
+    );
   }
 
   function synthetiserPEC(d) {
@@ -704,11 +967,19 @@
         : "";
 
       let imgHtml = "";
-      if (o.image_lesion && (o.image_lesion.src || o.image_lesion.legende)) {
+      if (o.image_lesion && (o.image_lesion.src || o.image_lesion.legende || o.image_lesion.local_ref)) {
         const im = o.image_lesion;
+        const placeholderText =
+          "Photographie clinique (Comité 4)" +
+          (im.comite4_id ? " · ID " + esc(im.comite4_id) : "") +
+          (im.local_ref ? "<br><small>Référence locale : " + esc(im.local_ref) + "</small>" : "");
         imgHtml = `<div class="fc-lesion-box">
           <span class="fc-lbl">Photographie clinique de la lésion</span>
-          ${im.src ? `<img class="fc-clin-img" src="${esc(im.src)}" alt="${esc(im.legende || "Lésion clinique")}" loading="lazy">` : `<div class="fc-img-placeholder">Emplacement photographie clinique (Comité 4)${im.comite4_id ? " · ID " + esc(im.comite4_id) : ""}</div>`}
+          ${
+            im.src
+              ? `<img class="fc-clin-img" src="${esc(im.src)}" alt="${esc(im.legende || "Lésion clinique")}" loading="lazy" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.removeAttribute('hidden');"><div class="fc-img-placeholder" hidden>${placeholderText}</div>`
+              : `<div class="fc-img-placeholder">${placeholderText}</div>`
+          }
           <p class="fc-legende">${esc(im.legende || "")}${im.repere ? ` <b>Repère :</b> ${esc(im.repere)}` : ""}</p>
           ${im.source ? `<small class="fc-src-img">Source : ${esc(im.source)}</small>` : ""}
         </div>`;
@@ -815,7 +1086,7 @@
     return `left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;width:${width.toFixed(1)}%;height:${height.toFixed(1)}%;border-radius:${radius};`;
   }
 
-  function renderModaliteModal(mod) {
+  function renderModaliteModal(mod, selectedPairIdx) {
     const type = mod.type_modalite || "fonctionnel";
 
     if (type === "fonctionnel") {
@@ -873,13 +1144,40 @@
       })
       .join("") || "<p>Aucun syndrome radiologique renseigné.</p>";
 
-    const ev = im.entrainement_visuel_compare || {};
+    const pairesDisp = Array.isArray(im.paires_disponibles) ? im.paires_disponibles : [];
+    const activePairIdx =
+      typeof selectedPairIdx === "number" && selectedPairIdx >= 0 && selectedPairIdx < pairesDisp.length
+        ? selectedPairIdx
+        : 0;
+    const ev =
+      typeof selectedPairIdx === "number" && pairesDisp[activePairIdx]
+        ? pairToEntrainementVisuel(pairesDisp[activePairIdx], mod.titre)
+        : im.entrainement_visuel_compare || {};
     const cNorm = ev.cliche_normal || {};
     const cBrut = ev.cliche_pathologique_brut || {};
     const cAnn = ev.cliche_pathologique_annote || {};
     const reperes = cAnn.reperes || [];
     const lesions = ev.lesions || [];
     const lecture = ev.lecture_guidee || [];
+
+    const pairPickerHtml =
+      pairesDisp.length > 1
+        ? `<div class="fc-pair-picker">
+            <label for="fc-pair-sel"><b>Cas d'imagerie du SSP (${pairesDisp.length} paires disponibles) :</b></label>
+            <select id="fc-pair-sel" class="fc-pair-select" data-fc-pair-select>
+              ${pairesDisp
+                .map(function (p, i) {
+                  const tagAnnot = p.reperes && p.reperes.length ? " [Annoté " + p.reperes.length + " repères]" : "";
+                  const lbl = (p.modalite || "Imagerie") + " — " + ((p.patho && p.patho.titre) || p.id || "Cas " + (i + 1)) + tagAnnot;
+                  return `<option value="${i}"${i === activePairIdx ? " selected" : ""}>${esc(lbl.slice(0, 115))}</option>`;
+                })
+                .join("")}
+            </select>
+          </div>`
+        : "";
+
+    const normPlaceholder = `Cliché normal de référence<br><small>${esc(cNorm.local_ref || cNorm.source || "Banque Comité 4")}</small>`;
+    const pathoPlaceholder = `Cliché pathologique brut<br><small>${esc(cBrut.local_ref || cBrut.source || "Banque Comité 4")}</small>`;
 
     const overlaysHtml = reperes
       .map(function (rep) {
@@ -906,6 +1204,7 @@
       : "";
 
     const tabCompare = `
+      ${pairPickerHtml}
       <div class="fc-compare-head">
         <p><b>Auto-exercice comparé :</b> observez d'abord le cliché pathologique <b>non annoté</b> à droite en le comparant au cliché sain à gauche, puis cliquez sur le bouton ci-dessous pour révéler les repères en trait interrompu rouge (<code>#b00020</code>).</p>
         <button type="button" class="fc-btn-annot" data-fc-toggle-annot aria-pressed="false" data-src-brut="${esc(cBrut.src || "")}" data-src-annote="${esc(cAnn.src || cBrut.src || "")}">👁 Observer puis voir l'annotation</button>
@@ -914,7 +1213,11 @@
         <figure class="fc-cliche-card">
           <figcaption><b>Cliché Normal / Sain</b> — ${esc(cNorm.titre || "Référence saine")}</figcaption>
           <div class="fc-cliche-frame">
-            ${cNorm.src ? `<img src="${esc(cNorm.src)}" alt="${esc(cNorm.titre || "Cliché normal")}" loading="lazy">` : `<div class="fc-img-placeholder fc-img-dark">Cliché normal de référence<br><small>${esc(cNorm.source || "Banque Comité 4")}</small></div>`}
+            ${
+              cNorm.src
+                ? `<img src="${esc(cNorm.src)}" alt="${esc(cNorm.titre || "Cliché normal")}" loading="lazy" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.removeAttribute('hidden');"><div class="fc-img-placeholder fc-img-dark" hidden>${normPlaceholder}</div>`
+                : `<div class="fc-img-placeholder fc-img-dark">${normPlaceholder}</div>`
+            }
           </div>
           <p class="fc-legende">${esc(cNorm.legende || "")}</p>
           ${cNorm.source ? `<small class="fc-src-img">Source : ${esc(cNorm.source)}</small>` : ""}
@@ -922,7 +1225,11 @@
         <figure class="fc-cliche-card fc-cliche-patho" data-fc-patho-box>
           <figcaption><b>Cliché Pathologique</b> — <span data-fc-patho-state>Non annoté (auto-exercice)</span></figcaption>
           <div class="fc-cliche-frame fc-overlay-host">
-            ${cBrut.src ? `<img data-fc-patho-img src="${esc(cBrut.src)}" alt="${esc(cBrut.titre || "Cliché pathologique")}" loading="lazy">` : `<div class="fc-img-placeholder fc-img-dark">Cliché pathologique brut<br><small>${esc(cBrut.source || "Banque Comité 4")}</small></div>`}
+            ${
+              cBrut.src
+                ? `<img data-fc-patho-img src="${esc(cBrut.src)}" alt="${esc(cBrut.titre || "Cliché pathologique")}" loading="lazy" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.removeAttribute('hidden');"><div class="fc-img-placeholder fc-img-dark" hidden>${pathoPlaceholder}</div>`
+                : `<div class="fc-img-placeholder fc-img-dark">${pathoPlaceholder}</div>`
+            }
             <div class="fc-overlay-layer" data-fc-overlay hidden>${overlaysHtml}</div>
           </div>
           <p class="fc-legende">${esc(cBrut.legende_neutre || "")}</p>
@@ -1139,6 +1446,8 @@ dialog.fc-dlg::backdrop{background:rgba(11,18,32,.62);backdrop-filter:blur(3px)}
 .fc-empty{text-align:center;padding:28px 18px;background:#f7f9fc;border:1px dashed var(--bord);border-radius:16px;color:#4b5d6e}
 .fc-lesion-box{margin-top:12px;padding:12px;border:1px solid var(--bord);border-radius:14px;background:#f9fbfe}
 .fc-clin-img{max-width:100%;max-height:260px;border-radius:10px;display:block;margin:6px auto;border:1px solid var(--bord)}
+.fc-pair-picker{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px;padding:8px 12px;background:#fff;border:1px solid var(--pale2);border-radius:12px;font-size:13.5px}
+.fc-pair-select{flex:1;min-width:220px;font:700 13.5px var(--titre);color:var(--noir);background:#f9fbfe;border:1px solid var(--bord);border-radius:9px;padding:6px 10px}
 .fc-compare-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;padding:10px 14px;background:#f5f8fc;border:1px solid var(--bord);border-radius:14px}
 .fc-compare-head p{margin:0;flex:1;min-width:220px;font-size:14px;text-align:left}
 .fc-btn-annot{font:800 14px var(--titre);color:#fff;background:#b00020;border:2px solid #8a0018;border-radius:12px;padding:9px 15px;cursor:pointer;box-shadow:0 4px 12px -4px rgba(176,0,32,.55);transition:transform .12s,background .12s}
@@ -1193,7 +1502,7 @@ dialog.fc-dlg::backdrop{background:rgba(11,18,32,.62);backdrop-filter:blur(3px)}
     return dlg;
   }
 
-  function bindDialogInteractions(dlg, modele, ficheKey) {
+  function bindDialogInteractions(dlg, modele, ficheKey, currentMod) {
     const closeBtn = dlg.querySelector(".fc-close");
     if (closeBtn) closeBtn.onclick = () => dlg.close();
 
@@ -1264,6 +1573,15 @@ dialog.fc-dlg::backdrop{background:rgba(11,18,32,.62);backdrop-filter:blur(3px)}
       };
     }
 
+    // Sélecteur de paire d'imagerie multi-cas du SSP (#19)
+    const pairSel = dlg.querySelector("[data-fc-pair-select]");
+    if (pairSel && currentMod) {
+      pairSel.onchange = function () {
+        const nextIdx = Number(pairSel.value) || 0;
+        ouvrirModalite(currentMod, modele, ficheKey, nextIdx, 3);
+      };
+    }
+
     // Boutons internes ouvrant une fenêtre de modalité depuis le bilan par But
     dlg.querySelectorAll("[data-fc-open-mod]").forEach(function (btn) {
       btn.onclick = function () {
@@ -1289,16 +1607,23 @@ dialog.fc-dlg::backdrop{background:rgba(11,18,32,.62);backdrop-filter:blur(3px)}
     }
   }
 
-  function openModal(html, modele, ficheKey) {
+  function openModal(html, modele, ficheKey, currentMod, initialTabIdx) {
     const dlg = getOrCreateDialog();
     dlg.innerHTML = html;
-    bindDialogInteractions(dlg, modele, ficheKey);
-    if (typeof dlg.showModal === "function") dlg.showModal();
-    else dlg.setAttribute("open", "");
+    bindDialogInteractions(dlg, modele, ficheKey, currentMod);
+    if (typeof initialTabIdx === "number" && initialTabIdx > 0) {
+      const targetTab = dlg.querySelector('[data-fc-tab="' + initialTabIdx + '"]');
+      if (targetTab) targetTab.click();
+    }
+    if (typeof dlg.showModal === "function") {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute("open", "");
+    }
   }
 
-  function ouvrirModalite(mod, modele, ficheKey) {
-    openModal(renderModaliteModal(mod), modele, ficheKey);
+  function ouvrirModalite(mod, modele, ficheKey, selectedPairIdx, initialTabIdx) {
+    openModal(renderModaliteModal(mod, selectedPairIdx), modele, ficheKey, mod, initialTabIdx);
   }
 
   function linkExamTermsInSection(secEl, modalites, onOpen) {
@@ -1354,6 +1679,16 @@ dialog.fc-dlg::backdrop{background:rgba(11,18,32,.62);backdrop-filter:blur(3px)}
 
     const modele = preparerModele(d);
     const ficheKey = ((d.meta && d.meta.code_profiles) || "SSP") + "_" + ((fi && fi.id) || "fiche");
+
+    // Chargement non bloquant de l'index imagerie Comité 4 (cache singleton)
+    if (!_imagerieIndex) {
+      chargerImagerieIndex().then(function (idx) {
+        if (!idx) return;
+        const fresh = preparerModele(d);
+        modele.ippa = fresh.ippa;
+        modele.explorations = fresh.explorations;
+      });
+    }
 
     // 1) Hub discret sous l'en-tête .ent
     const ent = art.querySelector(".ent");
@@ -1421,9 +1756,17 @@ dialog.fc-dlg::backdrop{background:rgba(11,18,32,.62);backdrop-filter:blur(3px)}
       if (h2) h2.insertAdjacentElement("afterend", b9);
       b9.querySelector("[data-fc-open-but]").onclick = () => openModal(renderBilanParButModal(modele.explorations), modele, ficheKey);
       b9.querySelectorAll("[data-fc-mod-idx]").forEach((btn) => {
-        btn.onclick = () => ouvrirModalite(mods[Number(btn.dataset.fcModIdx)], modele, ficheKey);
+        btn.onclick = () => {
+          const curMods = (modele.explorations && modele.explorations.fenetres_modalites) || mods;
+          const target = curMods[Number(btn.dataset.fcModIdx)] || mods[Number(btn.dataset.fcModIdx)];
+          if (target) ouvrirModalite(target, modele, ficheKey);
+        };
       });
-      linkExamTermsInSection(s9El, mods, (mod) => ouvrirModalite(mod, modele, ficheKey));
+      linkExamTermsInSection(s9El, mods, (mod) => {
+        const curMods = (modele.explorations && modele.explorations.fenetres_modalites) || mods;
+        const live = curMods.find((m) => m.id === mod.id) || mod;
+        ouvrirModalite(live, modele, ficheKey);
+      });
     }
 
     // 5) Section 10 (ou 11) : barre Prise en charge globale CH (5 onglets)
@@ -1446,6 +1789,9 @@ dialog.fc-dlg::backdrop{background:rgba(11,18,32,.62);backdrop-filter:blur(3px)}
     IPPA_ORDRE: IPPA_ORDRE,
     MODALITE_TABS: MODALITE_TABS,
     PEC_TABS: PEC_TABS,
+    setImagerieIndex: setImagerieIndex,
+    getImagerieIndex: getImagerieIndex,
+    chargerImagerieIndex: chargerImagerieIndex,
     preparerModele: preparerModele,
     renderAnamneseModal: renderAnamneseModal,
     renderIPPAModal: renderIPPAModal,

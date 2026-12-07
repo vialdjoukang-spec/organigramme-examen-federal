@@ -119,7 +119,7 @@ ordre = lambda c: ("GSFO".find(c[:1]), [int(x) for x in re.findall(r"\d+", c)])
 liste = [ssps[c] for c in sorted(ssps, key=ordre)]
 json.dump({"genere": True, "audites": sum(1 for s in liste if s["fichiers"]), "ssp": liste},
           open(os.path.join(sortie, "manifeste.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-for p in ("index.html", "lecteur.html", "fenetres-cliniques.js"):
+for p in ("index.html", "lecteur.html", "fenetres-cliniques.js", "imagerie_ssp_index.json"):
     src_p = os.path.join(ici, "cours", p)
     if os.path.exists(src_p):
         shutil.copy(src_p, os.path.join(sortie, p))

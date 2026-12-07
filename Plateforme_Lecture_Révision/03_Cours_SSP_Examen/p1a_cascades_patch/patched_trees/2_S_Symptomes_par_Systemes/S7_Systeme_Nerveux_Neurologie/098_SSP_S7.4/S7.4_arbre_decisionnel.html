@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbre décisionnel S7.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fond:#eef6fc; --carte:#ffffff; --encre:#1d2733; --doux:#5b6b7c; --trait:#c9d8e6;
+  --rouge:#c62f3a; --rouge-f:#fdecee; --vert:#23855a; --vert-f:#e8f6ee; --bleu:#2563a8; --bleu-f:#e7f0fb;
+  --violet:#7048a8; --violet-f:#f2ecfa; --or:#b7791f; --or-f:#fdf5e4; --ardoise:#5b6b7c; --ardoise-f:#eef2f6;
+  --r:12px; --ombre:0 1px 2px rgba(20,40,60,.06),0 4px 14px rgba(20,40,60,.08);
+  --nw:150px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.etq{font-family:Fraunces,Georgia,serif}
+header{position:sticky;top:0;z-index:20;background:rgba(238,246,252,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0}
+header .regle{font-size:12.5px;color:var(--doux);flex:1 1 320px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.page{display:grid;grid-template-columns:190px 1fr;gap:0;max-width:1560px;margin:0 auto}
+nav{position:sticky;top:58px;align-self:start;padding:16px 10px 16px 16px;font-size:13px}
+nav ol{list-style:none;margin:0;padding:0;counter-reset:e}
+nav li{margin:2px 0}
+nav a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--encre);padding:5px 8px;border-radius:8px}
+nav a:hover,nav a.actif{background:#fff;box-shadow:var(--ombre)}
+nav .num{display:inline-grid;place-items:center;min-width:26px;height:22px;border-radius:6px;background:var(--bleu-f);color:var(--bleu);font-weight:700;font-size:11.5px}
+main{position:relative;padding:18px 24px 80px;overflow-x:auto}
+#scene{position:relative;min-width:calc(var(--maxn,8) * (var(--nw) + 14px) + 120px)}
+svg#fils{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.etage{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr;align-items:center;padding:22px 0 58px;border-top:1px dashed var(--trait)}
+.etage:first-child{border-top:0}
+.etage .badge{justify-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--ombre);font-family:Fraunces,serif;font-size:17px;color:var(--bleu)}
+.etage .badge small{display:block;font:11px "Atkinson Hyperlegible";color:var(--doux);margin-top:-6px}
+.etage .tete{grid-column:2;justify-self:start;text-align:left;margin:0 0 12px 48px;max-width:calc(50% - 80px);position:relative;z-index:3;background:var(--fond);padding:2px 8px;border-radius:8px}
+.etage .tete .etq{font-size:14.5px}
+.etage .tete .q{font-size:12.5px;color:var(--doux)}
+.rang{grid-column:2;display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}
+.noeud{width:var(--nw);background:var(--carte);border:1.5px solid var(--trait);border-radius:var(--r);padding:9px 10px;box-shadow:var(--ombre);cursor:pointer;transition:transform .15s,opacity .2s,box-shadow .15s;font-size:12.5px;text-align:left}
+.noeud:hover{transform:translateY(-2px)}
+.noeud .l{font-weight:700;font-size:12.8px;line-height:1.3}
+.noeud .dx{float:right;font-size:10.5px;color:var(--doux);margin-left:4px}
+.noeud .c{color:var(--doux);margin-top:4px;font-size:11.8px}
+.depart{width:300px;border-color:var(--bleu);background:var(--bleu-f);text-align:center}
+.depart .l{font-family:Fraunces,serif;font-size:16px}
+.tri{width:260px;border-color:var(--or);background:var(--or-f);text-align:center}
+.urgence{border-color:var(--rouge);background:var(--rouge-f);width:220px}
+.pivot{border-color:var(--ardoise);background:var(--ardoise-f);width:240px}
+.rouge{border-color:var(--rouge);border-left-width:5px}
+.profil{border-color:var(--bleu);border-left-width:5px}
+.examen{border-color:var(--violet);border-left-width:5px}
+.conduite{border-color:var(--vert);border-left-width:5px;background:var(--vert-f)}
+.terne{opacity:.22}
+.cible{box-shadow:0 0 0 3px var(--bleu),var(--ombre)}
+.cache{visibility:hidden}
+path.f{fill:none;stroke-width:1.8}
+path.f.suite{stroke:#7f93a8}
+path.f.oui{stroke:var(--vert)}
+path.f.non{stroke:var(--ardoise)}
+path.f.transverse{stroke:var(--violet);stroke-dasharray:5 4}
+path.f.retour{stroke:var(--or);stroke-dasharray:2 4;stroke-width:2}
+path.f.terne{opacity:.12}
+text.lb{font:11px "Atkinson Hyperlegible";fill:var(--doux);paint-order:stroke;stroke:var(--fond);stroke-width:4px}
+#fenetre{position:fixed;right:18px;top:76px;width:min(380px,92vw);max-height:calc(100vh - 100px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(20,40,60,.22);padding:18px 20px;z-index:30;display:none}
+#fenetre h2{font-size:17px;margin:0 0 6px}
+#fenetre .meta{font-size:12px;color:var(--doux);margin-bottom:10px}
+#fenetre p{margin:0 0 10px}
+#fenetre .x{position:absolute;right:12px;top:10px}
+#fenetre h3{font:700 12px "Atkinson Hyperlegible";text-transform:uppercase;letter-spacing:.06em;color:var(--bleu);margin:12px 0 4px}
+.rxl{border:1px solid var(--trait);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:12.5px;background:#fbfdff}
+.rxl div{margin:2px 0}.rxl span{display:block;font-size:10.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.04em}
+.chaine{list-style:none;margin:0;padding:0;counter-reset:c}
+.chaine li{position:relative;margin:0 0 6px;padding:7px 10px 7px 34px;border-radius:10px;background:var(--violet-f);font-size:12.8px}
+.chaine li::before{counter-increment:c;content:counter(c);position:absolute;left:9px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;display:grid;place-items:center}
+.chaine li+li::after{content:"";}
+.chaine span{display:block;font-size:10.5px;color:var(--violet);text-transform:uppercase;letter-spacing:.04em}
+.rx{margin-top:5px;font-size:10.5px;color:var(--vert);font-weight:700}
+.pastille{float:left;width:9px;height:9px;border-radius:50%;margin:4px 6px 0 0}
+.u-immediat{background:#c62f3a}.u-urgent{background:#e0752d}.u-semi-urgent{background:#d6b12a}.u-chronique{background:#23855a}
+#fenetre{width:min(440px,94vw)}
+#bulle{position:fixed;z-index:40;pointer-events:none;background:#1d2733;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;display:none}
+.legende{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--doux)}
+.legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+@media print{header,nav,#fenetre{display:none}.page{display:block}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre"></h1>
+  <div class="regle" id="regle"></div>
+  <button class="btn" id="bCourbe" aria-pressed="false">Traits droits</button>
+  <button class="btn" id="bPas" aria-pressed="false">Pas à pas</button>
+  <button class="btn" id="bSuivant" style="display:none">Étage suivant ▾</button>
+  <button class="btn" id="bTout">Tout afficher</button>
+  <div class="legende">
+    <span><i style="background:var(--vert)"></i>oui</span><span><i style="background:var(--ardoise)"></i>non</span>
+    <span><i style="background:var(--violet)"></i>transverse</span><span><i style="background:var(--or)"></i>retour</span>
+  </div>
+</header>
+<div class="page">
+  <nav><ol id="sommaire"></ol></nav>
+  <main><div id="scene"><svg id="fils"><defs></defs></svg></div></main>
+</div>
+<div id="fenetre" role="dialog" aria-live="polite"><button class="btn x" id="fermer">Fermer</button><div id="fcorps"></div></div>
+<div id="bulle"></div>
+<script id="donnees" type="application/json">{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 98,
+  "code": "S7.4",
+  "titre": "Troubles de la parole ou du langage",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S7_Systeme_Nerveux_Neurologie/98_SSP_S7.4_Aud_Neon1/json_S7.4_audité_1X_neon",
+  "regle_or": "Le médecin note l'heure du dernier moment vu normal, mesure la glycémie en trente secondes, active le code AVC devant tout trouble brutal, écarte l'encéphalite herpétique, la crise myasthénique et l'obstruction laryngée, puis sépare aphasie, dysarthrie, dysphonie et trouble développemental."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient parle ou comprend mal.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S7.4 · Parole et langage",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Le langage dépend des aires corticales dominantes, la parole des voies motrices et du larynx.",
+     "si": "Le patient cherche ses mots, ne comprend plus, articule mal, a une voix modifiée ou l'enfant parle peu.",
+     "geste": "Le médecin distingue aphasie, dysarthrie et dysphonie, précise l'heure de début et la vitesse d'installation, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Une lésion touche les aires du langage, les voies motrices de la parole ou le larynx.",
+      "cascade": "L'aphasie altère le contenu, la dysarthrie l'articulation, la dysphonie la voix.",
+      "consequence_cible": "La cinétique d'installation oriente vers la cause vasculaire, infectieuse, tumorale ou dégénérative."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "Le trouble est-il brutal, fébrile, avec stridor, dysphagie ou hypoglycémie ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Heure de début · glycémie · stridor · fièvre",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Un trouble brutal impose le code AVC après une glycémie capillaire ; un stridor ou une voix étouffée imposent la protection des voies aériennes.",
+     "si": "Le trouble apparaît brutalement, avec fièvre et céphalée, avec voix étouffée et bavage, ou avec voix nasonnée et fausses routes.",
+     "geste": "Le médecin mesure la glycémie en trente secondes, note la dernière heure vue normale, appelle la filière AVC, n'utilise jamais d'abaisse-langue devant une épiglottite et dépiste la dysphagie avant toute prise orale.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une ischémie, une hypoglycémie, une infection ou un œdème atteignent le langage ou les voies aériennes.",
+      "cascade": "La pénombre ischémique meurt en heures et le larynx peut se fermer.",
+      "consequence_cible": "La rapidité du tri sauve le cerveau ou la respiration."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un AVC, une hypoglycémie, une encéphalite, une crise myasthénique ou une épiglottite expliquent-ils le trouble ?",
+   "noeuds": [
+    {
+     "id": "avc",
+     "type": "rouge",
+     "label": "AVC ischémique aigu",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une aphasie ou une dysarthrie brutales imposent l'imagerie et la thrombolyse dans les 4 h 30.",
+     "si": "Le patient perd brutalement la parole ou articule mal, souvent avec faiblesse d'un côté.",
+     "geste": "Le médecin active le code AVC, demande l'imagerie, administre l'altéplase si l'hémorragie est exclue et prévient les fausses routes.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une artère sylvienne gauche s'occlut.",
+      "cascade": "La pénombre reste viable quelques heures.",
+      "consequence_cible": "L'aire de Broca ou de Wernicke meurt sans reperfusion."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique hyperaigu Code AVC, posologies suisses et prévention secondaire",
+      "colonnes": [
+       "Phase clinique",
+       "Traitement et posologie exacte",
+       "Cibles tensionnelles et règles de sécurité",
+       "Surveillance en Stroke Unit",
+       "Erreurs thérapeutiques proscrites"
+      ],
+      "lignes": [
+       [
+        "AVC ischémique aigu < 4,5 h sans hémorragie ni CI",
+        "Altéplase 0,9 mg/kg IV (maximum 90 mg : 10 % bolus sur 1 min puis 90 % sur 60 min) ou ténectéplase 0,25 mg/kg bolus (maximum 25 mg)",
+        "PAS < 185/110 mmHg avant et < 180/105 mmHg après (labétalol 10–20 mg IV); thrombectomie < 6–24 h si M1/carotide/basilaire",
+        "NIHSS horaire × 24 h, contrôle TDM à H24, zéro antiagrégant ni héparine durant 24 h",
+        "Thrombolyser sans scanner excluant l'hémorragie ou administrer aspirine avant le contrôle H24"
+       ],
+       [
+        "Hémorragie intracérébrale aiguë au TDM",
+        "Antagonisation immédiate si anticoagulé (PCC/vitamine K si AVK; antidote spécifique si AOD)",
+        "Abaissement rapide PAS < 140 mmHg par labétalol 10–20 mg IV ou nicardipine IV titrée",
+        "Glasgow, NIHSS horaire, avis neurochirurgical si hématome lobaire/cérébelleux compressif",
+        "Administrer thrombolyse, aspirine, clopidogrel, énoxaparine ou AOD en aigu"
+       ],
+       [
+        "Prévention secondaire non cardio-embolique (après H24)",
+        "Aspirine 100 mg/j PO (ou clopidogrel 75 mg/j) + atorvastatine 80 mg/j PO (+ double antiagrégation 21 j si AVC mineur NIHSS <= 3)",
+        "Contrôle HTA progressif cible < 130/80 mmHg et LDL < 1,4 mmol/L; endartériectomie < 14 j si sténose >= 50–70 %",
+        "Dépistage dysphagie AVANT toute prise orale, normothermie < 37,5 °C, normoglycémie 4–8 mmol/L",
+        "Donner aspirine orale ou eau avant test négatif de déglutition"
+       ],
+       [
+        "Prévention secondaire si fibrillation auriculaire détectée",
+        "Relais par AOD : apixaban 5 mg 2 fois/j PO (ou 2,5 mg 2 fois/j selon critères AIPS : âge/poids/créatinine)",
+        "Introduction différée selon taille lésionnelle (critères ELAN / 1-3-6-12 jours) après exclusion saignement",
+        "Créatininémie, DFG, observance, saignements et absence d'association injustifiée à aspirine",
+        "Laisser un patient en FA post-AVC sous aspirine seule ou débuter l'AOD le jour 0 d'un gros infarctus"
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "ait",
+     "type": "rouge",
+     "label": "AIT",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une aphasie transitoire régressive en moins d'une heure impose le bilan vasculaire dans les 24 heures.",
+     "si": "Le patient a perdu la parole quelques minutes puis l'a retrouvée.",
+     "geste": "Le médecin débute la double antiagrégation après imagerie en cas de haut risque, recherche une sténose carotide et une fibrillation auriculaire.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un embole bloque puis libère une artère cérébrale.",
+      "cascade": "L'ischémie ne dure pas assez pour créer un infarctus.",
+      "consequence_cible": "Le risque d'AVC dans les jours suivants est élevé."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique urgent post-AIT, posologies suisses et délais de relais",
+      "colonnes": [
+       "Situation clinique identifiée",
+       "Traitement d'attaque et posologie",
+       "Entretien, durée et relais exact",
+       "Traitements associés obligatoires",
+       "Erreurs thérapeutiques proscrites"
+      ],
+      "lignes": [
+       [
+        "AIT non cardio-embolique à haut risque (ABCD2 >= 4)",
+        "Aspirine 160–300 mg + clopidogrel 300 mg en dose de charge après imagerie excluant hémorragie",
+        "Aspirine 100 mg/j + clopidogrel 75 mg/j pendant exactement 21 jours puis monothérapie à vie",
+        "Atorvastatine 80 mg/j PO (LDL < 1,4 mmol/L), pantoprazole 20–40 mg/j si risque gastrique, TA < 130/80 mmHg",
+        "Prolonger la double antiagrégation au-delà de 21 jours (double le risque hémorragique grave)"
+       ],
+       [
+        "Sténose carotidienne ipsilatérale >= 50–70 %",
+        "Antiagrégation immédiate + maintien volémie sans hypotension brutale",
+        "Endartériectomie carotidienne urgente < 14 jours (idéalement 48–72 h) puis monothérapie à vie",
+        "Statine haute intensité poursuivie en périopératoire et contrôle tensionnel postopératoire strict",
+        "Différer l'endartériectomie à deux mois après un AIT symptomatique serré"
+       ],
+       [
+        "Fibrillation auriculaire détectée (ECG / Holter)",
+        "Anticoagulation orale directe immédiate après exclusion hémorragique (apixaban 5 mg 2 fois/j ou équivalent)",
+        "AOD au long cours adapté à l'âge, au poids et à la créatininémie selon Compendium suisse",
+        "Contrôle de fréquence ou de rythme cardiaque, statine si athérome associé, arrêt antiagrégant sauf indication coronarienne",
+        "Traiter un AIT sur FA par aspirine seule ou double antiagrégation sans anticoagulant"
+       ],
+       [
+        "AIT non cardio-embolique à bas risque (ABCD2 < 4)",
+        "Dose de charge aspirine 160–300 mg PO après imagerie excluant hémorragie",
+        "Monothérapie aspirine 100 mg/j PO ou clopidogrel 75 mg/j PO au long cours",
+        "Atorvastatine 40–80 mg/j PO, sevrage tabagique et équilibre glycémique HbA1c",
+        "Omettre la recherche d'une sténose carotidienne ou d'une FA occulte sous prétexte de score ABCD2 bas"
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "hypogly",
+     "type": "rouge",
+     "label": "Hypoglycémie sévère",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Une aphasie ou une dysarthrie avec glycémie basse se corrige par le glucose IV ou le glucagon.",
+     "si": "Un diabétique sous insuline ou sulfamide présente brutalement une aphasie, une confusion ou un déficit.",
+     "geste": "Le médecin administre le glucose IV, ou le glucagon sans voie veineuse, puis recherche la cause.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le cerveau manque de glucose.",
+      "cascade": "Les neurones cessent de fonctionner, parfois de façon focale.",
+      "consequence_cible": "Le déficit cède dès la correction ; il mime un AVC."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence, posologies et escalade de l'hypoglycémie sévère",
+      "colonnes": [
+       "Statut clinique du patient",
+       "Voie et protocole de resucrage",
+       "Posologie précise (Compendium / SwissPedDose)",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Patient conscient déglutition intacte (glycémie < 3,9 mmol/L)",
+        "Resucrage oral immédiat selon la règle des 15",
+        "15 à 20 g de glucides rapides PO (3 morceaux de sucre ou 150 mL de jus) puis contrôle à 15 minutes",
+        "Donner ensuite une collation glucidique lente dès normalisation; surveillance si sulfamide"
+       ],
+       [
+        "Adulte avec aphasie sévère, dysphagie, somnolence ou coma",
+        "Voie veineuse périphérique immédiate (voie orale formellement proscrite)",
+        "10 à 20 g de glucose IV lent (30 à 50 mL de G30 % ou G40 %, ou 100 à 200 mL de G10 %) +/- thiamine 100 à 200 mg IV préalable si alcool/dénutrition",
+        "Contrôle glycémique toutes les 15 minutes; si absence de récupération rapide, activer Code AVC et scanner cérébral"
+       ],
+       [
+        "Enfant avec trouble de conscience ou incapacité orale",
+        "Voie veineuse pédiatrique sécurisée",
+        "0,2 g/kg de glucose IV lent soit 2 mL/kg de G10 % (SwissPedDose), suivi d'entretien en G10 %",
+        "Éviter les bolus hypertoniques G30 à G50 % non dilués chez le jeune enfant (nécrose tissulaire et hyperosmolarité)"
+       ],
+       [
+        "Absence d'abord veineux en préhospitalier ou à domicile",
+        "Administration parentérale ou intranasale de glucagon",
+        "Glucagon 1 mg IM ou SC (0,5 mg si < 25 kg) OU 3 mg intranasal en dose unique (adulte et enfant >= 4 ans)",
+        "Inefficace en cas d'intoxication alcoolique à jeun, jeûne prolongé ou insuffisance hépatique sévère"
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "encephalite",
+     "type": "rouge",
+     "label": "Encéphalite herpétique",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une aphasie fébrile installée en quelques jours impose l'aciclovir IV avant tout résultat.",
+     "si": "Le patient présente fièvre, céphalée, confusion et aphasie progressive sur quelques jours.",
+     "geste": "Le médecin débute l'aciclovir IV dès la suspicion, couvre une méningite bactérienne, demande l'IRM et la ponction lombaire.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "HSV-1 gagne le lobe temporal par les nerfs olfactif ou trijumeau.",
+      "cascade": "La réplication virale et l'inflammation nécrosent le cortex temporal.",
+      "consequence_cible": "L'aphasie et les crises apparaissent ; le retard d'aciclovir aggrave les séquelles."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique d'urgence infectieuse, posologies suisses et protection rénale",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement immédiat et posologie de référence",
+       "Escalade, durée et ajustement rénal AIPS",
+       "Surveillance biologique et clinique",
+       "Erreurs thérapeutiques proscrites"
+      ],
+      "lignes": [
+       [
+        "Suspicion clinique d'encéphalite herpétique HSV-1",
+        "Aciclovir 10 mg/kg toutes les 8 heures IV en perfusion lente sur 1 h dès la suspicion clinique",
+        "Durée 14 à 21 jours (21 j si immunodéprimé ou PCR positive persistante); ajustement selon DFG",
+        "Créatininémie et urée quotidiennes, diurèse abondante, ionogramme sanguin (SIADH) et Glasgow",
+        "Attendre la PCR LCR ou l'IRM avant la 1re dose ou oublier l'hydratation IV"
+       ],
+       [
+        "Couverture bactérienne associée avant exclusion LCR",
+        "Ceftriaxone 2 g 2 fois/j IV + amoxicilline 2 g toutes les 4 h IV si âge > 50 ans ou immunodépression",
+        "Désescalade et arrêt rapide des antibiotiques dès confirmation PCR HSV-1 positive et cultures négatives",
+        "Hémocultures préalables, CRP, procalcitonine et résultats microbiologiques du LCR",
+        "Retarder l'aciclovir ou maintenir des antibiotiques à large spectre sans justification après preuve virale"
+       ],
+       [
+        "Crises épileptiques focales ou état de mal temporal",
+        "Lorazépam 0,1 mg/kg (max 4 mg) IV en aigu + lévétiracétam charge 30–60 mg/kg puis 500–1500 mg 2 fois/j",
+        "Escalade lacosamide ou sédation par propofol/midazolam en réanimation si état de mal réfractaire",
+        "EEG continu ou répété, fonction rénale (lévétiracétam adapté au DFG) et tolérance respiratoire",
+        "Laisser évoluer un état de mal non convulsif sous prétexte que le patient n'a pas de convulsions visibles"
+       ],
+       [
+        "Rechute subaiguë post-herpétique (anti-NMDAR) à PCR négative",
+        "Méthylprednisolone 1 g/j IV pendant 3 à 5 jours + immunoglobulines IV 0,4 g/kg/j pendant 5 jours",
+        "Relais rituximab ou cyclophosphamide en neurologie spécialisée si réponse insuffisante",
+        "Recherche anticorps anti-NMDAR dans le LCR, contrôle PCR HSV négative et bilan tumoral éventuel",
+        "Traiter une rechute par corticoïdes sans avoir vérifié la négativité de la PCR HSV-1"
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "myasthenie",
+     "type": "rouge",
+     "label": "Crise myasthénique",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une voix nasonnée avec dysphagie et orthopnée impose la mesure de la capacité vitale et l'immunomodulation.",
+     "si": "Un myasthénique présente une voix nasonnée qui s'éteint, des fausses routes, une faiblesse du cou et un essoufflement couché.",
+     "geste": "Le médecin mesure la capacité vitale, intube si elle tombe sous 15 à 20 mL/kg, administre immunoglobulines ou plasmaphérèse et traite le facteur déclenchant.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les anticorps bloquent les récepteurs de l'acétylcholine.",
+      "cascade": "La jonction neuromusculaire bulbaire s'épuise.",
+      "consequence_cible": "La parole, la déglutition et la respiration défaillent."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence, posologies et escalade de la crise myasthénique",
+      "colonnes": [
+       "Palier clinique",
+       "Critères d'activation",
+       "Traitement et posologie",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Tri préhospitalier et accueil aux urgences",
+        "Dysarthrie nasonnée, dysphagie, faiblesse des fléchisseurs du cou ou orthopnée",
+        "Alerte immédiate du 144, maintien demi-assis, O2 titré si hypoxémie, bilan infectieux, prélèvement anti-RACh et anti-MuSK avant immunothérapie",
+        "Mesure répétée de la CVF toutes les 2 à 4 heures et comptage vocal sur une inspiration"
+       ],
+       [
+        "Sécurisation des voies aériennes (Intubation)",
+        "CVF < 15 à 20 mL/kg, PIM moins négative que -20 cmH2O, stase salivaire ou respiration paradoxale",
+        "Intubation orotrachéale précoce avant hypercapnie, ventilation contrôlée, pose sonde nasogastrique, pause complète de pyridostigmine",
+        "Éviter curares non dépolarisants prolongés et proscrire succinylcholine non adaptée, éviter toute attente gazométrique tardive"
+       ],
+       [
+        "Immunomodulation aiguë (1re ligne)",
+        "Toute crise myasthénique avérée ou poussée bulbaire sévère menaçante",
+        "IgIV 0,4 g/kg/j IV pendant 5 jours (dose totale 2 g/kg) OU échanges plasmatiques 5 séances un jour sur deux",
+        "Surveiller fonction rénale, volémie et thromboses sous IgIV; préférer échanges plasmatiques si forme anti-MuSK fulminante"
+       ],
+       [
+        "Consolidation et traitement du facteur déclenchant",
+        "Dès début d'immunothérapie et identification infectieuse",
+        "Prednisone 0,5 à 1 mg/kg/j ou méthylprednisolone IV, amoxicilline-acide clavulanique ou ceftriaxone IV, énoxaparine 40 mg/j SC",
+        "Surveiller le dip stéroïdien entre J4 et J10, proscrire aminosides, fluoroquinolones, bêtabloquants et magnésium"
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "epiglottite",
+     "type": "rouge",
+     "label": "Épiglottite ou œdème laryngé",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une voix de patate chaude avec bavage et position du trépied impose la sécurisation des voies aériennes au bloc.",
+     "si": "Le patient présente une voix étouffée, une odynophagie atroce, un bavage et se tient assis penché en avant.",
+     "geste": "Le médecin ne couche pas le patient, n'examine pas la gorge à l'abaisse-langue et organise l'intubation au bloc, puis l'antibiothérapie.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une infection ou une allergie font gonfler l'épiglotte.",
+      "cascade": "L'œdème obstrue progressivement le larynx.",
+      "consequence_cible": "L'asphyxie peut survenir brutalement."
+     },
+     "traitement": {
+      "titre": "Protocole thérapeutique d'urgence, posologies suisses et escalade de l'épiglottite / œdème laryngé",
+      "colonnes": [
+       "Situation clinique",
+       "Critères diagnostiques immédiats",
+       "Traitement et posologie (Compendium / SwissPedDose)",
+       "Précautions et contre-indications absolues"
+      ],
+      "lignes": [
+       [
+        "Accueil et tri pré-intubation (toute suspicion)",
+        "Voix étouffée patate chaude, bavage, position du trépied, stridor",
+        "Alerte immédiate du 144 / réanimateur / ORL, maintien assis calme, O2 humidifié doux si SpO2 < 92 % (cible 92 à 96 %)",
+        "INTERDICTION ABSOLUE d'abaisse-langue, de décubitus forcé, de radiographie instable, de morphine ou sédatifs"
+       ],
+       [
+        "Sécurisation des voies aériennes (Bloc opératoire)",
+        "Toute épiglottite pédiatrique suspecte ou stridor / épuisement adulte",
+        "Laryngoscopie directe au bloc sous sévoflurane en ventilation spontanée et intubation avec sonde de calibre réduit; trachéotomie ou cricothyroïdotomie prête",
+        "Aucune tentative d'intubation forcée hors environnement expert si patient encore compensé"
+       ],
+       [
+        "Épiglottite bactérienne aiguë (après sécurisation)",
+        "Fièvre élevée, aspect toxique, épiglotte rouge cerise œdématiée",
+        "Ceftriaxone IV immédiate 2 g/j adulte ou 50 à 100 mg/kg/j enfant (SwissPedDose) + Dexaméthasone 0,15 à 0,6 mg/kg IV (max 10 à 16 mg); Ringer-Lactate si choc septique (PAS < 90 mmHg, diurèse > 0,5 mL/kg/h entre H2 et H6)",
+        "Prélever hémocultures et écouvillon épiglottique après intubation; énoxaparine prophylactique 40 mg/j SC uniquement si immobilisation prolongée sans risque hémorragique en médecine intensive, pas en pré-sécurisation"
+       ],
+       [
+        "Œdème laryngé anaphylactique",
+        "Absence de fièvre, début en quelques minutes après allergène, urticaire ou hypotension",
+        "Adrénaline IM immédiate dans la cuisse 0,3 à 0,5 mg adulte ou 10 µg/kg enfant (répétée toutes les 5 à 10 minutes si besoin) + corticoïde IV + antihistaminique H1",
+        "Ne jamais retarder l'adrénaline intramusculaire au profit d'un corticoïde ou d'un antihistaminique seul"
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Aphasies subaiguës et progressives",
+   "question": "Une tumeur, une maladie dégénérative ou une migraine expliquent-elles le trouble du langage ?",
+   "noeuds": [
+    {
+     "id": "sequelle",
+     "type": "profil",
+     "label": "Aphasie vasculaire séquellaire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une aphasie après AVC relève de la logopédie intensive et de la prévention secondaire.",
+     "si": "Le patient garde une aphasie de Broca, de Wernicke ou globale après un AVC.",
+     "geste": "Le médecin prescrit la logopédie intensive, l'aspirine et l'atorvastatine, ou un anticoagulant en cas de fibrillation auriculaire.",
+     "src": "DX.1",
+     "lignes": [
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Un infarctus détruit les aires du langage.",
+      "cascade": "Broca donne une aphasie non fluente, Wernicke une aphasie fluente avec anosognosie.",
+      "consequence_cible": "La récupération dépend de la plasticité et de la rééducation."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique aigu et chronique de l'aphasie vasculaire post-AVC",
+      "colonnes": [
+       "Phase clinique",
+       "Traitement pharmacologique et posologies suisses",
+       "Escalade et critères décisionnels",
+       "Surveillance et cibles cliniques",
+       "Contre-indications et erreurs proscrites"
+      ],
+      "lignes": [
+       [
+        "Prévention secondaire ischémique non cardio-embolique",
+        "Aspirine 100 mg/j PO (ou clopidogrel 75 mg/j PO) + atorvastatine 80 mg/j PO + inhibiteur ECA ou sartan avec diurétique/calcique",
+        "Relais bithérapie aspirine + clopidogrel 21 jours si AVC mineur (NIHSS <= 3); endartériectomie si sténose carotide gauche >= 50 pour cent",
+        "Cible PA < 130/80 mmHg, LDL < 1,4 mmol/L à 8 semaines, observance stricte avec pilulier adapté",
+        "Éviter la bithérapie antiagrégante prolongée au-delà de 21–90 jours (surrisque hémorragique sans bénéfice)"
+       ],
+       [
+        "Prévention secondaire avec fibrillation auriculaire",
+        "Relais de l'aspirine par apixaban 5 mg 2 fois/j PO (ou 2,5 mg 2 fois/j si critères de réduction) ou rivaroxaban 20 mg/j selon fonction rénale",
+        "Introduction selon taille d'infarctus (règle 1-3-6-12 jours de Diener) après exclusion de transformation hémorragique au scanner",
+        "Contrôle créatininémie et DFG tous les 6–12 mois selon Compendium suisse et surveillance des signes hémorragiques",
+        "Ne jamais initier un anticoagulant oral direct en phase hyperaiguë sur un infarctus sylvien étendu"
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "tumeur",
+     "type": "rouge",
+     "label": "Aphasie sur tumeur cérébrale",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Un manque du mot progressif sur quelques semaines impose l'IRM cérébrale.",
+     "si": "Le patient cherche de plus en plus ses mots depuis quelques semaines, parfois avec céphalées ou crises.",
+     "geste": "Le médecin demande l'IRM, prescrit la dexaméthasone en cas d'œdème et le lévétiracétam en cas de crise, puis adresse en neurochirurgie.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une tumeur infiltre les faisceaux du langage.",
+      "cascade": "L'œdème vasogénique comprime les aires voisines.",
+      "consequence_cible": "La dexaméthasone améliore vite la part liée à l'œdème."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique neuro-oncologique, posologies suisses et sécurité antiépileptique",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement de première intention et posologie",
+       "Escalade, relais et adaptations rénales/hépatiques",
+       "Surveillance clinique et biologique",
+       "Erreurs thérapeutiques proscrites"
+      ],
+      "lignes": [
+       [
+        "Œdème vasogénique péritumoral symptomatique",
+        "Dexaméthasone 8 à 16 mg/j PO ou IV (par exemple 4 mg 2 à 4 fois/j) + IPP si facteur de risque",
+        "Décroissance progressive par paliers postopératoires; bévacizumab en recours si œdème réfractaire",
+        "Glycémie capillaire, tension artérielle, force proximale, état psychique et candidose orale",
+        "Maintenir une forte dose prolongée inutilement ou arrêter brutalement la dexaméthasone"
+       ],
+       [
+        "Crise épileptique focale ou généralisée avérée",
+        "Lévétiracétam 500 mg 2 fois/j PO ou IV en première ligne, titré jusqu'à 1000 à 1500 mg 2 fois/j",
+        "Relais ou ajout lacosamide ou lamotrigine selon avis neurologique; adaptation posologique au DFG",
+        "Fréquence des crises, irritabilité comportementale, fonction rénale selon Compendium suisse",
+        "Prescrire une prophylaxie antiépileptique chez un patient qui n'a jamais fait de crise"
+       ],
+       [
+        "Traitement adjuvant glioblastome (protocole Stupp)",
+        "Radiothérapie 60 Gy en 30 fractions + témozolomide 75 mg/m2/j PO pendant 6 semaines",
+        "Puis 6 cycles adjuvants témozolomide 150 à 200 mg/m2/j 5 jours par 28 jours",
+        "Hémogramme hebdomadaire (plaquettes, neutrophiles), lymphocytes et prophylaxie Pneumocystis si besoin",
+        "Omettre la prophylaxie anti-Pneumocystis en cas de lymphopénie sévère sous corticoïdes"
+       ],
+       [
+        "Thrombose veineuse profonde ou embolie pulmonaire",
+        "Énoxaparine ou daltéparine à dose curative ou AOD sélectionné après contrôle imagerie crânienne",
+        "Adaptation stricte au débit de filtration glomérulaire et vérification absence de saignement tumoral",
+        "Signes hémorragiques neurologiques, plaquettes, hémoglobine et fonction rénale",
+        "Anticoaguler avant d'avoir vérifié l'absence d'hémorragie intratumorale aiguë"
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "app",
+     "type": "profil",
+     "label": "Aphasie primaire progressive",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un trouble du langage isolé qui s'aggrave sur des années avec autonomie conservée oriente vers une aphasie primaire progressive.",
+     "si": "Le patient perd progressivement les mots ou la grammaire depuis des années, en restant autonome.",
+     "geste": "Le médecin demande IRM et bilan neuropsychologique, prescrit la logopédie et un inhibiteur de cholinestérase dans la variante logopénique.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des protéines s'agrègent dans le réseau périsylvien ou temporal gauche.",
+      "cascade": "Le cortex s'atrophie de façon focale.",
+      "consequence_cible": "Le langage se dégrade avant les autres fonctions."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique ciblé, gestion symptomatique et sobriété médicamenteuse dans l'APP",
+      "colonnes": [
+       "Situation ou variante clinique",
+       "Traitement pharmacologique ciblé et posologies suisses",
+       "Escalade et critères d'utilisation",
+       "Surveillance clinique et tolérance",
+       "Traitements inutiles ou proscrits"
+      ],
+      "lignes": [
+       [
+        "APP variante logopénique (pathologie Alzheimer confirmée par LCR/TEP)",
+        "Donépézil 5 mg/j PO le soir pendant 4 semaines puis 10 mg/j (ou patch rivastigmine 4,6 mg/24 h puis 9,5 mg/24 h)",
+        "Ajout ou relais par mémantine (titration 5 à 20 mg/j PO) si stade modéré ou intolérance cholinergique",
+        "ECG préalable (bradycardie, BAV), poids, tolérance digestive et évaluation cognitive à 6 mois",
+        "Prescrire donépézil ou mémantine dans les variantes sémantique ou non fluente DLFT"
+       ],
+       [
+        "Troubles anxio-dépressifs ou comportementaux (DLFT sémantique ou non fluente)",
+        "Sertraline 25 à 50 mg/j PO (max 100 mg/j) ou citalopram 10 à 20 mg/j PO (max 20 mg/j chez > 65 ans selon Compendium suisse)",
+        "Trazodone 25 à 100 mg/j le soir si agitation vespérale ou troubles du sommeil réfractaires",
+        "Natrémie (risque SIADH), QTc sous citalopram, chutes et sédation diurne",
+        "Prescrire neuroleptiques classiques (halopéridol) ou benzodiazépines chroniques"
+       ],
+       [
+        "Prise en charge de base de toute APP sans complication infectieuse",
+        "Aucun médicament curatif spécifique; maintien exclusif des traitements somatiques indispensables en pilulier sécurisé",
+        "En cas d'aggravation brutale : rechercher infection, douleur, globe vésical, fécalome ou iatrogénie",
+        "Réévaluation médicale et nutritionnelle trimestrielle à semestrielle en consultation mémoire",
+        "Prescrire antibiothérapie empirique ou paracétamol 1 g PO systématique injustifié"
+       ],
+       [
+        "Carence associée détectée au bilan d'exclusion",
+        "Cyanocobalamine (vitamine B12) 1000 µg/j PO ou IM selon cause + acide folique 5 mg/j si carence prouvée",
+        "Correction d'hypothyroïdie éventuelle par lévothyroxine titrée prudemment chez le sujet âgé",
+        "Contrôle biologique à 3 mois pour vérifier la normalisation carentielle",
+        "Attribuer à la légère une APP typique à une carence mineure sans imagerie cérébrale"
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    },
+    {
+     "id": "aura",
+     "type": "profil",
+     "label": "Aura migraineuse dysphasique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une dysphasie qui s'installe progressivement en 5 à 20 minutes puis cède avant une céphalée évoque une aura.",
+     "si": "Le patient présente un trouble du langage progressif, souvent précédé de signes visuels, suivi d'une céphalée.",
+     "geste": "Le médecin distingue l'installation progressive de l'aura du début brutal de l'AIT et prescrit une prophylaxie si les crises sont fréquentes.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une dépression corticale envahissante traverse le cortex.",
+      "cascade": "Elle atteint les aires du langage de l'hémisphère dominant.",
+      "consequence_cible": "La dysphasie apparaît puis disparaît en une heure."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique complet de la migraine avec aura dysphasique (crise aiguë et prophylaxie)",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement de 1re / 2e ligne et posologie exacte",
+       "Ajustement rénal, hépatique et grossesse",
+       "Monitorage EVA, biologique et clinique",
+       "Contre-indications et erreurs proscrites"
+      ],
+      "lignes": [
+       [
+        "Phase d'aura et début céphalalgique (1re ligne aiguë)",
+        "Ibuprofène 400 à 600 mg PO jusqu'à 3 fois par jour (durée <= 5 j) avec oméprazole 20 mg/j si risque gastrique; ou paracétamol 1 g jusqu'à 4 fois par jour (max 4 g/j) + métoclopramide 10 mg si nausées",
+        "Éviter ibuprofène si DFG abaissé ou ulcère et proscrire au 3e trimestre de grossesse; réduire paracétamol si hépatopathie ou poids < 50 kg",
+        "Réévaluation EVA douleur à H1 et J7; surveillance rénale et digestive sous AINS",
+        "Recourir à des opioïdes forts ou dépasser 15 jours d'antalgiques par mois"
+       ],
+       [
+        "Céphalée modérée à sévère APRÈS résolution complète de l'aura",
+        "Sumatriptan 50 à 100 mg PO ou 6 mg SC (max 200 mg/j PO ou 12 mg/j SC) administré exclusivement APRÈS la fin de l'aura; relais antiémétique ou AINS parentéral aux urgences si réfractaire",
+        "Réduction de dose de sumatriptan en insuffisance hépatique modérée; avis spécialisé prudent si grossesse",
+        "Contrôle EVA à H1, surveillance du plafond mensuel (< 10 j/mois sur agenda des migraines)",
+        "Administrer un triptan PENDANT l'aura active ou chez un patient coronarien ou ayant subi un AIT"
+       ],
+       [
+        "Prophylaxie dès >= 4 jours de migraine par mois (1re ligne)",
+        "Propranolol 40 à 160 mg/j PO en doses fractionnées ou forme LP (escalade progressive); alternatives : candésartan 8 à 16 mg/j ou topiramate 50 à 100 mg/j PO",
+        "Adaptation hépatique du propranolol; adaptation rénale du topiramate si DFG < 70 mL/min; contraception fiable stricte sous topiramate",
+        "Suivi mensuel de l'agenda des migraines à S4 et S12, contrôle PA/FC sous bêtabloquant",
+        "Prescrire topiramate ou candésartan chez une femme enceinte ou bêtabloquant chez un asthmatique"
+       ],
+       [
+        "Échec d'au moins 2 prophylaxies orales (2e ligne spécialisée)",
+        "Anticorps monoclonal anti-CGRP : érénumab 70 à 140 mg SC par mois ou frémanézumab 225 mg SC par mois (ou 675 mg trimestriel); relais contraception progestative pure obligatoire",
+        "Aucun ajustement rénal ou hépatique requis pour les anticorps anti-CGRP; éviter durant la grossesse par prudence",
+        "Évaluation obligatoire de réponse >= 50 pour cent sur agenda à 3 et 6 mois selon limitation OFSP",
+        "Maintenir ou instaurer une pilule œstroprogestative combinée (risque majeur d'AVC ischémique)"
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Dysarthries et dysphonies",
+   "question": "Une atteinte neuromusculaire, laryngée ou fonctionnelle explique-t-elle la parole ou la voix ?",
+   "noeuds": [
+    {
+     "id": "dysarthrie",
+     "type": "profil",
+     "label": "Dysarthrie chronique ou progressive",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une voix qui s'éteint oriente vers Parkinson, une parole nasonnée épuisable vers la myasthénie, une dysarthrie avec fasciculations linguales vers la SLA.",
+     "si": "Le patient articule de plus en plus mal, avec voix faible, nasonnée ou scandée.",
+     "geste": "Le médecin recherche la cause neurologique, prescrit la lévodopa, la pyridostigmine ou le riluzole selon le cas et la logopédie.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les voies motrices de la parole sont atteintes.",
+      "cascade": "La rigidité, la faiblesse ou l'incoordination perturbent l'articulation.",
+      "consequence_cible": "Le type de dysarthrie désigne le niveau de l'atteinte."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique aigu et chronique selon l'étiologie de la dysarthrie",
+      "colonnes": [
+       "Situation clinique",
+       "Traitement pharmacologique de référence et posologies suisses",
+       "Escalade thérapeutique et mesures de sécurité",
+       "Surveillance et contrôles biologiques",
+       "Erreurs thérapeutiques proscrites"
+      ],
+      "lignes": [
+       [
+        "Crise myasthénique ou poussée bulbaire aiguë",
+        "Pyridostigmine 30 à 60 mg PO toutes les 4 h (ou néostigmine parentérale sous monitorage) + immunoglobulines IV 2 g/kg sur 2 à 5 j ou plasmaphérèse",
+        "Hospitalisation urgente en soins continus, sonde nasogastrique si dysphagie et ventilation mécanique si CVF < 20 mL/kg",
+        "Capacité vitale forcée répétée, déglutition, saturation, gazométrie et force cervicale",
+        "Prescrire aminosides, macrolides, bêtabloquants, magnésium IV, ou antibiothérapie/paracétamol injustifiés"
+       ],
+       [
+        "Myasthénie grave en traitement de fond",
+        "Pyridostigmine 60 mg 3 à 5 fois/j PO (30 min avant les repas) + prednisone orale titrée puis azathioprine 2 à 3 mg/kg/j PO",
+        "Relais par mycophénolate mofétil ou rituximab si forme réfractaire ou anticorps anti-MuSK; thymectomie si thymome ou forme généralisée précoce",
+        "Formule sanguine, transaminases, glycémie, tension artérielle et dépistage ostéoporotique selon Compendium suisse",
+        "Arrêter brutalement les corticoïdes ou administrer un médicament contre-indiqué"
+       ],
+       [
+        "Maladie de Parkinson avec dysarthrie hypokinétique",
+        "Lévodopa/bensérazide 100/25 mg 3 fois/j PO (titration progressive selon réponse motrice) et association éventuelle d'agoniste dopaminergique",
+        "Adaptation des prises à distance des repas riches en protéines; dispositifs dispersibles ou patch de rotigotine si dysphagie",
+        "Réponse vocale et motrice en phase on/off, hypotension orthostatique et dyskinésies",
+        "Utiliser des antiémétiques centraux bloquants D2 comme le métoclopramide"
+       ],
+       [
+        "Sclérose latérale amyotrophique (SLA) bulbaire",
+        "Riluzole 50 mg 2 fois/j PO et traitement symptomatique de la sialorrhée par glycopyrronium 1 à 2 mg 2 fois/j ou toxine botulique A parotidienne",
+        "Discussion précoce de gastrostomie avant CVF < 50 pour cent et mise en place de ventilation non invasive nocturne",
+        "Transaminases mensuelles pendant 3 mois puis trimestrielles, poids mensuel et capacité vitale forcée",
+        "Retarder l'aide respiratoire ou la gastrostomie jusqu'à l'insuffisance respiratoire décompensée"
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    },
+    {
+     "id": "dysphonie",
+     "type": "profil",
+     "label": "Dysphonie chronique",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F8 · Ventilation et perfusion",
+     "court": "Une dysphonie de plus de trois semaines chez un fumeur impose la laryngoscopie.",
+     "si": "Le patient a une voix enrouée depuis plus de trois semaines, souvent fumeur ou buveur.",
+     "geste": "Le médecin adresse pour laryngoscopie, traite un reflux et accompagne le sevrage tabagique ; une paralysie récurrentielle fait rechercher une tumeur.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une lésion modifie la masse ou la fermeture des cordes vocales.",
+      "cascade": "La vague muqueuse vibre mal.",
+      "consequence_cible": "La voix s'altère ; un cancer laryngé doit être exclu."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique aigu et chronique de la dysphonie et sécurité pharmacologique",
+      "colonnes": [
+       "Entité ou phase clinique",
+       "Traitement pharmacologique et posologies suisses",
+       "Escalade et décisions chirurgicales ou oncologiques",
+       "Surveillance et durée",
+       "Prescriptions proscrites"
+      ],
+      "lignes": [
+       [
+        "Urgence obstructive avec stridor inspiratoire",
+        "Méthylprednisolone 80 à 125 mg IV (ou dexaméthasone 8 à 12 mg IV) + adrénaline 1 à 5 mg nébulisée en pont d'attente",
+        "Escalade immédiate vers intubation par vidéolaryngoscope/fibroscope ou trachéotomie ORL de sauvetage",
+        "Monitorage SpO2 continu, fréquence respiratoire et tirage en soins aigus",
+        "Laisser rentrer à domicile ou différer la visualisation des cordes vocales"
+       ],
+       [
+        "Reflux laryngo-pharyngé chronique documenté",
+        "Oméprazole 20 à 40 mg/j PO (ou ésoméprazole 40 mg/j PO) le matin à jeun + alginate de sodium 10 à 20 mL après repas et au coucher",
+        "Escalade vers double dose IPP temporaire puis endoscopie œso-gastrique si échec à 8–12 semaines",
+        "Réévaluation clinique et nasofibroscopique à 8–12 semaines avec sevrage progressif si guérison",
+        "Prescrire IPP à vie sans contrôle ni réévaluation (Smarter Medicine Suisse)"
+       ],
+       [
+        "Laryngite chronique tabagique et sevrage",
+        "Substituts nicotiniques (patch 21 mg/24 h + gommes 2–4 mg) ou varénicline 1 mg 2 fois/j PO (titration selon Compendium suisse) après arrêt tabac-alcool",
+        "Biopsie sous laryngoscopie en suspension si leucoplasie ou dysplasie persistante à 4–8 semaines",
+        "Contrôle nasofibroscopique à 4–8 semaines puis suivi annuel si muqueuse à risque",
+        "Prescrire antibiothérapie empirique ou paracétamol 1 g PO systématique sur dysphonie"
+       ],
+       [
+        "Paralysie récurrentielle unilatérale ou cancer glottique",
+        "Aucun traitement médicamenteux spécifique; traitement étiologique si néoplasie ou corticothérapie brève uniquement si œdème post-intubation",
+        "Médialisation par acide hyaluronique ou thyroplastie type I si persistance > 6–12 mois; laser CO2 ou radiothérapie si T1-T2",
+        "Suivi ORL à 2–3 mois (paralysie) ou suivi oncologique 5 ans (cancer)",
+        "Donner des corticoïdes oraux répétés sans examen laryngoscopique préalable"
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "fonctionnel",
+     "type": "profil",
+     "label": "Aphonie fonctionnelle",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une aphonie brutale avec toux sonore conservée dans un contexte de stress relève d'une approche fonctionnelle positive.",
+     "si": "Le patient chuchote brutalement sans douleur ni dyspnée, alors que sa toux reste sonore.",
+     "geste": "Le médecin vérifie l'examen laryngé, explique le mécanisme fonctionnel et prescrit la logopédie.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "L'adduction glottique volontaire est inhibée.",
+      "cascade": "Une modulation limbique excessive freine l'initiation de la voix.",
+      "consequence_cible": "La voix disparaît alors que les cordes fonctionnent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique complet de l'aphonie fonctionnelle et gestion pharmacologique des comorbidités",
+      "colonnes": [
+       "Phase clinique ou situation",
+       "Intervention de 1re / 2e ligne et posologie de référence",
+       "Ajustement rénal, hépatique et précautions",
+       "Suivi et critères d'escalade",
+       "Erreurs thérapeutiques proscrites"
+      ],
+      "lignes": [
+       [
+        "Aphonie fonctionnelle pure après nasofibroscopie normale (1re ligne)",
+        "Réassurance, explication positive du mécanisme fonctionnel et logopédie vocale ciblée (OPAS article 10) précoce (récupération souvent en 1 à 2 séances; 0 mg médication)",
+        "Éviter le repos vocal strict qui entretient l'évitement phonatoire",
+        "Réévaluation clinique programmée à 2 à 6 semaines pour vérifier voix sonore stable",
+        "Prescrire paracétamol, corticoïdes ou antibiothérapie empirique sans infection"
+       ],
+       [
+        "Contractures cervicales sévères et persistance > 4 semaines (2e ligne)",
+        "Logopédie par tractus vocal semi-occlus + physiothérapie de relâchement cervical + psychothérapie psychologique structurée",
+        "Adapter l'intensité vocale en cas de reflux laryngé organique documenté",
+        "Recontrôler ORL/neurologie si aucune amélioration après 4 semaines",
+        "Laisser s'installer un chuchotement forcé pendant plusieurs mois sans réseau"
+       ],
+       [
+        "Dépression caractérisée ou anxiété majeure comorbide (adulte)",
+        "En complément de la psychothérapie psychologique structurée : sertraline 50 mg/j PO le matin (jusqu'à 100 à 200 mg/j) ou escitalopram 10 mg/j PO selon Compendium suisse",
+        "Réduire escitalopram à 5 à 10 mg/j si insuffisance hépatique; prudence chez sujet âgé et contrôle QTc",
+        "Suivi clinique à S2, S4 et S6 de la tolérance et des idées suicidaires initiales",
+        "Prescrire des benzodiazépines (lorazépam) au long cours entraînant dépendance et sédation"
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Enfant",
+   "question": "L'enfant présente-t-il un retard de langage ou un bégaiement ?",
+   "noeuds": [
+    {
+     "id": "retard",
+     "type": "profil",
+     "label": "Retard de langage de l'enfant",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Peu de mots à 2 ans ou une parole incompréhensible à 3 ans imposent l'audiogramme et la logopédie.",
+     "si": "Un enfant parle peu ou mal pour son âge.",
+     "geste": "Le médecin vérifie l'audition, pose des aérateurs en cas d'otite séromuqueuse et prescrit la logopédie précoce.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'émergence du langage exige une audition et des réseaux périsylviens intacts.",
+      "cascade": "Une otite séromuqueuse fait perdre 20 à 40 dB.",
+      "consequence_cible": "Le langage se construit mal sans stimulation auditive."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique complet ORL, neuropédiatrique et comorbidités selon la cause",
+      "colonnes": [
+       "Étiologie ou situation identifiée",
+       "Traitement de 1re / 2e ligne et posologie de référence",
+       "Ajustement pédiatrique, rénal et hépatique",
+       "Monitorage et critères d'escalade",
+       "Erreurs thérapeutiques proscrites"
+      ],
+      "lignes": [
+       [
+        "TDL isolé ou retard simple avec audition normale",
+        "Logopédie précoce intensive (1 à 2 séances/semaine) + guidance parentale interactive + 0 mg médication en 1re ligne",
+        "Adaptation bilingue respectant la langue maternelle familiale; évaluation tous les 6 mois",
+        "Bilan logopédique normé semestriel; escalade vers accompagnement scolaire LHand si dyslexie",
+        "Prescrire paracétamol, antibiotiques ou vitamines sans aucune indication validée"
+       ],
+       [
+        "Otite séromuqueuse chronique > 3 mois avec hypoacousie",
+        "Pose d'aérateurs transtympaniques bilatéraux sous brève anesthésie; adénoïdectomie associée en 2e étape ou si obstruction sévère",
+        "Vérification poids pédiatrique et bilan préopératoire anesthésique standard",
+        "Contrôle ORL et audiométrie à 1 à 3 mois postopératoire puis suivi tous les 6 mois",
+        "Traiter une otite séromuqueuse non infectée par antibiothérapie répétée ou corticoïdes oraux"
+       ],
+       [
+        "Syndrome de Landau-Kleffner (régression + POCS)",
+        "En milieu neuropédiatrique : prednisolone 1 à 2 mg/kg/j PO (cure de 4 à 6 semaines puis décroissance) ou valproate de sodium 20 à 30 mg/kg/j / clobazam 0,5 mg/kg/j",
+        "Contre-indication absolue du valproate chez l'adolescente sans contraception; bilan hépatique et ammoniémie réguliers",
+        "EEG de sommeil répété à 4 à 8 semaines, surveillance glycémie/pression sous corticoïdes et bilan logopédique (OPAS article 10)",
+        "Attendre plusieurs mois devant une régression linguistique sans demander d'EEG de sommeil"
+       ],
+       [
+        "TDAH comorbide chez enfant TDL d'âge scolaire (>= 6 ans)",
+        "En 2e ligne après aménagements pédagogiques : méthylphénidate 0,5 mg/kg/j (ou 18 mg/j LP le matin, max 54 mg/j) selon Compendium suisse",
+        "Prudence en insuffisance hépatique ou cardiaque; contrôle courbe staturo-pondérale",
+        "Poids, taille, fréquence cardiaque, PA et progrès scolaires trimestriels; relais atomoxétine si intolérance",
+        "Introduire un psychostimulant avant d'avoir vérifié l'audition et posé le diagnostic de TDL"
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "begaiement",
+     "type": "profil",
+     "label": "Bégaiement",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Un bégaiement qui persiste plus de 6 à 12 mois chez l'enfant relève du programme Lidcombe.",
+     "si": "Un enfant répète des syllabes ou bloque sur certains mots.",
+     "geste": "Le médecin donne des conseils parentaux et adresse en logopédie si le bégaiement persiste ou fait souffrir l'enfant.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La planification motrice et l'exécution de la parole se désynchronisent.",
+      "cascade": "Les boucles cortico-striatales régulent mal le rythme.",
+      "consequence_cible": "Les répétitions et blocages apparaissent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 : Protocole thérapeutique complet, guidance parentale et encadrement pharmacologique des comorbidités",
+      "colonnes": [
+       "Phase clinique ou situation",
+       "Intervention thérapeutique prioritaire et posologie de référence",
+       "Ajustement pédiatrique, rénal et hépatique",
+       "Monitorage et critères d'escalade",
+       "Erreurs thérapeutiques proscrites"
+      ],
+      "lignes": [
+       [
+        "Début récent (< 6 mois) sans souffrance",
+        "Conseils parentaux immédiats : écouter calmement sans finir les phrases, réduire les questions rapides et instaurer dix minutes quotidiennes de jeu serein (0 mg pharmacothérapie)",
+        "Adaptation des consignes à la langue maternelle spontanée en foyer bilingue sans supprimer une langue",
+        "Réévaluation clinique pédiatrique à deux à trois mois via échelle parentale de sévérité (0 à 9)",
+        "Dire « parle doucement », prescrire paracétamol, antibiotique ou imagerie cérébrale inutile"
+       ],
+       [
+        "Persistance > 6 à 12 mois chez enfant < 6 ans",
+        "Programme Lidcombe hebdomadaire avec logopédiste certifié puis consolidation sur un an; alternative par thérapie interactionnelle Palin PCI (escalade 1re intention logopédique)",
+        "Rythme des séances modulé selon la fatigabilité attentionnelle du jeune enfant préscolaire",
+        "Cotation quotidienne de fluence par les parents visant moins de 1 pour cent de syllabes bégayées",
+        "Attendre passivement l'entrée à l'école primaire en laissant s'installer l'anxiété verbale"
+       ],
+       [
+        "Enfant scolaire, adolescent ou adulte chronique",
+        "Restructuration de la fluence (attaque vocale douce, programme Camperdown) et désensibilisation aux blocages en 1re ligne non pharmacologique",
+        "Adaptation des supports scolaires et droit LHand au tiers-temps aux examens oraux",
+        "Score d'impact OASES et participation orale trimestrielle",
+        "Promettre une guérison médicamenteuse ou isoler l'adolescent des échanges oraux"
+       ],
+       [
+        "Anxiété sociale sévère comorbide (adolescent/adulte) ou bégaiement médicamenteux",
+        "En 2e ligne psychiatrique après psychothérapie : sertraline 25 à 50 mg/j PO (escalade jusqu'à 100 à 200 mg/j) ou escitalopram 10 mg/j PO; si bégaiement iatrogène : relais ou réduction du médicament causal (clozapine, rispéridone)",
+        "Réduction de dose d'escitalopram à 5 à 10 mg/j en insuffisance hépatique; surveillance suicidaire pédiatrique initiale sous ISRS selon Compendium suisse",
+        "Évaluation clinique hebdomadaire durant 4 semaines puis mensuelle de l'anxiété sociale et de la tolérance",
+        "Prescrire des benzodiazépines au long cours ou maintenir un neuroleptique causal sans avis spécialisé"
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "aucune urgence"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas d'aphasie"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "enfant"
+  },
+  {
+   "de": "avc",
+   "vers": "hypogly",
+   "type": "transverse",
+   "label": "glycémie d'abord"
+  },
+  {
+   "de": "avc",
+   "vers": "ait",
+   "type": "transverse",
+   "label": "régression"
+  },
+  {
+   "de": "encephalite",
+   "vers": "tumeur",
+   "type": "transverse",
+   "label": "aphasie subaiguë"
+  },
+  {
+   "de": "myasthenie",
+   "vers": "dysarthrie",
+   "type": "transverse",
+   "label": "voix nasonnée"
+  },
+  {
+   "de": "epiglottite",
+   "vers": "dysphonie",
+   "type": "transverse",
+   "label": "voix modifiée"
+  },
+  {
+   "de": "aura",
+   "vers": "ait",
+   "type": "transverse",
+   "label": "progressif ou brutal"
+  },
+  {
+   "de": "app",
+   "vers": "tumeur",
+   "type": "transverse",
+   "label": "IRM"
+  },
+  {
+   "de": "ait",
+   "vers": "sequelle",
+   "type": "transverse",
+   "label": "prévention secondaire"
+  },
+  {
+   "de": "fonctionnel",
+   "vers": "myasthenie",
+   "type": "retour",
+   "label": "exclure la myasthénie"
+  },
+  {
+   "de": "retard",
+   "vers": "begaiement",
+   "type": "transverse",
+   "label": "fluence ou retard"
+  }
+ ]
+}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const $ = s => document.querySelector(s);
+const scene = $("#scene"), svg = $("#fils");
+const NS = "http://www.w3.org/2000/svg";
+let courbe = false, pasAPas = false, etageVisible = 99, selection = null;
+
+const MAXN = Math.max(...D.etages.map(e => e.noeuds.length));
+scene.style.setProperty("--maxn", MAXN);
+function ajuster() { const w = document.querySelector("main").clientWidth - 48 - 64 - 24; const nw = Math.max(124, Math.min(150, Math.floor(w / MAXN) - 14)); document.documentElement.style.setProperty("--nw", nw + "px"); }
+ajuster();
+$("#titre").textContent = D.ssp.code + " · " + D.ssp.titre;
+$("#regle").textContent = D.ssp.regle_or || "";
+document.title = "Cascade " + D.ssp.code + " · " + D.ssp.titre;
+
+/* couleurs des marqueurs de flèche */
+const COUL = {suite:"#7f93a8", oui:"#23855a", non:"#5b6b7c", transverse:"#7048a8", retour:"#b7791f"};
+const defs = svg.querySelector("defs");
+for (const [k, c] of Object.entries(COUL)) {
+  const m = document.createElementNS(NS, "marker");
+  m.setAttribute("id", "m-" + k); m.setAttribute("viewBox", "0 0 10 10"); m.setAttribute("refX", "9"); m.setAttribute("refY", "5");
+  m.setAttribute("markerWidth", "7"); m.setAttribute("markerHeight", "7"); m.setAttribute("orient", "auto-start-reverse");
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M0,0 L10,5 L0,10 z"); p.setAttribute("fill", c);
+  m.appendChild(p); defs.appendChild(m);
+}
+
+/* construction des étages */
+const parId = {};
+D.etages.forEach(e => {
+  const sec = document.createElement("section");
+  sec.className = "etage"; sec.id = "etage-" + e.n; sec.dataset.n = e.n;
+  sec.innerHTML = `<div class="badge">É${e.n}<small>étage</small></div>
+    <div class="tete"><div class="etq">${e.titre}</div><div class="q">${e.question || ""}</div></div>
+    <div class="rang"></div>`;
+  const rang = sec.querySelector(".rang");
+  e.noeuds.forEach(nd => {
+    const b = document.createElement("div");
+    b.className = "noeud " + nd.type; b.id = "n-" + nd.id; b.tabIndex = 0;
+    const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+    b.innerHTML = (nd.urgence ? `<span class="pastille u-${nd.urgence.replace(/é/g,"e")}" title="${nd.urgence}"></span>` : "") + (dxs ? `<span class="dx">${dxs}</span>` : "") + `<div class="l">${nd.label}</div><div class="c">${nd.court || ""}</div>` + (nd.traitement ? `<div class="rx">℞ ${nd.traitement.lignes.length} ligne(s)</div>` : "");
+    b.addEventListener("click", () => choisir(nd.id));
+    b.addEventListener("keydown", ev => { if (ev.key === "Enter") choisir(nd.id); });
+    b.addEventListener("mousemove", ev => bulle(ev, nd.si));
+    b.addEventListener("mouseleave", () => bulle(null));
+    rang.appendChild(b);
+    parId[nd.id] = {nd, el: b, n: e.n};
+  });
+  scene.appendChild(sec);
+  const li = document.createElement("li");
+  li.innerHTML = `<a href="#etage-${e.n}"><span class="num">É${e.n}</span>${e.titre}</a>`;
+  $("#sommaire").appendChild(li);
+});
+
+/* géométrie */
+function boite(ref, cote) {
+  const s = scene.getBoundingClientRect();
+  if (ref.startsWith("@")) {
+    const r = scene.querySelector("#etage-" + ref.slice(1) + " .rang").getBoundingClientRect();
+    return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+  }
+  const r = parId[ref].el.getBoundingClientRect();
+  return {x: r.left - s.left + r.width / 2, yh: r.top - s.top, yb: r.bottom - s.top, g: r.left - s.left, d: r.right - s.left, cy: r.top - s.top + r.height / 2};
+}
+function niveau(ref) { return ref.startsWith("@") ? +ref.slice(1) : parId[ref].n; }
+
+function couloir(L) {               /* couloir horizontal propre à chaque lien, sous le rang source */
+  const rb = boite("@" + niveau(L.de)).yb;
+  return rb + 10 + (L._voie || 0) * 12;
+}
+function chemin(L) {
+  const a = boite(L.de), b = boite(L.vers);
+  if (L.type === "transverse" && niveau(L.de) === niveau(L.vers)) {           /* boucle sous le rang, dans son couloir */
+    const s = a.x < b.x ? 1 : -1, ax = a.x + s * 18, bx = b.x - s * 18, yl = couloir(L);
+    return {d: courbe ? `M${ax},${a.yb} C${ax},${yl + 6} ${bx},${yl + 6} ${bx},${b.yb + 2}`
+                      : `M${ax},${a.yb} L${ax},${yl} L${bx},${yl} L${bx},${b.yb + 2}`, lx: (a.x + b.x) / 2, ly: yl - 3};
+  }
+  if (L.type === "retour") {               /* remonte par la marge gauche en se tordant */
+    const mx = 66 + (L._k || 0) * 14, x1 = a.g, y1 = a.cy, x2 = b.g, y2 = b.cy, r = 18;
+    return {d: courbe ? `M${x1},${y1} L${mx + r},${y1} Q${mx},${y1} ${mx},${y1 - r} L${mx},${y2 + r} Q${mx},${y2} ${mx + r},${y2} L${x2 - 2},${y2}`
+                      : `M${x1},${y1} L${mx},${y1} L${mx},${y2} L${x2 - 2},${y2}`, lx: mx + 6, ly: y2 + (y1 - y2) * 0.5};
+  }
+  const y1 = a.yb, y2 = b.yh, yl = couloir(L);   /* descente : palier dans le couloir du lien */
+  return {d: courbe ? `M${a.x},${y1} C${a.x},${y1 + (y2 - y1) / 2} ${b.x},${y1 + (y2 - y1) / 2} ${b.x},${y2 - 2}`
+                    : `M${a.x},${y1} L${a.x},${yl} L${b.x},${yl} L${b.x},${y2 - 2}`,
+          lx: a.x === b.x ? a.x + 8 : (a.x + b.x) / 2, ly: yl - 3, ancre: a.x === b.x ? "start" : "middle"};
+}
+
+/* rangs des liens pour décaler les étiquettes qui se chevauchent */
+const _cpt = {};
+D.liens.forEach(L => { const cle = L.type === "retour" ? "r" : (L.type === "transverse" ? "t" + niveau(L.de) : null); if (cle) { L._k = _cpt[cle] || 0; _cpt[cle] = L._k + 1; } });
+const _voies = {};
+D.liens.forEach(L => { if (L.type === "retour") return; const v = "v" + niveau(L.de); L._voie = _voies[v] || 0; _voies[v] = L._voie + 1; });
+Object.entries(_voies).forEach(([v, c]) => { const s = document.getElementById("etage-" + v.slice(1)); if (s) s.style.paddingBottom = Math.max(58, 30 + c * 12) + "px"; });
+function dessiner() {
+  [...svg.querySelectorAll("path.f,text.lb")].forEach(x => x.remove());
+  const rel = selection ? lignee(selection) : null;
+  D.liens.forEach(L => {
+    const maxN = Math.max(niveau(L.de), niveau(L.vers));
+    if (pasAPas && maxN > etageVisible) return;
+    const {d, lx, ly, ancre} = chemin(L);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d); p.setAttribute("class", "f " + L.type);
+    p.setAttribute("marker-end", `url(#m-${L.type})`);
+    if (rel && !(rel.has(L.de) && rel.has(L.vers))) p.classList.add("terne");
+    svg.appendChild(p);
+    if (L.label) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", lx); t.setAttribute("y", ly); t.setAttribute("class", "lb");
+      t.setAttribute("text-anchor", ancre || "middle");
+      if (L.type === "retour") t.setAttribute("transform", `rotate(-90 ${lx} ${ly})`), t.setAttribute("text-anchor", "middle");
+      t.textContent = L.label; svg.appendChild(t);
+    }
+  });
+}
+
+/* lignée : ancêtres + descendants (les groupes @n comptent comme relais) */
+function lignee(id) {
+  const res = new Set([id]);
+  const groupe = n => D.etages.find(e => e.n === n).noeuds.map(x => x.id);
+  const marche = (dir) => {
+    const pile = [id];
+    while (pile.length) {
+      const cur = pile.pop();
+      D.liens.filter(L => L.type !== "transverse" && L.type !== "retour").forEach(L => {
+        const src = dir > 0 ? L.de : L.vers, dst = dir > 0 ? L.vers : L.de;
+        const corresp = src === cur || (src.startsWith("@") && groupe(+src.slice(1)).includes(cur));
+        if (corresp && !res.has(dst)) { res.add(dst); pile.push(dst); if (dst.startsWith("@")) groupe(+dst.slice(1)).forEach(g => res.add(g)); }
+      });
+    }
+  };
+  marche(1); marche(-1);
+  return res;
+}
+
+function choisir(id) {
+  selection = selection === id ? null : id;
+  const rel = selection ? lignee(selection) : null;
+  Object.keys(parId).forEach(k => {
+    parId[k].el.classList.toggle("terne", !!rel && !rel.has(k));
+    parId[k].el.classList.toggle("cible", k === selection);
+  });
+  dessiner();
+  if (!selection) { $("#fenetre").style.display = "none"; return; }
+  const nd = parId[id].nd;
+  const dxs = Array.isArray(nd.dx) ? nd.dx.join(" · ") : (nd.dx || "");
+  const m = nd.mecanisme;
+  const meca = m ? `<h3>Pourquoi · ${nd.famille || "mécanisme"}</h3><ol class="chaine"><li><span>Déclencheur et site</span>${m.declencheur}</li><li><span>Mécanisme</span>${m.cascade}</li><li><span>Conséquence et cible</span>${m.consequence_cible}</li></ol>` : "";
+  let rx = "";
+  if (nd.traitement) {
+    rx = `<h3>Thérapeutique</h3>` + nd.traitement.lignes.map(l => `<div class="rxl">${nd.traitement.colonnes.map((c, i) => l[i] ? `<div><span>${c}</span>${l[i]}</div>` : "").join("")}</div>`).join("")
+       + `<div class="meta">Tableau « ${nd.traitement.titre} » · ${nd.traitement.fichier}</div>`;
+  }
+  $("#fcorps").innerHTML = `<h2>${nd.label}</h2><div class="meta">Étage É${parId[id].n}${dxs ? " · " + dxs : ""}${nd.urgence ? " · " + nd.urgence : ""}</div>
+    <h3>Si</h3><p>${nd.si || ""}</p>${meca}<h3>Alors</h3><p>${nd.geste || ""}</p>${rx}<div class="meta">Source : ${nd.src || "à préciser"}</div>`;
+  $("#fenetre").style.display = "block";
+}
+$("#fermer").onclick = () => choisir(selection);
+
+function bulle(ev, txt) {
+  const b = $("#bulle");
+  if (!ev || !txt) { b.style.display = "none"; return; }
+  b.textContent = txt; b.style.display = "block";
+  b.style.left = Math.min(ev.clientX + 14, innerWidth - 280) + "px"; b.style.top = (ev.clientY + 14) + "px";
+}
+
+function appliquerPas() {
+  document.querySelectorAll(".etage").forEach(s => s.classList.toggle("cache", pasAPas && +s.dataset.n > etageVisible));
+  dessiner();
+}
+$("#bCourbe").onclick = e => { courbe = !courbe; e.target.setAttribute("aria-pressed", courbe); e.target.textContent = courbe ? "Flèches courbes" : "Traits droits"; dessiner(); };
+$("#bPas").onclick = e => { pasAPas = !pasAPas; etageVisible = 0; e.target.setAttribute("aria-pressed", pasAPas); $("#bSuivant").style.display = pasAPas ? "" : "none"; appliquerPas(); };
+$("#bSuivant").onclick = () => { etageVisible++; appliquerPas(); const s = $("#etage-" + etageVisible); if (s) s.scrollIntoView({behavior: "smooth", block: "center"}); };
+$("#bTout").onclick = () => { pasAPas = false; $("#bPas").setAttribute("aria-pressed", false); $("#bSuivant").style.display = "none"; selection && choisir(selection); appliquerPas(); };
+
+/* sommaire actif */
+const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("actif", a.getAttribute("href") === "#" + x.target.id)); }), {rootMargin: "-45% 0px -50% 0px"});
+document.querySelectorAll(".etage").forEach(s => obs.observe(s));
+
+addEventListener("resize", () => { ajuster(); dessiner(); });
+document.fonts && document.fonts.ready.then(dessiner);
+dessiner();
+</script>
+</body>
+</html>

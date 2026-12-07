@@ -23,6 +23,8 @@ LECTEUR_HTML = os.path.join(BASE_DIR, "lecteur.html")
 ENGINE_JS = os.path.join(BASE_DIR, "fenetres-cliniques.js")
 SCHEMA_JSON = os.path.join(BASE_DIR, "SCHEMA_FENETRES_CLINIQUES.json")
 DEMO_JSON = os.path.join(BASE_DIR, "sample_fenetres_demo.json")
+IMAGERIE_INDEX_JSON = os.path.join(BASE_DIR, "imagerie_ssp_index.json")
+CONSTRUIRE_PY = os.path.join(os.path.dirname(BASE_DIR), "construire_cours_audites.py")
 MASTER_SSP_DIR = r"c:\Users\viald\OneDrive\Documents\1_Master_EFMH_Situations_Starting_Point"
 
 
@@ -83,6 +85,25 @@ def check_json_files() -> None:
         assert key in fc, f"Clé manquante dans sample_fenetres_demo.json : {key}"
     print("[OK] sample_fenetres_demo.json valide (mode natif #17-#20 complet)")
 
+    assert os.path.exists(IMAGERIE_INDEX_JSON), f"Index manquant : {IMAGERIE_INDEX_JSON}"
+    raw_idx = open(IMAGERIE_INDEX_JSON, encoding="utf-8").read()
+    assert "git:HEAD:" not in raw_idx, "INTERDIT : URL git:HEAD: trouvée dans imagerie_ssp_index.json"
+    idx = json.loads(raw_idx)
+    ssp_map = idx.get("ssp", {})
+    meta = idx.get("_meta", {})
+    assert len(ssp_map) == 220, f"Attendu 220 SSP couverts, trouvé {len(ssp_map)}"
+    assert meta.get("total_cliches_uniques") == 833, f"Attendu 833 clichés uniques, trouvé {meta.get('total_cliches_uniques')}"
+    assert meta.get("cliches_avec_reperes_extraits", 0) >= 85, "Attendu >= 85 clichés annotés avec repères"
+    print(
+        f"[OK] imagerie_ssp_index.json valide ({len(ssp_map)} SSP, {meta.get('total_cliches_uniques')} clichés uniques, "
+        f"{meta.get('cliches_avec_reperes_extraits')} annotés / {meta.get('reperes_uniques_extraits')} repères, 0 git:HEAD:)"
+    )
+
+    with open(CONSTRUIRE_PY, encoding="utf-8") as f:
+        c_src = f.read()
+    assert '"imagerie_ssp_index.json"' in c_src, "imagerie_ssp_index.json absent de construire_cours_audites.py"
+    print("[OK] construire_cours_audites.py publie imagerie_ssp_index.json")
+
 
 def find_sample_audited_fiches(limit: int = 5):
     found = []
@@ -97,15 +118,53 @@ def find_sample_audited_fiches(limit: int = 5):
     return found
 
 
+def find_audited_fiches_for_bridge():
+    """Trouve des fiches SSP auditées réelles dont le code_profiles a des paires annotées #19 et des lésions #18."""
+    idx = json.load(open(IMAGERIE_INDEX_JSON, encoding="utf-8"))
+    ssp_map = idx.get("ssp", {})
+    pair_fiche = None
+    lesion_fiche = None
+    if not os.path.isdir(MASTER_SSP_DIR):
+        return []
+    for root, _dirs, files in os.walk(MASTER_SSP_DIR):
+        if "json_" not in os.path.basename(root).lower() or "auditer" in os.path.basename(root).lower():
+            continue
+        for fn in sorted(files):
+            if fn not in ("Phase_A.json", "DX.1.json"):
+                continue
+            fp = os.path.join(root, fn)
+            try:
+                j = json.load(open(fp, encoding="utf-8"))
+            except Exception:
+                continue
+            code = str((j.get("meta") or {}).get("code_profiles") or "").strip()
+            entry = ssp_map.get(code)
+            if not entry:
+                continue
+            paires = entry.get("paires_imagerie") or []
+            lesions = entry.get("lesions_ippa") or []
+            if not pair_fiche and any(p.get("reperes") and (p.get("patho") or {}).get("url") for p in paires):
+                pair_fiche = fp
+            if not lesion_fiche and any(l.get("url") for l in lesions):
+                lesion_fiche = fp
+            if pair_fiche and lesion_fiche:
+                return [pair_fiche, lesion_fiche]
+    return [x for x in (pair_fiche, lesion_fiche) if x]
+
+
 def run_functional_node_tests() -> None:
     audited = find_sample_audited_fiches(limit=5)
     assert len(audited) >= 2, f"Moins de 2 vraies fiches auditées trouvées dans {MASTER_SSP_DIR}"
+    bridge_fiches = find_audited_fiches_for_bridge()
+    assert len(bridge_fiches) >= 2, f"Fiches SSP auditées pour le pont C3<->C4 introuvables ({len(bridge_fiches)})"
 
     node_script = r"""
 const fs = require('fs');
 const FC = require(process.argv[1]);
 const demoPath = process.argv[2];
 const auditedPaths = JSON.parse(process.argv[3]);
+const indexPath = process.argv[4];
+const bridgePaths = JSON.parse(process.argv[5]);
 
 function assert(cond, msg) {
   if (!cond) {
@@ -179,10 +238,45 @@ for (const fp of auditedPaths) {
   }
 }
 console.log('[OK] Mode retro-compatible 14 points verifie sur ' + auditedPaths.length + ' vraies fiches SSP auditees');
+
+// 3) Test Pont C3 <-> C4 : injection automatique #19 (paire comparative annotee) + #18 (photo lesion) via setImagerieIndex
+const imgIdx = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+FC.setImagerieIndex(imgIdx);
+assert(FC.getImagerieIndex() === imgIdx, 'getImagerieIndex doit retourner l index injecte');
+
+let checkedPair = false;
+let checkedLesion = false;
+for (const fp of bridgePaths) {
+  const d = JSON.parse(fs.readFileSync(fp, 'utf8'));
+  const m = FC.preparerModele(d);
+  const hIppa = FC.renderIPPAModal(m.ippa);
+  assert(!/<svg[\s>]/i.test(hIppa), 'SVG interdit dans #18 pont C3<->C4: ' + fp);
+  assert(!/<(i|em)[\s>]/i.test(hIppa), 'Italique <i>/<em> interdit dans #18: ' + fp);
+  assert(!hIppa.includes('git:HEAD:'), 'git:HEAD: interdit dans #18: ' + fp);
+  if (hIppa.includes('fc-lesion-box') && hIppa.includes('https://raw.githubusercontent.com/')) {
+    checkedLesion = true;
+  }
+
+  const imgMod = (m.explorations.fenetres_modalites || []).find(x => x.type_modalite === 'imagerie');
+  if (imgMod) {
+    const hImg = FC.renderModaliteModal(imgMod);
+    assert(!/<svg[\s>]/i.test(hImg), 'SVG interdit dans #19 pont C3<->C4: ' + fp);
+    assert(!/<(i|em)[\s>]/i.test(hImg), 'Italique <i>/<em> interdit dans #19: ' + fp);
+    assert(!hImg.includes('git:HEAD:'), 'git:HEAD: interdit dans #19: ' + fp);
+    assert(hImg.includes("Observer puis voir l'annotation"), 'Bouton auto-exercice manquant en pont C3<->C4: ' + fp);
+    assert(hImg.includes('#b00020'), 'Couleur #b00020 manquante en pont C3<->C4: ' + fp);
+    if (hImg.includes('https://raw.githubusercontent.com/') && hImg.includes('fc-repere')) {
+      checkedPair = true;
+    }
+  }
+}
+assert(checkedPair, 'Aucune paire comparative #19 annotee injectee avec URL raw GitHub sur les fiches SSP auditees');
+assert(checkedLesion, 'Aucune photographie clinique de lesion #18 injectee avec URL raw GitHub sur les fiches SSP auditees');
+console.log('[OK] Pont C3<->C4 verifie via setImagerieIndex : paire comparative #19 annotee + lesion #18 injectees (0 <svg>, 0 <i>, 0 git:HEAD:)');
 """
 
     res = subprocess.run(
-        ["node", "-e", node_script, ENGINE_JS, DEMO_JSON, json.dumps(audited)],
+        ["node", "-e", node_script, ENGINE_JS, DEMO_JSON, json.dumps(audited), IMAGERIE_INDEX_JSON, json.dumps(bridge_fiches)],
         capture_output=True,
         text=True,
         encoding="utf-8",

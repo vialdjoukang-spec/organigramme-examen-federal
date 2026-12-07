@@ -1,0 +1,543 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 66,
+  "code": "S4.5",
+  "titre": "Troubles menstruels, dysménorrhée, symptômes prémenstruels",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S4_Pelvis_Urogenital_Reproduction/66_SSP_S4.5_Aud_Neon1/json_S4.5_audité_1X_neon",
+  "regle_or": "Le médecin dose d'abord la bêta-hCG, traite le choc hémorragique ou toxique, exclut la cause gravidique, puis classe le saignement selon PALM-COEIN et ne retient une dysménorrhée primaire qu'après avoir pensé à l'endométriose."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "La patiente consulte pour un trouble du cycle, des règles douloureuses ou des symptômes prémenstruels.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S4.5 · Troubles menstruels",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Le cycle dépend de l'axe hypothalamo-hypophyso-ovarien, de l'endomètre et de l'hémostase.",
+     "si": "La patiente présente des règles absentes, abondantes, irrégulières ou douloureuses, ou des symptômes avant les règles.",
+     "geste": "Le médecin précise l'âge, la chronologie dans le cycle, l'abondance et la douleur, puis entre par le test de grossesse et le tri hémodynamique.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Les hormones ovariennes préparent puis font desquamer l'endomètre.",
+      "cascade": "Un défaut d'ovulation, une lésion utérine, une coagulopathie ou une grossesse modifient ce cycle.",
+      "consequence_cible": "PALM-COEIN sépare les causes structurelles des causes fonctionnelles."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La patiente est-elle enceinte, en choc ou fébrile ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Bêta-hCG · constantes · fièvre",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Le test de grossesse précède toute démarche devant une douleur pelvienne aiguë, une métrorragie ou une aménorrhée.",
+     "si": "La patiente saigne abondamment, présente une tachycardie, une fièvre, une douleur pelvienne aiguë ou porte un tampon.",
+     "geste": "Le médecin dose la bêta-hCG, pose deux voies veineuses en cas de choc, administre l'acide tranexamique 1 g IV et retire tout tampon.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une grossesse, une hémorragie ou une infection compliquent le trouble.",
+      "cascade": "La tachycardie compense longtemps la perte chez la femme jeune avant l'hypotension.",
+      "consequence_cible": "L'hypotension signe déjà une décompensation ; le tri précoce l'anticipe."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Une hémorragie, une infection ou une torsion imposent-elles un geste immédiat ?",
+   "noeuds": [
+    {
+     "id": "cataclysme",
+     "type": "rouge",
+     "label": "Hémorragie cataclysmique",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une perte de plus de 500 à 1000 mL impose déchocage, acide tranexamique et hémostase utérine.",
+     "si": "La patiente saigne abondamment avec malaise, tachycardie ou hypotension.",
+     "geste": "Le médecin remplit, transfuse, administre l'acide tranexamique, puis obtient l'hémostase par hormones, ballonnet de Bakri ou embolisation.",
+     "src": "Phase_A §10 ; DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le saignement utérin dépasse les mécanismes compensateurs.",
+      "cascade": "La tachycardie maintient d'abord la pression, puis la compensation s'épuise.",
+      "consequence_cible": "Le choc survient ; l'hémostase par paliers arrête la perte."
+     }
+    },
+    {
+     "id": "fcs",
+     "type": "rouge",
+     "label": "Fausse couche hémorragique",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une métrorragie avec bêta-hCG positive impose d'exclure d'abord une grossesse extra-utérine.",
+     "si": "Une femme enceinte du premier trimestre saigne abondamment avec douleurs et parfois malaise.",
+     "geste": "Le médecin réanime, retire les débris du col à la pince, fait réaliser l'aspiration et administre l'anti-D si la patiente est Rh négative.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des débris trophoblastiques restent dans l'utérus.",
+      "cascade": "Le myomètre ne se rétracte pas et les artères spiralées restent ouvertes.",
+      "consequence_cible": "Le saignement persiste ; les débris enclavés dans le col provoquent un malaise vagal."
+     }
+    },
+    {
+     "id": "choc",
+     "type": "rouge",
+     "label": "Choc toxique menstruel",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une fièvre avec érythème et hypotension chez une femme qui porte un tampon impose son retrait et la clindamycine.",
+     "si": "Une femme en période de règles présente fièvre, éruption, vomissements, diarrhée et hypotension.",
+     "geste": "Le médecin retire le tampon, remplit, débute la noradrénaline si besoin et associe clindamycine et vancomycine ou flucloxacilline.",
+     "src": "Phase_A §10 ; DX.15",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Staphylococcus aureus sécrète la toxine TSST-1.",
+      "cascade": "Ce superantigène active 20 à 30 pour cent des lymphocytes T.",
+      "consequence_cible": "L'orage cytokinique provoque fuite capillaire et choc ; la clindamycine bloque la toxine."
+     }
+    },
+    {
+     "id": "mip",
+     "type": "rouge",
+     "label": "Salpingite aiguë",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une douleur pelvienne fébrile après les règles impose la trithérapie ceftriaxone, doxycycline et métronidazole.",
+     "si": "Une femme jeune présente douleurs pelviennes, fièvre, pertes anormales et douleur à la mobilisation du col.",
+     "geste": "Le médecin exclut la grossesse extra-utérine, prescrit ceftriaxone, doxycycline et métronidazole et traite les partenaires.",
+     "src": "Phase_A §10 ; DX.14",
+     "lignes": [
+      0,
+      1,
+      2
+     ],
+     "mecanisme": {
+      "declencheur": "Des bactéries remontent pendant les règles, quand la glaire ne protège plus.",
+      "cascade": "Elles détruisent les cellules ciliées des trompes et agglutinent le pavillon.",
+      "consequence_cible": "Pyosalpinx, abcès et stérilité tubaire peuvent suivre."
+     }
+    },
+    {
+     "id": "torsion",
+     "type": "rouge",
+     "label": "Torsion ou nécrobiose d'un fibrome",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Une douleur brutale sur fibrome pédiculé connu fait évoquer une torsion.",
+     "si": "Une femme porteuse d'un fibrome sous-séreux présente une douleur pelvienne brutale avec nausées.",
+     "geste": "Le médecin soulage, demande l'échographie et adresse pour myomectomie cœlioscopique en cas de torsion.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le pédicule du fibrome tourne.",
+      "cascade": "Le retour veineux se bloque, puis l'artère.",
+      "consequence_cible": "Le fibrome s'infarcit et la pseudocapsule distendue fait souffrir."
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Saignements organiques",
+   "question": "Une lésion utérine, une tumeur ou une coagulopathie expliquent-elles les saignements ?",
+   "noeuds": [
+    {
+     "id": "endometre",
+     "type": "rouge",
+     "label": "Cancer de l'endomètre",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Toute métrorragie post-ménopausique impose l'échographie endovaginale et la biopsie.",
+     "si": "Une femme ménopausée saigne, souvent obèse ou diabétique.",
+     "geste": "Le médecin mesure l'endomètre en échographie, fait réaliser la biopsie et adresse pour hystérectomie avec ganglion sentinelle.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les œstrogènes stimulent l'endomètre sans contrepoids progestatif.",
+      "cascade": "Le tissu adipeux aromatise les androgènes et l'hyperinsulinisme abaisse la SHBG.",
+      "consequence_cible": "L'hyperplasie évolue en adénocarcinome qui saigne."
+     }
+    },
+    {
+     "id": "mole",
+     "type": "rouge",
+     "label": "Môle hydatiforme",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une bêta-hCG très élevée avec métrorragie et utérus trop gros fait évoquer une môle.",
+     "si": "Une grossesse débutante saigne, avec vomissements importants ou signes d'hyperthyroïdie.",
+     "geste": "Le médecin fait réaliser l'aspiration échoguidée, administre l'anti-D et suit la bêta-hCG jusqu'à sa négativation.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les villosités choriales dégénèrent sans vascularisation fœtale.",
+      "cascade": "Le trophoblaste prolifère et sécrète beaucoup de hCG.",
+      "consequence_cible": "La hCG, proche de la TSH, peut provoquer une hyperthyroïdie ; une tumeur persistante relève du méthotrexate."
+     }
+    },
+    {
+     "id": "fibrome",
+     "type": "profil",
+     "label": "Fibromes utérins",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des règles abondantes avec utérus augmenté de volume font rechercher des fibromes sous-muqueux.",
+     "si": "La patiente a des règles abondantes et prolongées, une anémie ou une pesanteur pelvienne.",
+     "geste": "Le médecin corrige l'anémie, prescrit l'acide tranexamique ou le DIU au lévonorgestrel, puis propose résection, embolisation ou relugolix selon le cas.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les œstrogènes et la progestérone stimulent les cellules musculaires utérines.",
+      "cascade": "Les fibromes sous-muqueux agrandissent la surface endométriale.",
+      "consequence_cible": "Les règles deviennent abondantes et l'anémie s'installe."
+     }
+    },
+    {
+     "id": "polype",
+     "type": "profil",
+     "label": "Polype endométrial ou cervical",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des saignements entre les règles ou après les rapports font rechercher un polype, après le frottis.",
+     "si": "La patiente saigne entre les règles ou après les rapports.",
+     "geste": "Le médecin réalise un frottis, puis adresse pour polypectomie hystéroscopique.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une prolifération focale de l'endomètre résiste à l'apoptose.",
+      "cascade": "Les récepteurs œstrogéniques et Bcl-2 y sont surexprimés.",
+      "consequence_cible": "Le polype ne desquame pas et saigne de façon irrégulière."
+     }
+    },
+    {
+     "id": "vwf",
+     "type": "profil",
+     "label": "Maladie de von Willebrand",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Des ménorragies sévères dès les premières règles imposent le bilan d'hémostase.",
+     "si": "Une adolescente a des règles très abondantes depuis la ménarche, ou des saignements prolongés après extraction dentaire.",
+     "geste": "Le médecin dose le facteur von Willebrand, prescrit l'acide tranexamique, puis la desmopressine dans le type 1.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le facteur von Willebrand manque.",
+      "cascade": "Les plaquettes n'adhèrent plus au collagène par GPIb.",
+      "consequence_cible": "Le clou plaquettaire ne se forme pas sur les artérioles endométriales."
+     }
+    },
+    {
+     "id": "anovul",
+     "type": "profil",
+     "label": "Ménorragies par dysovulation",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Des cycles irréguliers et abondants aux âges extrêmes de la vie génitale traduisent l'absence d'ovulation.",
+     "si": "Une adolescente ou une femme en périménopause présente des cycles irréguliers avec saignements abondants.",
+     "geste": "Le médecin exclut une grossesse, prescrit l'acide tranexamique, corrige la carence martiale et propose le DIU au lévonorgestrel.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "L'ovulation ne se produit pas.",
+      "cascade": "L'endomètre prolifère sous œstrogènes seuls, sans progestérone.",
+      "consequence_cible": "Il desquame de façon anarchique et saigne abondamment."
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Aménorrhées",
+   "question": "Une cause hypophysaire ou hypothalamique explique-t-elle l'absence de règles ?",
+   "noeuds": [
+    {
+     "id": "amenorrhee",
+     "type": "profil",
+     "label": "Hyperprolactinémie, Sheehan, aménorrhée hypothalamique",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "chronique",
+     "famille": "F6 · Axes endocriniens et thermorégulation",
+     "court": "Après une bêta-hCG négative, la prolactine, la TSH et le contexte énergétique orientent l'aménorrhée secondaire.",
+     "si": "Les règles s'arrêtent, avec galactorrhée, perte de poids, sport intense ou après un accouchement hémorragique.",
+     "geste": "Le médecin dose bêta-hCG, prolactine, TSH, FSH et estradiol, prescrit la cabergoline en cas de prolactinome et restaure les apports en cas d'aménorrhée hypothalamique.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le déficit énergétique ou la prolactine suppriment la pulsatilité de la GnRH.",
+      "cascade": "La LH et la FSH chutent, puis les œstrogènes.",
+      "consequence_cible": "Les règles cessent et l'os se fragilise."
+     }
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titre": "Branche 4 · Douleurs et symptômes cycliques",
+   "question": "Une douleur cyclique ou des symptômes prémenstruels relèvent-ils d'une cause bénigne ou d'une endométriose ?",
+   "noeuds": [
+    {
+     "id": "endometriose",
+     "type": "profil",
+     "label": "Endométriose et adénomyose",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une dysménorrhée qui résiste aux AINS fait rechercher une endométriose.",
+     "si": "La douleur des règles s'aggrave avec les années et s'accompagne de dyspareunie ou de douleurs à la défécation.",
+     "geste": "Le médecin soulage par AINS, prescrit le diénogest ou le DIU au lévonorgestrel, puis un antagoniste de la GnRH ou la chirurgie.",
+     "src": "Phase_A §4 ; DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Du tissu endométrial reflue et s'implante hors de l'utérus.",
+      "cascade": "Il saigne et s'enflamme à chaque cycle sous les œstrogènes.",
+      "consequence_cible": "La fibrose adhérentielle entretient une douleur chronique."
+     }
+    },
+    {
+     "id": "dysmeno",
+     "type": "profil",
+     "label": "Dysménorrhée primaire",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une douleur des règles dès l'adolescence, sans lésion, cède aux AINS.",
+     "si": "Une adolescente souffre de crampes pelviennes au début des règles depuis les premiers cycles ovulatoires.",
+     "geste": "Le médecin prescrit ibuprofène ou naproxène dès le début des règles, puis une contraception si la douleur persiste.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La progestérone chute en fin de cycle.",
+      "cascade": "L'endomètre produit de grandes quantités de prostaglandine F2 alpha.",
+      "consequence_cible": "Le myomètre se contracte au-delà de 120 mmHg et s'ischémie ; les AINS bloquent la synthèse."
+     }
+    },
+    {
+     "id": "tdpm",
+     "type": "profil",
+     "label": "Syndrome prémenstruel et trouble dysphorique",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des symptômes de la phase lutéale avec intervalle libre complet après les règles définissent le TDPM.",
+     "si": "L'irritabilité, la tristesse ou les tensions mammaires apparaissent avant les règles et disparaissent après.",
+     "geste": "Le médecin fait tenir un calendrier, prescrit sertraline ou fluoxétine et propose une pilule à la drospirénone.",
+     "src": "Phase_A §4 ; DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les taux hormonaux restent normaux.",
+      "cascade": "Le cerveau réagit anormalement aux variations de l'alloprégnanolone.",
+      "consequence_cible": "Les symptômes surviennent à chaque phase lutéale ; l'absence d'intervalle libre oriente vers une dépression."
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "stable, sans fièvre"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de saignement anormal"
+  },
+  {
+   "de": "@4",
+   "vers": "@5",
+   "type": "non",
+   "label": "règles présentes"
+  },
+  {
+   "de": "fcs",
+   "vers": "mole",
+   "type": "transverse",
+   "label": "bêta-hCG positive"
+  },
+  {
+   "de": "cataclysme",
+   "vers": "vwf",
+   "type": "transverse",
+   "label": "adolescente : coagulopathie"
+  },
+  {
+   "de": "choc",
+   "vers": "mip",
+   "type": "transverse",
+   "label": "fièvre pelvienne"
+  },
+  {
+   "de": "torsion",
+   "vers": "fibrome",
+   "type": "transverse",
+   "label": "fibrome connu"
+  },
+  {
+   "de": "anovul",
+   "vers": "endometre",
+   "type": "retour",
+   "label": "après 45 ans : biopsie"
+  },
+  {
+   "de": "fibrome",
+   "vers": "polype",
+   "type": "transverse",
+   "label": "échographie, hystéroscopie"
+  },
+  {
+   "de": "dysmeno",
+   "vers": "endometriose",
+   "type": "suite",
+   "label": "échec des AINS"
+  },
+  {
+   "de": "tdpm",
+   "vers": "amenorrhee",
+   "type": "transverse",
+   "label": "calendrier du cycle"
+  },
+  {
+   "de": "amenorrhee",
+   "vers": "fcs",
+   "type": "retour",
+   "label": "grossesse d'abord"
+  }
+ ]
+}

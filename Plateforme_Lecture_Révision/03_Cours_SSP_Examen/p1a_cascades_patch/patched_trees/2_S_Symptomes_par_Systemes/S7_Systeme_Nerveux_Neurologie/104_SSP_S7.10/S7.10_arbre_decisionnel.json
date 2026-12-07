@@ -1,0 +1,1084 @@
+{
+ "schema": "obsidian-arrow-cascade/1",
+ "ssp": {
+  "num": 104,
+  "code": "S7.10",
+  "titre": "Secousses musculaires, fasciculations, convulsions, crise épileptique et état de mal épileptique",
+  "circuit": "MONOGRAPHIQUE",
+  "source_dossier": "1_Master_EFMH_Situations_Starting_Point/2_S_Symptomes_par_Systemes/S7_Systeme_Nerveux_Neurologie/104_SSP_S7.10_Aud_Neon1/json_S7.10_audité_1X_neon",
+  "regle_or": "Le médecin déclenche le protocole chronométré d'état de mal dès cinq minutes de convulsion, mesure immédiatement la glycémie, donne le sulfate de magnésium à toute femme enceinte qui convulse et interroge le témoin pour distinguer crise, syncope et crise fonctionnelle."
+ },
+ "etages": [
+  {
+   "n": 0,
+   "titre": "Point de départ",
+   "question": "Le patient présente des secousses, des fasciculations ou une perte de connaissance avec mouvements.",
+   "noeuds": [
+    {
+     "id": "dep",
+     "type": "depart",
+     "label": "S7.10 · Convulsions et secousses",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Les secousses peuvent traduire une crise épileptique, une syncope, une crise fonctionnelle ou une hyperexcitabilité nerveuse.",
+     "si": "Le patient a convulsé, a perdu connaissance avec secousses ou ressent des contractions musculaires visibles.",
+     "geste": "Le médecin vérifie les fonctions vitales, chronomètre la crise, interroge le témoin oculaire, puis entre par le tri.",
+     "src": "Phase_A §4",
+     "mecanisme": {
+      "declencheur": "Le cortex, le tronc cérébral, le motoneurone ou l'axone moteur déchargent anormalement.",
+      "cascade": "Une décharge hypersynchrone, une anoxie ou une hyperexcitabilité produisent les mouvements.",
+      "consequence_cible": "Le témoin et l'ECG séparent les grandes causes."
+     }
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titre": "Premier geste",
+   "question": "La crise dure-t-elle plus de cinq minutes ou survient-elle dans un contexte vital ?",
+   "noeuds": [
+    {
+     "id": "tri",
+     "type": "tri",
+     "label": "Chronomètre · glycémie · grossesse · fièvre · ECG",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Une crise de plus de cinq minutes, une grossesse, une fièvre avec trouble de conscience ou un ECG anormal imposent l'urgence.",
+     "si": "Le patient convulse encore, reste inconscient, est enceinte, fébrile, intoxiqué ou alcoolique.",
+     "geste": "Le médecin libère les voies aériennes, mesure la glycémie, recherche une grossesse, réalise l'ECG et débute une benzodiazépine au-delà de cinq minutes.",
+     "src": "Phase_A §4, §10",
+     "mecanisme": {
+      "declencheur": "Une crise prolongée, un toxique, un trouble métabolique ou une lésion cérébrale entretiennent la décharge.",
+      "cascade": "Les récepteurs GABA-A s'internalisent au fil des minutes.",
+      "consequence_cible": "Les benzodiazépines perdent leur efficacité si l'on tarde."
+     }
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titre": "Branche 1 · Urgences",
+   "question": "Un état de mal, une éclampsie, une infection, une hémorragie, un toxique, un trouble métabolique ou un sevrage expliquent-ils la crise ?",
+   "noeuds": [
+    {
+     "id": "eme",
+     "type": "rouge",
+     "label": "État de mal épileptique convulsif",
+     "dx": [
+      "DX.11"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une convulsion de plus de cinq minutes impose le protocole chronométré d'état de mal.",
+     "si": "Le patient convulse sans reprendre conscience depuis plus de cinq minutes ou enchaîne les crises.",
+     "geste": "Le médecin stabilise, administre lorazépam puis lévétiracétam ou valproate IV, et intube sous anesthésie générale si l'état de mal est réfractaire.",
+     "src": "DX.11",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La décharge se prolonge au-delà des mécanismes d'arrêt.",
+      "cascade": "Les récepteurs GABA-A s'internalisent et les récepteurs NMDA s'exposent.",
+      "consequence_cible": "L'excitotoxicité détruit les neurones."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Horaire Thérapeutique Chiffré Compendium AIPS et Ligue Suisse contre l'Épilepsie",
+      "colonnes": [
+       "Palier horaire strict",
+       "Molécules et posologies chiffrées suisses",
+       "Voie, débit et alternatives",
+       "Contre-indications et vigilance"
+      ],
+      "lignes": [
+       [
+        "0–5 minutes : Stabilisation immédiate",
+        "PLS, O2 haut débit, 2 VVP, monitoring ECG/SpO2/PA, glycémie capillaire ; si hypoglycémie : thiamine 100 mg IV + glucose 40–50 % 50 mL IV",
+        "Recours immédiat au 144 ou Rega en préhospitalier ou équipe de réanimation en intrahospitalier.",
+        "Ne jamais attendre la biologie ou le scanner avant d'administrer la benzodiazépine."
+       ],
+       [
+        "5–20 minutes : 1re ligne (Benzodiazépines)",
+        "Lorazépam 0,1 mg/kg IV lent (max 4 mg/dose, renouvelable 1 fois après 5 min) OU si pas de VVP : Midazolam 10 mg IM (cuisse) ou intranasal",
+        "Chez l'enfant ou sujet < 40 kg : midazolam 0,2 mg/kg IM/intranasal (ou 5 mg entre 13–40 kg).",
+        "Surveiller ventilation et hypotension ; ne pas multiplier plus de 2 doses avant de passer en 2e ligne."
+       ],
+       [
+        "20–40 minutes : 2e ligne (Antiépileptiques IV)",
+        "Lévétiracétam 60 mg/kg IV (max 4500 mg) sur 10 min OU Valproate 40 mg/kg IV (max 3000 mg) sur 10 min OU Fosphénytoïne 20 mg PE/kg IV (max 1500 mg PE)",
+        "Efficacité équivalente (~45–50 % selon essai ESETT) ; préférer lévétiracétam si risque cardiaque ou grossesse.",
+        "Valproate CI si grossesse/âge de procréer ou mitochondriopathie ; fosphénytoïne CI si BAV, bradycardie ou tricycliques/cocaïne."
+       ],
+       [
+        "> 40 minutes : 3e ligne (EME réfractaire)",
+        "Anesthésie générale + intubation : Propofol (bolus 1–2 mg/kg puis 2–10 mg/kg/h) OU Midazolam (0,2 mg/kg puis 0,1–2 mg/kg/h) OU Thiopental (2–5 mg/kg puis 1–5 mg/kg/h)",
+        "Titration en réanimation sous monitoring EEG continu visant le burst-suppression durant 24–48 h.",
+        "Risque d'hypotension nécessitant noradrénaline ; limiter propofol < 4 mg/kg/h si > 48 h (risque de PRIS)."
+       ]
+      ],
+      "fichier": "DX.11.json"
+     }
+    },
+    {
+     "id": "eclampsie",
+     "type": "rouge",
+     "label": "Éclampsie",
+     "dx": [
+      "DX.12"
+     ],
+     "urgence": "immédiat",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Toute convulsion chez une femme enceinte de plus de 20 SA ou en post-partum relève du sulfate de magnésium.",
+     "si": "Une femme enceinte ou récemment accouchée convulse, souvent avec hypertension et céphalée.",
+     "geste": "Le médecin injecte le sulfate de magnésium, contrôle la pression par labétalol ou urapidil et organise l'extraction fœtale.",
+     "src": "DX.12",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le placenta ischémique libère des facteurs anti-angiogéniques.",
+      "cascade": "L'endothélium dysfonctionne et la barrière hémato-encéphalique se rompt.",
+      "consequence_cible": "L'œdème cérébral postérieur déclenche les convulsions."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS et Recommandations Obstétricales Suisses",
+      "colonnes": [
+       "Objectif thérapeutique urgent",
+       "Molécule et posologie suisse exacte",
+       "Surveillance horaire et durée",
+       "Antidote et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Contrôle et prévention des convulsions (1re ligne absolue)",
+        "Sulfate de magnésium (MgSO4) : dose de charge 4 g IV sur 15–20 min (dans 100 mL NaCl 0,9 %), puis entretien 1 g/h IV continu",
+        "Si récidive sous entretien : bolus supplémentaire de 2 g IV ; poursuivre 24–48 h après accouchement ou dernière crise.",
+        "Surveiller ROT, diurèse > 30 mL/h et FR >= 12/min ; ANTIDOTE immédiat : gluconate de calcium 10 % 1 g (10 mL) IV lent."
+       ],
+       [
+        "Contrôle tensionnel si PA >= 160/110 mmHg",
+        "Labétalol 10–20 mg IV bolus puis 1–2 mg/min OU Urapidil 12,5–25 mg IV puis 5–40 mg/h OU Nifédipine 10 mg PO (si consciente)",
+        "Objectif PA < 160/110 mmHg (cible 140–150/90–100 mmHg) sans chute brutale préservant la perfusion placentaire.",
+        "CONTRE-INDICATION ABSOLUE des IEC et ARA2 pendant la grossesse ; éviter labétalol si asthme sévère ou bradycardie."
+       ],
+       [
+        "Traitement curatif causal (délivrance)",
+        "Extraction fœtale urgente par césarienne ou déclenchement rapide dès stabilisation maternelle (convulsions, PA, bilan crase)",
+        "Décubitus latéral gauche, oxygène SpO2 >= 95 % et monitoring continu du RCF fœtal jusqu'à la naissance.",
+        "Ne jamais opérer avant la mise en route du MgSO4 et le contrôle d'une crise hypertensive sévère sauf HRP foudroyant."
+       ],
+       [
+        "Relais post-partum et prévention future",
+        "Poursuite MgSO4 24–48 h, antihypertenseurs compatibles allaitement (nifédipine retard, labétalol, méthyldopa ou énalapril post-naissance) ; grossesse suivante : aspirine 100–150 mg/j",
+        "Réévaluation tensionnelle et protéinurie à S6 et M3 post-partum ; aspirine préventive de 12 SA à 36 SA lors d'une grossesse ultérieure.",
+        "Éviter AINS en post-partum tant que persistent HTA sévère, thrombopénie HELLP ou insuffisance rénale."
+       ]
+      ],
+      "fichier": "DX.12.json"
+     }
+    },
+    {
+     "id": "meningo",
+     "type": "rouge",
+     "label": "Convulsion fébrile complexe et méningo-encéphalite",
+     "dx": [
+      "DX.13"
+     ],
+     "urgence": "immédiat",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une convulsion fébrile focale, prolongée ou suivie d'un trouble de conscience prolongé impose de traiter une méningo-encéphalite.",
+     "si": "L'enfant fébrile convulse plus de quinze minutes, de façon focale, ou reste somnolent plus d'une heure.",
+     "geste": "Le médecin débute ceftriaxone, aciclovir et dexaméthasone IV, ajoute l'amoxicilline chez le petit nourrisson et réalise la ponction lombaire.",
+     "src": "DX.13",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Des bactéries ou un virus envahissent les méninges et le cortex.",
+      "cascade": "L'inflammation crée un œdème cérébral et irrite le cortex.",
+      "consequence_cible": "Les crises et le coma menacent."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole anti-infectieux et anticonvulsivant chiffré selon Compendium AIPS et SwissPedDose",
+      "colonnes": [
+       "Indication, molécule et alternative allergique",
+       "Posologie pédiatrique SwissPedDose",
+       "Posologie adulte Compendium / AIPS",
+       "Précautions, durée et surveillance critique"
+      ],
+      "lignes": [
+       [
+        "Ceftriaxone IV (méningite bactérienne ; méropénème + vancomycine si allergie grave)",
+        "Dès 1 mois : 100 mg/kg/j IV en 1 ou 2 doses (maximum absolu 4 g/j) ; nouveau-né < 1 mois : céfotaxime 150-200 mg/kg/j",
+        "2 g IV toutes les 12 heures (4 g/j) pendant 7 à 14 jours selon germe (10-14 jours pour pneumocoque)",
+        "1re dose immédiate avant scanner si PL contre-indiquée ; jamais de calcium IV simultané chez le nouveau-né."
+       ],
+       [
+        "Aciclovir IV (encéphalite herpétique HSV-1/2 ou VZV)",
+        "< 3 mois : 20 mg/kg/8 h IV ; enfant 3 mois à 12 ans : 15 à 20 mg/kg (ou 500 mg/m2) IV toutes les 8 heures",
+        ">= 12 ans et adulte : 10 mg/kg IV toutes les 8 heures en perfusion lente sur 1 heure pendant 14 à 21 jours",
+        "Hyperhydratation IV obligatoire et débit >= 60 minutes pour prévenir la cristallurie obstructive tubulaire rénale."
+       ],
+       [
+        "Dexaméthasone IV (adjuvant anti-inflammatoire méningite)",
+        "Enfant >= 3 mois : 0,15 mg/kg IV toutes les 6 heures pendant 4 jours (juste avant/avec 1re dose ceftriaxone)",
+        "10 mg IV toutes les 6 heures pendant 4 jours dès la suspicion bactérienne communautaire",
+        "Arrêter rapidement si la bactériologie ou la PCR écarte pneumocoque et Haemophilus influenzae b."
+       ],
+       [
+        "Amoxicilline IV (couverture Listeria ; co-trimoxazole IV si allergie)",
+        "Nourrisson < 3 mois : 200 mg/kg/j IV répartis en 4 à 6 injections (souvent avec gentamicine)",
+        "> 50 ans, grossesse, immunodépression : 2 g IV toutes les 4 heures (12 g/j) pendant 21 jours",
+        "Indispensable car toutes les céphalosporines sont naturellement inactives sur Listeria monocytogenes."
+       ]
+      ],
+      "fichier": "DX.13.json"
+     }
+    },
+    {
+     "id": "hic",
+     "type": "rouge",
+     "label": "Crise sur hémorragie intracrânienne ou thrombose veineuse cérébrale",
+     "dx": [
+      "DX.14"
+     ],
+     "urgence": "immédiat",
+     "famille": "F2 · Coagulation et thrombose",
+     "court": "Une crise inaugurale avec céphalée ou déficit impose l'imagerie cérébrale urgente.",
+     "si": "Le patient sous anticoagulant ou la femme jeune présente une céphalée, un déficit et une crise.",
+     "geste": "Le médecin demande le scanner, antagonise l'anticoagulant, contrôle la pression et anticoagule une thrombose veineuse.",
+     "src": "DX.14",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le sang ou la stase veineuse irritent le cortex.",
+      "cascade": "La thrombine, le fer et le glutamate abaissent le seuil épileptogène.",
+      "consequence_cible": "Les crises aggravent la lésion."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole pharmacologique chiffré en hémorragie intracrânienne et TVC selon Compendium AIPS",
+      "colonnes": [
+       "Pathologie et indication clinique",
+       "Médicament Compendium / AIPS",
+       "Posologie chiffrée et voie d'administration",
+       "Contre-indications et surveillance critique"
+      ],
+      "lignes": [
+       [
+        "HIC sous antivitamine K (INR > 1,2)",
+        "CCP 4 facteurs + Vitamine K1 IV",
+        "CCP 25 à 50 UI/kg IV lent (selon INR et poids) + Vitamine K 10 mg IV lente sur 10 à 30 minutes",
+        "Contrôler l'INR 15 à 30 minutes après CCP ; répéter une dose si INR reste > 1,4."
+       ],
+       [
+        "HIC sous AOD (dabigatran vs anti-Xa)",
+        "Idarucizumab (dabigatran) ; CCP 4F ou andexanet alfa (apixaban/rivaroxaban)",
+        "Idarucizumab 5 g IV (2x 2,5 g consécutifs) ; CCP 4F 50 UI/kg IV en urgence si anti-Xa",
+        "Noter impérativement l'heure de la dernière prise et contrôler créatininémie et TP/anti-Xa."
+       ],
+       [
+        "Contrôle tensionnel aigu de l'HIC",
+        "Labétalol IV ou Nicardipine IV ou Urapidil IV",
+        "Labétalol 10 à 20 mg IV/10 min puis 0,5 à 2 mg/min ; cible PAS 130-140 mmHg en 1 heure",
+        "Éviter hypotension < 130 mmHg ; labétalol contre-indiqué si asthme ou BAV de haut degré."
+       ],
+       [
+        "Thrombose veineuse cérébrale aiguë",
+        "Énoxaparine SC ou Daltéparine SC ou HNF IV",
+        "Énoxaparine 1 mg/kg SC/12 h (ou HNF bolus 80 UI/kg IV puis 18 UI/kg/h si risque chirurgical)",
+        "Anticoaguler même si transformation hémorragique veineuse ; relais AVK/AOD 3-12 mois hors grossesse/SAPL."
+       ]
+      ],
+      "fichier": "DX.14.json"
+     }
+    },
+    {
+     "id": "toxique",
+     "type": "rouge",
+     "label": "Intoxication proconvulsivante",
+     "dx": [
+      "DX.15"
+     ],
+     "urgence": "immédiat",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une crise avec QRS élargi ou contexte toxique impose l'ECG et l'antidote.",
+     "si": "Le patient a pris du tramadol, de la cocaïne, des tricycliques ou de l'isoniazide et convulse.",
+     "geste": "Le médecin administre lorazépam ou midazolam, donne le bicarbonate si le QRS s'élargit et la pyridoxine pour l'isoniazide.",
+     "src": "DX.15",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le toxique abaisse le seuil convulsivant.",
+      "cascade": "L'acidose post-critique augmente la fraction libre cardiotoxique.",
+      "consequence_cible": "L'arythmie peut tuer après la crise."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole antidotique et anticonvulsivant chiffré selon Tox Info 145 et Compendium AIPS",
+      "colonnes": [
+       "Indication toxicologique",
+       "Molécule et voie d'administration",
+       "Posologie chiffrée adulte et pédiatrique",
+       "Objectifs cliniques et surveillance critique"
+      ],
+      "lignes": [
+       [
+        "1re ligne universelle de toute crise toxique",
+        "Lorazépam IV ou Midazolam IM/IV",
+        "Lorazépam 0,1 mg/kg IV (max 4 mg/dose) ; Midazolam 10 mg IM adulte (0,2 mg/kg IM pédiatrie SwissPedDose)",
+        "Oxygène haut débit contre l'hypoxie, glycémie capillaire et ECG 12 dérivations simultanés."
+       ],
+       [
+        "Cardiotoxicité tricycliques / cocaïne (QRS > 100 ms)",
+        "Bicarbonate de sodium 8,4 % IV (1 molaire)",
+        "1 à 2 mmol/kg IV bolus lent (50-100 mL adulte) répétable toutes les 5 à 10 minutes",
+        "Cible QRS < 100 ms et pH artériel 7,50-7,55 ; surveiller kaliémie (risque hypokaliémie sévère)."
+       ],
+       [
+        "Intoxication aiguë à l'isoniazide (INH)",
+        "Pyridoxine (vitamine B6) IV",
+        "Dose pour dose égale à la quantité d'INH ingérée ; si inconnue : 5 g IV adulte (70 mg/kg max 5 g enfant) sur 10-15 min",
+        "Répéter si persistance des convulsions ; associer aux benzodiazépines (synergie GABA)."
+       ],
+       [
+        "Décontamination digestive précoce sélective",
+        "Charbon actif PO / sonde gastrique",
+        "50 g adulte (1 g/kg enfant) en dose unique strictement dans les 60 min post-ingestion",
+        "Uniquement si patient conscient coopérant ou voies aériennes déjà intubées et protégées."
+       ]
+      ],
+      "fichier": "DX.15.json"
+     }
+    },
+    {
+     "id": "metabolique",
+     "type": "rouge",
+     "label": "Crise provoquée métabolique",
+     "dx": [
+      "DX.8"
+     ],
+     "urgence": "urgent",
+     "famille": "F3 · Néphron et équilibre hydro-électrolytique",
+     "court": "Une crise avec hyponatrémie, hypoglycémie ou hypocalcémie relève de la correction du trouble.",
+     "si": "Le patient convulse dans un contexte de diurétique, de vomissements, de diabète traité ou d'insuffisance rénale.",
+     "geste": "Le médecin corrige l'hyponatrémie par NaCl 3 %, l'hypoglycémie par glucose avec thiamine et l'hypocalcémie par gluconate de calcium.",
+     "src": "DX.8",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le sodium, le glucose ou le calcium varient trop vite.",
+      "cascade": "L'hyponatrémie aiguë crée un œdème cérébral.",
+      "consequence_cible": "La crise cesse avec la correction."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium suisse et Corrections Sécurisées",
+      "colonnes": [
+       "Situation clinique aiguë",
+       "Traitement d'attaque chiffré (Compendium / HUG)",
+       "Plafond de sécurité et relais",
+       "Contre-indications et interdictions"
+      ],
+      "lignes": [
+       [
+        "Hyponatrémie aiguë sévère convulsivante",
+        "Bolus limité NaCl 3 % 100 à 150 mL IV sur 20 minutes (cible +2 à +4 mmol/L immédiate)",
+        "Relais contrôlé toutes les 2–4 h : jamais dépasser 8 à 10 mmol/L sur 24 heures si chronicité possible",
+        "Risque de myélinolyse centropontine au-delà de 10 mmol/L/24 h ; desmopressine 2 µg IV si dérapage."
+       ],
+       [
+        "Hypoglycémie convulsivante sévère",
+        "Glucose 40 % 20 à 40 mL IV ou glucose 10 % 150 à 200 mL IV (+ thiamine 200 mg IV avant si éthylisme)",
+        "Perfusion glucose 5–10 % et glycémie horaire pendant 24 h si sulfonylurée ou insuline lente",
+        "Ne jamais injecter de glucose avant la thiamine chez le sujet dénutri ou alcoolique."
+       ],
+       [
+        "Crise aiguë toxique (cocaïne, tramadol, bupropion)",
+        "Lorazépam 2 à 4 mg IV (0,1 mg/kg max 4 mg) ou diazépam 5 à 10 mg IV renouvelable à 5 min",
+        "Refroidissement si hyperthermie ; bicarbonate Na 8,4 % 100 mL IV si QRS > 100 ms sur tricycliques",
+        "Éviter bêtabloquants purs sous cocaïne et phénytoïne sur tricycliques ; zéro AED chronique."
+       ],
+       [
+        "Hypocalcémie (< 1,2 mmol/L) ou céfépime en insuffisance rénale",
+        "Gluconate de calcium 10 % 10 à 20 mL IV lent sur 10–20 min sous scope + sulfate de magnésium 2 g IV",
+        "Arrêt immédiat du céfépime ou médicament causal ; hydratation et hémodialyse si urémie/toxique sévère",
+        "Ne jamais perfuser de calcium rapide en bolus non monitoré ni poursuivre un anticonvulsivant inutile."
+       ]
+      ],
+      "fichier": "DX.8.json"
+     }
+    },
+    {
+     "id": "sevrage",
+     "type": "rouge",
+     "label": "Crise de sevrage alcoolique",
+     "dx": [
+      "DX.5"
+     ],
+     "urgence": "urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Une crise après l'arrêt brutal de l'alcool relève de la thiamine et des benzodiazépines.",
+     "si": "Le patient alcoolique arrête de boire, tremble, transpire et convulse.",
+     "geste": "Le médecin donne la thiamine avant le glucose, administre lorazépam puis oxazépam et surveille le delirium tremens.",
+     "src": "DX.5",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La levée brutale de l'inhibition GABA-A chronique survient.",
+      "cascade": "Les récepteurs NMDA surexprimés s'activent.",
+      "consequence_cible": "L'hyperactivité noradrénergique accompagne la crise."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium suisse et Escalade Hospitalière",
+      "colonnes": [
+       "Phase clinique et cible thérapeutique",
+       "Molécule suisse de 1re ligne et posologie",
+       "Relais, adaptation hépatique et escalade",
+       "Contre-indications et règles de sécurité"
+      ],
+      "lignes": [
+       [
+        "Protection métabolique immédiate (avant tout glucose)",
+        "Thiamine (vitamine B1, Benerva) 200 à 300 mg IV lente ou IM 2 à 3 fois par jour durant 3 à 5 jours",
+        "Escalade à 500 mg IV 3 fois par jour si suspicion de Gayet-Wernicke puis relais PO 100 à 300 mg/j",
+        "Ne jamais perfuser de sérum glucosé avant la thiamine ; corriger Mg2+ (sulfate de magnésium 2 g IV) et K+."
+       ],
+       [
+        "Crise active ou sevrage convulsif aigu IV",
+        "Lorazépam (Temesta) 2 à 4 mg IV lent (0,1 mg/kg max 4 mg) renouvelable 1 fois à 5 minutes",
+        "Alternative si foie sain : diazépam (Valium) 5 à 10 mg IV ; relais PO selon score CIWA-Ar",
+        "Surveiller fréquence respiratoire et SpO2 ; éviter diazépam chez le cirrhotique (préférer lorazépam)."
+       ],
+       [
+        "Prévention de récidive et sevrage modéré (CIWA-Ar >= 8)",
+        "Oxazépam (Seresta) 15 à 30 mg PO ou lorazépam 1 à 2,5 mg PO toutes les 2 à 4 heures selon CIWA-Ar",
+        "Décroissance progressive sur 5 à 7 jours après stabilisation de 48 à 72 heures ; relais addictologique",
+        "Proscrire la phénytoïne (inefficace) et tout antiépileptique au long cours après sevrage pur."
+       ],
+       [
+        "Delirium tremens ou crise réfractaire (escalade 2e/3e ligne)",
+        "Titration IV rapprochée de lorazépam ou diazépam aux soins intensifs sous monitoring continu",
+        "Ajout de phénobarbital IV ou propofol sous ventilation mécanique ; dexmédétomidine en adjuvant",
+        "Éviter l'halopéridol en monothérapie (abaisse le seuil épileptogène et allonge le QT)."
+       ]
+      ],
+      "fichier": "DX.5.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titre": "Branche 2 · Épilepsies et crises de l'enfant",
+   "question": "Une convulsion fébrile simple, un syndrome de West ou une épilepsie expliquent-ils la crise ?",
+   "noeuds": [
+    {
+     "id": "febrile",
+     "type": "profil",
+     "label": "Convulsion fébrile simple",
+     "dx": [
+      "DX.3"
+     ],
+     "urgence": "urgent",
+     "famille": "F5 · Immunité et inflammation",
+     "court": "Une crise généralisée brève chez un enfant de 6 mois à 5 ans fébrile, avec récupération complète, signe une convulsion fébrile simple.",
+     "si": "L'enfant convulse moins de quinze minutes au début d'une fièvre et récupère rapidement.",
+     "geste": "Le médecin place l'enfant en position latérale, donne le midazolam buccal au-delà de cinq minutes, ne prescrit aucun antiépileptique de fond et rassure.",
+     "src": "DX.3",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "La fièvre abaisse le seuil épileptogène du cerveau immature.",
+      "cascade": "L'interleukine 1 bêta potentialise l'excitation NMDA.",
+      "consequence_cible": "La crise cède sans séquelle."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Pédiatrique Chiffré SwissPedDose et Compendium AIPS",
+      "colonnes": [
+       "Phase clinique pédiatrique (6 mois – 5 ans)",
+       "Traitement et posologie chiffrée SwissPedDose",
+       "Voie d'administration et règle de poids",
+       "Vigilance et erreurs proscrites"
+      ],
+      "lignes": [
+       [
+        "Crise active <= 5 minutes (majorité des cas)",
+        "Aucun médicament anticonvulsivant ; position latérale de sécurité et libération aérienne",
+        "Chronométrer immédiatement dès le début ; protéger la tête sans objet en bouche.",
+        "Ne jamais forcer les mâchoires ni plonger l'enfant dans un bain glacé."
+       ],
+       [
+        "Crise active > 5 minutes sans voie veineuse (1re ligne)",
+        "Midazolam buccal (Buccolam : 2,5 mg [6–<12 mois], 5 mg [1–<5 ans], 7,5 mg [5–<10 ans]) OU midazolam intranasal 0,2 mg/kg (max 10 mg) OU diazépam intrarectal 0,5 mg/kg (max 10 mg)",
+        "Buccolam déposé lentement dans la joue sans injection IV ; renouvelable selon avis 144 à 10–30 minutes.",
+        "Surveiller SpO2 et respiration (risque de dépression respiratoire jusqu'à 5 %)."
+       ],
+       [
+        "Crise active > 5 minutes avec voie veineuse (1re/2e ligne hôpital)",
+        "Lorazépam IV 0,1 mg/kg (max 4 mg, renouvelable 1 fois à 5 min) ; si persistance : lévétiracétam 40–60 mg/kg IV sur 10 minutes ou valproate 20–40 mg/kg IV poids-dépendant",
+        "Posologie calculée strictement sur le poids mesuré en kilogrammes en milieu hospitalier.",
+        "PROSCRIRE toute dose fixe adulte non calculée au poids pédiatrique SwissPedDose chez l'enfant."
+       ],
+       [
+        "Après récupération complète (phase chronique et confort)",
+        "AUCUN antiépileptique de fond ; paracétamol 15 mg/kg/dose (max 60 mg/kg/j) OU ibuprofène 10 mg/kg/dose (>= 6 mois, max 30 mg/kg/j) pour le confort",
+        "Administration orale ou rectale ciblée sur la douleur/inconfort thermique.",
+        "Expliquer aux parents que les antipyrétiques ne préviennent pas les récidives."
+       ]
+      ],
+      "fichier": "DX.3.json"
+     }
+    },
+    {
+     "id": "west",
+     "type": "profil",
+     "label": "Spasmes infantiles (syndrome de West)",
+     "dx": [
+      "DX.9"
+     ],
+     "urgence": "urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des spasmes en salves avec régression psychomotrice chez un nourrisson signent un syndrome de West.",
+     "si": "Le nourrisson présente des salves de flexions brusques et perd son sourire social.",
+     "geste": "Le médecin demande l'EEG, recherche une sclérose tubéreuse, prescrit la vigabatrine ou la prednisolone forte dose.",
+     "src": "DX.9",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une cause structurelle, génétique ou métabolique désorganise le cerveau.",
+      "cascade": "L'hypsarythmie perturbe le développement.",
+      "consequence_cible": "La régression psychomotrice s'installe."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS et SwissPedDose",
+      "colonnes": [
+       "Ligne thérapeutique neuropédiatrique",
+       "Molécule et posologie pondérale suisse",
+       "Durée, décroissance et contrôle",
+       "Précautions et contre-indications"
+      ],
+      "lignes": [
+       [
+        "1re ligne absolue si sclérose tubéreuse de Bourneville",
+        "Vigabatrine (Sabril) : début 50 mg/kg/j en 2 prises PO, titration rapide en 3–5 jours jusqu'à 100–150 mg/kg/j",
+        "Contrôle EEG à J14 ; poursuite ciblée dans la STB sous contrôle ophtalmologique régulier.",
+        "Risque de rétrécissement concentrique irréversible du champ visuel (30–40 %) : fond d'œil et ERG réguliers."
+       ],
+       [
+        "1re ligne hors sclérose tubéreuse de Bourneville",
+        "Prednisolone orale forte dose 40 mg/j (10 mg × 4/j, escalade possible à 60 mg/j à J7) ou tétracosactide (Synacthen Retard) 0,5–0,75 mg IM tous les 2 j, souvent combinés d'emblée à vigabatrine",
+        "Phase d'attaque 14 jours puis décroissance lente par paliers de 25 % sur 2–4 semaines ; EEG de contrôle à 2 semaines.",
+        "Surveiller pression artérielle, glycémie capillaire, kaliémie, risque infectieux et hypertrophie myocardique sous ACTH ; reporter vaccins vivants."
+       ],
+       [
+        "2e et 3e lignes si spasmes réfractaires à J14",
+        "Adjonction de la modalité manquante (hormones + vigabatrine), puis régime cétogène, topiramate 3–9 mg/kg/j ou pyridoxine 100–200 mg/j si doute métabolique",
+        "Évaluation en centre tertiaire pour chirurgie de l'épilepsie si dysplasie focale ou tuber épileptogène unique.",
+        "Éviter la carbamazépine et l'oxcarbazépine qui aggravent les spasmes ; prudence extrême du valproate < 2 ans."
+       ],
+       [
+        "Urgence si crise convulsive aiguë > 5 min associée",
+        "Midazolam buccal (Buccolam) ou intranasal 0,2 mg/kg (2,5 mg entre 3–6 mois, 5 mg entre 1–5 ans) ou lorazépam 0,1 mg/kg IV (max 4 mg, renouvelable 1 fois)",
+        "Transfert pédiatrique hospitalier immédiat avec monitoring SpO2, FC et glycémie capillaire.",
+        "Ne jamais appliquer les doses adultes fixes (lévétiracétam 500–1500 mg adulte ou thiamine éthylique proscrits ici)."
+       ]
+      ],
+      "fichier": "DX.9.json"
+     }
+    },
+    {
+     "id": "generalisee",
+     "type": "profil",
+     "label": "Épilepsie généralisée idiopathique",
+     "dx": [
+      "DX.1"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des crises généralisées, des myoclonies matinales ou des absences chez un sujet jeune signent une épilepsie généralisée.",
+     "si": "L'adolescent présente des secousses au réveil, des absences brèves ou une crise après une privation de sommeil.",
+     "geste": "Le médecin demande l'EEG, prescrit lévétiracétam ou lamotrigine et évite le valproate chez la femme en âge de procréer.",
+     "src": "DX.1",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les boucles thalamo-corticales sont génétiquement hyperexcitables.",
+      "cascade": "Les canaux calciques T génèrent des pointes-ondes à 3 Hz.",
+      "consequence_cible": "Les décharges deviennent bilatérales et synchrones."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS et Escalade Suisse",
+      "colonnes": [
+       "Situation clinique et ligne",
+       "Médicament et posologie chiffrée AIPS",
+       "Escalade, relais et conditions d'emploi",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Crise prolongée > 5 minutes (1re ligne urgence)",
+        "Lorazépam 0,1 mg/kg IV (max 4 mg, renouvelable 1 fois à 5 min) OU midazolam 10 mg IM/intranasal",
+        "Buccolam 10 mg buccal utilisable dès 10 ans/adulte si épilepsie déjà diagnostiquée.",
+        "Monitoring SpO2, PA, fréquence respiratoire et glycémie capillaire immédiate."
+       ],
+       [
+        "État de mal persistant (2e ligne hospitalière)",
+        "Lévétiracétam 60 mg/kg IV (max 4500 mg) sur 10 minutes OU valproate 40 mg/kg IV (max 3000 mg)",
+        "Transfert en soins intensifs et anesthésie générale si persistance au-delà de 30–40 minutes.",
+        "Éviter le valproate si grossesse possible ; ajuster lévétiracétam si insuffisance rénale."
+       ],
+       [
+        "Traitement de fond adulte (1re ligne chronique)",
+        "Lévétiracétam 500–1500 mg 2 fois/j PO OU lamotrigine (titration lente 25 vers 200 mg/j PO)",
+        "Valproate (500–2000 mg/j) réservé à l'homme ou hors âge de procréer ; éthosuximide si absences pures.",
+        "VALPROATE CONTRE-INDIQUÉ chez la femme en âge de procréer ; titration lente lamotrigine anti-Stevens-Johnson."
+       ],
+       [
+        "Adaptation grossesse et hygiène de vie",
+        "Lamotrigine ou lévétiracétam avec dosage sérique trimestriel/mensuel + acide folique préconceptionnel",
+        "Majoration fréquente des doses durant la grossesse puis diminution rapide en post-partum.",
+        "Sommeil régulier strict, limitation alcool et interdiction conduite automobile 1 an sans crise (OAC)."
+       ]
+      ],
+      "fichier": "DX.1.json"
+     }
+    },
+    {
+     "id": "focale",
+     "type": "profil",
+     "label": "Épilepsie focale structurale",
+     "dx": [
+      "DX.2"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Une crise focale ou une crise inaugurale de l'adulte impose l'IRM à la recherche d'une lésion.",
+     "si": "Le patient présente une aura, des automatismes ou une crise qui se généralise secondairement.",
+     "geste": "Le médecin demande l'IRM et l'EEG, prescrit lamotrigine, lévétiracétam ou lacosamide et adresse en centre tertiaire si la résistance persiste.",
+     "src": "DX.2",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une sclérose hippocampique, une tumeur ou une cicatrice crée un foyer.",
+      "cascade": "La réorganisation synaptique rend le cortex hyperexcitable.",
+      "consequence_cible": "La crise naît du foyer puis se propage."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS et Escalade Chirurgicale",
+      "colonnes": [
+       "Ligne thérapeutique ou situation",
+       "Molécule et posologie chiffrée AIPS",
+       "Adaptation au terrain et association",
+       "Vigilance, interactions et chirurgie"
+      ],
+      "lignes": [
+       [
+        "1re ligne adulte jeune / femme / sujet âgé",
+        "Lamotrigine (titration lente 25 vers 100–200 mg/j PO) OU Lévétiracétam 500–1500 mg 2 fois/j PO",
+        "Lévétiracétam privilégié en contexte tumoral ou post-AVC (zéro interaction CYP).",
+        "Titration lente lamotrigine anti-rash ; surveillance humeur sous lévétiracétam."
+       ],
+       [
+        "1re/2e ligne focale sans induction enzymatique",
+        "Lacosamide 100–200 mg 2 fois/j PO ou IV (début 50 mg 2 fois/j) OU Brivaracétam 50–100 mg 2 fois/j",
+        "Éviter d'associer deux bloqueurs sodiques purs à fortes doses (ataxie, diplopie).",
+        "Réaliser un ECG préalable sous lacosamide (risque d'allongement de l'espace PR)."
+       ],
+       [
+        "Alternative historique focale",
+        "Carbamazépine retard 400–1200 mg/j en 2 prises (début 200 mg/j) OU Oxcarbazépine 600–1800 mg/j",
+        "Efficacité élevée sur les crises focales temporales et frontales pures.",
+        "Inducteur CYP450 majeur (interagit avec AOD/contraceptifs) et risque d'hyponatrémie."
+       ],
+       [
+        "Épilepsie focale pharmaco-résistante (échec >= 2 molécules)",
+        "Orientation centre tertiaire suisse pour vidéo-EEG prolongé et chirurgie de l'épilepsie",
+        "Résection temporale antérieure ou lésionectomie (succès 70–80 % si sclérose hippocampique).",
+        "Si non opérable : cénobamate ou stimulation du nerf vague / profonde thalamique."
+       ]
+      ],
+      "fichier": "DX.2.json"
+     }
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titre": "Branche 3 · Imitateurs et fasciculations",
+   "question": "Une syncope, une crise fonctionnelle ou une hyperexcitabilité motrice expliquent-elles les mouvements ?",
+   "noeuds": [
+    {
+     "id": "syncope",
+     "type": "profil",
+     "label": "Syncope convulsivante",
+     "dx": [
+      "DX.7"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F4 · Hémodynamique et circuits vasculaires",
+     "court": "Quelques secousses brèves après une perte de connaissance avec pâleur et récupération rapide signent une syncope convulsivante.",
+     "si": "Le patient pâlit debout, perd connaissance et présente quelques secousses brèves et asynchrones.",
+     "geste": "Le médecin réalise l'ECG et le test de Schellong, met sous télémétrie en cas de bradyarythmie et corrige potassium et magnésium en cas de QT long.",
+     "src": "DX.7",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Le débit cérébral s'interrompt quelques secondes.",
+      "cascade": "L'anoxie de la formation réticulée libère des myoclonies.",
+      "consequence_cible": "Le patient récupère vite, sans confusion."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium suisse et Escalade Étiologique",
+      "colonnes": [
+       "Étiologie confirmée de la syncope",
+       "Mesure immédiate et traitement de 1re ligne",
+       "Options pharmacologiques ou interventionnelles (2e ligne)",
+       "Erreurs thérapeutiques proscrites"
+      ],
+      "lignes": [
+       [
+        "Syncope convulsivante vasovagale réflexe",
+        "Allonger jambes surélevées ; hydratation 2 à 2,5 L/j et apport sodé adapté ; manœuvres de contre-pression",
+        "Si récidives sévères invalidantes : midodrine 2,5 à 10 mg 3 fois/j PO ou fludrocortisone 0,1 à 0,2 mg/j PO",
+        "Ne jamais prescrire d'antiépileptique ni d'hospitalisation systématique par habitude."
+       ],
+       [
+        "Hypotension orthostatique symptomatique",
+        "Révision et arrêt ou réduction des hypotenseurs, diurétiques et alphabloquants ; lever en deux temps ; bas classe 2",
+        "Forme neurogène sévère : midodrine 2,5 à 10 mg matin et midi (jamais < 4 h avant coucher) ou fludrocortisone 0,1 mg/j",
+        "Éviter prise vespérale de midodrine (hypertension de décubitus nocturne)."
+       ],
+       [
+        "Syncope cardiaque bradyarythmique (BAV / maladie sinus)",
+        "Télémétrie continue, arrêt immédiat bêtabloquants/inhibiteurs calciques/digoxine, isoprénaline IV si instable",
+        "Implantation définitive d'un stimulateur cardiaque (pacemaker) selon directives ESC/SSC",
+        "Ne jamais laisser sortir le patient sans monitoring ni correction des troubles conductifs."
+       ],
+       [
+        "Syncope sur QT long ou tachycardie ventriculaire",
+        "Correction urgente K+ (> 4,0 mmol/L) et Mg2+ (sulfate de magnésium 2 g IV si torsades), arrêt agents allongeant QT",
+        "Bêtabloquant non sélectif (nadolol/propranolol si QT long congénital) et défibrillateur implantable (DAI)",
+        "Ne jamais confondre avec une épilepsie sous peine de mort subite."
+       ]
+      ],
+      "fichier": "DX.7.json"
+     }
+    },
+    {
+     "id": "cpne",
+     "type": "profil",
+     "label": "Crises psychogènes non épileptiques",
+     "dx": [
+      "DX.6"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F1 · Neuro-anatomie et voies autonomes",
+     "court": "Des crises longues, yeux fermés, avec mouvements asynchrones et ondulants orientent vers une crise fonctionnelle.",
+     "si": "Le patient présente des crises fréquentes, prolongées, avec résistance à l'ouverture des yeux.",
+     "geste": "Le médecin exclut les urgences, évite benzodiazépines et antiépileptiques IV, confirme par vidéo-EEG et oriente vers la psychothérapie.",
+     "src": "DX.6",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Une réponse dissociative involontaire mobilise les circuits limbiques.",
+      "cascade": "Aucune décharge hypersynchrone ne survient.",
+      "consequence_cible": "Le rythme alpha persiste pendant la crise."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium suisse et Désescalade Iatrogène",
+      "colonnes": [
+       "Phase de prise en charge",
+       "Conduite médicamenteuse et posologie chiffrée",
+       "Sevrage ou traitement des comorbidités",
+       "Actions proscrites"
+      ],
+      "lignes": [
+       [
+        "Phase aiguë aux urgences (CPNE reconnue)",
+        "Aucun antiépileptique ni benzodiazépine IV : installation en environnement calme et sécurisation physique",
+        "Glycémie capillaire, SpO2 et ECG 12 dérivations si 1er épisode pour exclure hypoglycémie et syncope",
+        "Proscrire intubation, propofol, phénytoïne et perfusions sédatives iatrogènes."
+       ],
+       [
+        "Dépistage et sevrage des antiépileptiques prescrits à tort",
+        "Sevrage progressif par paliers de 25 % toutes les 2 à 4 semaines sur 4 à 12 semaines après vidéo-EEG négative",
+        "Si 10 à 15 % d'épilepsie mixte prouvée : maintenir monothérapie ciblée (exemple lévétiracétam 500–1500 mg 2 fois par jour)",
+        "Ne jamais arrêter brutalement un antiépileptique si une épilepsie associée reste non exclue."
+       ],
+       [
+        "Comorbidité dépressive ou trouble anxieux caractérisé",
+        "Sertraline 50 à 200 mg/j PO ou escitalopram 10 à 20 mg/j PO (Compendium suisse) si dépression/anxiété avérée",
+        "Réévaluation clinique à 2 à 4 semaines et suivi prolongé 6 à 12 mois en parallèle de la psychothérapie psychologique structurée",
+        "Aucun antidépresseur ni sédatif prescrit en l'absence de comorbidité psychiatrique caractérisée."
+       ],
+       [
+        "Protocole personnalisé multi-passages aux urgences",
+        "Carte médicale et dossier partagé indiquant diagnostic vidéo-EEG confirmé et abstention de bolus IV",
+        "Réorientation téléphonique ou consultation rapide vers le référent psychiatre ou neurologue",
+        "Éviter scanner cérébral répétitif et ponctions lombaires itératives sans drapeau rouge."
+       ]
+      ],
+      "fichier": "DX.6.json"
+     }
+    },
+    {
+     "id": "sla",
+     "type": "profil",
+     "label": "Fasciculations sur maladie du motoneurone",
+     "dx": [
+      "DX.10"
+     ],
+     "urgence": "semi-urgent",
+     "famille": "F10 · Oncogenèse et séquences critiques",
+     "court": "Des fasciculations avec faiblesse, amyotrophie ou signes pyramidaux imposent l'ENMG pour une SLA.",
+     "si": "Le patient présente des fasciculations, des crampes et une fonte musculaire progressive.",
+     "geste": "Le médecin demande l'ENMG, prescrit le riluzole, met en route la VNI et adapte la nutrition.",
+     "src": "DX.10",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les motoneurones dégénèrent par agrégats de TDP-43 et excitotoxicité.",
+      "cascade": "La dénervation active n'est que partiellement réinnervée.",
+      "consequence_cible": "Les fasciculations s'accompagnent de déficit."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole Thérapeutique Chiffré Compendium AIPS et Recommandations Suisses",
+      "colonnes": [
+       "Cible thérapeutique dans la SLA",
+       "Traitement de 1re ligne et posologie suisse",
+       "Alternatives et escalade spécialisée",
+       "Surveillance et contre-indications"
+      ],
+      "lignes": [
+       [
+        "Traitement modificateur de la maladie",
+        "Riluzole (Rilutek / génériques) 50 mg PO toutes les 12 heures (100 mg/j) en continu dès le diagnostic confirmé",
+        "Si mutation familiale SOD1 documentée : évaluation pour tofersen intrathécal en centre universitaire SLA suisse.",
+        "ALAT/ASAT et FSC chaque mois durant 3 mois puis tous les 3 mois ; CI si transaminases > 5 N ou grossesse."
+       ],
+       [
+        "Insuffisance respiratoire chronique et hypoventilation",
+        "Ventilation non invasive (VNI) nocturne dès CVF < 80 % avec symptômes d'hypoventilation ou CVF < 50 % ou PaCO2 > 45 mmHg",
+        "Adjonction d'aide mécanique à la toux (in-exsufflateur Cough Assist) si débit expiratoire de pointe à la toux abaissé.",
+        "Ajustement de l'interface nasobuccale ; éviter toute oxygénothérapie isolée à haut débit sans VNI (risque d'hypercapnie)."
+       ],
+       [
+        "Dénutrition et dysphagie bulbaire",
+        "Alimentation hypercalorique enrichie à texture adaptée et compléments nutritionnels oraux sur suivi pondéral mensuel",
+        "Pose précoce d'une gastrostomie percutanée (PEG ou radiologique) idéalement tant que la CVF reste supérieure à 50 %.",
+        "Prévention stricte des fausses routes ; hydratation assurée par eau gélifiée ou par la sonde de gastrostomie."
+       ],
+       [
+        "Symptômes moteurs, bulbaires et sécrétoires",
+        "Sialorrhée : amitriptyline 10–50 mg/j le soir ou glycopyrrolate 1–2 mg 2–3 fois/j ; Spasticité : baclofène 10–75 mg/j en 3 prises",
+        "Si sialorrhée réfractaire : injections salivaires échoguidées de toxine botulique A ; Crampes : magnésium ou mexilétine 150 mg 2 fois/j.",
+        "Surveiller sécheresse buccale/confusion sous anticholinergiques, fatigue musculaire sous baclofène et ECG (QT) sous mexilétine."
+       ]
+      ],
+      "fichier": "DX.10.json"
+     }
+    },
+    {
+     "id": "benignes",
+     "type": "profil",
+     "label": "Fasciculations bénignes",
+     "dx": [
+      "DX.4"
+     ],
+     "urgence": "chronique",
+     "famille": "F7 · Synapses et cibles pharmacologiques",
+     "court": "Des fasciculations sans faiblesse, sans amyotrophie ni signe pyramidal signent un syndrome bénin.",
+     "si": "Le patient anxieux ressent des contractions des mollets ou des paupières, surtout après le café ou l'effort.",
+     "geste": "Le médecin rassure, conseille le sevrage de la caféine et corrige magnésium, calcium, potassium ou thyroïde.",
+     "src": "DX.4",
+     "lignes": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mecanisme": {
+      "declencheur": "Les axones moteurs terminaux sont hyperexcitables.",
+      "cascade": "La caféine, le stress et la fatigue abaissent leur seuil.",
+      "consequence_cible": "Les fasciculations restent isolées et sans déficit."
+     },
+     "traitement": {
+      "titre": "Fenêtre 1 — Protocole de Prise en Charge Sans Surmédicalisation et Corrections Métaboliques Ciblées",
+      "colonnes": [
+       "Situation clinique identifiée",
+       "Mesure prioritaire et posologie chiffrée si déficit",
+       "Durée et réévaluation",
+       "Erreurs et prescriptions proscrites"
+      ],
+      "lignes": [
+       [
+        "Syndrome des fasciculations bénignes sans carence",
+        "Aucun médicament requis ; sevrage progressif caféine (< 100–200 mg/j sur 10 jours) et 7–8 h sommeil",
+        "Amélioration habituelle en 2 à 6 semaines ; reconsulter uniquement si faiblesse.",
+        "Ne JAMAIS prescrire d'antalgique inutile, de benzodiazépine ou d'antiépileptique injustifié."
+       ],
+       [
+        "Hypomagnésémie documentée à l'ionogramme",
+        "Magnésium oral 300 mg/j (12,3 mmol/j, exemple Magnesium Diasporal 1 sachet/j) pendant 4 à 6 semaines",
+        "Contrôle ionique et clinique à 4 semaines si diurétique ou malabsorption associée.",
+        "Contre-indiqué si insuffisance rénale sévère (DFG < 30 millilitres par minute)."
+       ],
+       [
+        "Hypocalcémie ou hypokaliémie documentée",
+        "Calcium carbonate 500–1000 mg/j + vitamine D3 800–2000 UI/j OU KCl retard 20–40 mmol/j selon kaliémie",
+        "Correction de la cause (diurétique, carence D3) et contrôle ionogramme sous 7–14 jours.",
+        "Pas de supplémentation potassique empirique sans hypokaliémie biologique prouvée."
+       ],
+       [
+        "Dysthyroïdie ou anxiété hypocondriaque réfractaire",
+        "Adapter lévothyroxine si surdosage (cible TSH 0,4–4,0 mUI/L) ; escitalopram 10 mg/j uniquement si trouble anxieux sévère réfractaire",
+        "Réévaluation à 4–6 semaines avec priorité à la psychothérapie psychologique structurée.",
+        "Les antidépresseurs traitent le trouble anxieux comorbide, jamais les fasciculations."
+       ]
+      ],
+      "fichier": "DX.4.json"
+     }
+    }
+   ]
+  }
+ ],
+ "liens": [
+  {
+   "de": "dep",
+   "vers": "tri",
+   "type": "suite"
+  },
+  {
+   "de": "tri",
+   "vers": "@2",
+   "type": "oui",
+   "label": "dans tous les cas"
+  },
+  {
+   "de": "@2",
+   "vers": "@3",
+   "type": "non",
+   "label": "bilan urgent normal"
+  },
+  {
+   "de": "@3",
+   "vers": "@4",
+   "type": "non",
+   "label": "pas de décharge à l'EEG"
+  },
+  {
+   "de": "eme",
+   "vers": "cpne",
+   "type": "transverse",
+   "label": "yeux fermés"
+  },
+  {
+   "de": "meningo",
+   "vers": "febrile",
+   "type": "transverse",
+   "label": "critères de simplicité"
+  },
+  {
+   "de": "hic",
+   "vers": "focale",
+   "type": "transverse",
+   "label": "crise inaugurale"
+  },
+  {
+   "de": "toxique",
+   "vers": "metabolique",
+   "type": "transverse",
+   "label": "ECG et ionogramme"
+  },
+  {
+   "de": "sevrage",
+   "vers": "metabolique",
+   "type": "transverse",
+   "label": "glycémie"
+  },
+  {
+   "de": "eclampsie",
+   "vers": "hic",
+   "type": "transverse",
+   "label": "grossesse"
+  },
+  {
+   "de": "generalisee",
+   "vers": "eme",
+   "type": "retour",
+   "label": "plus de cinq minutes"
+  },
+  {
+   "de": "focale",
+   "vers": "generalisee",
+   "type": "transverse",
+   "label": "aura"
+  },
+  {
+   "de": "syncope",
+   "vers": "generalisee",
+   "type": "transverse",
+   "label": "récupération rapide"
+  },
+  {
+   "de": "sla",
+   "vers": "benignes",
+   "type": "transverse",
+   "label": "déficit moteur"
+  },
+  {
+   "de": "febrile",
+   "vers": "meningo",
+   "type": "retour",
+   "label": "somnolence prolongée"
+  }
+ ]
+}
