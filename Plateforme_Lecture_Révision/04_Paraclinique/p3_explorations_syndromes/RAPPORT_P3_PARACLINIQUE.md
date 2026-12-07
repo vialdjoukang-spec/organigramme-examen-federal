@@ -1,6 +1,6 @@
 # Rapport P3 Paraclinique — 175 Explorations & Syndromes Biologiques Suisses (`#19`)
 
-**Date de génération (UTC)** : `2026-12-07T16:16:42Z`  
+**Date de génération (UTC)** : `2026-12-07T23:47:04Z`  
 **Producteur** : `c1-p3-paraclinique` (script reproductible 0-token `audit_et_build_p3_paraclinique.py`)  
 **Sanctuarisation `/obsession`** : Lecture seule stricte sur `Jeux_45_Spec` (0 fichier modifié hors couloir P3) ; 0 doublon de `visees_bilan.json`.
 

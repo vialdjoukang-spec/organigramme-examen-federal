@@ -25,6 +25,8 @@ SCHEMA_JSON = os.path.join(BASE_DIR, "SCHEMA_FENETRES_CLINIQUES.json")
 DEMO_JSON = os.path.join(BASE_DIR, "sample_fenetres_demo.json")
 IMAGERIE_INDEX_JSON = os.path.join(BASE_DIR, "imagerie_ssp_index.json")
 CONSTRUIRE_PY = os.path.join(os.path.dirname(BASE_DIR), "construire_cours_audites.py")
+REPO_ROOT = os.path.dirname(os.path.dirname(BASE_DIR))
+CATALOG_248_JSON = os.path.join(REPO_ROOT, "Plateforme_Lecture_Révision", "03_Cours_SSP_Examen", "CATALOG_248.json")
 MASTER_SSP_DIR = r"c:\Users\viald\OneDrive\Documents\1_Master_EFMH_Situations_Starting_Point"
 
 
@@ -113,6 +115,21 @@ def check_json_files() -> None:
     assert '"imagerie_ssp_index.json"' in c_src, "imagerie_ssp_index.json absent de construire_cours_audites.py"
     print("[OK] construire_cours_audites.py publie imagerie_ssp_index.json")
 
+    if os.path.exists(CATALOG_248_JSON):
+        cat = json.load(open(CATALOG_248_JSON, encoding="utf-8"))
+        assert cat.get("schema") == "efmh-catalog-248-v2", f"Schema CATALOG_248 invalide: {cat.get('schema')}"
+        ssp_list = cat.get("ssp") or []
+        assert len(ssp_list) == 248, f"CATALOG_248 attendu 248 SSP, trouvé {len(ssp_list)}"
+        null_codes = [s.get("num") for s in ssp_list if not s.get("code")]
+        assert len(null_codes) == 0, f"CATALOG_248 contient {len(null_codes)} code: null ({null_codes[:5]})"
+        stats = cat.get("stats") or {}
+        assert stats.get("ssp_audites", 0) >= 218, f"CATALOG_248 ssp_audites trop bas: {stats.get('ssp_audites')}"
+        assert stats.get("fiches_rouge", 0) == 0, f"CATALOG_248 fiches_rouge != 0: {stats.get('fiches_rouge')}"
+        print(
+            f"[OK] CATALOG_248.json valide (248 SSP, {stats.get('ssp_audites')} audités, "
+            f"{stats.get('ssp_clos_100')} clos 100%, {stats.get('fiches_vertes')}/{stats.get('fiches_total')} fiches VERTES, 0 code:null)"
+        )
+
 
 def find_sample_audited_fiches(limit: int = 5):
     found = []
@@ -161,11 +178,103 @@ def find_audited_fiches_for_bridge():
     return [x for x in (pair_fiche, lesion_fiche) if x]
 
 
+def load_head_newly_merged_fiches(limit: int = 24):
+    """Charge un échantillon élargi de fiches SSP auditées depuis git HEAD via cat-file --batch (zéro hydratation OneDrive)."""
+    try:
+        out = subprocess.check_output(
+            [
+                "git", "-C", REPO_ROOT, "-c", "core.quotePath=false",
+                "--no-optional-locks", "--no-lazy-fetch",
+                "ls-tree", "-r", "HEAD", "--", "1_Master_EFMH_Situations_Starting_Point",
+            ],
+            text=True,
+            encoding="utf-8",
+            stderr=subprocess.DEVNULL,
+        )
+    except Exception:
+        return []
+
+    candidates = []
+    for line in out.splitlines():
+        if "\t" not in line:
+            continue
+        meta, path = line.split("\t", 1)
+        if not path.endswith(".json") or "auditer" in path.lower() or "json_" not in path.lower():
+            continue
+        bn = path.rsplit("/", 1)[-1]
+        if bn not in ("Phase_A.json", "DX.1.json"):
+            continue
+        m = re.search(r"/(\d+)_SSP_", path)
+        if not m:
+            continue
+        ssp_num = int(m.group(1))
+        oid = meta.split()[2]
+        candidates.append((ssp_num, bn, path, oid))
+
+    # Sélectionner les SSP les plus récemment fusionnés (numéros élevés en priorité) parmi les blobs présents localement
+    candidates.sort(key=lambda x: (-x[0], 0 if x[1] == "Phase_A.json" else 1))
+    # Filtrer d'abord les oids présents localement (partial clone --no-lazy-fetch)
+    chk = subprocess.Popen(
+        ["git", "-C", REPO_ROOT, "--no-optional-locks", "--no-lazy-fetch", "cat-file", "--batch-check"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+    )
+    chk_out, _ = chk.communicate("".join(f"{c[3]}\n" for c in candidates).encode("utf-8"))
+    chk_lines = chk_out.decode("utf-8").splitlines()
+
+    selected = []
+    seen_ssp = set()
+    for (ssp_num, bn, path, oid), status_line in zip(candidates, chk_lines):
+        if status_line.endswith(" missing") or ssp_num in seen_ssp:
+            continue
+        seen_ssp.add(ssp_num)
+        selected.append((ssp_num, path, oid))
+        if len(selected) >= limit:
+            break
+
+    if not selected:
+        return []
+
+    proc = subprocess.Popen(
+        ["git", "-C", REPO_ROOT, "--no-optional-locks", "--no-lazy-fetch", "cat-file", "--batch"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+    )
+    stdin_bytes = "".join(f"{oid}\n" for _, _, oid in selected).encode("utf-8")
+    stdout_bytes, _ = proc.communicate(stdin_bytes)
+    if proc.returncode != 0:
+        return []
+
+    loaded = []
+    pos = 0
+    for ssp_num, path, _oid in selected:
+        nl = stdout_bytes.index(b"\n", pos)
+        header = stdout_bytes[pos:nl].decode("utf-8")
+        pos = nl + 1
+        parts = header.split()
+        if len(parts) < 3 or parts[1] == "missing":
+            continue
+        size = int(parts[2])
+        raw = stdout_bytes[pos:pos + size]
+        pos += size + 1
+        try:
+            loaded.append({"ssp_num": ssp_num, "path": path, "data": json.loads(raw.decode("utf-8"))})
+        except Exception:
+            continue
+    return loaded
+
+
 def run_functional_node_tests() -> None:
     audited = find_sample_audited_fiches(limit=5)
     assert len(audited) >= 2, f"Moins de 2 vraies fiches auditées trouvées dans {MASTER_SSP_DIR}"
     bridge_fiches = find_audited_fiches_for_bridge()
     assert len(bridge_fiches) >= 2, f"Fiches SSP auditées pour le pont C3<->C4 introuvables ({len(bridge_fiches)})"
+    head_sample = load_head_newly_merged_fiches(limit=24)
+    assert len(head_sample) >= 15, f"Échantillon HEAD insuffisant ({len(head_sample)} fiches)"
+
+    with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as tf_head:
+        json.dump(head_sample, tf_head, ensure_ascii=False)
+        head_sample_path = tf_head.name
 
     node_script = r"""
 const fs = require('fs');
@@ -174,6 +283,7 @@ const demoPath = process.argv[2];
 const auditedPaths = JSON.parse(process.argv[3]);
 const indexPath = process.argv[4];
 const bridgePaths = JSON.parse(process.argv[5]);
+const headSamplePath = process.argv[6];
 
 function assert(cond, msg) {
   if (!cond) {
@@ -282,14 +392,47 @@ for (const fp of bridgePaths) {
 assert(checkedPair, 'Aucune paire comparative #19 annotee injectee avec URL raw GitHub sur les fiches SSP auditees');
 assert(checkedLesion, 'Aucune photographie clinique de lesion #18 injectee avec URL raw GitHub sur les fiches SSP auditees');
 console.log('[OK] Pont C3<->C4 verifie via setImagerieIndex : paire comparative #19 annotee + lesion #18 injectees (0 <svg>, 0 <i>, 0 git:HEAD:)');
+
+// 4) Validation élargie sur échantillon des SSP nouvellement fusionnés dans git HEAD
+const headSample = JSON.parse(fs.readFileSync(headSamplePath, 'utf8'));
+let headPairs = 0;
+let headLesions = 0;
+for (const item of headSample) {
+  const m = FC.preparerModele(item.data);
+  const hAnamn = FC.renderAnamneseModal(m.anamnese);
+  const hIppa = FC.renderIPPAModal(m.ippa);
+  const hBut = FC.renderBilanParButModal(m.explorations);
+  const hPec = FC.renderPECModal(m.pec, 'HEAD_' + item.ssp_num);
+
+  assert(hAnamn.includes('role="tablist"') && !/<svg[\s>]/i.test(hAnamn) && !hAnamn.includes('git:HEAD:'), '#17 invalide sur HEAD ' + item.path);
+  assert((hIppa.match(/role="tab"/g) || []).length === 5 && !/<svg[\s>]/i.test(hIppa) && !/<(i|em)[\s>]/i.test(hIppa) && !hIppa.includes('git:HEAD:'), '#18 invalide sur HEAD ' + item.path);
+  assert(hBut.includes('role="tablist"') && !/<svg[\s>]/i.test(hBut) && !hBut.includes('git:HEAD:'), '#19 bilan par but invalide sur HEAD ' + item.path);
+  assert((hPec.match(/role="tab"/g) || []).length === 5 && hPec.includes('type="checkbox"') && !/<svg[\s>]/i.test(hPec) && !hPec.includes('git:HEAD:'), '#20 invalide sur HEAD ' + item.path);
+
+  if (hIppa.includes('fc-lesion-box')) headLesions++;
+  for (const mod of (m.explorations.fenetres_modalites || [])) {
+    const hm = FC.renderModaliteModal(mod);
+    assert(!/<svg[\s>]/i.test(hm) && !/<(i|em)[\s>]/i.test(hm) && !hm.includes('git:HEAD:'), '#19 modalite invalide sur HEAD ' + item.path);
+    if (mod.type_modalite === 'imagerie' && hm.includes('fc-repere')) {
+      assert(hm.includes("Observer puis voir l'annotation") && hm.includes('#b00020'), '#19 imagerie comparee incomplete sur HEAD ' + item.path);
+      headPairs++;
+    }
+  }
+}
+const nums = headSample.map(x => x.ssp_num).sort((a,b) => a - b);
+console.log('[OK] Échantillon élargi git HEAD validé : ' + headSample.length + ' SSP fusionnés (SSP_' + nums[0] + '..SSP_' + nums[nums.length-1] + '), #17-#20 100% PASS, ' + headLesions + ' lésions #18 + ' + headPairs + ' paires annotées #19 injectées');
 """
 
-    res = subprocess.run(
-        ["node", "-e", node_script, ENGINE_JS, DEMO_JSON, json.dumps(audited), IMAGERIE_INDEX_JSON, json.dumps(bridge_fiches)],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-    )
+    try:
+        res = subprocess.run(
+            ["node", "-e", node_script, ENGINE_JS, DEMO_JSON, json.dumps(audited), IMAGERIE_INDEX_JSON, json.dumps(bridge_fiches), head_sample_path],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+    finally:
+        if os.path.exists(head_sample_path):
+            os.remove(head_sample_path)
     if res.returncode != 0:
         raise AssertionError(f"Tests fonctionnels Node FAILED:\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}")
     print(res.stdout.strip())
