@@ -128,6 +128,14 @@
     }
     .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.6); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
     .modal-box { background: #fff; border: 1px solid var(--line); border-top: 6px solid var(--crimson); border-radius: 14px; max-width: 640px; width: 100%; padding: 22px; max-height: 82vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+    .aide-btn { font: 700 13px "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif; padding: 6px 12px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+    .aide-btn:hover { background: rgba(255,255,255,.22); border-color: #fff; }
+    .aide-box { display: none; background: #fff; border: 1.5px solid #b9cde0; border-left: 4px solid var(--bleu); border-radius: 12px; padding: 11px 15px; margin: 0 0 14px; font-size: 13.5px; color: #1d2733; }
+    .aide-box.open { display: block; } .aide-box ul { margin: 4px 0 0; padding-left: 18px; } .aide-box li { margin: 3px 0; }
+    .asm-q-patient { background: #eef5ff; border: 1px solid #bfdbfe; border-left: 4px solid var(--emeraude); border-radius: 9px; padding: 7px 10px; margin: 5px 0; font-size: .83rem; }
+    .asm-q-patient b { color: #0b1220; display: block; }
+    .asm-q-patient small { color: var(--muted); display: block; margin-top: 2px; }
+    .asm-syn-bar { background: linear-gradient(135deg, #f8fbff, #eef6fd); border: 1px solid #bfdbfe; border-left: 5px solid #0b1220; border-radius: 11px; padding: 10px 14px; margin: 10px 0 12px; font-size: .84rem; }
     @media (max-width: 1100px) { .grid-4 { grid-template-columns: 1fr 1fr; } .atlas-shell, .atlas-top-grid { grid-template-columns: 1fr; } .obs-flow { flex-direction: column; min-width: 0; } .obs-arrow { transform: rotate(90deg); } }
     @media (max-width: 900px) { .sim-grid, .grid-4 { grid-template-columns: 1fr; } }
   </style>
@@ -151,10 +159,19 @@
     <button class="btn-sec" onclick="startChrono('read',120)">2:00</button>
     <button class="btn-red" onclick="startChrono('station',780)">13:00</button>
     <button class="btn-sec" onclick="pauseChrono()">Pause</button>
+    <button type="button" class="aide-btn" id="aideBtn" aria-expanded="false">? Mode d'emploi</button>
   </div>
 </header>
 
 <div class="wrap">
+  <div class="aide-box" id="aideBox">
+    <b>Comment utiliser cet espace :</b>
+    <ul>
+      <li>Les onglets <b>1 à 4</b> (Coach, Socle, Épreuves Blanches, Simulateur 2:00 + 13:00) fonctionnent en mode <b>zéro-spoiler IML Berne</b> : la discipline, le diagnostic et la grille restent verrouillés jusqu'à la fin de la station.</li>
+      <li>L'onglet <b>5 · Atlas 3D · A → S → M</b> sert à la révision libre : cliquez sur une maladie pour parcourir <b>A</b> (questions exactes au patient « … ? » &amp; mécanismes), la <b>Synthèse des syndromes</b>, <b>S</b> (status IPPA &amp; geste verbalisé) et <b>M</b> (management suisse AIPS Swissmedic &amp; annonce IML).</li>
+      <li>Filtrez par système, topographie 3D ou badge <b>TOP STAT CH</b>, et marquez les pathologies maîtrisées pour suivre votre avancement.</li>
+    </ul>
+  </div>
   <section id="v-coach"></section>
   <section id="v-theorie" class="hidden"></section>
   <section id="v-epreuves" class="hidden"></section>
@@ -328,7 +345,7 @@ function renderCoach() {
     <div class="spotlight"><h2>Tableau de Bord Intelligent — Progression par Épreuve Officielle (Dr Vial)</h2></div>
     <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
       <div style="flex:1;min-width:260px;">
-        <strong>Cible Stratégique : ${fullEps} / ${cibleEp.toLocaleString("fr-CH")} Épreuves Blanches de 12 Stations (${st.total} postes prêts · Atlas 3 823+ pathologies)</strong>
+        <strong>Cible Stratégique : ${fullEps} / ${cibleEp.toLocaleString("fr-CH")} Épreuves Blanches de 12 Stations (${st.total} postes prêts · Atlas ${(ATLAS_INDEX?.total_diagnostics || window.CS_BUNDLE?.atlas_index?.total_diagnostics || 3823).toLocaleString("fr-CH")} pathologies)</strong>
         <div class="bar-bg"><div class="bar-fg" style="width:${Math.max(1, Number(pctEp))}%"></div></div>
         <div style="margin-top:6px;">${skillsHtml}</div>
       </div>
@@ -570,7 +587,7 @@ window.renderActiveStation = tab => {
       body = `
         <div class="card"><strong>1. Gemini Live / Neon (Patient Standardisé vocal strict 13 min)</strong><pre id="p1">RÔLE : Patient Standardisé suisse + examinateur silencieux. NE RÉVÈLE PAS le diagnostic avant "STOP DÉBRIEF". Surveille 04:30 anamnèse / 08:30 status.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p1')">Copier</button></div>
         <div class="card"><strong>2. Claude (Auditeur Calgary-Cambridge &amp; Culture Suisse)</strong><pre id="p2">RÔLE : Examinateur IML Berne. Score ma prestation (checklist 75% + Calgary-Cambridge 25%) après l'exercice.\n\n${esc(core)}</pre><button class="btn" onclick="cp('p2')">Copier</button></div>
-        <div class="card"><strong>3. ChatGPT Voice &amp; 4. Grok (Crash-test Red Flags)</strong><pre id="p3">Challenge ma conduite en tant qu'examinateur suisse le plus sévère (pièges Compendium CH, PAFA, LAA, Smarter Medicine).\n\n${esc(core)}</pre><button class="btn" onclick="cp('p3')">Copier</button></div>`;
+        <div class="card"><strong>3. ChatGPT Voice &amp; 4. Grok (Crash-test Red Flags)</strong><pre id="p3">Challenge ma conduite en tant qu'examinateur suisse le plus sévère (pièges AIPS Swissmedic, PAFA, LAA, Smarter Medicine).\n\n${esc(core)}</pre><button class="btn" onclick="cp('p3')">Copier</button></div>`;
     }
   }
 
@@ -607,7 +624,7 @@ window.cpBlindPrompt = idx => {
   const prefixes = {
     1: `RÔLE : Patient Standardisé suisse + examinateur silencieux. NE RÉVÈLE PAS le diagnostic ni la discipline avant "STOP DÉBRIEF". Surveille 04:30 anamnèse / 08:30 status.\n\n`,
     2: `RÔLE : Examinateur IML Berne. Score ma prestation (checklist 75% + Calgary-Cambridge 25%) après l'exercice.\n\n`,
-    3: `Challenge ma conduite en tant qu'examinateur suisse le plus sévère (pièges Compendium CH, PAFA, LAA, Smarter Medicine).\n\n`
+    3: `Challenge ma conduite en tant qu'examinateur suisse le plus sévère (pièges AIPS Swissmedic, PAFA, LAA, Smarter Medicine).\n\n`
   };
   navigator.clipboard.writeText((prefixes[idx] || "") + core);
   alert(`Prompt aveugle #${idx} copié dans le presse-papiers (aucun spoiler affiché à l'écran).`);
@@ -690,7 +707,7 @@ function loadAtlasShardJsonp(sysKey) {
 async function ensureAtlasLoaded() {
   const sec = document.getElementById("v-atlas");
   if (!ATLAS_INDEX) {
-    sec.innerHTML = `<div class="card">Chargement de la matrice complète (3 823+ diagnostics PROFILES/SSP)...</div>`;
+    sec.innerHTML = `<div class="card">Chargement de la matrice complète des diagnostics PROFILES/SSP...</div>`;
     if (window.CS_BUNDLE?.atlas_index) {
       ATLAS_INDEX = window.CS_BUNDLE.atlas_index;
       ATLAS_MEDIA = window.CS_BUNDLE.atlas_media?.maneuvers || {};
@@ -861,7 +878,7 @@ async function selectAtlasDiag(uid) {
         <span class="badge-sys" style="background:#475569;">${esc(it.topo_label)}</span>
         ${it.top_stat_ch ? '<span class="badge-stat">TOP STAT CH</span>' : ''}
         <h3 style="margin:6px 0 4px;">${esc(it.titre)}</h3>
-        <small style="color:var(--muted);">SSP ${it.ssp_num} (${esc(it.ssp_code)} — ${esc(it.ssp_nom)}) · CIM-10 : <strong>${esc(it.cim||'—')}</strong> · Urgence : <strong>${esc(it.urgence)}</strong></small>
+        <small style="color:var(--muted);">SSP ${it.ssp_num} (${esc(it.ssp_code)} — ${esc(it.ssp_nom)}) · CIM-10 : <strong>${esc(String(it.cim||'—').replace(/^([A-Z]\d{2})-(\d)/,'$1.$2'))}</strong> · Urgence : <strong>${esc(it.urgence)}</strong> · <a href="../../cours-ssp/lecteur.html#${encodeURIComponent(it.ssp_code||'')}" style="color:var(--bleu);font-weight:700;">Ouvrir le cours SSP →</a></small>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn-sec" onclick="stepAtlas(-1)">← Précédente</button>
@@ -870,15 +887,39 @@ async function selectAtlasDiag(uid) {
       </div>
     </div>
     <hr style="border:none;border-top:1px solid var(--line);margin:10px 0;">
-    <p style="margin:4px 0;font-size:.86rem;"><strong>Mots &amp; concepts interactifs (survol = infobulle · clic = fenêtre détaillée) :</strong></p>
+    <p style="margin:4px 0;font-size:.86rem;"><strong>Signes &amp; concepts cliquables (fenêtre mécanistique concise #17) :</strong></p>
     <div style="display:flex;flex-wrap:wrap;gap:6px;">
-      ${(it.infobulles||[]).map(inf=>`<button class="btn-sec" style="font-size:.76rem;padding:4px 9px;border:1px solid var(--bleu);color:var(--bleu);background:#f8fbff;" onclick='openAtlasModal(${JSON.stringify(inf.terme)}, ${JSON.stringify(inf.contexte||"")}, ${JSON.stringify(inf.explication||"")})'>💡 ${esc(inf.terme)}</button>`).join("")}
+      ${(it.infobulles||[]).map(inf=>`<button class="btn-sec" style="font-size:.76rem;padding:4px 9px;border:1px solid var(--bleu);color:var(--bleu);background:#f8fbff;" onclick='openAtlasModal(${JSON.stringify(inf.terme)}, ${JSON.stringify(inf.contexte||"Mécanisme sémiologique")}, ${JSON.stringify(inf.explication||"")})'>💡 ${esc(inf.terme)}</button>`).join("")}
     </div>
-    <p style="margin:10px 0 0;font-size:.76rem;color:var(--muted);"><strong>Sources Suisses :</strong> ${(it.sources_suisses||[]).map(esc).join(" | ") || "Référentiel PROFILES / Compendium CH"}</p>`;
+    <p style="margin:10px 0 0;font-size:.76rem;color:var(--muted);"><strong>Sources Suisses :</strong> ${(it.sources_suisses||[]).map(s => esc(String(s).replace(/Compendium\s*CH/gi, "AIPS Swissmedic"))).join(" | ") || "Référentiel PROFILES / AIPS Swissmedic"}</p>`;
 
-  const qHtml = enr?.questions_cibles_exactes?.length
-    ? `<ul>${enr.questions_cibles_exactes.map(q=>`<li>${highlightInteractive(q, it.infobulles)}</li>`).join("")}</ul>`
-    : `<p>${highlightInteractive(it.A.questions_cibles, it.infobulles)}</p>`;
+  function buildPatientQuestionsHtml(item, enriched) {
+    if (enriched?.questions_cibles_exactes?.length) {
+      return enriched.questions_cibles_exactes.map(q => {
+        const qStr = /«.*»/.test(q) ? q : `« ${String(q).replace(/^[«"\s]+|[»"\s]+$/g, "")}${/\?\s*$/.test(q) ? "" : " ?"} »`;
+        return `<div class="asm-q-patient"><b>${highlightInteractive(qStr, item.infobulles)}</b><small>Justification : oriente l'hypothèse ${esc(item.titre)} et discrimine les DD du SSP ${esc(item.ssp_code||"")}.</small></div>`;
+      }).join("");
+    }
+    const raw = String(item.A?.questions_cibles || "").trim();
+    const directMatches = raw.match(/«[^»]+\?\s*»/g);
+    if (directMatches && directMatches.length) {
+      return directMatches.map(q => `<div class="asm-q-patient"><b>${highlightInteractive(q, item.infobulles)}</b><small>${highlightInteractive(raw, item.infobulles)}</small></div>`).join("");
+    }
+    const clauses = raw.split(/[.;]\s+/).map(x => x.trim()).filter(x => x.length > 10).slice(0, 3);
+    if (!clauses.length) {
+      return `<div class="asm-q-patient"><b>« Pouvez-vous me décrire précisément comment vos symptômes ont commencé et comment ils évoluent ? »</b><small>Exploration ouverte OPQRST orientée vers ${esc(item.titre)}.</small></div>`;
+    }
+    return clauses.map((cl, idx) => {
+      const qOral = idx === 0
+        ? `« Pouvez-vous me décrire depuis quand cela a commencé, comment cela évolue et ce qui l'aggrave ou le soulage ? »`
+        : idx === 1
+        ? `« Avez-vous remarqué d'autres symptômes associés, ou pris récemment un traitement ou changé vos habitudes ? »`
+        : `« Y a-t-il dans vos antécédents médicaux ou familiaux un élément similaire que je devrais connaître ? »`;
+      return `<div class="asm-q-patient"><b>${esc(qOral)}</b><small>Cible clinique : ${highlightInteractive(cl, item.infobulles)}</small></div>`;
+    }).join("");
+  }
+
+  const qHtml = buildPatientQuestionsHtml(it, enr);
 
   const sGestes = enr?.gestes_status_et_verbalisation?.length
     ? `<ul>${enr.gestes_status_et_verbalisation.map(g=>`<li>${esc(g)}</li>`).join("")}</ul>`
@@ -892,32 +933,36 @@ async function selectAtlasDiag(uid) {
     : `<div class="card card-blue" style="margin:0;padding:8px;font-size:.78rem;"><strong>Technique clé :</strong> ${esc(it.S.technique_cle)}</div>`;
 
   const annonceTxt = enr?.annonce_iml_verbatim || it.M.annonce_iml;
+  const conduiteClean = String(it.M.conduite_suite || "").replace(/Compendium\s*CH/gi, "AIPS Swissmedic");
 
   document.getElementById("obsidianCanvas").innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong style="font-size:.94rem;">🕸️ Graphe Décisionnel Obsidian A → S → M (Ciblé Examen Fédéral IML)</strong>
-      <small style="color:var(--muted);">Niveau requis : 1er jour d'assistanat CH</small>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+      <strong style="font-size:.94rem;">🕸️ Parcours Clinique Structuré A → S → M (Pont CK ↔ CS ECOS IML)</strong>
+      <small style="color:var(--muted);">Questions patient « … ? » (#17) · Synthèse syndromique · AIPS Swissmedic</small>
+    </div>
+    <div class="asm-syn-bar">
+      <strong>🧩 Synthèse des syndromes cliniques (charnière A + S → M) :</strong> regroupement des signes positifs d'anamnèse et de status orientant en priorité vers <strong>${esc(it.titre)}</strong> (${esc(String(it.cim||'—').replace(/^([A-Z]\d{2})-(\d)/,'$1.$2'))}), après exclusion immédiate des drapeaux rouges vitaux (${esc(it.urgence)}).
     </div>
     <div class="obs-flow">
       <div class="obs-node node-a">
-        <h4><span>A · Anamnèse Ciblée</span><span class="badge-sys" style="background:var(--emeraude);">00:00–04:30</span></h4>
+        <h4><span>A · Anamnèse &amp; Questions « … ? »</span><span class="badge-sys" style="background:var(--emeraude);">00:00–04:30</span></h4>
         <div style="font-size:.84rem;">${qHtml}</div>
-        <div class="card card-red" style="padding:8px;margin:0;font-size:.8rem;"><strong>Red Flags :</strong> ${esc(it.A.drapeaux_rouges)}</div>
+        <div class="card card-red" style="padding:8px;margin:0;font-size:.8rem;"><strong>Drapeaux rouges vitaux :</strong> ${esc(it.A.drapeaux_rouges)}</div>
       </div>
       <div class="obs-arrow">➜</div>
       <div class="obs-node node-s">
-        <h4><span>S · Status &amp; Geste Verbalisé</span><span class="badge-sys" style="background:var(--bleu);">04:30–08:30</span></h4>
+        <h4><span>S · Status IPPA &amp; Geste Verbalisé</span><span class="badge-sys" style="background:var(--bleu);">04:30–08:30</span></h4>
         <div style="font-size:.84rem;">${sGestes}</div>
-        <div class="card card-blue" style="padding:8px;margin:0;font-size:.8rem;"><strong>Dire au patient :</strong> <em>${esc(it.S.verbalisation_iml)}</em></div>
+        <div class="card card-blue" style="padding:8px;margin:0;font-size:.8rem;"><strong>Dire au patient :</strong> <span>${esc(it.S.verbalisation_iml)}</span></div>
         ${mediaHtml}
       </div>
       <div class="obs-arrow">➜</div>
       <div class="obs-node node-m">
-        <h4><span>M · Management &amp; Annonce IML</span><span class="badge-stat">08:30–13:00</span></h4>
+        <h4><span>M · Management CH &amp; Annonce IML</span><span class="badge-stat">08:30–13:00</span></h4>
         <div style="font-size:.83rem;"><strong>Hypothèse &amp; DD :</strong> ${highlightInteractive(it.M.hypothese_dd, it.infobulles)}</div>
-        <div style="font-size:.83rem;"><strong>Bilan confirmation :</strong> ${highlightInteractive(it.M.bilan_confirmation, it.infobulles)}</div>
-        <div style="font-size:.83rem;"><strong>Suite / PEC Suisse :</strong> ${esc(it.M.conduite_suite)}</div>
-        <div class="card card-green" style="padding:8px;margin:0;font-size:.8rem;"><strong>Annonce exacte attendue (IML) :</strong> <em>${esc(annonceTxt)}</em></div>
+        <div style="font-size:.83rem;"><strong>Bilan (1re int. / Gold standard) :</strong> ${highlightInteractive(it.M.bilan_confirmation, it.infobulles)}</div>
+        <div style="font-size:.83rem;"><strong>Prise en charge CH (AIPS Swissmedic) :</strong> ${esc(conduiteClean)}</div>
+        <div class="card card-green" style="padding:8px;margin:0;font-size:.8rem;"><strong>Annonce exacte attendue (IML) :</strong> <span>${esc(annonceTxt)}</span></div>
       </div>
     </div>`;
 }
@@ -969,6 +1014,7 @@ async function init() {
     document.getElementById("metaInfo").textContent = "Ouvrez via serveur HTTP local (python -m http.server) : " + e;
   }
 }
+(function(){const btn=document.getElementById("aideBtn"),box=document.getElementById("aideBox");if(btn&&box){btn.addEventListener("click",()=>{const o=box.classList.toggle("open");btn.setAttribute("aria-expanded",String(o));});}})();
 init();
 </script>
 </body>

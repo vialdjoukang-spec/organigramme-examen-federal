@@ -20,6 +20,11 @@ main{min-width:0;max-width:960px}
 section{background:var(--carte);border:1px solid var(--bord);border-radius:18px;padding:18px 22px;margin:0 0 18px;scroll-margin-top:96px}
 .but{color:var(--doux);margin:6px 0 12px;font-size:14px}
 .verdict{font-size:16.5px;font-weight:700;color:var(--n2);margin:8px 0 14px}
+.top-prog{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.aide-btn{font:700 13px var(--f);padding:5px 11px;border-radius:999px;border:1.5px solid #b9cde0;background:#fff;color:#12304f;cursor:pointer}
+.aide-btn:hover{border-color:#1a62d6;background:#eaf2ff}
+.aide-box{display:none;background:#f8fbff;border:1.5px solid #b9cde0;border-left:4px solid #1a62d6;border-radius:12px;padding:11px 15px;margin:8px 0 12px;font-size:13.5px;color:#1d2733}
+.aide-box.open{display:block}.aide-box ul{margin:4px 0 0;padding-left:18px}.aide-box li{margin:3px 0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .kpi{background:#f4f9fe;border:1px solid var(--bord);border-radius:14px;padding:10px 12px}
 .kpi b{display:block;font:800 24px/1.1 var(--f);font-variant-numeric:tabular-nums;color:#0b1220}.kpi span{font-size:12.5px;color:var(--doux);font-weight:600}
@@ -76,7 +81,15 @@ th{background:#f1f6fb;color:#0b1220;font-weight:800}td.nw{white-space:nowrap}td.
  <a href="#bilan"><span>1</span>Bilan</a><a href="#conseils"><span>2</span>Conseils</a><a href="#couverture"><span>3</span>Couverture</a><a href="#lecture"><span>4</span>Lecture 14 jours</a>
  <a href="#scores"><span>5</span>Scores QCM</a><a href="#faibles"><span>6</span>SSP faibles</a><a href="#plan"><span>7</span>Plan 14 jours</a><a href="#donnees"><span>8</span>Données et règles</a></nav>
 <main>
-<section id="bilan"><h1>📈 Ma progression</h1>
+<section id="bilan"><div class="top-prog"><h1>📈 Ma progression</h1><button type="button" class="aide-btn" id="aideBtn" aria-expanded="false">? Mode d'emploi</button></div>
+ <div class="aide-box" id="aideBox">
+  <b>Comment utiliser cet espace :</b>
+  <ul>
+    <li>Consultez votre couverture des <b>248 SSP</b> (G/S/F/O), votre temps de lecture réel sur 14 jours et vos scores QCM cumulés par SSP et par producteur.</li>
+    <li>Suivez les <b>conseils personnalisés (R1–R7)</b> et le <b>plan 14 jours</b> générés localement selon vos SSP non couverts ou faibles.</li>
+    <li>La mémoire vit localement dans ce navigateur : utilisez <b>Exporter / Importer</b> en section 8 chaque semaine pour sauvegarder votre progression.</li>
+  </ul>
+ </div>
  <p class="but">Cette page rassemble ce que toutes vos plateformes enregistrent automatiquement dans ce navigateur : temps de lecture réel, parties de cours vues, réponses aux QCM et cascades menées jusqu'à un diagnostic. Aucune donnée ne quitte votre navigateur.</p>
  <p class="verdict" id="verdict">Le calcul se fait…</p><div class="kpis" id="kpis"></div><div class="maj" id="maj"></div></section>
 <section id="conseils"><h2><span class="n">2</span>Conseils personnalisés</h2><p class="but">Des règles explicites, décrites en section 8, calculent ces conseils à partir de vos scores et de vos lectures ; chaque lien ouvre directement le bon cours, le bon filtre de QCM ou la bonne cascade.</p><div class="cons" id="cons"></div></section>
@@ -109,6 +122,7 @@ th{background:#f1f6fb;color:#0b1220;font-weight:800}td.nw{white-space:nowrap}td.
 <div id="bulle"></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("#aideBtn").onclick=()=>{const b=$("#aideBox"),o=b.classList.toggle("open");$("#aideBtn").setAttribute("aria-expanded",String(o));};
 const PL=[["ssp","Cours SSP · cascades","--s1"],["qcm","Espace QCMs","--s2"],["pentade","Sciences fondamentales","--s3"],["pharmacologie","Pharmacologie","--s4"],["paraclinique","Paraclinique","--s5"],["transversal","Transversales","--s6"],["jeu45","Jeu 45 Spec","--s7"],["autre","Autres pages","--s8"]];
 const FAM={G:"G · Plaintes générales",S:"S · Symptômes par système",F:"F · Constatations",O:"O · Situations"};
 const SRC=["anthropic","gemini","xai","cours","arene45"];

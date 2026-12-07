@@ -7,6 +7,10 @@ body{margin:0;background:#f2f8fd;font:14px/1.5 "Atkinson Hyperlegible Next",syst
 main{max-width:1080px;margin:0 auto;padding:22px 18px 40px}
 .tete{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
 h1{font:600 24px "Atkinson Hyperlegible Next",sans-serif;margin:0;flex:1}
+.aide-btn{font:700 13px "Atkinson Hyperlegible Next",system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1.5px solid #b9cde0;background:#fff;color:#12304f;cursor:pointer}
+.aide-btn:hover{border-color:#1a62d6;background:#eaf2ff}
+.aide-box{display:none;background:#fff;border:1.5px solid #b9cde0;border-left:4px solid #1a62d6;border-radius:12px;padding:11px 15px;margin:8px 0 14px;font-size:13.5px;color:#1d2733}
+.aide-box.open{display:block}.aide-box ul{margin:4px 0 0;padding-left:18px}.aide-box li{margin:3px 0}
 p.but{color:#4b5d6e;margin:4px 0 18px;max-width:760px}
 .veille{position:relative;display:flex;align-items:center;gap:10px;border:0;cursor:pointer;padding:9px 16px 9px 10px;border-radius:16px;background:linear-gradient(135deg,#1f5fa8,#3b8ed8);color:#fff;font:700 13.5px "Atkinson Hyperlegible Next",sans-serif;box-shadow:0 6px 18px rgba(31,95,168,.28);transition:transform .15s}
 .veille.b{background:linear-gradient(135deg,#0f7a6b,#2bb39b);box-shadow:0 6px 18px rgba(15,122,107,.28)}
@@ -47,6 +51,15 @@ p.but{color:#4b5d6e;margin:4px 0 18px;max-width:760px}
  <a class="veille p" id="vProg" href="progres.html" data-bulle="Ma progression : temps de lecture réel, couverture des 248 SSP, scores QCM par SSP et par producteur, conseils personnalisés et plan de 14 jours."><span class="ic">📈</span><span>Ma progression<small>lecture · scores · conseils</small></span></a>
  <button class="veille" id="vExamen" data-bulle="Veille officielle (OFSP) : dates, délais d'inscription et documents de l'examen fédéral. Vérifiée chaque jour ; un changement vous est signalé par courriel."><span class="ic">📅</span><span>Examen fédéral<small>dates et délais officiels</small></span><span class="pt"></span></button>
  <button class="veille b" id="vMebeko" data-bulle="Veille officielle (OFSP / MEBEKO) pour votre cas : diplôme étranger déjà enregistré ; admission à l'examen fédéral pour obtenir le diplôme fédéral (conditions, dossier, émoluments, délais)."><span class="ic">🗂️</span><span>MEBEKO · admission<small>examen fédéral pour diplôme enregistré</small></span><span class="pt"></span></button>
+ <button type="button" class="aide-btn" id="aideBtn" aria-expanded="false">? Mode d'emploi</button>
+</div>
+<div class="aide-box" id="aideBox">
+  <b>Comment utiliser cet espace :</b>
+  <ul>
+    <li><b>Choisissez une plateforme</b> parmi les 7 espaces de révision (Pentade, Pharmacologie, Cours SSP, Espace QCMs, Paraclinique, Transversal, Jeu 45 Spec) avec leur jauge d'avancement en direct.</li>
+    <li><b>Suivez les veilles officielles</b> (examen fédéral EFMH et MEBEKO) et ouvrez <b>Ma progression</b> pour consulter votre plan personnalisé sur 14 jours.</li>
+    <li>La <b>barre commune</b> en haut de chaque page permet de basculer d'une plateforme à l'autre sans jamais perdre votre progression.</li>
+  </ul>
 </div>
 <p class="but">Chaque carte ouvre une plateforme ; survolez une carte pour savoir ce qu'elle contient et où déposer un fichier JSON pour l'alimenter. La pastille violette ouvre votre progression ; les deux autres ouvrent les veilles officielles.</p>
 <div class="grille" id="grille"></div>
@@ -54,6 +67,7 @@ p.but{color:#4b5d6e;margin:4px 0 18px;max-width:760px}
 <div id="bulle"></div><div id="voile"></div><div id="panneau"></div>
 <script>
 const $ = s => document.querySelector(s), esc = s => String(s || "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+$("#aideBtn").onclick = () => { const b = $("#aideBox"), o = b.classList.toggle("open"); $("#aideBtn").setAttribute("aria-expanded", String(o)); };
 const bulle = $("#bulle");
 document.addEventListener("mouseover", e => { const t = e.target.closest("[data-bulle]"); if (!t) { bulle.style.display = "none"; return; } bulle.textContent = t.dataset.bulle; bulle.style.display = "block"; });
 document.addEventListener("mousemove", e => { if (bulle.style.display === "block") { bulle.style.left = Math.min(e.clientX + 14, innerWidth - 350) + "px"; bulle.style.top = Math.min(e.clientY + 16, innerHeight - 120) + "px"; } });

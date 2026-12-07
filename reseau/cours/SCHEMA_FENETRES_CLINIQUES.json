@@ -1,0 +1,676 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://efmh.ch/schemas/fenetres-cliniques-1.0.0.json",
+  "title": "Schéma Additif des Fenêtres Cliniques Substantielles (#17–#20)",
+  "description": "Extension 100 % additive et rétro-compatible pour les fiches de cours SSP (Phase_A.json / DX.n.json). Ne modifie aucun champ historique des 14 sections, tableaux_cliniques, fiches_pkpd, infobulles_why, vignettes_qcm ou sources_suisses. S'arrime directement sur Jeux_45_Spec/conception/donnees/paraclinique/ et l'index iconographique Comité 4 sans plafond artificiel de taille.",
+  "type": "object",
+  "properties": {
+    "fenetres_cliniques": {
+      "type": "object",
+      "description": "Bloc racine optionnel contenant les extensions structurées #17 à #20. S'il est absent ou partiel, fenetres-cliniques.js synthétise intelligemment les accès depuis les 14 sections existantes.",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "default": "1.0.0"
+        },
+        "ponts_externes": {
+          "type": "object",
+          "description": "Références anti-doublon vers Jeux_45_Spec/conception/donnees/paraclinique/ et l'inventaire Comité 4.",
+          "properties": {
+            "paraclinique_visees_ref": {
+              "type": "string",
+              "default": "Jeux_45_Spec/conception/donnees/paraclinique/visees_bilan.json"
+            },
+            "explorations_refs": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "imagerie_cas_refs": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "index_comite4_ref": {
+              "type": "string",
+              "default": "Plateforme_Lecture_Révision/04_Paraclinique/imagerie_comite4/inventaire_cliches_sans_doublon.json"
+            }
+          }
+        },
+        "anamnese_syndromes": {
+          "$ref": "#/$defs/AnamneseSyndromes17"
+        },
+        "examen_physique_ippa": {
+          "$ref": "#/$defs/ExamenPhysiqueIPPA18"
+        },
+        "explorations_paracliniques": {
+          "$ref": "#/$defs/ExplorationsParacliniques19"
+        },
+        "prise_en_charge_globale": {
+          "$ref": "#/$defs/PriseEnChargeGlobale20"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "AnamneseSyndromes17": {
+      "type": "object",
+      "description": "#17 — Pont CK <-> CS ECOS : triplets signe cliquable mécanistique + question exacte au patient (« … ? ») + justification clinique, drapeaux rouges vitaux et synthèse explicite des syndromes avant les examens complémentaires.",
+      "properties": {
+        "cadre_plainte": {
+          "type": "string",
+          "description": "Ex. OPQRST / SOCRATES adapté au SSP."
+        },
+        "triplets_anamnese": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["signe", "mecanisme", "question_patient", "justification"],
+            "properties": {
+              "id": { "type": "string" },
+              "categorie": {
+                "type": "string",
+                "enum": ["plainte_actuelle", "anamnese_systemes", "contexte_fdr", "drapeau_rouge"]
+              },
+              "signe": {
+                "type": "string",
+                "description": "Libellé sémiologique précis cliquable dans la page ou la fenêtre."
+              },
+              "mecanisme": {
+                "type": "string",
+                "description": "Mécanisme physiopathologique concis (affiché en fenêtre mécanistique)."
+              },
+              "valeur_semiologique": {
+                "type": "string",
+                "description": "Sensibilité, spécificité, rapport de vraisemblance (RV+/RV-) ou orientation."
+              },
+              "piege": {
+                "type": "string",
+                "description": "Piège sémiologique, faux positif ou faux négatif classique."
+              },
+              "question_patient": {
+                "type": "string",
+                "description": "Formulation orale exacte « … ? » pragmatique, empathique, sans jargon brut (CS ECOS 13 min)."
+              },
+              "justification": {
+                "type": "string",
+                "description": "Hypothèse testée, diagnostic différentiel discriminé ou drapeau rouge exclu."
+              },
+              "presentation": {
+                "type": "string",
+                "enum": ["typique", "atypique"],
+                "default": "typique"
+              }
+            }
+          }
+        },
+        "drapeaux_rouges_vitaux": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["signe", "question_patient", "justification"],
+            "properties": {
+              "signe": { "type": "string" },
+              "question_patient": { "type": "string" },
+              "justification": { "type": "string" },
+              "conduite_immediate": { "type": "string" }
+            }
+          }
+        },
+        "synthese_syndromes": {
+          "type": "array",
+          "description": "Bloc affiché en clôture d'Anamnèse + Examen physique, avant les Examens complémentaires.",
+          "items": {
+            "type": "object",
+            "required": ["nom_syndrome", "signes_positifs", "hypotheses_hierarchisees"],
+            "properties": {
+              "nom_syndrome": { "type": "string" },
+              "signes_positifs": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "signes_negatifs_pertinents": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "hypotheses_hierarchisees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["rang", "diagnostic"],
+                  "properties": {
+                    "rang": { "type": "integer", "minimum": 1 },
+                    "diagnostic": { "type": "string" },
+                    "probabilite": { "type": "string" },
+                    "argument_cle": { "type": "string" }
+                  }
+                }
+              },
+              "note_transition_paraclinique": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "OngletIPPA": {
+      "type": "object",
+      "properties": {
+        "titre_onglet": { "type": "string" },
+        "non_discriminant": {
+          "type": "boolean",
+          "default": false,
+          "description": "Si true, l'onglet reste visible mais grisé « Non discriminant » sans remplissage creux."
+        },
+        "motif_non_discriminant": { "type": "string" },
+        "positionnement_patient": { "type": "string" },
+        "geste_semiologique": { "type": "string" },
+        "signes_positifs": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "required": ["signe"],
+                "properties": {
+                  "signe": { "type": "string" },
+                  "critere_quantitatif": { "type": "string" },
+                  "mecanisme": { "type": "string" }
+                }
+              }
+            ]
+          }
+        },
+        "signes_negatifs": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "required": ["signe"],
+                "properties": {
+                  "signe": { "type": "string" },
+                  "dd_elimine": { "type": "string" }
+                }
+              }
+            ]
+          }
+        },
+        "pieges": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "image_lesion": {
+          "type": "object",
+          "description": "Photographie clinique de lésion (Comité 4, sans doublon). Jamais de SVG pour l'image médicale.",
+          "properties": {
+            "src": { "type": "string" },
+            "legende": { "type": "string" },
+            "source": { "type": "string" },
+            "repere": { "type": "string" },
+            "comite4_id": { "type": "string" }
+          }
+        }
+      }
+    },
+    "ExamenPhysiqueIPPA18": {
+      "type": "object",
+      "description": "#18 — Fenêtre d'examen physique structurée en 5 onglets symétriques gauche -> droite (Inspection, Palpation, Percussion, Auscultation, Manœuvres spéciales).",
+      "properties": {
+        "resume_synthetique": { "type": "string" },
+        "onglets": {
+          "type": "object",
+          "required": ["inspection", "palpation", "percussion", "auscultation", "manoeuvres_speciales"],
+          "properties": {
+            "inspection": { "$ref": "#/$defs/OngletIPPA" },
+            "palpation": { "$ref": "#/$defs/OngletIPPA" },
+            "percussion": { "$ref": "#/$defs/OngletIPPA" },
+            "auscultation": { "$ref": "#/$defs/OngletIPPA" },
+            "manoeuvres_speciales": { "$ref": "#/$defs/OngletIPPA" }
+          }
+        }
+      }
+    },
+    "ExamenParBut": {
+      "type": "object",
+      "required": ["examen"],
+      "properties": {
+        "examen": { "type": "string" },
+        "critere_recherche": { "type": "string" },
+        "seuil_ou_signe": { "type": "string" },
+        "justification_smarter_medicine": { "type": "string" },
+        "modalite_ref": {
+          "type": "string",
+          "description": "ID correspondant dans fenetres_modalites[] pour rendre le nom de l'examen cliquable."
+        }
+      }
+    },
+    "RepereVisuel": {
+      "type": "object",
+      "description": "Repère d'annotation superposé en CSS/HTML (bordure 2px dashed #b00020). Compatible nativement avec Jeux_45_Spec (n, x, y, rx, ry, texte) et coordonnées en pourcentage (x_pct, y_pct, w_pct, h_pct).",
+      "required": ["n", "texte"],
+      "properties": {
+        "n": { "type": "integer", "minimum": 1 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "rx": { "type": "number" },
+        "ry": { "type": "number" },
+        "x_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "y_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "w_pct": { "type": "number", "minimum": 1, "maximum": 100 },
+        "h_pct": { "type": "number", "minimum": 1, "maximum": 100 },
+        "forme": {
+          "type": "string",
+          "enum": ["ellipse", "rect", "fleche"],
+          "default": "ellipse"
+        },
+        "texte": { "type": "string" }
+      }
+    },
+    "FenetreModalite": {
+      "type": "object",
+      "required": ["id", "titre", "type_modalite"],
+      "properties": {
+        "id": { "type": "string" },
+        "titre": { "type": "string" },
+        "type_modalite": {
+          "type": "string",
+          "enum": ["fonctionnel", "biologie", "imagerie"]
+        },
+        "mots_cles": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Termes rendus cliquables dans le cours pour ouvrir cette fenêtre de modalité."
+        },
+        "ref_jeux_45_spec": { "type": "string" },
+        "fonctionnel": {
+          "type": "object",
+          "description": "4 onglets symétriques gauche -> droite.",
+          "properties": {
+            "indication_hierarchie": { "type": "string" },
+            "technologie_principe": { "type": "string" },
+            "trace_normal_semiologie": { "type": "string" },
+            "anomalies_courbes_syndromes": {
+              "oneOf": [
+                { "type": "string" },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "anomalie": { "type": "string" },
+                      "critere": { "type": "string" },
+                      "signification": { "type": "string" }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "biologie": {
+          "type": "object",
+          "description": "3 onglets symétriques gauche -> droite.",
+          "properties": {
+            "indication_preanalytique": { "type": "string" },
+            "technique_seuils_suisses": { "type": "string" },
+            "syndromes_biologiques": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["syndrome", "parametres_constitutifs", "diagnostics_associes"],
+                "properties": {
+                  "syndrome": { "type": "string" },
+                  "parametres_constitutifs": { "type": "string" },
+                  "diagnostics_associes": { "type": "string" },
+                  "pieges": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "imagerie": {
+          "type": "object",
+          "description": "4 onglets symétriques gauche -> droite avec Entraînement Visuel Comparé Normal/Pathologique (#b00020).",
+          "properties": {
+            "indication_hierarchie": { "type": "string" },
+            "technique_semiologie": { "type": "string" },
+            "syndromes_radiologiques": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  { "type": "string" },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "syndrome": { "type": "string" },
+                      "signes": { "type": "string" },
+                      "etiologies": { "type": "string" }
+                    }
+                  }
+                ]
+              }
+            },
+            "entrainement_visuel_compare": {
+              "type": "object",
+              "properties": {
+                "couleur_annotation": {
+                  "type": "string",
+                  "const": "#b00020",
+                  "default": "#b00020"
+                },
+                "cliche_normal": {
+                  "type": "object",
+                  "properties": {
+                    "src": { "type": "string" },
+                    "titre": { "type": "string" },
+                    "legende": { "type": "string" },
+                    "source": { "type": "string" },
+                    "licence": { "type": "string" },
+                    "largeur_ref": { "type": "number" },
+                    "hauteur_ref": { "type": "number" }
+                  }
+                },
+                "cliche_pathologique_brut": {
+                  "type": "object",
+                  "description": "Compatible clicheBrut de Jeux_45_Spec (affiché non annoté par défaut).",
+                  "properties": {
+                    "src": { "type": "string" },
+                    "titre": { "type": "string" },
+                    "legende_neutre": { "type": "string" },
+                    "source": { "type": "string" },
+                    "url": { "type": "string" },
+                    "licence": { "type": "string" },
+                    "largeur_ref": { "type": "number" },
+                    "hauteur_ref": { "type": "number" }
+                  }
+                },
+                "cliche_pathologique_annote": {
+                  "type": "object",
+                  "description": "Compatible clicheAnnote de Jeux_45_Spec (révélé au clic sur « Observer puis voir l'annotation »).",
+                  "properties": {
+                    "src": { "type": "string" },
+                    "reperes": {
+                      "type": "array",
+                      "items": { "$ref": "#/$defs/RepereVisuel" }
+                    }
+                  }
+                },
+                "lesions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "n": { "type": "integer" },
+                      "siege": { "type": "string" },
+                      "taille": { "type": "string" },
+                      "aspect": { "type": "string" },
+                      "signesAssocies": { "type": "string" }
+                    }
+                  }
+                },
+                "lecture_guidee": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                },
+                "diagnostic_attendu": { "type": "string" },
+                "conduite_immediate": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ExplorationsParacliniques19": {
+      "type": "object",
+      "description": "#19 — Double structuration par But (alignée sur visees_bilan.json) et par Fenêtres de Modalité à onglets symétriques (Fonctionnel, Biologie, Imagerie).",
+      "properties": {
+        "visees_bilan": {
+          "type": "object",
+          "properties": {
+            "diagnostique": {
+              "type": "object",
+              "properties": {
+                "premiere_intention": {
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/ExamenParBut" }
+                },
+                "gold_standard": {
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/ExamenParBut" }
+                },
+                "alternatives_2e_3e_intention": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["rang", "examen", "limitation_clinique"],
+                    "properties": {
+                      "rang": { "type": "string", "enum": ["2e_intention", "3e_intention"] },
+                      "examen": { "type": "string" },
+                      "limitation_clinique": { "type": "string" },
+                      "critere_recherche": { "type": "string" },
+                      "modalite_ref": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            },
+            "retentissement": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ExamenParBut" }
+            },
+            "complications": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ExamenParBut" }
+            },
+            "etiologique": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ExamenParBut" }
+            },
+            "therapeutique": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ExamenParBut" }
+            },
+            "sortie": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ExamenParBut" }
+            }
+          }
+        },
+        "fenetres_modalites": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FenetreModalite" }
+        }
+      }
+    },
+    "PriseEnChargeGlobale20": {
+      "type": "object",
+      "description": "#20 — Fenêtre modale à 5 onglets symétriques gauche -> droite (Filière & Buts majeurs en tête, Mesures générales & Pharma CH, Non-Pharma/Social/Droit CH, Surveillance & Escalade, Critères & Checklist de Sortie CH).",
+      "properties": {
+        "filiere_et_buts": {
+          "type": "object",
+          "required": ["buts_majeurs", "filiere_orientation"],
+          "properties": {
+            "buts_majeurs": {
+              "type": "array",
+              "description": "TOUJOURS affichés en tête de l'onglet 1 avant toute molécule.",
+              "items": {
+                "type": "object",
+                "required": ["objectif"],
+                "properties": {
+                  "priorite": { "type": "integer", "minimum": 1 },
+                  "objectif": { "type": "string" },
+                  "detail": { "type": "string" }
+                }
+              }
+            },
+            "filiere_orientation": {
+              "type": "object",
+              "properties": {
+                "ambulatoire_criteres": { "type": "array", "items": { "type": "string" } },
+                "hospitalisation_criteres": { "type": "array", "items": { "type": "string" } },
+                "unite_cible": { "type": "string" }
+              }
+            }
+          }
+        },
+        "mesures_generales_et_pharma": {
+          "type": "object",
+          "properties": {
+            "mesures_generales": {
+              "type": "array",
+              "description": "Explicitement séparées du traitement pharmacologique.",
+              "items": {
+                "type": "object",
+                "required": ["mesure"],
+                "properties": {
+                  "categorie": { "type": "string" },
+                  "mesure": { "type": "string" },
+                  "detail": { "type": "string" }
+                }
+              }
+            },
+            "pharmacologie_suisse": {
+              "type": "object",
+              "properties": {
+                "ambulatoire": {
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/LignePharmaCH" }
+                },
+                "hospitalier": {
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/LignePharmaCH" }
+                }
+              }
+            }
+          }
+        },
+        "non_pharma_social_droit_ch": {
+          "type": "object",
+          "properties": {
+            "reeducation_therapies_opas": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "article_opas": { "type": "string" },
+                  "discipline": { "type": "string" },
+                  "indication": { "type": "string" }
+                }
+              }
+            },
+            "aide_sociale_reseau": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "acteur": { "type": "string" },
+                  "role": { "type": "string" }
+                }
+              }
+            },
+            "assurances_sociales_ch": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "regime": { "type": "string" },
+                  "demarche": { "type": "string" }
+                }
+              }
+            },
+            "droit_ethique_suisse": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "base_legale": { "type": "string" },
+                  "application": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "surveillance_et_escalade": {
+          "type": "object",
+          "properties": {
+            "surveillance_clinique": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "parametre": { "type": "string" },
+                  "frequence": { "type": "string" },
+                  "signe_alerte": { "type": "string" }
+                }
+              }
+            },
+            "surveillance_bio_paraclinique": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "marqueur": { "type": "string" },
+                  "cinetique_attendue": { "type": "string" },
+                  "toxicite_a_guetter": { "type": "string" }
+                }
+              }
+            },
+            "trajectoire_favorable": { "type": "string" },
+            "seuils_escalade_usi": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "seuil_objectif": { "type": "string" },
+                  "action_escalade": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "criteres_et_checklist_sortie_ch": {
+          "type": "object",
+          "properties": {
+            "criteres_objectifs_sortie": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "checklist_sortie_ch": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "item"],
+                "properties": {
+                  "id": { "type": "string" },
+                  "categorie": { "type": "string" },
+                  "item": { "type": "string" },
+                  "base_ch": { "type": "string" },
+                  "detail": { "type": "string" }
+                }
+              }
+            },
+            "signes_reconsultation_urgente": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "premier_controle": { "type": "string" }
+          }
+        }
+      }
+    },
+    "LignePharmaCH": {
+      "type": "object",
+      "required": ["dci", "dose_posologie"],
+      "properties": {
+        "dci": { "type": "string" },
+        "specialite_ch": { "type": "string" },
+        "dose_posologie": { "type": "string" },
+        "voie": { "type": "string" },
+        "duree": { "type": "string" },
+        "adaptations_ch": { "type": "string" },
+        "ref_aips": { "type": "string" }
+      }
+    }
+  }
+}

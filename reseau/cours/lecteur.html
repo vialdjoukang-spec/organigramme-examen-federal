@@ -29,6 +29,8 @@ main.lect{max-width:var(--col);width:100%;margin:0 auto}
 main.lect{position:relative}.reglages{position:absolute;right:16px;top:20px;z-index:5;display:flex;gap:8px}
 .reglages button{font:800 14px "Atkinson Hyperlegible Next";color:var(--noir);background:#fff;border:1px solid var(--bord);border-radius:12px;width:46px;height:40px;cursor:pointer;box-shadow:0 2px 0 #d5dce6,0 8px 16px -10px rgba(11,18,32,.4);transition:transform .12s}
 .reglages button:hover{transform:translateY(-2px)}.reglages button:active{transform:translateY(1px);box-shadow:0 1px 0 #d5dce6}
+.aide-box{display:none;background:#fff;border:1.5px solid #b9cde0;border-left:4px solid #1a62d6;border-radius:14px;padding:12px 16px;margin:0 0 14px;font-size:14px;color:#1d2733}
+.aide-box.open{display:block}.aide-box ul{margin:4px 0 0;padding-left:18px}.aide-box li{margin:4px 0}
 /* en-tête : grand titre dans un encadré stylé */
 .ent{position:relative;text-align:center;background:radial-gradient(120% 140% at 50% 0%,#fff 0%,#fff 55%,var(--vifclair) 100%);border:1px solid var(--pale2);border-top:8px solid var(--vif);border-radius:26px;padding:30px 34px 26px;box-shadow:0 22px 40px -28px hsl(var(--h) 60% 50% / .55),0 2px 0 #fff inset}
 .ent .st{font:700 clamp(18px,1.6vw,22px)/1.3 var(--titre);color:var(--n2);font-style:normal;margin:0 auto 16px;max-width:40ch}
@@ -80,10 +82,11 @@ dialog .dose,dialog .dose p{color:var(--bleu);font-weight:800}dialog .ci,dialog 
 .navbas{display:flex;justify-content:space-between;margin-top:26px;gap:10px}.navbas a{font-weight:800;text-decoration:none;color:var(--noir);background:linear-gradient(135deg,var(--pale),var(--vifclair));border:1px solid var(--pale2);padding:10px 16px;border-radius:12px;box-shadow:0 4px 0 var(--pale2)}
 @media (max-width:1180px){.cadre{grid-template-columns:270px minmax(0,1fr)}aside.plan{grid-column:1/-1;grid-row:1;position:static;height:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}aside.plan .tt{grid-column:1/-1}}
 @media (max-width:900px){.cadre{grid-template-columns:1fr;padding:12px}aside.plan{grid-row:auto}nav{position:static;height:auto;max-height:42vh}section{padding:18px}.ent{padding:20px}}
-@media print{aside.plan,#nav,#barre-vial,.navbas,.reglages{display:none!important}.cadre{display:block}section{box-shadow:none;break-inside:avoid-page}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{aside.plan,#nav,#barre-vial,.navbas,.reglages,.aide-box{display:none!important}.cadre{display:block}section{box-shadow:none;break-inside:avoid-page}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<div class="cadre"><nav id="nav">Chargement…</nav><main class="lect"><div class="reglages"><button id="moins" title="Réduire le texte et la page">A−</button><button id="plus" title="Agrandir le texte et la page">A+</button></div><article id="art"></article></main><aside class="plan" id="plan"></aside></div>
+<div class="cadre"><nav id="nav">Chargement…</nav><main class="lect"><div class="reglages"><button id="aideBtn" type="button" title="Mode d'emploi du lecteur" aria-expanded="false">?</button><button id="moins" title="Réduire le texte et la page">A−</button><button id="plus" title="Agrandir le texte et la page">A+</button></div><div class="aide-box" id="aideBox"><b>Comment utiliser ce lecteur :</b><ul><li>Sélectionnez <b>Phase A</b> (vue d'ensemble) ou un <b>diagnostic différentiel (DX)</b> dans la colonne de gauche ; le plan en tuiles à droite permet de sauter directement à une section.</li><li>Ouvrez les <b>fenêtres cliniques à onglets symétriques</b> (Anamnèse ECOS « … ? », Status IPPA 5 onglets, Explorations par But &amp; imagerie comparée Normal/Pathologique, Prise en charge globale suisse &amp; sortie) pour approfondir sans alourdir la page.</li><li>Ajustez la taille du texte (<b>A− / A+</b>), survolez les termes soulignés et répondez aux vignettes QCM : votre progression est sauvegardée automatiquement.</li></ul></div><article id="art"></article></main><aside class="plan" id="plan"></aside></div>
 <div id="bulle"></div><dialog id="dlg"></dialog>
+<script src="fenetres-cliniques.js"></script>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=s=>document.querySelector(s);let MAN=null,SSP=null,CACHE={};
@@ -124,6 +127,7 @@ function rendre(d,fi){
   $("#art").querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>pk(d.fiches_pkpd[+b.dataset.pk]));
   $("#art").querySelectorAll(".qcm").forEach(z=>{const q=d.vignettes_qcm[+z.dataset.q];const bon=String(q.reponse_correcte||"").trim().charAt(0).toUpperCase();
     z.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{if(z.dataset.f)return;z.dataset.f=1;z.querySelectorAll(".opt").forEach(x=>{if(x.dataset.o.toUpperCase()===bon)x.classList.add("ok");else if(x===o)x.classList.add("ko");});z.querySelector(".just").style.display="block";});});
+  if(window.FenetresCliniques)window.FenetresCliniques.monter(d,fi);
 }
 function val(v){if(v==null)return"";if(Array.isArray(v))return`<ul>${v.map(x=>`<li>${val(x)}</li>`).join("")}</ul>`;if(typeof v==="object")return Object.entries(v).map(([k,x])=>`<p><b>${esc(k.replace(/_/g," "))}</b> : ${val(x)}</p>`).join("");return esc(v);}
 const LAB=[["indication_suisse","Indication en Suisse"],["cible_moleculaire","Cible moléculaire"],["pharmacocinetique","Pharmacocinétique"],["onglet_pk","Pharmacocinétique"],["pharmacodynamique","Pharmacodynamie"],["onglet_pd","Pharmacodynamie"],["onglets","Détails"],["posologie_suisse","Posologie suisse","dose"],["adaptations_posologiques","Adaptations posologiques","dose"],["contre_indications","Contre-indications","ci"],["contre_indications_interactions","Contre-indications et interactions","ci"],["interactions","Interactions"],["effets_indesirables_pieges","Effets indésirables et pièges","ci"],["kpis_4","À retenir"],["kpis","À retenir"]];
@@ -138,6 +142,7 @@ document.addEventListener("mouseover",e=>{const t=e.target.closest(".why"),B=$("
 const R=document.documentElement.style;let z=+(localStorage.getItem("cours_z")||0);
 function zoom(d){z=Math.max(-2,Math.min(4,z+d));R.setProperty("--fs",(16+z*1.5)+"px");R.setProperty("--col",(860+z*70)+"px");try{localStorage.setItem("cours_z",z)}catch(e){}}
 zoom(0);document.getElementById("plus").onclick=()=>zoom(1);document.getElementById("moins").onclick=()=>zoom(-1);
+document.getElementById("aideBtn").onclick=()=>{const b=document.getElementById("aideBox"),o=b.classList.toggle("open");document.getElementById("aideBtn").setAttribute("aria-expanded",String(o));};
 const espion=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting){document.querySelectorAll("#plan a").forEach(a=>a.classList.toggle("vu",a.dataset.go===e.target.id));}}),{rootMargin:"-35% 0px -60% 0px"});
 new MutationObserver(()=>{espion.disconnect();document.querySelectorAll("#art section").forEach(x=>espion.observe(x));}).observe(document.getElementById("art"),{childList:true});
 /* Barre de progression du SSP (mémoire commune progression.js) : un fichier compte comme lu dès que 80 % de ses parties ont été vues ≥ 3 s. */

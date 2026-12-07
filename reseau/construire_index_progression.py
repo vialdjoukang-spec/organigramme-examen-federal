@@ -16,7 +16,7 @@ for code, e in P.items():
     L = e.get("liens", {})
     q = {}
     for l in L.get("qcm", []):
-        h = re.search(r"#(anthropic|gemini|xai)&", l["u"])
+        h = re.search(r"#(cours|anthropic|gemini|xai)&", l["u"])
         n = re.search(r"(\d[\d\s']*)\s*$", l["t"])
         if h and n:
             q[h.group(1)] = int(re.sub(r"\D", "", n.group(1)))

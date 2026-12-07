@@ -19,6 +19,7 @@ def cle(n):
     return (0, 0) if n.startswith("Phase_A") else (1, int(m.group(1)) if m else 999)
 
 ssps = {}
+qcm_cours_items = []
 for d in sorted(glob.glob(os.path.join(master, "**", "json_*audit*"), recursive=True)):
     dlow = os.path.basename(d).lower()
     if "à_auditer" in dlow or "a_auditer" in dlow:
@@ -57,7 +58,56 @@ for d in sorted(glob.glob(os.path.join(master, "**", "json_*audit*"), recursive=
     if not base.get("nom"): base["nom"] = p.get("titre", code)
     cible = os.path.join(sortie, "data", code)
     os.makedirs(cible, exist_ok=True)
-    for f in fichiers: shutil.copy(f, cible)
+    for f in fichiers:
+        shutil.copy(f, cible)
+        try:
+            jf = json.load(open(f, encoding="utf-8"))
+        except Exception:
+            continue
+        if not isinstance(jf, dict):
+            continue
+        mf = jf.get("meta") if isinstance(jf.get("meta"), dict) else {}
+        fid = os.path.basename(f)[:-5]
+        ftitre = str(mf.get("titre", fid)).split(" — ")[0]
+        srcs = [f"{s.get('organisation','')} — {s.get('titre','')}".strip(" —")
+                for s in (jf.get("sources_suisses") or []) if isinstance(s, dict)][:4]
+        for vq in (jf.get("vignettes_qcm") or []):
+            if not isinstance(vq, dict):
+                continue
+            raw_opts = vq.get("options") or []
+            bonne = str(vq.get("reponse_correcte") or "").strip()[:1].upper()
+            if not raw_opts or not bonne:
+                continue
+            opts_norm = []
+            for idx_o, opt in enumerate(raw_opts):
+                if isinstance(opt, dict):
+                    l_o = str(opt.get("lettre") or "ABCDEFGHIJ"[idx_o]).strip()[:1].upper()
+                    t_o = str(opt.get("texte") or "").strip()
+                else:
+                    s_opt = str(opt).strip()
+                    m_opt = re.match(r"^([A-Ea-e])[.)\s:-]+\s*(.+)$", s_opt)
+                    l_o = m_opt.group(1).upper() if m_opt else "ABCDEFGHIJ"[idx_o]
+                    t_o = m_opt.group(2).strip() if m_opt else s_opt
+                opts_norm.append({"l": l_o, "t": t_o})
+            num_q = vq.get("numero") or (len(qcm_cours_items) + 1)
+            qcm_cours_items.append({
+                "id": f"SSP-{code}-{fid}-Q{num_q}",
+                "ssp": code,
+                "dd": fid,
+                "dd_titre": ftitre,
+                "titre": base.get("nom") or ftitre,
+                "format": "A",
+                "vignette": str(vq.get("enonce") or "").strip(),
+                "question": str(vq.get("question") or "").strip(),
+                "biologie": None,
+                "options": opts_norm,
+                "bonne": bonne,
+                "explication": str(vq.get("justification") or "").strip(),
+                "details": f"Fiche source : {code} / {fid} ({ftitre})",
+                "sources": srcs,
+                "statut": "audite_suisse",
+                "origine": f"{parent_name}/{fid}.json",
+            })
     ssps[code] = dict(base, dossier=parent_name, fichiers=items,
                       cascade=(p.get("liens", {}).get("cascade") or []))
 # SSP sans cours audité : gardés dans le manifeste pour la cascade seule
@@ -69,17 +119,33 @@ ordre = lambda c: ("GSFO".find(c[:1]), [int(x) for x in re.findall(r"\d+", c)])
 liste = [ssps[c] for c in sorted(ssps, key=ordre)]
 json.dump({"genere": True, "audites": sum(1 for s in liste if s["fichiers"]), "ssp": liste},
           open(os.path.join(sortie, "manifeste.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-for p in ("index.html", "lecteur.html"):
-    shutil.copy(os.path.join(ici, "cours", p), os.path.join(sortie, p))
+for p in ("index.html", "lecteur.html", "fenetres-cliniques.js"):
+    src_p = os.path.join(ici, "cours", p)
+    if os.path.exists(src_p):
+        shutil.copy(src_p, os.path.join(sortie, p))
 print(f"cours audités : {sum(1 for s in liste if s['fichiers'])} SSP, {sum(len(s['fichiers']) for s in liste)} fichiers ; {len(liste)} SSP au manifeste")
 
-# Ponts : chaque SSP audité gagne le lien « Cours audité » en tête de ses cours (copie publiée seulement)
+# Ponts & Espace QCMs : chaque SSP audité gagne le lien « Cours audité » + « QCM des cours SSP » (copie publiée)
 if len(sys.argv) > 3 and os.path.exists(sys.argv[3]):
     P = json.load(open(sys.argv[3], encoding="utf-8"))
     base = "https://vialdjoukang-spec.github.io/organigramme-examen-federal/cours-ssp/lecteur.html#"
+    base_qcm = "https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/qcm.html#cours&ssp="
+    qcm_par_ssp = {}
+    for qi in qcm_cours_items:
+        qcm_par_ssp[qi["ssp"]] = qcm_par_ssp.get(qi["ssp"], 0) + 1
     for s in liste:
         if s["fichiers"] and s["code"] in P.get("ssp", {}):
             L = P["ssp"][s["code"]].setdefault("liens", {})
             L["cours"] = [{"u": base + s["code"], "t": f"Cours audité {s['code']}"}] + [c for c in L.get("cours", []) if "cours-ssp" not in c["u"]]
+            nq = qcm_par_ssp.get(s["code"], 0)
+            if nq:
+                L["qcm"] = [{"u": base_qcm + s["code"], "t": f"QCM cours SSP · {nq}"}] + [q for q in L.get("qcm", []) if "#cours&" not in q.get("u", "")]
     json.dump(P, open(sys.argv[3], "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print("ponts : liens « Cours audité » ajoutés")
+    qcm_dir = os.path.join(os.path.dirname(os.path.abspath(sys.argv[3])), "qcm")
+    os.makedirs(qcm_dir, exist_ok=True)
+    json.dump({
+        "producteur": "Cours SSP audités (248 SSP)",
+        "sources": [{"dossier": "1_Master_EFMH_Situations_Starting_Point", "items": len(qcm_cours_items)}],
+        "items": qcm_cours_items,
+    }, open(os.path.join(qcm_dir, "cours.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"ponts + qcm/cours.json : {len(qcm_cours_items)} vignettes QCM SSP branchées sur {len(qcm_par_ssp)} SSP")

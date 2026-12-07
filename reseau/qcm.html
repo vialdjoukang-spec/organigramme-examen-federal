@@ -1,12 +1,17 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Espace QCMs · Anthropic · Gemini · xAI</title>
+<title>Espace QCMs · Cours SSP · Anthropic · Gemini · xAI</title>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{--fond:#f2f8fd;--encre:#1d2733;--doux:#4b5d6e;--bord:#d6e3ef;--a:#c2410c;--g:#1a62d6;--x:#111827;--ok:#0f7a4b;--ko:#b3261e}
 body{margin:0;background:var(--fond);font:15px/1.6 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--encre)}
 main{max-width:1180px;margin:0 auto;padding:20px 18px 48px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px}
-h1{grid-column:1/-1;font:700 23px "Atkinson Hyperlegible Next",sans-serif;margin:0}
+.top-qcm{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:700 23px "Atkinson Hyperlegible Next",sans-serif;margin:0}
+.aide-btn{font:700 13px inherit;padding:5px 11px;border-radius:999px;border:1.5px solid #b9cde0;background:#fff;color:#12304f;cursor:pointer}
+.aide-btn:hover{border-color:#1a62d6;background:#eaf2ff}
+.aide-box{grid-column:1/-1;display:none;background:#fff;border:1.5px solid #b9cde0;border-left:4px solid #1a62d6;border-radius:12px;padding:11px 15px;margin:-8px 0 4px;font-size:13.5px;color:#1d2733}
+.aide-box.open{display:block}.aide-box ul{margin:4px 0 0;padding-left:18px}.aide-box li{margin:3px 0}
 p.but{grid-column:1/-1;margin:-8px 0 4px;color:var(--doux);max-width:780px}
 aside{position:sticky;top:114px;align-self:start;display:flex;flex-direction:column;gap:12px}
 .prod{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--bord);background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .12s,box-shadow .12s}
@@ -58,7 +63,18 @@ table.bio th{background:#f3f8fd}
 </style></head>
 <body>
 <main>
-<h1>📝 Espace QCMs · Anthropic · Gemini · xAI</h1>
+<div class="top-qcm">
+  <h1>📝 Espace QCMs · Cours SSP · Anthropic · Gemini · xAI</h1>
+  <button type="button" class="aide-btn" id="aideBtn" aria-expanded="false">? Mode d'emploi</button>
+</div>
+<div class="aide-box" id="aideBox">
+  <b>Comment utiliser cet espace :</b>
+  <ul>
+    <li>Filtrez par <b>source</b> (Vignettes des Cours SSP audités, Anthropic, Gemini, xAI), catégorie <b>G/S/F/O</b>, format officiel (Type A, K′, Menu long), code SSP ou mot-clé pour lancer une série ciblée.</li>
+    <li>Répondez avant d'afficher la correction : les ponts <b>« Aller à »</b> (cours, cascade, pharmaco) n'apparaissent qu'après validation pour ne jamais souffler la réponse.</li>
+    <li>Chaque score est sauvegardé automatiquement par SSP dans <b>Ma progression</b> et identifie vos SSP faibles à retravailler.</li>
+  </ul>
+</div>
 <p class="but">Choisissez un producteur, filtrez par catégorie PROFILES ou par format, puis répondez : la correction s'ouvre seulement après votre réponse. Les items « contre-audit en attente » portent une pastille jaune.</p>
 <aside>
  <div id="prods"></div>
@@ -78,13 +94,14 @@ table.bio th{background:#f3f8fd}
 <section class="carte" id="carte"><div class="vide-msg">Chargement…</div></section>
 </main>
 <script>
-const PRODS=[{id:"anthropic",nom:"Anthropic · Claude",ic:"✳️",c:"#c2410c"},{id:"gemini",nom:"Google · Gemini",ic:"♊",c:"#1a62d6"},{id:"xai",nom:"xAI · Grok",ic:"✖️",c:"#111827"}];
+const PRODS=[{id:"cours",nom:"Cours SSP audités · 248 SSP",ic:"🩺",c:"#1f5fa8"},{id:"anthropic",nom:"Anthropic · Claude",ic:"✳️",c:"#c2410c"},{id:"gemini",nom:"Google · Gemini",ic:"♊",c:"#1a62d6"},{id:"xai",nom:"xAI · Grok",ic:"✖️",c:"#111827"}];
 const ETAT={p:null,data:{},liste:[],i:0,ok:0,fait:0};
 const $=s=>document.querySelector(s);
+$("#aideBtn").onclick=()=>{const b=$("#aideBox"),o=b.classList.toggle("open");$("#aideBtn").setAttribute("aria-expanded",String(o));};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cat=q=>(q.ssp||q.id||"").trim().charAt(0).toUpperCase();
 async function charger(id){
-  if(!ETAT.data[id]){try{const r=await fetch("qcm/"+id+".json");ETAT.data[id]=await r.json();}catch(e){ETAT.data[id]={items:[],sources:[]};}}
+  if(!ETAT.data[id]){try{const r=await fetch("qcm/"+id+".json");if(!r.ok)throw new Error("HTTP "+r.status);ETAT.data[id]=await r.json();}catch(e){ETAT.data[id]={items:[],sources:[]};}}
   return ETAT.data[id];
 }
 async function dessinerProds(){
@@ -117,7 +134,7 @@ function afficher(){
   else if(q.format==="LongMenu")corps=`<p>${esc(q.longmenu.consigne||"")}</p><input id="lm" placeholder="Votre réponse">`;
   else corps=q.options.map(o=>`<button class="opt" data-l="${esc(o.l)}"><span class="l">${esc(o.l)}</span><span>${esc(o.t)}</span></button>`).join("");
   const enAttente=/attente/i.test(q.statut||"");
-  z.innerHTML=`<div class="meta"><span class="pastille">${esc(q.ssp)} ${esc(q.titre)}</span><span class="pastille f">${{A:"Type A",Kprime:"Type K′",LongMenu:"Menu long",Sequence:"Séquence"}[q.format]}</span>${enAttente?'<span class="pastille s" title="Contre-audit pas encore fait">⚠ contre-audit en attente</span>':""}<span class="pastille" id="ponts-ssp" hidden></span><span class="pastille" style="margin-left:auto">${ETAT.i+1} / ${ETAT.liste.length}</span></div>
+  z.innerHTML=`<div class="meta"><span class="pastille">${esc(q.ssp)} ${esc(q.titre)}</span>${q.dd?`<span class="pastille">${esc(q.dd==="Phase_A"?"Vue d'ensemble":q.dd)}</span>`:""}<span class="pastille f">${{A:"Type A",Kprime:"Type K′",LongMenu:"Menu long",Sequence:"Séquence"}[q.format]}</span>${enAttente?'<span class="pastille s" title="Contre-audit pas encore fait">⚠ contre-audit en attente</span>':""}<span class="pastille" id="ponts-ssp" hidden></span><span class="pastille" style="margin-left:auto">${ETAT.i+1} / ${ETAT.liste.length}</span></div>
   <p class="vignette">${esc(q.vignette)}</p>${bio(q.biologie)}<p class="question">${esc(q.question)}</p>${corps}
   <div class="actions"><button class="btn" id="valider">Valider</button><button class="btn sec" id="prec">← Précédente</button><button class="btn sec" id="suiv">Suivante →</button></div>
   <div class="corr" id="corr"></div>`;
@@ -135,7 +152,8 @@ function afficher(){
     else{if(!choix){alert("Choisissez une réponse.");return;}juste=choix===q.bonne;z.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.l===q.bonne)b.classList.add("juste");else if(b.dataset.l===choix)b.classList.add("faux");});rep=q.bonne;}
     ETAT.fait++;if(juste)ETAT.ok++;try{window.VialProg&&VialProg.score(ETAT.p,q.id,codeSSP(q.ssp),juste)}catch(e){}$("#score").textContent=`Score : ${ETAT.ok} / ${ETAT.fait}`;
     const c=$("#corr");c.className="corr"+(juste?"":" ko");c.style.display="block";
-    c.innerHTML=`<h3>${juste?"✔ Juste":"✘ Pas juste"} — réponse attendue : <span class="rep">${esc(rep)}</span></h3><pre>${esc(q.explication)}</pre>${q.details?`<details><summary>Détails de la correction</summary><pre>${esc(q.details)}</pre></details>`:""}${q.sources&&q.sources.length?`<div class="src">Sources : ${q.sources.map(esc).join(" · ")}</div>`:""}`;
+    const ddLink=q.dd&&codeSSP(q.ssp)?`<div style="margin-top:8px"><a href="../cours-ssp/lecteur.html#${encodeURIComponent(codeSSP(q.ssp))}/${encodeURIComponent(q.dd)}" style="font-weight:800;color:#1a62d6;text-decoration:none">📘 Relire la fiche ${esc(codeSSP(q.ssp))} / ${esc(q.dd)}${q.dd_titre?" ("+esc(q.dd_titre)+")":""} →</a></div>`:"";
+    c.innerHTML=`<h3>${juste?"✔ Juste":"✘ Pas juste"} — réponse attendue : <span class="rep">${esc(rep)}</span></h3><pre>${esc(q.explication)}</pre>${ddLink}${q.details?`<details><summary>Détails de la correction</summary><pre>${esc(q.details)}</pre></details>`:""}${q.sources&&q.sources.length?`<div class="src">Sources : ${q.sources.map(esc).join(" · ")}</div>`:""}`;
     $("#valider").disabled=true;
   };
 }
@@ -155,7 +173,7 @@ addEventListener("vialprog:change",()=>{const q=ETAT.liste[ETAT.i];cumul(q&&code
 const codeSSP=s=>{s=String(s||"").replace(/SSP/i,"").trim().toUpperCase();let m;if((m=s.match(/^([GSFO])(\d)\.(\d{1,2})$/)))return m[1]+m[2]+"."+(+m[3]);if((m=s.match(/^([SFO])(\d)(\d{2})$/)))return m[1]+m[2]+"."+(+m[3]);if((m=s.match(/^G(\d{1,2})$/)))return"G"+(+m[1]);return null;};
 function lireHash(){const parts=decodeURIComponent(location.hash.slice(1).replace(/\+/g," ")).split("&");const o={p:null,q:"",ssp:""};
   for(const x of parts){const i=x.indexOf("=");if(i<0){if(PRODS.some(p=>p.id===x))o.p=x;}else if(x.slice(0,i)==="q")o.q=x.slice(i+1);else if(x.slice(0,i)==="ssp")o.ssp=codeSSP(x.slice(i+1))||"";}return o;}
-async function appliquerHash(){const h=lireHash();ETAT.p=h.p||ETAT.p||"gemini";ETAT.ssp=h.ssp;$("#fTxt").value=h.q||"";montrerSSP();await dessinerProds();filtrer();}
+async function appliquerHash(){const h=lireHash();if(!h.p&&!ETAT.p){const dc=await charger("cours");ETAT.p=(dc.items&&dc.items.length)?"cours":"gemini";}else{ETAT.p=h.p||ETAT.p||"gemini";}ETAT.ssp=h.ssp;$("#fTxt").value=h.q||"";montrerSSP();await dessinerProds();filtrer();}
 function montrerSSP(){const z=$("#fSSP");z.hidden=!ETAT.ssp;if(ETAT.ssp){z.innerHTML=`Filtre SSP : <b>${esc(ETAT.ssp)}</b> <button type="button" title="Retirer le filtre SSP">✕</button>`;z.querySelector("button").onclick=()=>{ETAT.ssp="";montrerSSP();filtrer();};}}
 window.addEventListener("hashchange",appliquerHash);
 (async()=>{await dessinerProds();await appliquerHash();})();
