@@ -88,6 +88,26 @@ if os.path.exists(csv_path):
     except Exception:
         pass
 
+# Socle CATALOG_248.json du dépôt (généré depuis M local et poussé par shepherd) :
+# permet à GitHub Pages (CI) d'afficher les 4 223 DD complets (VERT / ORANGE / ROUGE)
+# même si les dossiers locaux json_*_à_Auditer ne sont pas versionnés dans Git.
+repo_catalog_by_code: dict[str, dict] = {}
+repo_cat_path = os.path.join(
+    os.path.dirname(ici), "Plateforme_Lecture_Révision", "03_Cours_SSP_Examen", "CATALOG_248.json"
+)
+if os.path.exists(repo_cat_path):
+    try:
+        rc = json.load(open(repo_cat_path, encoding="utf-8"))
+        for s in rc.get("ssp", []):
+            cc = norm_code(s.get("code"))
+            if cc:
+                repo_catalog_by_code[cc] = s
+                ni = s.get("num_int") or (int(s["num"]) if str(s.get("num", "")).isdigit() else 0)
+                if ni and ni not in csv_status and s.get("statut_initial"):
+                    csv_status[ni] = s["statut_initial"]
+    except Exception:
+        pass
+
 # 1. Scanner les dossiers SSP dans master pour obtenir les cours audités ET l'état des DD à auditer
 ssps: dict[str, dict] = {}
 catalog_by_code: dict[str, dict] = {}
@@ -290,6 +310,33 @@ for raw_code, p in ponts.items():
             "cascade": p.get("liens", {}).get("cascade") or [],
             "dd": [],
         }
+
+# Fusionner les DD non encore versionnés dans Git (ORANGE / ROUGE) depuis le socle CATALOG_248.json du dépôt
+if repo_catalog_by_code:
+    for code_c, base_s in repo_catalog_by_code.items():
+        if code_c not in catalog_by_code:
+            catalog_by_code[code_c] = dict(base_s)
+            continue
+        cur = catalog_by_code[code_c]
+        merged = {d["id"]: d for d in base_s.get("dd", [])}
+        for d in cur.get("dd", []):
+            if d["id"] not in merged or d.get("statut") == "VERT":
+                merged[d["id"]] = d
+        dd_all = [merged[k] for k in sorted(merged.keys(), key=cle)]
+        cur["dd"] = dd_all
+        cur["nb_dd_total"] = len(dd_all)
+        cur["nb_dd_verts"] = sum(1 for d in dd_all if d.get("statut") == "VERT")
+        n_rouge = sum(1 for d in dd_all if d.get("statut") == "ROUGE")
+        if cur["nb_dd_total"] > 0 and cur["nb_dd_verts"] == cur["nb_dd_total"]:
+            cur["statut_actuel"] = "VERT"
+        elif n_rouge > 0:
+            cur["statut_actuel"] = "ROUGE"
+        else:
+            cur["statut_actuel"] = "ORANGE"
+        if code_c in ssps:
+            ssps[code_c]["nb_dd_total"] = cur["nb_dd_total"]
+            ssps[code_c]["nb_dd_verts"] = cur["nb_dd_verts"]
+            ssps[code_c]["statut_actuel"] = cur["statut_actuel"]
 
 ordre = lambda c: ("GSFO".find(c[:1]), [int(x) for x in re.findall(r"\d+", c)])
 liste = [ssps[c] for c in sorted(ssps, key=ordre)]
