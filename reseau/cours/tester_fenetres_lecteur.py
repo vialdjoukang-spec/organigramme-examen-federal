@@ -91,12 +91,21 @@ def check_json_files() -> None:
     idx = json.loads(raw_idx)
     ssp_map = idx.get("ssp", {})
     meta = idx.get("_meta", {})
-    assert len(ssp_map) == 220, f"Attendu 220 SSP couverts, trouvé {len(ssp_map)}"
-    assert meta.get("total_cliches_uniques") == 833, f"Attendu 833 clichés uniques, trouvé {meta.get('total_cliches_uniques')}"
+    assert len(ssp_map) == 248, f"Attendu 248 SSP couverts (Jalon 4), trouvé {len(ssp_map)}"
+    assert meta.get("total_cliches_uniques", 0) >= 907, f"Attendu >= 907 clichés uniques (833 historiques + 74 Open-Access), trouvé {meta.get('total_cliches_uniques')}"
     assert meta.get("cliches_avec_reperes_extraits", 0) >= 85, "Attendu >= 85 clichés annotés avec repères"
+    n_oa_lesions = sum(
+        1 for entry in ssp_map.values() for l in (entry.get("lesions_ippa") or []) if str(l.get("id", "")).startswith("OA-C4-")
+    )
+    n_oa_paires = sum(
+        1 for entry in ssp_map.values() for p in (entry.get("paires_imagerie") or []) if str(p.get("id", "")).startswith("OA-C4-")
+    )
+    assert n_oa_lesions >= 46, f"Attendu >= 46 lésions #18 Open-Access Jalon 4, trouvé {n_oa_lesions}"
+    assert n_oa_paires >= 28, f"Attendu >= 28 paires #19 Open-Access Jalon 4, trouvé {n_oa_paires}"
     print(
-        f"[OK] imagerie_ssp_index.json valide ({len(ssp_map)} SSP, {meta.get('total_cliches_uniques')} clichés uniques, "
-        f"{meta.get('cliches_avec_reperes_extraits')} annotés / {meta.get('reperes_uniques_extraits')} repères, 0 git:HEAD:)"
+        f"[OK] imagerie_ssp_index.json valide ({len(ssp_map)}/248 SSP, {meta.get('total_cliches_uniques')} clichés uniques, "
+        f"{meta.get('cliches_avec_reperes_extraits')} annotés / {meta.get('reperes_uniques_extraits')} repères, "
+        f"Jalon 4: +{n_oa_paires} #19 / +{n_oa_lesions} #18, 0 git:HEAD:)"
     )
 
     with open(CONSTRUIRE_PY, encoding="utf-8") as f:

@@ -286,7 +286,7 @@ def resolve_cliche_url(cliche: Dict[str, Any], j45_cache: Dict[str, Optional[Dic
 def format_source_label(cliche: Dict[str, Any], manifest_side: Optional[Dict[str, Any]] = None) -> str:
     corpus = str(cliche.get("source_corpus") or "Comité 4").strip()
     lic = str(cliche.get("licence") or (manifest_side or {}).get("license") or "").strip()
-    author = str((manifest_side or {}).get("author") or "").strip()
+    author = str(cliche.get("auteur") or (manifest_side or {}).get("author") or "").strip()
     parts = [p for p in (corpus, author, lic) if p]
     return " · ".join(parts)
 
@@ -352,6 +352,8 @@ def main() -> int:
             "titre": str(c.get("titre") or cid).strip(),
             "diagnostics": [str(x).strip() for x in (c.get("diagnostics_rattaches") or []) if str(x).strip()],
             "licence": str(c.get("licence") or (side or {}).get("license") or "").strip(),
+            "auteur": str(c.get("auteur") or (side or {}).get("author") or "").strip(),
+            "source_url": str(c.get("source_url") or "").strip(),
             "source": format_source_label(c, side),
             "region": str(c.get("region") or "").strip(),
             "ssp_rattaches": [str(s).strip() for s in (c.get("ssp_rattaches") or []) if str(s).strip()],
@@ -439,6 +441,8 @@ def main() -> int:
                     "titre": e["titre"],
                     "diagnostics": e["diagnostics"],
                     "licence": e["licence"],
+                    "auteur": e["auteur"],
+                    "source_url": e["source_url"],
                     "source": e["source"],
                     "temps_ippa": classify_temps_ippa(e),
                 }
@@ -486,6 +490,8 @@ def main() -> int:
                     "titre": e["titre"],
                     "diagnostics": e["diagnostics"],
                     "source": e["source"],
+                    "auteur": e["auteur"],
+                    "source_url": e["source_url"],
                     "licence": e["licence"],
                 },
                 "reperes": e["reperes"],

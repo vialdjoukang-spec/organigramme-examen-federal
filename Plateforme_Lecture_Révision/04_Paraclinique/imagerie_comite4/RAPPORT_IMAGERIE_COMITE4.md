@@ -169,3 +169,96 @@
 - `inventaire_cliches_sans_doublon.json` — Inventaire unifié et dédupliqué de tous les clichés existants.
 - `matrice_couverture_248_ssp.json` — Matrice exhaustive des 248 SSP (`001` à `248`, volets `#19` et `#18`).
 - `RAPPORT_IMAGERIE_COMITE4.md` — Présente synthèse chiffrée.
+
+## 5. Jalon 4 — Complétude Open-Access 248/248 SSP
+
+> Exécuté par `acquerir_imagerie_openaccess_c4.py` le **2026-12-07 16:59 UTC** (API légale Wikimedia Commons Open-Access, 100 % vérifié `HTTP 200/206` `image/*`, 0 doublon, 833 clichés historiques préservés intacts).
+
+### Bilan chiffré Jalon 4
+
+- **Clichés historiques préservés intacts** : **833** (`0` régénération, `0` modification)
+- **Nouveaux clichés Open-Access acquis et vérifiés** : **+74** (`28` imagerie/paraclinique `#19` pour les 27 ex-`MANQUANT` + `239 O7.17`, `46` photographies cliniques de lésions `#18` pour les 46 SSP visuels)
+- **Base unifiée totale (`inventaire_cliches_sans_doublon.json`)** : **907 clichés uniques** (`0` doublon)
+- **Couverture SSP PROFILES (`matrice_couverture_248_ssp.json`)** : **248 / 248 SSP (100.0 %)** — **`0` `MANQUANT`**
+- **Couverture lésions cliniques IPPA (`#18`)** : **84 / 84 SSP visuels (100.0 %)**
+- **Répartition des statuts globaux (248 SSP)** : `COMPLET_COMPARE`: **198**, `PARTIEL_SANS_NORMAL`: **48**, `PARTIEL_PATHO_OU_LESION`: **2**, `MANQUANT`: **0**
+- **Licences libres vérifiées (100 %)** : `CC BY-SA 3.0`: 21, `CC BY-SA 4.0`: 19, `Public domain`: 11, `CC BY 4.0`: 7, `CC0`: 5, `CC BY 3.0`: 4, `CC BY-SA 2.0`: 3, `CC BY 2.0`: 2, `CC BY-SA 2.5`: 1, `CC BY 2.5`: 1
+
+### Inventaire des acquisitions Open-Access (`OA-C4-001` .. `OA-C4-074`)
+
+| ID | SSP | Modalité | Titre | Licence | Auteur | Dimensions |
+|---|---|---|---|---|---|---|
+| `OA-C4-001` | `S1.20` | `IRM` | IRM orbitaire — évaluation des muscles oculomoteurs (DDx strabisme paralyti | `CC BY-SA 2.0` | Huy A Tran and Glenn EM Reeves | `1200x1380` |
+| `OA-C4-002` | `S3.6` | `Endoscopie` | Gastroscopie — varices œsophagiennes hémorragiques / ulcère gastrique (héma | `CC BY-SA 4.0` | Jeremias | `720x576` |
+| `OA-C4-003` | `S4.2` | `US` | Échographie rénale — hydronéphrose (obstacle urinaire / anurie-oligurie) | `CC BY-SA 4.0` | Cerevisae | `800x600` |
+| `OA-C4-004` | `S6.2` | `Microscopie` | Frottis sanguin périphérique — schizocytes / microangiopathie thrombotique  | `CC BY-SA 3.0` | Paulo Henrique Orlandi Mourao | `1063x798` |
+| `OA-C4-005` | `S6.9` | `Microscopie` | Histologie cutanée (H&E) — dermatite inflammatoire / capillarite purpurique | `CC BY 4.0` | Charles Joseph Haddad, Judella Haddad Lacle a | `991x730` |
+| `OA-C4-006` | `S8.9` | `RX` | Radiographie des tissus mous — corps étranger métallique radio-opaque assoc | `CC BY-SA 3.0` | James Heilman, MD | `2057x2023` |
+| `OA-C4-007` | `S9.3` | `IRM` | IRM cérébrale — atrophie fronto-temporale / maladie d'Alzheimer (DDx organi | `CC BY 4.0` | Ciliu Zhang, Xiaolu Deng, Yafei Wen, Fang He, | `1418x850` |
+| `OA-C4-008` | `S9.7` | `ECG/Fonctionnel` | ECG 12 dérivations — tachycardie sinusale (DDx organique crise de panique / | `Public domain` | Glenlarson | `840x355` |
+| `OA-C4-009` | `F2.5` | `Microscopie` | Frottis sanguin périphérique — hyperleucocytose / leucémie aiguë myéloïde ( | `CC BY 2.0` | Ed Uthman from Houston, TX, USA | `1974x1186` |
+| `OA-C4-010` | `F2.9` | `Endoscopie` | Fond d'œil — rétinopathie diabétique (microanévrysmes, exsudats, hémorragie | `Public domain` | http://www.nei.nih.gov/photo/eyedis/index.asp | `900x600` |
+| `OA-C4-011` | `F2.13` | `US` | Écho-Doppler carotidien — plaque d'athérome calcifiée (complication dyslipi | `CC BY-SA 4.0` | E.Aikawa | `992x692` |
+| `OA-C4-012` | `F2.17` | `Microscopie` | Test d'agglutination de groupe sanguin ABO/RhD sur plaque (incompatibilité  | `CC BY-SA 3.0` | Kalaiarasy | `575x385` |
+| `OA-C4-013` | `O1.1` | `RX` | Radiographie thoracique néonatale — maladie des membranes hyalines (détress | `CC0` | snich | `638x479` |
+| `OA-C4-014` | `O1.3` | `US` | Échographie obstétricale du 1er trimestre — clarté nucale (dépistage prénat | `CC BY-SA 3.0` | This Photo was taken by Wolfgang Moroder . Fe | `976x735` |
+| `OA-C4-015` | `O1.5` | `ECG/Fonctionnel` | Cardiotocographie (CTG) per-partum — surveillance du travail et décélératio | `CC BY-SA 3.0` | Phantom Steve / talk / contribs \ | `877x442` |
+| `OA-C4-016` | `O1.8` | `US` | Échographie pelvienne — sac gestationnel intra-utérin précoce (datation ava | `CC BY-SA 3.0` | Nevit Dilmen ( talk ) | `650x560` |
+| `OA-C4-017` | `O1.9` | `US` | Échographie obstétricale — embryon intra-utérin évolutif (confirmation de g | `CC BY-SA 3.0` | Kizzyhugz | `1200x1600` |
+| `OA-C4-018` | `O2.2` | `IRM` | IRM cérébrale pédiatrique — exclusion d'une lésion organique devant un trou | `CC BY 4.0` | https://wellcomeimages.org/indexplus/obf_imag | `1368x1818` |
+| `OA-C4-019` | `O2.3` | `RX` | Radiographie squelettique pédiatrique — fractures costales / métaphysaires  | `CC BY-SA 4.0` | James Heilman, MD | `679x670` |
+| `OA-C4-020` | `O2.4` | `RX` | Radiographie thoracique pédiatrique — pneumopathie sévère compliquant une i | `CC BY-SA 4.0` | I. Brent Masters, Alan F. Isles and Keith Gri | `567x586` |
+| `OA-C4-021` | `O2.7` | `US` | Échographie Doppler ombilical fœtal — surveillance de la croissance fœtale  | `CC BY-SA 3.0` | Nevit Dilmen ( talk ) | `800x600` |
+| `OA-C4-022` | `O4.3` | `CT` | CT thoracique / score calcique coronarien — prévention cardiovasculaire et  | `CC BY-SA 4.0` | MBq | `1388x1978` |
+| `OA-C4-023` | `O5.1` | `IRM` | IRM cérébrale — démence vasculaire / leucoaraïose (contexte de perte d'auto | `CC BY-SA 4.0` | James Heilman, MD | `710x913` |
+| `OA-C4-024` | `O5.2` | `CT` | CT thoracique — néoplasie pulmonaire avancée avec métastases (contexte de s | `CC BY-SA 3.0` | Modificado de OpenStax College | `2100x1400` |
+| `OA-C4-025` | `O6.6` | `IRM` | IRM cérébrale — bilan organique négatif devant une symptomatologie somatofo | `CC BY-SA 4.0` | Sean Novak | `724x851` |
+| `OA-C4-026` | `O7.11` | `CT` | CT cérébral — évaluation de la capacité de discernement (exclusion lésion f | `CC BY 4.0` | Saivenkat Vagvala, Jeffrey P. Guenette, Camil | `1416x1817` |
+| `OA-C4-027` | `O7.19` | `Microscopie` | Hybridation in situ en fluorescence (FISH) / caryotype humain — diagnostic  | `CC BY 4.0` | Halilovic A, Verweij DI, Simons A, Stevens-Kr | `1424x951` |
+| `OA-C4-028` | `O7.17` | `RX` | Radiographie du poignet — fracture distale du radius (constat traumatologiq | `CC BY-SA 3.0` | Lucien Monfils | `1568x1732` |
+| `OA-C4-029` | `G7` | `Photo_Clinique_Lesion` | Érythème facial vasomoteur (flush cutané / rosacée érythémato-télangiectasi | `CC BY-SA 3.0` | DanChoe | `1932x2052` |
+| `OA-C4-030` | `G9` | `Photo_Clinique_Lesion` | Lésions de dermatite atopique avec excoriations de grattage (prurit chroniq | `CC BY-SA 4.0` | Masryyy | `800x1066` |
+| `OA-C4-031` | `S1.3` | `Photo_Clinique_Lesion` | Laryngoscopie directe — polype / nodule de la corde vocale (dysphonie) | `CC BY-SA 3.0` | Welleschik | `2272x1704` |
+| `OA-C4-032` | `S1.18` | `Photo_Clinique_Lesion` | Inspection oropharyngée — hypertrophie amygdalienne obstructive (ronflement | `CC BY-SA 4.0` | Clara Polo Sabat | `1963x1422` |
+| `OA-C4-033` | `S1.20` | `Photo_Clinique_Lesion` | Inspection oculomotrice — strabisme convergent (ésotropie) | `CC BY 4.0` | Kakawere | `1098x504` |
+| `OA-C4-034` | `S1.22` | `Photo_Clinique_Lesion` | Inspection palpébrale — chalazion / orgelet de la paupière | `CC BY-SA 3.0` | Maolmhuire | `2272x1704` |
+| `OA-C4-035` | `S1.23` | `Photo_Clinique_Lesion` | Examen ophtalmologique — hyphéma / leucocorie / cataracte dense (baisse vis | `CC BY-SA 2.5` | Rakesh Ahuja, MD | `762x587` |
+| `OA-C4-036` | `S2.8` | `Photo_Clinique_Lesion` | Inspection buccale — érosions dentaires acides typiques d'un reflux gastro- | `CC BY 2.5` | Dr. A. Dickson | `600x898` |
+| `OA-C4-037` | `S3.3` | `Photo_Clinique_Lesion` | Inspection abdominale — hernie ombilicale / masse pariétale abdominale | `CC BY-SA 2.0` | John Atherton | `2185x2290` |
+| `OA-C4-038` | `S3.4` | `Photo_Clinique_Lesion` | Inspection périnéale — prolapsus rectal (trouble du transit / incontinence  | `CC BY-SA 3.0` | Lsobin | `1712x968` |
+| `OA-C4-039` | `S3.5` | `Photo_Clinique_Lesion` | Inspection anale — hémorroïde externe thrombosée / prolapsus hémorroïdaire | `CC BY 3.0` | Dr. K.-H. Günther, Klinikum Main Spessart, Lo | `500x375` |
+| `OA-C4-040` | `S4.6` | `Photo_Clinique_Lesion` | Inspection abdomino-pelvienne — volumineuse masse pelvienne (kyste ovarien  | `CC0` | SnowBink | `862x766` |
+| `OA-C4-041` | `S4.9` | `Photo_Clinique_Lesion` | Inspection scrotale en orthostatisme — varicocèle gauche visible (signe du  | `CC BY-SA 4.0` | Jfday | `960x948` |
+| `OA-C4-042` | `S4.10` | `Photo_Clinique_Lesion` | Inspection clinique — gynécomastie bilatérale (signe physique d'hypogonadis | `CC BY-SA 4.0` | ProloSozz ( ProloSozz ( talk )) | `708x531` |
+| `OA-C4-043` | `S4.13` | `Photo_Clinique_Lesion` | Inspection du méat urétral — écoulement urétral purulent (urétrite gonococc | `CC BY-SA 4.0` | Sicherintim | `900x1200` |
+| `OA-C4-044` | `S4.18` | `Photo_Clinique_Lesion` | Examen au spéculum — cervicite mucopurulente / candidose vaginale (leucorrh | `CC BY-SA 2.0` | Ed Uthman from Houston, TX, USA | `1666x1110` |
+| `OA-C4-045` | `S5.1` | `Photo_Clinique_Lesion` | Inspection rachidienne — scoliose structurale avec gibbosité (test d'Adams) | `CC BY 2.0` | Rigo M, Negrini S, Weiss HR, Grivas TB, Maruy | `611x492` |
+| `OA-C4-046` | `S5.5` | `Photo_Clinique_Lesion` | Inspection des membres inférieurs — insuffisance veineuse chronique avec va | `Public domain` | National Heart Lung and Blood Institute. | `400x425` |
+| `OA-C4-047` | `S6.2` | `Photo_Clinique_Lesion` | Inspection cutanée — purpura pétéchial et ecchymoses (trouble de l'hémostas | `Public domain` | George Henry Fox | `1003x1416` |
+| `OA-C4-048` | `S6.4` | `Photo_Clinique_Lesion` | Inspection cutanée — ulcère veineux malléolaire chronique | `CC BY-SA 4.0` | BruceBlaus | `750x1500` |
+| `OA-C4-049` | `S6.5` | `Photo_Clinique_Lesion` | Inspection conjonctivale — ictère scléral franc (hyperbilirubinémie) | `Public domain` | Dr. Hudson | `700x1048` |
+| `OA-C4-050` | `S6.9` | `Photo_Clinique_Lesion` | Inspection cutanée — exanthème maculo-papuleux érythémateux diffus | `CC0` | Mikael Häggström | `1717x1397` |
+| `OA-C4-051` | `S7.2` | `Photo_Clinique_Lesion` | Inspection neuro-orthopédique — pied tombant / déformation de Charcot (trou | `Public domain` | The National Institutes of Health | `1021x680` |
+| `OA-C4-052` | `S7.3` | `Photo_Clinique_Lesion` | Inspection neurologique — anneau de Kayser-Fleischer / posture dystonique ( | `CC BY-SA 4.0` | Imrankabirhossain | `613x868` |
+| `OA-C4-053` | `S7.5` | `Photo_Clinique_Lesion` | Otoscopie — tympan inflammatoire / cholestéatome (DDx vertige périphérique  | `CC BY 4.0` | Michael Hawke MD | `2299x2279` |
+| `OA-C4-054` | `S7.6` | `Photo_Clinique_Lesion` | Inspection crânio-faciale — zona ophtalmique V1 vésiculeux (drapeau rouge d | `CC BY-SA 3.0` | User:Milorad Dimic MD | `752x720` |
+| `OA-C4-055` | `S7.7` | `Photo_Clinique_Lesion` | Inspection buccale — glossite atrophique de Hunter (carence en vitamine B12 | `CC BY-SA 3.0` | Grook Da Oger | `1366x1161` |
+| `OA-C4-056` | `S7.8` | `Photo_Clinique_Lesion` | Inspection neurologique — paralysie faciale périphérique (paralysie de Bell | `CC BY-SA 4.0` | Wdobrzanski | `1397x1574` |
+| `OA-C4-057` | `S7.9` | `Photo_Clinique_Lesion` | Inspection de la main — amyotrophie de l'éminence thénar (syndrome du canal | `CC BY 3.0` | Okumiya K, Wada T, Fujisawa M, Ishine M, Garc | `512x384` |
+| `OA-C4-058` | `S8.3` | `Photo_Clinique_Lesion` | Inspection traumatologique — vaste hématome / contusion des tissus mous | `CC BY-SA 4.0` | Xenochria | `2052x2050` |
+| `OA-C4-059` | `S8.6` | `Photo_Clinique_Lesion` | Examen à la lampe à fente (fluorescéine) — érosion cornéenne secondaire à u | `CC BY-SA 4.0` | James Heilman, MD | `2428x2295` |
+| `OA-C4-060` | `S8.7` | `Photo_Clinique_Lesion` | Inspection traumatologique crânio-faciale — hématome péri-orbitaire post-tr | `CC BY-SA 3.0` | Mariano-J | `500x335` |
+| `OA-C4-061` | `S8.8` | `Photo_Clinique_Lesion` | Inspection ostéo-articulaire — œdème et ecchymose malléolaire latérale (ent | `CC BY-SA 3.0` | Dr. Harry Gouvas (modified and updated by Foc | `1093x601` |
+| `OA-C4-062` | `S8.9` | `Photo_Clinique_Lesion` | Inspection traumatologique — lacération cutanée franche avant suture | `Public domain` | Puerto Rico National Guard | `1600x1066` |
+| `OA-C4-063` | `S8.12` | `Photo_Clinique_Lesion` | Inspection vasculaire — ischémie digitale aiguë / phénomène de Raynaud sévè | `Public domain` | NHLBI authors. | `475x303` |
+| `OA-C4-064` | `F2.8` | `Photo_Clinique_Lesion` | Inspection macroscopique — méléna / hématochézie ou parasite intestinal (an | `CC BY-SA 4.0` | The Other 95% | `2381x1197` |
+| `OA-C4-065` | `F2.25` | `Photo_Clinique_Lesion` | Inspection cutanéo-muqueuse — purpura pétéchial endobuccal et palatin (sign | `Public domain` | The original uploader was Seasurfer at Chines | `426x382` |
+| `OA-C4-066` | `O1.2` | `Photo_Clinique_Lesion` | Inspection obstétricale — linea nigra et vergetures gravidiques (grossesse  | `Public domain` | Jeremy Kemp | `1128x1124` |
+| `OA-C4-067` | `O1.4` | `Photo_Clinique_Lesion` | Inspection obstétricale — œdème prenant le godet des membres inférieurs (pr | `CC BY 3.0` | OpenStax College | `641x500` |
+| `OA-C4-068` | `O1.5` | `Photo_Clinique_Lesion` | Inspection néonatale post-accouchement — bosse séro-sanguine / céphalhémato | `CC BY-SA 3.0` | AMH Sheikh | `1059x414` |
+| `OA-C4-069` | `O3.3` | `Photo_Clinique_Lesion` | Inspection gériatrique — amyotrophie musculaire / fonte des muscles interos | `CC BY 3.0` | Berardi E, Annibali D, Cassano M, Crippa S, S | `512x384` |
+| `OA-C4-070` | `O3.5` | `Photo_Clinique_Lesion` | Inspection cutanée — escarre (ulcère de pression) sacrée ou talonnière | `CC BY-SA 3.0` | AfroBrazilian | `1024x768` |
+| `OA-C4-071` | `O4.1` | `Photo_Clinique_Lesion` | Inspection orthopédique sportive — hémarthrose / gonflement articulaire du  | `CC0` | Mikael Häggström | `531x833` |
+| `OA-C4-072` | `O6.5` | `Photo_Clinique_Lesion` | Inspection dermatologique préventive — chancre syphilitique / condylomes (d | `CC BY-SA 3.0` | Herbert L. Fred, MD, Hendrik A. van Dijk | `1080x724` |
+| `OA-C4-073` | `O7.2` | `Photo_Clinique_Lesion` | Inspection dermatologique professionnelle — dermatite de contact irritative | `CC0` | Svineviken | `640x364` |
+| `OA-C4-074` | `O7.22` | `Photo_Clinique_Lesion` | Inspection dermatologique — toxidermie médicamenteuse (exanthème maculo-pap | `Public domain` | Donald M. Pillsbury, M.D., and Clarence S. Li | `399x500` |
