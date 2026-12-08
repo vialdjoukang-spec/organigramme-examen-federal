@@ -2,12 +2,12 @@
    Une page s'y branche par une seule ligne, en tête de <body> :
    <script src="https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/barre-commune.js" defer></script>
    Les onglets viennent de registre.json (même dossier) ; la liste ci-dessous sert de secours hors ligne.
-   NB : « Pentade » pointe encore vers jeux/plans/pentade.html (bascule vers jeux/pentade/ à faire par @coordinator après déploiement de Jeux_45_Spec). */
+   NB : « Pentade » pointe vers la plateforme live jeux/pentade/ (5 espaces + Corps 3D). */
 (function () {
   const ICI = (document.currentScript && document.currentScript.src) || "";
   const BASE = ICI.slice(0, ICI.lastIndexOf("/") + 1);
   const SECOURS = [
-    ["pentade", "Sciences fondamentales (Pentade)", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/plans/pentade.html", "#7a32a8"],
+    ["pentade", "Sciences fondamentales (Pentade)", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/pentade/", "#7a32a8"],
     ["pharmacologie", "Pharmacologie systémique", "https://vialdjoukang-spec.github.io/Jeux_45_Spec/jeux/pharmaco-reseau/", "#c23b22"],
     ["ssp", "Cours SSP · Examen", "https://vialdjoukang-spec.github.io/organigramme-examen-federal/cours-ssp/index.html", "#1357be"],
     ["qcm", "Espace QCMs", "https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/qcm.html", "#0b7285"],
