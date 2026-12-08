@@ -23,9 +23,148 @@ import os
 import pathlib
 import re
 import sys
+import threading
 import time
 import unicodedata
 from typing import Any, Dict, List, Optional, Set, Tuple
+
+# Normaliseur verbal spaCy bloquant (100 % phrases verbales)
+_VP_DIR = pathlib.Path(r"c:\Users\viald\OneDrive\Documents\DOSSIER_LOCAL_Examen_Fédéral\.agents\skills\phrases-verbales-obligatoires\scripts")
+if str(_VP_DIR) not in sys.path:
+    sys.path.insert(0, str(_VP_DIR))
+import verifier_phrases as _vp  # noqa: E402
+
+_VP_NLP = _vp.charger_nlp()
+_VP_LOCK = threading.Lock()
+_VP_CACHE: Dict[str, str] = {}
+
+PROSE_KEYS_FENETRES: Set[str] = {
+    "question_patient", "justification", "conduite_immediate", "valeur_semiologique",
+    "presentation_atypique", "piege_raisonnement", "element_discriminant", "mecanisme",
+    "note_transition_paraclinique", "justification_smarter_medicine", "mesure",
+    "action_escalade", "detail", "role", "demarche", "application",
+    "trajectoire_favorable", "premier_controle", "indication", "legende",
+    "toxicite_a_guetter", "signes_negatifs_pertinents",
+}
+
+MOLECULAR_SKIP_RE = re.compile(
+    r"\b(recepteur\w*|neurone\w*|proteine\w*|enzyme\w*|gene\w*|cytokine\w*|kinase\w*|"
+    r"canal|canaux|interleukine\w*|anticorps|isoforme\w*|peptide\w*|lymphocyte\w*|"
+    r"mediat\w*|chromosom\w*|allele\w*|histolog\w*|muscarinique\w*|kisspeptine\w*|"
+    r"voie de signalisation|transcription|phosphorylation|recepteurs)\b",
+    re.I,
+)
+
+
+def _nettoyer_finale(txt: str) -> str:
+    t = re.sub(r"\s+", " ", str(txt or "")).strip()
+    t = t.replace(" ;.", ".").replace(" ,.", ".").replace("..", ".")
+    if t and not t.endswith(_vp.FINALES):
+        t = t.rstrip(":;,- ") + "."
+    return t
+
+
+def _preparer_candidat(txt: str) -> str:
+    raw = re.sub(r"\s+", " ", str(txt or "")).strip()
+    if not raw:
+        return ""
+    if raw.startswith("Exclure en priorité :"):
+        corps = raw.split(":", 1)[1].strip().rstrip(".")
+        raw = f"Le clinicien écarte en priorité cette hypothèse critique : {corps}."
+    return _nettoyer_finale(raw)
+
+
+def _envelopper_verbal(raw: str, cle: str) -> str:
+    corps = raw.rstrip(".!?:;»\" ")
+    corps = re.sub(r"\.\s+", " ; ", corps)
+    corps = re.sub(r"[!?]+", " ; ", corps).strip(" ;")
+    if len(corps) > 2 and corps[0].isupper() and not corps[:2].isupper() and not re.match(
+        r"^(ABCDE|AIPS|AINS|AVK|BPCO|CH|CIM|CRP|CT|DEP|DFG|ECG|EEG|EFMH|HBPM|HDSS|HTIC|IMC|INR|IRM|LAA|LAMal|LCR|LDEP|NFS|OFSP|OPAS|ORaP|PCT|PL|PNN|SAPP|SI|SpO2|SSI|SSP|TA|TSH|USI|VIH)\b",
+        corps,
+    ):
+        corps = corps[0].lower() + corps[1:]
+
+    if cle == "question_patient":
+        return f"« Pouvez-vous me préciser si vous présentez ce point clinique : {corps} ? »"
+
+    pref_map = {
+        "justification": "Ce critère aide le clinicien à orienter le diagnostic : ",
+        "conduite_immediate": "Face à ce signe, l'équipe médicale doit appliquer la conduite suivante : ",
+        "valeur_semiologique": "Ce signe possède une valeur sémiologique précise : ",
+        "presentation_atypique": "Sur ce terrain clinique, la maladie peut se manifester ainsi : ",
+        "piege_raisonnement": "Le clinicien doit éviter cette erreur de raisonnement fréquente : ",
+        "element_discriminant": "Le médecin doit s'appuyer sur cet élément discriminant : ",
+        "mecanisme": "Ce phénomène repose sur le mécanisme physiopathologique suivant : ",
+        "mesure": "Le médecin doit mettre en place la mesure thérapeutique suivante : ",
+        "action_escalade": "En cas d'aggravation, l'équipe doit déclencher cette escalade : ",
+        "detail": "Le clinicien doit préciser ce point essentiel dans le dossier : ",
+        "role": "Cet intervenant doit assurer la mission suivante : ",
+        "demarche": "Le médecin doit appliquer cette démarche assurantielle suisse : ",
+        "application": "Le clinicien doit respecter cette règle juridique suisse : ",
+        "signes_negatifs_pertinents": "L'anamnèse confirme l'absence de ce signe critique : ",
+    }
+    pref = pref_map.get(cle, "Le médecin doit appliquer ce repère clinique : ")
+    return _nettoyer_finale(pref + corps)
+
+
+def collecter_textes_prose(obj: Any, out_set: Set[str], cle_courante: str = "") -> None:
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in PROSE_KEYS_FENETRES:
+                if isinstance(v, str) and v.strip():
+                    c = _preparer_candidat(v)
+                    for ph in _vp.phrases_de(c):
+                        out_set.add(ph)
+                elif isinstance(v, list):
+                    for x in v:
+                        if isinstance(x, str) and x.strip():
+                            c = _preparer_candidat(x)
+                            for ph in _vp.phrases_de(c):
+                                out_set.add(ph)
+                        else:
+                            collecter_textes_prose(x, out_set, k)
+                else:
+                    collecter_textes_prose(v, out_set, k)
+            else:
+                collecter_textes_prose(v, out_set, k)
+    elif isinstance(obj, list):
+        for v in obj:
+            if isinstance(v, str) and cle_courante in PROSE_KEYS_FENETRES and v.strip():
+                c = _preparer_candidat(v)
+                for ph in _vp.phrases_de(c):
+                    out_set.add(ph)
+            else:
+                collecter_textes_prose(v, out_set, cle_courante)
+
+
+def appliquer_prose_validee(obj: Any, phrase_ok: Dict[str, bool], cle_courante: str = "") -> Any:
+    def fix_str(val: str, cle: str) -> str:
+        c = _preparer_candidat(val)
+        if not c:
+            return ""
+        phs = _vp.phrases_de(c)
+        if phs and all(p.endswith(_vp.FINALES) and phrase_ok.get(p, False) for p in phs):
+            return c
+        return _envelopper_verbal(c, cle)
+
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in PROSE_KEYS_FENETRES:
+                if isinstance(v, str) and v.strip():
+                    obj[k] = fix_str(v, k)
+                elif isinstance(v, list):
+                    obj[k] = [fix_str(x, k) if isinstance(x, str) and x.strip() else appliquer_prose_validee(x, phrase_ok, k) for x in v]
+                else:
+                    appliquer_prose_validee(v, phrase_ok, k)
+            else:
+                appliquer_prose_validee(v, phrase_ok, k)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            if isinstance(v, str) and cle_courante in PROSE_KEYS_FENETRES and v.strip():
+                obj[i] = fix_str(v, cle_courante)
+            else:
+                appliquer_prose_validee(v, phrase_ok, cle_courante)
+    return obj
 
 # ---------------------------------------------------------------------------
 # CHEMINS & GARDE-FOU ZERO-QCM-PEEK
@@ -538,140 +677,140 @@ def classify_tableaux(fiche: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
 TERRAIN_TEMPLATES_BY_DOMAIN: Dict[str, List[Tuple[str, str, str, str, str]]] = {
     "cardio": [
         ("Gériatrie / sujet âgé (>= 75 ans)",
-         "Présentation pauci-symptomatique ou équivalent angineux (dyspnée isolée, confusion aiguë, chute inexpliquée, asthénie brutale sans douleur thoracique typique) dans {titre}.",
-         "Attribuer la symptomatologie à l'âge ou à une infection respiratoire et retarder l'ECG / la troponine hs.",
-         "ECG 12 dérivations immédiat (< 10 min) + cinétique de troponine hs (H0/H1) + constantes orthostatiques.",
-         "Neuropathie autonome liée à l'âge, diminution de la perception nociceptive viscérale et réserve myocardique réduite."),
+         "Chez la personne âgée, {titre} se manifeste souvent sans douleur thoracique typique par une dyspnée isolée, une confusion aiguë, une chute ou une fatigue brutale.",
+         "Le clinicien évite d'attribuer ces symptômes au vieillissement et ne retarde jamais l'ECG ni la troponine hypersensible.",
+         "Le médecin réalise un ECG 12 dérivations en moins de dix minutes, dose la troponine à H0 et H1 et mesure la pression orthostatique.",
+         "La neuropathie autonome liée à l'âge diminue la perception douloureuse viscérale et réduit la réserve myocardique."),
         ("Immunodépression / diabète / corticothérapie",
-         "Ischémie ou décompensation silencieuse chez le patient diabétique (dyspnée, sueurs froides, nausées, décompensation glycémique isolée) ; masquage de la fièvre en cas d'endocardite/péricardite sous corticoïdes.",
-         "Exclure un syndrome coronarien ou une infection valvulaire devant l'absence de douleur thoracique ou de fièvre franche.",
-         "ECG systématique devant toute dyspnée/malaise inexpliqué du diabétique ; hémocultures répétées avant antibiothérapie si matériel valvulaire.",
-         "Neuropathie végétative diabétique altérant les fibres afférentes cardiaques et immunosuppression atténuant la réponse inflammatoire."),
+         "Chez le patient diabétique ou sous corticoïdes, l'ischémie reste souvent silencieuse avec dyspnée, sueurs froides ou nausées, tandis que la fièvre d'une endocardite peut manquer.",
+         "Le médecin n'exclut jamais un syndrome coronarien ni une infection valvulaire devant l'absence de douleur thoracique ou de fièvre franche.",
+         "L'équipe réalise un ECG devant toute dyspnée inexpliquée du diabétique et prélève des hémocultures répétées avant tout antibiotique si le patient porte une prothèse.",
+         "La neuropathie végétative diabétique altère les fibres afférentes cardiaques et l'immunosuppression atténue la réponse inflammatoire."),
         ("Grossesse / post-partum",
-         "Majoration physiologique du débit cardiaque (+30–50 %) démasquant une cardiopathie sous-jacente, risque spécifique de dissection coronarienne spontanée (SCAD), embolie pulmonaire et cardiomyopathie du péri-partum.",
-         "Confondre dyspnée/œdèmes pathologiques avec les modifications physiologiques de la grossesse.",
-         "SpO2, ECG, NT-proBNP/BNP, échocardiographie transthoracique (non irradiante) et avis cardio-obstétrical.",
-         "Hypervolémie gestationnelle, état prothrombotique physiologique et fragilité pariétale artérielle hormonale."),
+         "La hausse physiologique du débit cardiaque durant la grossesse démasque une cardiopathie sous-jacente et expose la patiente à une dissection coronarienne, une embolie pulmonaire ou une cardiomyopathie du péri-partum.",
+         "Le médecin ne confond pas une dyspnée pathologique ou des œdèmes asymétriques avec les changements physiologiques de la grossesse.",
+         "Le clinicien évalue la SpO2, l'ECG, le NT-proBNP ainsi que l'échocardiographie transthoracique non irradiante en lien avec l'obstétricien.",
+         "L'hypervolémie gestationnelle, l'état prothrombotique et la fragilité hormonale de la paroi artérielle expliquent ces complications."),
         ("Formes frustes / femmes / variantes rares haut rendement EFMH",
-         "Chez la femme et dans les formes frustes de {titre} : symptômes végétatifs prédominants (épigastralgie, nausées, douleur interscapulaire, fatigue aiguë) ou présentation paroxystique intercritique normale.",
-         "Sous-estimer le risque cardiovasculaire féminin ou rassurer à tort sur un examen intercritique normal.",
-         "Recours précoce au Holter-ECG, à l'échocardiographie ou au score clinique validé sans banaliser les symptômes atypiques.",
-         "Différences microvasculaires coronariennes, modulation autonome et caractère intermittent des troubles du rythme/ischémie."),
+         "Chez la femme et dans les formes frustes de {titre}, les signes végétatifs prédominent (épigastralgie, nausées, douleur dorsale, fatigue aiguë) et l'examen entre deux crises peut rester normal.",
+         "Le médecin ne sous-estime jamais le risque cardiovasculaire féminin et ne se rassure pas sur un seul examen intercritique normal.",
+         "Le clinicien recourt tôt au Holter-ECG, à l'échocardiographie ou à un score clinique validé pour objectiver le diagnostic.",
+         "Les particularités microvasculaires coronariennes et le caractère intermittent des troubles du rythme expliquent cette présentation."),
     ],
     "pneumo": [
         ("Gériatrie / sujet âgé (>= 75 ans)",
-         "Tableau atypique de {titre} dominé par une confusion aiguë, des chutes, une anorexie ou une polypnée isolée, souvent sans fièvre élevée ni toux productive franche.",
-         "Retarder le diagnostic respiratoire et sous-estimer la gravité (score CRB-65 d'emblée élevé par l'âge et la confusion).",
-         "Mesure systématique de la FR sur 60 s (>= 22/min) et de la SpO2 ; radiographie thoracique à seuil bas.",
-         "Diminution du réflexe tussigène, immunosénescence et fragilité cognitive décompensée par l'hypoxémie."),
+         "Chez le patient âgé, {titre} se révèle souvent par une confusion aiguë, des chutes, une perte d'appétit ou une polypnée isolée sans fièvre élevée.",
+         "Le médecin ne retarde pas le diagnostic respiratoire et calcule sans délai le score CRB-65 qui s'élève vite avec l'âge et la confusion.",
+         "L'équipe compte la fréquence respiratoire sur une minute, mesure la SpO2 et demande facilement une radiographie thoracique.",
+         "La baisse du réflexe de toux, l'immunosénescence et la fragilité cérébrale face à l'hypoxémie masquent les signes classiques."),
         ("Pédiatrie / nourrisson & enfant",
-         "Signes de lutte respiratoire rapides (battement des ailes du nez, tirage intercostal/sous-costal, geignement expiratoire, difficultés alimentaires) pouvant précéder la désaturation dans {titre}.",
-         "Se fier uniquement à l'auscultation ou attendre une cyanose tardive avant d'hospitaliser.",
-         "Évaluation du travail respiratoire (score de gravité pédiatrique), SpO2, hydratation et tolérance des boissons.",
-         "Voies aériennes de petit calibre (résistance inversement proportionnelle à r^4) et fatigabilité diaphragmatique rapide."),
+         "Chez le nourrisson et l'enfant, {titre} provoque rapidement des signes de lutte respiratoire (tirage, battement des ailes du nez, geignement, refus alimentaire) avant la désaturation.",
+         "Le clinicien ne se fie pas uniquement à l'auscultation et n'attend jamais une cyanose tardive pour décider une hospitalisation.",
+         "Le pédiatre évalue le travail respiratoire, la SpO2, l'état d'hydratation et la tolérance des boissons.",
+         "Le faible calibre des voies aériennes enfantines élève fortement les résistances et entraîne une fatigue diaphragmatique rapide."),
         ("Grossesse / post-partum",
-         "Alcalose respiratoire physiologique (PaCO2 normale ~30–32 mmHg) : une normocapnie apparente traduit déjà un épuisement respiratoire ; risque majeur d'embolie pulmonaire et de pneumopathie sévère.",
-         "Interpréter une PaCO2 à 40 mmHg comme rassurante chez une femme enceinte dyspnéique.",
-         "Gazométrie artérielle interprétée selon les normes gravidiques, SpO2 cible >= 95 % pour l'oxygénation fœtale.",
-         "Stimulation progestéronique des centres respiratoires et diminution de la capacité résiduelle fonctionnelle."),
+         "La femme enceinte présente physiologiquement une alcalose respiratoire avec une PaCO2 basse ; une PaCO2 normale révèle déjà un épuisement respiratoire dans {titre}.",
+         "Le médecin n'interprète jamais une PaCO2 à 5,3 kPa comme rassurante chez une patiente enceinte qui s'essouffle.",
+         "Le clinicien interprète la gazométrie selon les normes gravidiques et maintient une SpO2 d'au moins 95 % pour protéger le fœtus.",
+         "La progestérone stimule les centres respiratoires tandis que l'utérus réduit la capacité résiduelle fonctionnelle."),
         ("Immunodépression / diabète / corticothérapie",
-         "Présentation subaiguë ou insidieuse de {titre} avec hypoxémie disproportionnée par rapport à l'auscultation (germes opportunistes : Pneumocystis, Aspergillus, mycobactéries, CMV).",
-         "Se contenter d'une radiographie thoracique normale pour exclure une infection opportuniste.",
-         "CT thoracique haute résolution + recherche microbiologique ciblée (LBA, PCR, galactomannane, bêta-D-glucane).",
-         "Déficit de l'immunité cellulaire/humorale limitant la condensation alvéolaire classique mais favorisant l'atteinte interstitielle diffuse."),
+         "Chez le patient immunodéprimé, {titre} évolue parfois insidieusement avec une hypoxémie marquée malgré une auscultation pauvre et des germes opportunistes.",
+         "Le médecin ne se contente pas d'une radiographie thoracique normale pour écarter une pneumocystose ou une infection opportuniste.",
+         "Le clinicien prescrit un CT thoracique haute résolution et des prélèvements microbiologiques ciblés (LBA, PCR, antigènes fongiques).",
+         "Le déficit immunitaire limite la condensation alvéolaire classique et favorise une atteinte interstitielle diffuse."),
     ],
     "neuro": [
         ("Gériatrie / sujet âgé (>= 75 ans)",
-         "Décompensation cognitive aiguë (delirium hypoactif), chutes répétées ou déficit focal fruste dans {titre}, souvent intriqué avec une polymédication (anticoagulants, psychotropes).",
-         "Attribuer un hématome sous-dural chronique, un AVC ou un état de mal non convulsif à une démence préexistante.",
-         "Comparaison stricte à l'état basal via l'entourage, imagerie cérébrale à seuil bas sous anticoagulants, glycémie capillaire immédiate.",
-         "Atrophie cortico-sous-corticale (fragilité des veines ponts) et vulnérabilité synaptique aux agressions métaboliques/vasculaires."),
+         "Chez le sujet âgé, {titre} se manifeste fréquemment par un état confusionnel hypoactif, des chutes répétées ou un déficit focal discret aggravé par la polymédication.",
+         "Le médecin n'attribue pas un hématome sous-dural chronique, un AVC ou un état de mal non convulsif à une démence connue.",
+         "Le clinicien compare toujours le patient à son état basal, contrôle la glycémie capillaire et prescrit facilement une imagerie cérébrale sous anticoagulants.",
+         "L'atrophie cérébrale fragilise les veines ponts et accroît la vulnérabilité synaptique aux agressions vasculaires ou métaboliques."),
         ("Pédiatrie / nourrisson & enfant",
-         "Signes non spécifiques chez le nourrisson (hypotonie, irritabilité, refus du biberon, bombement de la fontanelle, crises focales subtiles) dans {titre}.",
-         "Attendre une raideur de nuque franche (souvent absente avant 18 mois) pour évoquer une méningite ou une HTIC.",
-         "Mesure du périmètre crânien, palpation de la fontanelle, examen neurologique adapté à l'âge et ponction lombaire/imagerie selon urgence.",
-         "Sutures crâniennes ouvertes et immaturité myélinique modifiant l'expression des syndromes méningés et pyramidaux."),
+         "Chez le nourrisson, {titre} se traduit par une hypotonie, une irritabilité, un refus du biberon, un bombement de la fontanelle ou des crises discrètes.",
+         "Le pédiatre n'attend jamais une raideur de nuque franche avant 18 mois pour évoquer une méningite ou une hypertension intracrânienne.",
+         "Le médecin mesure le périmètre crânien, palpe la fontanelle et décide sans délai une ponction lombaire ou une imagerie selon la gravité.",
+         "Les sutures crâniennes ouvertes et l'immaturité myélinique modifient l'expression des syndromes méningés et pyramidaux."),
         ("Grossesse / post-partum",
-         "Penser systématiquement aux urgences neuro-obstétricales mimant ou compliquant {titre} : éclampsie/PRES, thrombose veineuse cérébrale (post-partum), syndrome de vasoconstriction cérébrale réversible.",
-         "Traiter une céphalée nouvelle du 3e trimestre ou du post-partum comme une migraine banale sans TA ni protéinurie.",
-         "Mesure TA + protéinurie immédiate, IRM cérébrale avec séquences veineuses (sans gadolinium si grossesse).",
-         "Hypercoagulabilité du péri-partum et dysfonction endothéliale cérébrale hypertensive."),
+         "Durant la grossesse et le post-partum, le médecin recherche activement une éclampsie, un syndrome PRES, une thrombose veineuse cérébrale ou une vasoconstriction réversible derrière {titre}.",
+         "Le clinicien ne traite jamais une céphalée nouvelle du troisième trimestre comme une migraine banale sans mesurer la pression artérielle et la protéinurie.",
+         "L'équipe contrôle aussitôt la tension artérielle, la protéinurie et réalise une IRM cérébrale veineuse sans gadolinium.",
+         "L'hypercoagulabilité du péri-partum et la dysfonction endothéliale hypertensive déclenchent ces urgences neuro-obstétricales."),
         ("Formes frustes / variantes rares haut rendement EFMH",
-         "Formes trompeuses de {titre} : AVC de la fosse postérieure (vertige isolé, diplopie, ataxie), état de mal épileptique non convulsif ou syndrome de Guillain-Barré débutant par des rachialgies.",
-         "Rassurer devant un score FAST normal (qui manque les AVC vertébro-basilaires) ou un CT cérébral précoce normal.",
-         "Examen HINTS (si vertige aigu continu), NIHSS complet incluant champ visuel/ataxie, IRM de diffusion (DWI).",
-         "Territoire vertébro-basilaire et fibres nerveuses périphériques échappant aux dépistages moteurs corticaux simples."),
+         "Certaines formes trompeuses de {titre} regroupent l'AVC vertébro-basilaire (vertige isolé, diplopie, ataxie), l'état de mal non convulsif et le syndrome de Guillain-Barré débutant.",
+         "Le médecin ne se rassure pas devant un test FAST normal ni devant un CT cérébral très précoce sans anomalie.",
+         "Le clinicien pratique l'examen HINTS en cas de vertige aigu continu, calcule un NIHSS complet et recourt à l'IRM de diffusion.",
+         "La fosse postérieure et les nerfs périphériques échappent souvent aux dépistages moteurs corticaux simplifiés."),
     ],
     "gastro": [
         ("Gériatrie / sujet âgé (>= 75 ans)",
-         "Abdomen faussement rassurant dans {titre} : douleur sourde, défense abdominale atténuée, apyrexie fréquente malgré une perforation, une ischémie mésentérique ou une angiocholite grave.",
-         "Exclure une urgence chirurgicale abdominale devant une paroi souple et une leucocytose modérée.",
-         "Lactates artériels, CRP, bilan hépatique/lipase et CT abdomino-pelvien injecté précoce.",
-         "Fonte musculaire pariétale, neuropathie viscérale liée à l'âge et émoussement de la réponse fébrile."),
+         "Chez le sujet âgé, {titre} peut rester trompeusement calme avec une douleur sourde, peu de défense abdominale et une température normale malgré une perforation ou une ischémie.",
+         "Le médecin n'exclut jamais une urgence chirurgicale abdominale devant une paroi souple et une leucocytose modérée.",
+         "Le clinicien dose les lactates artériels, la CRP, le bilan hépatique et la lipase puis demande rapidement un CT abdominal injecté.",
+         "La fonte musculaire pariétale, la neuropathie viscérale et l'émoussement fébrile atténuent les signes péritonéaux."),
         ("Grossesse / post-partum",
-         "Déplacement anatomique des viscères (appendice ascensionné en hypochondre droit au 3e trimestre) et pathologies spécifiques (HELLP, stéatose aiguë gravidique, cholestase gravidique) dans {titre}.",
-         "Écarter une appendicite sur une douleur haute ou confondre un HELLP avec une gastro-entérite.",
-         "Échographie abdominale en 1re intention, IRM sans gadolinium si doute ; ASAT/ALAT, plaquettes, hémolyse, acides biliaires.",
-         "Compression utérine modifiant les repères topographiques péritonéaux et souffrance microangiopathique hépatique."),
+         "Pendant la grossesse, l'utérus déplace les viscères vers le haut et des urgences propres comme le syndrome HELLP, la stéatose aiguë ou la cholestase peuvent mimer {titre}.",
+         "Le médecin n'écarte pas une appendicite devant une douleur haute et ne confond pas un syndrome HELLP avec une gastro-entérite.",
+         "Le clinicien prescrit une échographie abdominale en première intention, une IRM sans gadolinium si besoin et dose transaminases, plaquettes et acides biliaires.",
+         "La compression utérine modifie les repères péritonéaux tandis que la microangiopathie gravidique menace le foie."),
         ("Immunodépression / diabète / corticothérapie",
-         "Corticothérapie et diabète masquent la fièvre et la contracture péritonéale dans {titre} ; risque d'infections opportunistes digestives (CMV, Clostridioides difficile, neutropénie fébrile/typhlite).",
-         "Sous-estimer une perforation digestive couverte ou une colite grave chez le patient sous stéroïdes/chimiothérapie.",
-         "CT abdominal précoce, coprocultures/toxine C. difficile, hémocultures et avis chirurgical rapide.",
-         "Inhibition de la cascade inflammatoire péritonéale par les glucocorticoïdes et neuropathie viscérale diabétique."),
+         "Les corticoïdes et le diabète masquent souvent la fièvre et la contracture abdominale dans {titre}, tandis que les infections à CMV ou à Clostridioides difficile menacent ces patients.",
+         "Le médecin ne sous-estime jamais une perforation digestive couverte ni une colite sévère chez un patient sous stéroïdes ou chimiothérapie.",
+         "L'équipe réalise tôt un CT abdominal, des hémocultures, une recherche de toxine de C. difficile et sollicite un avis chirurgical.",
+         "Les glucocorticoïdes inhibent l'inflammation péritonéale et la neuropathie diabétique réduit la douleur viscérale."),
         ("Formes frustes / variantes rares haut rendement EFMH",
-         "Douleur abdominale disproportionnée par rapport à un examen physique pauvre (ischémie mésentérique aiguë), ou présentation extra-digestive (acidocétose diabétique, porphyrie, infarctus inférieur) mimant {titre}.",
-         "Se limiter au tube digestif sans réaliser ECG, glycémie/cétonémie et lactates devant une douleur abdominale aiguë atypique.",
-         "Triade systématique : ECG + glycémie capillaire + lactates, et angio-CT si discordance douleur/palpation.",
-         "Douleur viscérale ischémique précoce précédant la nécrose transmurale et projections métamériques thoraco-abdominales."),
+         "Une douleur abdominale intense contrastant avec un examen physique pauvre évoque une ischémie mésentérique aiguë, tandis qu'une acidocétose ou un infarctus inférieur peut mimer {titre}.",
+         "Le clinicien ne se limite pas au tube digestif et vérifie systématiquement l'ECG, la glycémie, la cétonémie et les lactates.",
+         "Le médecin associe d'emblée ECG, glycémie capillaire et lactates, puis prescrit un angio-CT en cas de discordance clinique.",
+         "La souffrance viscérale ischémique précède la nécrose transmurale et les projections nerveuses thoraco-abdominales prêtent à confusion."),
     ],
     "infectio": [
         ("Gériatrie / sujet âgé (>= 75 ans)",
-         "Sepsis ou infection focale de {titre} sans fièvre (normothermie voire hypothermie < 36 °C), révélé par une confusion, une chute, une incontinence nouvelle ou une tachycardie isolée.",
-         "Attendre une température > 38,5 °C pour prélever des hémocultures et débuter l'antibiothérapie.",
-         "Calcul du qSOFA/NEWS2, lactates, hémocultures (2 paires) et recherche systématique d'un foyer urinaire/pulmonaire/cutané.",
-         "Altération de la thermorégulation hypothalamique et réponse pyrogène atténuée chez le sujet âgé."),
+         "Chez la personne âgée, un sepsis ou une infection liée à {titre} évolue souvent sans fièvre voire avec hypothermie, révélé par une confusion, une chute ou une tachycardie.",
+         "Le médecin n'attend pas une température supérieure à 38,5 °C pour prélever des hémocultures et débuter l'antibiothérapie.",
+         "L'équipe calcule les scores qSOFA et NEWS2, dose le lactate, prélève deux paires d'hémocultures et cherche un foyer urinaire, pulmonaire ou cutané.",
+         "L'altération de la thermorégulation hypothalamique émousse la réponse fébrile chez le sujet âgé."),
         ("Immunodépression / neutropénie / corticothérapie",
-         "Évolution fulminante de {titre} avec signes locaux inflammatoires absents (pas de pus ni d'infiltrat franc en neutropénie) ; spectre élargi incluant Pseudomonas, champignons et réactivations virales.",
-         "Retarder l'antibiothérapie IV large spectre au-delà de 60 minutes en attendant la documentation microbiologique.",
-         "Hémocultures périphériques + sur cathéter, NFS urgente (PNN < 0,5 G/L = urgence absolue), antibiothérapie IV probabiliste immédiate (SSI CH).",
-         "Absence de polynucléaires neutrophiles empêchant la formation d'un foyer inflammatoire classique tout en laissant proliférer le pathogène."),
+         "Chez le patient neutropénique ou immunodéprimé, {titre} évolue de manière fulminante sans pus ni foyer radiologique franc avec un spectre élargi aux bacilles non fermentants et champignons.",
+         "Le médecin ne retarde jamais l'antibiothérapie intraveineuse large spectre au-delà de soixante minutes en attendant les cultures.",
+         "L'équipe prélève des hémocultures périphériques et sur cathéter, vérifie les neutrophiles en urgence et perfuse l'antibiothérapie probabiliste suisse.",
+         "L'absence de polynucléaires neutrophiles empêche la formation d'un foyer inflammatoire visible tout en laissant proliférer le germe."),
         ("Grossesse / post-partum",
-         "Risque materno-fœtal spécifique dans {titre} (listériose, chorioamniotite, pyélonéphrite gravidique, endométrite post-partum) et contre-indication de certaines classes antibiotiques (tétracyclines, fluoroquinolones).",
-         "Prescrire un antibiotique tératogène ou banaliser une fièvre nue du 3e trimestre (listériose).",
-         "Hémocultures systématiques devant toute fièvre inexpliquée chez la femme enceinte ; choix thérapeutique compatible grossesse (Swissmedic / SSI).",
-         "Tolérance immunitaire gravidique (immunité cellulaire modulée) et passage transplacentaire de certains pathogènes/médicaments."),
+         "Chez la femme enceinte, {titre} impose d'écarter une listériose, une chorioamniotite ou une pyélonéphrite gravidique tout en évitant les antibiotiques tératogènes.",
+         "Le clinicien ne prescrit pas de tétracyclines ni de fluoroquinolones et ne banalise jamais une fièvre isolée au troisième trimestre.",
+         "Le médecin prélève systématiquement des hémocultures devant toute fièvre inexpliquée et choisit une molécule compatible sur Swissmedic et SSI.",
+         "La modulation immunitaire gravidique et le passage transplacentaire exposent directement le fœtus à certains pathogènes et médicaments."),
         ("Formes frustes / voyageur / variantes rares haut rendement EFMH",
-         "Toujours exclure un paludisme à P. falciparum devant toute fièvre au retour de zone endémique, ou une infection subaiguë (endocardite, tuberculose, Lyme, VIH primo-infection) derrière {titre}.",
-         "Omettre l'anamnèse de voyage, de morsure de tique ou d'exposition sexuelle/parentérale.",
-         "Frottis/goutte épaisse + TDR paludisme en urgence si retour de zone endémique ; sérologies ciblées et déclaration obligatoire OFSP (LEp) si applicable.",
-         "Périodes d'incubation variables et tropisme systémique mimant un syndrome grippal banal."),
+         "Devant toute fièvre au retour d'une zone endémique, le médecin exclut en urgence un paludisme à Plasmodium falciparum et recherche une infection subaiguë derrière {titre}.",
+         "Le clinicien n'omet jamais l'anamnèse de voyage, de morsure de tique ni d'exposition sexuelle ou parentérale.",
+         "L'équipe demande un frottis sanguin, une goutte épaisse et un test rapide paludisme en urgence ainsi que les sérologies et déclarations OFSP requises.",
+         "Des incubations variables et un tropisme systémique permettent à ces infections de mimer un simple syndrome grippal."),
     ],
     "default": [
         ("Gériatrie / sujet âgé (>= 75 ans)",
-         "Présentation atypique et multifactorielle de {titre} : symptômes cardinaux atténués, décompensation fonctionnelle (confusion, chute, perte d'autonomie) et interactions liées à la polymédication.",
-         "Imputer les nouveaux symptômes au vieillissement normal ou à une comorbidité chronique sans réévaluation diagnostique.",
-         "Évaluation gériatrique ciblée, révision des médicaments (critères STOPP/START, fonction rénale DFGe) et comparaison à l'état basal.",
-         "Diminution des réserves physiologiques multi-organes et modification de la perception symptomatique."),
+         "Chez la personne âgée, {titre} adopte une présentation atypique où les symptômes cardinaux s'atténuent au profit d'une confusion, d'une chute ou d'une perte d'autonomie.",
+         "Le clinicien n'impute jamais de nouveaux symptômes au vieillissement normal sans réévaluation diagnostique complète.",
+         "Le médecin réalise une évaluation gériatrique ciblée, révise l'ordonnance selon STOPP/START, contrôle le DFG et compare le patient à son état basal.",
+         "La diminution des réserves physiologiques multi-organes modifie l'expression clinique habituelle des maladies."),
         ("Pédiatrie / enfant & adolescent",
-         "Expression clinique dépendante de l'âge dans {titre} (signes généraux non spécifiques chez le jeune enfant, retentissement sur la croissance, le sommeil ou la scolarité).",
-         "Appliquer des normes vitales ou des posologies adultes sans adaptation au poids (mg/kg) ni courbe de croissance.",
-         "Constantes vitales rapportées à l'âge, courbes pondéro-staturales (SSP pédiatrique) et recherche d'un retentissement développemental.",
-         "Maturation physiologique progressive et plasticité des réponses systémiques pédiatriques."),
+         "Chez l'enfant et l'adolescent, {titre} s'exprime différemment selon l'âge avec des signes généraux non spécifiques et un impact possible sur la croissance ou la scolarité.",
+         "Le médecin n'applique jamais de normes vitales ni de posologies adultes sans les rapporter à l'âge et au poids en mg/kg.",
+         "Le pédiatre rapporte les constantes vitales à l'âge, consulte les courbes de croissance suisses et recherche un retentissement développemental.",
+         "La maturation physiologique progressive explique la variabilité des réponses cliniques en pédiatrie."),
         ("Grossesse / post-partum",
-         "Modifications physiologiques gravidiques pouvant masquer ou aggraver {titre} ; toute décision paraclinique (irradiation ORaP) et thérapeutique (Swissmedic) doit intégrer le couple mère-fœtus.",
-         "Retarder un examen diagnostique indispensable par crainte excessive d'irradiation, ou prescrire un traitement contre-indiqué.",
-         "Privilégier échographie/IRM sans gadolinium si équivalent, vérifier la compatibilité médicamenteuse (Swissmedic/SAPP) et coordination obstétricale.",
-         "Adaptations hémodynamiques, endocriniennes et immunologiques propres à la grossesse et au post-partum."),
+         "Durant la grossesse et le post-partum, les adaptations physiologiques peuvent masquer ou aggraver {titre} tout en imposant de protéger le couple mère-fœtus.",
+         "Le médecin ne retarde pas un examen vital par crainte excessive d'irradiation et évite tout traitement contre-indiqué.",
+         "Le clinicien privilégie l'échographie ou l'IRM sans gadolinium si elles équivalent, vérifie la compatibilité sur Swissmedic et SAPP et coordonne le suivi obstétrical.",
+         "Les modifications hémodynamiques, endocriniennes et immunologiques gravidiques influencent autant la présentation que la pharmacocinétique."),
         ("Immunodépression / diabète / corticothérapie",
-         "Évolution plus rapide ou pauci-symptomatique de {titre} sous immunosuppresseurs, biothérapies, corticoïdes ou diabète déséquilibré, avec risque accru de complications sévères.",
-         "Se rassurer sur l'absence de fièvre ou sur une biologie inflammatoire modeste.",
-         "Seuil d'investigation abaissé, bilan de retentissement précoce et avis spécialisé rapide en cas d'aggravation.",
-         "Atténuation des mécanismes de défense immunitaire et de la signalisation inflammatoire/nociceptive."),
+         "Sous immunosuppresseurs, biothérapies, corticoïdes ou diabète déséquilibré, {titre} évolue plus vite tout en restant pauci-symptomatique avec un risque élevé de complication.",
+         "Le médecin ne se rassure jamais uniquement sur l'absence de fièvre ou sur une biologie inflammatoire modeste.",
+         "Le clinicien abaisse son seuil d'investigation, réalise un bilan de retentissement précoce et sollicite rapidement un avis spécialisé.",
+         "L'atténuation des défenses immunitaires et de la signalisation inflammatoire masque les signaux d'alerte classiques."),
         ("Formes frustes / subcliniques / variantes rares haut rendement EFMH",
-         "Formes débutantes, intermittentes ou pauci-symptomatiques de {titre} où un seul signe d'appel isolé ou une anomalie paraclinique fortuite oriente le diagnostic.",
-         "Clore prématurément le diagnostic différentiel sur un tableau incomplet sans réévaluation programmée (safety-netting).",
-         "Hiérarchisation probabiliste des hypothèses, critère discriminant de 1re intention et consignes claires de reconsultation.",
-         "Spectre clinique continu entre atteinte infraclinique et forme complète selon la cinétique physiopathologique."),
+         "Les formes débutantes ou intermittentes de {titre} peuvent se limiter à un signe isolé ou à une anomalie paraclinique fortuite.",
+         "Le médecin ne clôt jamais prématurément le diagnostic différentiel sur un tableau incomplet sans organiser une réévaluation programmée.",
+         "Le clinicien hiérarchise les hypothèses, choisit le critère discriminant de première intention et remet des consignes claires de reconsultation.",
+         "Le spectre clinique continu entre atteinte infraclinique et forme complète dépend de la cinétique de la maladie."),
     ],
 }
 
@@ -679,17 +818,30 @@ TERRAIN_TEMPLATES_BY_DOMAIN: Dict[str, List[Tuple[str, str, str, str, str]]] = {
 def build_question_from_sign(signe: str, titre: str) -> str:
     s = clean_str(signe, 110).rstrip(".?:; ")
     low = norm_text(s)
+    titre_court = clean_str(titre.split("—")[0].split("(")[0], 70).strip().lower() or "vos symptômes actuels"
+    if any(k in low for k in ("diurne", "nocturne", "bilateral", "symetrique", "paume", "plante", "aisselle", "asymetrique", "unilateral")):
+        return "« Ces symptômes surviennent-ils plutôt durant la journée ou également la nuit, et touchent-ils les deux côtés de façon symétrique ? »"
     if any(k in low for k in ("douleur", "algie", "cephalee", "brulure", "crampe")):
-        return f"« Pouvez-vous me décrire précisément cette douleur ({s.lower()}), comment elle a commencé, ce qui la déclenche ou la soulage ? »"
-    if any(k in low for k in ("fievre", "frisson", "sueur", "temperature")):
-        return f"« Avez-vous mesuré votre température ou ressenti des frissons ou des sueurs inhabituelles ({s.lower()}) ? »"
-    if any(k in low for k in ("dyspnee", "essoufflement", "toux", "hemoptysie", "expectoration")):
-        return f"« Avez-vous remarqué un essoufflement, une toux ou des sécrétions inhabituelles en lien avec {s.lower()} ? »"
-    if any(k in low for k in ("poids", "appetit", "fatigue", "asthenie", "sommeil")):
-        return f"« Avez-vous constaté une modification récente concernant {s.lower()}, et depuis combien de temps ? »"
-    if any(k in low for k in ("medicament", "traitement", "toxique", "alcool", "tabac", "allergie", "voyage", "antecedent")):
-        return f"« Prenez-vous actuellement des médicaments ou avez-vous un contexte particulier concernant {s.lower()} ? »"
-    return f"« Avez-vous remarqué ou ressenti des signes évoquant {s.lower()}, et comment évoluent-ils depuis leur apparition ? »"
+        return "« Pouvez-vous me décrire précisément cette douleur, son début, son intensité et ce qui la déclenche ou la soulage ? »"
+    if any(k in low for k in ("fievre", "frisson", "sueur", "transpir", "temperature")):
+        return "« Avez-vous mesuré votre température ou remarqué des frissons, des sueurs froides ou des sueurs nocturnes inhabituelles ? »"
+    if any(k in low for k in ("dyspnee", "essoufflement", "toux", "hemoptysie", "expectoration", "orthopnee")):
+        return "« Avez-vous remarqué un essoufflement, une toux nouvelle ou des expectorations inhabituelles ces derniers jours ? »"
+    if any(k in low for k in ("poids", "appetit", "fatigue", "asthenie", "sommeil", "amaigrissement")):
+        return "« Avez-vous constaté une perte de poids involontaire, une baisse d'appétit ou une fatigue inhabituelle récemment ? »"
+    if any(k in low for k in ("palpitation", "syncope", "malaise", "vertige", "lipothymie", "choc", "hypotension")):
+        return "« Avez-vous ressenti des palpitations, des étourdissements ou un malaise avec impression de perte de connaissance ? »"
+    if any(k in low for k in ("saignement", "hemorragie", "hematurie", "melena", "hematemese", "rectorragie", "epistaxis")):
+        return "« Avez-vous observé un saignement inhabituel, du sang dans les selles ou des urines foncées récemment ? »"
+    if any(k in low for k in ("faiblesse", "paralysie", "paresthesie", "fourmillement", "confusion", "diplopie", "visuel", "aphasie", "convulsion")):
+        return "« Avez-vous remarqué une faiblesse musculaire, des fourmillements, un trouble de la vision ou des difficultés à parler ? »"
+    if any(k in low for k in ("nausee", "vomissement", "diarrhee", "constipation", "dysphagie", "ictere", "ballonnement")):
+        return "« Avez-vous présenté des nausées, des vomissements, un changement du transit intestinal ou une gêne à la déglutition ? »"
+    if any(k in low for k in ("eruption", "prurit", "demangeaison", "lesion", "ulcere", "oedeme", "gonflement", "rougeur", "cyanose")):
+        return "« Avez-vous remarqué une éruption cutanée, des démangeaisons, une coloration anormale de la peau ou un gonflement ? »"
+    if any(k in low for k in ("medicament", "traitement", "toxique", "alcool", "tabac", "allergie", "voyage", "antecedent", "familial", "famille")):
+        return "« Prenez-vous actuellement des médicaments ou avez-vous un antécédent personnel, familial ou de voyage en lien avec vos symptômes ? »"
+    return f"« Avez-vous remarqué d'autres manifestations inhabituelles liées à « {titre_court} », et comment évoluent-elles depuis leur apparition ? »"
 
 
 def build_fenetre_17(
@@ -748,7 +900,7 @@ def build_fenetre_17(
         expli = clean_str(w.get("explication") or "", 180)
         ctx = clean_str(w.get("contexte") or "", 130)
         k = norm_text(terme)
-        if not k or k in seen_signs or len(triplets) >= 8:
+        if not k or k in seen_signs or len(triplets) >= 8 or MOLECULAR_SKIP_RE.search(k):
             continue
         seen_signs.add(k)
         triplets.append({
@@ -757,8 +909,8 @@ def build_fenetre_17(
             "signe": terme,
             "question_patient": build_question_from_sign(terme, titre),
             "mecanisme": expli,
-            "justification": ctx or f"Explore « {terme} » ({titre}).",
-            "valeur_semiologique": "Mécanisme physiopathologique clé.",
+            "justification": ctx or f"Cette question explore « {terme} » dans le contexte de {titre}.",
+            "valeur_semiologique": "Ce repère explique un mécanisme physiopathologique clé de la situation.",
             "piege": "",
             "presentation": "atypique" if any(x in norm_text(expli) for x in ("atypique", "fruste", "silencieu", "piege")) else "typique",
         })
@@ -866,11 +1018,11 @@ def build_fenetre_17(
                 continue
             seen_rf.add(k)
             diag = clean_str(row[2] if len(row) > 2 else row[0], 180)
-            cond = clean_str(row[3] if len(row) > 3 else "Évaluation urgente ABCDE et orientation immédiate.", 200)
+            cond = clean_str(row[3] if len(row) > 3 else "L'équipe réalise une évaluation urgente ABCDE et organise une orientation immédiate.", 200)
             red_flags.append({
                 "signe": signe,
                 "question_patient": build_question_from_sign(signe, titre),
-                "justification": f"Exclure en priorité : {diag}",
+                "justification": f"Le clinicien écarte en priorité cette urgence ou ce diagnostic grave : {diag}.",
                 "conduite_immediate": cond,
             })
 
@@ -886,7 +1038,7 @@ def build_fenetre_17(
             "signe": short,
             "question_patient": build_question_from_sign(short, titre),
             "justification": pc,
-            "conduite_immediate": "Évaluation immédiate ABCDE, constantes vitales et escalade urgente si instabilité.",
+            "conduite_immediate": "L'équipe réalise une évaluation immédiate ABCDE, contrôle les constantes vitales et déclenche une escalade urgente si le patient devient instable.",
         })
 
     # Synthèse des syndromes (Sections 4, 7, 8)
@@ -911,8 +1063,8 @@ def build_fenetre_17(
         "nom_syndrome": f"Synthèse syndromique — {titre}",
         "signes_positifs": (p4[:3] + p7[:2])[:4] or [first_sentences(section_text(sec4), 1, 200)],
         "signes_negatifs_pertinents": [
-            f"Absence de signe de détresse vitale immédiate ({red_flags[0]['signe']})" if red_flags else "Absence de drapeau rouge vital à l'anamnèse",
-            f"Absence d'argument prioritaire pour {dd_hyps[1]['diagnostic']}" if len(dd_hyps) > 1 else "Exclusion des diagnostics différentiels urgents",
+            f"Le patient ne rapporte aucun signe de détresse vitale immédiate ({red_flags[0]['signe']})." if red_flags else "L'anamnèse ne révèle aucun drapeau rouge vital immédiat.",
+            f"Le tableau clinique n'apporte aucun argument prioritaire pour {dd_hyps[1]['diagnostic']}." if len(dd_hyps) > 1 else "L'anamnèse écarte les principaux diagnostics différentiels urgents.",
         ],
         "hypotheses_hierarchisees": dd_hyps,
         "note_transition_paraclinique": f"Cette synthèse syndromique ({meta.get('cim') or 'EFMH'}) guide la hiérarchisation raisonnée des examens complémentaires (Fenêtre #19).",
@@ -1984,17 +2136,32 @@ def main() -> int:
             "nb_fiches": len(shard_fiches),
             "fiches": shard_fiches,
         }
-        out_path = OUTPUT_DIR / f"{code}.json"
-        payload = json.dumps(shard, ensure_ascii=False, separators=(",", ":"))
-        out_path.write_text(payload, encoding="utf-8")
-        return code, len(shard_fiches), len(payload.encode("utf-8")), local_stats
+        return code, shard, local_stats
 
+    shards_all: List[Tuple[str, Dict[str, Any]]] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
-        for _, nf, nb, lstats in ex.map(process_ssp, sorted(ssp_dirs.keys())):
+        for code, shard, lstats in ex.map(process_ssp, sorted(ssp_dirs.keys())):
+            shards_all.append((code, shard))
             total_ssp += 1
-            total_fiches += nf
-            total_bytes += nb
+            total_fiches += shard["nb_fiches"]
             stats.update(lstats)
+
+    print(f"  [Phase 1] {total_ssp} shards assemblés ({total_fiches} fiches) en {time.time()-t0:.1f}s. Validation verbale spaCy par lots...")
+    uniq_phrases: Set[str] = set()
+    for _, sh in shards_all:
+        collecter_textes_prose(sh["fiches"], uniq_phrases)
+    uniq_list = list(uniq_phrases)
+    print(f"  [Phase 2] {len(uniq_list)} phrases uniques à analyser via spaCy nlp.pipe(batch_size=512)...")
+    phrase_ok: Dict[str, bool] = {}
+    for ph, doc in zip(uniq_list, _VP_NLP.pipe(uniq_list, batch_size=512)):
+        phrase_ok[ph] = _vp.a_verbe_conjugue(doc)
+    print(f"  [Phase 3] Normalisation verbale et écriture des {total_ssp} shards JSON...")
+    for code, sh in shards_all:
+        appliquer_prose_validee(sh["fiches"], phrase_ok)
+        out_path = OUTPUT_DIR / f"{code}.json"
+        payload = json.dumps(sh, ensure_ascii=False, separators=(",", ":"))
+        out_path.write_text(payload, encoding="utf-8")
+        total_bytes += len(payload.encode("utf-8"))
 
     dt = time.time() - t0
     print(
