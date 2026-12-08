@@ -124,6 +124,12 @@ Script rejouable : `R_CORRECTIONS_20261208/lot4_phaseB.py` (+ `lot4_lib.py`), de
   - FT9-085 : « aspirine » remplacée par « acide acétylsalicylique » (règle 67).
   - 22 items A_RELIRE à score ≥ 0,48 (noeud < 0,30), max FT9-001 0,608.
 
+### A7. Lot 5 (après `RE_CONTRE_AUDIT_INDEPENDANT.md`, sha256 4ebf8c1d…)
+- Périmètre : G/tour9 vague01–05 (25 items) et F/tour9 (100 items : 10 réorientés, 4 doses ajoutées, 1 voisin changé, 4 noeuds, 98 rappels 2 réécrits). Sauvegardes `avant_corrections_20261208f_*` à côté de chaque fichier. Scripts rejouables : `R_CORRECTIONS_20261208/lot5_G.py`, `lot5_F.py`, `lot5_rappels.py`, `lot5_voisins.py` ; détail dans `RAPPORT_5.md`.
+- Doses ajoutées : GT9-024 (dexaméthasone 16 mg/j, NICE NG234), GT9-027 (HC 100 mg IV puis 200 mg/24 h ; desmopressine 1–4 µg IV), GT9-081 (valaciclovir 1000 mg 3×/j 7 j), FT9-033 (B12 1000 µg IM), FT9-085 (AAS 100 mg/j), FT9-089 (HC 10–15 mg/m²/j, fludrocortisone), FT9-092 (ulipristal 30 mg), FT9-095 (esmolol 500 µg/kg puis 50–300 µg/kg/min), FT9-097 (tamsulosine 400 µg/j).
+- Points de vigilance : PEP 30 jours (CFIST 2025, l'ancien texte disait 28) ; GT9-069 (12,6 mmol/l, insuline différée si K⁺ < 3,3, iSGLT2 nuancé) ; GT9-073 (AASM 2024) ; FT9-004 motif +--+ conservé ; FT9-015 et FT9-004 : noeud `traitement` (suit le nouveau contenu, pas la valeur m3 proposée) ; tériparatide et fidaxomicine soumis à limitation LS.
+- Voisins de banque hors branche (FT11-016, FT11-098, FT7-083, GT8-080, OT13-062 : noeud corrigé) : fichiers présents seulement sur la box, non poussés.
+
 ## B. Points à vérifier (rejeu indépendant, sans reprendre les chiffres de l'auteur)
 
 1. **Intégrité** : sha256 des fichiers ci-dessus ; diff item par item entre sauvegarde et état final : seuls les items déclarés changent ; ids, ordre, lettre de clé (`correct`), `ssp`, `caracteristiques`, `sequence`, `media` inchangés ; pour la migration, tout sauf `rappels` identique et pour chaque rappel `terme`, `survol`, `sources` identiques.
@@ -146,6 +152,8 @@ Script rejouable : `R_CORRECTIONS_20261208/lot4_phaseB.py` (+ `lot4_lib.py`), de
 
 10. **Lot 4, phase B** : diff item par item avec `F/tour9/avant_corrections_20261208e_qcm.json` (`correct`, format, `reponse_attendue` inchangés) ; fond des 31 items réécrits contre la sauvegarde (aucune donnée décisive perdue ou changée) ; anti-clone avec et sans `G/tour11` ; `verifier_items` ; `controle_75` (0 erreur de schéma, rien de nouveau) ; ratio et clé la plus longue ; voisins LM ; pourquoi_pas et plus_fausse ; séquence FT9-079/080 ; qualité des 98 rappels dérivés.
 
+11. **Lot 5** : diff item par item avec les sauvegardes `…20261208f_*` (`correct` et format inchangés) ; doses contre les sources citées (`sources/EXTRAITS.md`, section lot 5) ; anti-clone avec et sans `G/tour11` (GT9-024 et GT9-071 < 0,48 ; 0 BLOQUANT) ; les 10 réorientés F/tour9 n'ont plus de vrai doublon pédagogique ; aucun rappel 2 ne dévoile la clé ; `verifier_items` 0 ; `controle_75` rien de nouveau ; ratio, clé la plus longue, pourquoi_pas, plus_fausse, enum `noeud`.
+
 ## C. Réserves déjà connues (ne pas les compter comme nouvelles)
 - Anti-clone : les 30 items de A4 sont corrigés (tour11 exclu) ; hors périmètre, aucun autre item de G/tour9 n'est ≥ 0,48 au 08.12.2026 16:16 (tour11 présent ou non), mais le résultat dépend des fichiers voisins et doit être relancé avant publication. 26 items du lot 3 sont à A_RELIRE (0,40–0,48).
 - `controle_75` : nombreuses erreurs de caractéristiques déclarées sur les autres items de G/tour9 (non modifiés), présentes avant ces corrections ; erreurs de schéma `noeud` (GT9-085, -087, -090, -091) sur vague05 non corrigées.
@@ -153,4 +161,4 @@ Script rejouable : `R_CORRECTIONS_20261208/lot4_phaseB.py` (+ `lot4_lib.py`), de
 - Seules les sources lues sont des pages publiques ; textes intégraux AIPS, SSGO, LUKS, KSW, RCOG, Onkopedia conservés en local uniquement.
 
 ## D. Livrable attendu
-Un fichier signé `CONTRE_AUDIT_INDEPENDANT.md` dans ce dossier (pour le re-contre-audit du lot 4 : `RE_CONTRE_AUDIT_INDEPENDANT.md`, sans écraser le premier) : verdict (CONFORME / CONFORME AVEC RÉSERVES / NON CONFORME), un tableau écart par écart avec la méthode de rejeu, le nom de l'auditeur et son indépendance vis-à-vis de l'auteur, le sha256 du fichier. Ne pas modifier les fichiers audités : toute correction passe par un nouveau lot.
+Un fichier signé `CONTRE_AUDIT_INDEPENDANT.md` dans ce dossier (pour le re-contre-audit du lot 4 : `RE_CONTRE_AUDIT_INDEPENDANT.md` ; pour le lot 5 : `RE2_CONTRE_AUDIT_INDEPENDANT.md` ; sans écraser les précédents) : verdict (CONFORME / CONFORME AVEC RÉSERVES / NON CONFORME), un tableau écart par écart avec la méthode de rejeu, le nom de l'auditeur et son indépendance vis-à-vis de l'auteur, le sha256 du fichier. Ne pas modifier les fichiers audités : toute correction passe par un nouveau lot.

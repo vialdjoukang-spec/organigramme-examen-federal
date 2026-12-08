@@ -57,3 +57,59 @@
 - « ab 37. SSW »
 - « Geburtseinleitung individuell ab 34+0 SSW mit der Patientin besprochen werden »
 - « Moderate ICP: eine Entbindung (z.B. Einleitung) in der 38. SSW empfohlen (CAVE Komorbiditäten wie PE, Gestationsdiabetes) »
+
+# Lot 5 (08.12.2026) — extraits courts ; textes complets sur la box : /workspace/Leona__Reprise_QCM/corrections_20261208/sources_lot5/
+
+## CFIST/OFSP, PEP VIH, recommandation du 07.11.2025 (FT9-092)
+- « L'objectif est d'administrer la première dose dans les quatre heures » ; « au-delà de 48 heures, la PEP VIH devient superflue »
+- « La durée recommandée de la PEP VIH est de 30 jours » ; « Dolutégravir 50 mg 1x/j, emtricitabine 200 mg/ténofovir disoproxil (fumarate) 245 mg 1x/j » ; « Recommandée en cas de viol »
+
+## AIPS ulipristal [ellaOne 30 mg] (FT9-092)
+- « Le traitement consiste à prendre un comprimé par voie orale le plus tôt possible, et au plus tard 120 heures (5 jours) après un rapport sexuel non protégé »
+
+## AIPS desmopressine injectable [Minirin] (GT9-027)
+- « Adultes: 1 à 4 µg de desmopressine acétate (0,25 à 1,0 ml) 1 à 2 fois par jour » ; « Si des signes de rétention d'eau/d'hyponatrémie apparaissent, le traitement doit être interrompu »
+
+## Ducor et al., Rev Med Suisse 2022 ; NICE NG243 (GT9-027)
+- « Lors d'une suspicion d'IS aiguë, le traitement par hydrocortisone 100 mg IV doit être administré dans les meilleurs délais sans attendre la confirmation biologique »
+- « give 200 mg intravenous hydrocortisone over 24 hours or 50 mg intramuscular or intravenous hydrocortisone 4 times a day »
+
+## NICE NG234 ; HUG aide-mémoire compression médullaire (GT9-024)
+- 1.8.1 « Offer 16 mg of oral dexamethasone (or equivalent parenteral dose) as soon as possible » ; « continue 16 mg […] daily for people awaiting surgery or radiotherapy » ; « reduce the dose gradually until stopped »
+- 1.10.4 « Offer urgent radiotherapy […] to people with MSCC that is not suitable for spinal surgery » ; 1.11.3 « Offer surgical intervention intended to halt or reverse neurological decline as soon as possible »
+- HUG : « 8 à 16mg de dexaméthasone/24h PO/SC/IV »
+
+## AIPS sotalol [Sotalol-Mepha] (GT9-071)
+- « Il est nécessaire de réduire la dose dans l'insuffisance rénale, car le sotalol est éliminé essentiellement par les reins » ; « 10 à 30 ml/min, il est recommandé de réduire la posologie à un quart »
+- « Il semblerait que le risque de «torsade de pointes» soit plus élevé chez les femmes »
+
+## AIPS valaciclovir [Valtrex] (GT9-081)
+- « Traitement du zona (y compris ophtalmique): 1000 mg de [Valtrex] 3 fois par jour pendant 7 jours » ; « au plus tard dans les 72 heures » ; 30 à 49 ml/minute : « 1000 mg 2 fois par jour »
+
+## AASM 2024 (Winkelman, J Clin Sleep Med 2025) (GT9-073)
+- « the AASM recommends the use of IV ferric carboxymaltose […] in patients with ferritin < 100 ng/ml or transferrin saturation < 20% (Strong recommendation, moderate certainty of evidence) »
+
+## Endocrine Society 2018, CAH (FT9-089)
+- Tableau 2 : hydrocortisone 10–15 mg/m²/j en 3 prises ; fludrocortisone 0,05–0,2 mg/j ; NaCl 1–2 g/j (17–34 mEq/j) chez le nourrisson
+- Tableau 4 : HC 25 mg parentérale (nourrisson), puis « one-quarter of the initial parenteral HC dose » toutes les 6 h
+
+## SVGO 2020 (Swiss Med Wkly 2020;150:w20352) ; AIPS tériparatide [Forsteo] (FT9-015)
+- « In patients at imminent / very high risk with a vertebral fracture, teriparatide for 18–24 months is recommended […] followed by an anti-resorptive »
+- « La dose recommandée est de 20 microgrammes par jour » ; « une durée de traitement maximale de 24 mois est recommandée »
+
+## ISHAM 2024 (Eur Respir J) (FT9-001)
+- « low-to-moderate dose (0.5 mg·kg−1·day−1 for 2–4 weeks, tapered and completed over 4 months) of oral prednisolone » ; « We do not recommend using biological agents as first-line therapy for acute ABPA »
+
+## Paris et al., Pract Neurol 2023 (FT9-035)
+- « alternate daily intramuscular injections of 1 mg hydroxocobalamin without delay, continued for at least 2 weeks » ; « serum B12 concentrations are often within the reference range »
+
+## SSP/SSN 2011 ; AIPS phytoménadione [Konakion MM paediatric] (FT9-045)
+- « Une dose de 2 mg de Konakion MM par voie orale est recommandée à l'âge de 4 heures, de 4 jours et de 4 semaines »
+- « Chez les nourrissons nourris exclusivement au lait maternisé, la troisième dose orale peut être supprimée » ; traitement : « Dose initiale 1 mg par voie i.v. »
+
+## Onkopedia PV (FT9-085) ; AIPS esmolol [Brevibloc] et ESC 2024 (FT9-095) ; AIPS tamsulosine (FT9-097)
+- « niedrig dosierter Acetylsalizylsäure (ASS). Die übliche Dosis beträgt 100 mg/Tag »
+- « 500 µg/kg/min über 1 Minute, gefolgt von einer Erhaltungsdosis von 50 – 100 µg/kg/min […] bis zu 300 µg/kg/min » ; ESC : « Intravenous BBs (e.g. labetalol or esmolol) are recommended as first-line agents » ; « Titrate to heart rate ≤60 b.p.m. »
+- « 1 comprimé retard contient: 400 µg de chlorhydrate de tamsulosine » ; « Avaler 1 comprimé retard par jour »
+
+## Sources non rouvertes ce jour (citées d'après résumés ou recherches) : ESCMID 2021 (C. difficile), KDIGO 2022 (diabète et MRC), IMWG 2014, BSH 2020 (G6PD), Patchell 2005, Müller 2019, mediX B12 (citation reprise de GT9-054).
