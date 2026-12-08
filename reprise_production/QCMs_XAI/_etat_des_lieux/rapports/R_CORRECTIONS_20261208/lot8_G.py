@@ -123,11 +123,21 @@ for _k, _f in _SPEC2.items():
         _a = SPEC[_k]; SPEC[_k] = (lambda a, b: (lambda it: (a(it), b(it))))(_a, _f)
     else: SPEC[_k] = _f
 
+# Caractéristique universelle 67 (controle_75) : pas de nom de marque de la liste MARQUES dans les textes notés ; la marque reste dans la source.
+import re as _re
+def sans_marques67(it):
+    pat = _re.compile(r" ?\[(Concor|Keppra|Dafalgan|Pantozol|Epipen)\]")
+    c = it["correction"]
+    for k, v in list(c.items()):
+        if isinstance(v, str): c[k] = pat.sub("", v)
+        elif k == "pourquoi_pas": c[k] = {a: pat.sub("", b) for a, b in v.items()}
+    for o in it.get("options", []): o["texte"] = pat.sub("", o["texte"])
+
 def fn_for(num):
     def fn(it):
         if num in SPEC: SPEC[num](it)
         if num in R2: set_rappel(it, 1, rap(*R2[num]))
-        purge_internes(it); finaliser_sources(it)
+        sans_marques67(it); purge_internes(it); finaliser_sources(it)
         fix63(it); normaliser_courtes(it)
     return fn
 
