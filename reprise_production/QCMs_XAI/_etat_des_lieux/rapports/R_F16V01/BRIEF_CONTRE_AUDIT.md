@@ -22,3 +22,7 @@ Ne rien publier ni pousser.
 ## Contre-audit ciblé v3 (08.12.2026, 18:10, heure de Zurich)
 
 Fichier v3 : sha256 3601fabd86d57f5514be9bfe56c3c4f60e510bd37f371974009e0c08990c34d5. Rapport : RAPPORT.md, sha256 c364de894ed65e6a3240f1235459db40bbcc59ab568616b5ef6f5a777927af2c (section « Corrections après CONTRE_AUDIT_V2 »). À revérifier : FT16-009 (majeur), FT16-003, 013, 017, 002, 020. Contrôles transversaux : absence de marque, citations verbatim, anti-clone contre la banque à jour. Ne rien merger.
+
+## Contre-audit ciblé v4 (08.12.2026, 18:02, heure de Zurich)
+
+Fichier v4 : sha256 ed0c744937bca3f131429f47b889f90315f9c951cf533ed553e37e506146df0a. Rapport : RAPPORT.md, sha256 c84b126fd93d1f1273d0293db3f9ec51fceeb4689e33f27cae5690925668d237 (section « Corrections après CONTRE_AUDIT_V3 »). À revérifier : les 7 mineurs du CONTRE_AUDIT_V3 (FT16-009 ×3, FT16-003, FT16-013 ×2, FT16-017). Contrôles transversaux : citations verbatim, marques, anti-clone contre la banque à jour. Ne rien merger.

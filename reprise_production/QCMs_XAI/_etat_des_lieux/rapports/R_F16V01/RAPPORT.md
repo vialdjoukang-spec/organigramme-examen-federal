@@ -1,8 +1,26 @@
 # Rapport — F tour16 vague01 (FT16-001 à 020)
 
-- Fichier : `F/tour16/vague01_qcm.json` — sha256 `3601fabd86d57f5514be9bfe56c3c4f60e510bd37f371974009e0c08990c34d5` (v3, corrigée après CONTRE_AUDIT_V2 ; v2 `1ad81765…` sauvegardée dans `sauvegarde_20261208_1735/` ; v1 dans `sauvegarde_20261208_1705/`) (v2, corrigée après contre-audit ; v1 `54cccc7d…0037` sauvegardée dans `sauvegarde_20261208_1705/`)
-- Rédigé le 08.12.2026, 16:52 ; corrigé le 08.12.2026, 17:22 puis 18:10 (heure de Zurich). Contre-audit v1 : `CA_F16V01/CONTRE_AUDIT.md` (bloquant). v3 non contre-auditée (contre-audit v2 : VALIDÉ AVEC RÉSERVES). Non publiée ; poussée sur la branche `qcm-g11v01-f16v01-20261208` (PR normale vers `reprise-production-20261207`, sans fusion).
+- Fichier : `F/tour16/vague01_qcm.json` — sha256 `ed0c744937bca3f131429f47b889f90315f9c951cf533ed553e37e506146df0a` (v4, corrigée après CONTRE_AUDIT_V3 ; v3 `3601fabd…` sauvegardée dans `sauvegarde_20261208_1800/` ; v2 `1ad81765…` sauvegardée dans `sauvegarde_20261208_1735/` ; v1 dans `sauvegarde_20261208_1705/`) (v2, corrigée après contre-audit ; v1 `54cccc7d…0037` sauvegardée dans `sauvegarde_20261208_1705/`)
+- Rédigé le 08.12.2026, 16:52 ; corrigé le 08.12.2026, 17:22, 17:42 puis 18:02 (heure de Zurich). Contre-audit v1 : `CA_F16V01/CONTRE_AUDIT.md` (bloquant). v4 non contre-auditée (contre-audit v3 : VALIDÉ AVEC RÉSERVES, 7 mineurs). Non publiée ; poussée sur la branche `qcm-g11v01-f16v01-20261208` (PR normale vers `reprise-production-20261207`, sans fusion).
 - Construction : `build_f16_p1.py`, `build_f16_p2.py`, puis remplacements `build_f16_p3.py` (anti-clone v1 : 12 BLOQUANT) et `build_f16_p4.py` (contre-audit) ; agrégateur `items_f16.py` ; assembleur `/workspace/Leona__Reprise_QCM/outils/assembler.py`.
+
+## Corrections après CONTRE_AUDIT_V3 (08.12.2026, 18:02) — verdict « VALIDÉ AVEC RÉSERVES », 7 mineurs, sha 7801e311…
+
+Sauvegarde préalable : `sauvegarde_20261208_1800/`. Construction : `build_f16_p6.py` (importé par `items_f16.py`). G11 validé par le contre-audit v3, non modifié.
+
+| id | écart | correction |
+|---|---|---|
+| FT16-009 | m-F1 seuil « DFGe < 45 » attribué à l'AIPS | seuil supprimé : « éviter le potassium à libération prolongée, dont l'AIPS cite l'insuffisance rénale parmi les contre-indications, sans seuil chiffré de DFGe ; à DFGe 50, dose prudente et surveillance rapprochée ». |
+| FT16-009 | m-F2 deux seuils de kaliémie (5,0 et 4,5) | un seul seuil : « arrêt du potassium si la kaliémie atteint 5,0 mmol/l (limite supérieure de la normale selon l'AIPS : 3,5–5 mmol/l) », citation AIPS ajoutée ; « en 2 à 4 prises » retiré (l'AIPS ne l'exige qu'au-delà de 30 mmol/j). |
+| FT16-009 | lecture_examen « insuffisance rénale » | « Acétazolamide, fonction rénale modérément réduite (DFGe 50), acidose hyperchlorémique avec hypokaliémie : arrêter l'acétazolamide. » |
+| FT16-003 | m-F3 Table 30 absente ; « seuil ≥ 2 » attribué au tableau 30 | diaporama officiel ESC 2024 ajouté (`sources/esc2024_af_diaporama.txt`, copie SlideShare du diaporama officiel) ; 2 citations : « Oral anticoagulation is recommended in patients with atrial flutter at elevated thromboembolic risk… » et « A CHA2DS2-VA score of 2 or more is recommended as an indicator of elevated thromboembolic risk… ». PJ : « elle est à risque thromboembolique élevé : l'ESC 2024 recommande l'anticoagulation orale dans le flutter à risque thromboembolique élevé (diaporama officiel, tableau 30, classe I B) ; pour la fibrillation atriale, un CHA₂DS₂-VA ≥ 2 définit ce risque (§ 6) ». |
+| FT16-013 | m-F4 lecture_examen PA 224/122 | « PA 204/112 ». |
+| FT16-013 | m-F5 source 2015 dépassée | Hemphill 2015 retiré des sources ; Greenberg 2022 (Stroke 2022, doi:10.1161/STR.0000000000000407) ajouté via le diaporama AHA Clinical Update (`sources/aha_ich_2022_greenberg.txt`, 3 citations : CT ou IRM rapide, classe 1 ; baisse de la PAS à 140 mmHg, plage 130–150, 2b ; forme volumineuse ou sévère, 2b). Conduite : « cible de PAS 140 mmHg (plage 130–150), sans descendre sous 130 mmHg … classe cette baisse en 2b pour une hémorragie légère à modérée … ; ici GCS 5, forme sévère, où la sécurité et l'efficacité d'une baisse intensive ne sont pas bien établies ». |
+| FT16-017 | m-F6 « DFGe > 90 » faux | « DFGe ≈ 88 ml/min/1,73 m² (CKD-EPI 2021) » (recalculé : 87,7). |
+
+Contrôles (08.12.2026, 18:02, banque à jour) : assembleur 0 erreur (citations verbatim comprises) ; ratio clé/distracteur max 1,13 (FT16-003) ; lettres DAECABCEDBADE ; K′ positions [4,3,3,4] ; verifier_items 0 signalement ; controle_75 0 erreur de règle (avertissement « jsonschema absent » seul) ; marques et villes 0 ; anti-clone 0 BLOQUANT, 9 A_RELIRE, max 0,489 (FT16-004 / OT2-039, nœud 0,09).
+
+Réserves restantes : les copies du diaporama ESC 2024 (SlideShare) et du diaporama AHA (AHA Clinical Update, adapté de Greenberg 2022) sont des diaporamas, pas le texte intégral des recommandations ; la formulation 2b est celle du diaporama AHA. FT16-009 : le seuil d'arrêt K⁺ 5,0 est la limite supérieure de la normale de l'AIPS, pas une consigne d'arrêt explicite.
 
 ## Corrections après CONTRE_AUDIT_V2 (08.12.2026, 18:10) — verdict « VALIDÉ AVEC RÉSERVES », sha befbff73…
 
