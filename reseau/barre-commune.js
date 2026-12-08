@@ -4,6 +4,8 @@
    Les onglets viennent de registre.json (même dossier) ; la liste ci-dessous sert de secours hors ligne.
    NB : « Pentade » pointe vers la plateforme live jeux/pentade/ (5 espaces + Corps 3D). */
 (function () {
+  const SCRIPT = document.currentScript;
+  const COMPACTE = !!(SCRIPT && SCRIPT.getAttribute("data-compacte") === "1");
   const ICI = (document.currentScript && document.currentScript.src) || "";
   const BASE = ICI.slice(0, ICI.lastIndexOf("/") + 1);
   const SECOURS = [
@@ -34,7 +36,12 @@
 #barre-vial a.prog:hover{transform:scale(1.08)}
 /* Défilement horizontal uniquement sur très petit mobile ; dès 780 px les 8 onglets tiennent ensemble, sans ascenseur. */
 @media (max-width:779px){#barre-vial .rang{grid-template-columns:repeat(8,104px);overflow-x:auto;scrollbar-width:thin}#barre-vial a{font-size:13px}}
-@media print{#barre-vial{display:none}}`;
+@media print{#barre-vial{display:none}}
+#barre-vial .rangc{display:none}
+#barre-vial.compacte .rangc{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;height:36px;padding:3px 8px;overflow-x:auto;scrollbar-width:none;box-sizing:border-box}
+#barre-vial.compacte .rangc a{flex:none;flex-direction:row;min-height:0;height:28px;padding:0 10px;border-radius:14px;border-width:1px;border-top-width:3px;font-size:12.5px;white-space:nowrap}
+#barre-vial.compacte .rangc button{flex:none;margin-left:auto;height:28px;min-width:34px;border-radius:14px;border:1px solid #9cb4ca;background:#fff;color:#081829;font-size:14px;font-weight:700;cursor:pointer}
+#barre-vial.compacte:not(.deplie) .rang{display:none}`;
   function actif(p) {
     const u = location.href;
     if (p.id === "ssp") return /organigramme-examen-federal|Cascade-SSP-Trees|cascades\//.test(u) && !/reseau\/(index|progres|qcm)/.test(u);
@@ -50,6 +57,16 @@
     const ICO = {ssp: "🩺", pentade: "🧬", paraclinique: "🔬", pharmacologie: "💊", transversal: "⚖️", jeu45: "🎮", qcm: "📝"};
     nav.innerHTML = `<div class="rang"><div class="cel"><a class="accueil" href="${BASE}index.html" title="Lanceur de toutes les plateformes"><span class="ico">🏠</span>Lanceur</a><a class="prog" id="barre-prog" href="${BASE}progres.html" title="Ma progression : lecture, scores QCM et conseils personnalisés" aria-label="Ma progression"><span>📈</span></a></div>` +
       liste.map(p => `<a href="${p.page}" class="${actif(p) ? "ici" : ""}" style="--c:${p.couleur || "#1357be"}" title="${(p.titre || p.onglet).replace(/"/g, "&quot;")}"><span class="ico">${p.icone || ICO[p.id] || "•"}</span><span>${p.onglet.replace(/\s*\((.+)\)/, "<small>$1</small>")}</span></a>`).join("") + `</div>`;
+    if (COMPACTE) {
+      nav.classList.add("compacte");
+      const rc = document.createElement("div"); rc.className = "rangc";
+      const mk = (href, txt, c, ici) => { const a = document.createElement("a"); a.href = href; a.textContent = txt; a.style.setProperty("--c", c); if (ici) a.className = "ici"; return a; };
+      rc.appendChild(mk(BASE + "index.html", "Lanceur", "#164678", false));
+      liste.forEach(p => rc.appendChild(mk(p.page, p.onglet.replace(/\s*\(.+\)/, ""), p.couleur || "#1357be", actif(p))));
+      const bt = document.createElement("button"); bt.type = "button"; bt.textContent = "▾"; bt.setAttribute("aria-label", "Déplier la barre complète"); bt.setAttribute("aria-expanded", "false");
+      bt.addEventListener("click", () => { const o = nav.classList.toggle("deplie"); bt.textContent = o ? "▴" : "▾"; bt.setAttribute("aria-expanded", String(o)); });
+      rc.appendChild(bt); nav.prepend(rc);
+    }
     document.body.prepend(nav);
     // Publie la hauteur réelle de la barre (--barre-h) pour que les pages calent leurs éléments sticky / hauteurs de vue dessous.
     const publierH = () => { const h = Math.ceil(nav.getBoundingClientRect().height); if (h > 0) document.documentElement.style.setProperty("--barre-h", h + "px"); };
