@@ -158,6 +158,17 @@ Script rejouable : `R_CORRECTIONS_20261208/lot4_phaseB.py` (+ `lot4_lib.py`), de
 - **Priorité 3 — autres** : FT9-038 (option B), FT9-090 (vignette), FT9-008 et FT9-075 (63), GT9-027 (« la dose »), GT9-073 (URL) ; marques retirées des textes notés (règle 67) : GT9-041, 052, 059, FT9-093.
 - Points de vigilance : classement X de l'inventaire (1227 mentions) ; doses sans extrait primaire (aspirine GT9-095, cétirizine 10 mg GT9-008) ; GT9-060 (JTA/JES au lieu d'ATA) ; mi1 non appliqué (GT9-005).
 
+### A11. Lot 9 (après `RE5_CONTRE_AUDIT_INDEPENDANT.md`, sha256 dd7cd60b…, commit 39d50264)
+- Périmètre : G/tour9 vague01, 03, 04, 05 et F/tour9 modifiés (vague02 inchangée). Sauvegardes `avant_corrections_20261208k_*` (= état du lot 8). Scripts rejouables : `R_CORRECTIONS_20261208/lot9_common.py`, `lot9_F.py`, `lot9_G.py`, `lot9_extraits.py`, `lot9_fetch.py` ; détail dans `RAPPORT_9.md` ; sources locales `sources/lot9/` ; extraits `sources/EXTRAITS.md` (section Lot 9).
+- **M1, doses ajoutées avec source verbatim** : FT9-047 (antituberculeux mg/kg ; pyridoxine 10–20 mg, notice contradictoire 50–75 mg dite), FT9-032, 040, 037, 038, 087 ; GT9-098, 060, 012, 018. Autres : FT9-034, 044, 046, 048, 058, 010, 029, 067, 024 ; GT9-078, 052, 014, 061, 056, 063, 013, 066, 092.
+- **M1, relecture** : `revue_manuelle_hors_sujet_lot9.csv` (300 phrases distinctes, 434 mentions X de champs de prescription) ; `inventaire_traitements_lot9.csv`. À contre-auditer : les 41 « D* confirmé » (la dose du même médicament figure-t-elle vraiment ailleurs dans l'item ?) et les 5 « limites ».
+- **M2** : `controle_doses_extraits.py` et sa sortie `controle_doses_extraits_lot9.txt` : 68 valeurs absentes de l'extrait et 45 items sans extrait local restent listés (non résolus).
+- **M3** : FT9-049 et FT9-050 : sulfate ferreux 200 mg (65 mg de fer) un jour sur deux ; source Tardyferon retirée de FT9-049.
+- **Marques** : 13 retirées des textes notés (règle 67) ; `controle_75` étendu (copie `controle_75_lot9.py`). Erreurs anciennes : règle 67 GT9-060, 094, 095 ; règle 24 GT9-081 ; « vrai » en Type A GT9-090, 091.
+- **R2** : GT9-068, GT9-062 (fuites de sens) ; FT9-015, 086, GT9-093 (R2 qui redisaient la clé) ; FT9-009, 031 (sans dose).
+- **Mineurs** : voir `RAPPORT_9.md` ; non corrigés : mi3 (en partie), mi4, mi12, mi17.
+- Points de vigilance : GT9-003 (limite), items à conduite sans dose dans le champ (GT9-037, 043, 054, 059, 073 ; FT9-035, 045, 033, 079) ; aspirine GT9-095 et cétirizine GT9-008 sans extrait local.
+
 ## B. Points à vérifier (rejeu indépendant, sans reprendre les chiffres de l'auteur)
 
 1. **Intégrité** : sha256 des fichiers ci-dessus ; diff item par item entre sauvegarde et état final : seuls les items déclarés changent ; ids, ordre, lettre de clé (`correct`), `ssp`, `caracteristiques`, `sequence`, `media` inchangés ; pour la migration, tout sauf `rappels` identique et pour chaque rappel `terme`, `survol`, `sources` identiques.
@@ -187,6 +198,8 @@ Script rejouable : `R_CORRECTIONS_20261208/lot4_phaseB.py` (+ `lot4_lib.py`), de
 13. **Lot 7** : diff item par item avec les sauvegardes `…20261208h_*` (`correct`, format, ids, `ssp`, `sequence`, `media` inchangés, sauf FT9-067 et GT9-045 : menu long, nouvelle clé) ; chaque dose de A9 contre ses sources (`sources/EXTRAITS.md`, section lot 7 ; `sources/lot7/`) ; reprendre la recherche des traitements sans posologie dans F9 et G9 (clé, pourquoi_juste, conduite_suisse, lecture_examen) ; lecture des 59 R1 et des 35 R2 de G9 : aucun ne doit nommer ni paraphraser la clé (critère large), références plausibles et réelles (Crossref : 53 sur 73 confirmées) ; les 6 réorientations (FT9-038, 064, 067, 090, 095, GT9-045) : plus de doublon fonctionnel avec FT10-065, FT7-015, FT8-022, FT14-054, ST22-024, ST2-013, et cohérence vignette/question/options/ssp ; anti-clone avec et sans `G/tour11` (0 BLOQUANT attendu) ; `controle_75` en diff (rien de nouveau) ; ratio, clé la plus longue, lettres de clé ; listes de menus longs.
 
 14. **Lot 8** : diff avec `…20261208j_*` ; chaque dose de A10 contre `R_CORRECTIONS_20261208/sources/EXTRAITS.md` (section Lot 8) et le fichier local cité ; échantillon des lignes X de `inventaire_traitements_lot8.csv` (justification acceptable ou non) ; relire les 45 R2 (aucun ne nomme ni ne paraphrase la clé, ni ne tranche une option) ; anti-clone avec et sans `G/tour11` ; `controle_75` en diff.
+
+15. **Lot 9** : diff avec `…20261208k_*` (`correct`, format, ids, `ssp`, `sequence`, `media` inchangés) ; chaque dose de A11 contre `sources/EXTRAITS.md` (section Lot 9) et le fichier local cité ; rejouer `controle_doses_extraits.py` et vérifier que les valeurs « retrouvées » le sont bien dans la source, pas seulement dans l'extrait ; reprendre les 41 « D* confirmé » et les 5 « limites » de `revue_manuelle_hors_sujet_lot9.csv` ; relire FT9-049/050 (une seule valeur de fer) ; relancer `controle_75` (règles 24 et 67) et chercher d'autres marques dans les textes notés.
 
 ## C. Réserves déjà connues (ne pas les compter comme nouvelles)
 - Anti-clone : les 30 items de A4 sont corrigés (tour11 exclu) ; hors périmètre, aucun autre item de G/tour9 n'est ≥ 0,48 au 08.12.2026 16:16 (tour11 présent ou non), mais le résultat dépend des fichiers voisins et doit être relancé avant publication. 26 items du lot 3 sont à A_RELIRE (0,40–0,48).
