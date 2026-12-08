@@ -27,6 +27,7 @@ IMAGERIE_INDEX_JSON = os.path.join(BASE_DIR, "imagerie_ssp_index.json")
 CONSTRUIRE_PY = os.path.join(os.path.dirname(BASE_DIR), "construire_cours_audites.py")
 REPO_ROOT = os.path.dirname(os.path.dirname(BASE_DIR))
 CATALOG_248_JSON = os.path.join(REPO_ROOT, "Plateforme_Lecture_Révision", "03_Cours_SSP_Examen", "CATALOG_248.json")
+COURS_INDIV_HTML = os.path.join(REPO_ROOT, "Plateforme_Lecture_Révision", "03_Cours_SSP_Examen", "cours_ssp_individuel.html")
 MASTER_SSP_DIR = r"c:\Users\viald\OneDrive\Documents\1_Master_EFMH_Situations_Starting_Point"
 
 
@@ -67,6 +68,32 @@ def check_lecteur_html() -> None:
         tmp_js = tf.name
     try:
         run_node_check(tmp_js, "lecteur.html (<script> inline extrait)")
+    finally:
+        if os.path.exists(tmp_js):
+            os.remove(tmp_js)
+
+
+def check_cours_individuel_html() -> None:
+    assert os.path.exists(COURS_INDIV_HTML), f"Fichier manquant : {COURS_INDIV_HTML}"
+    with open(COURS_INDIV_HTML, encoding="utf-8") as f:
+        html = f.read()
+
+    for marker in (
+        "Atkinson Hyperlegible Next",
+        "FENETRES_CLINIQUES_BASE_URL",
+        "fenetres-cliniques.js",
+        "FenetresCliniques.monter(d, dd)",
+    ):
+        assert marker in html, f"Marqueur obligatoire manquant dans cours_ssp_individuel.html : {marker}"
+
+    scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, flags=re.S | re.I)
+    assert len(scripts) >= 1, "Aucun <script> inline trouvé dans cours_ssp_individuel.html"
+
+    with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+        tf.write("\n;\n".join(scripts))
+        tmp_js = tf.name
+    try:
+        run_node_check(tmp_js, "cours_ssp_individuel.html (<script> inline extrait)")
     finally:
         if os.path.exists(tmp_js):
             os.remove(tmp_js)
@@ -113,7 +140,8 @@ def check_json_files() -> None:
     with open(CONSTRUIRE_PY, encoding="utf-8") as f:
         c_src = f.read()
     assert '"imagerie_ssp_index.json"' in c_src, "imagerie_ssp_index.json absent de construire_cours_audites.py"
-    print("[OK] construire_cours_audites.py publie imagerie_ssp_index.json")
+    assert '"fenetres_ssp"' in c_src and '"media_clinique_fenetres"' in c_src, "fenetres_ssp / media_clinique_fenetres absents de construire_cours_audites.py"
+    print("[OK] construire_cours_audites.py publie imagerie_ssp_index.json + fenetres_ssp/ + media_clinique_fenetres/")
 
     if os.path.exists(CATALOG_248_JSON):
         cat = json.load(open(CATALOG_248_JSON, encoding="utf-8"))
@@ -305,15 +333,25 @@ assert(mDemo.pec._source === 'natif', 'pec doit etre natif');
 
 const hAnamn = FC.renderAnamneseModal(mDemo.anamnese);
 assert(hAnamn.includes('role="tablist"'), 'Anamnese tablist manquant');
+assert((hAnamn.match(/role="tab"/g) || []).length === 4, 'Anamnese v2 doit avoir 4 onglets symetriques');
 assert(/«[^»]+\?\s*»/.test(hAnamn), 'Question patient ECOS manquante');
+assert(hAnamn.includes('Variante atypique') && hAnamn.includes('Gériatrie'), 'Onglet 2 formes atypiques/terrains manquant');
 assert(hAnamn.includes('Syndrome de condensation'), 'Synthese syndromique manquante');
+assert(!/<(i|em|svg)[\s>]/i.test(hAnamn), 'Balise interdite dans #17');
 
 const hIppa = FC.renderIPPAModal(mDemo.ippa);
 assert((hIppa.match(/role="tab"/g) || []).length === 5, 'IPPA doit avoir 5 onglets symetriques');
 assert(hIppa.includes('1. Inspection') && hIppa.includes('5. Manœuvres spéciales'), 'Labels IPPA incomplets');
+assert(hIppa.includes('data-fc-zoom') && hIppa.includes('fc-galerie-grid'), 'Galerie multi-cliches + lightbox #18 manquante');
+assert(!/<(i|em|svg)[\s>]/i.test(hIppa), 'Balise interdite dans #18');
 
 const hBut = FC.renderBilanParButModal(mDemo.explorations);
 assert(hBut.includes('1re intention') && hBut.includes('Gold standard') && hBut.includes('2e intention'), 'Hierarchie diagnostique incomplete');
+
+const hMod6 = FC.renderExplorationsModalitesV2Modal(mDemo.explorations);
+assert((hMod6.match(/role="tab"/g) || []).length === 6, '#19 v2 doit avoir 6 onglets de modalites symetriques');
+assert(hMod6.includes('Biologie sanguine') && hMod6.includes('Liquide pleural') && hMod6.includes('TEP-FDG') && hMod6.includes('Bronchoscopie') && hMod6.includes('ECG 12') && hMod6.includes('LAGH'), '#19 v2 6 domaines incomplets');
+assert(!/<(i|em|svg)[\s>]/i.test(hMod6), 'Balise interdite dans #19 v2 6 modalites');
 
 const mods = mDemo.explorations.fenetres_modalites;
 assert(mods.length === 3, 'Demo doit contenir 3 modalites (fonctionnel, biologie, imagerie)');
@@ -334,9 +372,40 @@ const hPec = FC.renderPECModal(mDemo.pec, 'DEMO_S48');
 assert((hPec.match(/role="tab"/g) || []).length === 5, 'PEC globale doit avoir 5 onglets');
 assert(hPec.includes('Buts majeurs du traitement'), 'Buts majeurs en tete manquants');
 assert(hPec.includes('OPAS') && hPec.includes('Spitex') && hPec.includes('OAC'), 'Ancrages suisses CH manquants');
+assert(hPec.includes('data-fc-disc-filter') && hPec.includes('data-fc-freq-filter') && hPec.includes('rare_haut_rendement'), 'Tableau filtrable 19 disciplines A->S manquant dans #20');
 assert(hPec.includes('type="checkbox"'), 'Checklist interactive de sortie manquante');
+assert(!/<(i|em|svg)[\s>]/i.test(hPec), 'Balise interdite dans #20');
 
-console.log('[OK] Mode natif sample_fenetres_demo.json : 100% des assertions #17-#20 passees');
+// 1b) Test shard lazy-loaded v2 (setShardCache + resolveMediaUrl)
+FC.setShardCache('G1', {
+  schema: 'efmh-fenetres-ssp-v2',
+  code: 'G1',
+  fiches: {
+    Phase_A: {
+      anamnese_syndromes: {
+        triplets_questions: [{ signe: 'Asthénie', question_patient: '« Depuis quand ressentez-vous cette fatigue ? »', mecanisme: 'Test shard v2', justification: 'Orientation' }],
+        variantes_atypiques_terrains: [{ terrain: 'Pédiatrie', presentation_atypique: 'Irritabilité', piege_raisonnement: 'Banalisation', element_discriminant: 'Cassure pondérale', mecanisme: 'Métabolique' }]
+      },
+      examen_physique_ippa: {
+        onglets: {
+          inspection: {
+            position_patient: 'Assis',
+            signes_positifs_negatifs: [{ signe: 'Pâleur conjonctivale', type: 'positif' }],
+            galerie_lesions: [{ url: './media_clinique_fenetres/test_ia.png', titre_signe: 'Pâleur', source_type: 'ia_photorealiste' }]
+          }
+        }
+      }
+    }
+  }
+});
+const mShard = FC.preparerModele({ meta: { code_profiles: 'G1', titre: 'Fatigue' }, sections: [] }, { id: 'Phase_A' });
+assert(mShard.anamnese._source === 'shard_v2', 'Shard v2 non charge pour anamnese');
+assert(mShard.ippa._source === 'shard_v2', 'Shard v2 non charge pour ippa');
+const hShardIppa = FC.renderIPPAModal(mShard.ippa);
+assert(hShardIppa.includes('./media_clinique_fenetres/test_ia.png') && hShardIppa.includes('Illustration photoréaliste IA'), 'Resolution media_clinique_fenetres ou badge IA manquant');
+FC.setShardCache('G1', null);
+
+console.log('[OK] Mode natif v2 + shard v2 (sample_fenetres_demo.json) : 100% des assertions #17-#20 passees');
 
 // 2) Test mode retro-compatible (14 points) sur vraies fiches SSP auditees
 for (const fp of auditedPaths) {
@@ -375,7 +444,8 @@ for (const fp of bridgePaths) {
   assert(!/<svg[\s>]/i.test(hIppa), 'SVG interdit dans #18 pont C3<->C4: ' + fp);
   assert(!/<(i|em)[\s>]/i.test(hIppa), 'Italique <i>/<em> interdit dans #18: ' + fp);
   assert(!hIppa.includes('git:HEAD:'), 'git:HEAD: interdit dans #18: ' + fp);
-  if (hIppa.includes('fc-lesion-box') && hIppa.includes('https://raw.githubusercontent.com/')) {
+  if (hIppa.includes('fc-lesion-box') && (hIppa.includes('https://') || hIppa.includes('media_clinique_fenetres/'))) {
+    assert(!/\.svg(\?|"|')/i.test(hIppa), 'SVG interdit dans #18 pont C3<->C4: ' + fp);
     checkedLesion = true;
   }
 
@@ -387,13 +457,13 @@ for (const fp of bridgePaths) {
     assert(!hImg.includes('git:HEAD:'), 'git:HEAD: interdit dans #19: ' + fp);
     assert(hImg.includes("Observer puis voir l'annotation"), 'Bouton auto-exercice manquant en pont C3<->C4: ' + fp);
     assert(hImg.includes('#b00020'), 'Couleur #b00020 manquante en pont C3<->C4: ' + fp);
-    if (hImg.includes('https://raw.githubusercontent.com/') && hImg.includes('fc-repere')) {
+    if ((hImg.includes('https://') || hImg.includes('media_clinique_fenetres/')) && hImg.includes('fc-repere')) {
       checkedPair = true;
     }
   }
 }
-assert(checkedPair, 'Aucune paire comparative #19 annotee injectee avec URL raw GitHub sur les fiches SSP auditees');
-assert(checkedLesion, 'Aucune photographie clinique de lesion #18 injectee avec URL raw GitHub sur les fiches SSP auditees');
+assert(checkedPair, 'Aucune paire comparative #19 annotee injectee avec URL valide sur les fiches SSP auditees');
+assert(checkedLesion, 'Aucune photographie clinique de lesion #18 injectee avec URL valide sur les fiches SSP auditees');
 console.log('[OK] Pont C3<->C4 verifie via setImagerieIndex : paire comparative #19 annotee + lesion #18 injectees (0 <svg>, 0 <i>, 0 git:HEAD:)');
 
 // 4) Validation élargie sur échantillon des SSP nouvellement fusionnés dans git HEAD
@@ -444,9 +514,10 @@ console.log('[OK] Échantillon élargi git HEAD validé : ' + headSample.length 
 def main() -> int:
     run_node_check(ENGINE_JS, "fenetres-cliniques.js")
     check_lecteur_html()
+    check_cours_individuel_html()
     check_json_files()
     run_functional_node_tests()
-    print("=== TOUS LES TESTS COMITE 3 PASSENT (EXIT 0) ===")
+    print("=== TOUS LES TESTS COMITE 3 v2.0 PASSENT (EXIT 0) ===")
     return 0
 
 

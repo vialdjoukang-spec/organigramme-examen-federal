@@ -123,6 +123,10 @@ for p in ("index.html", "lecteur.html", "fenetres-cliniques.js", "imagerie_ssp_i
     src_p = os.path.join(ici, "cours", p)
     if os.path.exists(src_p):
         shutil.copy(src_p, os.path.join(sortie, p))
+for d_asset in ("fenetres_ssp", "media_clinique_fenetres"):
+    src_d = os.path.join(ici, "cours", d_asset)
+    if os.path.isdir(src_d):
+        shutil.copytree(src_d, os.path.join(sortie, d_asset), dirs_exist_ok=True)
 print(f"cours audités : {sum(1 for s in liste if s['fichiers'])} SSP, {sum(len(s['fichiers']) for s in liste)} fichiers ; {len(liste)} SSP au manifeste")
 
 # Ponts & Espace QCMs : chaque SSP audité gagne le lien « Cours audité » + « QCM des cours SSP » (copie publiée)

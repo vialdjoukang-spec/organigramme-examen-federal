@@ -195,6 +195,12 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 <dialog id="pkDlg"></dialog>
 
 <script>
+window.FENETRES_CLINIQUES_BASE_URL = (location.protocol === "file:" || location.pathname.indexOf("03_Cours_SSP_Examen") !== -1)
+  ? "../../reseau/cours/"
+  : "./";
+</script>
+<script src="../../reseau/cours/fenetres-cliniques.js" onerror="var s=document.createElement('script');s.src='./fenetres-cliniques.js';document.head.appendChild(s);"></script>
+<script>
 (() => {
   "use strict";
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -579,6 +585,9 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 
     $("rMain").innerHTML = html;
     $("rPlan").innerHTML = plan;
+    if (window.FenetresCliniques && typeof window.FenetresCliniques.monter === "function") {
+      try { window.FenetresCliniques.monter(d, dd); } catch (e) { console.warn("FenetresCliniques.monter:", e); }
+    }
     document.title = `${ssp.code} · ${dd.id} — Cours SSP`;
     window.scrollTo(0, 0);
   }

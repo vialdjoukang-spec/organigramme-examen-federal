@@ -1,17 +1,39 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://efmh.ch/schemas/fenetres-cliniques-1.0.0.json",
-  "title": "Schéma Additif des Fenêtres Cliniques Substantielles (#17–#20)",
-  "description": "Extension 100 % additive et rétro-compatible pour les fiches de cours SSP (Phase_A.json / DX.n.json). Ne modifie aucun champ historique des 14 sections, tableaux_cliniques, fiches_pkpd, infobulles_why, vignettes_qcm ou sources_suisses. S'arrime directement sur Jeux_45_Spec/conception/donnees/paraclinique/ et l'index iconographique Comité 4 sans plafond artificiel de taille.",
+  "$id": "https://efmh.ch/schemas/fenetres-cliniques-2.0.0.json",
+  "title": "Schéma Additif des Fenêtres Cliniques Substantielles v2.0 (#17–#20)",
+  "description": "Extension 100 % additive et rétro-compatible v2.0 pour les fiches de cours SSP (Phase_A.json / DX.n.json) et les shards lazy-loaded fenetres_ssp/<CODE>.json (schema efmh-fenetres-ssp-v2). Ne modifie aucun champ historique des 14 sections, tableaux_cliniques, fiches_pkpd, infobulles_why ou sources_suisses.",
   "type": "object",
   "properties": {
+    "schema": {
+      "type": "string",
+      "const": "efmh-fenetres-ssp-v2",
+      "description": "Présent au sommet d'un shard fenetres_ssp/<CODE_PROFILES>.json."
+    },
+    "code": {
+      "type": "string",
+      "description": "Code PROFILES du SSP (ex. G1, S155, F1, O10) dans un shard."
+    },
+    "fiches": {
+      "type": "object",
+      "description": "Dictionnaire par identifiant de fiche (Phase_A, DX.1, DX.2...) contenant les blocs #17 à #20 dans un shard.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "anamnese_syndromes": { "$ref": "#/$defs/AnamneseSyndromes17" },
+          "examen_physique_ippa": { "$ref": "#/$defs/ExamenPhysiqueIPPA18" },
+          "explorations_paracliniques": { "$ref": "#/$defs/ExplorationsParacliniques19" },
+          "prise_en_charge_globale": { "$ref": "#/$defs/PriseEnChargeGlobale20" }
+        }
+      }
+    },
     "fenetres_cliniques": {
       "type": "object",
-      "description": "Bloc racine optionnel contenant les extensions structurées #17 à #20. S'il est absent ou partiel, fenetres-cliniques.js synthétise intelligemment les accès depuis les 14 sections existantes.",
+      "description": "Bloc racine optionnel contenant les extensions structurées #17 à #20. S'il est absent ou partiel, fenetres-cliniques.js charge le shard SSP v2 ou synthétise depuis les 14 sections existantes.",
       "properties": {
         "schema_version": {
           "type": "string",
-          "default": "1.0.0"
+          "default": "2.0.0"
         },
         "ponts_externes": {
           "type": "object",
@@ -103,6 +125,75 @@
             }
           }
         },
+        "triplets_questions": {
+          "type": "array",
+          "description": "Alias v2 de triplets_anamnese.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "categorie": { "type": "string" },
+              "signe": { "type": "string" },
+              "mecanisme": { "type": "string" },
+              "valeur_semiologique": { "type": "string" },
+              "piege": { "type": "string" },
+              "question_patient": { "type": "string" },
+              "justification": { "type": "string" },
+              "presentation": { "type": "string", "enum": ["typique", "atypique"] }
+            }
+          }
+        },
+        "formes_typiques": {
+          "type": "array",
+          "description": "v2 Onglet 2 : présentations typiques cardinales de la pathologie.",
+          "items": {
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "properties": {
+                  "forme": { "type": "string" },
+                  "presentation": { "type": "string" },
+                  "element_cle": { "type": "string" },
+                  "mecanisme": { "type": "string" }
+                }
+              }
+            ]
+          }
+        },
+        "variantes_atypiques_terrains": {
+          "type": "array",
+          "description": "v2 Onglet 2 : présentations atypiques par terrain (gériatrie, pédiatrie, grossesse, immunodépression, formes frustes/rares).",
+          "items": {
+            "type": "object",
+            "required": ["terrain", "presentation_atypique", "piege_raisonnement", "element_discriminant"],
+            "properties": {
+              "terrain": { "type": "string" },
+              "presentation_atypique": { "type": "string" },
+              "piege_raisonnement": { "type": "string" },
+              "element_discriminant": { "type": "string" },
+              "mecanisme": { "type": "string" }
+            }
+          }
+        },
+        "red_flags_vitaux": {
+          "type": "array",
+          "description": "Alias v2 de drapeaux_rouges_vitaux.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "signe": { "type": "string" },
+              "question_patient": { "type": "string" },
+              "justification": { "type": "string" },
+              "conduite_immediate": { "type": "string" }
+            }
+          }
+        },
+        "synthese_syndromes_anamnese": {
+          "type": "array",
+          "description": "Alias v2 de synthese_syndromes.",
+          "items": { "type": "object" }
+        },
         "drapeaux_rouges_vitaux": {
           "type": "array",
           "items": {
@@ -161,8 +252,28 @@
           "description": "Si true, l'onglet reste visible mais grisé « Non discriminant » sans remplissage creux."
         },
         "motif_non_discriminant": { "type": "string" },
+        "position_patient": { "type": "string", "description": "Alias v2 de positionnement_patient." },
         "positionnement_patient": { "type": "string" },
         "geste_semiologique": { "type": "string" },
+        "signes_positifs_negatifs": {
+          "type": "array",
+          "description": "v2 : liste unifiée des signes positifs et négatifs discriminants.",
+          "items": {
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "properties": {
+                  "signe": { "type": "string" },
+                  "type": { "type": "string", "enum": ["positif", "negatif"] },
+                  "critere_quantitatif": { "type": "string" },
+                  "mecanisme": { "type": "string" },
+                  "dd_elimine": { "type": "string" }
+                }
+              }
+            ]
+          }
+        },
         "signes_positifs": {
           "type": "array",
           "items": {
@@ -199,6 +310,25 @@
         "pieges": {
           "type": "array",
           "items": { "type": "string" }
+        },
+        "galerie_lesions": {
+          "type": "array",
+          "description": "v2 : galerie multi-clichés illimitée de photographies cliniques (Open-Access ou photoréaliste IA, zéro SVG).",
+          "items": {
+            "type": "object",
+            "required": ["url", "titre_signe"],
+            "properties": {
+              "url": { "type": "string" },
+              "titre_signe": { "type": "string" },
+              "description_semiologique": { "type": "string" },
+              "variantes_phototypes_stades": { "type": "string" },
+              "diagnostic_differentiel_visuel": { "type": "string" },
+              "credit_licence": { "type": "string" },
+              "source_type": { "type": "string", "enum": ["open_access", "ia_photorealiste"] },
+              "local_ref": { "type": "string" },
+              "comite4_id": { "type": "string" }
+            }
+          }
         },
         "image_lesion": {
           "type": "object",
@@ -480,6 +610,107 @@
         "fenetres_modalites": {
           "type": "array",
           "items": { "$ref": "#/$defs/FenetreModalite" }
+        },
+        "par_but": {
+          "type": "object",
+          "description": "Alias v2 de visees_bilan."
+        },
+        "biologie_urines": {
+          "type": "object",
+          "description": "v2 Modalité 1 : Biologie sanguine, Gazométrie & Urines / Sédiment (SI suisse).",
+          "properties": {
+            "bio_si": { "type": "array", "items": { "type": "object" } },
+            "gazometrie": { "type": "array", "items": { "type": "object" } },
+            "urines_sediment": { "type": "array", "items": { "type": "object" } },
+            "syndromes_biologiques": { "type": "array", "items": { "type": "object" } }
+          }
+        },
+        "lcr_ponctions": {
+          "type": "object",
+          "description": "v2 Modalité 2 : LCR & Liquides de ponction / Épanchements.",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "fluide": { "type": "string" },
+                  "profils": { "type": "array", "items": { "type": ["string", "object"] } },
+                  "criteres_cles": { "type": "array", "items": { "type": "string" } },
+                  "pieges": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        "imagerie_comparee": {
+          "type": "array",
+          "description": "v2 Modalité 3 : Imagerie RX · CT · IRM · Écho/Doppler · Scintigraphie · TEP-Positons.",
+          "items": { "type": "object" }
+        },
+        "imagerie_positons": {
+          "type": "object",
+          "description": "v2 Modalité 3 (conteneur alternatif) : RX, CT, IRM, US/Doppler, Scintigraphie, TEP-FDG/PSMA/DOTATATE."
+        },
+        "endoscopie_anapath_frottis": {
+          "type": "object",
+          "description": "v2 Modalité 4 : Endoscopie, Anatomopathologie & Frottis.",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "modalite": { "type": "string" },
+                  "titre": { "type": "string" },
+                  "signes_pathognomoniques": { "type": "string" },
+                  "diagnostic_differentiel": { "type": "string" },
+                  "url_image": { "type": "string" },
+                  "legende": { "type": "string" },
+                  "credit_licence": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "explorations_fonctionnelles_traces": {
+          "type": "object",
+          "description": "v2 Modalité 5 : Explorations Fonctionnelles & Tracés (ECG, EFR, EEG, ENMG, CTG, audiométrie).",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "examen": { "type": "string" },
+                  "indications": { "type": "string" },
+                  "lecture_pas_a_pas": { "type": "array", "items": { "type": "string" } },
+                  "anomalies_cles": { "type": "array", "items": { "type": ["string", "object"] } },
+                  "url_trace": { "type": "string" },
+                  "legende": { "type": "string" },
+                  "credit_licence": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "genetique_immunologie_lagh": {
+          "type": "object",
+          "description": "v2 Modalité 6 : Génétique, Biologie Moléculaire & Immunologie CH (LAGH).",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "technique": { "type": "string" },
+                  "indication_ch": { "type": "string" },
+                  "resultat_cle": { "type": "string" },
+                  "cadre_lagh": { "type": "string" }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -588,8 +819,30 @@
                   "application": { "type": "string" }
                 }
               }
+            },
+            "angles_transversaux_19_disciplines": {
+              "type": "array",
+              "description": "v2 : Tableau filtrable des angles transversaux CH (19 disciplines A→S, fréquents & rares à haut rendement EFMH).",
+              "items": {
+                "type": "object",
+                "required": ["code_discipline", "discipline", "titre_angle", "application_clinique_ch"],
+                "properties": {
+                  "code_discipline": { "type": "string" },
+                  "discipline": { "type": "string" },
+                  "frequence": { "type": "string", "enum": ["frequent", "rare_haut_rendement"] },
+                  "titre_angle": { "type": "string" },
+                  "application_clinique_ch": { "type": "string" },
+                  "base_legale_ou_ref_ch": { "type": "string" },
+                  "piege_examen": { "type": "string" }
+                }
+              }
             }
           }
+        },
+        "angles_transversaux_19_disciplines": {
+          "type": "array",
+          "description": "Alias v2 au niveau racine de prise_en_charge_globale.",
+          "items": { "type": "object" }
         },
         "surveillance_et_escalade": {
           "type": "object",

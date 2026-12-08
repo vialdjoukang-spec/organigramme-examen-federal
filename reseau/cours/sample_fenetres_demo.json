@@ -7,7 +7,7 @@
     "titre": "Pneumonie communautaire du lobe moyen — Démonstration Fenêtres Cliniques #17–#20",
     "cim": "J18.1",
     "urgence": "urgent",
-    "version": "Démo Comité 3 (Schéma 1.0.0)"
+    "version": "Démo Comité 3 v2.0 (Schéma 2.0.0)"
   },
   "sections": [
     {
@@ -19,7 +19,127 @@
       "points_cles": [
         "Pneumocoque (Streptococcus pneumoniae) : germe typique le plus fréquent en Suisse.",
         "Évaluation immédiate de la gravité par le score CRB-65 dès le premier contact."
-      ]
+      ],
+      "biologie_urines": {
+        "bio_si": [
+          {
+            "parametre": "CRP",
+            "seuil_si": "> 50–100 mg/L",
+            "interpretation": "Forte probabilité de pneumonie bactérienne si clinique compatible (Smarter Medicine CH)."
+          },
+          {
+            "parametre": "Leucocytes / PNN",
+            "seuil_si": "> 10 G/L ou < 4 G/L",
+            "interpretation": "Hyperleucocytose à PNN ; leucopénie = signe de gravité septique."
+          },
+          {
+            "parametre": "Créatinine / DFGe",
+            "seuil_si": "Selon âge/sexe (µmol/L)",
+            "interpretation": "Adaptation posologique des antibiotiques et dépistage d'IRA pré-rénale."
+          }
+        ],
+        "gazometrie": [
+          {
+            "parametre": "PaO2 / SpO2",
+            "valeur": "PaO2 < 8,0 kPa (60 mmHg) / SpO2 < 92 %",
+            "interpretation": "Insuffisance respiratoire aiguë hypoxémique imposant O2 et hospitalisation."
+          },
+          {
+            "parametre": "Lactates artériels",
+            "valeur": "> 2,0 mmol/L",
+            "interpretation": "Hypoperfusion tissulaire / sepsis sévère."
+          }
+        ],
+        "urines_sediment": [
+          {
+            "parametre": "Antigénurie Legionella & Pneumocoque",
+            "anomalie": "Positive (sérogroupe 1)",
+            "interpretation": "Indiquée en PAC hospitalisée/sévère (CRB-65 >= 2) ou exposition évocatrice."
+          }
+        ],
+        "syndromes_biologiques": [
+          {
+            "syndrome": "Syndrome inflammatoire aigu bactérien",
+            "parametres_constitutifs": "CRP élevée, hyperleucocytose à PNN, PCT > 0,5 µg/L",
+            "diagnostics_associes": "Pneumonie bactérienne communautaire, empyème, pyélonéphrite",
+            "pieges": "CRP faussement basse dans les 6–12 premières heures."
+          }
+        ]
+      },
+      "lcr_ponctions": {
+        "items": [
+          {
+            "fluide": "Liquide pleural (si épanchement parapneumonique >= 10 mm)",
+            "profils": [
+              "Exsudat (critères de Light : protéines pl/sér > 0,5 ou LDH pl/sér > 0,6 ou LDH pl > 2/3 LSN)",
+              "Épanchement compliqué / empyème : pH < 7,20, glucose < 2,2 mmol/L, LDH > 1000 U/L, Gram/culture positifs ou pus franc"
+            ],
+            "criteres_cles": [
+              "Ponction pleurale échoguidée impérative avant antibiothérapie si épanchement significatif.",
+              "pH pleural mesuré sur seringue héparinée de gazométrie : < 7,20 impose le drainage thoracique."
+            ],
+            "pieges": [
+              "Ne jamais attendre la culture pour drainer un épanchement purulent ou à pH < 7,20."
+            ]
+          }
+        ]
+      },
+      "imagerie_comparee": [
+        {
+          "modalite": "Radiographie thoracique F+P",
+          "indication": "1re intention systématique pour confirmer l'infiltrat",
+          "signes_cles": "Opacité alvéolaire avec bronchogramme aérien, signe de la silhouette",
+          "limites": "Peut être faussement normale en début d'évolution ou déshydratation."
+        },
+        {
+          "modalite": "CT thoracique",
+          "indication": "Gold standard si doute diagnostique, complication (abcès/empyème) ou non-réponse à 72 h",
+          "signes_cles": "Condensation lobaire, nécrose, épanchement cloisonné",
+          "limites": "Irradiation (principe ALARA / ORaP CH)."
+        },
+        {
+          "modalite": "TEP-FDG",
+          "indication": "Uniquement en cas de masse persistante suspecte de néoplasie au contrôle à 6 semaines",
+          "signes_cles": "Hypermétabolisme focal persistant",
+          "limites": "Faux positifs inflammatoires en phase infectieuse aiguë."
+        }
+      ],
+      "endoscopie_anapath_frottis": {
+        "items": [
+          {
+            "modalite": "Bronchoscopie + LBA",
+            "titre": "Lavage broncho-alvéolaire en PAC sévère / immunodéprimé",
+            "signes_pathognomoniques": "Documentation microbiologique quantitative (>= 10^4 UFC/mL) et recherche de germes opportunistes (Pneumocystis, Aspergillus, BK).",
+            "diagnostic_differentiel": "Obstruction bronchique tumorale sous-jacente, hémorragie alvéolaire."
+          }
+        ]
+      },
+      "explorations_fonctionnelles_traces": {
+        "items": [
+          {
+            "examen": "ECG 12 dérivations",
+            "indications": "Douleur thoracique, tachycardie, sujet âgé ou avant macrolide/fluoroquinolone (QTc).",
+            "lecture_pas_a_pas": [
+              "1. Rythme et fréquence (tachycardie sinusale vs FA de novo déclenchée par le sepsis).",
+              "2. Segment ST / ondes T (exclure SCA de type 2 ou péricardite).",
+              "3. Mesure QTc (Bazett/Fridericia) avant clarithromycine ou lévofloxacine."
+            ],
+            "anomalies_cles": [
+              "QTc > 480–500 ms : contre-indication aux macrolides/fluoroquinolones (risque de torsades de pointes)."
+            ]
+          }
+        ]
+      },
+      "genetique_immunologie_lagh": {
+        "items": [
+          {
+            "technique": "PCR multiplex respiratoire / sérologie VIH (si PAC récidivante)",
+            "indication_ch": "PAC sévère hospitalisée, immunodépression ou récidive inexpliquée (recommandations OFSP/SSI).",
+            "resultat_cle": "Identification rapide virus/atypiques (Mycoplasma, Chlamydia, Legionella) ou déficit immunitaire sous-jacent.",
+            "cadre_lagh": "Dépistage VIH avec information préalable (opt-out) ; analyses génétiques de déficit immunitaire héréditaire soumises à la LAGH RS 810.12."
+          }
+        ]
+      }
     },
     {
       "point": 4,
@@ -30,7 +150,127 @@
       "points_cles": [
         "Toujours poser des questions directes et compréhensibles au patient (« … ? »).",
         "Rechercher les facteurs de risque d'aspiration, d'immunosuppression et les comorbidités."
-      ]
+      ],
+      "biologie_urines": {
+        "bio_si": [
+          {
+            "parametre": "CRP",
+            "seuil_si": "> 50–100 mg/L",
+            "interpretation": "Forte probabilité de pneumonie bactérienne si clinique compatible (Smarter Medicine CH)."
+          },
+          {
+            "parametre": "Leucocytes / PNN",
+            "seuil_si": "> 10 G/L ou < 4 G/L",
+            "interpretation": "Hyperleucocytose à PNN ; leucopénie = signe de gravité septique."
+          },
+          {
+            "parametre": "Créatinine / DFGe",
+            "seuil_si": "Selon âge/sexe (µmol/L)",
+            "interpretation": "Adaptation posologique des antibiotiques et dépistage d'IRA pré-rénale."
+          }
+        ],
+        "gazometrie": [
+          {
+            "parametre": "PaO2 / SpO2",
+            "valeur": "PaO2 < 8,0 kPa (60 mmHg) / SpO2 < 92 %",
+            "interpretation": "Insuffisance respiratoire aiguë hypoxémique imposant O2 et hospitalisation."
+          },
+          {
+            "parametre": "Lactates artériels",
+            "valeur": "> 2,0 mmol/L",
+            "interpretation": "Hypoperfusion tissulaire / sepsis sévère."
+          }
+        ],
+        "urines_sediment": [
+          {
+            "parametre": "Antigénurie Legionella & Pneumocoque",
+            "anomalie": "Positive (sérogroupe 1)",
+            "interpretation": "Indiquée en PAC hospitalisée/sévère (CRB-65 >= 2) ou exposition évocatrice."
+          }
+        ],
+        "syndromes_biologiques": [
+          {
+            "syndrome": "Syndrome inflammatoire aigu bactérien",
+            "parametres_constitutifs": "CRP élevée, hyperleucocytose à PNN, PCT > 0,5 µg/L",
+            "diagnostics_associes": "Pneumonie bactérienne communautaire, empyème, pyélonéphrite",
+            "pieges": "CRP faussement basse dans les 6–12 premières heures."
+          }
+        ]
+      },
+      "lcr_ponctions": {
+        "items": [
+          {
+            "fluide": "Liquide pleural (si épanchement parapneumonique >= 10 mm)",
+            "profils": [
+              "Exsudat (critères de Light : protéines pl/sér > 0,5 ou LDH pl/sér > 0,6 ou LDH pl > 2/3 LSN)",
+              "Épanchement compliqué / empyème : pH < 7,20, glucose < 2,2 mmol/L, LDH > 1000 U/L, Gram/culture positifs ou pus franc"
+            ],
+            "criteres_cles": [
+              "Ponction pleurale échoguidée impérative avant antibiothérapie si épanchement significatif.",
+              "pH pleural mesuré sur seringue héparinée de gazométrie : < 7,20 impose le drainage thoracique."
+            ],
+            "pieges": [
+              "Ne jamais attendre la culture pour drainer un épanchement purulent ou à pH < 7,20."
+            ]
+          }
+        ]
+      },
+      "imagerie_comparee": [
+        {
+          "modalite": "Radiographie thoracique F+P",
+          "indication": "1re intention systématique pour confirmer l'infiltrat",
+          "signes_cles": "Opacité alvéolaire avec bronchogramme aérien, signe de la silhouette",
+          "limites": "Peut être faussement normale en début d'évolution ou déshydratation."
+        },
+        {
+          "modalite": "CT thoracique",
+          "indication": "Gold standard si doute diagnostique, complication (abcès/empyème) ou non-réponse à 72 h",
+          "signes_cles": "Condensation lobaire, nécrose, épanchement cloisonné",
+          "limites": "Irradiation (principe ALARA / ORaP CH)."
+        },
+        {
+          "modalite": "TEP-FDG",
+          "indication": "Uniquement en cas de masse persistante suspecte de néoplasie au contrôle à 6 semaines",
+          "signes_cles": "Hypermétabolisme focal persistant",
+          "limites": "Faux positifs inflammatoires en phase infectieuse aiguë."
+        }
+      ],
+      "endoscopie_anapath_frottis": {
+        "items": [
+          {
+            "modalite": "Bronchoscopie + LBA",
+            "titre": "Lavage broncho-alvéolaire en PAC sévère / immunodéprimé",
+            "signes_pathognomoniques": "Documentation microbiologique quantitative (>= 10^4 UFC/mL) et recherche de germes opportunistes (Pneumocystis, Aspergillus, BK).",
+            "diagnostic_differentiel": "Obstruction bronchique tumorale sous-jacente, hémorragie alvéolaire."
+          }
+        ]
+      },
+      "explorations_fonctionnelles_traces": {
+        "items": [
+          {
+            "examen": "ECG 12 dérivations",
+            "indications": "Douleur thoracique, tachycardie, sujet âgé ou avant macrolide/fluoroquinolone (QTc).",
+            "lecture_pas_a_pas": [
+              "1. Rythme et fréquence (tachycardie sinusale vs FA de novo déclenchée par le sepsis).",
+              "2. Segment ST / ondes T (exclure SCA de type 2 ou péricardite).",
+              "3. Mesure QTc (Bazett/Fridericia) avant clarithromycine ou lévofloxacine."
+            ],
+            "anomalies_cles": [
+              "QTc > 480–500 ms : contre-indication aux macrolides/fluoroquinolones (risque de torsades de pointes)."
+            ]
+          }
+        ]
+      },
+      "genetique_immunologie_lagh": {
+        "items": [
+          {
+            "technique": "PCR multiplex respiratoire / sérologie VIH (si PAC récidivante)",
+            "indication_ch": "PAC sévère hospitalisée, immunodépression ou récidive inexpliquée (recommandations OFSP/SSI).",
+            "resultat_cle": "Identification rapide virus/atypiques (Mycoplasma, Chlamydia, Legionella) ou déficit immunitaire sous-jacent.",
+            "cadre_lagh": "Dépistage VIH avec information préalable (opt-out) ; analyses génétiques de déficit immunitaire héréditaire soumises à la LAGH RS 810.12."
+          }
+        ]
+      }
     },
     {
       "point": 5,
@@ -41,7 +281,127 @@
       "points_cles": [
         "Fréquence respiratoire >= 30/min ou SpO2 < 92 % : critère d'hospitalisation immédiate.",
         "Foyer de crépitants inspiratoires + matité + vibrations vocales augmentées = syndrome de condensation."
-      ]
+      ],
+      "biologie_urines": {
+        "bio_si": [
+          {
+            "parametre": "CRP",
+            "seuil_si": "> 50–100 mg/L",
+            "interpretation": "Forte probabilité de pneumonie bactérienne si clinique compatible (Smarter Medicine CH)."
+          },
+          {
+            "parametre": "Leucocytes / PNN",
+            "seuil_si": "> 10 G/L ou < 4 G/L",
+            "interpretation": "Hyperleucocytose à PNN ; leucopénie = signe de gravité septique."
+          },
+          {
+            "parametre": "Créatinine / DFGe",
+            "seuil_si": "Selon âge/sexe (µmol/L)",
+            "interpretation": "Adaptation posologique des antibiotiques et dépistage d'IRA pré-rénale."
+          }
+        ],
+        "gazometrie": [
+          {
+            "parametre": "PaO2 / SpO2",
+            "valeur": "PaO2 < 8,0 kPa (60 mmHg) / SpO2 < 92 %",
+            "interpretation": "Insuffisance respiratoire aiguë hypoxémique imposant O2 et hospitalisation."
+          },
+          {
+            "parametre": "Lactates artériels",
+            "valeur": "> 2,0 mmol/L",
+            "interpretation": "Hypoperfusion tissulaire / sepsis sévère."
+          }
+        ],
+        "urines_sediment": [
+          {
+            "parametre": "Antigénurie Legionella & Pneumocoque",
+            "anomalie": "Positive (sérogroupe 1)",
+            "interpretation": "Indiquée en PAC hospitalisée/sévère (CRB-65 >= 2) ou exposition évocatrice."
+          }
+        ],
+        "syndromes_biologiques": [
+          {
+            "syndrome": "Syndrome inflammatoire aigu bactérien",
+            "parametres_constitutifs": "CRP élevée, hyperleucocytose à PNN, PCT > 0,5 µg/L",
+            "diagnostics_associes": "Pneumonie bactérienne communautaire, empyème, pyélonéphrite",
+            "pieges": "CRP faussement basse dans les 6–12 premières heures."
+          }
+        ]
+      },
+      "lcr_ponctions": {
+        "items": [
+          {
+            "fluide": "Liquide pleural (si épanchement parapneumonique >= 10 mm)",
+            "profils": [
+              "Exsudat (critères de Light : protéines pl/sér > 0,5 ou LDH pl/sér > 0,6 ou LDH pl > 2/3 LSN)",
+              "Épanchement compliqué / empyème : pH < 7,20, glucose < 2,2 mmol/L, LDH > 1000 U/L, Gram/culture positifs ou pus franc"
+            ],
+            "criteres_cles": [
+              "Ponction pleurale échoguidée impérative avant antibiothérapie si épanchement significatif.",
+              "pH pleural mesuré sur seringue héparinée de gazométrie : < 7,20 impose le drainage thoracique."
+            ],
+            "pieges": [
+              "Ne jamais attendre la culture pour drainer un épanchement purulent ou à pH < 7,20."
+            ]
+          }
+        ]
+      },
+      "imagerie_comparee": [
+        {
+          "modalite": "Radiographie thoracique F+P",
+          "indication": "1re intention systématique pour confirmer l'infiltrat",
+          "signes_cles": "Opacité alvéolaire avec bronchogramme aérien, signe de la silhouette",
+          "limites": "Peut être faussement normale en début d'évolution ou déshydratation."
+        },
+        {
+          "modalite": "CT thoracique",
+          "indication": "Gold standard si doute diagnostique, complication (abcès/empyème) ou non-réponse à 72 h",
+          "signes_cles": "Condensation lobaire, nécrose, épanchement cloisonné",
+          "limites": "Irradiation (principe ALARA / ORaP CH)."
+        },
+        {
+          "modalite": "TEP-FDG",
+          "indication": "Uniquement en cas de masse persistante suspecte de néoplasie au contrôle à 6 semaines",
+          "signes_cles": "Hypermétabolisme focal persistant",
+          "limites": "Faux positifs inflammatoires en phase infectieuse aiguë."
+        }
+      ],
+      "endoscopie_anapath_frottis": {
+        "items": [
+          {
+            "modalite": "Bronchoscopie + LBA",
+            "titre": "Lavage broncho-alvéolaire en PAC sévère / immunodéprimé",
+            "signes_pathognomoniques": "Documentation microbiologique quantitative (>= 10^4 UFC/mL) et recherche de germes opportunistes (Pneumocystis, Aspergillus, BK).",
+            "diagnostic_differentiel": "Obstruction bronchique tumorale sous-jacente, hémorragie alvéolaire."
+          }
+        ]
+      },
+      "explorations_fonctionnelles_traces": {
+        "items": [
+          {
+            "examen": "ECG 12 dérivations",
+            "indications": "Douleur thoracique, tachycardie, sujet âgé ou avant macrolide/fluoroquinolone (QTc).",
+            "lecture_pas_a_pas": [
+              "1. Rythme et fréquence (tachycardie sinusale vs FA de novo déclenchée par le sepsis).",
+              "2. Segment ST / ondes T (exclure SCA de type 2 ou péricardite).",
+              "3. Mesure QTc (Bazett/Fridericia) avant clarithromycine ou lévofloxacine."
+            ],
+            "anomalies_cles": [
+              "QTc > 480–500 ms : contre-indication aux macrolides/fluoroquinolones (risque de torsades de pointes)."
+            ]
+          }
+        ]
+      },
+      "genetique_immunologie_lagh": {
+        "items": [
+          {
+            "technique": "PCR multiplex respiratoire / sérologie VIH (si PAC récidivante)",
+            "indication_ch": "PAC sévère hospitalisée, immunodépression ou récidive inexpliquée (recommandations OFSP/SSI).",
+            "resultat_cle": "Identification rapide virus/atypiques (Mycoplasma, Chlamydia, Legionella) ou déficit immunitaire sous-jacent.",
+            "cadre_lagh": "Dépistage VIH avec information préalable (opt-out) ; analyses génétiques de déficit immunitaire héréditaire soumises à la LAGH RS 810.12."
+          }
+        ]
+      }
     },
     {
       "point": 9,
@@ -52,7 +412,127 @@
       "points_cles": [
         "1re intention : radiographie thoracique face/profil + CRP/NFS selon gravité (Smarter Medicine CH).",
         "Gold standard morphologique en cas de doute ou complication : CT thoracique."
-      ]
+      ],
+      "biologie_urines": {
+        "bio_si": [
+          {
+            "parametre": "CRP",
+            "seuil_si": "> 50–100 mg/L",
+            "interpretation": "Forte probabilité de pneumonie bactérienne si clinique compatible (Smarter Medicine CH)."
+          },
+          {
+            "parametre": "Leucocytes / PNN",
+            "seuil_si": "> 10 G/L ou < 4 G/L",
+            "interpretation": "Hyperleucocytose à PNN ; leucopénie = signe de gravité septique."
+          },
+          {
+            "parametre": "Créatinine / DFGe",
+            "seuil_si": "Selon âge/sexe (µmol/L)",
+            "interpretation": "Adaptation posologique des antibiotiques et dépistage d'IRA pré-rénale."
+          }
+        ],
+        "gazometrie": [
+          {
+            "parametre": "PaO2 / SpO2",
+            "valeur": "PaO2 < 8,0 kPa (60 mmHg) / SpO2 < 92 %",
+            "interpretation": "Insuffisance respiratoire aiguë hypoxémique imposant O2 et hospitalisation."
+          },
+          {
+            "parametre": "Lactates artériels",
+            "valeur": "> 2,0 mmol/L",
+            "interpretation": "Hypoperfusion tissulaire / sepsis sévère."
+          }
+        ],
+        "urines_sediment": [
+          {
+            "parametre": "Antigénurie Legionella & Pneumocoque",
+            "anomalie": "Positive (sérogroupe 1)",
+            "interpretation": "Indiquée en PAC hospitalisée/sévère (CRB-65 >= 2) ou exposition évocatrice."
+          }
+        ],
+        "syndromes_biologiques": [
+          {
+            "syndrome": "Syndrome inflammatoire aigu bactérien",
+            "parametres_constitutifs": "CRP élevée, hyperleucocytose à PNN, PCT > 0,5 µg/L",
+            "diagnostics_associes": "Pneumonie bactérienne communautaire, empyème, pyélonéphrite",
+            "pieges": "CRP faussement basse dans les 6–12 premières heures."
+          }
+        ]
+      },
+      "lcr_ponctions": {
+        "items": [
+          {
+            "fluide": "Liquide pleural (si épanchement parapneumonique >= 10 mm)",
+            "profils": [
+              "Exsudat (critères de Light : protéines pl/sér > 0,5 ou LDH pl/sér > 0,6 ou LDH pl > 2/3 LSN)",
+              "Épanchement compliqué / empyème : pH < 7,20, glucose < 2,2 mmol/L, LDH > 1000 U/L, Gram/culture positifs ou pus franc"
+            ],
+            "criteres_cles": [
+              "Ponction pleurale échoguidée impérative avant antibiothérapie si épanchement significatif.",
+              "pH pleural mesuré sur seringue héparinée de gazométrie : < 7,20 impose le drainage thoracique."
+            ],
+            "pieges": [
+              "Ne jamais attendre la culture pour drainer un épanchement purulent ou à pH < 7,20."
+            ]
+          }
+        ]
+      },
+      "imagerie_comparee": [
+        {
+          "modalite": "Radiographie thoracique F+P",
+          "indication": "1re intention systématique pour confirmer l'infiltrat",
+          "signes_cles": "Opacité alvéolaire avec bronchogramme aérien, signe de la silhouette",
+          "limites": "Peut être faussement normale en début d'évolution ou déshydratation."
+        },
+        {
+          "modalite": "CT thoracique",
+          "indication": "Gold standard si doute diagnostique, complication (abcès/empyème) ou non-réponse à 72 h",
+          "signes_cles": "Condensation lobaire, nécrose, épanchement cloisonné",
+          "limites": "Irradiation (principe ALARA / ORaP CH)."
+        },
+        {
+          "modalite": "TEP-FDG",
+          "indication": "Uniquement en cas de masse persistante suspecte de néoplasie au contrôle à 6 semaines",
+          "signes_cles": "Hypermétabolisme focal persistant",
+          "limites": "Faux positifs inflammatoires en phase infectieuse aiguë."
+        }
+      ],
+      "endoscopie_anapath_frottis": {
+        "items": [
+          {
+            "modalite": "Bronchoscopie + LBA",
+            "titre": "Lavage broncho-alvéolaire en PAC sévère / immunodéprimé",
+            "signes_pathognomoniques": "Documentation microbiologique quantitative (>= 10^4 UFC/mL) et recherche de germes opportunistes (Pneumocystis, Aspergillus, BK).",
+            "diagnostic_differentiel": "Obstruction bronchique tumorale sous-jacente, hémorragie alvéolaire."
+          }
+        ]
+      },
+      "explorations_fonctionnelles_traces": {
+        "items": [
+          {
+            "examen": "ECG 12 dérivations",
+            "indications": "Douleur thoracique, tachycardie, sujet âgé ou avant macrolide/fluoroquinolone (QTc).",
+            "lecture_pas_a_pas": [
+              "1. Rythme et fréquence (tachycardie sinusale vs FA de novo déclenchée par le sepsis).",
+              "2. Segment ST / ondes T (exclure SCA de type 2 ou péricardite).",
+              "3. Mesure QTc (Bazett/Fridericia) avant clarithromycine ou lévofloxacine."
+            ],
+            "anomalies_cles": [
+              "QTc > 480–500 ms : contre-indication aux macrolides/fluoroquinolones (risque de torsades de pointes)."
+            ]
+          }
+        ]
+      },
+      "genetique_immunologie_lagh": {
+        "items": [
+          {
+            "technique": "PCR multiplex respiratoire / sérologie VIH (si PAC récidivante)",
+            "indication_ch": "PAC sévère hospitalisée, immunodépression ou récidive inexpliquée (recommandations OFSP/SSI).",
+            "resultat_cle": "Identification rapide virus/atypiques (Mycoplasma, Chlamydia, Legionella) ou déficit immunitaire sous-jacent.",
+            "cadre_lagh": "Dépistage VIH avec information préalable (opt-out) ; analyses génétiques de déficit immunitaire héréditaire soumises à la LAGH RS 810.12."
+          }
+        ]
+      }
     },
     {
       "point": 10,
@@ -92,7 +572,7 @@
     }
   ],
   "fenetres_cliniques": {
-    "schema_version": "1.0.0",
+    "schema_version": "2.0.0",
     "ponts_externes": {
       "paraclinique_visees_ref": "Jeux_45_Spec/conception/donnees/paraclinique/visees_bilan.json",
       "explorations_refs": [
@@ -138,6 +618,30 @@
           "question_patient": "« Votre entourage a-t-il remarqué que vous étiez plus confus, désorienté ou inhabituellement somnolent depuis hier ? »",
           "justification": "Dépiste une présentation atypique grave et conditionne l'orientation hospitalière.",
           "presentation": "atypique"
+        }
+      ],
+      "formes_typiques": [
+        {
+          "forme": "Pneumonie franche lobaire aiguë (PFLA)",
+          "presentation": "Début brutal en coup de tonnerre, fièvre > 39 °C, frissons solennels, point de côté pleurétique, toux productive rouillée.",
+          "element_cle": "Syndrome de condensation alvéolaire systématisé",
+          "mecanisme": "Exsudat fibrino-leucocytaire intra-alvéolaire à Streptococcus pneumoniae."
+        }
+      ],
+      "variantes_atypiques_terrains": [
+        {
+          "terrain": "Gériatrie / sujet âgé (> 75 ans)",
+          "presentation_atypique": "Apyrétique, sans toux ni douleur thoracique : révélée par confusion aiguë, chute, anorexie ou tachypnée isolée.",
+          "piege_raisonnement": "Attribuer la confusion à une démence ou une infection urinaire sans ausculter ni mesurer la FR.",
+          "element_discriminant": "Tachypnée >= 22–25/min, désaturation SpO2 < 92 %, élévation CRP.",
+          "mecanisme": "Immuno-sénescence et réponse fébrile hypothalamique émoussée."
+        },
+        {
+          "terrain": "Immunodépression / corticothérapie / diabète",
+          "presentation_atypique": "Présentation subaiguë, hypoxémie disproportionnée par rapport à l'auscultation (Pneumocystis, Legionella, tuberculose).",
+          "piege_raisonnement": "Traiter par bêta-lactamine seule sans élargir aux germes opportunistes ou atypiques.",
+          "element_discriminant": "CD4 < 200/µL, LDH élevées, infiltrat interstitiel bilatéral au CT.",
+          "mecanisme": "Défaut d'immunité cellulaire limitant la condensation purulente classique."
         }
       ],
       "drapeaux_rouges_vitaux": [
@@ -219,6 +723,17 @@
           ],
           "pieges": [
             "Ne jamais estimer la fréquence respiratoire en 10 secondes : mesurer sur 30 à 60 secondes."
+          ],
+          "galerie_lesions": [
+            {
+              "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Herpes_labialis.jpg/640px-Herpes_labialis.jpg",
+              "titre_signe": "Herpès naso-labial (bouquet de vésicules sur base érythémateuse)",
+              "description_semiologique": "Vésicules groupées en bouquet à la jonction cutanéo-muqueuse, classiquement déclenchées par le pic fébrile d'une PFLA à pneumocoque.",
+              "variantes_phototypes_stades": "Vésicules claires J1–J2 puis croûtes mélicériques ; érythème plus violacé sur phototypes V–VI.",
+              "diagnostic_differentiel_visuel": "Impétigo bulleux/croûteux, zona trijéminé V2/V3.",
+              "credit_licence": "Wikimedia Commons (CC-BY-SA)",
+              "source_type": "open_access"
+            }
           ]
         },
         "palpation": {
@@ -387,7 +902,10 @@
           "id": "mod-ecg-fonct",
           "titre": "ECG 12 dérivations (Exploration fonctionnelle)",
           "type_modalite": "fonctionnel",
-          "mots_cles": ["ECG", "électrocardiogramme"],
+          "mots_cles": [
+            "ECG",
+            "électrocardiogramme"
+          ],
           "ref_jeux_45_spec": "Jeux_45_Spec/conception/donnees/paraclinique/explorations/ecg.json",
           "fonctionnel": {
             "indication_hierarchie": "Indiqué dès la 1re heure chez tout patient présentant une douleur thoracique, une tachycardie > 110/min, une hypoxémie ou des comorbidités cardiovasculaires (et avant prescription de macrolides/fluoroquinolones allongeant le QTc).",
@@ -411,7 +929,13 @@
           "id": "mod-bio-pac",
           "titre": "Biologie inflammatoire & organique (CH SI)",
           "type_modalite": "biologie",
-          "mots_cles": ["CRP", "NFS", "bilan biologique", "créatinine", "hémocultures"],
+          "mots_cles": [
+            "CRP",
+            "NFS",
+            "bilan biologique",
+            "créatinine",
+            "hémocultures"
+          ],
           "biologie": {
             "indication_preanalytique": "Prélever les hémocultures (2 paires aérobie/anaérobie) AVANT la 1re dose d'antibiotique en milieu hospitalier sans retarder l'injection en cas de choc septique.",
             "technique_seuils_suisses": "Unités SI suisses : CRP < 5 mg/L, Leucocytes 4,0–10,0 G/L, Créatinine 62–106 µmol/L (H), Na+ 135–145 mmol/L, Lactates < 2,0 mmol/L.",
@@ -435,7 +959,11 @@
           "id": "mod-rx-thorax",
           "titre": "Radiographie thoracique comparée (Imagerie)",
           "type_modalite": "imagerie",
-          "mots_cles": ["radiographie thoracique", "radiographie", "CT thoracique"],
+          "mots_cles": [
+            "radiographie thoracique",
+            "radiographie",
+            "CT thoracique"
+          ],
           "ref_jeux_45_spec": "Jeux_45_Spec/conception/donnees/paraclinique/imagerie/cas/pneumonie_lobaire_moyenne.json",
           "imagerie": {
             "indication_hierarchie": "1re intention : Radiographie thoracique face + profil. Gold standard en cas de doute ou complication : CT thoracique. 2e intention (grossesse / instabilité) : Échographie pulmonaire.",
@@ -513,7 +1041,127 @@
             }
           }
         }
-      ]
+      ],
+      "biologie_urines": {
+        "bio_si": [
+          {
+            "parametre": "CRP",
+            "seuil_si": "> 50–100 mg/L",
+            "interpretation": "Forte probabilité de pneumonie bactérienne si clinique compatible (Smarter Medicine CH)."
+          },
+          {
+            "parametre": "Leucocytes / PNN",
+            "seuil_si": "> 10 G/L ou < 4 G/L",
+            "interpretation": "Hyperleucocytose à PNN ; leucopénie = signe de gravité septique."
+          },
+          {
+            "parametre": "Créatinine / DFGe",
+            "seuil_si": "Selon âge/sexe (µmol/L)",
+            "interpretation": "Adaptation posologique des antibiotiques et dépistage d'IRA pré-rénale."
+          }
+        ],
+        "gazometrie": [
+          {
+            "parametre": "PaO2 / SpO2",
+            "valeur": "PaO2 < 8,0 kPa (60 mmHg) / SpO2 < 92 %",
+            "interpretation": "Insuffisance respiratoire aiguë hypoxémique imposant O2 et hospitalisation."
+          },
+          {
+            "parametre": "Lactates artériels",
+            "valeur": "> 2,0 mmol/L",
+            "interpretation": "Hypoperfusion tissulaire / sepsis sévère."
+          }
+        ],
+        "urines_sediment": [
+          {
+            "parametre": "Antigénurie Legionella & Pneumocoque",
+            "anomalie": "Positive (sérogroupe 1)",
+            "interpretation": "Indiquée en PAC hospitalisée/sévère (CRB-65 >= 2) ou exposition évocatrice."
+          }
+        ],
+        "syndromes_biologiques": [
+          {
+            "syndrome": "Syndrome inflammatoire aigu bactérien",
+            "parametres_constitutifs": "CRP élevée, hyperleucocytose à PNN, PCT > 0,5 µg/L",
+            "diagnostics_associes": "Pneumonie bactérienne communautaire, empyème, pyélonéphrite",
+            "pieges": "CRP faussement basse dans les 6–12 premières heures."
+          }
+        ]
+      },
+      "lcr_ponctions": {
+        "items": [
+          {
+            "fluide": "Liquide pleural (si épanchement parapneumonique >= 10 mm)",
+            "profils": [
+              "Exsudat (critères de Light : protéines pl/sér > 0,5 ou LDH pl/sér > 0,6 ou LDH pl > 2/3 LSN)",
+              "Épanchement compliqué / empyème : pH < 7,20, glucose < 2,2 mmol/L, LDH > 1000 U/L, Gram/culture positifs ou pus franc"
+            ],
+            "criteres_cles": [
+              "Ponction pleurale échoguidée impérative avant antibiothérapie si épanchement significatif.",
+              "pH pleural mesuré sur seringue héparinée de gazométrie : < 7,20 impose le drainage thoracique."
+            ],
+            "pieges": [
+              "Ne jamais attendre la culture pour drainer un épanchement purulent ou à pH < 7,20."
+            ]
+          }
+        ]
+      },
+      "imagerie_comparee": [
+        {
+          "modalite": "Radiographie thoracique F+P",
+          "indication": "1re intention systématique pour confirmer l'infiltrat",
+          "signes_cles": "Opacité alvéolaire avec bronchogramme aérien, signe de la silhouette",
+          "limites": "Peut être faussement normale en début d'évolution ou déshydratation."
+        },
+        {
+          "modalite": "CT thoracique",
+          "indication": "Gold standard si doute diagnostique, complication (abcès/empyème) ou non-réponse à 72 h",
+          "signes_cles": "Condensation lobaire, nécrose, épanchement cloisonné",
+          "limites": "Irradiation (principe ALARA / ORaP CH)."
+        },
+        {
+          "modalite": "TEP-FDG",
+          "indication": "Uniquement en cas de masse persistante suspecte de néoplasie au contrôle à 6 semaines",
+          "signes_cles": "Hypermétabolisme focal persistant",
+          "limites": "Faux positifs inflammatoires en phase infectieuse aiguë."
+        }
+      ],
+      "endoscopie_anapath_frottis": {
+        "items": [
+          {
+            "modalite": "Bronchoscopie + LBA",
+            "titre": "Lavage broncho-alvéolaire en PAC sévère / immunodéprimé",
+            "signes_pathognomoniques": "Documentation microbiologique quantitative (>= 10^4 UFC/mL) et recherche de germes opportunistes (Pneumocystis, Aspergillus, BK).",
+            "diagnostic_differentiel": "Obstruction bronchique tumorale sous-jacente, hémorragie alvéolaire."
+          }
+        ]
+      },
+      "explorations_fonctionnelles_traces": {
+        "items": [
+          {
+            "examen": "ECG 12 dérivations",
+            "indications": "Douleur thoracique, tachycardie, sujet âgé ou avant macrolide/fluoroquinolone (QTc).",
+            "lecture_pas_a_pas": [
+              "1. Rythme et fréquence (tachycardie sinusale vs FA de novo déclenchée par le sepsis).",
+              "2. Segment ST / ondes T (exclure SCA de type 2 ou péricardite).",
+              "3. Mesure QTc (Bazett/Fridericia) avant clarithromycine ou lévofloxacine."
+            ],
+            "anomalies_cles": [
+              "QTc > 480–500 ms : contre-indication aux macrolides/fluoroquinolones (risque de torsades de pointes)."
+            ]
+          }
+        ]
+      },
+      "genetique_immunologie_lagh": {
+        "items": [
+          {
+            "technique": "PCR multiplex respiratoire / sérologie VIH (si PAC récidivante)",
+            "indication_ch": "PAC sévère hospitalisée, immunodépression ou récidive inexpliquée (recommandations OFSP/SSI).",
+            "resultat_cle": "Identification rapide virus/atypiques (Mycoplasma, Chlamydia, Legionella) ou déficit immunitaire sous-jacent.",
+            "cadre_lagh": "Dépistage VIH avec information préalable (opt-out) ; analyses génétiques de déficit immunitaire héréditaire soumises à la LAGH RS 810.12."
+          }
+        ]
+      }
     },
     "prise_en_charge_globale": {
       "filiere_et_buts": {
@@ -648,6 +1296,35 @@
           {
             "base_legale": "LEp (Loi sur les épidémies) & OAC RS 741.51",
             "application": "Déclaration obligatoire OFSP en cas de légionellose confirmée ; aptitude à la conduite suspendue tant que fièvre/hypoxémie/fatigue aiguë."
+          }
+        ],
+        "angles_transversaux_19_disciplines": [
+          {
+            "code_discipline": "N",
+            "discipline": "Maladies transmissibles, LEp & Vaccination (PEV)",
+            "frequence": "frequent",
+            "titre_angle": "Déclaration obligatoire légionellose & prévention vaccinale",
+            "application_clinique_ch": "Annonce obligatoire médecin cantonal/OFSP sous 1 semaine si Legionella confirmée ; proposer vaccination anti-pneumococcique (PCV) et grippe selon plan de vaccination suisse.",
+            "base_legale_ou_ref_ch": "LEp RS 818.101 · Plan de vaccination suisse OFSP/CFV",
+            "piege_examen": "Oublier la déclaration obligatoire pour Legionella alors qu'elle n'est pas requise pour S. pneumoniae non invasif."
+          },
+          {
+            "code_discipline": "Q",
+            "discipline": "Radioprotection ORaP & Smarter Medicine CH",
+            "frequence": "frequent",
+            "titre_angle": "Justification radiologique & contrôle RX à 6 semaines ciblé",
+            "application_clinique_ch": "Ne pas prescrire de CT thoracique en 1re intention ni de RX de contrôle systématique chez un patient jeune non fumeur guéri cliniquement.",
+            "base_legale_ou_ref_ch": "ORaP RS 814.501 · Smarter Medicine Switzerland",
+            "piege_examen": "Répéter la RX thoracique à J5 pour vérifier la guérison (le nettoyage radiologique retarde de 4–6 semaines)."
+          },
+          {
+            "code_discipline": "F",
+            "discipline": "Droit médical, Capacité de discernement & Directives anticipées",
+            "frequence": "rare_haut_rendement",
+            "titre_angle": "Confusion aiguë septique et perte transitoire de discernement",
+            "application_clinique_ch": "Vérifier les directives anticipées et l'ordre légal de représentation (art. 378 CC) avant toute décision d'escalade USI / intubation.",
+            "base_legale_ou_ref_ch": "CC art. 16, art. 370–378",
+            "piege_examen": "Confondre incapacité de discernement transitoire (delirium) et curatelle permanente."
           }
         ]
       },
