@@ -113,3 +113,40 @@
 - « 1 comprimé retard contient: 400 µg de chlorhydrate de tamsulosine » ; « Avaler 1 comprimé retard par jour »
 
 ## Sources non rouvertes ce jour (citées d'après résumés ou recherches) : ESCMID 2021 (C. difficile), KDIGO 2022 (diabète et MRC), IMWG 2014, BSH 2020 (G6PD), Patchell 2005, Müller 2019, mediX B12 (citation reprise de GT9-054).
+
+# Lot 6 (08.12.2026, après RE2_CONTRE_AUDIT_INDEPENDANT.md)
+
+## mediX schweiz, Guideline « Vitamin B12-Mangel », révision 05/2023 (FT9-033, GT9-054) — https://www.medix.ch/wissen/guidelines/kurzversion/blutkrankheiten/vitamin-b12-mangel/
+- « Vitarubin ® Depot i.m.: In akuten Fällen 2–3-mal wöchentlich 1’000µg, dann wöchentlich für einen Monat, anschliessend alle 2–3 Monate » (hydroxocobalamine ; dauertherapie Perniziosa : 1’000 µg alle 2–3 Monate)
+- « Bei makrozytärer Anämie mit neurologischen Schäden : 1’000 µg Cyanocobalamin alle 2 Tage bis zur Besserung des Blutbildes, dann Erhaltungstherapie: 1’000 µg monatlich » ; « Bei Perniziosa ohne neurologische Beteiligung : […] 1’000µg Cyanocobalamin (1 Ampulle) 1 x wöchentlich bis zur Normalisierung des Blutbildes »
+- « Auch bei PatientInnen nach Gastrektomie (also ohne intrinsic factor) kann eine perorale B12-Therapie erfolgen (19), bei Bedarf kann die Dosis dabei auf 2’000 μg erhöht werden (20) » ; Substitutionsdauer lebenslang bei « St. n. Magen-/Ileumresektion »
+- « Mangelbedingte Hb-Werte steigen innert zwei Wochen an » ; « Makrozytose und MMS-/Homocysteinerhöhung normalisieren sich innert 3 Monaten »
+- L'ancien schéma « Tag 1, 3 und 5 […] wöchentlich für einen Monat […] alle (1–)3 Monate » ne figure pas dans la version 05/2023 relue.
+
+## Pharmacie des HUG, Informations sur les médicaments — Recommandations d'utilisation : potassium (document « potassium_recommandations.doc », créé le 06.05.11) (GT9-071)
+- « Ne pas injecter le potassium sous forme de bolus : arythmies malignes !!! »
+- « Administration de potassium par voie veineuse périphérique : diluer le potassium de préférence dans du NaCl 0.9% à une concentration maximale de 40 mmol/L et un débit maximal de 10 mmol/h. Ex : diluer 20 mmol (soit 20 ml de KCl non dilué) dans 500 ml de NaCl 0.9%. »
+- Kaliémie 2.5–3.0 mmol/L : « i.v : administrer le potassium dilué à un débit de 5 à 10 mmol/h » ; voie centrale : solution concentrée réservée à la VVC, sous monitoring cardiaque.
+- Copie locale : corrections_20261208/sources_lot5/hug_potassium_recommandations_2011.txt (box).
+
+## ESC 2022, arythmies ventriculaires (Zeppenfeld K et al., Eur Heart J 2022;43:3997–4126) (GT9-071)
+- Torsades acquises : magnésium IV, arrêt des médicaments allongeant le QT, correction de la kaliémie (4,5–5,0 mmol/l). Texte intégral non rouvert ; recommandation relue par synthèse secondaire.
+
+## SSGO/SGGG, avis d'experts n° 50 (actualité confirmée novembre 2025) (FT9-007)
+- « Dépistage tous les 3ans de 21 à 70 ans » ; « dépistage cytologique tous les 3 ans de 21 à 29 ans » ; « dépistage cytologique ou HPV de première intention tous les 3 ans de 30 à 70 ans »
+- « Attention: à l'heure actuelle le test HPV de première intention n'est pas encore couvert par l'assurance de base. Par conséquent nous recommandons le dépistage cytologique jusqu'à ce que la prise en charge des coûts soit réglée légalement. »
+
+## Paediatric Amendment 2016 (Commission fédérale de l'alimentation / OSAV) et Paediatrica 2012 (FT9-037)
+- « intake of 400 U of Vitamin D in the first year of life » ; « from 2nd birthday on, the fix prescription of 600 IU Vitamin D supplementation is recommended for risk groups only »
+- Paediatrica 2012;23(4):22–24 : 400 UI/j la 1re année, 600 UI/j les 2e et 3e années (remplacé pour les 2e et 3e années par l'amendement 2016).
+
+## BSG 2021 (Snook J et al., Gut 2021;70:2030–51), d'après la fiche de preuve LOT_164/evidence/bsg_snook_2021.txt (FT9-079)
+- Ferritine < 15 µg/l : réserves absentes, spécificité 0,99 ; < 30 µg/l : réserves basses ; seuil 45 µg/l : spécificité 0,92 ; > 150 µg/l : carence absolue peu probable, même avec inflammation.
+
+## CFIST/OFSP, PEP VIH, 07.11.2025 (FT9-092) : « L'objectif est d'administrer la première dose dans les quatre heures » ; « au-delà de 48 heures, la PEP VIH devient superflue » (déjà cité au lot 5).
+
+## AIPS tamsulosine (FT9-097) : « Traitement des symptômes fonctionnels de l'hyperplasie bénigne de la prostate » ; la rétention aiguë d'urine n'est pas une indication de l'information professionnelle (emploi hors AMM).
+
+## NICE NG243 §1.4.7 et §1.7.1 (GT9-027) : hydrocortisone 100 mg puis 200 mg/24 h ou 50 mg 4×/j = schéma de stress physiologique et de crise surrénalienne, non substitution d'entretien.
+
+## Références réelles ajoutées aux rappels et non relues en texte intégral : ATS 2020 sarcoïdose (Crouser), ESC 2021 IC (McDonagh), ESC 2023 SCA (Byrne), ESC 2024 FA (Van Gelder), RCOG GTG 43 (2022), AASM ICSD-3, Christ-Crain 2019, Pappas 2016, Gaddey 2014, Weisshaar 2019, Da Silva 2020 (ASPEN), Stoffel 2017, Zell 2005, Banks 2013, Cooper 2008, Hirschmann 1999, Hegyi 2004, Vlahakos 2003, Tefferi 2023, Sessa 2023, Miller 1983, Sevastos 2008, Bragg (StatPearls), Haanen 2022, Miravitlles 2017, Tomaselli 2020, Melina 2016, Hofmann 1972, Paller & Mancini 2016, Kanski 2020, OMS 2014, OMS 2011, OMS 2013, OMS 2008, Michielin 2019.
