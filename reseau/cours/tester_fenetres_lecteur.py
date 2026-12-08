@@ -123,11 +123,13 @@ def check_json_files() -> None:
         null_codes = [s.get("num") for s in ssp_list if not s.get("code")]
         assert len(null_codes) == 0, f"CATALOG_248 contient {len(null_codes)} code: null ({null_codes[:5]})"
         stats = cat.get("stats") or {}
-        assert stats.get("ssp_audites", 0) >= 218, f"CATALOG_248 ssp_audites trop bas: {stats.get('ssp_audites')}"
+        assert stats.get("ssp_audites", 0) == 248, f"CATALOG_248 attendu 248 ssp_audites, trouvé {stats.get('ssp_audites')}"
+        assert stats.get("ssp_clos_100", 0) == 248, f"CATALOG_248 attendu 248 ssp_clos_100, trouvé {stats.get('ssp_clos_100')}"
+        assert stats.get("fiches_orange", 0) == 0, f"CATALOG_248 fiches_orange != 0: {stats.get('fiches_orange')}"
         assert stats.get("fiches_rouge", 0) == 0, f"CATALOG_248 fiches_rouge != 0: {stats.get('fiches_rouge')}"
         print(
-            f"[OK] CATALOG_248.json valide (248 SSP, {stats.get('ssp_audites')} audités, "
-            f"{stats.get('ssp_clos_100')} clos 100%, {stats.get('fiches_vertes')}/{stats.get('fiches_total')} fiches VERTES, 0 code:null)"
+            f"[OK] CATALOG_248.json valide (248/248 SSP audités & clos 100%, "
+            f"{stats.get('fiches_vertes')}/{stats.get('fiches_total')} fiches VERTES, 0 ORANGE, 0 ROUGE, 0 code:null)"
         )
 
 
@@ -211,8 +213,9 @@ def load_head_newly_merged_fiches(limit: int = 24):
         oid = meta.split()[2]
         candidates.append((ssp_num, bn, path, oid))
 
-    # Sélectionner les SSP les plus récemment fusionnés (numéros élevés en priorité) parmi les blobs présents localement
-    candidates.sort(key=lambda x: (-x[0], 0 if x[1] == "Phase_A.json" else 1))
+    # Sélectionner en priorité les SSP finaux (040, 139, 141 + 234..248) puis les plus élevés parmi les blobs locaux
+    priority_final = {40, 139, 141} | set(range(234, 249))
+    candidates.sort(key=lambda x: (0 if x[0] in priority_final else 1, -x[0], 0 if x[1] == "Phase_A.json" else 1))
     # Filtrer d'abord les oids présents localement (partial clone --no-lazy-fetch)
     chk = subprocess.Popen(
         ["git", "-C", REPO_ROOT, "--no-optional-locks", "--no-lazy-fetch", "cat-file", "--batch-check"],
