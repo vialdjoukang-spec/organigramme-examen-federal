@@ -1,4 +1,4 @@
-# BRIEF — contre-audit indépendant des corrections du 08.12.2026
+# BRIEF — contre-audit indépendant des corrections du 08.12.2026 (périmètre complet : lots 1, 2 et 3)
 
 Destinataire : un contre-auditeur qui n'est **pas** l'auteur des corrections (ni Leona, ni l'agent qui a rédigé les items). Règle : `_skills/contre-audit-integrite-agent`. L'auteur n'a pas réalisé ce contre-audit ; le contre-audit antérieur (`CONTRE_AUDIT.md`, VALIDÉ AVEC RÉSERVES) avait été fait par le même exécutant : il ne vaut pas validation indépendante.
 
@@ -35,13 +35,71 @@ Changements déclarés : vignette, question, options, correction, `differentiels
 ### A3. Migration des rappels G/tour9 (étape 2)
 Format liste `[terme, survol, [sources]]` → objet `{terme, survol, fenetre, sources}`, `fenetre` = copie exacte de `survol`. Script `migration_rappels_g9.py`, sauvegardes `G/tour9/avant_migration_rappels_20261208_vague02 à 05_qcm.json`.
 
-| Fichier (sha256 final) | sha256 avant migration |
+| Fichier (sha256 après migration ; état actuel : voir A4) | sha256 avant migration |
 |---|---|
 | G/tour9/vague01_qcm.json : 83f13400907c2207803458bb990a4bd6bed1caab3d754bbd0a9ff5c1f4996953 | inchangé (déjà au format objet) |
 | G/tour9/vague02_qcm.json : e8c85555596e73954ad351e4c1aac12602e771a87b9a577a0c573e6082bb3b65 | 39583d6f632828851d85e82956b6eb25ffc07b718e612951daadaf7c47379ce6 |
 | G/tour9/vague03_qcm.json : e5da68256ca8151e9b12e89a134aa5d80d42effbd4f6340f93f8c0ef370d3193 | 9920a6547ba482ba464cafa0846a2fd893fcf3f06635c883455085e3bad77a0f |
 | G/tour9/vague04_qcm.json : 57db7eea1fd69ec677535c391832b6245d641a75b3da914c393bf4ab5ff42941 | 098616b105d3dcbaf00baac21886411709b869425d57c5c9eec4785a5888b627 |
 | G/tour9/vague05_qcm.json : 116289758efd32e3cc692a704a6a9fb830026023edc6fc0e0f3b6dabe53bdc5d | a7d7df6f60ad4cc803331e16c5864bdb9ca770de07e940fd12143bccff55b370 |
+
+### A4. Lot 3 : 30 items G/tour9 encore ≥ 0,48 à l'anti-clone (vague01 : 7, vague02 : 9, vague03 : 1, vague04 : 12, vague05 : 1)
+Demande du propriétaire (autonomie accordée, message pt723u) : corriger sur le même modèle, ne changer ni le fond ni la clé sauf erreur médicale sourcée, corriger au passage les erreurs `controle_75` de caractéristiques déclarées **des seuls items modifiés**, ne pas toucher aux autres items. Scripts rejouables : `R_CORRECTIONS_20261208/lot2_lib.py`, `lot2_v01.py` … `lot2_v05.py` (repartent des sauvegardes ci-dessous). Rapport : `R_CORRECTIONS_20261208/RAPPORT_3.md` ; chiffres anti-clone : `R_CORRECTIONS_20261208/anti_clone_g9_lot2_avant_apres_20261208c.json`.
+
+| Fichier | sha256 avant (sauvegarde) | sha256 après |
+|---|---|---|
+| G/tour9/vague01_qcm.json | 83f13400907c2207803458bb990a4bd6bed1caab3d754bbd0a9ff5c1f4996953 (`avant_corrections_20261208c_vague01_qcm.json`) | c7997abbffa3d6536b6d2e12e1b1e65fcfc5a371f3c7664fcf2aeb68719d22be |
+| G/tour9/vague02_qcm.json | e8c85555596e73954ad351e4c1aac12602e771a87b9a577a0c573e6082bb3b65 (`avant_corrections_20261208c_vague02_qcm.json`) | e97c3b52bc420ad9c18e9f32a821e6bc429cb441cc53bcae41ff2b020664e8c7 |
+| G/tour9/vague03_qcm.json | e5da68256ca8151e9b12e89a134aa5d80d42effbd4f6340f93f8c0ef370d3193 (`avant_corrections_20261208c_vague03_qcm.json`) | 4992998c23d474826d0567be04aa3bf47f472b8a36ec81dae4d382ed03fdb991 |
+| G/tour9/vague04_qcm.json | 57db7eea1fd69ec677535c391832b6245d641a75b3da914c393bf4ab5ff42941 (`avant_corrections_20261208c_vague04_qcm.json`) | 1cb3d88e7b817ea9990420247f46a9f42135238bb186c490f32dc749a623ff4b |
+| G/tour9/vague05_qcm.json | 116289758efd32e3cc692a704a6a9fb830026023edc6fc0e0f3b6dabe53bdc5d (`avant_corrections_20261208c_vague05_qcm.json`) | 5979f45aa319bfa16e2b31e8bbc9d387335fafb1b0119602bfefcd7458efc0c2 |
+
+`G/tour9/vague01_qcm.json` n'était ni sur la base ni sur la branche : ajouté à la branche (même tour que vague02-05, signature V1c_OK) ; réserve : G/tour9 n'est pas dans la banque publiée (6 300 items) et `G/tour9/media/` est absent du kit.
+
+| Item | vague | avant | après (tour11 présent) | après sans tour11 | sha item avant | sha item après |
+|---|---|---|---|---|---|---|
+| GT9-001 | vague01 | 0.554 (FT10-052) | 0.320 (FT10-052) | 0.320 | 539b1625d27451382d4af229fa453ce7f4c4077496e9c855671e2ed2916aa7fb | 689ddc2c7ce7a8440fd7450b0378a5778e411ec8e3a4bf0a44e3e5d56e63ebf7 |
+| GT9-003 | vague01 | 0.583 (FT14-053) | 0.467 (FT14-053) | 0.467 | 6aafa3f606e490854ab794bdc6b79e45b0bad6574e0c4d5ca7beed9ebef2c40d | 9a861ce7dd817669fa41fd48fc00efac0a90c30155cdef9fd90d1c7f3b62eea8 |
+| GT9-007 | vague01 | 0.589 (FT14-003) | 0.410 (FT14-003) | 0.410 | 024038a56c420f10e82179c59c5210ad1337f5b2a14b614fc2ed490a114531b1 | f0cab668e0d080ae8aa580ec931cb9a22cfaa6cc9963d873c67d935269ccb004 |
+| GT9-009 | vague01 | 0.593 (ST22-007) | 0.469 (FT10-086) | 0.469 | 59ceaf45a6e2ffb9c6937725b1b471e8e8be719d2022d070ed2e83e391980d98 | 38a42cda3f4c58e58dba683098c27b574809187255fab07fee4eddf89692d7d6 |
+| GT9-011 | vague01 | 0.678 (OT2-028) | 0.455 (OT2-028) | 0.455 | edb4843587f9639f37b69e25f6f5e7b2382ee505d1a8f8690bebdb9920c03bdf | 132fc3a191166e2af3fe25f314b0689cc6980214fcc1c067a85dc2175b8da4bf |
+| GT9-016 | vague01 | 0.540 (GT7-052) | 0.404 (GT2-100) | 0.404 | 187c4f443a648c00958907d3ff1c014de31b5f045c0c79a00aa507a7d957617f | 5c8e79eb015d3a70d0b9ebf0bfaa626f702df3ece45e5473fb6b01fd92822a84 |
+| GT9-019 | vague01 | 0.638 (GT11-002) | 0.418 (GT11-002) | 0.343 | 39a83fa0c61792f9767b5493d898f831085df0038553b5cf151e998d6ed39e9a | 3fd8cc4b15e0ea3786eed960cf7e5a365c0f8f7ffed908d7e4c8ddc88a4cf9b1 |
+| GT9-021 | vague02 | 0.491 (G08-001) | 0.404 (G08-001) | 0.404 | 1d22fe1b58427d4166afae091c0ffad27f9242bee3e01025f7c22ca946fb7c3c | c324814f19f6146354af982a44f1c23879089c013b653f211651235038e1acaf |
+| GT9-022 | vague02 | 0.557 (GT8-045) | 0.463 (GT8-045) | 0.463 | 8cf7fc466821a43a9af28a2efd557df1ab8bde32bda3adbe69991ff1b7852c92 | 5145d481ca9d86039f6d1a0e7a060bc36a5a98d70a61f6fe17fc1d7253a073d2 |
+| GT9-025 | vague02 | 0.680 (GT6-047) | 0.448 (GT6-049) | 0.448 | 5ac694bf97302dda74f4948b6d1bdc1f00f885bf6af0cddf67d3581beb4ec62d | 5faa8bee7b2496eda26c298f06ba632241b8edfbf9864a110d31ffd91b9d1e17 |
+| GT9-029 | vague02 | 0.521 (GT8-036) | 0.445 (GT8-036) | 0.445 | f09ffb5cc3ffbdc20dd58b27ac27083d6b285eddca98cccb61881ef3a19405c9 | ba38cb2aa70264217603a301df4da2c8c74dee99537b1426a7758fb838c406a2 |
+| GT9-030 | vague02 | 0.580 (GT6-012) | 0.466 (GT2-070) | 0.466 | 8f16b3f2332373a5e035d7b4feeb6d35f314456628315e97cb19af1ca4323b87 | 1100e71f34a06a40c9a0a100b47d3363734dc879876aa6b7fa6367c8c303009e |
+| GT9-031 | vague02 | 0.542 (GT7-019) | 0.468 (FT3-087) | 0.468 | 6ec107d07bc82518bc28bd0f1c274243a33faa3a8a631bbab3e3ac1ef639d50d | f8419777109130ae189424e6a17b841f3a860c1789d4ab2c686d98e2eabc7232 |
+| GT9-035 | vague02 | 0.634 (GT7-053) | 0.439 (GT7-053) | 0.439 | 79e816723d8668b6d39fb5e381580c01642055cd18dbac7f6048d359cd18cd48 | 1a128c0fc8f62fcf6861aa059efbbf71c868da86bc963cd1ff6ca29e32714bd4 |
+| GT9-038 | vague02 | 0.534 (GT2-026) | 0.457 (GT2-026) | 0.457 | e964f3802d0ebef7cf344cf27036a8014525d67942f7a12257513faecdf79b59 | 3f675bb127d0cc645c6c7530a7ad12a3b3e7c3c78e333108d8cc86b2af5e7a3e |
+| GT9-040 | vague02 | 0.485 (GT3-046) | 0.457 (GT3-046) | 0.457 | d325f19111de06c0193bc14e15bfa9f17ee3e21221df5ef81d1cca69e155cb5a | 40390b589b10da7d0d8917583a1409d77d48bf0658973e52fe9277c142b30343 |
+| GT9-058 | vague03 | 0.504 (ST22-007) | 0.446 (ST22-007) | 0.446 | 2b2d8d6ae067816527aecb7a7cf01c6b86b873290a73a6c077c505bc7ab1dc40 | bb5b095bb0d94c1c48a2de0d0f2ea0ebbd431a0d804b93bf436ec08700657cfa |
+| GT9-062 | vague04 | 0.504 (O25-002) | 0.429 (O25-002) | 0.429 | 89a4248baaa81f4eedd4f728f0f3510b92183ba59831b11417bf032609f61b2c | a50c020091011ba8f5010b27d95096f23e590a8e436f462b24f5ed4aace6a326 |
+| GT9-063 | vague04 | 0.671 (ST16-039) | 0.260 (ST16-039) | 0.260 | 129aa716c36b832a63a1cd804967dc242c41ccd02827cd7a7c3cc0cfaacbe189 | 8149fed89419c6c87f8d52991c3a9f6c3f035e0a975ba1c25940870e36741189 |
+| GT9-065 | vague04 | 0.503 (GT5-037) | 0.436 (GT5-037) | 0.436 | 1751b456cb0a227d2bea377551e8041fccc544cf6f28974b71bab4e23bd885b8 | b57abfca414ed6b64897da3bc97eee7e6169e5418b8a6cad1188e631f76b477a |
+| GT9-069 | vague04 | 0.708 (FT13-040) | 0.425 (FT11-066) | 0.425 | 864e37c6f72bd3968e987bb3cd30406effd7fcc835fb4427aea64d497780b441 | 7ffd480ad395c6f5d7123c96ae94e3f385bbc15d7203b08ed159cbe31a9563e6 |
+| GT9-070 | vague04 | 0.666 (GT8-010) | 0.434 (GT8-010) | 0.434 | fdf74dedbf4041e51009e5146b5f6094ae48cd7e8c0e10209ce60dc198bfd64a | 8074b38cef2fc7d11ad6c6bf519d11ba0146690f937a7e023ca32ec60ea37c51 |
+| GT9-071 | vague04 | 0.535 (GT8-080) | 0.461 (GT8-080) | 0.461 | da4e129236d1f74abffc2ab39cf57a31dd2212d2db4d657026895a4d240c3e4d | 6a7d8d5e086f6bd44ee70c7e3452fd41b8b0ac113aca0b6ecd781366f0d97a2a |
+| GT9-072 | vague04 | 0.601 (ST22-048) | 0.474 (ST22-048) | 0.474 | 5a3f40506cfd282b9fc27d231b0d319faea3e270788e3613ff59735ea8e480f3 | 97bc11c1e04525296d038a331e39139651945d5f3480d444130b035e22aa4060 |
+| GT9-073 | vague04 | 0.697 (GT8-023) | 0.462 (GT8-023) | 0.462 | ae3fa323740bb3eccfcd5545a0c23b05482e425620763e046c99bc79c97ddae9 | 5f9d377fa18441533a988802b596a872eccd72716cb934b9946cae5ecd6d6ced |
+| GT9-075 | vague04 | 0.650 (G13-001) | 0.533 (GT11-006) | 0.392 | 65cba612999b4af72568384f82596974c073a525875304c15ab26279cf06e814 | 630b686040789fab5abbdd172a8b85ab3a8fdd01e08d8b5943cfcfd46a6ab986 |
+| GT9-076 | vague04 | 0.569 (GT8-076) | 0.374 (GT11-018) | 0.365 | 3e439ced010c6ef60b29322c4931289781ea3d426effc40f5090117eeef4b540 | 93a47a137d04fdce84db131bf333ce6978bf74eb4cf0c5f80a1ad34abd9a981b |
+| GT9-077 | vague04 | 0.650 (ST17-099) | 0.435 (ST17-099) | 0.435 | 0b567219fbb533cd6edb40f5cb3914313f38c7fa2df804fd8f7914b8c0534290 | e7a4fafe1c92304949e1fda54214517bfd5cbd015af662757f9dc551721a44fc |
+| GT9-078 | vague04 | 0.741 (F06-002) | 0.411 (FT14-084) | 0.411 | c464a0bbe4ffb2056758c2262a0b42bf86e40e7f7c94fb47aa9f60d4992809d3 | f5d37a88681d801cde191e5b8ab4d1778c43b456aca22542864200f27a8abba9 |
+| GT9-089 | vague05 | 0.482 (GT9-035) | 0.439 (GT8-007) | 0.439 | 9ea68d5297c618d93254519bc4eca5489896380d1e7a303bc3247e6ded942ae3 | d6dfd24dd79ea5a7601431e060ee5bd9c055431b4a667a5ee798b445ec6612b6 |
+
+Scores : premier voisin, seuil BLOQUANT ≥ 0,48. « Tour11 présent » inclut `G/tour11/vague01_qcm.json` (créé à 16:06, modifié à 16:15 par un autre agent, non produit par l'auteur).
+
+Points de vigilance propres au lot 3 (à juger par le contre-auditeur) :
+- Clés reformulées (même lettre, même contenu) : GT9-001, -007, -009, -016, -019, -021, -025 (« déficit en AVP d'origine centrale (anciennement DI central) »), -029, -030, -035, -040, -058, -062, -065, -069 (« cétoacidose euglycémique »), -070, -071, -072, -073, -075 (« mort violente, conséquence tardive de la chute, signalée au Ministère public via le 117 » ; la correction parle de « mort extraordinaire » et de « mort violente au sens médico-légal »), -076, -078 (la clé ne nomme plus l'amlodipine : « effet indésirable de l'inhibiteur calcique prescrit pour l'hypertension, après la hausse de dose »).
+- Chiffres cosmétiques répercutés dans la correction (hors sources) : GT9-007 ferritine 1 850 µg/l ; GT9-016 8,4 kg ; GT9-019 DFG 41, gliclazide 90 mg, 2,6 mmol/l ; GT9-031 PAL 385 U/l, bilirubine 72 µmol/l ; GT9-069 pH 7,09, bicarbonates 6, BHB 6,4, glycémie 12,6, lactate 1,6 ; GT9-070 CK 22 600 U/l ; GT9-073 ferritine 48 µg/l ; GT9-078 NT-proBNP 74 ng/l. Vérifier qu'aucun seuil clinique cité par la correction n'est franchi autrement.
+- Menus longs : nouveaux voisins et nouveaux `pourquoi_pas` **non sourcés** pour GT9-011 (Cushing, hyperphagie boulimique, insulinome, dépression), GT9-063 (érysipèle, sarcoïdose, syphilis secondaire, mastocytose systémique, urticaire chronique spontanée) et GT9-077 (phéochromocytome, intoxication au CO, méningococcie invasive, AIT, hémorragie intracérébrale) ; listes `longmenu_listes.json` non modifiées.
+- Séquences : GT9-S01 (003, 004, 005 : même homme de 41 ans, leucocytes 2,1 G/l) et GT9-S02 (025, 026, 027 : même homme de 44 ans, polyurie 9 l/j ≈ 400 ml/h, natrémie 148 → 149 → 150) ; GT9-003 et GT9-025 sont les étapes 1.
+- Caractéristique 63 retirée de GT9-029 et GT9-058 (aucune source suisse ; `sources` non modifiables). GT9-062 : marque remplacée par la DCI (règle 67). GT9-089 : `redaction.bruit` ajouté. Schéma : `media.type` GT9-062 → `frottis`, GT9-077 → `ct`, `noeud` GT9-075 → `ethique_droit`.
+- Patients dont le sexe ou le contexte change (voir diff par item) : accords faits dans la correction pour GT9-069 ; le contre-auditeur vérifie les autres pronoms.
+- Images : GT9-062 (frottis), GT9-063 (rosacée), GT9-065 (lentes), GT9-071 (ECG), GT9-077 (CT) gardent leur fichier média ; les vignettes réécrites décrivent le même signe, mais le dossier `G/tour9/media/` est absent du kit : contrôle visuel impossible sans lui.
+- Problème tiers : `G/tour11/vague01_qcm.json` (hors périmètre, non modifié) imite GT9-075 (GT11-006 : 0,533, BLOQUANT), GT9-019 (GT11-002 : 0,418), et à 16:11 GT9-043 (GT11-018 : 0,493) et GT9-059 (GT11-019 : 0,679).
 
 ## B. Points à vérifier (rejeu indépendant, sans reprendre les chiffres de l'auteur)
 
@@ -58,11 +116,12 @@ Format liste `[terme, survol, [sources]]` → objet `{terme, survol, fenetre, so
    - GT9-057 : CPP art. 253 (annonce de mort suspecte, ministère public, corps en l'état) ; contexte désormais vaudois (conduite_suisse : levée de corps par le ministère public, CURML) ; vérifier l'exactitude de cette phrase vaudoise, écrite sans source dédiée.
 5. **Images** : GT9-045 (`media_b1aaf82c.jpg`, œdème labial, homme à peau noire : la vignette décrit un homme originaire du Cameroun), GT9-050 et GT9-054 : l'image correspond à la vignette et ne contredit pas la nouvelle version.
 6. **Migration** : `fenetre` = `survol` est une copie sans texte nouveau ; juger si c'est acceptable pour le schéma (valeur sémantique de la fenêtre) et si le rendu des fenêtres de l'examen n'est pas dégradé.
-7. **JOURNAL** : lignes du 08.12.2026 15:50 (Zurich) cohérentes avec les sha ; rapport `R_CORRECTIONS_20261208/RAPPORT_2.md`.
+7. **JOURNAL** : lignes du 08.12.2026 15:50 et 16:18 (Zurich) cohérentes avec les sha ; rapports `R_CORRECTIONS_20261208/RAPPORT_2.md` et `RAPPORT_3.md`.
+8. **Lot 3** : rejeu `python3 _outils/essaim/anti_clone.py G/tour9/vagueNN_qcm.json --out … --quiet` pour NN = 01 … 05 (les 30 items < 0,48 hors voisins de `G/tour11`) ; diff item par item avec `avant_corrections_20261208c_*` (seuls les 30 items changent ; `correct`, motif Kprime, réponse de menu long, `sources`, `credit`, `credit_url`, `ssp`, `sequence`, `media.fichier` identiques) ; `verifier_items` 0 hit ; `controle_75` : aucune erreur déclarée sur les 30 items, aucune erreur nouvelle sur les 70 autres ; ratio clé / 2e plus long ≤ 1,15 ; clé strictement la plus longue ≤ 25 % (vague01 1/11, vague02 0/11, vague04 1/14 ; vague03 3/11 et vague05 2/11 inchangés, déjà présents) ; relecture médicale des 30 items, en particulier les points de vigilance de A4.
 
 ## C. Réserves déjà connues (ne pas les compter comme nouvelles)
-- Hors périmètre, non corrigé : items G/tour9 encore ≥ 0,48 à l'anti-clone (vague01 : 7, vague02 : 9, vague04 : 12, vague05 : 1) ; GT9-058 0,504 et GT9-060 0,470 (vague03).
-- `controle_75` : nombreuses erreurs de caractéristiques déclarées sur les autres items de G/tour9, présentes avant ces corrections.
+- Anti-clone : les 30 items de A4 sont corrigés (tour11 exclu) ; hors périmètre, aucun autre item de G/tour9 n'est ≥ 0,48 au 08.12.2026 16:16 (tour11 présent ou non), mais le résultat dépend des fichiers voisins et doit être relancé avant publication. 26 items du lot 3 sont à A_RELIRE (0,40–0,48).
+- `controle_75` : nombreuses erreurs de caractéristiques déclarées sur les autres items de G/tour9 (non modifiés), présentes avant ces corrections ; erreurs de schéma `noeud` (GT9-085, -087, -090, -091) sur vague05 non corrigées.
 - F/tour9 : 150 renvois vers `_sources/extraits/*.txt` (dossier absent) ; l'archive zip de la branche contient encore l'ancien chemin `F/tour9/G/tour9` ; redondance conceptuelle GT10-094 / FT9-052 / OT13-007.
 - Seules les sources lues sont des pages publiques ; textes intégraux AIPS, SSGO, LUKS, KSW, RCOG, Onkopedia conservés en local uniquement.
 
