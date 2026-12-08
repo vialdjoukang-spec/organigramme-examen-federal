@@ -8,6 +8,7 @@ REMPL2 = {"FT16-003","FT16-004","FT16-011","FT16-013"}   # contre-audit CA_F16V0
 P1.ITEMS[:] = [d for d in P1.ITEMS if d['id'] not in REMPL2]
 import build_f16_p4  # noqa
 import build_f16_p5  # noqa
+import build_f16_p6  # noqa
 # Aucune marque, y compris dans les libellés et noms de fichiers de sources (contre-audit 08.12.2026)
 FIC = {"aips_konakion.txt":"aips_phytomenadione.txt","aips_konakion_ped.txt":"aips_phytomenadione_ped.txt",
        "aips_toxogonin.txt":"aips_obidoxime.txt","aips_marcoumar.txt":"aips_phenprocoumone.txt"}
