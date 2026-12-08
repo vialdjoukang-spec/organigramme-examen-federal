@@ -1,7 +1,8 @@
 /* barre-commune.js — barre de navigation commune à toutes les plateformes de Vial.
    Une page s'y branche par une seule ligne, en tête de <body> :
    <script src="https://vialdjoukang-spec.github.io/organigramme-examen-federal/reseau/barre-commune.js" defer></script>
-   Les onglets viennent de registre.json (même dossier) ; la liste ci-dessous sert de secours hors ligne. */
+   Les onglets viennent de registre.json (même dossier) ; la liste ci-dessous sert de secours hors ligne.
+   NB : « Pentade » pointe encore vers jeux/plans/pentade.html (bascule vers jeux/pentade/ à faire par @coordinator après déploiement de Jeux_45_Spec). */
 (function () {
   const ICI = (document.currentScript && document.currentScript.src) || "";
   const BASE = ICI.slice(0, ICI.lastIndexOf("/") + 1);
@@ -17,10 +18,10 @@
   // Mémoire de progression unique (progression.js) : chargée partout avec la barre.
   if (!window.VialProg && !document.querySelector('script[src*="reseau/progression.js"]')) { const sp = document.createElement("script"); sp.src = BASE + "progression.js"; sp.defer = true; document.head.appendChild(sp); }
   const css = `#barre-vial{position:sticky;top:0;z-index:9999;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-bottom:2px solid #96b0c8;box-shadow:0 3px 12px rgba(12,34,60,.11);font-family:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif}
-#barre-vial .rang{max-width:1220px;margin:0 auto;display:grid;grid-template-columns:repeat(8,minmax(112px,1fr));gap:8px;padding:8px 14px;overflow-x:auto;scrollbar-width:thin}
-#barre-vial a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;padding:7px 8px;text-align:center;border-radius:12px;border:1.5px solid #9cb4ca;border-color:color-mix(in srgb,var(--c,#1357be) 42%,#8ea7bf);border-top:3.5px solid var(--c,#1357be);background:#fff;color:#081829;text-decoration:none;font-size:13.5px;font-weight:700;line-height:1.15;transition:transform .12s,box-shadow .12s,border-color .12s,background .12s}
-#barre-vial a .ico{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;font-size:21px;line-height:1;flex:none;background:#edf4fb;background:color-mix(in srgb,var(--c,#1357be) 13%,#f4f8fc);border:1.5px solid #b5c9dc;border-color:color-mix(in srgb,var(--c,#1357be) 34%,#b2c7db)}
-#barre-vial a small{display:block;font-size:11px;font-weight:700;color:#243b52;opacity:.92;margin-top:1px}
+#barre-vial .rang{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:6px 10px;overflow-x:visible}
+#barre-vial a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;min-width:0;padding:5px 5px;text-align:center;overflow-wrap:anywhere;border-radius:12px;border:1.5px solid #9cb4ca;border-color:color-mix(in srgb,var(--c,#1357be) 42%,#8ea7bf);border-top:3.5px solid var(--c,#1357be);background:#fff;color:#081829;text-decoration:none;font-size:12.5px;font-weight:700;line-height:1.15;transition:transform .12s,box-shadow .12s,border-color .12s,background .12s}
+#barre-vial a .ico{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;font-size:18px;line-height:1;flex:none;background:#edf4fb;background:color-mix(in srgb,var(--c,#1357be) 13%,#f4f8fc);border:1.5px solid #b5c9dc;border-color:color-mix(in srgb,var(--c,#1357be) 34%,#b2c7db)}
+#barre-vial a small{display:block;font-size:10.5px;font-weight:700;color:#243b52;opacity:.92;margin-top:1px}
 #barre-vial a:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(14,38,66,.16);border-color:var(--c,#1357be);background:color-mix(in srgb,var(--c,#1357be) 7%,#fff)}
 #barre-vial a.ici{background:var(--c,#1357be);border-color:var(--c,#1357be);color:#fff;box-shadow:0 4px 12px rgba(12,34,60,.22),inset 0 -3px 0 rgba(0,0,0,.22)}
 #barre-vial a.ici .ico{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.55)}
@@ -31,7 +32,8 @@
 #barre-vial a.prog{position:absolute;top:-5px;right:-5px;min-height:0;width:30px;height:30px;padding:0;border-radius:50%;background:conic-gradient(#1357be calc(var(--p,0)*1%),#c2d4e6 0);border:2px solid #fff;box-shadow:0 2px 6px rgba(14,38,66,.28);font-size:14px}
 #barre-vial a.prog span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff}
 #barre-vial a.prog:hover{transform:scale(1.08)}
-@media (max-width:760px){#barre-vial .rang{grid-template-columns:repeat(8,112px)}}
+/* Défilement horizontal uniquement sur très petit mobile ; dès 780 px les 8 onglets tiennent ensemble, sans ascenseur. */
+@media (max-width:779px){#barre-vial .rang{grid-template-columns:repeat(8,104px);overflow-x:auto;scrollbar-width:thin}#barre-vial a{font-size:13px}}
 @media print{#barre-vial{display:none}}`;
   function actif(p) {
     const u = location.href;
@@ -49,6 +51,12 @@
     nav.innerHTML = `<div class="rang"><div class="cel"><a class="accueil" href="${BASE}index.html" title="Lanceur de toutes les plateformes"><span class="ico">🏠</span>Lanceur</a><a class="prog" id="barre-prog" href="${BASE}progres.html" title="Ma progression : lecture, scores QCM et conseils personnalisés" aria-label="Ma progression"><span>📈</span></a></div>` +
       liste.map(p => `<a href="${p.page}" class="${actif(p) ? "ici" : ""}" style="--c:${p.couleur || "#1357be"}" title="${(p.titre || p.onglet).replace(/"/g, "&quot;")}"><span class="ico">${p.icone || ICO[p.id] || "•"}</span><span>${p.onglet.replace(/\s*\((.+)\)/, "<small>$1</small>")}</span></a>`).join("") + `</div>`;
     document.body.prepend(nav);
+    // Publie la hauteur réelle de la barre (--barre-h) pour que les pages calent leurs éléments sticky / hauteurs de vue dessous.
+    const publierH = () => { const h = Math.ceil(nav.getBoundingClientRect().height); if (h > 0) document.documentElement.style.setProperty("--barre-h", h + "px"); };
+    publierH();
+    if (window.ResizeObserver) new ResizeObserver(publierH).observe(nav);
+    addEventListener("resize", publierH);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(publierH);
     // La pastille « Ma progression » montre en anneau la part des SSP entamés (sur 248).
     const anneau = () => { const P = window.VialProg, a = document.getElementById("barre-prog"); if (!P || !a) return; const e = P.etat(), n = Object.keys(e.ssp).length; a.style.setProperty("--p", Math.round(n / 248 * 100)); a.title = "Ma progression : " + n + " SSP entamés sur 248 ; lecture, scores QCM et conseils personnalisés"; };
     anneau(); addEventListener("vialprog:pret", anneau); addEventListener("vialprog:change", anneau);

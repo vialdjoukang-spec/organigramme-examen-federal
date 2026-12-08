@@ -156,11 +156,11 @@ function afficher(){
   else if(q.format==="LongMenu")corps=`<p>${esc(q.longmenu.consigne||"")}</p><input id="lm" placeholder="Votre réponse">`;
   else corps=q.options.map(o=>`<button class="opt" data-l="${esc(o.l)}"><span class="l">${esc(o.l)}</span><span>${esc(o.t)}</span></button>`).join("");
   const enAttente=/attente/i.test(q.statut||"");
-  z.innerHTML=`<div class="meta"><span class="pastille">${esc(q.ssp)} ${esc(q.titre)}</span>${q.dd?`<span class="pastille">${esc(q.dd==="Phase_A"?"Vue d'ensemble":q.dd)}</span>`:""}<span class="pastille f">${{A:"Type A",Kprime:"Type K′",LongMenu:"Menu long",Sequence:"Séquence"}[q.format]}</span>${enAttente?'<span class="pastille s" title="Contre-audit pas encore fait">⚠ contre-audit en attente</span>':""}<span class="pastille" id="ponts-ssp" hidden></span><span class="pastille" style="margin-left:auto">${ETAT.i+1} / ${ETAT.liste.length}</span></div>
+  z.innerHTML=`<div class="meta"><span class="pastille f">${{A:"Type A",Kprime:"Type K′",LongMenu:"Menu long",Sequence:"Séquence"}[q.format]}</span>${enAttente?'<span class="pastille s" title="Contre-audit pas encore fait">⚠ contre-audit en attente</span>':""}<span class="pastille" style="margin-left:auto">${ETAT.i+1} / ${ETAT.liste.length}</span></div>
   <p class="vignette">${esc(q.vignette)}</p>${bio(q.biologie)}${mediaHTML(q.media)}<p class="question">${esc(q.question)}</p>${corps}
   <div class="actions"><button class="btn" id="valider">Valider</button><button class="btn sec" id="prec">← Précédente</button><button class="btn sec" id="suiv">Suivante →</button></div>
   <div class="corr" id="corr"></div>`;
-  lienSSP(q);cumul(codeSSP(q.ssp));
+  ETAT.revele=false;cumul(codeSSP(q.ssp));
   let choix=null;
   z.querySelectorAll("img[data-zoom]").forEach(i=>i.onclick=()=>zoomMedia(i.getAttribute("src")));
   z.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{z.querySelectorAll(".opt").forEach(x=>x.classList.remove("choisi"));b.classList.add("choisi");choix=b.dataset.l;});
@@ -174,10 +174,10 @@ function afficher(){
     else if(q.format==="LongMenu"){const v=($("#lm").value||"").trim().toLowerCase();const ac=[q.longmenu.reponse,...(q.longmenu.acceptes||[])].map(x=>String(x).toLowerCase());juste=!!v&&ac.some(a=>a===v||a.includes(v)&&v.length>5);rep=q.longmenu.reponse;}
     else{if(!choix){alert("Choisissez une réponse.");return;}juste=choix===q.bonne;z.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.l===q.bonne)b.classList.add("juste");else if(b.dataset.l===choix)b.classList.add("faux");});rep=q.bonne;}
     ETAT.fait++;if(juste)ETAT.ok++;try{window.VialProg&&VialProg.score(ETAT.p,q.id,codeSSP(q.ssp),juste)}catch(e){}$("#score").textContent=`Score : ${ETAT.ok} / ${ETAT.fait}`;
-    const c=$("#corr");c.className="corr"+(juste?"":" ko");c.style.display="block";
+    ETAT.revele=true;const c=$("#corr");c.className="corr"+(juste?"":" ko");c.style.display="block";
     const ddLink=q.dd&&codeSSP(q.ssp)?`<div style="margin-top:8px"><a href="../cours-ssp/lecteur.html#${encodeURIComponent(codeSSP(q.ssp))}/${encodeURIComponent(q.dd)}" style="font-weight:800;color:#1a62d6;text-decoration:none">📘 Relire la fiche ${esc(codeSSP(q.ssp))} / ${esc(q.dd)}${q.dd_titre?" ("+esc(q.dd_titre)+")":""} →</a></div>`:"";
-    c.innerHTML=`<h3>${juste?"✔ Juste":"✘ Pas juste"} — réponse attendue : <span class="rep">${esc(rep)}</span></h3><pre>${esc(q.explication)}</pre>${ddLink}${q.details?`<details><summary>Détails de la correction</summary><pre>${esc(q.details)}</pre></details>`:""}${corrV3(q)}${q.sources&&q.sources.length?`<div class="src">Sources : ${q.sources.map(esc).join(" · ")}</div>`:""}`;
-    $("#valider").disabled=true;
+    c.innerHTML=`<h3>${juste?"✔ Juste":"✘ Pas juste"} — réponse attendue : <span class="rep">${esc(rep)}</span></h3><div class="meta" style="margin:8px 0 10px"><span class="pastille">${esc(q.ssp)} ${esc(q.titre)}</span>${q.dd?`<span class="pastille">${esc(q.dd==="Phase_A"?"Vue d'ensemble":q.dd)}</span>`:""}<span class="pastille" id="ponts-ssp" hidden></span></div><pre>${esc(q.explication)}</pre>${ddLink}${q.details?`<details><summary>Détails de la correction</summary><pre>${esc(q.details)}</pre></details>`:""}${corrV3(q)}${q.sources&&q.sources.length?`<div class="src">Sources : ${q.sources.map(esc).join(" · ")}</div>`:""}`;
+    $("#valider").disabled=true;lienSSP(q);cumul(codeSSP(q.ssp));
   };
 }
 /* Pont vers la cascade et le cours du SSP de la question (index reseau/ponts.json) */
@@ -186,7 +186,7 @@ function lienSSP(q){const c=codeSSP(q.ssp);if(!c)return;const go=()=>{const e=PO
   z.innerHTML="Aller à : "+L.slice(0,3).map(([g,l])=>`<a href="${esc(l.u)}" title="${esc(l.t)}">${{cascade:"🧭",cours:"📘",cs:"🩺"}[g]} ${esc(l.t)}</a>`).join(" · ");z.hidden=false;};
   window.PONTS?PONTS.pret.then(go):window.addEventListener("ponts:pret",go,{once:true});}
 /* Score cumulé par SSP (toutes sessions, mémoire commune progression.js) : barre verte ≥ 80 %, grise 60–79 %, rouge < 60 %. */
-function cumul(c){const z=$("#cumul");c=ETAT.ssp||c;if(!window.VialProg||!c){z.hidden=true;return;}const Q=VialProg.etat().qcm[c]||{};const L=Object.entries(Q).filter(([,x])=>x.n);
+function cumul(c){const z=$("#cumul");if(!ETAT.ssp&&!ETAT.revele){if(!ETAT.liste.length){z.hidden=true;return;}z.hidden=false;z.innerHTML=`<h2>Score cumulé · Répondez pour révéler le SSP</h2>`;return;}c=ETAT.ssp||c;if(!window.VialProg||!c){z.hidden=true;return;}const Q=VialProg.etat().qcm[c]||{};const L=Object.entries(Q).filter(([,x])=>x.n);
   if(!L.length){z.hidden=false;z.innerHTML=`<h2>Score cumulé · ${esc(c)}</h2><p style="margin:0">Vous n'avez encore répondu à aucune question de ce SSP.</p>`;return;}
   let n=0,ok=0;L.forEach(([,x])=>{n+=x.n;ok+=x.ok});const col=t=>t>=.8?"#0f7a4b":t>=.6?"#7b8794":"#b3261e";
   z.hidden=false;z.innerHTML=`<h2>Score cumulé · ${esc(c)} : ${Math.round(ok/n*100)} %</h2>`+L.map(([s,x])=>{const t=x.ok/x.n;return`<div class="ln" title="${x.ok} justes sur ${x.n} réponses, dernière le ${esc(x.d)}"><span>${esc(VialProg.SOURCES[s]||s)}</span><span class="bar"><i style="width:${Math.round(t*100)}%;background:${col(t)}"></i></span><span class="v">${x.ok}/${x.n}</span></div>`}).join("")+`<a href="${VialProg.PROGRES}">Ma progression et conseils →</a>`;}
