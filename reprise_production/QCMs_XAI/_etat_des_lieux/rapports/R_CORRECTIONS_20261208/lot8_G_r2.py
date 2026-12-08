@@ -178,3 +178,8 @@ R2.update({
         "La rigidité cadavérique débute 2 à 4 heures après le décès, d'abord aux petites articulations, devient complète vers 6 à 8 heures et se résout en général en deux à trois jours, plus vite à la chaleur.",
         ["Henssge C, Madea B, Estimation of the time since death in the early post-mortem period, Forensic Sci Int 2004;144:167-175"]),
 })
+
+# GT9-058 : le R2 « signes ECG » recoupait le R1 (gravité, ECG) ; remplacé.
+R2["058"] = ("Hyperkaliémie du dialysé : causes", "Séance manquée ou écourtée, apports riches en potassium, médicaments (IEC, sartans, antagonistes des minéralocorticoïdes), acidose, lyse cellulaire.",
+        "Chez le dialysé, l'hyperkaliémie suit le plus souvent une séance manquée ou écourtée, des apports riches en potassium, des médicaments qui en réduisent l'excrétion (IEC, sartans, antagonistes des minéralocorticoïdes), une acidose ou une lyse cellulaire.",
+        ["UK Kidney Association, Clinical practice guidelines: treatment of acute hyperkalaemia in adults, 2023 — https://ukkidney.org"])
