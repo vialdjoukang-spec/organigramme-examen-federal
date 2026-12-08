@@ -18,6 +18,47 @@ La session précédente a pu **avancer dans les corrections après la rédaction
   - équilibre des lettres et des K′ ;
   - la clé est l'option strictement la plus longue dans ≤ 25 % des items.
 
+## Chemins GitHub exacts
+- Dépôt : https://github.com/vialdjoukang-spec/organigramme-examen-federal
+- Branche de base : https://github.com/vialdjoukang-spec/organigramme-examen-federal/tree/reprise-production-20261207 (3c8a6714)
+- PR 781 (corrections G9/F9, F15V05, G10V05) : https://github.com/vialdjoukang-spec/organigramme-examen-federal/pull/781 — branche https://github.com/vialdjoukang-spec/organigramme-examen-federal/tree/qcm-f15v05-g10v05-corrections-20261208
+- PR 783 (vagues G11V01 et F16V01) : https://github.com/vialdjoukang-spec/organigramme-examen-federal/pull/783 — branche https://github.com/vialdjoukang-spec/organigramme-examen-federal/tree/qcm-g11v01-f16v01-20261208 (head 52be6216 après l'ajout de ce prompt ; le dernier commit QCM est 4e497c23)
+- Ce prompt : https://github.com/vialdjoukang-spec/organigramme-examen-federal/blob/qcm-g11v01-f16v01-20261208/reprise_production/QCMs_XAI/PROMPT_CONTINUATION_20261208.md
+- Racine du kit : https://github.com/vialdjoukang-spec/organigramme-examen-federal/tree/qcm-f15v05-g10v05-corrections-20261208/reprise_production/QCMs_XAI
+- Journal : reprise_production/QCMs_XAI/_etat_des_lieux/JOURNAL.md
+- Contre-audits : reprise_production/QCMs_XAI/CA_CORRECTIONS_20261208/ (dernier : RE2_CONTRE_AUDIT_INDEPENDANT.md, f362b191…)
+- Rapports : reprise_production/QCMs_XAI/R_CORRECTIONS_20261208/RAPPORT_2…5.md ; R_G11V01/, R_F16V01/, CA_G11V01/, CA_F16V01/
+
+## Ce qui est fait (état au 08.12.2026 18:29)
+**PR 781 (ouverte, non fusionnée, head 6b27389d)**
+- Fichiers et sha :
+  - F15V05 : 2c771e2e… (noeud corrigé par abstention) ;
+  - G10V05 : d3aa4a07… ;
+  - F/tour9/qcm.json : 32976b80… ;
+  - G/tour9, vagues 01 à 05 : 6456457f…, 617c22a3…, d3686a1d…, d8c190f9…, 95f116a4….
+- Doses ajoutées : GT9-024, 027, 081 ; FT9-033, 052 (carboxymaltose ferrique, 1 g au maximum par perfusion courte), 085, 089, 092, 095, 097.
+- Contenu corrigé :
+  - FT9-057 : suivi MGUS annuel ou sur symptômes (Onkopedia 09/2026) ;
+  - GT9-042 : UDCA réservé au prurit, naissance à 37–39 SA ;
+  - GT9-062 : artéméther-luméfantrine validé (Swiss TPH 2026).
+- Clones ramenés sous 0,48 : 37 en G9 et 31 en F9.
+- Sauvegardes : avant_corrections_20261208[b–f]_*, à côté des fichiers.
+- Contre-audits successifs : CONTRE_AUDIT, puis INDEPENDANT, puis RE, puis RE2 (« CONFORME AVEC RÉSERVES », 0 critique, 6 majeurs).
+- Lot correctif 6, en cours au moment de la rédaction : 6 majeurs et mineurs du RE2, voir « Interrompu en cours ». Section A8 du brief à vérifier.
+
+**PR 783 (ouverte, non fusionnée)**
+- G/tour11/vague01 : f0a58f5d…, CA v3 VALIDÉ.
+- F/tour16/vague01 v4 : ed0c7449…. CA v3 VALIDÉ AVEC RÉSERVES ; les 7 mineurs sont corrigés en v4, sans nouveau contre-audit depuis.
+- Critiques et majeurs levés :
+  - doses dans la thyrotoxicose, letrozole, bicarbonate ;
+  - doublons remplacés ;
+  - GT11-014 (DIU au cuivre) et GT11-007 (SCORE2 à 11,8 %) ;
+  - FT16-009 (fonction rénale et KCl) ;
+  - FT16-003 (source ESC 2024) et FT16-013 (source AHA 2022).
+
+**Sur la box seulement, sur aucune branche :** corrections de voisinage FT11-016, FT11-098, FT7-083, GT8-080, OT13-062.
+**Routines :** les 7 sont en pause. LEO-3 (audit SSP_006) est arrêté, en attente de revue.
+
 ## Interrompu en cours (à finir d'abord)
 **Lot correctif 6, PR 781.** Le RE2 a conclu « CONFORME AVEC RÉSERVES », 0 critique, 6 majeurs :
 1. FT9-033 et GT9-054 : schéma B12 selon mediX 05/2023. Les jours 1-3-5 correspondent à l'hydroxocobalamine. La cyanocobalamine avec atteinte neurologique se donne à 1000 µg tous les 2 jours, puis 1000 µg par mois.
