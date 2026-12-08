@@ -29,3 +29,19 @@ Non traités (hors demande) : m2 sources des pourquoi_pas de 011, 045, 049, 063,
 - Anti-clone, avec et sans G/tour11 : aucun BLOQUANT ; maxima v01 0,474, v02 0,468, v03 0,470, v04 0,474, v05 0,439, F15V05 0,478. Détail : `anti_clone_lot4A_20261208d.json`.
 - Clés pourquoi_pas = lettres non-clés (A) ou voisins (LM) ; plus_fausse désigne une option existante : conforme sur G/tour9.
 - Items modifiés (diff de sha par item) : exactement ceux listés ci-dessus.
+
+## Phase B — F/tour9/qcm.json (script rejouable `lot4_phaseB.py` + `lot4_lib.py`, depuis `F/tour9/avant_corrections_20261208e_qcm.json`, sha256 18da737c…)
+
+| Volet | Correction |
+|---|---|
+| Anti-clone | 30 BLOQUANT → 0. 31 items réécrits (les 30 + FT9-027, voisin interne de FT9-029) : 001, 003, 004, 006, 007, 008, 009, 010, 015, 027, 029, 032, 033, 036, 038, 039, 058, 064, 067, 071, 079, 085, 089, 090, 092, 093, 095, 097, 098, 099, 100. Leviers : vignette reformulée (mêmes données décisives), question, cible/cible_nom, `discrimines` paraphrasés, options reformulées, `reponse` complétée d'une justification ; LM 003, 006, 067 : 2/2/1 voisins remplacés par d'autres entrées de `longmenu_listes.json`, pourquoi_pas réécrits. Clé (`correct`, `reponse_attendue`) et fond inchangés. |
+| noeud | 45 valeurs hors liste : conduite → traitement 11, urgence 9, examen 5, prevention 4, abstention 3, ethique_droit 1 ; examen discriminant → examen 7 ; valeur → examen 5. |
+| media.type | 8 hors liste : 005, 035 frottis ; 037, 058 radiographie ; 040, 042, 097 photo_clinique ; 096 ct. |
+| rappels | Prémisse corrigée : les 98 rappels étaient déjà au format objet ; le défaut réel était `minItems 2` (1 seul rappel). Ajout d'un 2e rappel dérivé de l'item : terme = cible_nom, survol = lecture_examen, fenetre = 1re phrase de pourquoi_juste, sources = celles du 1er rappel. |
+
+### Contrôles (rejoués après écriture)
+- verifier_items : 0. controle_75 : 0 erreur de schéma (avant : rappels ×98, noeud ×45, media ×8) ; aucune erreur nouvelle (diff sauvegarde e → état) ; avertissements règle 2 : 21 → 19.
+- Ratio ≤ 1,15 partout ; clé strictement la plus longue 10/64 → 7/64.
+- Anti-clone avec et sans G/tour11 : 0 BLOQUANT (52 A_RELIRE, 48 OK). 22 items A_RELIRE ont un score ≥ 0,48 avec noeud < 0,30 (max FT9-001 0,608) : non bloquants selon l'outil, à juger. Détail : `anti_clone_lot4B_20261208e.json`.
+- `correct`, format, `reponse_attendue` inchangés (100/100) ; voisins LM dans la liste ; clés pourquoi_pas = non-clés ; plus_fausse valide ; séquence 079/080 cohérente (même patiente, mêmes valeurs).
+- Items modifiés (sha par item) : 98/100 (rappels).

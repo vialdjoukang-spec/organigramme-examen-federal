@@ -113,6 +113,17 @@ Script rejouable : `R_CORRECTIONS_20261208/lot4_phaseA.py` (+ `lot4_lib.py`), de
   - Marques retirées au-delà de la liste (043, 074, 081) ; m1 : une donnée clinique non décisive par item.
 - Non traités (hors demande) : sources des pourquoi_pas de 011, 045, 049, 063, 077 ; phrase vaudoise et cadre de GT9-057 ; fenetre = survol.
 
+### A6. Lot 4, phase B (F/tour9/qcm.json)
+Script rejouable : `R_CORRECTIONS_20261208/lot4_phaseB.py` (+ `lot4_lib.py`), depuis `F/tour9/avant_corrections_20261208e_qcm.json` (sha256 18da737c…). Détail : `RAPPORT_4.md`, section Phase B.
+- 31 items réécrits pour l'anti-clone (30 BLOQUANT + FT9-027) ; 45 noeud et 8 media.type remis aux valeurs du schéma ; 98 items reçoivent un 2e rappel.
+- Points de vigilance :
+  - Rappels : la demande parlait de « migration au format objet » ; ils l'étaient déjà, le défaut était `minItems 2`. Le 2e rappel est dérivé de l'item (cible_nom / lecture_examen / 1re phrase de pourquoi_juste / sources du 1er rappel) : juger sa valeur pédagogique.
+  - Choix de noeud par item (conduite → traitement, urgence, examen, prevention, abstention, ethique_droit) et de media.type : vérifier la pertinence.
+  - LM FT9-003 (TSH, 5-HIAA urinaire), FT9-006 (hyperthyroïdie, diabète insipide central), FT9-067 (lymphœdème) : nouveaux voisins et pourquoi_pas.
+  - FT9-003 : patiente (femme ménopausée de 61 ans, VGM 86) ; pourquoi_pas « Ferritine » accordé ; relire les autres accords.
+  - FT9-085 : « aspirine » remplacée par « acide acétylsalicylique » (règle 67).
+  - 22 items A_RELIRE à score ≥ 0,48 (noeud < 0,30), max FT9-001 0,608.
+
 ## B. Points à vérifier (rejeu indépendant, sans reprendre les chiffres de l'auteur)
 
 1. **Intégrité** : sha256 des fichiers ci-dessus ; diff item par item entre sauvegarde et état final : seuls les items déclarés changent ; ids, ordre, lettre de clé (`correct`), `ssp`, `caracteristiques`, `sequence`, `media` inchangés ; pour la migration, tout sauf `rappels` identique et pour chaque rappel `terme`, `survol`, `sources` identiques.
@@ -132,6 +143,8 @@ Script rejouable : `R_CORRECTIONS_20261208/lot4_phaseA.py` (+ `lot4_lib.py`), de
 8. **Lot 3** : rejeu `python3 _outils/essaim/anti_clone.py G/tour9/vagueNN_qcm.json --out … --quiet` pour NN = 01 … 05 (les 30 items < 0,48 hors voisins de `G/tour11`) ; diff item par item avec `avant_corrections_20261208c_*` (seuls les 30 items changent ; `correct`, motif Kprime, réponse de menu long, `sources`, `credit`, `credit_url`, `ssp`, `sequence`, `media.fichier` identiques) ; `verifier_items` 0 hit ; `controle_75` : aucune erreur déclarée sur les 30 items, aucune erreur nouvelle sur les 70 autres ; ratio clé / 2e plus long ≤ 1,15 ; clé strictement la plus longue ≤ 25 % (vague01 1/11, vague02 0/11, vague04 1/14 ; vague03 3/11 et vague05 2/11 inchangés, déjà présents) ; relecture médicale des 30 items, en particulier les points de vigilance de A4.
 
 9. **Lot 4, phase A** : diff item par item avec les sauvegardes `…20261208d_*` (seuls les 21+3 items de A5 changent ; `correct` inchangé partout) ; relire chaque constat C1, C2, M1–M4, m1–m6, m8 du contre-audit et dire s'il est levé ; rejouer anti-clone (avec et sans `G/tour11`), `verifier_items`, `controle_75` (diff avec les sauvegardes), ratio, clé la plus longue (séquences A incluses, comme dans `rejeu_independant/ctrl.py`), voisins de menu long, `plus_fausse` désignant une option existante, doses contre les sources citées.
+
+10. **Lot 4, phase B** : diff item par item avec `F/tour9/avant_corrections_20261208e_qcm.json` (`correct`, format, `reponse_attendue` inchangés) ; fond des 31 items réécrits contre la sauvegarde (aucune donnée décisive perdue ou changée) ; anti-clone avec et sans `G/tour11` ; `verifier_items` ; `controle_75` (0 erreur de schéma, rien de nouveau) ; ratio et clé la plus longue ; voisins LM ; pourquoi_pas et plus_fausse ; séquence FT9-079/080 ; qualité des 98 rappels dérivés.
 
 ## C. Réserves déjà connues (ne pas les compter comme nouvelles)
 - Anti-clone : les 30 items de A4 sont corrigés (tour11 exclu) ; hors périmètre, aucun autre item de G/tour9 n'est ≥ 0,48 au 08.12.2026 16:16 (tour11 présent ou non), mais le résultat dépend des fichiers voisins et doit être relancé avant publication. 26 items du lot 3 sont à A_RELIRE (0,40–0,48).
