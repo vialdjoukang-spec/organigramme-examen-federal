@@ -1,84 +1,189 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cours SSP · Examen — cours audités et cascades</title>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Atkinson+Hyperlegible+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f8fd;font:15px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:#1d2733}
-main{max-width:1340px;margin:0 auto;padding:20px 18px 48px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px}
-h1{font-size:22px;font-weight:800;margin:0;display:flex;align-items:center;gap:8px;color:#0b1220}
-h1 .ic{font-size:17px;line-height:1}
-.aide-btn{font:700 13px inherit;padding:5px 11px;border-radius:999px;border:1.5px solid #b9cde0;background:#fff;color:#12304f;cursor:pointer}
-.aide-btn:hover{border-color:#1a62d6;background:#eaf2ff}
-.aide-box{display:none;background:#fff;border:1.5px solid #b9cde0;border-left:4px solid #1a62d6;border-radius:12px;padding:11px 15px;margin:8px 0 14px;font-size:13.5px;color:#1d2733}
+:root{
+  --page-bg:#e9f1f8;
+  --ink:#07111e;
+  --ink2:#233548;
+  --bd:#95afc8;
+  --g-acc:#1554b8;--g-ink:#0a2c66;--g-bg:#eaf2ff;--g-bd:#85afea;--g-pill:#d8e7ff;
+  --s-acc:#0b6e5c;--s-ink:#063b31;--s-bg:#e6f6f2;--s-bd:#75c4b5;--s-pill:#d0f0e9;
+  --f-acc:#a8470c;--f-ink:#592204;--f-bg:#fdf1e7;--f-bd:#e2a880;--f-pill:#fae0cc;
+  --o-acc:#6a329f;--o-ink:#371559;--o-bg:#f3ecfb;--o-bd:#bc9bdf;--o-pill:#e7d7f8;
+}
+body{margin:0;background:var(--page-bg);font:15px/1.5 "Atkinson Hyperlegible Next",system-ui,sans-serif;color:var(--ink)}
+main{max-width:1360px;margin:0 auto;padding:18px 18px 52px}
+
+/* Zone 1 : En-tête & Compteurs (surface distincte bien contrastée) */
+.zone-hero{background:#fff;border:1.5px solid var(--bd);border-top:4px solid #1357be;border-radius:16px;padding:16px 20px 18px;margin-bottom:16px;box-shadow:0 4px 14px rgba(11,34,62,.07)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-size:22px;font-weight:800;margin:0;display:flex;align-items:center;gap:10px;color:#060f1c;letter-spacing:-.01em}
+h1 .ic{width:34px;height:34px;display:inline-grid;place-items:center;border-radius:10px;background:#e4efff;border:1.5px solid #8ab2ec;font-size:18px;line-height:1}
+.aide-btn{font:700 13.5px inherit;padding:6px 13px;border-radius:999px;border:1.5px solid #7e9ebc;background:#f4f9ff;color:#0b2847;cursor:pointer;transition:background .12s,border-color .12s}
+.aide-btn:hover{border-color:#1357be;background:#e3efff}
+.aide-box{display:none;background:#f7fbff;border:1.5px solid #89a9c8;border-left:4px solid #1357be;border-radius:12px;padding:11px 15px;margin:10px 0 14px;font-size:13.5px;color:#0b1726}
 .aide-box.open{display:block}.aide-box ul{margin:4px 0 0;padding-left:18px}.aide-box li{margin:3px 0}
-p.but{color:#4b5d6e;margin:0 0 14px;max-width:860px;font-size:14.5px}
-.outils{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-input,select{font:inherit;padding:7px 11px;border:1.5px solid #c5d6e6;border-radius:10px;background:#fff;color:#0b1220}
-input{flex:1;min-width:220px}
-.kpi{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
-.kpi div{background:#fff;border:1.5px solid #c5d6e6;border-radius:12px;padding:8px 14px;font-size:13px;color:#3d4f63}
-.kpi b{font-size:20px;color:#1a62d6;display:block;font-family:"Atkinson Hyperlegible Mono",monospace;line-height:1.15}
-h2{font-size:15.5px;font-weight:800;margin:20px 0 9px;color:#0f2a47;display:flex;justify-content:space-between;align-items:center;padding-bottom:5px;border-bottom:1.5px solid #cddceb}
-h2 small{font:600 12.5px "Atkinson Hyperlegible Mono",monospace;color:#4b5d6e}
-/* Organisation élégante en plusieurs colonnes : noms entièrement visibles, icônes compactes et proportionnées */
-.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:10px}
-.c{background:#fff;border:1.5px solid #c9daea;border-radius:11px;padding:9px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:7px;transition:border-color .14s,box-shadow .14s}
-.c:hover{border-color:#7aa6da;box-shadow:0 4px 12px rgba(18,48,79,.08)}
-.c.vide{opacity:.72;background:#f8fbfe}
-.c .code{font:700 11.5px "Atkinson Hyperlegible Mono",monospace;color:#1a529e;letter-spacing:.01em}
-.c .t{font-weight:700;font-size:14px;line-height:1.32;color:#0b1220;white-space:normal;overflow-wrap:break-word}
+p.but{color:var(--ink2);margin:0 0 14px;max-width:920px;font-size:14.5px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin:0}
+.kpi div{background:#f7fbff;border:1.5px solid #9bb6cf;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;color:#1b2e42}
+.kpi b{font-size:22px;font-weight:700;color:#0f48ab;display:block;font-family:"Atkinson Hyperlegible Mono",monospace;line-height:1.15;margin-bottom:2px}
+
+/* Zone 2 : Barre de catégories G · S · F · O + Recherche (zone dédiée clairement séparée) */
+.zone-controls{background:#f9fcff;border:1.5px solid #8faac4;border-radius:16px;padding:14px 16px;margin-bottom:18px;box-shadow:0 3px 10px rgba(11,34,62,.06)}
+.cat-bar{display:grid;grid-template-columns:repeat(5,minmax(145px,1fr));gap:9px;margin-bottom:12px}
+.cat-btn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:1.5px solid var(--c-bd,#8faac4);background:#fff;color:#081626;font:700 13.5px/1.2 inherit;cursor:pointer;text-align:left;transition:transform .12s,box-shadow .12s,background .12s,border-color .12s}
+.cat-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(11,34,62,.12);border-color:var(--c-acc,#173654);background:var(--c-bg,#eef5fc)}
+.cat-btn .badge{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:9px;font:800 17px/1 "Atkinson Hyperlegible Mono",monospace;background:var(--c-pill,#e5eef7);color:var(--c-ink,#102a46);border:1.5px solid var(--c-bd,#92acc6)}
+.cat-btn .meta{display:flex;flex-direction:column;min-width:0}
+.cat-btn .lbl{font-size:13px;font-weight:800;color:#071220;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-btn .cnt{font:600 11.5px "Atkinson Hyperlegible Mono",monospace;color:var(--c-ink,#2b4158);margin-top:2px}
+.cat-btn.actif{background:var(--c-acc,#173654);border-color:var(--c-acc,#173654);color:#fff;box-shadow:0 4px 12px rgba(11,34,62,.20),inset 0 -3px 0 rgba(0,0,0,.22)}
+.cat-btn.actif .badge{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.55)}
+.cat-btn.actif .lbl,.cat-btn.actif .cnt{color:#fff}
+.cat-btn[data-cat="ALL"]{--c-acc:#173654;--c-ink:#102942;--c-bg:#ebf2f9;--c-bd:#89a3bd;--c-pill:#dde8f3}
+.cat-btn[data-cat="G"]{--c-acc:var(--g-acc);--c-ink:var(--g-ink);--c-bg:var(--g-bg);--c-bd:var(--g-bd);--c-pill:var(--g-pill)}
+.cat-btn[data-cat="S"]{--c-acc:var(--s-acc);--c-ink:var(--s-ink);--c-bg:var(--s-bg);--c-bd:var(--s-bd);--c-pill:var(--s-pill)}
+.cat-btn[data-cat="F"]{--c-acc:var(--f-acc);--c-ink:var(--f-ink);--c-bg:var(--f-bg);--c-bd:var(--f-bd);--c-pill:var(--f-pill)}
+.cat-btn[data-cat="O"]{--c-acc:var(--o-acc);--c-ink:var(--o-ink);--c-bg:var(--o-bg);--c-bd:var(--o-bd);--c-pill:var(--o-pill)}
+.outils{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select{font:600 14.5px inherit;padding:8px 12px;border:1.5px solid #86a3bf;border-radius:10px;background:#fff;color:#060f1c}
+input::placeholder{color:#465b70;opacity:1}
+input:focus,select:focus{outline:none;border-color:#1357be;box-shadow:0 0 0 3px rgba(19,87,190,.16)}
+input{flex:1;min-width:240px}
+
+/* Zone 3 : Sections colorées distinctes par catégorie G · S · F · O */
+.cat-section{background:var(--c-bg);border:1.5px solid var(--c-bd);border-left:5px solid var(--c-acc);border-radius:16px;padding:14px 16px 18px;margin:0 0 18px;box-shadow:0 3px 10px rgba(11,34,62,.05)}
+.cat-section.cat-G{--c-acc:var(--g-acc);--c-ink:var(--g-ink);--c-bg:var(--g-bg);--c-bd:var(--g-bd);--c-pill:var(--g-pill)}
+.cat-section.cat-S{--c-acc:var(--s-acc);--c-ink:var(--s-ink);--c-bg:var(--s-bg);--c-bd:var(--s-bd);--c-pill:var(--s-pill)}
+.cat-section.cat-F{--c-acc:var(--f-acc);--c-ink:var(--f-ink);--c-bg:var(--f-bg);--c-bd:var(--f-bd);--c-pill:var(--f-pill)}
+.cat-section.cat-O{--c-acc:var(--o-acc);--c-ink:var(--o-ink);--c-bg:var(--o-bg);--c-bd:var(--o-bd);--c-pill:var(--o-pill)}
+.cat-section h2{font-size:16.5px;font-weight:800;margin:0 0 12px;color:var(--c-ink);display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:9px;border-bottom:1.5px solid var(--c-bd)}
+.cat-section h2 .h-left{display:flex;align-items:center;gap:10px}
+.cat-section h2 .h-tag{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--c-acc);color:#fff;font:800 15.5px/1 "Atkinson Hyperlegible Mono",monospace;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+.cat-section h2 small{font:700 12.5px "Atkinson Hyperlegible Mono",monospace;color:var(--c-ink);background:#fff;border:1.5px solid var(--c-bd);border-radius:999px;padding:3px 10px}
+
+/* Grille et cartes SSP à contraste renforcé */
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:11px}
+.c{background:#fff;border:1.5px solid var(--c-bd);border-top:3px solid var(--c-acc);border-radius:12px;padding:10px 13px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:border-color .14s,box-shadow .14s,transform .12s}
+.c:hover{border-color:var(--c-acc);box-shadow:0 5px 14px rgba(12,35,64,.12);transform:translateY(-1px)}
+.c.vide{opacity:.78;background:#f8fbfe}
+.c .code-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.c .code{display:inline-block;font:700 11.5px "Atkinson Hyperlegible Mono",monospace;color:var(--c-ink);background:var(--c-pill);border:1px solid var(--c-bd);border-radius:6px;padding:2px 7px;letter-spacing:.01em}
+.c .t{font-weight:700;font-size:14.5px;line-height:1.34;color:#050c17;white-space:normal;overflow-wrap:break-word}
 .c .liens{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px}
-.c a{font-weight:700;font-size:12.5px;text-decoration:none;padding:4px 9px;border-radius:7px;line-height:1.25}
-.c a.cours{background:#1a62d6;color:#fff}.c a.cours:hover{background:#134aa5}
-.c a.casc{background:#e8f0fb;color:#123e75;border:1px solid #c2d7f2}.c a.casc:hover{background:#d8e7fa}
-.c .na{font-size:12px;color:#6c7d8e;font-weight:600}
+.c a{font-weight:700;font-size:12.5px;text-decoration:none;padding:5px 10px;border-radius:8px;line-height:1.25;transition:filter .12s,background .12s,border-color .12s}
+.c a.cours{background:var(--c-acc);color:#fff;border:1.5px solid var(--c-acc)}.c a.cours:hover{filter:brightness(.88)}
+.c a.casc{background:#fff;color:var(--c-ink);border:1.5px solid var(--c-bd)}.c a.casc:hover{background:var(--c-pill);border-color:var(--c-acc)}
+.c .na{font-size:12px;color:#4f6173;font-weight:700}
+.empty-msg{background:#fff;border:1.5px solid var(--bd);border-radius:12px;padding:18px;font-weight:700;color:var(--ink2);text-align:center}
+
+@media (max-width:960px){.cat-bar{grid-template-columns:repeat(2,minmax(140px,1fr))}}
+@media (max-width:520px){.cat-bar{grid-template-columns:1fr}}
+@media print{body{background:#fff}.zone-controls,.aide-btn{display:none}.cat-section{break-inside:avoid}}
 </style></head><body>
 <main>
-<div class="top">
-  <h1><span class="ic" aria-hidden="true">🩺</span>Cours SSP · Examen</h1>
-  <button type="button" class="aide-btn" id="aideBtn" aria-expanded="false">? Mode d'emploi</button>
-</div>
-<div class="aide-box" id="aideBox">
-  <b>Comment utiliser cet espace :</b>
-  <ul>
-    <li><b>Cours audité</b> ouvre la vue d'ensemble (Phase A) puis chaque diagnostic différentiel en 14 points, avec sources suisses, fiches médicaments PK/PD et vignettes QCM.</li>
-    <li><b>Cascade</b> ouvre l'arbre de raisonnement clinique pas à pas (oui/non) menant directement au diagnostic.</li>
-    <li>Filtrez par mot-clé, code PROFILES (ex. <code>S4.1</code>) ou statut, et survolez les diagnostics pour utiliser les ponts « Aller à » vers QCM, Paraclinique et Pharmacologie.</li>
-  </ul>
-</div>
-<p class="but">Chaque SSP réunit deux outils : le <b>cours audité</b> (Phase A puis chaque diagnostic différentiel, 14 points, sources suisses) et la <b>cascade</b> qui fait raisonner pas à pas jusqu'au diagnostic. Un SSP sans cours audité garde sa cascade quand elle existe.</p>
-<div class="kpi" id="kpi"></div>
-<div class="outils"><input id="q" placeholder="Chercher un SSP, un code (S4.1) ou un diagnostic"><select id="f"><option value="">Tous les SSP</option><option value="a">Avec cours audité</option><option value="c">Avec cascade</option></select></div>
+<section class="zone-hero" aria-label="Présentation et compteurs SSP">
+  <div class="top">
+    <h1><span class="ic" aria-hidden="true">🩺</span>Cours SSP · Examen</h1>
+    <button type="button" class="aide-btn" id="aideBtn" aria-expanded="false">? Mode d'emploi</button>
+  </div>
+  <div class="aide-box" id="aideBox">
+    <b>Comment utiliser cet espace :</b>
+    <ul>
+      <li><b>Filtres G · S · F · O</b> : cliquez directement sur une lettre pour afficher uniquement les SSP de cette catégorie avec son code couleur dédié.</li>
+      <li><b>Cours audité</b> ouvre la vue d'ensemble (Phase A) puis chaque diagnostic différentiel en 14 points, avec les fenêtres cliniques enrichies <b>#17–#20</b>, sources suisses et fiches médicaments PK/PD.</li>
+      <li><b>Cascade</b> ouvre l'arbre de raisonnement clinique pas à pas (oui/non) menant directement au diagnostic.</li>
+    </ul>
+  </div>
+  <p class="but">Chaque SSP réunit deux outils : le <b>cours audité</b> (Phase A puis chaque diagnostic différentiel, 14 points, fenêtres cliniques #17–#20 et sources suisses) et la <b>cascade</b> qui fait raisonner pas à pas jusqu'au diagnostic.</p>
+  <div class="kpi" id="kpi"></div>
+</section>
+
+<section class="zone-controls" aria-label="Filtres par catégorie G, S, F, O et recherche">
+  <div class="cat-bar" id="catBar" role="tablist" aria-label="Catégories SSP G, S, F, O"></div>
+  <div class="outils">
+    <input id="q" placeholder="Chercher un SSP, un code (G13, S4.1, F2.3) ou un diagnostic" aria-label="Rechercher un SSP">
+    <select id="f" aria-label="Filtrer par disponibilité">
+      <option value="">Tous les statuts</option>
+      <option value="a">Avec cours audité</option>
+      <option value="c">Avec cascade</option>
+    </select>
+  </div>
+</section>
+
 <div id="liste">Chargement…</div>
 </main>
 <script>
 const CAT={G:"G · Plaintes générales",S:"S · Symptômes et signes par système",F:"F · Constatations cliniques et paracliniques",O:"O · Autres situations"};
+const CAT_COURT={G:"Plaintes générales",S:"Symptômes / système",F:"Constatations",O:"Autres situations"};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let M=[];
+let activeCat="ALL";
+
+function syncCatFromHash(){
+  const raw=(location.hash||"").replace(/^#/,"").trim().toUpperCase();
+  activeCat=(raw==="G"||raw==="S"||raw==="F"||raw==="O")?raw:"ALL";
+}
+
+function setCat(k){
+  activeCat=(activeCat===k&&k!=="ALL")?"ALL":k;
+  if(activeCat==="ALL"){
+    if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+  }else{
+    history.replaceState(null,"","#"+activeCat);
+  }
+  dessinerBar();
+  dessiner();
+}
+
+function dessinerBar(){
+  const counts={ALL:M.length,G:0,S:0,F:0,O:0};
+  for(const s of M){if(counts[s.code[0]]!==undefined)counts[s.code[0]]++;}
+  const items=[
+    {k:"ALL",badge:"∞",lbl:"Toutes catégories",cnt:`${counts.ALL} SSP`},
+    {k:"G",badge:"G",lbl:CAT_COURT.G,cnt:`${counts.G} SSP`},
+    {k:"S",badge:"S",lbl:CAT_COURT.S,cnt:`${counts.S} SSP`},
+    {k:"F",badge:"F",lbl:CAT_COURT.F,cnt:`${counts.F} SSP`},
+    {k:"O",badge:"O",lbl:CAT_COURT.O,cnt:`${counts.O} SSP`}
+  ];
+  const bar=document.getElementById("catBar");
+  bar.innerHTML=items.map(it=>`<button type="button" class="cat-btn${activeCat===it.k?" actif":""}" data-cat="${it.k}" role="tab" aria-selected="${activeCat===it.k?"true":"false"}"><span class="badge">${it.badge}</span><span class="meta"><span class="lbl">${esc(it.lbl)}</span><span class="cnt">${esc(it.cnt)}</span></span></button>`).join("");
+  bar.querySelectorAll(".cat-btn").forEach(btn=>{
+    btn.onclick=()=>setCat(btn.getAttribute("data-cat"));
+  });
+}
+
 document.getElementById("aideBtn").onclick=()=>{const b=document.getElementById("aideBox"),o=b.classList.toggle("open");document.getElementById("aideBtn").setAttribute("aria-expanded",String(o));};
+syncCatFromHash();
+window.addEventListener("hashchange",()=>{syncCatFromHash();dessinerBar();dessiner();});
+
 fetch("manifeste.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(j=>{
   M=(Array.isArray(j&&j.ssp)?j.ssp:[]).filter(s=>s&&typeof s.code==="string"&&s.code.length>=2&&"GSFO".includes(s.code[0]));
   const a=M.filter(s=>Array.isArray(s.fichiers)&&s.fichiers.length),c=M.filter(s=>Array.isArray(s.cascade)&&s.cascade.length);
   document.getElementById("kpi").innerHTML=`<div><b>${a.length}</b>SSP avec cours audité</div><div><b>${a.reduce((n,s)=>n+s.fichiers.length,0)}</b>fichiers de cours (Phase A + DD)</div><div><b>${c.length}</b>SSP avec cascade</div><div><b>${M.length}</b>SSP au total</div>`;
+  dessinerBar();
   dessiner();
 }).catch(err=>{
-  document.getElementById("liste").innerHTML=`<p style="color:#b4131f;font-weight:700">Impossible de charger manifeste.json (${esc(err&&err.message||err)}). Rechargez la page dans quelques secondes.</p>`;
+  document.getElementById("liste").innerHTML=`<p class="empty-msg" style="color:#b4131f">Impossible de charger manifeste.json (${esc(err&&err.message||err)}). Rechargez la page dans quelques secondes.</p>`;
 });
+
 function dessiner(){
   const q=document.getElementById("q").value.trim().toLowerCase(),f=document.getElementById("f").value;
-  let L=M.filter(s=>(!f||(f==="a"?s.fichiers.length:s.cascade.length))&&(!q||(s.code+" "+s.num+" "+s.nom+" "+(s.fichiers||[]).map(x=>x.titre).join(" ")).toLowerCase().includes(q)));
+  let L=M.filter(s=>(activeCat==="ALL"||s.code[0]===activeCat)&&(!f||(f==="a"?s.fichiers.length:s.cascade.length))&&(!q||(s.code+" "+s.num+" "+s.nom+" "+(s.fichiers||[]).map(x=>x.titre).join(" ")).toLowerCase().includes(q)));
   let h="";
-  for(const k of "GSFO"){
+  const keys=activeCat==="ALL"?"GSFO":activeCat;
+  for(const k of keys){
     const G=L.filter(s=>s.code[0]===k);
     if(!G.length)continue;
-    h+=`<h2><span>${CAT[k]}</span><small>${G.length} SSP</small></h2><div class="grille">`+G.map(s=>{
+    h+=`<section class="cat-section cat-${k}" aria-label="${esc(CAT[k])}"><h2><span class="h-left"><span class="h-tag">${k}</span><span>${esc(CAT[k])}</span></span><small>${G.length} SSP</small></h2><div class="grille">`+G.map(s=>{
       const fs=s.fichiers||[],cs=s.cascade||[],nd=fs.filter(x=>x.id!=="Phase_A").length;
-      return `<div class="c ${fs.length?"":"vide"}"><div><div class="code">SSP ${esc(s.num)} · ${esc(s.code)}</div><div class="t">${esc(s.nom)}</div></div><div class="liens">${fs.length?`<a class="cours" href="lecteur.html#${encodeURIComponent(s.code)}">Cours audité · ${nd} DD</a>`:'<span class="na">Cours en audit</span>'}${cs.map(c=>`<a class="casc" href="${esc(c.u)}">${esc(c.t.replace(/ [GSFO][\d.]+$/,""))}</a>`).join("")}</div></div>`;
-    }).join("")+"</div>";
+      return `<div class="c ${fs.length?"":"vide"}"><div><div class="code-row"><span class="code">SSP ${esc(s.num)} · ${esc(s.code)}</span></div><div class="t">${esc(s.nom)}</div></div><div class="liens">${fs.length?`<a class="cours" href="lecteur.html#${encodeURIComponent(s.code)}">Cours audité · ${nd} DD</a>`:'<span class="na">Cours en audit</span>'}${cs.map(c=>`<a class="casc" href="${esc(c.u)}">${esc(c.t.replace(/ [GSFO][\d.]+$/,""))}</a>`).join("")}</div></div>`;
+    }).join("")+"</div></section>";
   }
-  document.getElementById("liste").innerHTML=h||"Aucun SSP ne correspond.";
+  document.getElementById("liste").innerHTML=h||'<div class="empty-msg">Aucun SSP ne correspond à ce filtre.</div>';
 }
 document.getElementById("q").oninput=dessiner;document.getElementById("f").onchange=dessiner;
 </script>
