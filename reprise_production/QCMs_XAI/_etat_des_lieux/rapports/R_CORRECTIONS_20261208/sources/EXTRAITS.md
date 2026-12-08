@@ -178,3 +178,217 @@
 ## Références réelles des rappels de G9 (lot 7)
 Les 59 R1 et les 35 R2 réécrits (plus la source du R2 de GT9-031) de G/tour9 citent des articles ou lignes directrices (liste complète : `lot7_G_refs.py`). Confrontation à Crossref (revue, volume et première page) : **53 références concordent** ; **20 non retrouvées par cette requête** (premier résultat : erratum, commentaire ou autre document) et données de mémoire : Delgado 2023 (ESC endocardite), Zuberbier 2022, Konstantinides 2019, Mazzolai 2024, Bala 2022, Christ-Crain 2019, Roche 2004, OMS TRS 894 (2000), Priori 2015, RCOG GTG 43 (2022), Byrne 2023, Dejaco 2015, McDonagh 2021, Ely 2014, OMS paludisme 2023, OMS rapport chutes 2007, Van Gelder 2024, Gaddey 2016, Hanifin et Rajka 1980, Maurer 2022. Textes intégraux non relus. Les 59 R1 rédigés rappellent la notion sans la clé ; l'adéquation notion-référence est un jugement de rédaction, à vérifier à la lecture.
 R2 ajoutés hors liste (GT9-026, 027, 028, 043, 072, 093), références de mémoire : Fleseriu 2016 (JCEM 101:3888), Atila 2024 (Nat Rev Endocrinol 20:487), Branson 2014 (CDC/APHL, diagnostic du VIH), Rosenberg 2015 (Orphanet J Rare Dis 10:93), Neumann 2019 (Eur Heart J 40:87), von Keudell 2015 (Lancet 386:1299).
+
+## Lot 8 (RE4) — extraits verbatim relus dans les fichiers locaux
+Généré par `lot8_extraits.py` (fichier, numéro de ligne, texte exact ; contexte tronqué à environ 300 caractères). Remplace la ligne ATA 2016 de GT9-060 et la ligne ESC 2021 de GT9-052 ci-dessus, non vérifiables en texte intégral.
+
+- GT9-052 — sacubitril/valsartan 24/26 mg (Entresto 50 mg) 2×/j sans IEC/sartan préalable ; titration — `entresto_fi_ch.txt`
+  - l.117 : « Die empfohlene Initialdosis von Entresto ist 100 mg zweimal täglich. Eine Initialdosis von 50 mg zweimal täglich wird bei Patienten empfohlen, die derzeit nicht mit einem ACE (Angiotensin-converting-enzyme)-Hemmer oder einem Angiotensin-II-Rezeptorblocker (ARB) behandelt »
+  - l.118 : « Die Dosis von Entresto sollte alle 2 - 4 Wochen je nach Verträglichkeit auf eine Zieldosis von täglich 2x 200 mg verdoppelt werden. »
+  - l.378 : « das 2,7-Fache wurde bei Patienten mit schwerer Nierenfunktionsstörung beobachtet (eGFR <30ml/min/1,73m 2 ). Bei diesen Patienten wird eine Initialdosis von 50 mg zweimal täglich empfohlen. Bei einer Verabreichung von Entresto bei diesen Patienten ist Vorsicht geboten. »
+- GT9-052 — Entresto : IEC arrêté 36 h avant — `entresto_fi_ch.txt`
+  - l.120 : « Die Behandlung mit Entresto darf frühestens 36 Stunden nach Absetzen eines ACE-Hemmers eingeleitet werden, da bei gleichzeitiger Anwendung mit einem ACE-Hemmer das Risiko der Entwicklung eines Angioödemes besteht ( »
+  - l.157 : « ndung eines ACE-Hemmers (siehe «Warnhinweise und Vorsichtsmassnahmen», «Dosierung/Anwendung» und «Interaktionen»). Entresto darf frühestens 36 Stunden nach Absetzen einer ACE-Hemmer-Therapie verabreicht werden. »
+  - l.165 : « to darf aufgrund des Angioödem-Risikos nicht zusammen mit einem ACE-Hemmer verabreicht werden. Eine Behandlung mit Entresto darf frühestens 36 Stunden nach Einnahme der letzten Dosis einer ACE-Hemmer-Therapie eingeleitet werden. Bei einem Absetzen von Entresto darf eine Behandlung mit einem ACE-Hemmer frühest »
+- GT9-052 — Entresto (EMA) : 24/26 mg chez le patient naïf — `entresto_rcp_ema_fr.txt`
+  - l.13 : « Entresto 24 mg/26 mg, comprimés pelliculés »
+  - l.20 : « Entresto 24 mg/26 mg, comprimés pelliculés »
+  - l.42 : « Entresto 24 mg/26 mg, comprimés pelliculés »
+- GT9-052 — dapagliflozine [Forxiga] 10 mg 1×/j — `forxiga_ip_ch.txt`
+  - l.112 : « La dose recommandée de dapagliflozine pour le traitement de l'insuffisance cardiaque est de 10 mg une fois par jour. Le médicament peut être pris indépendamment des repas, à tout moment de la journée. »
+- GT9-052 — empagliflozine [Jardiance] 10 mg 1×/j — `jardiance_ip_ch.txt`
+  - l.94 : « Adultes Insuffisance cardiaque La dose recommandée est de 10 mg une fois par jour »
+  - l.96 : « Diabète de type 2 La dose recommandée est de 10 mg une fois par jour. »
+  - l.98 : « Enfants et adolescents âgés de 10 ans et plus Diabète de type 2 La dose recommandée est de 10 mg une fois par jour. »
+- GT9-052 — spironolactone 25 mg 1×/j — `qaialdo_rcp_ema_fr.txt`
+  - l.62 : « une fois par jour. Pour les patients qui tolèrent 25 mg une fois par jour, il est possible d’augmenter la »
+  - l.64 : « pas 25 mg une fois par jour, la dose peut être réduite à 25 mg un jour sur deux. Voir rubrique 4.4 pour »
+  - l.570 : « jour, soit le placebo correspondant. Les patients qui toléraient 25 mg une fois par jour ont vu leur »
+- GT9-052 — bisoprolol [Concor] 1,25 mg 1×/j, titration — `concor_ip_ch.txt`
+  - l.111 : « 1 re semaine: 1.25 mg (½ cpr. à 2.5 mg) une fois par jour. »
+- GT9-052 FT9-073 — ramipril [Triatec] 1,25 mg (IC) ; 2,5 mg (HTA) ; clairance 20-50 : 1,25 mg — `triatec_aips_2026-08.txt`
+  - l.14 : « 1,25 mg »
+  - l.39 : « Triatec 1,25 mg: »
+  - l.48 : « Triatec 1,25 mg: 1 comprimé contient 1,25 mg ramipril. »
+- GT9-050 GT9-052 — torasémide 10 mg le matin si pas de diurétique (mediX) — `medix_ic.txt`
+  - l.120 : « Falls bislang keine Diuretika , dann Start mit Torasemid 10 mg 1–0–0 »
+- FT9-028 FT9-029 — thiamine 200 mg ×3/j IV avant les glucides (EFNS) — `efns_wernicke_2010_abstract.txt`
+  - l.28 : « or manifest WE. It should be given, before any carbohydrate, 200 mg thrice »
+- FT9-027 FT9-028 FT9-029 — thiamine 200-500 mg IV 3×/j (RMS 2017) — `rms_thiamine_2017.txt`
+  - l.201 : « r à un déficit en thiamine, en présence ou en l’absence de dépendance à l’alcool. 4 Les recommandations actuelles préconisent d’administrer entre 200 et 500 mg de thiamine par voie intraveineuse 3 x / jour pendant 5-7 jours, puis 100 mg 3 x / jour per os pour 1-2 semaines, puis 100 mg per os 1 x / jour. 3 Le traitemen »
+- FT9-028 FT9-030 — thiamine parentérale jusqu'à 200 mg/j (Benerva) — `benerva_fi_ch.txt`
+  - l.93 : « diomyopathie, Wernicke-Enzephalopathie und Beriberi, kann eine einleitende parenterale Therapie (i.m. oder langsam i.v.) in einer Dosierung bis 200 mg täglich erfolgen, um schnell einen ausreichenden Thiamin-Blutspiegel zu erzielen. »
+- FT9-028 GT9-071 — KCl ≤ 40 mmol/l en périphérie, ≤ 10 mmol/h — `kcl_sintetica_fi_ch.txt`
+  - l.108 : « Kinder: 3 mmol/kg Körpergewicht oder 40 mmol/m² Körperfläche. »
+  - l.111 : « Erwachsene mit Serum K + >2,5 mmol/l: 40 mmol/l K + in der Lösung. »
+  - l.113 : « Erwachsene mit Serum K + <2,0 mmol/l: 40 mmol/Stunde. »
+- FT9-065 FT9-028 — renutrition 10 kcal/kg/j (5 si très haut risque), thiamine 200-300 mg, K/P/Mg — `nice_cg32.txt`
+  - l.114 : « 25 to 35 kcal/kg/day total energy (including that derived from protein); this level may need to be lower in people who are overweight, with a BMI over 25; when using parente »
+  - l.135 : « low levels of potassium, phosphate or magnesium before feeding. »
+  - l.149 : « providing oral, enteral or intravenous supplements of potassium (likely requirement 2 to 4 mmol/kg/day), phosphate (likely requirement 0.3 to 0.6 mmol/kg/day) and magnesium (likely requirement 0.2 mmol/kg/day intravenous, 0.4 mmol/kg/day oral) unless pre-feeding plasma leve »
+- FT9-002 — ivermectine 200 µg/kg/j, 2 jours (RMS 2015) — `rms_merz_2015.txt`
+  - l.171 : « tion gastroduodénale (patient intubé avec sonde nasogastrique) montre des larves de Strongyloïdes stercoralis ( figure 1 ). Un traitement d’ivermectine 200 μg/kg 1 x/j durant 48 heures, répété après quatorze jours, a été administré. Finalement, sous vancomycine durant 21 jours en association avec le linézolide (duran »
+  - l.205 : « rapport à l’albendazole avec un taux de guérison microbiologique de 96,8 contre 63,3%. 20 Comme ce traitement est en général bien toléré, l’ivermectine 200 μg/kg 1 x/j durant deux jours est indiquée en cas de sérologie positive ou d’infection chronique. L’ivermectine n’est pas disponible en Suisse, mais peut être obt »
+  - l.206 : « En cas de syndrome d’hyperinfestation à Strongyloïdes stercoralis , les experts s’accordent sur un traitement d’ivermectine à 200 μg/kg 1 x/j durant 48 heures et répété après deux semaines. En cas d’impossibilité de prise orale (par exemple, iléus), comme il n’existe pas de forme parentérale »
+- FT9-002 — ivermectine (CDC) — `cdc_strongyloides.txt`
+  - l.7 : « | Ivermectin | Single dose, 200 µg/kg orally for 1 – 2 days | Confirmed or suspected concomitant Loa loa infection Persons weighing less than 15kg Pregnant or lactating women | »
+  - l.12 : « | Ivermectin | 200 µg/kg per day orally, until stool and/or sputum exams are negative for 2 weeks | »
+- FT9-004 — vancomycine 125 mg ×4/j 10 j ; fidaxomicine 200 mg ×2/j ; FMT après 2e récidive — `escmid_cdi_2021.txt`
+  - l.658 : «     For the initial episode of CDI we recommend fidaxomicin 200 mg twice daily for 10 days. »
+  - l.682 : « When fidaxomicin is not available or feasible, oral vancomycin 125 mg four times daily for 10 »
+  - l.694 : «     Consider prolonged administration of fidaxomicin (extended fidaxomicin), i.e. 200 mg twice »
+- FT9-015 FT9-017 FT9-026 FT9-039 — calcium 500-1000 mg/j ; vitamine D 800-1000 UI/j (SVGO) — `svgo_2020.txt`
+  - l.281 : « tamin D supplements (800–1000 IU/d) ± calcium                       Prieto-Alhambra D, et al. Imminent fracture risk assessments in the UK »
+- FT9-039 — cholécalciférol 100 000 UI/2 semaines ×4 puis 2000 UI/j (RMS 2011) — `rms_vitd_2011.txt`
+  - l.213 : « Dose de charge à 100 000 UI de vitamine D3 toutes les deux semaines durant deux mois (quatre doses) suivie de 2000 UI par jour. 3,13,15 »
+  - l.241 : « > Pour un adulte présentant un déficit en vitamine D, donner une dose de charge à 100 000 UI de vitamine D3 toutes les deux semaines, durant deux mois (quatre doses), suivie de 2000 UI par jour, puis contrôle à trois mois. S’il n’y a pas de risque de c »
+- FT9-039 — gluconate de calcium IV (SfE hypocalcémie) — `sfe_hypoca_2016_pmc5314808.txt`
+  - l.164 : « Initially, give 10–20 mL 10% calcium gluconate in »
+- GT9-080 — NaCl 0,9 % 4-6 l/24 h ; zolédronate 4 mg (SfE hypercalcémie) — `sfe_hyperca_2016_pmc5314807.txt`
+  - l.179 : « Zoledronic acid 4 mg over 15 min »
+  - l.217 : « Zoledronic acid is superior to pamidronate in the treatment of »
+- FT9-023 — dénosumab 60 mg SC tous les 6 mois — `prolia_fi_ch.txt`
+  - l.37 : « 60 mg »
+  - l.92 : « Jede Fertigspritze enthält 60 mg Denosumab in 1 ml Lösung (60 mg/ml). »
+  - l.98 : « Die empfohlene Dosis von Prolia ist 60 mg, angewendet als einzelne subkutane (s.c.) Injektion einmal alle 6 Monate (an Oberschenkel, Abdomen oder Oberarm). »
+- FT9-031 — B12 végane : mediX — `medix_b12_2023-05.txt`
+  - l.1 : « nd für Veganer zu hoch dosiert, die Good Manufacturing Practice ist nicht nachvollziehbar. Vorschläge für eine Low dose-Supplementierung 12-Tropfen Ankermann: 1 ml = 19 Tropfen = 50 µg, d. h. 1 Tropfen = 2,631 µg; eine angemessene Dosierung ist 2 x täglich 1 Tropfen Vit. B12 Tabletten Ratiopharm: Tabl. à 1 »
+- FT9-043 FT9-042 — vitamine A 200 000 UI J1, J2, J14 ; femme en âge de procréer ≤ 10 000 UI/j ou ≤ 25 000 UI/sem — `who_vita_1997.txt`
+  - l.6 : « Immediately on diagnosis: < 6 months of age 50 000 IU ; 6–12 months of age 100 000 IU ; > 12 months of age 200 000 IU »
+  - l.9 : « Note a: "Caution: Women of reproductive age with night blindness or Bitot's spots should receive daily doses ≤ 10 000 IU, or weekly doses ≤ 25 000 IU (see p. 7). However, all women of childbearing age, whether or not pregnant, who exhibit severe signs of active xerophthalmia (i.e »
+- FT9-049 — Tardyferon 80 mg, 1 cp le matin — `tardyferon_ip_ch.txt`
+  - l.89 : « Adultes: 1 comprimé retard 1 x par jour le matin. »
+- FT9-051 — fer oral, un comprimé par jour (BSG) — `bsg2021_pmc8515119.txt`
+  - l.150 : « We recommend that the initial treatment of IDA should be with one tablet per day of ferrous sulphate, fumarate or gluconate. If not tolerated, a reduced dose of one tablet every other day, alternative oral preparations or parenteral iron sh »
+  - l.411 : « 18. We recommend that the initial treatment of IDA should be with one tablet per day of ferrous sulphate, fumarate or gluconate. If not tolerated, a reduced dose of one tablet every other day, alternative oral preparations or parenteral iron sh »
+- FT9-051 FT9-052 — Ferinject ≤ 20 mg/kg, ≤ 1000 mg par perfusion — `aips_ferinject.txt`
+  - l.225 : « 20 mg de fer/kg de poids corporel (administration en perfusion i.v.) »
+  - l.227 : « La dose cumulée maximale recommandée de Ferinject est de 1000 mg de fer (20 ml de Ferinject) par semaine. Si la dose cumulée de fer dépasse 20 mg de fer/kg de poids corporel ou 1000 mg de fer sous la forme de Ferinject, la dose doit être divisée en deux administrations, séparées par un intervalle d'au moins une »
+  - l.265 : « Ferinject peut être administré en perfusion i.v. sous forme diluée. La dose unique maximale autorisée est de 20 mg de fer/kg de poids corporel, sans toutefois dépasser 1000 mg de fer. En cas de perfusion, Ferinject doit toujours être dilué dans une solution de chlorure de sodium s »
+- FT9-071 — nitrofurantoïne 2×100 mg/j 5 j ; fosfomycine 3 g dose unique (SSGO) — `ssgo_iu_smw.txt`
+  - l.138 : « 2 × 100 mg/day »
+  - l.143 : « 1 × 3 g »
+  - l.198 : « 1 × 3 g every 2–3 days »
+- FT9-082 — vaccinations de l'asplénique (Plan de vaccination 2026) — `plan_vaccination_ch_2026_fr.txt`
+  - l.2113 : « fonction cardiaque, pulmonaire ou rénale,                    • une asplénie fonctionnelle ou anatomique ; »
+  - l.2116 : « – une asplénie ou dysfonction splénique (y compris              • un déficit en lectine liant le mannose ; »
+  - l.2279 : « • Asplénie (anatomique ou fonctionnelle), y compris la               cas de transplantation, cf. ci-après, ou d’infection à HIV »
+- FT9-082 — CHUV splénectomie : antibiotique de réserve — `chuv_splenectomie_2026.txt`
+  - l.114 : « 1er choix : amoxicilline/acide clavulanique - dose initiale 2000 mg (2 cpr), puis 1000 »
+  - l.118 : « d’amoxicilline/acide clavulanique 1000 mg (ou alternative si allergie). »
+  - l.142 : « 3. Une ordonnance pour un emballage d’amoxicilline/acide clavulanique 1000 mg »
+- FT9-086 — imatinib 400 mg/j — `glivec_ip_ch.txt`
+  - l.87 : « Comprimés pelliculés à 400 mg d'imatinib (sécables). »
+  - l.96 : « Pour les adultes, les doses journalières de 400 mg ou de 600 mg seront administrées en prises uniques et les doses journalières de 800 mg réparties en 2 prises de 400 mg (matin et soir). »
+  - l.100 : « La dose recommandée de Glivec est de 400 mg/j chez les patients adultes en phase chronique et de 600 mg/j chez les patients en phase accélérée et en crise blastique. »
+- FT9-086 — allopurinol [Zyloric] 300-600 mg/j — `zyloric_fi_ch.txt`
+  - l.81 : « Lactose-Monohydrat (100 mg Tabletten: 50 mg; 300 mg Tabletten: 150 mg), Maisstärke, Povidon K30, Magnesiumstearat, gereinigtes Wasser. »
+  - l.83 : « Tabletten zu 100 mg und 300 mg. »
+  - l.93 : « Mittelschwere Fälle: 300 - 600 mg täglich . »
+- FT9-093 — paracétamol 1 g IV ≤ 4×/j — `dafalgan_iv_fi_ch.txt`
+  - l.4 : « Dafalgan i.v. 1 g – Fachinformation | Arzneimittelinfo.ch »
+  - l.26 : « Dafalgan i.v. 1 g »
+  - l.27 : « Dafalgan i.v. 1 g – Fachinformation für Fachpersonen »
+- FT9-093 — morphine IV titrée — `morphine_sintetica_fi_ch.txt`
+  - l.34 : « 1mg/ml »
+  - l.83 : « Morphin Sulfate Sintetica Inf Lös 1 mg/ml PP-Beutel 100 ml enthält 354 mg Natrium. »
+  - l.84 : « Morphin Sulfate Sintetica Inj Lös 10 mg/ml Stechamp 1 ml enthält 3,15 mg Natrium. »
+- FT9-093 — pantoprazole [Pantozol] 40 mg IV/j — `pantozol_fi_ch.txt`
+  - l.37 : « 40 mg »
+  - l.93 : « 1 magensaftresistente Tablette Pantozol 40 mg enthält »
+  - l.97 : « * Der Natriumgehalt pro 40 mg Tablette beträgt insgesamt 6,75 mg. »
+- FT9-093 — amox/clav, ceftriaxone + métronidazole (WSES) — `wses_ppu_2020_pmc6947898.txt`
+  - l.361 : « Amoxicillin/clavulanate 1.2-2.2 g 6-hourly or ceftriaxone 2 g 24-hourly + metronidazole 500 mg 6-hourly or cefotaxime 2 g 8-hourly + metronidazole 500 mg 6-hourly »
+  - l.362 : « In patients with beta-lactam allergy: ciprofloxacin 400 mg 8-hourly + metronidazole 500 mg 6-hourly »
+  - l.365 : « Piperacillin/tazobactam 4.5 g 6-hourly or cefepime 2 g 8-hourly + metronidazole 500 mg 6-hourly »
+- FT9-005 — métronidazole 3×250 mg/j 5-7 j ; tinidazole 2 g — `rms_chappuis_2011.txt`
+  - l.180 : « istante avec ou sans syndrome de malabsorbsion. Le traitement de première ligne est un nitroimidazolé, par exemple le métronidazole (Flagyl 3 x 250 mg/jour pendant 5-7 jours (alternative : ornidazole – Tibéral)). Il est très important de contrôler l’efficacité du traitement en répétant l’examen des selles, de »
+- FT9-005 — tinidazole 2 g (MSF) — `msf_protozooses.txt`
+  - l.115 : « tinidazole PO dose unique »
+  - l.117 : « Adulte : 2 g »
+  - l.121 : « Adulte : 2 g une fois par jour »
+- GT9-005 — fibrinogène > 100-150 mg/dl, plaquettes > 30-50 G/l, INR < 1,5 (ELN) — `eln_apl_2019.txt`
+  - l.111 : « by conventional karyotyping, ﬂuorescence in situ hybridization         50 3 109/L, and the international normalized ratio (INR) below »
+  - l.178 : « above 100-150 mg/dL, the platelet count above 30 3 109/L to »
+  - l.179 : « 50 3 109/L, and the INR below 1.5 »
+- GT9-008 — antihistaminique jusqu'à 4× la dose ; omalizumab 300 mg/4 sem (AWMF) — `awmf_urtikaria_2022.txt`
+  - l.379 : « Vierfache bei Urtikaria sinnvoll und gegenüber anderen Therapien zu bevorzugen? »
+  - l.1667 : « din, Ebastin (maximal 40 mg/Tag), Fexofenadin, Levocetirizin und Rupatadin in bis zu vierfacher »
+  - l.1674 : « fehlen daher, die Dosis bei solchen Patient:innen auf das bis zu Vierfache der altersgerechten »
+- GT9-008 — omalizumab [Xolair] 300 mg SC/4 semaines — `xolair_fi_ch.txt`
+  - l.144 : « Die empfohlene initiale Dosis beträgt 300 mg als subkutane Injektion alle 4 Wochen. Die meisten Patienten, welche auf die Therapie ansprechen, zeigen eine Besserung bereits innerhalb von 4 Wochen nach der »
+  - l.147 : « nige Patienten unter Xolair 150 mg alle 4 Wochen eine Kontrolle ihrer Symptome erreichen können. Daher kann bei Patienten, die unter Xolair 300 mg zusammen mit H1 Anthihistaminika frei von Juckreiz und Quaddeln sind, versucht werden, die Dosis auf 150 mg alle vier Wochen zu reduzieren. »
+  - l.271 : « Die Sicherheit und Verträglichkeit von Omalizumab in den Dosierungen 75 mg, 150 mg und 300 mg alle 4 Wochen wurden bei 975 Patienten mit CSU untersucht, von denen 242 Placebo erhielten. 733 Patienten wurden bis zu 12 Wochen und 490 Patienten bis zu 24 W »
+- GT9-009 GT9-058 — gluconate de calcium 10 % 30 ml ; 10 U insuline + 25 g glucose ; salbutamol 10-20 mg — `ukka_hyperk_2023.txt`
+  - l.131 : « 30 ml 10% Calcium                  30 ml 10% Calcium »
+  - l.170 : « Appendix 3A      Calcium Gluconate           Give 30ml over 15 min IV           Give 30ml over 10 min IV »
+  - l.353 : « eGFR < 30 ml/min. (1B) »
+- GT9-014 — esmolol 500 µg/kg en 1 min puis 50-300 µg/kg/min — `brevibloc_fi_ch.txt`
+  - l.111 : « Soweit nicht anders verordnet: 500 µg/kg/min als Sättigungsdosis für 1 Minute gefolgt von einer Erhaltungsdosis von 50 µg/kg/min während 4 Minuten. »
+  - l.113 : « Die Titration wird alle 5 Minuten fortgesetzt, indem die Sättigungsdosis (500 µg/kg/min über 1 Minute) wiederholt und die Erhaltungsinfusion um Inkremente von 50 µg/kg/min während 4 Minuten erhöht wird, bis ein therapeutischer Effekt beobac »
+  - l.117 : « Als Sättigungsdosis gibt man 500 µg/kg/min über 1 Minute, gefolgt von einer Erhaltungsdosis von 50 – 100 µg/kg/min. »
+- GT9-023 GT9-068 — O2 : lunettes 2-6 l/min, masque 5-10 l/min, cible 94-98 % ; masque à réserve 15 l/min (BTS) — `bts_oxygen_2017_pmc5531304.txt`
+  - l.97 : « Oxygen should be prescribed to achieve a target saturation of 94–98% for most acutely ill patients or 88–92% or patient-specific target range for those at risk of hypercapnic respiratory failure ( tables 1 – 4 ). »
+  - l.113 : « The initial oxygen therapy is a reservoir mask at 15 l/min pending the availability of reliable oximetry readings. For patients with spontaneous circulation and a reliable oximetry reading, it may quickly become possib »
+  - l.141 : « tion below 85%, treatment should be started with a reservoir mask at 15 L/min and the recommended initial oxygen saturation target range is 94–98%. If oximetry is not available, give oxygen as above until oximetry or blood gas results are available. Change to reservoir mask if the desired saturation rang »
+- GT9-037 — albumine 8 g/l d'ascite évacuée (EASL 2018) — `easl_decomp_2018.txt`
+  - l.474 : « Artiﬁcial plasma expanders, such as dextran-70 (8 g/L of ascites                               It would appear that selective inhibitors of cyclooxygenase-2 do »
+  - l.476 : « L),65 only show a similar efﬁcacy to 20% albumin (8 g/L)64 when                                with ascites.72 However, it is not known whether these drugs »
+  - l.506 : « ing albumin (8 g/L of ascites removed), as it is more                                            not generally be used in patients with ascites because of »
+- GT9-037 — albumine (RMS 2012) — `rms_godat_2012.txt`
+  - l.188 : « d’ascite se reformant rapidement en début de traitement, des paracentèses itératives, avec une perfusion concomitante d’albumine à dose de 8 g/l d’ascite retirée, sont proposées plutôt qu’une augmentation trop rapide des doses de diurétiques. »
+- GT9-041 — adrénaline 0,3 mg IM (Epipen) — `epipen_ip_ch.txt`
+  - l.106 : « La dose habituelle est de 0,3 mg d'adrénaline intramusculaire. »
+  - l.115 : « La dose habituelle est de 0,3 mg d'adrénaline intramusculaire. »
+- GT9-045 — icatibant 30 mg SC, 2e dose après 6 h — `firazyr_ip_ch.txt`
+  - l.93 : « La dose recommandée chez les adultes est une injection unique de Firazyr 30 mg en sous-cutanée. »
+  - l.94 : « raiter une crise. En cas de soulagement insuffisant ou de récurrence des symptômes, une deuxième injection de Firazyr peut être administrée 6 heures plus tard. Si la deuxième injection produit un soulagement insuffisant ou en cas de récurrence des symptômes, une troisième injection de Firazyr peut être administrée de »
+- GT9-047 — chlorure d'aluminium 10-12 % ; toxine botulique ~100 U/paume (CAHS) — `solish_2007_cahs.txt`
+  - l.214 : « same or higher dose) should be done before consid-                 (3–4 U every 1.5–2 cm)18 to a total of 50 to 100 U/ »
+  - l.332 : « a. An initial dose of 100 U of BTX-A per palm has »
+  - l.339 : « 2 U/cm2 with a mean dose of 100 U per palm. »
+- GT9-059 — lévétiracétam [Keppra] 500 mg 2×/j — `keppra_fi_ch.txt`
+  - l.91 : « Keppra 500 mg Filmtabletten : teilhydrolysierter Polyvinylalkohol, Macrogol 3350, Talk, Farbstoffe Titandioxid (E 171) und Eisenoxid gelb (E 172). Natriumgehalt < 23 mg. »
+  - l.111 : « Keppra Filmtabletten 500 mg Erwachsene und Kinder ab 10 Jahren »
+  - l.118 : « Die therapeutische Initialdosis beträgt zweimal täglich 500 mg. »
+- GT9-059 — corticothérapie 1-1,5 mg/kg/j (RMS 2016) — `rms_dress_2016.txt`
+  - l.387 : « une corticothérapie systémique (1-1,5 mg / kg / jour) est le trai-                        systémique pendant plusieurs semaines ou mois est nécessaire »
+- GT9-060 — MMI 60 mg/j, PTU 600 mg/j ; hydrocortisone 300 mg/j ; KI ~200 mg/j ; bisoprolol 2,5-5 mg/j (JTA/JES) — `jta_jes_storm_2016.txt`
+  - l.325 : « ity or mortality between patients with thyroid storm               oral MMI is 60 mg/day, while that of PTU is 600 mg/ »
+  - l.422 : « dose is approximately 200 mg/day, taking consider-                 might be insufficient in some patients. Alternatively, »
+  - l.433 : « or iodide to reduce circulating thyroid hormone lev-               recommended dose of hydrocortisone is 300 mg/day »
+- GT9-060 — carbimazole [Néo-Mercazole] (IP suisse) — `neomercazole_fi_ch.txt`
+  - l.91 : « Anfangsdosis allmählich und um jeweils 5-15 mg/Tag alle 10 Tage herabsetzen, bis zur Erreichung einer Tagesdosis von 5–20 mg/Tag. »
+- GT9-060 — iode 1 h après le thionamide ; propranolol 60-80 mg (Elmenyar) — `elmenyar_2023_mdpi.txt`
+  - l.683 : « - Given 1 h after ATD, to prevent further thyroid hormone release. »
+  - l.704 : « Sotalol 191 -Propranolol: 1. oral or NGT 60–80 mg, »
+- GT9-060 GT9-093 — paracétamol 1 g IV ≤ 4×/j — `dafalgan_iv_fi_ch.txt`
+  - l.97 : « abreichung, bis 4 mal täglich. Der minimale Zeitabstand zwischen zwei Verabreichungen muss 4 Stunden sein, und die maximale Tagesdosis darf 4 g nicht übersteigen. »
+- GT9-079 — paracétamol per os 500-1000 mg par prise, 4 g/j au plus — `dafalgan_cp_ip_ch.txt`
+  - l.105 : « 500 à 1'000 mg »
+  - l.109 : « Respecter un intervalle de 4 à 8 h (adultes) ou 6 à 8 h (enfants) entre chaque prise. »
+- GT9-081 GT9-079 — Shingrix 2 doses de 0,5 ml IM (0 et 2 mois) — `shingrix_ip_ch.txt`
+  - l.88 : « Le schéma de primovaccination comprend deux doses de 0,5 ml chacune; une dose initiale suivie d'une seconde dose administrée 2 mois plus tard. Si une flexibilité dans le schéma vaccinal est nécessaire, la seconde dose p »
+- GT9-066 — clindamycine 600 mg/6 h ou 900 mg/8 h — `rms_chargui_2014.txt`
+  - l.173 : « la clindamycine dosée à 600 mg toutes les six heures (ou »
+- GT9-095 — prasugrel 60 mg puis 10 mg ; ≥ 75 ans 5 mg (EMA Efient) — `efient_rcp_ema_fr.txt`
+  - l.15 : « Efient 5 mg, comprimés pelliculés »
+  - l.26 : « Efient 5 mg : »
+  - l.27 : « Chaque comprimé contient 5 mg de prasugrel (sous forme de chlorhydrate). »
+- GT9-095 — ticagrélor 180 mg puis 90 mg 2×/j — `brilique_ip_ch.txt`
+  - l.37 : « 90 mg »
+  - l.91 : « Comprimés pelliculés 90 mg »
+  - l.93 : « 1 comprimé pelliculé de 90 mg contient 0,38 mg de sodium. »
+- FT9-100 — prednisone 40-60 mg/j ; méthylprednisolone 0,25-1 g IV ≤ 3 j (EULAR 2018) — `eular_lvv_2018.txt`
+  - l.112 : « (40–60 mg/day prednisone-­equivalent) should be               procedures (SOPs) for the development of EULAR-­ »
+  - l.271 : « 4      High dose glucocorticoid (GC) therapy (40–60 mg/day prednisone-­equivalent) should be initiated immediately for           4         C            100        9.8±0.6 »
+  - l.371 : « ►► Pathological findings during                                                          High dose GC therapy (40–60 mg/day prednisone-equivalent) should »
+- FT9-089 — hydrocortisone 10-15 mg/m²/j ; fludrocortisone 0,05-0,2 mg/j ; NaCl 1-2 g/j (Endocrine Society) — `endo_hcs_2018_pmc6456929.txt`
+  - l.466 : « 0.05–0.2 mg/d »
+  - l.469 : « 1–2 g/d (17–34 mEq/d) in infancy »
+- FT9-044 FT9-045 — vitamine K (Konakion) — `konakion_paed_ip_ch.txt`
+  - l.34 : « 2 mg »
+  - l.74 : « Une ampoule en verre ambré contient 2 mg de vitamine K 1 pour 0,2 ml d’une solution limpide de micelles mixtes (volume de remplissage: 0,3 ml) pour administration orale ou parentérale (i.v. ou i.m.). »
+  - l.80 : « 2 mg par voie orale à la naissance ou peu après, suivis d’une dose supplémentaire de 2 mg 4 à 7 jours après la naissance. »
+
+Doses sans extrait primaire verbatim (signalées) : aspirine 150-300 mg puis 75-100 mg/j (GT9-095, ESC 2023 non accessible en texte intégral) ; cétirizine 10 mg comme dose standard (GT9-008 : l'AWMF donne le facteur « bis zu vierfacher », pas la dose de 10 mg).
