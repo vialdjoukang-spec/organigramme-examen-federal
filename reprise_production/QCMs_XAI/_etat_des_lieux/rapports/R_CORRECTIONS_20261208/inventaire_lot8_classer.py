@@ -26,6 +26,7 @@ for k in ["GT9-023","FT9-023","FT9-028","FT9-004","GT9-038"]: OVR[k]=COND
 OVR[("FT9-051","sulfate ferreux")]=('D','posologie dans la phrase (« un comprimé de sulfate ferreux par jour »)')
 OVR[("FT9-051","ipp")]=CAUSE; OVR[("FT9-051","antihistaminiques")]=CAUSE
 OVR[("FT9-033","fer")]=CAUSE
+OVR[("GT9-058","iec")]=CAUSE
 def cls0(r):
     t=r['termes'];p=r['phrase']
     if r['dose']: return 'D','dose dans la mention'
