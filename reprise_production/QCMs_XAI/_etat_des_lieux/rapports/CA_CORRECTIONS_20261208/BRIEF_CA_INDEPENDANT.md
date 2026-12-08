@@ -1,4 +1,4 @@
-# BRIEF — contre-audit indépendant des corrections du 08.12.2026 (périmètre complet : lots 1, 2 et 3)
+# BRIEF — contre-audit indépendant des corrections du 08.12.2026 (périmètre complet : lots 1, 2 et 3 ; re-contre-audit du lot 4, phase A)
 
 Destinataire : un contre-auditeur qui n'est **pas** l'auteur des corrections (ni Leona, ni l'agent qui a rédigé les items). Règle : `_skills/contre-audit-integrite-agent`. L'auteur n'a pas réalisé ce contre-audit ; le contre-audit antérieur (`CONTRE_AUDIT.md`, VALIDÉ AVEC RÉSERVES) avait été fait par le même exécutant : il ne vaut pas validation indépendante.
 
@@ -101,6 +101,18 @@ Points de vigilance propres au lot 3 (à juger par le contre-auditeur) :
 - Images : GT9-062 (frottis), GT9-063 (rosacée), GT9-065 (lentes), GT9-071 (ECG), GT9-077 (CT) gardent leur fichier média ; les vignettes réécrites décrivent le même signe, mais le dossier `G/tour9/media/` est absent du kit : contrôle visuel impossible sans lui.
 - Problème tiers : `G/tour11/vague01_qcm.json` (hors périmètre, non modifié) imite GT9-075 (GT11-006 : 0,533, BLOQUANT), GT9-019 (GT11-002 : 0,418), et à 16:11 GT9-043 (GT11-018 : 0,493) et GT9-059 (GT11-019 : 0,679).
 
+### A5. Lot 4, phase A (re-contre-audit après `CONTRE_AUDIT_INDEPENDANT.md`, sha256 0900e749…, BLOQUANT sur le lot 3)
+Script rejouable : `R_CORRECTIONS_20261208/lot4_phaseA.py` (+ `lot4_lib.py`), depuis `G/tour9/avant_corrections_20261208d_vague0{1..5}_qcm.json` et `F/tour15/avant_corrections_20261208d_vague05_qcm.json`. Détail et chiffres de l'auteur : `R_CORRECTIONS_20261208/RAPPORT_4.md`.
+- Items modifiés (21) : GT9-019 ; GT9-021, -025, -035 ; GT9-043, -044, -054 ; GT9-062, -063, -065, -069, -070, -071, -072, -073, -074, -075, -076, -077, -078 ; GT9-081 ; FT15-087, -092, -096 (noeud seul).
+- Points de vigilance :
+  - C1 GT9-062 : la demande annonçait « 6 prises à 0–60 h selon Swiss TPH » ; le PDF Swiss TPH du 01.09.2026 (tableau II) donne 10 prises (0 … 108 h, 4 cp ≥ 35 kg, 40 cp) et l'AIPS Riamet 6 prises en 3 jours. L'auteur a écrit 10 prises (schéma suisse) et mentionné les 6 de l'AIPS ; vérifier.
+  - C2 GT9-073 : dose de prégabaline (75 mg le soir, hors étiquette) tirée d'une revue (Cureus 2018) et non d'une source suisse : juger l'acceptabilité.
+  - GT9-069 : conduite chiffrée et « ne pas reprendre l'iSGLT2 » d'après le protocole HUG 2024 (page 9, graphique lu en image) ; vérifier l'absence de contradiction avec l'AIPS de l'empagliflozine.
+  - GT9-025 : la clé proposée par le contre-audit (« Déficit central en arginine-vasopressine… ») recopiait GT6-049 (0,608, BLOQUANT) ; clé retenue : « Défaut de sécrétion de l'hormone antidiurétique par une lésion de la région sellaire » ; C « Potomanie psychogène avec polyurie hypotonique de dilution ». Vérifier la cohérence de la séquence GT9-S02.
+  - FT15 : « abstention » choisi (clé = surveillance ou report du traitement) plutôt que « traitement »/« examen » ; sha de F15V05 recalculé.
+  - Marques retirées au-delà de la liste (043, 074, 081) ; m1 : une donnée clinique non décisive par item.
+- Non traités (hors demande) : sources des pourquoi_pas de 011, 045, 049, 063, 077 ; phrase vaudoise et cadre de GT9-057 ; fenetre = survol.
+
 ## B. Points à vérifier (rejeu indépendant, sans reprendre les chiffres de l'auteur)
 
 1. **Intégrité** : sha256 des fichiers ci-dessus ; diff item par item entre sauvegarde et état final : seuls les items déclarés changent ; ids, ordre, lettre de clé (`correct`), `ssp`, `caracteristiques`, `sequence`, `media` inchangés ; pour la migration, tout sauf `rappels` identique et pour chaque rappel `terme`, `survol`, `sources` identiques.
@@ -119,6 +131,8 @@ Points de vigilance propres au lot 3 (à juger par le contre-auditeur) :
 7. **JOURNAL** : lignes du 08.12.2026 15:50 et 16:18 (Zurich) cohérentes avec les sha ; rapports `R_CORRECTIONS_20261208/RAPPORT_2.md` et `RAPPORT_3.md`.
 8. **Lot 3** : rejeu `python3 _outils/essaim/anti_clone.py G/tour9/vagueNN_qcm.json --out … --quiet` pour NN = 01 … 05 (les 30 items < 0,48 hors voisins de `G/tour11`) ; diff item par item avec `avant_corrections_20261208c_*` (seuls les 30 items changent ; `correct`, motif Kprime, réponse de menu long, `sources`, `credit`, `credit_url`, `ssp`, `sequence`, `media.fichier` identiques) ; `verifier_items` 0 hit ; `controle_75` : aucune erreur déclarée sur les 30 items, aucune erreur nouvelle sur les 70 autres ; ratio clé / 2e plus long ≤ 1,15 ; clé strictement la plus longue ≤ 25 % (vague01 1/11, vague02 0/11, vague04 1/14 ; vague03 3/11 et vague05 2/11 inchangés, déjà présents) ; relecture médicale des 30 items, en particulier les points de vigilance de A4.
 
+9. **Lot 4, phase A** : diff item par item avec les sauvegardes `…20261208d_*` (seuls les 21+3 items de A5 changent ; `correct` inchangé partout) ; relire chaque constat C1, C2, M1–M4, m1–m6, m8 du contre-audit et dire s'il est levé ; rejouer anti-clone (avec et sans `G/tour11`), `verifier_items`, `controle_75` (diff avec les sauvegardes), ratio, clé la plus longue (séquences A incluses, comme dans `rejeu_independant/ctrl.py`), voisins de menu long, `plus_fausse` désignant une option existante, doses contre les sources citées.
+
 ## C. Réserves déjà connues (ne pas les compter comme nouvelles)
 - Anti-clone : les 30 items de A4 sont corrigés (tour11 exclu) ; hors périmètre, aucun autre item de G/tour9 n'est ≥ 0,48 au 08.12.2026 16:16 (tour11 présent ou non), mais le résultat dépend des fichiers voisins et doit être relancé avant publication. 26 items du lot 3 sont à A_RELIRE (0,40–0,48).
 - `controle_75` : nombreuses erreurs de caractéristiques déclarées sur les autres items de G/tour9 (non modifiés), présentes avant ces corrections ; erreurs de schéma `noeud` (GT9-085, -087, -090, -091) sur vague05 non corrigées.
@@ -126,4 +140,4 @@ Points de vigilance propres au lot 3 (à juger par le contre-auditeur) :
 - Seules les sources lues sont des pages publiques ; textes intégraux AIPS, SSGO, LUKS, KSW, RCOG, Onkopedia conservés en local uniquement.
 
 ## D. Livrable attendu
-Un fichier signé `CONTRE_AUDIT_INDEPENDANT.md` dans ce dossier : verdict (CONFORME / CONFORME AVEC RÉSERVES / NON CONFORME), un tableau écart par écart avec la méthode de rejeu, le nom de l'auditeur et son indépendance vis-à-vis de l'auteur, le sha256 du fichier. Ne pas modifier les fichiers audités : toute correction passe par un nouveau lot.
+Un fichier signé `CONTRE_AUDIT_INDEPENDANT.md` dans ce dossier (pour le re-contre-audit du lot 4 : `RE_CONTRE_AUDIT_INDEPENDANT.md`, sans écraser le premier) : verdict (CONFORME / CONFORME AVEC RÉSERVES / NON CONFORME), un tableau écart par écart avec la méthode de rejeu, le nom de l'auditeur et son indépendance vis-à-vis de l'auteur, le sha256 du fichier. Ne pas modifier les fichiers audités : toute correction passe par un nouveau lot.
