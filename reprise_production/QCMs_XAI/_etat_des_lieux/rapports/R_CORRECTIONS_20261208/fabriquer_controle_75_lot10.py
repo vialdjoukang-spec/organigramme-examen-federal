@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+# Fabrique controle_75_lot10.py à partir de _outils/controle_75.py.avant_lot10 (= état lot 9) : liste de marques élargie + détection des mots entre crochets / ® / ™ + règle 67 étendue à lecture_examen et plus_fausse.
+import re, os, sys, shutil
+H = os.path.dirname(os.path.abspath(__file__)); Q = os.path.abspath(os.path.join(H, "..", "..", ".."))
+src = open(os.path.join(Q, "_outils", "controle_75.py.avant_lot10" if os.path.exists(os.path.join(Q, "_outils", "controle_75.py.avant_lot10")) else "_outils/controle_75.py"), encoding="utf-8").read()
+EXTRA = """ankermann|saroten|zometa|synacthen|aclasta|actonel|adalat|advil|aerius|amaryl|anafranil|androcur|antra|aprovel|arcoxia|aricept|arimidex|aromasin|arixtra|atacand|atarax|atrovent|avastin|avelox|avodart|baraclude|betaserc|bilol|biltricide|blopress|bonviva|bricanyl|buscopan|calcimagon|capoten|cardura|catapresan|celebrex|cellcept|cialis|claritine|clarityn|clexane|clomid|copaxone|cozaar|crestor|cymbalta|cytotec|daflon|deltacortril|dermovate|diamicron|diflucan|dilatrend|diovan|dipiperon|disflatyl|dostinex|duspatalin|ebrantil|edronax|efexor|entocort|epanutin|esidrex|eutirox|evista|exforge|exelon|femara|femoston|fenistil|fosamax|fragmin|fucidin|frisium|gardasil|gaviscon|gilenya|glucobay|glivec|humalog|humira|hydrocortone|hygroton|imigran|imurek|inegy|invega|isoptin|janumet|januvia|kaletra|lamictal|lanoxin|levemir|levitra|lexotanil|lioresal|lipitor|lopresor|losec|lucrin|madopar|maxalt|medrol|mestinon|micardis|mimpara|minirin|minocin|mirena|mobic|movicol|mucosolvan|myfortic|nasonex|nebilet|neupogen|nolvadex|novorapid|nurofen|omnic|oxycontin|pentasa|persantin|plaquenil|pradaxa|pravasin|prolia|provera|prozac|pulmicort|rapamune|reminyl|renitec|requip|revlimid|risperdal|ritalin|rocaltrol|rulid|sandimmun|sanomigran|seretide|singulair|spiriva|stalevo|strattera|subutex|surmontil|symbicort|synthroid|tagamet|tenormin|tobradex|topamax|toujeo|tracleer|trajenta|trandate|trileptal|truvada|ultracet|urbason|velcade|ventolin|viagra|vimpat|votrient|xalatan|xeloda|xenical|xyzal|zanidip|zantic|zeffix|zelboraf|zofran|zoladex|zytiga|zyrtec|irfen|spedifen|dolo-spedifen|sinecod|lorano|sudafed|otrivin|nasivin|merfen|betadine|hextril|neocitran|burgerstein|floradix|maltofer|venofer|resonium|calcium sandoz|vi-de 3|dedrogyl|fortimel|nutridrink|rimactan|myambutol|pyrafat|rifadin|isoniaz-tb|isoniaz|lixiana|savaysa|trulicity|metalyse|forxiga|jardiance|entresto|eliquis|xarelto|ozempic|mounjaro|actilyse|monofer|ferinject|tardyferon|jakavi|sandostatin|prolastin|efient|brilique|zyloric|xolair|firazyr|shingrix|benerva|valtrex|triatec|brevibloc|vitarubin|temesta|konakion|dafalgan|solu-cortef|solu-medrol"""
+rx = re.compile(r'^MARQUES = r"\\b\((.*)\)\\b"$', re.M)
+m = rx.search(src); assert m, "MARQUES introuvable"
+new = 'MARQUES = r"\\b(' + m.group(1) + "|" + EXTRA + ')\\b"'
+src = src[:m.start()] + new + src[m.end():]
+# règle 67 : textes notés + lecture_examen + plus_fausse + mots entre crochets / ® / ™
+old67 = " 67: lambda it: not R(MARQUES, all_text(it)),"
+assert old67 in src
+new67 = ' 67: lambda it: not R(MARQUES, all_text(it) + " " + txt(it.get("correction", {}).get("lecture_examen"), it.get("correction", {}).get("plus_fausse"))) and not R(r"(\\[[A-ZÉ][A-Za-zéèêà\\-]{3,}\\]|[®™])", all_text(it)),'
+src = src.replace(old67, new67)
+open(os.path.join(H, "controle_75_lot10.py"), "w", encoding="utf-8").write(src)
+print("controle_75_lot10.py écrit")
