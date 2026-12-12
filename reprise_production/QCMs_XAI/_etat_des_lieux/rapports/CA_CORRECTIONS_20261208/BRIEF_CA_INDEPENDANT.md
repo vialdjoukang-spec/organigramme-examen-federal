@@ -169,6 +169,16 @@ Script rejouable : `R_CORRECTIONS_20261208/lot4_phaseB.py` (+ `lot4_lib.py`), de
 - **Mineurs** : voir `RAPPORT_9.md` ; non corrigés : mi3 (en partie), mi4, mi12, mi17.
 - Points de vigilance : GT9-003 (limite), items à conduite sans dose dans le champ (GT9-037, 043, 054, 059, 073 ; FT9-035, 045, 033, 079) ; aspirine GT9-095 et cétirizine GT9-008 sans extrait local.
 
+### A12. Lot 10 (après `RE6_CONTRE_AUDIT_INDEPENDANT.md`, sha256 746530b3…, point de départ `148cf8cf`)
+- Périmètre : F/tour9/qcm.json et G/tour9 vague01, 02, 03, 04 modifiés (vague05 inchangée). Sauvegardes `avant_corrections_20261208l_*` (= état `148cf8cf`). Scripts rejouables : `R_CORRECTIONS_20261208/lot10_corrections.py`, `fabriquer_controle_75_lot10.py`, `balayage_marques_lot10.py`, `ajouter_extraits_lot10.py` ; détail dans `RAPPORT_10.md` ; sources locales `sources/lot10/` ; extraits `sources/EXTRAITS.md` (section Lot 10).
+- **Items à contre-auditer (12)** : FT9-031, FT9-047, FT9-049, FT9-050, FT9-051, FT9-079 (inchangé, vérifier l'alignement), GT9-008, GT9-012, GT9-027, GT9-060, GT9-074, GT9-080.
+- **M1/M2** : FT9-049 (clé = fer oral quotidien, option E réécrite), FT9-050 (conduite quotidienne ; rappel 2), FT9-051 (200 mg = 65 mg), FT9-079 : BSG 2021 (l. 150, 522, 442–447 de `sources/lot7/bsg2021_pmc8515119.txt`).
+- **M3** : GT9-060, propranolol 60–80 mg toutes les 4 h (De Leo, Lancet 2016, tableau 4 ; Elmenyar 2023). L'ATA 2016 en texte intégral n'a pas été relue.
+- **M4** : GT9-012, capsaïcine 0,025 % 3 fois par jour pendant 4 semaines (S2k tableau 9 : prurit aquagénique ; Wallengren 1991 : notalgie).
+- **M5** : marques retirées (FT9-031 Ankermann, GT9-074 Saroten, GT9-080 Zometa, GT9-027 [Synacthen]) ; détecteur `controle_75_lot10.py` et second balayage `balayage_marques_lot10.py`.
+- **Mineurs** : FT9-047 (50–75 mg dite ; 100 mg curatif, CDC), FT9-051, GT9-008 (hors AMM), FT9-031 (dose dans la clé). Non corrigés : m4 (avertissements préexistants, jsonschema absent), m5 (extraits : 67 valeurs absentes, 43 items sans extrait).
+- Points de vigilance : le « 3 fois par jour pendant 4 semaines » de GT9-012 ne vient pas d'une recommandation propre à la notalgie ; propranolol sans texte ATA ; GT9-031 « 1 mg » = 1 000 µg.
+
 ## B. Points à vérifier (rejeu indépendant, sans reprendre les chiffres de l'auteur)
 
 1. **Intégrité** : sha256 des fichiers ci-dessus ; diff item par item entre sauvegarde et état final : seuls les items déclarés changent ; ids, ordre, lettre de clé (`correct`), `ssp`, `caracteristiques`, `sequence`, `media` inchangés ; pour la migration, tout sauf `rappels` identique et pour chaque rappel `terme`, `survol`, `sources` identiques.
@@ -200,6 +210,7 @@ Script rejouable : `R_CORRECTIONS_20261208/lot4_phaseB.py` (+ `lot4_lib.py`), de
 14. **Lot 8** : diff avec `…20261208j_*` ; chaque dose de A10 contre `R_CORRECTIONS_20261208/sources/EXTRAITS.md` (section Lot 8) et le fichier local cité ; échantillon des lignes X de `inventaire_traitements_lot8.csv` (justification acceptable ou non) ; relire les 45 R2 (aucun ne nomme ni ne paraphrase la clé, ni ne tranche une option) ; anti-clone avec et sans `G/tour11` ; `controle_75` en diff.
 
 15. **Lot 9** : diff avec `…20261208k_*` (`correct`, format, ids, `ssp`, `sequence`, `media` inchangés) ; chaque dose de A11 contre `sources/EXTRAITS.md` (section Lot 9) et le fichier local cité ; rejouer `controle_doses_extraits.py` et vérifier que les valeurs « retrouvées » le sont bien dans la source, pas seulement dans l'extrait ; reprendre les 41 « D* confirmé » et les 5 « limites » de `revue_manuelle_hors_sujet_lot9.csv` ; relire FT9-049/050 (une seule valeur de fer) ; relancer `controle_75` (règles 24 et 67) et chercher d'autres marques dans les textes notés.
+16. **Lot 10** : diff item par item avec `…20261208l_*` (seuls les 12 items de A12 changent ; `correct`, format, ids, `ssp`, `sequence`, `media` inchangés) ; chaque dose de A12 contre `sources/EXTRAITS.md` (section Lot 10) et le fichier local cité (ouvrir `sources/lot10/`) ; rejouer `balayage_marques_lot10.py` ET le détecteur `controle_75_lot10.py`, puis chercher à la main d'autres marques (liste élargie, mots entre crochets) dans F9 et G9 ; vérifier que FT9-049 est cohérent (option E, réponse, explication, conduite, lecture d'examen) et que FT9-050, 051, 079 donnent le même schéma ; juger le schéma capsaïcine de GT9-012 et la dose du propranolol (GT9-060) à la source ; anti-clone avec et sans `G/tour11`, `verifier_items`, `controle_75` (diff avec les sauvegardes), ratio, clé la plus longue, lettres.
 
 ## C. Réserves déjà connues (ne pas les compter comme nouvelles)
 - Anti-clone : les 30 items de A4 sont corrigés (tour11 exclu) ; hors périmètre, aucun autre item de G/tour9 n'est ≥ 0,48 au 08.12.2026 16:16 (tour11 présent ou non), mais le résultat dépend des fichiers voisins et doit être relancé avant publication. 26 items du lot 3 sont à A_RELIRE (0,40–0,48).
